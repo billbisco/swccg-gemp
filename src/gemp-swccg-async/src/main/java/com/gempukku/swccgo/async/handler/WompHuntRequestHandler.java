@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.womphunt.WompHuntMatch;
 import com.gempukku.swccgo.womphunt.WompHuntOffice;
 import io.netty.handler.codec.http.HttpMethod;
@@ -32,7 +33,7 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
         if ("/open".equals(uri) && request.method() == HttpMethod.GET)
             list(request, responseWriter);
         else if ("/open".equals(uri) && request.method() == HttpMethod.POST)
-            open(request, responseWriter);
+            open(request, responseWriter, remoteIp);
         else if ("/join".equals(uri) && request.method() == HttpMethod.POST)
             join(request, responseWriter);
         else if ("/start".equals(uri) && request.method() == HttpMethod.POST)
@@ -46,7 +47,7 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
     }
 
     private void list(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
-        getResourceOwnerSafely(request, null);
+        playerOrGuest(request, null);
         List<Map<String, Object>> rows = new ArrayList<>();
         for (WompHuntMatch match : office.lobby()) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -60,12 +61,20 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
         responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("matches", rows)));
     }
 
-    private void open(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void open(HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             int seats = parseInt(getFormParameterSafely(post, "seats"), 1);
-            WompHuntMatch match = office.open(player.getName(), seats);
+            try {
+                checkGuestStart(player, remoteIp);
+            } catch (com.gempukku.swccgo.hall.HallException e) {
+                responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("error", e.getMessage())));
+                return;
+            }
+            // A visitor hunts alone: hunting together is for accounts
+            WompHuntMatch match = office.open(player.getName(), GuestSeatPlayer.isGuest(player) ? 1 : seats);
+            minigameStarted(request, player, remoteIp, "womphunt", match.id());
             responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("matchId", match.id(), "seats", match.seats())));
         } finally {
             post.destroy();
@@ -75,8 +84,10 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
     private void join(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             WompHuntMatch match = need(getFormParameterSafely(post, "matchId"));
+            if (GuestSeatPlayer.isGuest(player) && match.hunter(player.getName()) == null)
+                throw new HttpProcessingException(403);
             int seat = match.join(player.getName());
             if (seat < 0)
                 throw new HttpProcessingException(409);
@@ -89,7 +100,7 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
     private void start(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             WompHuntMatch match = need(getFormParameterSafely(post, "matchId"));
             if (!match.host().equals(player.getName()))
                 throw new HttpProcessingException(403);
@@ -103,7 +114,7 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
     private void state(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             WompHuntMatch match = need(getFormParameterSafely(post, "matchId"));
             if (match.hunter(player.getName()) == null)
                 throw new HttpProcessingException(403);
@@ -119,7 +130,7 @@ public class WompHuntRequestHandler extends SwccgoServerRequestHandler implement
     }
 
     private void stateGet(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
+        Player player = playerOrGuest(request, null);
         QueryStringDecoder query = new QueryStringDecoder(request.uri());
         WompHuntMatch match = need(getQueryParameterSafely(query, "matchId"));
         if (match.hunter(player.getName()) == null)

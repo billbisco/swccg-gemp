@@ -11,17 +11,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Nothing that says who somebody is can get into the statistics, neither as a field nor as a value. */
 public class MetricsPrivacyTests {
-    private static final Map<MetricsEventType, Map<String, String>> GOOD = Map.of(
-            MetricsEventType.VISIT, Map.of("page", "hall"),
-            MetricsEventType.PLAY_CLICK, Map.of("source", "direct"),
-            MetricsEventType.GAME_START, Map.of("side", "both", "bot", "none"),
-            MetricsEventType.TURN_REACHED, Map.of("turn", "5", "phase", "DEPLOY"),
-            MetricsEventType.GAME_END, Map.of("result", "finished", "turns", "9", "active_minutes", "40", "total_minutes", "45"),
-            MetricsEventType.GAME_ABANDONED, Map.of("last_turn", "2", "last_phase", "MOVE", "waiting_for", "person", "active_minutes", "4", "total_minutes", "34"),
-            MetricsEventType.GAME_FEEDBACK, Map.of("answer", "fine", "bot", "yoda", "format", "open"),
-            MetricsEventType.GAME_RESUME, Map.of("days_since_last_visit", "0"),
-            MetricsEventType.SIGNUP_AFTER_GUEST, Map.of("turns_played", "3"),
-            MetricsEventType.OUTBOUND_CLICK, Map.of("target", "wiki", "path", "/card"));
+    private static final Map<MetricsEventType, Map<String, String>> GOOD = Map.ofEntries(
+            Map.entry(MetricsEventType.VISIT, Map.of("page", "hall")),
+            Map.entry(MetricsEventType.PLAY_CLICK, Map.of("source", "direct")),
+            Map.entry(MetricsEventType.MINIGAME_START, Map.of("game", "sabacc")),
+            Map.entry(MetricsEventType.GAME_START, Map.of("side", "both", "bot", "none")),
+            Map.entry(MetricsEventType.TURN_REACHED, Map.of("turn", "5", "phase", "DEPLOY")),
+            Map.entry(MetricsEventType.GAME_END, Map.of("result", "finished", "turns", "9", "active_minutes", "40", "total_minutes", "45")),
+            Map.entry(MetricsEventType.GAME_ABANDONED, Map.of("last_turn", "2", "last_phase", "MOVE", "waiting_for", "person", "active_minutes", "4", "total_minutes", "34")),
+            Map.entry(MetricsEventType.GAME_FEEDBACK, Map.of("answer", "fine", "bot", "yoda", "format", "open")),
+            Map.entry(MetricsEventType.GAME_RESUME, Map.of("days_since_last_visit", "0")),
+            Map.entry(MetricsEventType.SIGNUP_AFTER_GUEST, Map.of("turns_played", "3")),
+            Map.entry(MetricsEventType.OUTBOUND_CLICK, Map.of("target", "wiki", "path", "/card")));
 
     @Test
     public void NoForbiddenFieldGetsIn() {

@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.lightsaber.Duelists;
@@ -53,7 +54,7 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
         if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
             setup(request, responseWriter);
         else if ("/duel".equals(uri) && request.method() == HttpMethod.POST)
-            startDuel(request, responseWriter);
+            startDuel(request, responseWriter, remoteIp);
         else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
             view(request, uri.substring("/view/".length()), responseWriter);
         else
@@ -61,7 +62,7 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
     }
 
     private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
+        Player player = playerOrGuest(request, null);
         List<Map<String, Object>> duelists = new ArrayList<>();
         for (Duelists.Entry duelist : Duelists.get().all()) {
             Map<String, Object> d = new LinkedHashMap<>();
@@ -81,26 +82,26 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
             duelists.add(d);
         }
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("credits", new CreditPurse(_collections, player, "Lightsaber combat").balance());
+        body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Lightsaber combat").balance()));
         body.put("duelists", duelists);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
         if (mediator == null || mediator.getLightsaberTable() == null)
             throw new HttpProcessingException(404);
+        Player player = playerOrGuestAt(request, mediator);
         if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         responseWriter.writeJsonResponse(JSON.toJSONString(LightsaberTableView.build(mediator, player.getName()),
                 SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.WriteMapNullValue));
     }
 
-    private void startDuel(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void startDuel(HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             String duelist = getFormParameterSafely(post, "duelist");
             String opponent = getFormParameterSafely(post, "opponent");
             boolean quick = Boolean.parseBoolean(getFormParameterSafely(post, "quick"));
@@ -108,7 +109,9 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createLightsaberCombat(player, duelist, opponent, quick, forFun, isPrivate));
+                checkGuestStart(player, remoteIp);
+                boolean guest = GuestSeatPlayer.isGuest(player);
+                body.put("gameId", minigameStarted(request, player, remoteIp, "lightsaber", _hallServer.createLightsaberCombat(player, duelist, opponent, quick, forFun || guest, isPrivate || guest)));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

@@ -262,9 +262,9 @@ public class ServerBuilder {
             final PlayerDAO players = extract(objectMap, PlayerDAO.class);
             final SwccgoServer games = extract(objectMap, SwccgoServer.class);
             campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) ->
-                    hall.createSabaccCampaignTable(players.getPlayer(player), dealer, playersDeck, minBet, maxBet, money, info));
+                    hall.createSabaccCampaignTable(campaignPlayer(players, player), dealer, playersDeck, minBet, maxBet, money, info));
             campaign.setPrologueOpener((player, dealer, house, table) ->
-                    hall.createSabaccPrologueTable(players.getPlayer(player), dealer, house, table));
+                    hall.createSabaccPrologueTable(campaignPlayer(players, player), dealer, house, table));
             // A finished game stays on the server for a while: a table that ended by conceding or by the idle clock
             // must not keep the player from the next one
             campaign.setTableCloser(hall::closeSabaccCampaignTable);
@@ -273,6 +273,10 @@ public class ServerBuilder {
                 return game != null && !game.isFinished();
             });
             objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
+            objectMap.put(com.gempukku.swccgo.guest.GuestMinigames.class, new com.gempukku.swccgo.guest.GuestMinigames(guestSettings, gameId -> {
+                com.gempukku.swccgo.game.SwccgGameMediator game = games.getGameById(gameId);
+                return game != null && !game.isFinished();
+            }, System::currentTimeMillis));
         }
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
@@ -386,5 +390,10 @@ public class ServerBuilder {
         extract(objectMap, ChatServer.class).stopServer();
         extract(objectMap, GameMetrics.class).stop();
         extract(objectMap, MetricsRecorder.class).stop();
+    }
+
+    /** The campaign's player: an account, or a visitor without one (swccg-guild/work#1988). */
+    private static com.gempukku.swccgo.game.Player campaignPlayer(PlayerDAO players, String name) {
+        return com.gempukku.swccgo.guest.GuestIdentity.isGuestId(name) ? new com.gempukku.swccgo.guest.GuestSeatPlayer(name) : players.getPlayer(name);
     }
 }

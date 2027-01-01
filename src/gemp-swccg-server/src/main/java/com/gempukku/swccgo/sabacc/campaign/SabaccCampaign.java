@@ -503,6 +503,7 @@ public class SabaccCampaign {
         campaign.put("chapterTitle", sitting._chapter.title());
         campaign.put("location", sitting._chapter.location());
         campaign.put("role", sitting._opponent.role());
+        campaign.put("name", sitting._dealer.getName());
         campaign.put("bank", sitting._opponent.bank());
         campaign.put("bankLeft", bankLeft(state, sitting._chapter, sitting._opponent));
         // What the dealer says to a bet over the credits they have left (the page picks one)
@@ -587,6 +588,20 @@ public class SabaccCampaign {
             _tableCloser.close(gameId);
         synchronized (this) {
             return toJson(load(player));
+        }
+    }
+
+    /**
+     * A visitor made an account: their campaign is the account's from now on, unless it has one. A table they still sat
+     * at closes as if they had left it, because its seat is the visitor's.
+     */
+    public void adopt(String guestId, String account) {
+        if (guestId == null || account == null || _dao.load(guestId) == null || _dao.load(account) != null)
+            return;
+        leave(guestId);
+        synchronized (this) {
+            _dao.save(account, _dao.load(guestId));
+            _dao.delete(guestId);
         }
     }
 

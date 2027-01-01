@@ -1391,7 +1391,7 @@ var SabaccTablePage = (function () {
         this.$(".sb-leave").bind("click", function () {
             var v = that.view || {};
             if (v.role !== "punter" || v.finished) {
-                window.location.href = "hall.html";
+                window.location.href = window.Visitor ? Visitor.hall() : "hall.html";
                 return;
             }
             if (v.handInProgress)
@@ -1534,6 +1534,8 @@ var SabaccTablePage = (function () {
         else if (v.closedReason)
             card.append($("<div class='sb-closed-line'></div>").text(v.closedReason));
         card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
+        if (window.Visitor && !v.campaign && !v.prologue)
+            Visitor.ending(card, "sabacc");
         overlay.append(card);
     };
 

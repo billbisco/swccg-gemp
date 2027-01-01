@@ -5,6 +5,7 @@ import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -56,11 +57,11 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (uri.equals("/campaign") || uri.startsWith("/campaign/"))
-            campaign(uri.substring("/campaign".length()), request, responseWriter);
+            campaign(uri.substring("/campaign".length()), request, responseWriter, remoteIp);
         else if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
-            setup(getResourceOwnerSafely(request, null), responseWriter);
+            setup(playerOrGuest(request, null), responseWriter);
         else if ("/table".equals(uri) && request.method() == HttpMethod.POST)
-            openTable(request, responseWriter);
+            openTable(request, responseWriter, remoteIp);
         else if (uri.startsWith("/view/") && uri.endsWith("/best") && request.method() == HttpMethod.POST)
             bestValues(request, uri.substring("/view/".length(), uri.length() - "/best".length()), responseWriter);
         else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
@@ -70,7 +71,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     }
 
     private void setup(Player player, ResponseWriter responseWriter) {
-        int credits = new SabaccBank(_collections, player, false).balance(player.getName());
+        boolean guest = GuestSeatPlayer.isGuest(player);
+        int credits = guest ? 0 : new SabaccBank(_collections, player, false).balance(player.getName());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", credits);
         body.put("forFunPoints", SabaccBank.FOR_FUN_POINTS);
@@ -86,8 +88,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
         }
         body.put("dealers", dealers);
         List<String> decks = new ArrayList<>();
-        for (SwccgDeck deck : _deckDao.getAllDecksForPlayer(player))
-            decks.add(deck.getDeckName());
+        if (!guest)
+            for (SwccgDeck deck : _deckDao.getAllDecksForPlayer(player))
+                decks.add(deck.getDeckName());
         Collections.sort(decks, String.CASE_INSENSITIVE_ORDER);
         body.put("decks", decks);
         // GEMP's library decks (the Librarian's), for "Library Deck"
@@ -110,8 +113,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = mediator(gameId);
+        Player player = playerOrGuestAt(request, mediator);
         if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         Map<String, Object> table = SabaccTableView.build(mediator, player.getName());
@@ -128,11 +131,11 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                 com.alibaba.fastjson.serializer.SerializerFeature.WriteMapNullValue));
     }
 
-    private void campaign(String action, HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void campaign(String action, HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (_campaign == null)
             throw new HttpProcessingException(404);
         if (request.method() == HttpMethod.GET && action.isEmpty()) {
-            Player player = getResourceOwnerSafely(request, null);
+            Player player = playerOrGuest(request, null);
             responseWriter.writeJsonResponse(JSON.toJSONString(_campaign.view(player.getName())));
             return;
         }
@@ -140,7 +143,7 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             throw new HttpProcessingException(404);
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             Object answer;
             try {
                 switch (action) {
@@ -151,7 +154,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                         answer = _campaign.seen(player.getName(), getFormParameterSafely(post, "pageId"));
                         break;
                     case "/sit":
-                        answer = Map.of("gameId", _campaign.sit(player.getName(), getFormParameterSafely(post, "dealerId")));
+                        checkGuestStart(player, remoteIp);
+                        answer = Map.of("gameId", minigameStarted(request, player, remoteIp, "sabacc", _campaign.sit(player.getName(), getFormParameterSafely(post, "dealerId"))));
                         break;
                     case "/prologue/next": {
                         String step = getFormParameterSafely(post, "step");
@@ -159,7 +163,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                         break;
                     }
                     case "/prologue/sit":
-                        answer = Map.of("gameId", _campaign.prologueSit(player.getName()));
+                        checkGuestStart(player, remoteIp);
+                        answer = Map.of("gameId", minigameStarted(request, player, remoteIp, "sabacc", _campaign.prologueSit(player.getName())));
                         break;
                     case "/prologue/skip":
                         answer = _campaign.prologueSkip(player.getName());
@@ -173,7 +178,7 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                     default:
                         throw new HttpProcessingException(404);
                 }
-            } catch (com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.CampaignException e) {
+            } catch (com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.CampaignException | HallException e) {
                 responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("error", e.getMessage())));
                 return;
             }
@@ -189,8 +194,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     private void bestValues(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
             SwccgGameMediator mediator = mediator(gameId);
+            Player player = resolveGameParticipant(request, getFormParameterSafely(post, "participantId"), gameId);
             if (!mediator.isPlayerPlaying(player.getName()))
                 throw new HttpProcessingException(403);
             // "Aid: Best values" is a table option, off unless chosen when the table was made
@@ -209,10 +214,10 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
         }
     }
 
-    private void openTable(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void openTable(HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             String dealer = getFormParameterSafely(post, "dealer");
             String deckChoice = getFormParameterSafely(post, "deckChoice");
             String sabaccDeck = getFormParameterSafely(post, "sabaccDeck");
@@ -224,8 +229,15 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             boolean bestValuesAid = Boolean.parseBoolean(getFormParameterSafely(post, "bestValuesAid"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckChoice, sabaccDeck, deckName, libraryDeck,
-                        "library".equalsIgnoreCase(deckChoice) ? getLibrarian() : null, forFun, fairDecks, isPrivate, bestValuesAid));
+                checkGuestStart(player, remoteIp);
+                if (GuestSeatPlayer.isGuest(player)) {   // no decks or credits of their own, and nobody watches
+                    forFun = true;
+                    isPrivate = true;
+                    if ("own".equalsIgnoreCase(deckChoice))
+                        deckChoice = null;
+                }
+                body.put("gameId", minigameStarted(request, player, remoteIp, "sabacc", _hallServer.createSabaccTable(player, dealer, deckChoice, sabaccDeck, deckName, libraryDeck,
+                        "library".equalsIgnoreCase(deckChoice) ? getLibrarian() : null, forFun, fairDecks, isPrivate, bestValuesAid)));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

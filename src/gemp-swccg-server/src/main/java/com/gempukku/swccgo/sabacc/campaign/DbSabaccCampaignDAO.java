@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.sabacc.campaign;
 
 import com.gempukku.swccgo.db.DbAccess;
+import com.gempukku.swccgo.guest.GuestIdentity;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -29,6 +30,9 @@ public class DbSabaccCampaignDAO implements SabaccCampaignDAO {
                     + "state MEDIUMTEXT CHARACTER SET utf8mb4 NOT NULL, "
                     + "updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, "
                     + "PRIMARY KEY (player_name))");
+            // A visitor's campaign lasts as long as their cookie
+            statement.execute("DELETE FROM sabacc_campaign WHERE player_name LIKE '" + GuestIdentity.ID_PREFIX + "%' AND updated < NOW() - INTERVAL "
+                    + (GuestIdentity.COOKIE_DAYS + 1) + " DAY");
         }
         _tableReady = true;
     }
@@ -61,6 +65,19 @@ public class DbSabaccCampaignDAO implements SabaccCampaignDAO {
             }
         } catch (SQLException exp) {
             throw new RuntimeException("Unable to save the sabacc campaign", exp);
+        }
+    }
+
+    @Override
+    public void delete(String playerName) {
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement("delete from sabacc_campaign where player_name=?")) {
+                statement.setString(1, playerName);
+                statement.execute();
+            }
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to delete the sabacc campaign", exp);
         }
     }
 }

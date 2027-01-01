@@ -975,6 +975,7 @@ var PodraceTablePage = (function () {
         links.appendChild(again);
         links.appendChild(hall);
         box.appendChild(links);
+        if (window.Visitor) Visitor.ending(box, "podrace");
         box.hidden = false;
         this.q(".pr-help").hidden = true;
         again.focus({ preventScroll: true });
@@ -1119,7 +1120,7 @@ var PodraceTablePage = (function () {
 
     T.leave = function () {
         var that = this;
-        if (!this.racing || !this.view || this.view.finished) { window.location.href = "hall.html"; return; }
+        if (!this.racing || !this.view || this.view.finished) { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; return; }
         var box = clear(this.q(".pr-dialog")), inner = el("div", "pr-dialog-in"), side = el("div", "pr-dialog-side");
         this.panel("", false);
         side.appendChild(el("h2", null, "Leave the race?"));
@@ -1128,7 +1129,7 @@ var PodraceTablePage = (function () {
         go.addEventListener("click", function () {
             go.disabled = true;
             that.over = true;
-            var hall = function () { window.location.href = "hall.html"; };
+            var hall = function () { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; };
             that.comm.concede({ "0": hall, "403": hall, "404": hall, "410": hall }, hall);
             setTimeout(hall, 4000);
         });

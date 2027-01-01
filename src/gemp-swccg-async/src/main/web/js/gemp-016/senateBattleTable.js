@@ -1276,6 +1276,7 @@ var SenateBattlePage = (function () {
         var links = words.appendChild(el("div", "sb-finish-links")), again = links.appendChild(el("a", "sb-btn sb-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game")), hall = links.appendChild(el("a", "sb-btn", "Back to the Hall"));
         again.href = "hall.html?senate=1";
         hall.href = "hall.html";
+        if (window.Visitor) Visitor.ending(box, "senate");
         box.hidden = false;
         this.q(".sb-help").hidden = true;
         box.tabIndex = -1;
@@ -1424,14 +1425,14 @@ var SenateBattlePage = (function () {
     };
     T.leave = function () {
         var that = this, v = this.view, bet = v && v.stakes && !v.stakes.forFun && v.stakes.bet;
-        if (!this.playingSeat || !v || v.finished) { window.location.href = "hall.html"; return; }
+        if (!this.playingSeat || !v || v.finished) { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; return; }
         this.panel("", false);
         var side = this.openCard(null, "Leave the game?", [v.sides[1].name + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")]), go = el("button", "sb-btn sb-btn-danger", "Leave the game");
         side.lastChild.textContent = "Stay";
         go.addEventListener("click", function () {
             go.disabled = true;
             that.over = true;
-            var hall = function () { window.location.href = "hall.html"; };
+            var hall = function () { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; };
             that.comm.concede({ "0": hall, "403": hall, "404": hall, "410": hall }, hall);
             setTimeout(hall, 4000);
         });

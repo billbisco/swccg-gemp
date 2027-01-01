@@ -101,6 +101,12 @@ var SabaccCampaignPage = (function () {
                     that.show(body);
             },
             error: function (xhr) {
+                if (xhr && xhr.status === 401 && window.Visitor && !that.visitorAsked) {
+                    // Nobody signed in, and no guest id yet: get one, and play as a visitor
+                    that.visitorAsked = true;
+                    Visitor.visit(function () { that.load(got); });
+                    return;
+                }
                 $("body").removeClass("cp-in-prologue");
                 CampaignHost.uncover();
                 if (xhr && xhr.status === 401)
@@ -182,6 +188,12 @@ var SabaccCampaignPage = (function () {
             this.openTable(state.activeGameId);
         else
             CampaignHost.uncover();
+        if (this.bossBeaten && !(state.pendingStory && state.pendingStory.length)) {
+            var boss = this.bossBeaten;
+            this.bossBeaten = null;
+            if (window.Visitor && Visitor.guest())
+                Visitor.afterBoss(boss);
+        }
     };
 
     SabaccCampaignPage.prototype.drawSound = function () {
@@ -485,8 +497,10 @@ var SabaccCampaignPage = (function () {
                 done();
                 return;
             }
-            if (result && result.boss && result.beaten)
+            if (result && result.boss && result.beaten) {
                 that.advanceAfterBoss = true;
+                that.bossBeaten = result.name || "the boss";
+            }
             var next = state.prologue && state.prologue.item;
             if (state.prologue && (state.prologue.gameId || (next && next.type === "table"))) {
                 // From one table straight to the next: this one stays in sight until that one is there

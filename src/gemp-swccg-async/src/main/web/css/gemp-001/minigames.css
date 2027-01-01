@@ -1,0 +1,61 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: #07080c; color: #f3ecdc; font: 17px/1.4 "Source Sans 3", Inter, system-ui, Arial, sans-serif; }
+h1, h2, .mg-btn, .mg-head { font-family: Montserrat, Inter, system-ui, Arial, sans-serif; }
+.mg-head { display: flex; align-items: center; gap: 8px 26px; padding: 8px 40px; background: #0d1017; border-bottom: 1px solid #262b38; font-weight: 600; font-size: 16px; }
+.mg-head a:not(.visitor-account) { padding: 11px 0; color: #f3ecdc; text-decoration: none; }
+.mg-head a:not(.visitor-account):hover { color: #f6dc9e; }
+.mg-head .mg-logo { margin-right: auto; padding: 0; }
+.mg-logo img { display: block; width: 76px; height: 52px; }
+main { max-width: 1160px; margin: 0 auto; padding: 28px 24px 40px; }
+h1 { margin: 0; text-align: center; font-weight: 800; font-size: 38px; line-height: 1.12; }
+.mg-say { min-height: 24px; margin: 6px 0; text-align: center; color: #ffb9a8; }
+.mg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.mg-tile { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #3a4156; border-radius: 14px; background: #141822; }
+.mg-art { height: 165px; background: #1b1e29 center/cover no-repeat; }
+.mg-words { display: flex; flex: 1; flex-direction: column; gap: 7px; padding: 14px 16px 16px; }
+.mg-tile h2, .mg-full h2 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.15; color: #f6dc9e; }
+.mg-tile p, .mg-full p { margin: 0; color: #d8d2c4; }
+.mg-tile .mg-teaches { font-size: 15px; line-height: 1.35; color: #b4c4e2; }
+.mg-go { display: flex; gap: 10px; margin-top: auto; padding-top: 6px; }
+.mg-btn { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 10px; background: #e2b15a; color: #1a1208; font-weight: 700; font-size: 16px; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.mg-btn:hover, .mg-btn:focus { background: #f6dc9e; }
+.mg-btn:disabled { opacity: 0.55; cursor: default; }
+.mg-second { border: 1px solid #56607a; background: #232a3a; color: #f3ecdc; }
+.mg-second:hover, .mg-second:focus { background: #323b50; }
+.mg-light, .mg-light:hover { background: #dfe8f5; color: #14233d; }
+.mg-dark, .mg-dark:hover { background: #8f2424; color: #fff; }
+.mg-first { grid-column: 1 / -1; flex-direction: row; border: 2px solid #e2b15a; border-radius: 16px; }
+.mg-first .mg-art { flex: 0 0 46%; height: auto; min-height: 290px; }
+.mg-first .mg-words { gap: 10px; padding: 24px 26px; }
+.mg-first h2 { font-size: 32px; }
+.mg-first p { font-size: 19px; }
+.mg-first .mg-teaches { font-size: 16px; }
+.mg-full { display: flex; align-items: center; gap: 12px 30px; margin-top: 22px; padding: 18px 22px; border: 1px solid #3a4156; border-radius: 14px; background: #141822; }
+.mg-full > div:first-child { flex: 1; }
+.mg-full .mg-go { flex: 0 0 360px; margin: 0; padding: 0; }
+.mg-foot { margin: 20px 0 0; text-align: center; color: #d8d2c4; }
+.mg-foot a { display: inline-block; padding: 9px 0; font-weight: 700; color: #f6dc9e; }
+@media (max-width: 760px) {
+    .mg-head { gap: 8px 14px; padding: 6px 12px; font-size: 14px; }
+    .mg-head .visitor-account { padding: 6px 10px; font-size: 13px; }
+    .mg-logo img { width: 58px; height: 40px; }
+    main { padding: 14px 12px 24px; }
+    h1 { font-size: 25px; }
+    .mg-say { min-height: 0; margin: 10px 0; }
+    .mg-list { grid-template-columns: 1fr; gap: 12px; }
+    .mg-tile { flex-direction: row; }
+    .mg-art { flex: 0 0 96px; height: auto; }
+    .mg-words { gap: 5px; padding: 11px 12px 12px; }
+    .mg-tile h2, .mg-full h2 { font-size: 18px; }
+    .mg-tile p { font-size: 15px; line-height: 1.3; }
+    .mg-first { flex-direction: column; }
+    .mg-first .mg-art { flex: 0 0 200px; min-height: 0; }
+    .mg-first .mg-words { gap: 7px; padding: 13px 14px 14px; }
+    .mg-first h2 { font-size: 24px; }
+    .mg-first p { font-size: 17px; }
+    .mg-first .mg-teaches { font-size: 15px; }
+    .mg-full { flex-direction: column; align-items: stretch; margin-top: 14px; padding: 14px; }
+    .mg-full .mg-go { flex: none; }
+    .mg-foot { font-size: 16px; }
+}

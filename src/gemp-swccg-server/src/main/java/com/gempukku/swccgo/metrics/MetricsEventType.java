@@ -17,6 +17,8 @@ public enum MetricsEventType {
     /** One per browser, page and day (js/gemp-016/visitStats.js). */
     VISIT("visit", Set.of("page")),
     PLAY_CLICK("play_click", Set.of("source")),
+    /** A minigame was opened, by an account or a visitor: shows which are played the most. */
+    MINIGAME_START("minigame_start", Set.of("game")),
     GAME_START("game_start", Set.of("side", "bot")),
     TURN_REACHED("turn_reached", Set.of("turn", "phase")),
     GAME_END("game_end", Set.of("result", "turns", "active_minutes", "total_minutes")),
@@ -90,6 +92,7 @@ public enum MetricsEventType {
         switch (this) {
             case VISIT -> requireOneOf(details, "page", "hall", "start");
             case PLAY_CLICK -> requireOneOf(details, "source", "frontpage", "direct", "other");
+            case MINIGAME_START -> requireOneOf(details, "game", "sabacc", "podrace", "lightsaber", "senate", "womphunt");
             case GAME_START -> {
                 requireOneOf(details, "side", "light", "dark", "both");
                 requireOneOf(details, "bot", "ozzel", "yoda", "rando", "none", "several");

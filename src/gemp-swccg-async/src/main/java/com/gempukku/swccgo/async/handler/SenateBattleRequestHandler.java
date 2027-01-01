@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.senatebattle.SenateBattleLeaders;
@@ -53,7 +54,7 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
         if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
             setup(request, responseWriter);
         else if ("/start".equals(uri) && request.method() == HttpMethod.POST)
-            start(request, responseWriter);
+            start(request, responseWriter, remoteIp);
         else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
             view(request, uri.substring("/view/".length()), responseWriter);
         else
@@ -61,7 +62,7 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
     }
 
     private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
+        Player player = playerOrGuest(request, null);
         List<Map<String, Object>> leaders = new ArrayList<>();
         for (SenateBattleLeaders.Entry leader : SenateBattleLeaders.get().all()) {
             Map<String, Object> l = new LinkedHashMap<>();
@@ -78,26 +79,26 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             leaders.add(l);
         }
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("credits", new CreditPurse(_collections, player, "Senate Politics").balance());
+        body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Senate Politics").balance()));
         body.put("leaders", leaders);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
         if (mediator == null || mediator.getSenateBattleTable() == null)
             throw new HttpProcessingException(404);
+        Player player = playerOrGuestAt(request, mediator);
         if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         responseWriter.writeJsonResponse(JSON.toJSONString(SenateBattleView.build(mediator, player.getName()),
                 SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.WriteMapNullValue));
     }
 
-    private void start(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void start(HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             String leader = getFormParameterSafely(post, "leader");
             String opponent = getFormParameterSafely(post, "opponent");
             boolean quick = Boolean.parseBoolean(getFormParameterSafely(post, "quick"));
@@ -106,7 +107,9 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             boolean tutorial = Boolean.parseBoolean(getFormParameterSafely(post, "tutorial"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun, isPrivate, tutorial));
+                checkGuestStart(player, remoteIp);
+                boolean guest = GuestSeatPlayer.isGuest(player);
+                body.put("gameId", minigameStarted(request, player, remoteIp, "senate", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun || guest, isPrivate || guest, tutorial)));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }
