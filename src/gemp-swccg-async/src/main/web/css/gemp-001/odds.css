@@ -290,6 +290,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #070b09; }
     /* a question takes the place of the hand: what can be given up from it is among the choices */
     #odds:has(> .od-prompt:not([hidden])) .od-desk { display: none; }
     #odds .od-choice { max-width: none; }
+    #odds .od-move-all { max-width: 100%; white-space: normal; } /* names of two sites */
     #odds .od-choice-pass { position: sticky; bottom: 0; flex: 1 0 100%; box-shadow: 0 0 12px 5px #10190f; }
     .od-prompt { padding-bottom: 0; }
     /* what closes a panel, a card or the end is always in sight */
