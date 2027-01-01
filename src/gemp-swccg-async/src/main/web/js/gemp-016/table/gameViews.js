@@ -3,7 +3,8 @@
  *
  * The original (called Classic on the page) always runs, visible or not: it holds the game and asks the questions. The
  * new table watches it and draws on top. So switching changes only what is shown, a view added later is one more entry
- * in LIST, and if the new table fails the player is back on the classic one at once.
+ * in LIST, and if one fails another is shown at once. The 3D table (ticket 1905) is the Art table with another middle; its files
+ * are loaded when it is first asked for.
  *
  * With more than two players the classic table needs ui.classicSeats (#1806), which gives everybody a place. Without it,
  * or when it reports a failure with classicFailed(), such a game is shown in the new table.
@@ -11,7 +12,9 @@
  * Nobody's screen changes unasked: a choice is kept apart for games for two and for bigger ones (BigGames.savedTable).
  */
 class GameViews {
-    static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "Art"}];
+    static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "Art"}, {id: "3d", label: "3D"}];
+    // Loaded when the 3D table is first shown, and only then (ticket 1905)
+    static FILES_3D = {style: "css/gemp-001/table3d.css", scripts: ["js/gemp-016/table/table3dLayout.js", "js/gemp-016/table/table3dView.js"], scene: "js/gemp-016/table/table3dScene.js"};
 
     constructor(ui, url) {
         this.ui = ui;
@@ -29,15 +32,28 @@ class GameViews {
         if (still.addEventListener)
             still.addEventListener("change", () => this.lookChanged());
         SimpleGraphics.install($.fx);
-        this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: () => this.ui.leaveTable(), again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
-        });
-        $("#main").before(this.view.root.hide());
+        this.facts = new CardFacts(url, () => this.changed());
+        this.actions = {
+            current: () => this.current, views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: () => this.ui.leaveTable(), again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
+        };
+        this.art = new TableView(ui, this.facts, this.settings, this.actions);
+        this.solid = null; // the 3D table, once it was asked for
+        $("#main").before(this.art.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
         window.addEventListener("resize", () => this.changed());
         this.addSwitch();
         this.lookChanged();
         this.show(this.wanted(), true);
+    }
+
+    /** The table that is drawn over the original one now. */
+    get view() {
+        return this.current === "3d" && this.solid ? this.solid : this.art;
+    }
+
+    /** Whether one of our own tables is on the screen, not the original page. */
+    drawn() {
+        return this.current !== "original";
     }
 
     static storage() {
@@ -48,15 +64,24 @@ class GameViews {
     wanted() {
         const asked = getUrlParam("view") === "classic" ? "original" : getUrlParam("view");
         const id = GameViews.LIST.some((v) => v.id === asked) ? asked : BigGames.savedTable(this.big, GameViews.storage());
-        return this.works(id) ? id : GameViews.other(id);
+        return this.works(id) ? id : this.instead(id);
     }
 
-    static other(id) {
-        return id === "new" ? "original" : "new";
+    /** What is shown when this table cannot be. */
+    instead(id) {
+        return ["new", "original"].find((other) => other !== id && this.works(other)) || (id === "original" ? "new" : "original");
+    }
+
+    /** The button beside the chat goes around: Classic, Art, 3D. */
+    next() {
+        const list = GameViews.LIST.filter((v) => this.works(v.id)), at = list.findIndex((v) => v.id === this.current);
+        return list[(at + 1) % list.length] || GameViews.LIST[0];
     }
 
     /** Whether this table can show this game. */
     works(id) {
+        if (id === "3d" && (this.big || typeof window.WebGL2RenderingContext === "undefined")) // more than two players: ticket 2006
+            return false;
         return !this.broken[id] && (id !== "original" || !this.big || !!this.ui.classicSeats);
     }
 
@@ -68,7 +93,7 @@ class GameViews {
         this.simple = $("#simpleGraphics").change(() => { this.settings.toggle("simple"); this.lookChanged(); });
         this.select = $("#tableView");
         this.select.change(() => this.use(this.select.val()));
-        this.button = $("<button type='button' id='tableViewButton'></button>").click(() => this.use(GameViews.other(this.current)));
+        this.button = $("<button type='button' id='tableViewButton'></button>").click(() => this.use(this.next().id));
         $("<li class='tableViewTab'></li>").append(this.button).insertBefore("#auto-zoom-li");
     }
 
@@ -81,10 +106,10 @@ class GameViews {
 
     /** The switch says which table is shown, and is there only while there are two to choose from. */
     showSwitch() {
-        const both = GameViews.LIST.every((v) => this.works(v.id));
-        const other = GameViews.LIST.find((v) => v.id !== this.current);
+        const can = GameViews.LIST.filter((v) => this.works(v.id)), both = can.length > 1, other = this.next();
+        this.select.find("option").each((i, option) => { option.disabled = option.hidden = !this.works(option.value); });
         this.select.val(this.current).closest(".tableViewSwitch").toggle(both);
-        this.button.text(other.label + " table").attr("title", "Show the game on the " + other.label.toLowerCase() + " table. You can change back at any time.")
+        this.button.text(other.label + " table").attr("title", "Show the game on the " + other.label + " table. You can change back at any time.")
             .parent().toggle(both);
     }
 
@@ -110,7 +135,7 @@ class GameViews {
 
     /** Where the new table shows this card, or null while the original is the one on the screen. */
     boxOf(cardId) {
-        const element = this.current === "new" ? this.view.find("data-card", String(cardId)) : null;
+        const element = this.drawn() ? this.view.find("data-card", String(cardId)) : null;
         return element && element.offsetWidth ? element.getBoundingClientRect() : null;
     }
 
@@ -133,12 +158,12 @@ class GameViews {
 
     /** A big game's cards on the classic table are not placed while the new one covers them: that would cost time for nothing. */
     hidesTable() {
-        return this.big && this.current === "new";
+        return this.big && this.drawn();
     }
 
     /** Whether this card of the classic table is hidden because the new table is shown. */
     covers(card) {
-        return this.current === "new" && card.parentNode != null && card.parentNode.id === "main" && !card.classList.contains("nt-animation");
+        return this.drawn() && card.parentNode != null && card.parentNode.id === "main" && !card.classList.contains("nt-animation");
     }
 
     /** The player's own choice: shown and remembered. */
@@ -150,14 +175,26 @@ class GameViews {
     }
 
     show(id, starting) {
-        const unplaced = this.hidesTable();
+        if (id === "3d" && !this.solid) {
+            // Another table stands there until the files have come
+            this.load3d(starting);
+            if (!starting) return this.showSwitch();
+            id = this.instead(id);
+        } else
+            this.awaiting = false;
+        const unplaced = this.hidesTable(), before = this.current;
         this.current = id;
+        if (before === "3d" && id !== "3d" && this.solid) this.solid.leave();
         if (typeof PhoneScreen !== "undefined") PhoneScreen.fit(id);
         this.showSwitch();
-        $("body").toggleClass("new-table", id === "new").toggleClass("nt-unplaced", this.hidesTable());
+        $("body").toggleClass("new-table", id !== "original").toggleClass("table-3d", id === "3d").toggleClass("nt-unplaced", this.hidesTable());
         this.observer.disconnect();
-        if (id === "new") {
+        if (id !== "original") {
+            // Both have the same name on the page (#newTable): only one of them is in it
+            [this.art, this.solid].filter((v) => v && v !== this.view).forEach((v) => v.root.detach());
+            if (!this.view.root[0].isConnected) $("#main").before(this.view.root);
             this.view.root.show();
+            this.view.html = this.view.blocksHtml = null;
             this.observer.observe($("#main")[0], {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "src"], characterData: true});
             // Its dialogs stand outside #main; opening and closing one changes its style
             if (this.ui.smallDialog)
@@ -173,6 +210,27 @@ class GameViews {
         }
     }
 
+    /** Brings the 3D table's files and shows it, if the player still wants it then. */
+    load3d(starting) {
+        this.awaiting = true;
+        if (this.loading3d)
+            return;
+        const files = GameViews.FILES_3D, style = $("<link rel='stylesheet' type='text/css'>").attr("href", files.style).appendTo(document.head)[0];
+        const come = (element) => new Promise((done, failed) => { element.onload = done; element.onerror = failed; });
+        const script = (src) => { const e = document.createElement("script"); e.src = src; e.async = false; const there = come(e); document.head.appendChild(e); return there; };
+        const scene = import(new URL(files.scene, document.baseURI).href);
+        this.loading3d = Promise.all([come(style)].concat(files.scripts.map(script), scene)).then((loaded) => {
+            this.solid = new Table3dView(this.ui, this.facts, this.settings, this.actions, loaded[loaded.length - 1].Table3dScene);
+            this.solid.failed = (error) => this.broke("3d", error);
+            if (this.awaiting && this.works("3d")) this.show("3d");
+        }).catch((error) => { this.loading3d = null; this.broke("3d", error); });
+    }
+
+    broke(id, error) {
+        if (window.console && console.error) console.error("The table " + id + " failed; another one is shown", error);
+        this.failed(id, "The " + GameViews.LIST.find((v) => v.id === id).label + " table had a problem, so this is another one. Your game is not affected.");
+    }
+
     /** The classic table of a big game reports that it cannot go on: the new one takes over, if it still works. */
     classicFailed(error) {
         if (window.console && console.error) console.error("The classic table failed; the new one is shown", error);
@@ -182,9 +240,13 @@ class GameViews {
     /** Shows the other table for now; what the player chose stays saved for the next game. */
     failed(id, message) {
         this.broken[id] = true;
-        const other = GameViews.other(id), helps = this.works(other);
-        if (this.current !== id)
+        const other = this.instead(id), helps = this.works(other);
+        if (this.current !== id) {
+            if (id === "3d" && this.awaiting && this.ui.chatBox)
+                this.ui.chatBox.appendMessage("The 3D table could not be shown here. Your game is not affected.", "warningMessage");
+            this.awaiting = false;
             return this.showSwitch();
+        }
         if (helps)
             this.show(other);
         if (this.ui.chatBox)
@@ -201,7 +263,7 @@ class GameViews {
     }
 
     changed() {
-        if (this.current !== "new" || this.pending != null)
+        if (!this.drawn() || this.pending != null)
             return;
         this.pending = setTimeout(() => { this.pending = null; this.draw(); }, 60);
     }
@@ -223,7 +285,7 @@ class GameViews {
     }
 
     draw() {
-        if (this.current !== "new" || !this.ui.gameUiInitialized || this.ui.replaySeeking)
+        if (!this.drawn() || !this.ui.gameUiInitialized || this.ui.replaySeeking)
             return;
         try {
             const alertBox = this.ui.alertBox;
@@ -234,8 +296,7 @@ class GameViews {
             this.waitABit(model);
             this.view.draw(model);
         } catch (e) {
-            if (window.console && console.error) console.error("The new table failed; the classic one is shown", e);
-            this.failed("new", "The Art table had a problem, so this is the classic table. Your game is not affected.");
+            this.broke(this.current, e);
         }
     }
 }

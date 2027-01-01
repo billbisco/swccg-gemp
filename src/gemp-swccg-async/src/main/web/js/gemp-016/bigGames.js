@@ -11,12 +11,12 @@ var BigGames = {
     savedTable: function (big, store) {
         var saved = null;
         try { saved = (store || window.localStorage).getItem(big ? "gempTableViewBig" : "gempTableView"); } catch (e) { /* the usual one */ }
-        return saved === "new" || saved === "original" ? saved : big || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
+        return saved === "new" || saved === "original" || saved === "3d" ? saved : big || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
     },
-    /** The table that the address asks for (?view=classic or new), else the saved one. */
+    /** The table that the address asks for (?view=classic, new or 3d), else the saved one. */
     wantedTable: function (big, search, store) {
-        var asked = /[?&]view=(classic|original|new)(&|$)/.exec(search || "");
-        return asked == null ? BigGames.savedTable(big, store) : asked[1] === "new" ? "new" : "original";
+        var asked = /[?&]view=(classic|original|new|3d)(&|$)/.exec(search || "");
+        return asked == null ? BigGames.savedTable(big, store) : asked[1] === "classic" ? "original" : asked[1];
     },
     saveTable: function (big, id, store) {
         try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }

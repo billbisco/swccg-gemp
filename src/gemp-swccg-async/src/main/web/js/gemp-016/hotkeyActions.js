@@ -320,7 +320,7 @@ class GameHotkeys {
     }
 
     isNew() {
-        return !!window.gameViews && window.gameViews.current === "new";
+        return !!window.gameViews && window.gameViews.current !== "original";
     }
 
     /** The windows in which the game asks its questions. */
