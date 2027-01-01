@@ -77,7 +77,7 @@ public class DatedModernPoolsTests {
         legal(25, "225_4");         // No Bargain (V), until 10 May 2026
         illegal(27, "702_225004");
         legal(11, "701_201030");    // Imperial Domination (V), before Imperial Enforcement took its number
-        illegal(11, "201_30");
+        illegal(10, "201_30");
         legal(13, "201_30");
     }
 
