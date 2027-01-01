@@ -42,9 +42,9 @@ class FormatAbout {
         });
     }
 
+    /** The wiki explains a format; where it has no page, GEMP's own definition does. */
     static links(format) {
-        return [format.wiki ? {text: "On the wiki", href: FormatPicker.wikiPage(format.wiki)} : null, {text: "Sets, banned cards and rules", href: "formats.html?format=" + format.code},
-            {text: "Compare with another format", href: "formats.html#help/formats?" + "compare=" + encodeURIComponent(format.code)}].filter(Boolean);
+        return [FormatPicker.more(format)];
     }
 }
 window.FormatAbout = FormatAbout;
