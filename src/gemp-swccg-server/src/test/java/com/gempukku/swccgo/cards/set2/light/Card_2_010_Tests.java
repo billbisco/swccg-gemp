@@ -40,7 +40,7 @@ public class Card_2_010_Tests {
     public void HunchbackStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("hunchback").getBlueprint();
-        
+
         assertEquals("Hunchback", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

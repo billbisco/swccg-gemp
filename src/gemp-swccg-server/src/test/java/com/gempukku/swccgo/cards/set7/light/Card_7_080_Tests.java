@@ -46,7 +46,7 @@ public class Card_7_080_Tests {
     public void WeaponsDisplayStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("weaponsDisplay").getBlueprint();
-        
+
         assertEquals("Weapons Display", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

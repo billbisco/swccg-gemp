@@ -53,7 +53,7 @@ public class Card_8_062_Tests {
     public void ThisIsAbsolutelyRightStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("absolutely").getBlueprint();
-        
+
         assertEquals("This Is Absolutely Right", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

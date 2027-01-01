@@ -50,7 +50,7 @@ public class Card_601_090_Tests {
     public void MaraJadeWithLightsaberStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("mara").getBlueprint();
-        
+
         assertEquals("Mara Jade With Lightsaber", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

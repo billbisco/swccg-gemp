@@ -44,7 +44,7 @@ public class Card_6_062_Tests {
     public void ChokeStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("choke").getBlueprint();
-        
+
         assertEquals("Choke", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -38,7 +38,7 @@ public class Card_1_233_Tests {
     public void YourEyesCanDeceiveYouStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("yourEyesCanDeceiveYou").getBlueprint();
-        
+
         assertEquals("Your Eyes Can Deceive You", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

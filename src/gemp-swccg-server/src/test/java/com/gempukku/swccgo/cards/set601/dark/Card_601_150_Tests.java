@@ -48,7 +48,7 @@ public class Card_601_150_Tests {
     public void CoruscantPrivatePlatformStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("platform").getBlueprint();
-        
+
         assertEquals("Coruscant: Private Platform (Docking Bay)", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -68,7 +68,7 @@ public class Card1108_040o extends AbstractAlien {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
         if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)) {
             PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
-            
+
             GameTextActionId gameTextActionId = GameTextActionId.LEGACY__JQUILLE_V__DEPLOY_TO_SITE;
             String opponent = game.getOpponent(self.getOwner());
             int num = !GameConditions.isOncePerGame(game, self, gameTextActionId) ? 0 :

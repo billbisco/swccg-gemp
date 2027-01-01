@@ -55,7 +55,7 @@ public class Card221_043o1 extends AbstractUsedOrLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<>();
-        
+
         // Check condition(s)
         if (GameConditions.hasForcePile(game, playerId)) {
 
@@ -91,7 +91,7 @@ public class Card221_043o1 extends AbstractUsedOrLostInterrupt {
             );
             actions.add(action);
         }
-        
+
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
         Filter filterLukesLightsaber = Filters.and(Filters.opponents(self), Filters.Lukes_Lightsaber, Filters.weapon);
         if (GameConditions.canTarget(game, self, targetingReason, filterLukesLightsaber)) {

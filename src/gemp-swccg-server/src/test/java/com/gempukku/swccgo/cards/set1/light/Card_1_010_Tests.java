@@ -34,7 +34,7 @@ public class Card_1_010_Tests {
     public void GeneralDodonnaStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("generalDodonna").getBlueprint();
-        
+
         assertEquals("General Dodonna", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

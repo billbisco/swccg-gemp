@@ -59,7 +59,7 @@ public class Card_1_309_Tests {
     public void SandcrawlerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("crawler1").getBlueprint();
-        
+
         assertEquals("Sandcrawler", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

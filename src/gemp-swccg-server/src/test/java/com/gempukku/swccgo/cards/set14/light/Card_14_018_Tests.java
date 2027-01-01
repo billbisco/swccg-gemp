@@ -38,7 +38,7 @@ public class Card_14_018_Tests {
     public void MaceWinduJediMasterStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("maceWinduJediMaster").getBlueprint();
-        
+
         assertEquals("Mace Windu, Jedi Master", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

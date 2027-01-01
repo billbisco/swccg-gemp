@@ -52,7 +52,7 @@ public class Card_11_022_Tests {
     public void TheShieldIsDownStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("theShieldIsDown").getBlueprint();
-        
+
         assertEquals("The Shield Is Down!", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

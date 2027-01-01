@@ -44,7 +44,7 @@ public class Card_112_008_Tests {
     public void StunBlasterStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("stunBlaster").getBlueprint();
-        
+
         assertEquals("Stun Blaster", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

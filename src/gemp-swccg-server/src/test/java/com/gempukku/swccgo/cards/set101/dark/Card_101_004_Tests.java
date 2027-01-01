@@ -42,7 +42,7 @@ public class Card_101_004_Tests {
     public void DeathStarDockingControlRoomStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("controlRoom").getBlueprint();
-        
+
         assertEquals("Death Star: Docking Control Room 327", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

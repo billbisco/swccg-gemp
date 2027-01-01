@@ -38,7 +38,7 @@ public class Card1106_007o extends Card1106_007 {
                 || GameConditions.occupiesWith(game, self, playerId, 3, Filters.Cloud_City_site, Filters.alien))) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Peek at top 3 cards of Reserve Deck");
-            
+
             action.allowResponses("Peek at the top three cards of Reserve Deck",
                     new RespondablePlayCardEffect(action) {
                         @Override

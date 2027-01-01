@@ -50,7 +50,7 @@ public class Card_601_182_Tests {
     public void DS615StatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("ds615").getBlueprint();
-        
+
         assertEquals("DS-61-5", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

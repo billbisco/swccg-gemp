@@ -39,7 +39,7 @@ public class Card1115_062 extends AbstractAlien {
         setLore("Female spy and thief.");
         setGameText("May deploy Shada and [Virtual Set 15] No Bargain instead of Xizor with your [Reflections II] Objective. While that Effect on table, Force loss from your [Reflections II] Objective is +1 and, once per turn, may lose 1 Force to add a battle destiny anywhere. Immune to attrition < 4.");
         addKeywords(Keyword.FEMALE, Keyword.SPY, Keyword.THIEF);
-        
+
         addIcon(Icon.WARRIOR, 2);
     }
 

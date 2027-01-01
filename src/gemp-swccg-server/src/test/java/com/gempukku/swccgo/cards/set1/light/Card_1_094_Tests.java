@@ -37,7 +37,7 @@ public class Card_1_094_Tests {
     public void LeiasBackStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("leiasBack").getBlueprint();
-        
+
         assertEquals("Leia's Back", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

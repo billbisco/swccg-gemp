@@ -124,7 +124,7 @@ public class Card_601_157_Tests {
         for (String card : new String[]{"comlink", "caller", "maliss"}) assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card)));
         for (String card : new String[]{"tanks", "pack", "blaster"}) assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card)));
         if (chosen.length == 2) scn.DSChooseCards(scn.GetDSCard(chosen[0]), scn.GetDSCard(chosen[1]));
-        else { 
+        else {
             scn.DSChooseCard(scn.GetDSCard(chosen[0]));
             scn.DSChooseCard(scn.GetDSCard(chosen[0])); //the same again: no second card
         }

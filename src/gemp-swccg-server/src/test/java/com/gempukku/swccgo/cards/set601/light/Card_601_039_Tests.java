@@ -66,7 +66,7 @@ public class Card_601_039_Tests {
     public void AngerFearAggressionStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("afa").getBlueprint();
-        
+
         assertEquals("Anger, Fear, Aggression", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

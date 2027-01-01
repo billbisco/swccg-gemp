@@ -43,7 +43,7 @@ public class Card_101_002_Tests {
     public void LukePremiereIntroTwoPlayerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("luke").getBlueprint();
-        
+
         assertEquals("Luke", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

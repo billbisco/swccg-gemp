@@ -37,7 +37,7 @@ public class Card_4_126_Tests {
     public void LocationLocationLocationStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("locationLocationLocation").getBlueprint();
-        
+
         assertEquals("Location, Location, Location", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

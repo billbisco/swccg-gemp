@@ -40,7 +40,7 @@ public class Card_12_084_Tests {
     public void TatooineCoruscantStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("tatooine").getBlueprint();
-        
+
         assertEquals("Tatooine", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -41,7 +41,7 @@ public class Card_6_050_Tests {
     public void HiddenCompartmentStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("hiddenCompartment").getBlueprint();
-        
+
         assertEquals("Hidden Compartment", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

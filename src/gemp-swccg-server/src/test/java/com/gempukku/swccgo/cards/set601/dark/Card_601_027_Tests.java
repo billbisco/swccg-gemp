@@ -53,7 +53,7 @@ public class Card_601_027_Tests {
     public void SonicBombardmentStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("sonic").getBlueprint();
-        
+
         assertEquals("Sonic Bombardment", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

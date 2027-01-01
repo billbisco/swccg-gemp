@@ -482,7 +482,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                                     loseForceSubAction.appendEffect(
                                                             new LoseOneForceEffect(loseForceSubAction, card, 0, true, false, null, false));
                                                     subAction.stackSubAction(loseForceSubAction);
-                                                    
+
                                                     // Check other player next
                                                     paid(game, subAction, 1);
                                                 }

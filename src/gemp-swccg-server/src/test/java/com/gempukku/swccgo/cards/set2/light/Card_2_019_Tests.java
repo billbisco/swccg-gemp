@@ -63,7 +63,7 @@ public class Card_2_019_Tests {
     public void RebelTechStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("tech1").getBlueprint();
-        
+
         assertEquals("Rebel Tech", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.RESTRICTED_3, card.getUniqueness());

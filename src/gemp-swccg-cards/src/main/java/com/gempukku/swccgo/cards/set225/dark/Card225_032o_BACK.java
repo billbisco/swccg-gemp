@@ -136,7 +136,7 @@ public class Card225_032o_BACK extends AbstractObjective {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<>();
-        
+
         // While you occupy a Crait location, your Force drains at battlegrounds where you have two First Order characters are +1.
         Condition youOccupyACraitLocation = new OccupiesCondition(playerId, Filters.Crait_location);
         Filter battlegroundsWithTwoFirstOrderCharacters = Filters.and(Filters.battleground, Filters.occupiesWith(playerId, self, Filters.and(Filters.First_Order_character, Filters.with(self, Filters.First_Order_character))));
