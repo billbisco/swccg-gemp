@@ -77,6 +77,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 #senate .sb-used { border-color: #55637c; opacity: 0.55; }
 .sb-effect img { margin-top: -8px; }
 
+#senate .sb-taken { border: 2px solid var(--amber); }
+/* the printed rules: each side's Objective is on the table */
+#senate .sb-objective { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 2px 8px 2px 2px; border: 1px solid #55637c; border-radius: 5px; background: #131a27; text-align: left; line-height: 1.2; }
+#senate .sb-objective:hover { border-color: #fff; }
+.sb-side-1 .sb-objective { flex-direction: row-reverse; text-align: right !important; }
+#senate .sb-flipped { border-color: var(--mine); background: var(--mine-fill); }
+.sb-objective .sb-face { flex: none; width: 30px; height: 34px; border-radius: 3px; }
+.sb-objective span { flex: 1; min-width: 0; }
+.sb-objective b, .sb-objective i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sb-is-senator .sb-mark { background: #2b3446; font-weight: 500; }
+.sb-printed .sb-twist { display: none; }
+
 /* while the cards are played the pictures are small, and the senators large */
 @media (min-width: 701px) and (min-height: 801px) and (orientation: landscape) {
     :is([data-phase="position"], [data-phase="turn"]) .sb-side { display: grid; grid-template: minmax(0, 5fr) minmax(0, 7fr) / minmax(0, 5fr) minmax(0, 6fr); gap: 8px 14px; }
@@ -538,6 +550,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-state { flex-wrap: nowrap; gap: 0 7px; height: 22px; min-height: 0; overflow: hidden; font-size: 12px; white-space: nowrap; }
     #senate .sb-effect { flex: none; width: 19px; height: 20px; }
     .sb-fact:nth-child(3), .sb-fact:nth-child(4) { display: none; }
+    .sb-printed .sb-state { flex-wrap: wrap; height: auto; max-height: 50px; }
+    .sb-printed .sb-fact { display: none; }
+    .sb-printed .sb-objective + .sb-fact, .sb-printed .sb-fact + .sb-fact:nth-child(3) { display: inline; }
+    /* as many senators as they like: two rows, and while you choose they have the room of the pictures */
+    .sb-printed.sb-asked .sb-screen { display: none; }
+    .sb-packed { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #senate .sb-packed .sb-pod { height: 42px; }
+    .sb-packed .sb-is-senator .sb-mark { display: none; }
+    #senate .sb-objective { min-height: 28px; gap: 4px; padding: 1px 4px 1px 1px; }
+    .sb-objective .sb-face { width: 20px; height: 24px; }
+    .sb-objective b { display: none; }
+    .sb-objective i { font-size: 12px; }
     .sb-floor { gap: 3px; }
     .sb-pod { height: 62px; border-width: 1px; border-radius: 4px; }
     .sb-pol { min-width: 18px; padding: 0 4px; font-size: 14px; }

@@ -61,8 +61,8 @@ public final class SenateBattleView {
         view.put("target", table.getTarget());
         view.put("turn", table.getTurn() != null ? table.getTurn().getSeat() : null);
         view.put("proposer", table.getProposer() != null ? table.getProposer().getSeat() : null);
-        view.put("motion", motion(table.getMotion()));
-        view.put("next", motion(table.getNext()));
+        view.put("motion", motion(table, table.getMotion()));
+        view.put("next", motion(table, table.getNext()));
         view.put("tutorial", table.isTutorial());
         view.put("printed", table.isPrinted());
         view.put("finished", game.isFinished());
@@ -121,7 +121,7 @@ public final class SenateBattleView {
         return asked;
     }
 
-    private static Map<String, Object> motion(Motion motion) {
+    private static Map<String, Object> motion(SenateBattleTable table, Motion motion) {
         if (motion == null)
             return null;
         Twist twist = motion.getTwist();
@@ -132,8 +132,9 @@ public final class SenateBattleView {
         m.put("issue", motion.getIssue().getName());
         m.put("pro", motion.getPro().getId());
         m.put("resolution", motion.getResolution());
-        m.put("for", SenateBattleLeaders.agendas(motion.getAgendas(Position.FOR)));
-        m.put("against", SenateBattleLeaders.agendas(motion.getAgendas(Position.AGAINST)));
+        // by the printed rules nobody agrees or disagrees with a motion
+        m.put("for", table.isPrinted() ? List.of() : SenateBattleLeaders.agendas(motion.getAgendas(Position.FOR)));
+        m.put("against", table.isPrinted() ? List.of() : SenateBattleLeaders.agendas(motion.getAgendas(Position.AGAINST)));
         m.put("twist", twist == Twist.NONE ? null : twist.getName());
         m.put("twistId", twist == Twist.NONE ? null : twist.name());
         m.put("twistText", twist == Twist.NONE ? null : twist.getText());

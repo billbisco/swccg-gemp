@@ -66,7 +66,13 @@ public class PrintedSenateBattleProcess extends SenateBattleProcess {
     @Override
     protected void askForPosition(SwccgGame game, Delegation proposer) {
         _done.clear();
-        takePositions(game, proposer, Position.FOR);
+        Delegation other = _table.getOther(proposer);
+        proposer.setPosition(Position.FOR);
+        other.setPosition(Position.AGAINST);
+        note(game, "position", proposer, proposer.getName() + " proposes the motion, and will initiate the battle.").with("position", Position.FOR.getId());
+        _todo.add(g -> startTurn(g, proposer));
+        _todo.add(g -> startTurn(g, other));
+        _todo.add(this::rollCall);
     }
 
     // ---- deploying

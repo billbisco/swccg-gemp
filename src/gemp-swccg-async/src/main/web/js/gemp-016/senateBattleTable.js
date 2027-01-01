@@ -171,6 +171,8 @@ var SenateBattlePage = (function () {
     T.take = function (view) {
         var first = this.lastEvent === null, news;
         this.view = view;
+        this.printed = !!view.printed;
+        if (first) this.learnDecks();
         this.learn(view);
         news = L.pending(view.events, this.lastEvent || 0);
         if (first) {
@@ -254,10 +256,16 @@ var SenateBattlePage = (function () {
     };
     /** What each card does here, for the cards that are played: from the decks of the ten leaders. */
     T.learnCards = function () {
-        var texts = this.texts;
+        var that = this;
         $.ajax({ type: "GET", url: GEMP_SERVER + "/senatebattle/setup", data: getUrlParam("participantId") ? { participantId: getUrlParam("participantId") } : {}, dataType: "json", timeout: 20000, success: function (body) {
-            ((body || {}).leaders || []).forEach(function (l) { (l.deck || []).forEach(function (c) { texts[c.blueprintId] = c.text; }); });
+            that.leaders = (body || {}).leaders || [];
+            that.learnDecks();
         } });
+    };
+    /** Once it is known by which rules this game is played. */
+    T.learnDecks = function () {
+        var that = this;
+        if (this.view) (this.leaders || []).forEach(function (l) { ((that.printed ? l.printedDeck : l.deck) || []).forEach(function (c) { that.texts[c.blueprintId] = c.text; }); });
     };
     T.quiet = function () { this.caption(0, null); this.caption(1, null); };
     T.on_opening = function (e) { this.on_chair(e); };
@@ -274,6 +282,11 @@ var SenateBattlePage = (function () {
         this.big([e.card], { title: this.shown.motion.title, text: "\u201c" + (e.resolution || this.shown.motion.resolution) + "\u201d", large: true, over: "Motion " + this.shown.number });
     };
     T.on_position = function (e, i) {
+        if (this.printed) {
+            this.big([], { title: (this.view.sides[i].you ? "You propose" : this.nameOf(e.seat) + " proposes") + " this motion", text: (this.view.sides[i].you ? "You initiate" : "They initiate") + " the battle, after both turns.", side: i });
+            this.call("");
+            return;
+        }
         this.big([], { title: this.nameOf(e.seat) + (e.position === "for" ? " is for it" : " is against it"), side: i });
         this.call(this.view.sides[1 - i].name + (e.position === "for" ? " is against it." : " is for it."));
     };
@@ -291,6 +304,12 @@ var SenateBattlePage = (function () {
     T.on_effect = function (e, i) {
         this.big([e.card], { over: this.nameOf(e.seat) + " deploys", title: e.card.title, text: this.texts[e.card.blueprintId], side: i });
         this.call("");
+    };
+    T.on_flip = function (e, i) {
+        var o = this.shown.seats[e.seat].objective || {};
+        this.quiet();
+        this.big([e.card], { over: this.nameOf(e.seat) + (e.flipped ? " flips the Objective" : " loses the senators: it flips back"), title: o.title, large: true, side: i });
+        this.call(e.flipped ? "Its other side does more. It stays while there are 2 senators." : "3 senators flip it again.");
     };
     T.on_sense = function (e, i) {
         this.big([e.card], { over: this.nameOf(e.seat) + " draws destiny", pop: number(e.value != null ? e.value : e.card && e.card.destiny), text: this.words(e), side: i });
@@ -565,14 +584,21 @@ var SenateBattlePage = (function () {
         });
         this.buildScore();
         this.buildSum();
-        this.q(".sb-help-goal").innerHTML = "<b></b> Damage you do not satisfy is your score.";
-        this.q(".sb-help-goal b").textContent = "Least damage after " + v.target + " motions wins. If it is equal, the side that won more motions.";
+        this.root.querySelectorAll(".sb-help-goal").forEach(function (goal) {
+            goal.innerHTML = "<b></b> Damage you do not satisfy is your score.";
+            goal.querySelector("b").textContent = "Least damage after " + v.target + " motions wins. If it is equal, the side that won more motions.";
+        });
         this.coaching = this.playingSeat && !!v.tutorial && stored("senateTutorialSkipped") !== this.gameId;
         this.q(".sb-skip").hidden = !this.coaching;
         this.root.classList.toggle("sb-tutored", this.coaching);
-        this.helpDue = this.playingSeat && !v.tutorial && stored("senateBattleHelp") !== "seen";
+        this.root.classList.toggle("sb-printed", this.printed);
+        this.q(".sb-help-now").hidden = this.printed;
+        this.q(".sb-help-printed").hidden = !this.printed;
+        this.helpDue = this.playingSeat && !v.tutorial && stored(this.helpKey()) !== "seen";
         if (this.helpDue && !((v.decision || {}).ask === "bet" && window.innerWidth < 1000)) this.showHelp();
     };
+    /** The printed rules are explained once too, also to somebody who knows the others. */
+    T.helpKey = function () { return this.printed ? "senatePrintedHelp" : "senateBattleHelp"; };
     T.showHelp = function () { this.helpDue = false; this.q(".sb-help").hidden = false; };
 
     // ---- the tutorial: one tip at a time, beside what it speaks about; the rest is dimmed, but can still be clicked
@@ -716,6 +742,7 @@ var SenateBattlePage = (function () {
 
     // ---- the motion, a card to read
     T.motionLines = function (m) {
+        if (this.printed) return ["\u201c" + m.resolution + "\u201d", "The motion is what this battle is fought about. By the printed rules it changes no number."];
         return ["\u201c" + m.resolution + "\u201d", "Issue: " + String(m.issue || "").toLowerCase() + ".", "For: " + low(m["for"]) + ". Against: " + low(m.against) + ".", m.twist && m.twistText ? m.twist + ": " + m.twistText : null];
     };
     T.drawMotion = function () {
@@ -740,7 +767,13 @@ var SenateBattlePage = (function () {
         words.appendChild(el("p", "sb-issue", sentence(m.issue)));
         words.appendChild(el("p", "sb-resolution", m.resolution));
         var stands = words.appendChild(el("div", "sb-stands"));
-        ["for", "against"].forEach(function (p) {
+        if (this.printed) {
+            var by = positions.indexOf("for"), line = by < 0 ? null : stands.appendChild(el("p"));
+            if (line) {
+                line.dataset.side = this.view.sides[by].side;
+                line.appendChild(el("span", null, (this.view.sides[by].you ? "You propose it and initiate" : this.view.sides[by].name + " proposes it and initiates") + " the battle"));
+            }
+        } else ["for", "against"].forEach(function (p) {
             var i = positions.indexOf(p), row = stands.appendChild(el("p", null)), who;
             row.appendChild(el("b", null, p === "for" ? "For" : "Against"));
             row.appendChild(el("span", null, sentence(low(m[p]))));
@@ -782,11 +815,12 @@ var SenateBattlePage = (function () {
         });
     };
     T.drawState = function (box, s, now, places) {
-        var that = this, majority = now.politics > this.shown.seats[L.other(this.shown, s.seat)].politics, key = JSON.stringify([now.force, s.handCount, s.reserve, s.lost, majority, s.effects]);
+        var that = this, majority = now.politics > this.shown.seats[L.other(this.shown, s.seat)].politics, held = now.objective ? L.senators(this.shown, s.seat) : 0, key = JSON.stringify([now.force, s.handCount, s.reserve, s.lost, majority, s.effects, now.objective, held]);
         if (box.dataset.key === key) return;
         box.dataset.key = key;
         clear(box);
         function fact(name, value, title) { var f = box.appendChild(el("span", "sb-fact", name + " ")); f.title = title; f.appendChild(el("b", null, number(value))); }
+        if (now.objective) this.drawObjective(box, s, now.objective, held);
         fact("Force", now.force, "Force to use this motion");
         fact("Hand", s.handCount, "Cards in hand");
         fact("Reserve", s.reserve, "Cards in the Reserve Deck");
@@ -801,15 +835,30 @@ var SenateBattlePage = (function () {
             var chip = box.appendChild(el("button", "sb-effect" + (f.used ? " sb-used" : "")));
             chip.appendChild(that.face(f.blueprintId, false));
             chip.setAttribute("aria-label", f.title);
+            if (f.senator) chip.classList.add("sb-taken");
             var lines = [f.text, f.senator ? (that.names[L.cardId(f.senator)] || f.senator.name || f.senator) + " is on it." : null, f.used ? "Used." : null];
             that.inspectable(chip, f, lines);
             chip.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(f, f.title, lines); });
         });
     };
+    /** The Objective of a side, and how near it is to flipping. */
+    T.drawObjective = function (box, s, o, held) {
+        var that = this, button = box.appendChild(el("button", "sb-objective" + (o.flipped ? " sb-flipped" : ""))), agenda = s.side === "LIGHT" ? "peace" : "blockade";
+        var words = (o.flipped ? "Flipped, " + L.count(held, "senator") : held + " of 3 senators");
+        var lines = [o.text, o.flipped ? "It flips back with fewer than 2 senators." : "Now: " + held + ". It flips with 3 senators, or with 2 if one of them has a " + agenda + " agenda."];
+        button.appendChild(this.face(o.blueprintId, false));
+        var text = button.appendChild(el("span"));
+        text.appendChild(el("b", null, o.title));
+        text.appendChild(el("i", null, words));
+        button.setAttribute("aria-label", "Objective: " + o.title + ". " + words);
+        this.inspectable(button, { blueprintId: o.blueprintId }, lines);
+        button.addEventListener("click", function (e) { e.stopPropagation(); that.openCard({ blueprintId: o.blueprintId }, o.title, lines); });
+    };
     /** What a senator's place on this motion is called: [class, word, short word, explanation]. */
     T.mark = function (d) {
         if (d.crossed) return ["crossed", "Crossed", "Over", "Has crossed the floor: its politics count for the other side."];
         if (d.discredited || d.silenced && d.politics === 0) return ["silent", "Discredited", "0", "Politics 0 and no game text this motion."];
+        if (this.printed) return d.senator ? ["senator", "Senator", "Sen.", "A senator: counts for the Objective."] : null;
         if (d.standing === "torn" && d.leader) return null;
         if (d.standing === "torn" && d.whipped) return ["whipped", "Whipped", "Whip", "Disagrees, but was whipped: stays for this motion."];
         if (d.standing === "torn") return ["torn", "Will leave", "Leaves", "Disagrees: goes over to the other side when the battle begins, unless you whip this senator."];
@@ -827,6 +876,7 @@ var SenateBattlePage = (function () {
         box.querySelectorAll("[data-card]").forEach(function (n) { had[n.dataset.card] = n.querySelector(".sb-pol").textContent; });
         clear(box);
         box.classList.toggle("sb-crowded", list.length > 4);
+        box.classList.toggle("sb-packed", this.printed && list.length > 4);
         list.forEach(function (x) {
             var d = x.senator, mark = that.mark(d), options = can[d.cardId], pod = el("button", "sb-pod" + (mark ? " sb-is-" + mark[0] : "") + (had[d.cardId] === undefined && that.arriving !== d.cardId ? " sb-arrives" : "") + (that.walker && that.walker.to && that.walker.to.dataset.card === String(d.cardId) ? " sb-away" : ""));
             var img = pod.appendChild(el("img")), printed = d.printedPolitics, pol, home = that.view.sides[that.indexOf(x.home)];
@@ -843,7 +893,7 @@ var SenateBattlePage = (function () {
             if (options) pod.classList.add("sb-can");
             pod.setAttribute("aria-label", d.name + ", politics " + number(d.politics) + (d.forfeit != null ? ", forfeit " + number(d.forfeit) : "") + (mark ? ". " + mark[3] : ""));
             var lines = function () {
-                return ["Politics " + number(d.politics) + (printed != null && printed !== d.politics ? " (printed " + number(printed) + ")" : "") + ", ability " + number(d.ability) + ", forfeit " + number(d.forfeit) + ".", mark ? mark[3] : null,
+                return ["Politics " + number(d.politics) + (printed != null && printed !== d.politics ? " (printed " + number(printed) + ")" : "") + ", ability " + number(d.ability) + ", forfeit " + number(d.forfeit) + ".", mark ? mark[3] : null, that.printed && !d.senator ? "Not a senator: does not count for the Objective." : null,
                     d.agendas && d.agendas.length ? "Agenda: " + low(d.agendas) + "." : null, that.beliefs(d), d.leader ? "The leader never leaves the Senate and is never forfeited." : null, d.text ? (d.textActive === false ? "Not active now: " : "") + d.text : null];
             };
             that.inspectable(pod, d, lines);
@@ -1012,6 +1062,7 @@ var SenateBattlePage = (function () {
         return [(L.barred(c) || {}).text, where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
             c["short"],
             p ? "Ability " + number(p.ability) + ", forfeit " + number(p.forfeit) + "." : c.when ? sentence(c.when) + (c.cost ? ", " + c.cost + " Force" : "") + "." : null,
+            p && this.printed ? p.senator ? "A senator: counts for your Objective." : "Not a senator: does not count for your Objective." : null,
             (p && c.cost != null ? "Deploy: " + c.cost + " Force. " : "") + (c.destiny != null ? "Destiny " + number(c.destiny) + "." : "")];
     };
     T.drawHand = function (places) {
@@ -1027,7 +1078,7 @@ var SenateBattlePage = (function () {
             card.dataset.hand = c.cardId;
             // always in sight: what a senator brings, and what each card costs
             var p = c.politician, where = p && position ? L.stance(p, that.shown.motion, position) : "plain", brings = p ? L.brings(p, where) : null;
-            if (p) card.appendChild(el("span", "sb-card-mark sb-is-" + where, where === "torn" ? "Will leave" : "+" + number(brings) + " politics"));
+            if (p) card.appendChild(el("span", "sb-card-mark sb-is-" + where, where === "torn" ? "Will leave" : "+" + number(brings) + (that.printed && p.senator ? " senator" : " politics")));
             card.appendChild(el("span", "sb-card-title", p ? L.shortName(p.name) : c.title));
             var foot = card.appendChild(el("div", "sb-card-foot")), price = L.price(c.cost);
             if (options) {
@@ -1385,7 +1436,7 @@ var SenateBattlePage = (function () {
                 that.panel("chat", true);
             });
         });
-        function helpSeen() { that.q(".sb-help").hidden = true; stored("senateBattleHelp", "seen"); }
+        function helpSeen() { that.q(".sb-help").hidden = true; stored(that.helpKey(), "seen"); }
         this.q(".sb-tool-help").addEventListener("click", function () { var h = that.q(".sb-help"); if (h.hidden) h.hidden = false; else helpSeen(); });
         this.q(".sb-help-ok").addEventListener("click", helpSeen);
         this.q(".sb-coach-next").addEventListener("click", function (e) { e.stopPropagation(); that.coachNext(); });

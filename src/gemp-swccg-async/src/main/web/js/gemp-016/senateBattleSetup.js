@@ -20,7 +20,7 @@ var SenateBattleSetup = {
         }
         saved = saved && typeof saved === "object" ? saved : {};
         return {leader: saved.leader || null, opponent: saved.opponent || SenateBattleSetup.RANDOM,
-            quick: saved.quick === true, stakes: saved.stakes === "fun" ? "fun" : "credits", isPrivate: saved.isPrivate === true};
+            quick: saved.quick === true, stakes: saved.stakes === "fun" ? "fun" : "credits", isPrivate: saved.isPrivate === true, printed: saved.printed === true};
     },
 
     save: function (storage, choices) {
@@ -70,7 +70,12 @@ var SenateBattleSetup = {
         var opponent = SenateBattleSetup.find(leaders, choices.opponent);
         return {leader: leader ? leader.id : null,
             opponent: opponent && leader && opponent.side !== leader.side ? opponent.id : SenateBattleSetup.RANDOM,
-            quick: choices.quick === true, stakes: choices.stakes === "fun" ? "fun" : "credits", isPrivate: choices.isPrivate === true};
+            quick: choices.quick === true, stakes: choices.stakes === "fun" ? "fun" : "credits", isPrivate: choices.isPrivate === true, printed: choices.printed === true};
+    },
+
+    /** Whether the game goes by the printed rules: only where the server offers them. */
+    byPrintedRules: function (choices, offered) {
+        return offered === true && choices.printed === true;
     },
 
     /** What is really played for: without a credit it is for fun, whatever was chosen. Unknown credits (null) don't matter. */
@@ -85,10 +90,13 @@ var SenateBattleSetup = {
     },
 
     /** What POST /senatebattle/start wants. */
-    request: function (choices, credits, participantId, tutorial) {
+    request: function (choices, credits, participantId, tutorial, printed) {
         var data = {leader: choices.leader, opponent: choices.opponent, quick: choices.quick ? "true" : "false",
             stakes: SenateBattleSetup.stakesFor(choices, credits), isPrivate: choices.isPrivate ? "true" : "false"};
-        if (tutorial)
+        if (printed) {
+            data.printed = "true";
+            data.stakes = "fun";
+        } else if (tutorial)
             data.tutorial = "true";
         if (participantId != null)
             data.participantId = participantId;
@@ -114,6 +122,11 @@ var SenateBattlePanel = Class.extend({
         this.panel = $("<div id='create-senate' class='table-form inner-table-form lightsaber-setup senate-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Senate Politics <span class='sabacc-beta-tag senate-beta-tag'>Beta</span></h1>");
         this.panel.append("<p class='play-subtitle'>A Star Wars CCG battle, fought with politics: win the motions, forfeit your senators, and take the least damage.</p>");
+        this.rulesCards = $("<div class='lightsaber-pair' role='radiogroup' aria-label='Rules'></div>");
+        this.rulesCards.append(this.option("senateRules", "now", "lightsaber-plain", "<b>Current rules</b><span>Conscience, whips and twists</span>"));
+        this.rulesCards.append(this.option("senateRules", "printed", "lightsaber-plain", "<b>Printed rules (trial)</b><span>Cards as printed, and both Objectives</span>"));
+        this.rulesPart = this.part("Rules", this.rulesCards).hide();
+        this.panel.append(this.rulesPart);
         this.leaderCards = $("<div class='lightsaber-duelists' role='radiogroup' aria-label='Your leader'></div>");
         this.about = $("<div class='lightsaber-about' aria-live='polite'></div>");
         this.panel.append(this.part("Your leader", this.leaderCards).append(this.about));
@@ -132,7 +145,7 @@ var SenateBattlePanel = Class.extend({
         this.result = $("<div class='play-form-result' role='status'></div>");
         this.panel.append(this.result);
         this.startButton = $("<button type='button' class='play-submit-button lightsaber-start'>Open the session</button>");
-        this.startButton.button().click(function () { that.start(that.isFirst); });
+        this.startButton.button().click(function () { that.start(that.isFirst && !that.isPrinted()); });
         this.startButton.button("disable");
         this.otherButton = $("<button type='button' class='senate-other-start'></button>");
         this.otherButton.click(function () { that.start(!that.isFirst); });
@@ -147,10 +160,16 @@ var SenateBattlePanel = Class.extend({
     /** The first game is the tutorial, and the other button skips it; later it is the other way round. */
     markTutorial: function () {
         this.isFirst = SenateBattleSetup.isFirstGame(this.storage);
-        this.firstNote.toggle(this.isFirst);
-        this.startButton.button("option", "label", this.isFirst ? "Start the tutorial" : "Open the session");
+        var printed = this.isPrinted();
+        this.firstNote.toggle(this.isFirst && !printed);
+        this.otherButton.toggle(!printed);
+        this.startButton.button("option", "label", this.isFirst && !printed ? "Start the tutorial" : "Open the session");
         this.otherButton.text(this.isFirst ? "Skip the tutorial" : "Play the tutorial");
         this.otherButton.prop("disabled", !this.leaders.length);
+    },
+
+    isPrinted: function () {
+        return SenateBattleSetup.byPrintedRules(this.choices, this.offersPrinted);
     },
 
     part: function (label, content) {
@@ -206,6 +225,8 @@ var SenateBattlePanel = Class.extend({
             timeout: 20000,
             success: function (body) {
                 that.credits = body && typeof body.credits === "number" ? body.credits : null;
+                that.offersPrinted = !!body && body.printed === true;
+                that.rulesPart.toggle(that.offersPrinted);
                 if (that.leaders.length) {
                     that.mark();
                     return;
@@ -265,14 +286,15 @@ var SenateBattlePanel = Class.extend({
         if (!leader)
             return;
         this.about.append($("<div class='lightsaber-about-name'></div>").append($("<b></b>").text(leader.name)).append($("<span></span>").text(leader.world)));
-        this.about.append($("<div class='lightsaber-perk'></div>").text(leader.about));
+        this.about.append($("<div class='lightsaber-perk'></div>").text(this.isPrinted() ? leader.printedAbout : leader.about));
         this.about.append($("<div class='lightsaber-blurb'></div>").text(leader.blurb));
-        if (leader.deck && leader.deck.length)
-            this.drawDeck(leader);
+        var deck = this.isPrinted() ? leader.printedDeck : leader.deck;
+        if (deck && deck.length)
+            this.drawDeck(deck);
     },
 
     /** "Show the deck", and the deck when it is open: it stays open to compare the leaders. */
-    drawDeck: function (leader) {
+    drawDeck: function (deck) {
         var that = this;
         var box = $("<div class='lightsaber-deck' id='senateDeck'></div>").toggle(this.deckOpen);
         var label = function () { return that.deckOpen ? "Hide the deck" : "Show the deck"; };
@@ -281,11 +303,11 @@ var SenateBattlePanel = Class.extend({
             that.deckOpen = !that.deckOpen;
             button.text(label()).attr("aria-expanded", String(that.deckOpen));
             if (that.deckOpen && box.is(":empty"))
-                that.fillDeck(box, leader.deck);
+                that.fillDeck(box, deck);
             box.toggle(that.deckOpen);
         });
         if (this.deckOpen)
-            this.fillDeck(box, leader.deck);
+            this.fillDeck(box, deck);
         this.about.append(button).append(box);
     },
 
@@ -347,13 +369,15 @@ var SenateBattlePanel = Class.extend({
             opponent: value(this.opponentCards, this.choices.opponent),
             quick: value(this.lengthCards, "full") === "quick",
             // without credits "For fun" was not your choice: keep what you had chosen for when you have some again
-            stakes: broke ? this.choices.stakes : value(this.stakesCards, "credits"),
-            isPrivate: !!this.privateBox.find("input").prop("checked")
+            stakes: broke || this.isPrinted() ? this.choices.stakes : value(this.stakesCards, "credits"),
+            isPrivate: !!this.privateBox.find("input").prop("checked"),
+            printed: value(this.rulesCards, "now") === "printed"
         };
         this.choices = this.leaders.length ? SenateBattleSetup.settle(choices, this.leaders) : choices;
         SenateBattleSetup.save(this.storage, this.choices);
         this.say("");
         this.mark();
+        this.markTutorial();
     },
 
     /** Shows the choices on the page. */
@@ -374,16 +398,20 @@ var SenateBattlePanel = Class.extend({
         show(this.leaderCards, choices.leader);
         show(this.opponentCards, choices.opponent);
         show(this.lengthCards, choices.quick ? "quick" : "full");
-        show(this.stakesCards, SenateBattleSetup.stakesFor(choices, this.credits));
-        var broke = this.credits != null && this.credits < 1;
+        var printed = this.isPrinted();
+        show(this.rulesCards, printed ? "printed" : "now");
+        show(this.stakesCards, printed ? "fun" : SenateBattleSetup.stakesFor(choices, this.credits));
+        // the trial is only for fun
+        var broke = printed || (this.credits != null && this.credits < 1);
         var credits = this.stakesCards.find("input[value=credits]");
         credits.prop("disabled", broke);
         credits.closest(".lightsaber-option").toggleClass("lightsaber-off", broke);
-        this.stakesCards.find(".lightsaber-credits").text(SenateBattleSetup.creditsText(this.credits));
+        this.stakesCards.find(".lightsaber-credits").text(printed ? "Not in the trial" : SenateBattleSetup.creditsText(this.credits));
         this.privateBox.find("input").prop("checked", choices.isPrivate);
         this.panel.toggleClass("lightsaber-dark", !!leader && leader.side === "DARK");
-        if (this.drawnAbout !== leader) {
+        if (this.drawnAbout !== leader || this.drawnPrinted !== printed) {
             this.drawnAbout = leader;
+            this.drawnPrinted = printed;
             this.drawAbout(leader);
         }
     },
@@ -418,7 +446,7 @@ var SenateBattlePanel = Class.extend({
         $.ajax({
             type: "POST",
             url: GEMP_SERVER + "/senatebattle/start",
-            data: SenateBattleSetup.request(this.choices, this.credits, getUrlParam("participantId"), tutorial),
+            data: SenateBattleSetup.request(this.choices, this.credits, getUrlParam("participantId"), tutorial, this.isPrinted()),
             dataType: "json",
             timeout: 30000,
             success: function (body) {

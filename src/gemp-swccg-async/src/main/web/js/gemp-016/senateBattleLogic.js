@@ -54,8 +54,11 @@ var SenateBattleLogic = (function () {
     var FACES = {
         "12_22": "amidala", "12_28": "palpatine", "12_30": "valorum", "12_34": "yarua", "12_8": "horox-ryyder", "12_15": "mas-amedda", "12_27": "sei-taria", "12_32": "tendau-bendon",
         "12_11": "liana-merian", "13_42": "sio-bibble", "1_17": "leia", "12_110": "lott-dod", "12_113": "orn-free-taa", "12_97": "aks-moe", "12_116": "passel-argente", "12_123": "toonbuck-toora",
-        "12_98": "baskol-yeesrim", "12_105": "edcel-bar-gane", "12_122": "tikkes", "12_126": "yeb-yeb-ademthorn", "12_117": "rune-haako"
+        "12_98": "baskol-yeesrim", "12_105": "edcel-bar-gane", "12_122": "tikkes", "12_126": "yeb-yeb-ademthorn", "12_117": "rune-haako",
+        "8_22": "mon-mothma", "12_3": "guard-light", "1_179": "tarkin", "1_164": "motti", "12_100": "guard-dark"
     };
+    /** The Objectives of the printed rules, front and back. */
+    var OBJECTIVES = { "12_88": ["Plead My Case To The Senate", "Sanity And Compassion"], "12_179": ["My Lord, Is That Legal?", "I Will Make It Legal"] };
     /** What the server may have changed of a side by an event. */
     var NUMBERS = ["damage", "force", "politics", "ability", "destiny", "attrition", "battleDamage"];
     var ROWS = [[50, 10], [62, 13], [74, 16], [86, 19]];
@@ -78,7 +81,7 @@ var SenateBattleLogic = (function () {
         return words.slice(0, n).join(" ").replace(/( by|:)$/, "");
     }
     /** A senator's name without the title, where there is little room. */
-    function shortName(name) { return String(name || "").replace(/^(Queen|Senator|Chancellor|Supreme Chancellor) /, ""); }
+    function shortName(name) { return String(name || "").replace(/^(Queen|Senator|Chancellor|Supreme Chancellor|Grand Moff|Admiral) /, ""); }
 
     /** How long an event is on, in milliseconds: long enough to read what is said. */
     function time(e) {
@@ -93,6 +96,7 @@ var SenateBattleLogic = (function () {
             case "motion": ms = 4200; break;
             case "position": ms = 1900; break;
             case "card": ms = 2700; break;
+            case "flip": ms = 3600; break;
             case "text": case "effect": case "sense": case "look": case "initiative": ms = 2600; break;
             case "destiny": ms = 2100; break;
             case "change": case "cancelled": case "note": ms = 1700; break;
@@ -115,6 +119,7 @@ var SenateBattleLogic = (function () {
         (view.sides || []).forEach(function (s) {
             var now = shown.seats[s.seat] = { position: s.position || null, majority: !!s.majority, total: s.total, draws: s.battleDestinies, drawn: [], floor: (s.floor || []).map(copy) };
             NUMBERS.forEach(function (n) { now[n] = s[n] || 0; });
+            if (s.objective) now.objective = objective(s.objective.blueprintId, !!s.objective.flipped, s.objective);
         });
         // the destinies of this battle, from what has happened
         var since = 0;
@@ -124,6 +129,13 @@ var SenateBattleLogic = (function () {
         if (/^(position|turn)$/.test(view.phase)) Object.keys(shown.seats).forEach(function (seat) { shown.seats[seat].drawn = []; shown.seats[seat].waiting = null; });
         return shown;
     }
+    /** An Objective with this side up; its text is known only for the side that is up at the server. */
+    function objective(blueprintId, flipped, known) {
+        var front = String(blueprintId).replace("_BACK", "");
+        return { front: front, blueprintId: front + (flipped ? "_BACK" : ""), flipped: flipped, title: (OBJECTIVES[front] || [])[flipped ? 1 : 0] || "", text: known && !!known.flipped === flipped ? known.text : "" };
+    }
+    /** Who counts for the Objective of a side: the senators on its side of the floor. */
+    function senators(shown, seat) { return standing(shown, seat).filter(function (x) { return x.senator.senator; }).length; }
     function results(events) {
         var out = {};
         (events || []).forEach(function (e) { if (e.type === "result") out[e.motion] = { winner: e.winner || null, carried: !!e.carried, headline: e.headline }; });
@@ -143,6 +155,7 @@ var SenateBattleLogic = (function () {
             s.majority = false;
             s.drawn = [];
             s.floor = s.floor.filter(function (d) { return d.leader; });
+            if (s.objective) s.objective = objective(s.objective.front, false, ((view.sides || []).filter(function (x) { return x.seat === seat; })[0] || {}).objective);
         });
         return shown;
     }
@@ -260,6 +273,9 @@ var SenateBattleLogic = (function () {
                 });
                 break;
             case "turn": shown.phase = "turn"; break;
+            case "flip":
+                if (mine && mine.objective) mine.objective = objective(mine.objective.front, !!e.flipped, ((view.sides || []).filter(function (x) { return x.seat === e.seat; })[0] || {}).objective);
+                break;
             case "deploy":
                 if (mine && !who) {
                     var made = inView(view, e.actor), blueprintId = (e.card || {}).blueprintId;
@@ -372,7 +388,7 @@ var SenateBattleLogic = (function () {
     }
 
     var api = { NEWS: NEWS, SEATS: SEATS, number: number, signed: signed, count: count, pending: pending, newestId: newestId, shortName: shortName, shared: shared, destinyOf: destinyOf, portraitOf: portraitOf, time: time, shownFrom: shownFrom, shownAtStart: shownAtStart,
-        find: find, other: other, standing: standing, stance: stance, outlook: outlook, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
+        find: find, other: other, senators: senators, standing: standing, stance: stance, outlook: outlook, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
         barred: barred, brings: brings, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
     if (typeof module !== "undefined" && module.exports)
         module.exports = api;
