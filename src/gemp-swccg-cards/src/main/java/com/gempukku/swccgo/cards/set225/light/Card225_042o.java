@@ -85,7 +85,7 @@ public class Card225_042o extends AbstractLostInterrupt {
         gameTextActionId = GameTextActionId.COURAGE_OF_A_SKYWALKER__RETRIEVE_ANAKINS_LIGHTSABER;
         // Check condition(s)
         if (GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)) {
-            
+
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Retrieve Anakin's Lightsaber");
 

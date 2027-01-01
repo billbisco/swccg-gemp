@@ -74,7 +74,7 @@ public class Card1109_002o extends AbstractCombatVehicle {
 
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattle(game, self)
-                
+
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Target character or AT-ST");

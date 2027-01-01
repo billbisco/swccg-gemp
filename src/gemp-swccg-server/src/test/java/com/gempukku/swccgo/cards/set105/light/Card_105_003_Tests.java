@@ -40,7 +40,7 @@ public class Card_105_003_Tests {
     public void XwingAssaultSquadronStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("xwingAssaultSquadron").getBlueprint();
-        
+
         assertEquals("X-wing Assault Squadron", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

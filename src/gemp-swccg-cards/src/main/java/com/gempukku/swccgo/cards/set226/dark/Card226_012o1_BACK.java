@@ -61,7 +61,7 @@ public class Card226_012o1_BACK extends AbstractObjective {
                 "PC card image, 9 March 2026",
                 LocalDate.of(2026, 3, 9), LocalDate.of(2026, 9, 8)));
     }
-    
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
@@ -132,7 +132,7 @@ public class Card226_012o1_BACK extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
-        
+
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
 
@@ -185,7 +185,7 @@ public class Card226_012o1_BACK extends AbstractObjective {
                                             action.appendEffect(
                                                     new ModifyDestinyEffect(action, -1));
                                         }
-                                    }                                    
+                                    }
                                 }
                         )
                 );

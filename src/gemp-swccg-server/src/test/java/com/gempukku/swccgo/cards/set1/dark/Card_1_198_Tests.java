@@ -42,7 +42,7 @@ public class Card_1_198_Tests {
     public void WuherStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("wuher").getBlueprint();
-        
+
         assertEquals("Wuher", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

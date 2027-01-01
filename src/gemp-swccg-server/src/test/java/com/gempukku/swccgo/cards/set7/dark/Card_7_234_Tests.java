@@ -154,7 +154,7 @@ public class Card_7_234_Tests {
     public void OppressiveEnforcementStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("oppressiveEnforcement").getBlueprint();
-        
+
         assertEquals("Oppressive Enforcement", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -56,7 +56,7 @@ public class Card_601_250_Tests {
     public void OverseerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("overseer").getBlueprint();
-        
+
         assertEquals("Overseer", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

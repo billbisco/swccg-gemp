@@ -38,7 +38,7 @@ public class Card_1_025_Tests {
     public void R4E1StatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("r4E1").getBlueprint();
-        
+
         assertEquals("R4-E1 (Arfour-Eeone)", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

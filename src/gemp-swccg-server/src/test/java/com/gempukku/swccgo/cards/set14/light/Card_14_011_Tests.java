@@ -40,7 +40,7 @@ public class Card_14_011_Tests {
     public void GeneralJarJarStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("generalJarJar").getBlueprint();
-        
+
         assertEquals("General Jar Jar", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

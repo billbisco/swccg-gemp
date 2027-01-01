@@ -40,7 +40,7 @@ public class Card_12_103_Tests {
     public void DaultayDofineStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("daultayDofine").getBlueprint();
-        
+
         assertEquals("Daultay Dofine", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

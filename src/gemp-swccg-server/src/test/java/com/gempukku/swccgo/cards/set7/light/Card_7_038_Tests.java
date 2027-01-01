@@ -34,7 +34,7 @@ public class Card_7_038_Tests {
     public void RalltiirFreighterCaptainStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("ralltiirFreighterCaptain").getBlueprint();
-        
+
         assertEquals("Ralltiir Freighter Captain", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -40,7 +40,7 @@ public class Card_7_132_Tests {
     public void TatooineJawaCanyonStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("tatooineJawaCanyon").getBlueprint();
-        
+
         assertEquals("Tatooine: Jawa Canyon", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

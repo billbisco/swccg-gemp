@@ -64,7 +64,7 @@ public class Card_601_158_Tests {
     public void RebelLeadershipStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("leadership").getBlueprint();
-        
+
         assertEquals("Rebel Leadership", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

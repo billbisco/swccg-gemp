@@ -50,7 +50,7 @@ public class Card_9_134_Tests {
     public void YourDestinyStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("destiny").getBlueprint();
-        
+
         assertEquals("Your Destiny", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

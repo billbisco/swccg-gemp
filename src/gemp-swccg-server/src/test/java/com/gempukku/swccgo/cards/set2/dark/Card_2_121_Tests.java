@@ -40,7 +40,7 @@ public class Card_2_121_Tests {
     public void ImperialJusticeStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("imperialJustice").getBlueprint();
-        
+
         assertEquals("Imperial Justice", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

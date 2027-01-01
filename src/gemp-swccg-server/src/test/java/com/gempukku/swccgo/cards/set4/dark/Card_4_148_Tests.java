@@ -40,7 +40,7 @@ public class Card_4_148_Tests {
     public void SomethingHitUsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("somethingHitUs").getBlueprint();
-        
+
         assertEquals("Something Hit Us!", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -42,7 +42,7 @@ public class Card_12_056_Tests {
     public void BaselessAccusationsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("baselessAccusations").getBlueprint();
-        
+
         assertEquals("Baseless Accusations", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

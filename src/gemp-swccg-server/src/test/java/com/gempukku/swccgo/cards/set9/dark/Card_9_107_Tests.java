@@ -42,7 +42,7 @@ public class Card_9_107_Tests {
     public void DS1813StatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("dS1813").getBlueprint();
-        
+
         assertEquals("DS-181-3", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

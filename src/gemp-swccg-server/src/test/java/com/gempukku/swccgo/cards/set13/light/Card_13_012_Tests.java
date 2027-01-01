@@ -44,7 +44,7 @@ public class Card_13_012_Tests {
     public void DarthMaulsDemiseStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("darthMaulsDemise").getBlueprint();
-        
+
         assertEquals("Darth Maul's Demise", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

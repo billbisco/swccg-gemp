@@ -46,7 +46,7 @@ public class Card_601_031_Tests {
     public void AUselessGestureStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("gesture").getBlueprint();
-        
+
         assertEquals("A Useless Gesture", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

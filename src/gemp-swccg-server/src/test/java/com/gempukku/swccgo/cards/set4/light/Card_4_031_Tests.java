@@ -34,7 +34,7 @@ public class Card_4_031_Tests {
     public void PolarizedNegativePowerCouplingStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("polarizedNegativePowerCoupling").getBlueprint();
-        
+
         assertEquals("Polarized Negative Power Coupling", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -57,7 +57,7 @@ public class Card_601_041_Tests {
     public void CommuningStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("communing").getBlueprint();
-        
+
         assertEquals("Communing", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

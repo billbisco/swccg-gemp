@@ -85,7 +85,7 @@ public class Card_223_042_Tests {
     public void PassageToTheAlderaanSystemStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("passage").getBlueprint();
-        
+
         assertEquals("Passage To The Alderaan System", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

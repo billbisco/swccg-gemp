@@ -34,7 +34,7 @@ public class Card_10_012_Tests {
     public void MiraxTerrikStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("miraxTerrik").getBlueprint();
-        
+
         assertEquals("Mirax Terrik", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

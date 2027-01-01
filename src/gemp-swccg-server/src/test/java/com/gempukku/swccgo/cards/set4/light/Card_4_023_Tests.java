@@ -38,7 +38,7 @@ public class Card_4_023_Tests {
     public void FlashOfInsightStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("flashOfInsight").getBlueprint();
-        
+
         assertEquals("Flash Of Insight", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

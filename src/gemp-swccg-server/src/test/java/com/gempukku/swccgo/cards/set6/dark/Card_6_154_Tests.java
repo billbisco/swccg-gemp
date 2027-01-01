@@ -54,7 +54,7 @@ public class Card_6_154_Tests {
     public void HiddenWeaponsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("hiddenWeapons").getBlueprint();
-        
+
         assertEquals("Hidden Weapons", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

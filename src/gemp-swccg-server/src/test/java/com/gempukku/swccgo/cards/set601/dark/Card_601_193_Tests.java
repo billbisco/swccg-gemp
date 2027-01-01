@@ -55,7 +55,7 @@ public class Card_601_193_Tests {
     public void KuatDriveYardsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("kdy").getBlueprint();
-        
+
         assertEquals("Kuat Drive Yards", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

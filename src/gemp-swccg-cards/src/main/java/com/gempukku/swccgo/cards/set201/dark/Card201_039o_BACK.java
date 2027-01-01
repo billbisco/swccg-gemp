@@ -90,7 +90,7 @@ public class Card201_039o_BACK extends Card201_039_BACK {
             actions.add(action);
         }
 
-        
+
         return actions;
     }
 

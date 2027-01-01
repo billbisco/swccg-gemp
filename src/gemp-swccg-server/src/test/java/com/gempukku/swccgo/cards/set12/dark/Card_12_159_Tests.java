@@ -83,7 +83,7 @@ public class Card_12_159_Tests {
     public void SquabblingDelegatesStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("delegates").getBlueprint();
-        
+
         assertEquals("Squabbling Delegates", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

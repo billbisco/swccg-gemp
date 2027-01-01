@@ -59,7 +59,7 @@ public class Card_1_264_Tests {
     public void PhysicalChokeStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("choke").getBlueprint();
-        
+
         assertEquals("Physical Choke", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
