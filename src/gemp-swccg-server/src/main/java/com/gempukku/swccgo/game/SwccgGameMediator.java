@@ -540,6 +540,27 @@ public class SwccgGameMediator {
         _senateBattleInfo = senateBattleInfo;
     }
 
+    /** Makes this game an asteroid dogfight. Call before {@link #startGame()}. */
+    public void setAsteroidTable(com.gempukku.swccgo.logic.asteroid.AsteroidTable asteroidTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setAsteroidTable(asteroidTable);
+    }
+
+    /** The asteroid dogfight this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.asteroid.AsteroidTable getAsteroidTable() {
+        return _swccgoGame != null ? _swccgoGame.getAsteroidTable() : null;
+    }
+
+    private String _asteroidInfo;
+
+    /** What the page of a dogfight needs besides the dogfight itself (ships), as JSON; null for a normal game. */
+    public String getAsteroidInfo() {
+        return _asteroidInfo;
+    }
+
+    public void setAsteroidInfo(String asteroidInfo) {
+        _asteroidInfo = asteroidInfo;
+    }
+
     /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
@@ -1072,8 +1093,8 @@ public class SwccgGameMediator {
         // A lightsaber match gives only what winning or losing a duel or lightsaber combat gives, and only to the person
         if (!com.gempukku.swccgo.achievements.LightsaberAwards.atLightsaberTable(getLightsaberTable(), playerId, achievementId))
             return;
-        // Senate Politics gives none yet
-        if (getSenateTable() != null || getSenateBattleTable() != null)
+        // Senate Politics and Asteroid Dogfight give none yet
+        if (getSenateTable() != null || getSenateBattleTable() != null || getAsteroidTable() != null)
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));

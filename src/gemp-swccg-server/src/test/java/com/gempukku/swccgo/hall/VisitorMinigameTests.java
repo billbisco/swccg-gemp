@@ -35,7 +35,8 @@ public class VisitorMinigameTests {
                 _server.hallServer.createSabaccTable(_visitor, "rkik", "sabacc", null, null, null, null, true, false, true, false),
                 _server.hallServer.createPodrace(_visitor, "anakin", "sebulba", false, true, true),
                 _server.hallServer.createLightsaberCombat(_visitor, "luke", "vader", true, true, true),
-                _server.hallServer.createSenateBattle(_visitor, "amidala", "lottdod", true, true, true, true)};
+                _server.hallServer.createSenateBattle(_visitor, "amidala", "lottdod", true, true, true, true),
+                _server.hallServer.createAsteroidDogfight(_visitor, "han", "fel", true, true, true)};
         for (String gameId : games) {
             SwccgGameMediator game = _server.swccgoServer.getGameById(gameId);
             assertTrue(game.isPlayerPlaying(GUEST));

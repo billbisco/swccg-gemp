@@ -96,6 +96,7 @@ public final class GameSaveHeader {
         public static final String LIGHTSABER = "lightsaber";
         public static final String SENATE = "senate";
         public static final String SENATE_BATTLE = "senatebattle";
+        public static final String ASTEROIDS = "asteroids";
 
         /** One of the kinds above, or the kind of a table that can't be made again from this ("sabacc-campaign" ...). */
         public String kind;
@@ -109,7 +110,7 @@ public final class GameSaveHeader {
         public Integer balance;
         /** How many sites a lightsaber match moves through. */
         public Integer sites;
-        /** A first game of Senate Politics, with a prepared hand; null in any other. */
+        /** A first game of Senate Politics or Asteroid Dogfight, with a prepared hand; null in any other. */
         public Boolean tutorial;
         /** A game of Senate Politics by the printed rules; null in any other. */
         public Boolean printed;
@@ -129,7 +130,7 @@ public final class GameSaveHeader {
 
         public boolean canBeMadeAgain() {
             return SABACC.equals(kind) || PODRACE.equals(kind) || LIGHTSABER.equals(kind) || SENATE.equals(kind)
-                    || SENATE_BATTLE.equals(kind);
+                    || SENATE_BATTLE.equals(kind) || ASTEROIDS.equals(kind);
         }
     }
 

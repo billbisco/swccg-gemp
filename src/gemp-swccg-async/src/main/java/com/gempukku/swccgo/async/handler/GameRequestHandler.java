@@ -405,6 +405,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         // and a Senate battle
         if (gameMediator.getSenateBattleInfo() != null)
             gameState.setAttribute("senatebattle", gameMediator.getSenateBattleInfo());
+        // and an asteroid dogfight
+        if (gameMediator.getAsteroidInfo() != null)
+            gameState.setAttribute("asteroids", gameMediator.getAsteroidInfo());
         doc.appendChild(gameState);
 
         responseWriter.writeXmlResponse(doc);

@@ -72,7 +72,7 @@ var GameTab = {
 };
 
 // On a game's own page (not the Hall, and not a replay, which has no gameId)
-if (/\/(game|sabacc|podrace|lightsaber|senate|senate-battle)\.html$/.test(window.location.pathname))
+if (/\/(game|sabacc|podrace|lightsaber|senate|senate-battle|asteroids)\.html$/.test(window.location.pathname))
     GameTab.hold(getUrlParam("gameId"), getUrlParam("participantId"));
 
 // A story campaign's game inside the campaign's page (campaignHost.js): only then is there more to load

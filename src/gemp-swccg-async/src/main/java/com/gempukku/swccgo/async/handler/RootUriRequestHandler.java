@@ -48,6 +48,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final LightsaberRequestHandler _lightsaberRequestHandler;
     private final SenateRequestHandler _senateRequestHandler;
     private final SenateBattleRequestHandler _senateBattleRequestHandler;
+    private final AsteroidRequestHandler _asteroidRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -114,6 +115,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
         _senateRequestHandler = new SenateRequestHandler(context);
         _senateBattleRequestHandler = new SenateBattleRequestHandler(context);
+        _asteroidRequestHandler = new AsteroidRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -168,6 +170,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
     /** Senate Politics is open as a Beta; {@code senatebattle.enabled=false} in gemp-swccg.properties turns it off. */
     static boolean senateBattleEnabled() {
         String value = ApplicationConfiguration.getProperty("senatebattle.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Asteroid Dogfight is open as a Beta; {@code asteroids.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean asteroidsEnabled() {
+        String value = ApplicationConfiguration.getProperty("asteroids.enabled");
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
@@ -338,6 +346,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!lightsaberEnabled())
                     throw new HttpProcessingException(404);
                 _lightsaberRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lightsaber".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "asteroids")) {
+                if (!asteroidsEnabled())
+                    throw new HttpProcessingException(404);
+                _asteroidRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "asteroids".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "senatebattle")) {
                 // before "senate", which it starts with

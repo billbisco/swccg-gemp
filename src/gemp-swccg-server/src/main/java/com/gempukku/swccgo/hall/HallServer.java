@@ -1659,6 +1659,86 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Starts an Asteroid Dogfight: a GEMP game in which the player and one ship of the computer, always Light against
+     * Dark, fight in an asteroid field, for credits or for fun. Others may watch and chat unless it is private.
+     *
+     * @param player     the player
+     * @param shipId     the player's ship, an id of {@link com.gempukku.swccgo.asteroid.AsteroidShips}
+     * @param opponentId the computer's ship, or null, "" or "random" for any of the other side but the underdogs
+     * @param isForFun   true for nothing to bet; else the player bets credits before the game
+     * @param isPrivate  true for no spectators ("Private Mode")
+     * @param tutorial   true for a first game: for fun, with cards to learn from, and the page explains each step
+     * @return the game id
+     */
+    public String createAsteroidDogfight(Player player, String shipId, String opponentId, boolean isForFun, boolean isPrivate, boolean tutorial) throws HallException {
+        final boolean forFun = isForFun || tutorial;
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.asteroid.AsteroidShips ships = com.gempukku.swccgo.asteroid.AsteroidShips.get();
+        final com.gempukku.swccgo.asteroid.AsteroidShips.Entry ship = ships.byId(shipId);
+        if (ship == null)
+            throw new HallException("Choose your ship");
+        List<com.gempukku.swccgo.asteroid.AsteroidShips.Entry> others = ships.opponentsOf(ship);
+        final com.gempukku.swccgo.asteroid.AsteroidShips.Entry opponent;
+        if (opponentId == null || opponentId.trim().isEmpty() || "random".equalsIgnoreCase(opponentId.trim())) {
+            List<com.gempukku.swccgo.asteroid.AsteroidShips.Entry> equals = new ArrayList<>(others);
+            equals.removeIf(com.gempukku.swccgo.asteroid.AsteroidShips.Entry::isUnderdog);
+            opponent = equals.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(equals.size()));
+        } else
+            opponent = ships.byId(opponentId);
+        if (opponent == null)
+            throw new HallException("Choose an opponent");
+        if (!others.contains(opponent))
+            throw new HallException("Choose an opponent from the other side of the Force");
+        final com.gempukku.swccgo.stakes.CreditPurse purse = forFun ? null : purseFor(player, "Asteroid Dogfight");
+
+        final String opponentSeat = opponent.getSeatId();
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), ship.deck(ship.getPilotName() + "'s deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getPilotName() + "'s deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("asteroids");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = ship.getPilotName() + " vs " + opponent.getPilotName() + (tutorial ? " (tutorial)" : "");
+            final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = MiniGameTables.asteroids(ship, player.getName(), opponent,
+                    new com.gempukku.swccgo.asteroid.AsteroidPilots(), purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.ASTEROIDS, ship.getId(), opponent.getId(),
+                    com.gempukku.swccgo.logic.asteroid.AsteroidTable.GAME, purse);
+            table.setTutorial(tutorial);
+            if (tutorial)
+                record.tutorial = true;
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", ship.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("private", isPrivate);
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Asteroid Dogfight", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setAsteroidTable(table);
+                        mediator.setMiniGame(record);
+                        mediator.setAsteroidInfo(infoJson);
+                        if (table.getStakes() != null)
+                            mediator.addGameResultListener(table.getStakes());
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Asteroid Dogfight", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.asteroid.AsteroidAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** The player's credits to bet with, or an exception when there are none. */
     private com.gempukku.swccgo.stakes.CreditPurse purseFor(Player player, String game) throws HallException {
         com.gempukku.swccgo.stakes.CreditPurse purse = new com.gempukku.swccgo.stakes.CreditPurse(_collectionsManager, player, game);

@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
+import com.gempukku.swccgo.logic.timing.processes.asteroid.AsteroidGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartStoryGameProcess;
@@ -100,7 +101,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             _game.takeSnapshot("Start of game");
             // Create the first game process of the game, which is "Playing Starting Effects"
             // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
-            // ... or a single Podrace, a lightsaber match, or a Senate debate
+            // ... or a single Podrace, a lightsaber match, a Senate debate, or an asteroid dogfight
             _gameProcess = _game.getPodraceTable() != null
                     ? new PodraceGameProcess(_game.getPodraceTable())
                     : _game.getLightsaberTable() != null
@@ -109,6 +110,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                     ? new SenateGameProcess(_game.getSenateTable())
                     : _game.getSenateBattleTable() != null
                     ? _game.getSenateBattleTable() instanceof PrintedSenateBattleTable printed ? new PrintedSenateBattleProcess(printed) : new SenateBattleProcess(_game.getSenateBattleTable())
+                    : _game.getAsteroidTable() != null
+                    ? new AsteroidGameProcess(_game.getAsteroidTable())
                     : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
                     : _game.getGameState().getStory() != null

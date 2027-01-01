@@ -173,7 +173,7 @@ public class GameMetrics {
 
     private Watched watch(SwccgGameMediator game, String guestId) {
         if (game.getSabaccTable() != null || game.getPodraceTable() != null || game.getLightsaberTable() != null || game.getSenateTable() != null
-                || game.getSenateBattleTable() != null)
+                || game.getSenateBattleTable() != null || game.getAsteroidTable() != null)
             return null;
         Watched watched = new Watched(game, _clock.getAsLong());
         for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
