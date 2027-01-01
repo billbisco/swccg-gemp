@@ -59,6 +59,7 @@ var Visitor = {
         podrace: "In the full game the Podrace runs while your armies fight, and you draw race destiny just like this.",
         lightsaber: "In the full game Luke and Vader meet like this too, with a whole war around them.",
         asteroids: "In the full game, asteroids are one corner of a war over whole planets, and you draw asteroid destiny just like this.",
+        odds: "In the full game an insert works just like this, but nobody shows you the totals: you keep count of your deck yourself.",
         womphunt: "In the full game creatures prowl the table, and destiny decides their ferocity too."
     },
 

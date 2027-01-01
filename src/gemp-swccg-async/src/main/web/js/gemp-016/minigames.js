@@ -22,6 +22,10 @@ var Minigames = {
             line: "Two ships, one asteroid field. Shoot them down, or let the rocks do it.",
             teaches: "asteroid destiny, weapon destiny, maneuver and tracking",
             url: "/asteroids/start", start: { ship: "han", opponent: "fel", tutorial: "true", stakes: "fun" }, page: "asteroids.html", more: "hall.html?asteroids=1" },
+        { id: "odds", name: "Never Tell Me The Odds", image: "images/odds/card.webp", focus: "50% 40%",
+            line: "An insert ticks inside your deck. Droids have the numbers, but only the others can Force drain.",
+            teaches: "insert cards, destiny numbers, presence and Force drains",
+            url: "/odds/start", start: { side: "light", tutorial: "true", stakes: "fun" }, page: "odds.html", more: "odds.html", open: "/odds/setup" },
         { id: "womphunt", name: "Womp Hunt", image: "images/womphunt/t-16.jpg", focus: "50% 50%",
             line: "Take a T-16 through Beggar's Canyon and get the womp rats before they get the farmers.",
             teaches: "creatures don't attack vehicles, and ferocity destiny draws",
@@ -69,7 +73,7 @@ var Minigames = {
         if (getUrlParam("welcome") != null)
             $("h1").text("You're in. What do you want to play?");
         for (var i = 0; i < Minigames.LIST.length; i++)
-            box.append(Minigames.tile(Minigames.LIST[i], i === 0));
+            Minigames.place(box, Minigames.LIST[i], i === 0);
         Visitor.visit(function (who) {
             var guest = who == null || who.guest;
             $(".mg-guest").prop("hidden", !guest);
@@ -91,6 +95,16 @@ var Minigames = {
             Minigames.story();
             Minigames.seats();
         });
+    },
+
+    /** Puts a game's tile in the list; a game with "open" is shown only once the server answers there (it may be closed on this server). */
+    place: function (box, game, first) {
+        var tile = Minigames.tile(game, first);
+        box.append(tile);
+        if (!game.open)
+            return;
+        tile.hide();
+        $.ajax({ url: GEMP_SERVER + game.open, dataType: "json", timeout: 20000, success: function () { tile.show(); } });
     },
 
     /** People who wait for somebody at a table right now. */

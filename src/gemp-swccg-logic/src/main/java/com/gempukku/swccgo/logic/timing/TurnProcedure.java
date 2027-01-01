@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.asteroid.AsteroidGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.odds.OddsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartStoryGameProcess;
@@ -112,6 +113,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                     ? _game.getSenateBattleTable() instanceof PrintedSenateBattleTable printed ? new PrintedSenateBattleProcess(printed) : new SenateBattleProcess(_game.getSenateBattleTable())
                     : _game.getAsteroidTable() != null
                     ? new AsteroidGameProcess(_game.getAsteroidTable())
+                    : _game.getOddsTable() != null
+                    ? new OddsGameProcess(_game.getOddsTable())
                     : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
                     : _game.getGameState().getStory() != null

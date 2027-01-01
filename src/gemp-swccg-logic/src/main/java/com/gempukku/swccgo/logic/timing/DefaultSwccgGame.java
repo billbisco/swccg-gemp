@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
+import com.gempukku.swccgo.logic.odds.OddsTable;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
 import com.gempukku.swccgo.logic.senate.SenateTable;
@@ -75,6 +76,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private SenateTable _senateTable;
     private SenateBattleTable _senateBattleTable;
     private AsteroidTable _asteroidTable;
+    private OddsTable _oddsTable;
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
@@ -730,10 +732,38 @@ public class DefaultSwccgGame implements SwccgGame {
         gameWon(winner, reason);
     }
 
+    /**
+     * Makes this game Never Tell Me The Odds. Call before {@link #startGame()}.
+     * @param table the game's settings
+     */
+    public void setOddsTable(OddsTable table) {
+        _oddsTable = table;
+    }
+
+    @Override
+    public OddsTable getOddsTable() {
+        return _oddsTable;
+    }
+
+    @Override
+    public void endOddsTable(String winner, String reason) {
+        if (_finished)
+            return;
+        if (_gameState != null)
+            _gameState.sendMessage(reason);
+        String loser = getOpponent(winner);
+        if (_losers.get(loser) == null)
+            _losers.put(loser, "Lost Never Tell Me The Odds");
+        gameWon(winner, reason);
+    }
+
     @Override
     public void checkLifeForceDepleted() {
         // Force is only the fuel in a Podrace, a lightsaber match, a Senate debate or a dogfight; nobody is out for want of it
         if (_podraceTable != null || _lightsaberTable != null || _senateTable != null || _senateBattleTable != null || _asteroidTable != null)
+            return;
+        // Never Tell Me The Odds ends its own game when the last Life Force is lost
+        if (_oddsTable != null)
             return;
         // A sabacc table has no Life Force to lose: cards only move between the Reserve Deck, sabacc hand and Used Pile
         if (_sabaccTable != null)

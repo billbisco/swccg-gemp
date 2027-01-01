@@ -888,6 +888,16 @@ var GempSwccgHallUI = Class.extend({
             this.asteroidPanel = new AsteroidPanel(this);
             this.playSelectionPanel.append(this.asteroidPanel.choiceButton());
         }
+        // Never Tell Me The Odds: its choices are on its own page; shown where the server has it open
+        var oddsButton;
+        this.playSelectionPanel.append(oddsButton = $("<button type='button' id='create-odds-button' class='play-choice-button'><span class='play-choice-title'>"
+            + "<svg width='28' height='28' viewBox='0 0 42 42' style='flex:none' aria-hidden='true'>"
+            + "<rect x='6' y='9' width='20' height='27' rx='3' fill='#6b7d71'/><rect x='11' y='6' width='20' height='27' rx='3' fill='#98b3a1'/>"
+            + "<rect x='16' y='3' width='20' height='27' rx='3' fill='#ffb32e'/><text x='26' y='22' font-size='14' font-weight='700' text-anchor='middle' fill='#1b1303'>3</text></svg>"
+            + "<span>Never Tell Me The Odds</span><span class='sabacc-beta-tag senate-beta-tag'>Beta</span></span>"
+            + "<span class='play-subtitle'>An insert ticks inside your deck. Droids have the numbers, but only the others can Force drain.</span></button>")
+            .button().click(function () { window.location.href = "odds.html"; }).hide());
+        $.ajax({ url: GEMP_SERVER + "/odds/setup", dataType: "json", timeout: 20000, success: function () { oddsButton.show(); } });
         if (typeof WompHuntPanel !== "undefined" && WompHuntPanel) {
             this.wompHuntPanel = new WompHuntPanel(this);
             this.playSelectionPanel.append(this.wompHuntPanel.choiceButton());
@@ -4594,6 +4604,14 @@ var GempSwccgHallUI = Class.extend({
         this.asteroidGameIds[gameId] = true;
     },
 
+    markOddsGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.oddsGameIds == null)
+            this.oddsGameIds = {};
+        this.oddsGameIds[gameId] = true;
+    },
+
     /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate-battle.html" for a Senate battle, "senate.html" for a debate of its first version, else "game.html". */
     gamePage:function(gameId) {
         if (this.podraceGameIds != null && this.podraceGameIds[gameId])
@@ -4602,6 +4620,8 @@ var GempSwccgHallUI = Class.extend({
             return "lightsaber.html";
         if (this.asteroidGameIds != null && this.asteroidGameIds[gameId])
             return "asteroids.html";
+        if (this.oddsGameIds != null && this.oddsGameIds[gameId])
+            return "odds.html";
         if (this.senateBattleGameIds != null && this.senateBattleGameIds[gameId])
             return "senate-battle.html";
         if (this.senateGameIds != null && this.senateGameIds[gameId])
@@ -6085,6 +6105,9 @@ var GempSwccgHallUI = Class.extend({
                         } else if (table.getAttribute("formatCode") === "asteroids") {
                             gamePage = "asteroids.html";
                             this.markAsteroidGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "odds") {
+                            gamePage = "odds.html";
+                            this.markOddsGame(gameId);
                         } else if (table.getAttribute("formatCode") === "senatebattle") {
                             gamePage = "senate-battle.html";
                             this.markSenateBattleGame(gameId);

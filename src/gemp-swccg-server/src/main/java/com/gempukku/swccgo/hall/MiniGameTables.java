@@ -5,6 +5,8 @@ import com.gempukku.swccgo.lightsaber.Duelists;
 import com.gempukku.swccgo.asteroid.AsteroidShips;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTableListener;
+import com.gempukku.swccgo.logic.odds.OddsTable;
+import com.gempukku.swccgo.odds.OddsDecks;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTableListener;
 import com.gempukku.swccgo.logic.podrace.PodraceRacer;
@@ -96,6 +98,13 @@ final class MiniGameTables {
         return table;
     }
 
+    static OddsTable odds(OddsDecks.Entry side, String seat, OddsDecks.Entry opponent, Stakes.Purse purse) {
+        OddsTable table = new OddsTable(side.atTable(seat, false), opponent.atTable(opponent.getSeatId(), true));
+        if (purse != null)
+            table.setStakes(new Stakes(seat, OddsDecks.get().pays(), purse));
+        return table;
+    }
+
     /** What a new game of this kind is made again from. */
     static GameSaveHeader.MiniGame record(String kind, String piece, String opponent, int target, Stakes.Purse purse) {
         GameSaveHeader.MiniGame record = new GameSaveHeader.MiniGame();
@@ -156,6 +165,12 @@ final class MiniGameTables {
                 AsteroidShips.Entry opponent = ships.byId(record.opponent);
                 game.setAsteroidTable(asteroids(ships.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent, null, purse));
                 game.getAsteroidTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
+            }
+            case GameSaveHeader.MiniGame.ODDS -> {
+                OddsDecks decks = OddsDecks.get();
+                OddsDecks.Entry opponent = decks.byId(record.opponent);
+                game.setOddsTable(odds(decks.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent, purse));
+                game.getOddsTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
             default -> throw new IllegalArgumentException("No table of kind " + record.kind);
         }

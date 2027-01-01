@@ -208,6 +208,22 @@ public class MiniGameRecordTests {
     }
 
     @Test
+    public void AGameOfNeverTellMeTheOddsIsMadeAgain() throws Exception {
+        Player bill = open();
+        String gameId = _server.hallServer.createOddsGame(bill, "dark", true, true, false);
+        play(bill, gameId, asked -> null);
+        rebuildsTheSame(gameId);
+    }
+
+    @Test
+    public void ATutorialOfNeverTellMeTheOddsIsMadeAgain() throws Exception {
+        Player bill = open();
+        String gameId = _server.hallServer.createOddsGame(bill, "light", true, true, true);
+        play(bill, gameId, asked -> null);
+        rebuildsTheSame(gameId);
+    }
+
+    @Test
     public void ACampaignTableSaysItCantBeMadeAgain() {
         //test1: a header of a table whose money is the campaign's is refused, not played as a card game
         GameSaveHeader header = new GameSaveHeader();

@@ -205,6 +205,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The game of Never Tell Me The Odds this game is played as, or null for a normal game of the card game.
+     * @return the table, or null
+     */
+    default com.gempukku.swccgo.logic.odds.OddsTable getOddsTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is Never Tell Me The Odds.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endOddsTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not Never Tell Me The Odds");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason
