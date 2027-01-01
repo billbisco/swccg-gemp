@@ -8,12 +8,12 @@
  *   sections     function (items, searching): [{heading, items}], default one section with everything
  *   describe     function (item): adds to an item {value, label, option}: note (a line under the name), side (at the end of the row), words (what else
  *                the search finds it by), starred (true/false: shows a star), links ([{text, href}], pages
- *                about it), disabled, spoken (its name for screen readers), hidden (not in the list at all), uncounted, whole (stands for a whole section: bold, and before its rows in a search)
+ *                about it, in the foot), link ({text, href}, the page about it, in its row), disabled, spoken (its name for screen readers), hidden (not in the list at all), uncounted, whole (stands for a whole section: bold, and before its rows in a search)
  *   onStar       function (item), onOpen function (), onPick function (value)
  *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
  *   extra        function (): items to show that can't be chosen, with disabled: true
  *   keepOrder    a search keeps the order of the sections
- *   folds        function (): true while the sections with "fold" open and close with an arrow. Such a section is open when it has the chosen item; an item's "sub" is a small heading inside it
+ *   folds        function (): true while the sections with "fold" open and close with an arrow, one at a time. All begin closed, and the one with the chosen item says so; an item's "sub" is a small heading inside it
  *   nothing      function (typed): what to say when the search finds nothing, or null for the usual words
  *   about        function (): more to say in the line that counts the choices
  *   browse       true: on a touch screen the list opens without the keyboard, until the search field is touched
@@ -233,7 +233,8 @@ class SearchPicker {
         const found = counted(items);
         this.count.textContent = (searching ? found + " of " + total + " found" : total + " to choose from") + (this.group ? " in " + this.group : "")
             + (this.settings.about && this.settings.about() ? ". " + this.settings.about() : "");
-        const at = searching ? 0 : this.rows.findIndex((row) => kept ? row.item.value === kept.value && row.item.select === kept.select : this.isChosen(row.item));
+        const same = (item) => kept ? item.value === kept.value && item.select === kept.select : this.isChosen(item) || item.holds;
+        const at = searching ? 0 : this.rows.findIndex((row) => same(row.item));
         this.mark(at >= 0 ? at : 0);
         this.place();
     }
@@ -241,25 +242,24 @@ class SearchPicker {
     // ---- sections that open and close ----
 
     isOpen(section) {
-        const set = (this.folded = this.folded || {})[section.heading];
-        return set === undefined ? section.items.some((item) => this.isChosen(item)) : set;
+        return this.folded === section.heading;
     }
 
     foldItem(section, open) {
-        return {fold: section.heading, open: open, label: section.heading, value: "fold " + section.heading, side: String(section.items.length), note: section.note,
-            spoken: section.heading + ", " + (open ? "open" : "closed") + ", " + section.items.length + " choices", uncounted: true};
+        const chosen = section.items.find((item) => this.isChosen(item));
+        return {fold: section.heading, open: open, label: section.heading, value: "fold " + section.heading, side: String(section.items.length), note: chosen && !open ? "Chosen: " + chosen.label : section.note, holds: !!chosen && !open,
+            spoken: section.heading + ", " + (chosen ? "chosen: " + chosen.label + ", " : "") + (open ? "open" : "closed") + ", " + section.items.length + " choices", uncounted: true};
     }
 
-    /** Opens or closes a section, or all of them; the row that was pressed stays marked. */
-    fold(names, open) {
-        this.folded = this.folded || {};
-        names.forEach((name) => this.folded[name] = open);
-        const scrolled = this.list.scrollTop;
+    /** Opens a section and closes the one before, or closes it; the row that was pressed stays marked, its formats below it. */
+    fold(name, open) {
+        if (!open && this.folded !== name)
+            return;
+        this.folded = open ? name : null;
         this.draw();
-        this.list.scrollTop = scrolled;
-        const row = names.length === 1 && this.rows[this.at];
-        if (row)
-            row.row.parentNode.scrollIntoView({block: "nearest"});
+        const row = this.rows[this.at];
+        if (row && open)
+            this.list.scrollTop += row.row.getBoundingClientRect().top - this.list.getBoundingClientRect().top;
     }
 
     /** One button for each group and one for all; not when there is only one group. One stop for the Tab key, then left and right. */
@@ -309,7 +309,7 @@ class SearchPicker {
     row(item) {
         const make = SearchPicker.element, row = make("div", "sp-row" + (item.whole ? " sp-whole" : ""), {role: "none"}), index = this.rows.length;
         if (item.fold)
-            row.classList.add("sp-fold");
+            row.classList.add(...(item.holds ? ["sp-fold", "sp-holds"] : ["sp-fold"]));
         const option = row.appendChild(make("div", "sp-option", {role: "option", id: this.id + "-" + index, "aria-selected": String(this.isChosen(item))}));
         if (item.disabled)
             option.setAttribute("aria-disabled", "true");
@@ -324,7 +324,11 @@ class SearchPicker {
             option.appendChild(make("span", "sp-note")).textContent = item.note;
         option.addEventListener("click", () => this.pick(item));
         row.addEventListener("mousemove", () => this.mark(index, true));
-        // for the mouse and the finger; the keyboard and screen readers have the same two in the foot
+        // for the mouse and the finger; the keyboard and screen readers have the same in the foot
+        if (item.link) {
+            const link = row.appendChild(make("a", "sp-more", {href: item.link.href, title: item.link.text, target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true"}));
+            link.textContent = "i";
+        }
         if (item.starred != null) {
             const star = row.appendChild(this.star(item));
             star.setAttribute("tabindex", "-1");
@@ -369,7 +373,7 @@ class SearchPicker {
             star.append(" " + (item.starred ? "Remove from favorites" : "Add to favorites"));
             star.setAttribute("aria-label", (item.starred ? "Remove from favorites: " : "Add to favorites: ") + item.label);
         }
-        (item.links || []).forEach((page) => {
+        (item.links || []).concat(item.link || []).forEach((page) => {
             const link = this.foot.appendChild(SearchPicker.element("a", "sp-link", {href: page.href, target: "_blank", rel: "noopener noreferrer"}));
             link.textContent = page.text;
         });
@@ -411,7 +415,7 @@ class SearchPicker {
                 this.mark(to);
         } else if (this.active && this.active.fold && !this.input.value && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
             event.preventDefault();
-            this.fold([this.active.fold], event.key === "ArrowRight");
+            this.fold(this.active.fold, event.key === "ArrowRight");
         } else if (event.key === "Enter") {
             event.preventDefault();
             if (this.active)
@@ -423,7 +427,7 @@ class SearchPicker {
         if (item.disabled)
             return;
         if (item.fold)
-            return this.fold([item.fold], !item.open);
+            return this.fold(item.fold, !item.open);
         const changed = !this.isChosen(item);
         this.close(true);
         if (changed) {
@@ -449,12 +453,12 @@ class SearchPicker {
         });
     }
 
-    /** The items that have every typed word, the best answers first: whole words before beginnings before the rest. */
+    /** The items that have every typed word, the best answers first: the whole name, then whole words before beginnings before the rest. */
     static search(items, query) {
         const asked = SearchPicker.words(query);
         return items.map((item) => {
             const words = SearchPicker.indexWords(item.label + " " + (item.words || ""));
-            const score = asked.reduce((sum, word) => sum + (words.includes(word) ? 0 : words.some((w) => w.startsWith(word)) ? 1 : words.some((w) => w.includes(word)) ? 2 : Infinity), item.whole ? -0.5 : 0);
+            const score = asked.reduce((sum, word) => sum + (words.includes(word) ? 0 : words.some((w) => w.startsWith(word)) ? 1 : words.some((w) => w.includes(word)) ? 2 : Infinity), item.whole ? -0.5 : SearchPicker.words(item.label).join(" ") === asked.join(" ") ? -1 : 0);
             return Object.assign({}, item, {score: score});
         }).filter((item) => item.score < Infinity).sort((a, b) => a.score - b.score);
     }

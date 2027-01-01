@@ -172,5 +172,10 @@ button.game-option-chips:hover .game-option-chip, button.game-option-chips:focus
 .sp-inside .sp-option { padding-left: 33px; }
 .sp-sub { padding: 7px 10px 3px 36px; font-size: 12px; color: #c9c9c9; }
 .sp-fold.sp-active { background: #4a3010; }
-.sp-folding .sp-groups { flex-wrap: wrap; overflow: visible; }
+.sp-holds .sp-option { border-left-color: #d4af37; } .sp-holds .sp-note { color: #ffffff; }
+.sp-popup .sp-more { flex: none; align-self: center; display: grid; place-items: center; width: 20px; height: 20px; margin: 0 4px; box-sizing: border-box; font: italic bold 13px/1 Georgia, serif; color: #ffb347; border: 1px solid #ffb347; border-radius: 50%; text-decoration: none; }
+.sp-popup .sp-more:hover { color: #1a1a1a; background: #ffb347; }
+/* what the rows have already is here for the keyboard and for screen readers, and seen while the keyboard is in it */
+.sp-folding .sp-foot:not(:focus-within), .sp-folding .sp-count { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 700px), (pointer: coarse) { .sp-popup .sp-more { width: 44px; height: 44px; margin: 0; border: 0; font-size: 20px; } .sp-popup .sp-more::after { content: ""; position: absolute; width: 26px; height: 26px; border: 1px solid #ffb347; border-radius: 50%; } }
 @media (prefers-reduced-motion: reduce) { .sp-turn { transition: none; } }

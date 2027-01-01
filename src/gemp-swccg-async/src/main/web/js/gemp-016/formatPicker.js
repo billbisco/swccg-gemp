@@ -1,10 +1,9 @@
 /**
- * FormatPicker: the SearchPicker for formats, the same wherever a format is asked for: the player's favorites and last
- * used formats on top, then the families of swccgFormats.json (GET /hall/formats/json), each format with a line about it
- * and its wiki page. Buttons show one family only. An option with data-first stays above them all. Favorites are one list for the account. Until the families are here, the names alone are shown.
- *
- * A trial, for who opens a page with ?formatlist=fold (kept in the browser until "Back to the other list"): the kinds of
- * formats below each other, each with an arrow that opens it, and above them buttons for the cards a format has.
+ * FormatPicker: the SearchPicker for formats, the same wherever a format is asked for. Every card on top, then the player's
+ * favorites if there are any, then the kinds of formats, closed: an arrow opens one and closes the one before. So all kinds
+ * are seen at once. Each format has a line about it and, in its own row, the way to its wiki page. An option with data-first
+ * stays above them all. Favorites are one list for the account. What a format is comes from swccgFormats.json
+ * (GET /hall/formats/json); until it is here, the names alone are shown.
  */
 class FormatPicker {
     /** @param about an element that says what the chosen format is (formatAbout.js), or nothing */
@@ -24,23 +23,7 @@ class FormatPicker {
                 if (about)
                     FormatAbout.show(about, value, comm);
             },
-            groups: (items) => FormatPicker.folding ? FormatPicker.CARDS.filter((cards) => items.some((item) => item.group === cards)) : FormatPicker.families(items.filter((item) => !item.first)),
-            folds: () => FormatPicker.folding,
-            tools: () => (FormatPicker.folding ? [{text: "Open all", run: () => picker.fold(FormatPicker.TREE.map((kind) => kind.name), true)}, {text: "Close all", run: () => picker.fold(FormatPicker.TREE.map((kind) => kind.name), false)},
-                {text: "Back to the other list", run: () => { FormatPicker.useFolding(false); picker.show(null, ""); }}] : []).concat(saved.get("formats").recent ? [{text: "Clear last used", run: () => saved.change("formats", (values) => {
-                values.recent = "";
-                return values;
-            })}] : []),
-            onPick: (value) => {
-                const code = value.split("@")[0];
-                // "Any format", or a list that only looks something up: no format was used
-                if ($(select)[0].selectedOptions[0].hasAttribute("data-first") || $(select)[0].hasAttribute("data-lookup"))
-                    return;
-                saved.change("formats", (values) => {
-                    values.recent = [code].concat(FormatPicker.codes(values.recent).filter((other) => other !== code)).slice(0, FormatPicker.RECENT).join(",");
-                    return values;
-                });
-            }
+            folds: () => true
         });
         catalog.waiting.push(() => picker.draw());
         saved.listen(() => picker.draw());
@@ -68,10 +51,14 @@ class FormatPicker {
         // the older codes are names people still know: "open40card", "open_no_shields"
         const words = [family, code].concat(known.formerCodes || []).join(" ");
         const kind = FormatPicker.kindOf(code, family);
-        return {code: code, family: family, kind: kind.name, sub: kind.sub ? kind.sub(code) : null, group: FormatPicker.folding ? kind.cards : family, note: known.description || item.option.getAttribute("data-note"), words: words,
-            starred: FormatPicker.codes(saved.favorites).includes(code),
-            links: [known.code ? {text: "Full definition of " + known.name, href: "formats.html?format=" + code} : null,
-                known.wiki ? {text: "About " + known.name + " on the wiki", href: FormatPicker.wikiPage(known.wiki)} : null].filter(Boolean)};
+        return {code: code, kind: kind.name, sub: kind.sub ? kind.sub(code) : null, note: known.description || item.option.getAttribute("data-note"), words: words,
+            starred: FormatPicker.codes(saved.favorites).includes(code), link: FormatPicker.more(known.code ? known : {code: code, name: item.label, wiki: item.option.getAttribute("data-wiki")})};
+    }
+
+    /** The page that explains a format: the wiki's, or where it has none GEMP's own. */
+    static more(format) {
+        return format.wiki ? {text: "About " + format.name + ", on the wiki", href: FormatPicker.wikiPage(format.wiki)}
+            : !FormatPicker.known.formats[format.code] ? null : {text: "About " + format.name, href: "formats.html?format=" + format.code};
     }
 
     static wikiPage(title) {
@@ -79,70 +66,53 @@ class FormatPicker {
     }
 
     static sections(items, searching, saved) {
-        const pinned = (heading, codes) => ({heading: heading, items: FormatPicker.codes(codes).map((code) => items.find((item) => item.code === code)).filter(Boolean)});
-        const first = {items: items.filter((item) => item.first)};
-        items = items.filter((item) => !item.first);
-        if (FormatPicker.folding && FormatPicker.known.arrived) {
-            const tree = FormatPicker.TREE.map((kind) => {
-                const inside = items.filter((item) => item.kind === kind.name && item.code !== "anything_goes"), subs = [...new Set(inside.map((item) => item.sub))];
-                return {heading: kind.name, note: kind.note, fold: true, items: searching ? inside : subs.flatMap((sub) => inside.filter((item) => item.sub === sub))};
-            });
-            first.items = first.items.concat(items.filter((item) => item.code === "anything_goes"));   // every card: of no kind
-            return searching ? [first].concat(tree) : [first, pinned("Favorites", saved.favorites), pinned("Last used by you", saved.recent)].concat(tree);
-        }
-        const families = FormatPicker.families(items);
-        const all = families.map((family) => ({heading: family, items: items.filter((item) => item.family === family)}));
-        if (!FormatPicker.known.arrived && all.filter((section) => section.items.length).length === 1 && all.some((section) => section.heading === "Other" && section.items.length))
-            all.forEach((section) => section.heading = "All formats");   // the families have not arrived
-        return searching ? [first].concat(all) : [first, pinned("Favorites", saved.favorites), pinned("Last used by you", saved.recent)].concat(all);
+        const first = {items: items.filter((item) => item.first).concat(items.filter((item) => item.code === "anything_goes"))};   // every card: of no kind
+        items = items.filter((item) => !first.items.includes(item));
+        if (!FormatPicker.known.arrived)
+            return [first, {heading: "All formats", items: items}];
+        const favorites = {heading: "Favorites", items: FormatPicker.codes(saved.favorites).map((code) => items.find((item) => item.code === code)).filter(Boolean)};
+        const kinds = FormatPicker.TREE.map((kind) => ({heading: kind.name, note: kind.note, fold: true, items: FormatPicker.ordered(items.filter((item) => item.kind === kind.name), kind, searching)}));
+        return searching ? [first].concat(kinds) : [first, favorites].concat(kinds);
     }
 
-    /** The families of these formats, in their usual order. */
-    static families(items) {
-        const there = new Set(items.map((item) => item.family));
-        return [...new Set(FormatPicker.FAMILIES.concat([...there]))].filter((family) => there.has(family));
+    /** The one with the most cards first. A search has an order of its own. */
+    static ordered(items, kind, searching) {
+        if (searching)
+            return items;
+        const place = (item) => {
+            const i = (kind.order || []).indexOf(item.code);
+            return i < 0 ? 1000 : i;
+        };
+        const number = (item) => kind.newestFirst ? (/_(?:ovs|block_)(\d+)(?:_(\d+))?$/.exec(item.code) || []).slice(1).reduce((sum, n, i) => sum + (+n || 0) * (i ? 1 : 100), 0) : 0;
+        return items.map((item, i) => ({item, i})).sort((a, b) => place(a.item) - place(b.item) || number(b.item) - number(a.item) || a.i - b.i).map((x) => x.item);
     }
 
-    /** Where a format stands in the list that folds. */
     static kindOf(code, family) {
         return FormatPicker.TREE.find((kind) => kind.codes && kind.codes.includes(code)) || FormatPicker.TREE.find((kind) => kind.families.includes(family)) || FormatPicker.TREE[FormatPicker.TREE.length - 1];
     }
 
-    static useFolding(on) {
-        FormatPicker.folding = on;
-        try {
-            on ? localStorage.setItem("gemp-format-list", "fold") : localStorage.removeItem("gemp-format-list");
-        } catch (e) { /* storage not available: it holds for this page */ }
-    }
-
-    static startFolding() {
-        let kept = null;
-        try { kept = localStorage.getItem("gemp-format-list"); } catch (e) { /* storage not available */ }
-        const asked = (/[?&]formatlist=(\w+)/.exec(location.search) || [])[1];
-        if (asked)
-            FormatPicker.useFolding(asked === "fold");
-        else
-            FormatPicker.folding = kept === "fold";
+    /** The families of these formats, in their usual order, for the page that lists them all (formatDefinitions.js). */
+    static families(items) {
+        const there = new Set(items.map((item) => item.family));
+        return [...new Set(FormatPicker.FAMILIES.concat([...there]))].filter((family) => there.has(family));
     }
 
     static codes(text) {
         return text ? text.split(",") : [];
     }
 }
-FormatPicker.RECENT = 5;
 FormatPicker.FAMILIES = ["Current play", "Decipher-era", "Premiere - Decipher sets", "Premiere - Virtual Original", "Premiere - Virtual Block",
     "Sealed", "Draft and Cube", "Novelty"];
-FormatPicker.CARDS = ["Decipher cards only", "With virtual cards", "Sealed and draft"];
 // The first kind that names a format, or else its family, has it; the last one takes what is left
 FormatPicker.TREE = [
-    {name: "Decipher", note: "The cards Decipher made, no virtual cards", cards: "Decipher cards only", families: ["Decipher-era", "Premiere - Decipher sets"],
-        sub: (code) => /^premiere|^reflections/.test(code) ? "From Premiere up to one set" : "All sets"},
-    {name: "Virtual Modern", note: "With the Virtual Sets since 2014, those of today", cards: "With virtual cards", families: [],
-        codes: ["anything_goes", "open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"]},
-    {name: "Virtual Legacy", note: "With the Virtual Blocks up to 2014", cards: "With virtual cards", families: ["Premiere - Virtual Block"], codes: ["legacy"]},
-    {name: "Virtual Original", note: "With the first Virtual Sets, 1 to 17", cards: "With virtual cards", families: ["Premiere - Virtual Original"]},
-    {name: "Sealed and draft", note: "Decks built from packs or a cube", cards: "Sealed and draft", families: ["Sealed", "Draft and Cube"]},
-    {name: "Novelty", note: "Formats with a twist, for fun", cards: null, families: ["Novelty"]}
+    {name: "Decipher", note: "Decipher's own cards, no virtual cards", families: ["Decipher-era", "Premiere - Decipher sets"],
+        sub: (code) => /^premiere|^reflections/.test(code) ? "From Premiere up to one set" : "All sets",
+        order: ["open_no_virtual", "open_no_virtual_m", "open_no_shields_no_virtual", "classic_no_virtual", "classic_no_virtual_m"]},
+    {name: "Virtual Modern", note: "With today's Virtual Sets (2014 on)", families: [],
+        codes: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"], order: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"]},
+    {name: "Virtual Legacy", note: "With the Virtual Blocks, 1 to 9.2 (2009 to 2014)", families: ["Premiere - Virtual Block"], codes: ["legacy"], order: ["legacy"], newestFirst: true},
+    {name: "Virtual Original", note: "With the first Virtual Sets, 1 to 17 (2002 to 2009)", families: ["Premiere - Virtual Original"], newestFirst: true},
+    {name: "Sealed and draft", note: "Decks built from packs or a cube", families: ["Sealed", "Draft and Cube"]},
+    {name: "Novelty", note: "Formats with a twist, for fun", families: ["Novelty"]}
 ];
-FormatPicker.startFolding();
 window.FormatPicker = FormatPicker;
