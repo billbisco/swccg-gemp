@@ -41,6 +41,16 @@ public class SavedPickerSettingsTests {
         assertEquals("{}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of("open", "nonsense")));
     }
 
+    @Test
+    public void EachDeckKeepsTheFormatItWasSavedWith() {
+        assertEquals("{\"My Ewoks\":\"ewok\"}", SavedPickerSettings.normalize(LIBRARY, "deckformats", Map.of("My Ewoks", "ewok", "Other", "no_such_format", "x".repeat(61), "open")));
+        Map<String, String> many = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 120; i++)
+            many.put("deck " + i, "open");
+        String kept = SavedPickerSettings.normalize(LIBRARY, "deckformats", many);
+        assertTrue(kept, kept.startsWith("{\"deck 20\"") && kept.contains("\"deck 119\""));
+    }
+
     /** Every choice of the deck builder's own list (CardFilter.js) can be kept. */
     @Test
     public void EveryFormatOfTheDeckBuilderCanBeKept() throws Exception {

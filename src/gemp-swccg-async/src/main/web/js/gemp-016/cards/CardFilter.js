@@ -295,7 +295,7 @@ var CardFilter = Class.extend({
         this.formatLabel = $("<label for='formatSelect' class='filterLabel'>Format:</label>");
         this.formatSelect = $("<select id='formatSelect' class='filterInput'>"
             + "<option value='anything_goes' selected='selected'>Anything Goes</option>"
-            + "<option value='all' data-family='Current play' data-note='Every card, whatever the format.'>All</option>"
+            + "<option value='all' data-first data-note='Every card once, with its current text. Anything Goes has the older texts too.'>All current cards</option>"
             + "<option value='open'>Open</option>"
             + "<option value='open_no_shields' data-family='Current play' data-note='Open, without Defensive Shields.'>Open (no shields)</option>"
             + "<option value='open_no_shields_no_virtual'>Open (no shields / no v-cards)</option>"

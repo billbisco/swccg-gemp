@@ -13,6 +13,7 @@
  *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
  *   extra        function (): items to show that can't be chosen, with disabled: true
  *   keepOrder    a search keeps the order of the sections
+ *   folds        function (): true while the sections with "fold" open and close with an arrow. Such a section is open when it has the chosen item; an item's "sub" is a small heading inside it
  *   nothing      function (typed): what to say when the search finds nothing, or null for the usual words
  *   about        function (): more to say in the line that counts the choices
  *   browse       true: on a touch screen the list opens without the keyboard, until the search field is touched
@@ -168,7 +169,7 @@ class SearchPicker {
         document.removeEventListener("scroll", this.moved, true);
         window.removeEventListener("resize", this.moved);
         const popup = this.popup;
-        this.popup = this.input = this.list = this.foot = this.groups = null;
+        this.popup = this.input = this.list = this.foot = this.groups = this.folded = null;
         SearchPicker.opened = null;
         popup.remove();
         this.button.setAttribute("aria-expanded", "false");
@@ -194,6 +195,7 @@ class SearchPicker {
             return;
         const query = this.input.value, searching = SearchPicker.words(query).length > 0;
         let items = this.items();
+        this.popup.classList.toggle("sp-folding", !!(this.settings.folds && this.settings.folds()));
         this.drawGroups(items);
         if (this.group)
             items = items.filter((item) => item.group === this.group);
@@ -209,9 +211,22 @@ class SearchPicker {
         this.list.textContent = "";
         sections.forEach((section, s) => {
             const group = this.list.appendChild(SearchPicker.element("div", "sp-group", section.heading ? {role: "group", "aria-labelledby": this.id + "-h" + s} : {role: "none"}));
-            if (section.heading)
-                group.appendChild(SearchPicker.element("div", "sp-heading", {id: this.id + "-h" + s, role: "presentation"})).textContent = section.heading;
-            section.items.forEach((item) => group.appendChild(this.row(item)));
+            const folds = section.fold && !searching && this.settings.folds && this.settings.folds();
+            let sub = null;
+            if (folds && !this.isOpen(section))
+                group.appendChild(this.row(this.foldItem(section, false)));
+            else {
+                if (folds)
+                    group.appendChild(this.row(this.foldItem(section, true)));
+                else if (section.heading)
+                    group.appendChild(SearchPicker.element("div", "sp-heading", {id: this.id + "-h" + s, role: "presentation"})).textContent = section.heading;
+                section.items.forEach((item) => {
+                    if (folds && item.sub && item.sub !== sub)
+                        group.appendChild(SearchPicker.element("div", "sp-sub", {role: "presentation"})).textContent = item.sub;
+                    sub = item.sub;
+                    group.appendChild(this.row(item)).classList.toggle("sp-inside", !!folds);
+                });
+            }
         });
         if (this.rows.length === 0)
             this.drawNothing(all, searching);
@@ -221,6 +236,30 @@ class SearchPicker {
         const at = searching ? 0 : this.rows.findIndex((row) => kept ? row.item.value === kept.value && row.item.select === kept.select : this.isChosen(row.item));
         this.mark(at >= 0 ? at : 0);
         this.place();
+    }
+
+    // ---- sections that open and close ----
+
+    isOpen(section) {
+        const set = (this.folded = this.folded || {})[section.heading];
+        return set === undefined ? section.items.some((item) => this.isChosen(item)) : set;
+    }
+
+    foldItem(section, open) {
+        return {fold: section.heading, open: open, label: section.heading, value: "fold " + section.heading, side: String(section.items.length), note: section.note,
+            spoken: section.heading + ", " + (open ? "open" : "closed") + ", " + section.items.length + " choices", uncounted: true};
+    }
+
+    /** Opens or closes a section, or all of them; the row that was pressed stays marked. */
+    fold(names, open) {
+        this.folded = this.folded || {};
+        names.forEach((name) => this.folded[name] = open);
+        const scrolled = this.list.scrollTop;
+        this.draw();
+        this.list.scrollTop = scrolled;
+        const row = names.length === 1 && this.rows[this.at];
+        if (row)
+            row.row.parentNode.scrollIntoView({block: "nearest"});
     }
 
     /** One button for each group and one for all; not when there is only one group. One stop for the Tab key, then left and right. */
@@ -269,11 +308,15 @@ class SearchPicker {
 
     row(item) {
         const make = SearchPicker.element, row = make("div", "sp-row" + (item.whole ? " sp-whole" : ""), {role: "none"}), index = this.rows.length;
+        if (item.fold)
+            row.classList.add("sp-fold");
         const option = row.appendChild(make("div", "sp-option", {role: "option", id: this.id + "-" + index, "aria-selected": String(this.isChosen(item))}));
         if (item.disabled)
             option.setAttribute("aria-disabled", "true");
         if (item.spoken)
             option.setAttribute("aria-label", [item.spoken, item.side].filter(Boolean).join(", "));
+        if (item.fold)
+            option.appendChild(make("span", "sp-turn" + (item.open ? " sp-turned" : ""), {"aria-hidden": "true"})).textContent = "\u25b8";
         option.appendChild(make("span", "sp-label")).textContent = item.label;
         if (item.side)
             option.appendChild(make("span", "sp-side")).textContent = item.side;
@@ -366,6 +409,9 @@ class SearchPicker {
             event.preventDefault();
             if (last >= 0)
                 this.mark(to);
+        } else if (this.active && this.active.fold && !this.input.value && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+            event.preventDefault();
+            this.fold([this.active.fold], event.key === "ArrowRight");
         } else if (event.key === "Enter") {
             event.preventDefault();
             if (this.active)
@@ -376,6 +422,8 @@ class SearchPicker {
     pick(item) {
         if (item.disabled)
             return;
+        if (item.fold)
+            return this.fold([item.fold], !item.open);
         const changed = !this.isChosen(item);
         this.close(true);
         if (changed) {
