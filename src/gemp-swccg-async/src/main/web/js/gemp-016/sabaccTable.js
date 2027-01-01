@@ -544,6 +544,8 @@ var SabaccTablePage = (function () {
         var centre = this.$(".sb-centre").empty().toggleClass("sb-centre-roomy", !this.dealerFaceUp(v));
         var dealerHand = v.dealerHand || {};
         var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
+        // The panel needs the room on a phone: the portrait gives way (sabacc.css)
+        $("#sabacc-stage").toggleClass("sb-choosing", !!decision && this.isValuePrompt(decision));
         if (decision && this.isValuePrompt(decision)) {
             centre.append(this.valuePanel(v, decision));
             return;
@@ -730,7 +732,7 @@ var SabaccTablePage = (function () {
             else if (hand.best != null)
                 total = String(hand.best);
             if (hand.low !== hand.high && hand.best != null)
-                note = "Best you can make: " + hand.best;
+                note = "Best: " + hand.best;
         } else if (showLast && v.lastResult.punterTotal != null) {
             total = String(Math.round(v.lastResult.punterTotal));
         } else if (v.role === "spectator" && hand.count) {
@@ -854,16 +856,11 @@ var SabaccTablePage = (function () {
             body.append(this.fan(boxes, this.overlapFor(boxes.length, size, -14, (this.sizes || WIDE).pickWidth)).addClass("sb-clone-row"));
         } else {
             // "Do you want use X as a wild card?" / "Do you want use N as the clone card value?"
-            title.text(text.replace("Do you want use", "Use").replace(/<[^>]*>/g, ""));
-            var results = decision.params.results || ["Yes", "No"];
-            for (var i = 0; i < results.length; i++) {
-                (function (i) {
-                    actions.append($("<button type='button' class='sb-btn" + (i === 0 ? " sb-btn-primary" : "") + "'></button>").text(results[i]).bind("click", function () { that.decide(decision.id, String(i)); }));
-                })(i);
-            }
-            if (text.indexOf("as the clone card value") >= 0) {
+            var cloneAs = /^Do you want use (\S+) as the clone card value/.exec(text);
+            var cloneChoices = [];
+            if (cloneAs) {
                 var handCards = ((v.punterHand || {}).cards) || [];
-                var cloneChoices = [], cloneSize = this.dealerFaceUp(v) ? 60 : 70;
+                var cloneSize = this.dealerFaceUp(v) || this.phone ? 60 : 70;
                 for (var h = 0; h < handCards.length; h++) {
                     if (handCards[h].kind === "clone")
                         continue;
@@ -874,9 +871,22 @@ var SabaccTablePage = (function () {
                         } }));
                     })(handCards[h]);
                 }
-                if (cloneChoices.length) {
-                    body.append($("<div class='sb-panel-line sb-panel-hint'></div>").text("Or copy another card."));
-                    body.append(this.fan(cloneChoices, this.overlapFor(cloneChoices.length, cloneSize, -14, 520)).addClass("sb-clone-row"));
+            }
+            if (cloneChoices.length) {
+                // One click for either: the variant's own value, or a card to copy. No Yes or No to work out.
+                title.text("This clone card counts as…");
+                panel.addClass("sb-panel-clone sb-panel-clone-as");
+                body.append($("<button type='button' class='sb-pick sb-clone-as'></button>").text(cloneAs[1]).attr("title", "Count it as " + cloneAs[1])
+                    .bind("click", function () { that.decide(decision.id, "0"); }));
+                body.append($("<div class='sb-clone-or'></div>").text("or the same as"));
+                body.append(this.fan(cloneChoices, this.overlapFor(cloneChoices.length, cloneSize, -14, this.phone ? 190 : 400)).addClass("sb-clone-row"));
+            } else {
+                title.text(text.replace("Do you want use", "Use").replace(/<[^>]*>/g, ""));
+                var results = decision.params.results || ["Yes", "No"];
+                for (var i = 0; i < results.length; i++) {
+                    (function (i) {
+                        actions.append($("<button type='button' class='sb-btn" + (i === 0 ? " sb-btn-primary" : "") + "'></button>").text(results[i]).bind("click", function () { that.decide(decision.id, String(i)); }));
+                    })(i);
                 }
             }
         }

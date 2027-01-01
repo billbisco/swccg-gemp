@@ -30,6 +30,11 @@
         body.sbox-on #signin-page-packs img { max-width: 12vw; height: auto; }
         body.sbox-on .sbox-footer { margin: 14px 0 0; text-align: center; color: #a9abb3; font: 13px/1.4 system-ui, sans-serif; }
         body.sbox-on .sbox-footer a { color: #a9abb3; }
+        .signin-ways { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 14px 0; }
+        .signin-way { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 14px; border-radius: 10px; border: 1px solid #8a7550; color: #f6dc9e; font: 700 17px system-ui, Arial, sans-serif; text-decoration: none; }
+        .signin-way:hover, .signin-way:focus { background: rgba(226,177,90,0.18); }
+        .signin-ways a.signin-new { background: #e2b15a; color: #1a1208; }
+        .signin-ways a.signin-new:hover, .signin-ways a.signin-new:focus { background: #f6dc9e; }
         @media (max-width: 420px) {
             body.sbox-on { padding: 0 8px 16px; }
             body.sbox-on #signin-page-welcome-message h1 { font-size: 20px; }
@@ -114,10 +119,15 @@
 
         function signInScreen() {
             $(".interaction").html("");
-            var go = $("<a id='signInButton'>Sign in</a>").attr("href", signInHref()).button();
-            $(".interaction").append(go);
-            $(".interaction").append("<p>New here? Press Sign in, then &ldquo;Create a swccg.com account&rdquo;. One account for Play, the wiki and the forum.</p>");
-            $(".interaction").append("<p>Or <a id='guestGame' href='guest.html'>play a first game without an account</a>, against the computer.</p>");
+            // Three plain choices, the one for new players first. On swccg.com a new account goes straight on to
+            // welcome.html, signed in; the Test server has its own simple form below.
+            var live = GEMP_UI_ROOT.indexOf("/play/") === 0;
+            var ways = $("<div class='signin-ways'></div>");
+            if (live)
+                ways.append($("<a class='signin-way signin-new' id='createAccountButton'>Create a free account</a>").attr("href", "https://swccg.com/login/signup"));
+            ways.append($("<a class='signin-way' id='signInButton'>Sign in</a>").attr("href", signInHref()));
+            ways.append($("<a class='signin-way' id='guestGame' href='guest.html'>Try a game first, no account</a>"));
+            $(".interaction").append(ways);
             $(".interaction").append("<p>Play the LOTR-TCG on GEMP at <a href='https://play.lotrtcgpc.net'>play.lotrtcgpc.net</a></p>");
             testAccountForm();
         }

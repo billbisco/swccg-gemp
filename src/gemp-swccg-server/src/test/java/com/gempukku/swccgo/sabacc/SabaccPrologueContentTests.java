@@ -130,7 +130,7 @@ public class SabaccPrologueContentTests {
 
     /** Each extra dealer stays pictured while the failed hand, the red loss, the dud, and the losing line play. */
     @Test
-    public void eachExtraDealerLosesOnScreenBeforeSpeaking() throws Exception {
+    public void theExtraDealersLoseInAFewSeconds() throws Exception {
         JSONArray beats = null;
         for (Object o : JSON.parseObject(text()).getJSONArray("sequence")) {
             JSONObject item = (JSONObject) o;
@@ -140,41 +140,25 @@ public class SabaccPrologueContentTests {
         assertNotNull(beats);
         String[] dealers = {"Chyler", "Barquin D'an", "Sergeant Edian", "Willrow Hood"};
         boolean[] light = {false, false, true, true};
-        int at = 0;
+        // Four quick losses, one look each, and a single line at the end: a playtester lost interest when each dealer
+        // had a turn of their own (Bill, 31 Dec 2026)
+        int at = 0, ms = 0, lines = 0;
+        for (; at < beats.size() && !"Lando Calrissian".equals(beats.getJSONObject(at).getString("speaker")); at++) {
+            JSONObject beat = beats.getJSONObject(at);
+            assertTrue("goes on by itself: " + beat, beat.getIntValue("hold") > 0);
+            ms += beat.getIntValue("hold");
+            lines += beat.getString("speaker") != null && beat.getString("text") != null ? 1 : 0;
+        }
+        assertTrue("short: " + ms + " ms", ms <= 8000);
+        assertEquals(1, lines);
         for (int d = 0; d < dealers.length; d++) {
-            String dealer = dealers[d];
-            while (at < beats.size() && !dealer.equals(beats.getJSONObject(at).getString("speaker")))
-                at++;
-            assertTrue(dealer + " is shown", at + 3 < beats.size());
-            JSONObject picture = beats.getJSONObject(at);
-            JSONObject hand = beats.getJSONObject(at + 1);
-            JSONObject loss = beats.getJSONObject(at + 2);
-            JSONObject speech = beats.getJSONObject(at + 3);
-            assertEquals(dealer, picture.getString("speaker"));
-            assertNotNull(dealer + " picture", picture.getString("portrait"));
-            assertTrue(dealer + " picture stays in the table position", picture.getBooleanValue("table"));
-            assertNull(dealer + " picture comes before the line", picture.getString("text"));
-            assertEquals(dealer, hand.getString("speaker"));
-            assertEquals(picture.getString("portrait"), hand.getString("portrait"));
-            assertTrue(dealer + " hand keeps the table position", hand.getBooleanValue("table"));
-            assertNotNull(dealer + " hand", hand.getJSONArray("hand"));
-            assertTrue(dealer + " hand failed", hand.getString("total").contains("over"));
-            assertOneSide(dealer, hand.getJSONArray("hand"), light[d]);
-            assertEquals(dealer, loss.getString("speaker"));
-            assertEquals(picture.getString("portrait"), loss.getString("portrait"));
-            assertTrue(dealer + " loss keeps the table position", loss.getBooleanValue("table"));
-            assertEquals(JSON.toJSONString(hand.getJSONArray("hand")), JSON.toJSONString(loss.getJSONArray("hand")));
-            assertTrue(dealer + " loss flashes", loss.getBooleanValue("loss"));
-            assertTrue(dealer + " dud", loss.getBooleanValue("dud"));
-            assertEquals("shake", loss.getString("effect"));
-            assertEquals("red", loss.getString("wash"));
-            assertEquals(dealer, speech.getString("speaker"));
-            assertEquals(picture.getString("portrait"), speech.getString("portrait"));
-            assertTrue(dealer + " line keeps the table position", speech.getBooleanValue("table"));
-            assertEquals(JSON.toJSONString(hand.getJSONArray("hand")), JSON.toJSONString(speech.getJSONArray("hand")));
-            assertNotNull(dealer + " speaks after the loss", speech.getString("text"));
-            assertEquals("red", speech.getString("wash"));
-            at += 4;
+            JSONObject loss = beats.getJSONObject(d + 1);
+            assertEquals(dealers[d], loss.getString("speaker"));
+            assertNotNull(dealers[d] + " picture", loss.getString("portrait"));
+            assertTrue(dealers[d] + " is at the table", loss.getBooleanValue("table"));
+            assertTrue(dealers[d] + " hand failed", loss.getString("total").contains("over"));
+            assertOneSide(dealers[d], loss.getJSONArray("hand"), light[d]);
+            assertTrue(dealers[d] + " loses", loss.getBooleanValue("loss"));
         }
     }
 

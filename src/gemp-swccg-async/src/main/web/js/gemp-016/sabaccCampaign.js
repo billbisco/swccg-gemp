@@ -332,11 +332,7 @@ var SabaccCampaignPage = (function () {
         var names = {};
         var shown = (ch.opponents || []).slice(0);
         $.each(shown, function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
-        shown.sort(function (a, b) {
-            var aBoss = a.role === "boss" && a.state !== "locked" ? 0 : 1;
-            var bBoss = b.role === "boss" && b.state !== "locked" ? 0 : 1;
-            return aBoss - bBoss;
-        });
+        // The boss keeps their place at the end, locked or not: nobody has to look for them (Bill, 31 Dec 2026)
         $.each(shown, function (j, o) { row.append(that.opponentCard(ch, o, names)); });
         host.append(row);
     };

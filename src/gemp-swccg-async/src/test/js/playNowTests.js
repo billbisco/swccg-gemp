@@ -34,4 +34,4 @@ console.log("playNow resume ok");
 //test6: "Create an account" goes straight to the sign-in page; the Test server has none.
 assert.strictEqual(PlayNow.accountUrl(), "index.html");
 PlayNow.SERVER = "/play/gemp-swccg-server";
-assert.strictEqual(PlayNow.accountUrl(), "/play/gemp-swccg-server/oidc/start");
+assert.strictEqual(PlayNow.accountUrl(), "https://swccg.com/login/signup");

@@ -487,7 +487,7 @@
             {
               "do": "cloneValue",
               "answer": "No",
-              "coach": "As a gambler you may make a clone a 0. Not this time: answer No."
+              "coach": "Click the Out Of Commission to copy it. 5 + 5 = 10, and 10 beats her 9."
             },
             {
               "do": "cloneOf",
@@ -536,168 +536,12 @@
       "type": "scene",
       "id": "lando-arrives",
       "beats": [
-        {
-          "text": "The Casino. Word gets around. The dealers try you one at a time.",
-          "bg": "images/sabacc/prologue/casino-light.jpg",
-          "transition": "fade"
-        },
-        {
-          "speaker": "Chyler",
-          "portrait": "images/sabacc/people/chyler.jpg",
-          "bg": "images/sabacc/prologue/casino-light.jpg",
-          "table": true,
-          "hold": 1400
-        },
-        {
-          "speaker": "Chyler",
-          "portrait": "images/sabacc/people/chyler.jpg",
-          "table": true,
-          "hand": ["1_203", "1_199", "1_312", "1_201"],
-          "total": "14, over!",
-          "hold": 1600
-        },
-        {
-          "speaker": "Chyler",
-          "portrait": "images/sabacc/people/chyler.jpg",
-          "table": true,
-          "hand": ["1_203", "1_199", "1_312", "1_201"],
-          "total": "14, over!",
-          "loss": true,
-          "dud": true,
-          "effect": "shake",
-          "wash": "red",
-          "hold": 1500
-        },
-        {
-          "speaker": "Chyler",
-          "portrait": "images/sabacc/people/chyler.jpg",
-          "table": true,
-          "hand": ["1_203", "1_199", "1_312", "1_201"],
-          "total": "14, over!",
-          "text": "Lando's going to kill me.",
-          "wash": "red",
-          "purse": {
-            "from": 3000,
-            "to": 3500
-          }
-        },
-        {
-          "speaker": "Barquin D'an",
-          "portrait": "images/sabacc/people/barquin.jpg",
-          "table": true,
-          "hold": 1400
-        },
-        {
-          "speaker": "Barquin D'an",
-          "portrait": "images/sabacc/people/barquin.jpg",
-          "table": true,
-          "hand": ["1_312", "1_317", "1_201", "1_250"],
-          "total": "13, over!",
-          "hold": 1600
-        },
-        {
-          "speaker": "Barquin D'an",
-          "portrait": "images/sabacc/people/barquin.jpg",
-          "table": true,
-          "hand": ["1_312", "1_317", "1_201", "1_250"],
-          "total": "13, over!",
-          "loss": true,
-          "dud": true,
-          "effect": "shake",
-          "wash": "red",
-          "hold": 1500
-        },
-        {
-          "speaker": "Barquin D'an",
-          "portrait": "images/sabacc/people/barquin.jpg",
-          "table": true,
-          "hand": ["1_312", "1_317", "1_201", "1_250"],
-          "total": "13, over!",
-          "text": "Bidd'ak. Dooz nar vee. (Fine. Back to the band.)",
-          "wash": "red",
-          "purse": {
-            "from": 3500,
-            "to": 4500
-          }
-        },
-        {
-          "speaker": "Sergeant Edian",
-          "portrait": "images/sabacc/people/edian.jpg",
-          "table": true,
-          "hold": 1400
-        },
-        {
-          "speaker": "Sergeant Edian",
-          "portrait": "images/sabacc/people/edian.jpg",
-          "table": true,
-          "hand": ["1_105", "1_114", "1_40", "1_152"],
-          "total": "14, over!",
-          "hold": 1600
-        },
-        {
-          "speaker": "Sergeant Edian",
-          "portrait": "images/sabacc/people/edian.jpg",
-          "table": true,
-          "hand": ["1_105", "1_114", "1_40", "1_152"],
-          "total": "14, over!",
-          "loss": true,
-          "dud": true,
-          "effect": "shake",
-          "wash": "red",
-          "hold": 1500
-        },
-        {
-          "speaker": "Sergeant Edian",
-          "portrait": "images/sabacc/people/edian.jpg",
-          "table": true,
-          "hand": ["1_105", "1_114", "1_40", "1_152"],
-          "total": "14, over!",
-          "text": "We're supposed to make money for the Casino, not lose it.",
-          "wash": "red",
-          "purse": {
-            "from": 4500,
-            "to": 5500
-          }
-        },
-        {
-          "speaker": "Willrow Hood",
-          "portrait": "images/sabacc/people/hood.jpg",
-          "table": true,
-          "hold": 1400
-        },
-        {
-          "speaker": "Willrow Hood",
-          "portrait": "images/sabacc/people/hood.jpg",
-          "table": true,
-          "hand": ["1_114", "1_152", "1_108", "1_40"],
-          "total": "13, over!",
-          "hold": 1600
-        },
-        {
-          "speaker": "Willrow Hood",
-          "portrait": "images/sabacc/people/hood.jpg",
-          "table": true,
-          "hand": ["1_114", "1_152", "1_108", "1_40"],
-          "total": "13, over!",
-          "loss": true,
-          "dud": true,
-          "effect": "shake",
-          "wash": "red",
-          "hold": 1500
-        },
-        {
-          "speaker": "Willrow Hood",
-          "portrait": "images/sabacc/people/hood.jpg",
-          "table": true,
-          "hand": ["1_114", "1_152", "1_108", "1_40"],
-          "total": "13, over!",
-          "text": "Take the credits. You're not getting this.",
-          "wash": "red",
-          "purse": {
-            "from": 5500,
-            "to": 7000
-          }
-        },
+        {"text": "The Casino. The dealers line up to stop you. They don't.", "bg": "images/sabacc/prologue/casino-light.jpg", "transition": "fade", "hold": 1700},
+        {"speaker": "Chyler", "portrait": "images/sabacc/people/chyler.jpg", "table": true, "hand": ["1_203", "1_199", "1_312", "1_201"], "total": "14, over!", "loss": true, "dud": true, "effect": "shake", "wash": "red", "hold": 950, "purse": {"from": 3000, "to": 3500}},
+        {"speaker": "Barquin D'an", "portrait": "images/sabacc/people/barquin.jpg", "table": true, "hand": ["1_312", "1_317", "1_201", "1_250"], "total": "13, over!", "loss": true, "dud": true, "effect": "shake", "wash": "red", "hold": 950, "purse": {"from": 3500, "to": 4500}},
+        {"speaker": "Sergeant Edian", "portrait": "images/sabacc/people/edian.jpg", "table": true, "hand": ["1_105", "1_114", "1_40", "1_152"], "total": "14, over!", "loss": true, "dud": true, "effect": "shake", "wash": "red", "hold": 950, "purse": {"from": 4500, "to": 5500}},
+        {"speaker": "Willrow Hood", "portrait": "images/sabacc/people/hood.jpg", "table": true, "hand": ["1_114", "1_152", "1_108", "1_40"], "total": "13, over!", "loss": true, "dud": true, "effect": "shake", "wash": "red", "hold": 950, "purse": {"from": 5500, "to": 7000}},
+        {"speaker": "Willrow Hood", "portrait": "images/sabacc/people/hood.jpg", "table": true, "hand": ["1_114", "1_152", "1_108", "1_40"], "total": "13, over!", "text": "Lando's going to kill me.", "wash": "red", "hold": 1700},
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
