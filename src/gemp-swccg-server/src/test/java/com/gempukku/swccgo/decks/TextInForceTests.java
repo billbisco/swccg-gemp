@@ -104,7 +104,7 @@ public class TextInForceTests {
     @Test
     public void FormatsOfACertainTimeKeepTheirTexts() {
         var daily = TextInForce.dailyFormats(FORMATS);
-        for (String code : List.of("open", "legacy", "classic", "jawa"))
+        for (String code : List.of("open", "legacy", "classic", "jawa", "premiere_vs7"))
             assertTrue(code, daily.test(code));
         for (String code : List.of("anything_goes", "premiere_ds2", "premiere_reflections_gold", "premiere_block_9_1", "premiere_set3", "open_no_virtual_m", "Premiere - Coruscant"))
             assertFalse(code, daily.test(code));
