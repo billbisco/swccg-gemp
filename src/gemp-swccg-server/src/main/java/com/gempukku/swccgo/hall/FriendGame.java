@@ -137,7 +137,7 @@ public enum FriendGame {
         public Map<String, Object> describe(String table) {
             OddsDecks.Entry side = OddsDecks.get().byId(table);
             return describe("Never Tell Me The Odds", "has an insert for your deck", side.getSide() == Side.LIGHT ? "images/asteroids/pilot-han.webp" : "images/senate/tarkin.webp",
-                    side.getId(), OddsTable.MOST_TURNS / 2);
+                    side.getId(), OddsTable.GAME);
         }
 
         @Override

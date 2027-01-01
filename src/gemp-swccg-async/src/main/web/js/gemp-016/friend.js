@@ -118,14 +118,14 @@ var Friend = {
         },
         odds: {
             title: "Never tell a friend the odds", lead: "Pick your side. You get a link to send.", legend: "Your side",
-            about: "You send a link, your friend takes the other side, and each of you has an insert ticking in the other's deck.",
+            about: "You send a link, your friend takes the other side, and you slip inserts into each other's decks.",
             choices: [
-                { id: "light", name: "Light Side", image: "images/asteroids/pilot-han.webp", line: "Han, scouts and C-3PO" },
-                { id: "dark", name: "Dark Side", image: "images/senate/tarkin.webp", line: "Tarkin, Vader and a trap" }
+                { id: "light", name: "Light Side", image: "images/asteroids/pilot-han.webp", line: "Luke, Artoo and mines" },
+                { id: "dark", name: "Dark Side", image: "images/senate/tarkin.webp", line: "The Emperor and a trap" }
             ],
             open: "/odds/setup",
             page: "odds.html", share: "I have an insert for your deck:", sit: "Sit down",
-            invite: function (seat) { return "You take the " + (seat.choice === "light" ? "Dark" : "Light") + " Side. " + seat.over + " turns each, and an insert in both decks."; },
+            invite: function (seat) { return "You take the " + (seat.choice === "light" ? "Dark" : "Light") + " Side. You slip inserts into each other's decks, and low numbers lose Force."; },
             detail: " The chat is open.",
             opened: function () { return "Whoever opens it takes the other side."; },
             meanwhile: "Play the computer while you wait",

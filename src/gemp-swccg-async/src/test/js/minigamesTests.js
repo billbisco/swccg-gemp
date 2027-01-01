@@ -59,8 +59,8 @@ for (const game of Minigames.LIST.filter((g) => g.friend)) {
     assert.ok(fs.readFileSync(path.join(web, game.page), 'utf8').includes('js/gemp-016/forTwo.js'), game.page);
 }
 assert.deepStrictEqual(Minigames.LIST.filter((g) => g.friend).map((g) => g.id).sort(), Object.keys(Friend.GAMES).sort());
-const seat = {choice: 'light', over: 10, table: 'light'};
-assert.ok(Friend.GAMES.odds.invite(seat).startsWith('You take the Dark Side. 10 turns each'));
+const seat = {choice: 'light', table: 'light'};
+assert.ok(Friend.GAMES.odds.invite(seat).startsWith('You take the Dark Side.'));
 assert.strictEqual(Friend.GAMES.odds.house(seat).data.side, 'light');
 assert.strictEqual(Friend.GAMES.asteroids.house({choice: 'fel'}).data.ship, 'fel');
 

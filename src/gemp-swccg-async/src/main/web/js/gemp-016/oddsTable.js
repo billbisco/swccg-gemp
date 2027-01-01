@@ -625,7 +625,7 @@ var OddsPage = (function () {
                 !site.controls ? "Nobody can Force drain here" : (site.controls === me.seat && that.playingSeat ? "You drain " : that.people && that.playingSeat ? "They drain " : that.sideOf(site.controls).name + " drains ") + site.drain + " here"));
             places.sites.filter(function (o) { return o.site === i && o.action === "drain"; }).forEach(function (o) { words.appendChild(that.button(o, "od-site-do od-btn-main", "Force drain: " + o.value)); });
             (site.mines || []).forEach(function (m) {
-                var yours = m.owner === me.seat && that.playingSeat, chip = head.appendChild(el("span", "od-mine" + (yours ? " od-mine-yours" : " od-mine-theirs"), yours ? "Your Timer Mine" : that.sideOf(m.owner).name + "'s Timer Mine"));
+                var yours = m.owner === me.seat && that.playingSeat, chip = head.appendChild(el("span", "od-mine" + (yours ? " od-mine-yours" : " od-mine-theirs"), yours ? "Your Timer Mine" : that.people && that.playingSeat ? "Their Timer Mine" : that.sideOf(m.owner).name + "'s Timer Mine"));
                 chip.title = "It explodes at the beginning of " + (yours ? "your" : "their") + " next turn: destiny is drawn, and that many characters of " + (yours ? "theirs" : (that.playingSeat ? "yours" : "the other side")) + " here are lost.";
             });
             places.defuse.filter(function (o) { return o.site === i; }).forEach(function (o) { words.appendChild(that.button(o, "od-site-do od-defuse", "Defuse the mine")); });

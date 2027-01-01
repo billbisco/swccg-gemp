@@ -101,7 +101,6 @@ public class AsteroidsAndOddsForTwoTests {
         for (Map<String, Object> side : sides)
             assertEquals(false, side.get("ai"));
         assertNull(theirs.get("hand"), "nobody sees the other's hand");
-        assertFalse(theirs.containsKey("warning"), "nor how near their own insert is");
         Map<String, Object> info = (Map<String, Object>) view.get("info");
         assertEquals(true, info.get("people"));
         assertEquals(300, info.get("seconds"));
@@ -215,7 +214,6 @@ public class AsteroidsAndOddsForTwoTests {
             assertEquals(ship.getId(), FriendGame.ASTEROIDS.describe(ship.getId()).get("choice"));
         }
         assertEquals(3, FriendGame.ASTEROIDS.describe("han").get("over"));
-        assertEquals(10, FriendGame.ODDS.describe("light").get("over"));
         // for another game with the roles turned, each keeps what they had
         assertEquals("fett", FriendGame.ASTEROIDS.guestsTable("han", "fett"));
         assertEquals("dark", FriendGame.ODDS.guestsTable("light", ""));
