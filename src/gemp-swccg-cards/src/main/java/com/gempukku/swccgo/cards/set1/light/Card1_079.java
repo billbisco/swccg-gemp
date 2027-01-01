@@ -34,7 +34,7 @@ import java.util.List;
 public class Card1_079 extends AbstractUsedInterrupt {
     public Card1_079() {
         super(Side.LIGHT, 6, Title.Escape_Pod, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("Capital starships have emergency escape pods. Equipped with food, water, flares, medpacs, hunting blaster and tracking beacon (R2-D2 deactivated this one's beacon).");
+        setLore("Capital starships have emergency escape pods. Equipped with food, water, flares, medpacs, hunting blaster and tracking beacon. (R2-D2 deactivated this one's beacon).");
         setGameText("If your capital starship is about to be lost, relocate your characters aboard to any one planet site.");
     }
 

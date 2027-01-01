@@ -7,7 +7,6 @@ public final class Senator {
     private final PhysicalCard _card;
     private final Politician _politician;
     private final boolean _leader;
-    private volatile boolean _whipped;
     private volatile boolean _crossed;
     private volatile boolean _discredited;
     private volatile boolean _bought;
@@ -43,15 +42,6 @@ public final class Senator {
 
     public boolean is(Politician politician) {
         return _politician == politician;
-    }
-
-    /** Whether the leader has made sure this one stays. */
-    public boolean isWhipped() {
-        return _whipped;
-    }
-
-    public void setWhipped(boolean whipped) {
-        _whipped = whipped;
     }
 
     /** Whether this one counts for the other side on this motion. */
@@ -110,7 +100,6 @@ public final class Senator {
 
     /** The motion is over: this one is home again and as printed. */
     void newMotion() {
-        _whipped = false;
         _crossed = false;
         _discredited = false;
         _bought = false;

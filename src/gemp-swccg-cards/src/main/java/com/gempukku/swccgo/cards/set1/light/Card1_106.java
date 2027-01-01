@@ -30,7 +30,7 @@ public class Card1_106 extends AbstractLostInterrupt {
     public Card1_106() {
         super(Side.LIGHT, 4, Title.Rebel_Reinforcements, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C1);
         setLore("Rebels rely on hidden 'cells' of undercover operatives. Striking from hidden bases, troops or starfighters can arrive in a battle zone at any time.");
-        setGameText("If opponent outnumbers you in total characters and starships on table, use 1 Force to draw destiny. That number of Rebel Troopers and/or Y-Wings, may be retrieved from Lost Pile.");
+        setGameText("If opponent outnumbers you in total characters and starships on table, use 1 Force to draw destiny. That number of Rebel Troopers and/or Y-wings may be retrieved from Lost Pile.");
     }
 
     @Override

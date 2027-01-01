@@ -40,7 +40,7 @@ import java.util.List;
 public class Card6_036 extends AbstractAlien {
     public Card6_036() {
         super(Side.LIGHT, 1, 3, 3, 1, 3,Title.R_kik_D_nec, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("A tribe of Tusken Raiders, a herd of angry banthas, a raging Krayt Dragon and R'kik. Minutes later, the Jawa emerged from the Dune Sea, a bantha tusk over his shoulder.");
+        setLore("A tribe of Tusken Raiders, a herd of angry banthas, a raging krayt dragon and R'kik. Minutes later, the Jawa emerged from the Dune Sea, a bantha tusk over his shoulder.");
         setGameText("Deploys only on Tatooine. Jawa weapons deploy free on R'kik; when firing one, may add up to 3 to total weapon destiny just drawn. When he is playing Dune Sea Sabacc and wins, he wins double.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.JAWA);

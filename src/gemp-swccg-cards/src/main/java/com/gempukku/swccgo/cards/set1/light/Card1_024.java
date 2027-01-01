@@ -32,7 +32,7 @@ public class Card1_024 extends AbstractDroid {
     public Card1_024() {
         super(Side.LIGHT, 4, 1, 1, 3, "R2-X2 (Artoo-Extoo)", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
         setLore("Typical starfighter pilot assistant. Contains ten coordinates for hyperspace jumps. Built-in tools and computer interfaces. R2-X2 was assigned to Red 10 at Yavin Base.");
-        setGameText("While aboard any starfighter, adds 1 to power, maneuver, and hyperspeed.");
+        setGameText("While aboard any starfighter, adds 1 to power, maneuver and hyperspeed.");
         addModelType(ModelType.ASTROMECH);
         addKeywords(Keyword.RED_SQUADRON);
     }

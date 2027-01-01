@@ -5,14 +5,15 @@ package com.gempukku.swccgo.logic.odds;
  * is the part of it that matters in this game.
  *
  * <p>Not in the decks at present, and kept for a later version: Concussion Grenade, Sorry About The Mess and Sniper (a
- * rifle fires without them now), Nabrun Leids and Elis Helrot.</p>
+ * rifle fires without them now), Nabrun Leids and Elis Helrot, and Battle Plan and Battle Order. With those two on table
+ * from the start a Force drain cost 3 Force, and a player down to 2 Life Force could never drain again: games locked.</p>
  */
 public enum OddsCard {
     NEVER_TELL_ME_THE_ODDS("4_27", Kind.INSERT, 0, 0, 0, "Insert it in the other player's Reserve Deck. When it reaches the top, up to the three lowest destiny numbers of each player's characters are totaled, and the lower total loses the difference."),
     THREE_THOUSAND_SEVEN_HUNDRED_TWENTY_TO_ONE("4_114", Kind.INSERT, 0, 0, 0, "Insert it in the other player's Reserve Deck. When it reaches the top, up to the three lowest destiny numbers of each player's characters are totaled, and the lower total loses the difference."),
 
-    BATTLE_PLAN("8_35", Kind.PLAN, 0, 0, 0, "On table from the start. Each Force drain, by either player, first costs 3 Force."),
-    BATTLE_ORDER("8_118", Kind.PLAN, 0, 0, 0, "On table from the start. Each Force drain, by either player, first costs 3 Force."),
+    BATTLE_PLAN("8_35", Kind.PLAN, 0, 0, 0, "While on table, each Force drain, by either player, first costs 3 Force."),
+    BATTLE_ORDER("8_118", Kind.PLAN, 0, 0, 0, "While on table, each Force drain, by either player, first costs 3 Force."),
 
     TIMER_MINE_LIGHT("1_162", Kind.MINE, 0, 0, 0, "Deploy on their side of a site where you have a mining droid. It explodes at the beginning of your next turn: draw destiny, and that many of their characters there are lost (their choice)."),
     TIMER_MINE_DARK("1_322", Kind.MINE, 0, 0, 0, "Deploy on their side of a site where you have a mining droid. It explodes at the beginning of your next turn: draw destiny, and that many of their characters there are lost (their choice)."),

@@ -286,7 +286,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1008'), 'https://swc
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_110'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/rebeltech.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_8'), 'https://swccg.com/wiki/images/9/9d/VB1-08-Death_Star_Gunner-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_80'), 'https://swccg.com/wiki/images/2/28/VB1-80E-Dewback-original-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72'), 'https://wiki.swccg.com/images/e/e7/VB2-72E-Imperial_Occupation.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72'), 'https://swccg.com/wiki/images/7/75/VB2-72E-Imperial_Occupation-original-cardmaker.png');
 // Batch B14 (Virtual Blocks 2-4): current cards show the CardMaker image of their latest text; version cards and unchanged current images stay
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_136'), 'https://wiki.swccg.com/images/2/20/VB2-135-Wars_Not_Make_One_Great-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_163'), 'https://wiki.swccg.com/images/c/cf/VB2-164E-Local_Uprising-PC-E1-cardmaker.png');
@@ -452,7 +452,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_178'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_2'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/admiralpellaeon.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_24'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/derekhobbieklivian.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_222'), 'https://wiki.swccg.com/images/f/f9/VB7-p5-105-Derek_Hobbie_Klivian-PC-E1-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2272_26'), 'https://wiki.swccg.com/images/a/a6/VB7-p4-76-The_Camp.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2272_26'), 'https://swccg.com/wiki/images/e/e3/VB7-26-The_Camp-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_1'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/5d6ra7.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_2'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/admiralpellaeon.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_24'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/derekhobbieklivian.gif');
@@ -526,8 +526,8 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1282_27'), 'https://swccg
 // Batch B36: Imperial Occupation (V) PC-E1 (2012-09-21 CBT errata) shows the E-marked PC card images; the original back shows its release-sheet slip
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1072'), 'https://wiki.swccg.com/images/9/93/VB2-D-imperialoccupation-pre.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1072_BACK'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/imperialcontrol.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72_BACK'), 'https://wiki.swccg.com/images/2/21/VB2-72E-Imperial_Control.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72'), 'https://wiki.swccg.com/images/e/e7/VB2-72E-Imperial_Occupation.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72_BACK'), 'https://swccg.com/wiki/images/e/e1/VB2-72E-Imperial_Control-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72'), 'https://swccg.com/wiki/images/7/75/VB2-72E-Imperial_Occupation-original-cardmaker.png');
 // Batch P1 (ticket 236 pilot)
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_33'), 'https://wiki.swccg.com/images/5/50/VB4-31E-Kuat_Drive_Yards-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_193'), 'https://wiki.swccg.com/images/5/50/VB4-31E-Kuat_Drive_Yards-PC-E3-cardmaker.png');
@@ -1476,7 +1476,7 @@ const dec24b = {
     '1200_6': 'VL-history-1200-6-shield-master.png', '601_64': 'VL-history-1200-6-shield-master.png', '2200_6': 'VSh-L-affectmind-pre.gif', '2200_1006': 'VSh-L-affectmind-pre.gif',
     '1200_2': 'VL-history-1200-2-shield-master.png', '2200_2': 'VSh-D-ifindyourlackoffaithdisturbing-pre.gif', '1200_4': 'VL-history-1200-4-shield-master.png', '2200_4': 'VSh-D-reactorterminal-pre.gif',
     '1200_12': 'VL-history-1200-12-shield-master.png', '2200_12': 'VSh-L-trafficcontrol-pre.gif', '1200_13': 'VL-history-1200-13-shield-master.png', '2200_13': 'VSh-L-weaponsdisplay-pre.gif',
-    '1200_20': 'VSh2013-D-Battle_Order.png', '2200_20': 'PC-VSHIELDS-D-battleorder.gif', '1220_111': 'VL-history-1220-111-master.png', '2220_1111': 'VB2-L-advantage-pre.gif',
+    '1200_20': 'VSh2013-D-Battle_Order-cardmaker.png', '2200_20': 'PC-VSHIELDS-D-battleorder.gif', '1220_111': 'VB2-112-Advantage-PC-E1-cardmaker.png', '2220_1111': 'VB2-L-advantage-pre.gif',
     '2210_118': 'VB1-L-larsvaporator-pre.gif', '2240_107': 'VB4-L-hiddenbase-pre.gif', '2240_107_BACK': 'VB4-L-systemswillslipthroughyourfingers-pre.gif'
 };
 for (const [id, file] of Object.entries(dec24b))
@@ -1491,3 +1491,59 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_4040'), 'https://wik
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_9'), 'https://wiki.swccg.com/images/5/50/VB8-Carbonite_Chamber_Console-preview-2012-12-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_25'), 'https://wiki.swccg.com/images/8/87/VB8-Tatooine_Cantina-preview-2012-12-cardmaker.png');
 console.log('thumbnail urls passed');
+// Whole cards instead of release slips: every one of these ids showed a slip or a strip of text before.
+for (const [id, file] of Object.entries({
+    '1102_19o': 'OVS2-19-Rebel_Trooper-original-cardmaker.png',
+    '1102_45o': 'OVS2-45-Stormtrooper-original-cardmaker.png',
+    '1103_12o': 'OVS3-25-Leia-original-cardmaker.png',
+    '1104_11o': 'OVS4-11a-Local_Uprising-original-cardmaker.png',
+    '1104_11o2': 'OVS4-11a-Local_Uprising-original-cardmaker.png',
+    '1104_11o2_BACK': 'OVS4-11b-Liberation-PC-E1-cardmaker.png',
+    '1104_28o': 'OVS4-29-Blizzard_1-original-cardmaker.png',
+    '1104_29o': 'OVS4-30-Blizzard_2-original-cardmaker.png',
+    '1104_40o': 'OVS4-40a-Imperial_Occupation-original-cardmaker.png',
+    '1104_40o_BACK': 'OVS4-40b-Imperial_Control-original-cardmaker.png',
+    '1105_18o2': 'OVS5-18-Scrambled_Transmission-PC-E1-cardmaker.png',
+    '1105_20o': 'OVS5-20-Shoo_Shoo-original-cardmaker.png',
+    '1106_18o': 'OVS6-18-Rebel_Planners-original-cardmaker.png',
+    '1106_48o': 'OVS6-48-Vaders_Bounty-original-cardmaker.png',
+    '1107_12o2': 'OVS7-12-Bane_Malar-PC-E1-cardmaker.png',
+    '1107_7o': 'OVS7-07-Mercenary_Armor-original-cardmaker.png',
+    '1108_26o': 'OVS8-26-All_Wrapped_Up-original-cardmaker.png',
+    '1108_26o1': 'OVS8-26-All_Wrapped_Up-PC-E1-cardmaker.png',
+    '1109_13o': 'OVS9-13-Luke_Skywalker_Rebel_Scout-original-cardmaker.png',
+    '1109_24o': 'OVS9-24-Watch_Your_Step-original-cardmaker.png',
+    '1109_24o_BACK': 'OVS9-24-This_Place_Can_Be_A_Little_Rough-original-cardmaker.png',
+    '1109_45o': 'OVS9-45-Pinned_Down-original-cardmaker.png',
+    '1111_11o': 'OVS11-11-Obi_Wan_Kenobi_Jedi_Knight-original-cardmaker.png',
+    '1111_29o': 'OVS11-29-Sim_Aloo-original-cardmaker.png',
+    '1111_5o': 'OVS11-05-Green_Squadron_1-original-cardmaker.png',
+    '1200_19': 'VSh2013-D-Allegations_Of_Corruption-cardmaker.png',
+    '1200_20': 'VSh2013-D-Battle_Order-cardmaker.png',
+    '1200_21': 'VSh2013-D-Come_Here_You_Big_Coward-cardmaker.png',
+    '1200_22': 'VSh2013-D-Oppressive_Enforcement-cardmaker.png',
+    '1200_23': 'VSh2013-D-Resistance-cardmaker.png',
+    '1200_24': 'VSh2013-D-Secret_Plans-cardmaker.png',
+    '1200_25': 'VSh2013-D-There_Is_No_Try-cardmaker.png',
+    '1200_26': 'VSh2013-L-A_Tragedy_Has_Occurred-cardmaker.png',
+    '1200_27': 'VSh2013-L-Aim_High-cardmaker.png',
+    '1200_28': 'VSh2013-L-Battle_Plan-cardmaker.png',
+    '1200_29': 'VSh2013-L-Do_Or_Do_Not-cardmaker.png',
+    '1200_30': 'VSh2013-L-Wise_Advice-cardmaker.png',
+    '1220_111': 'VB2-112-Advantage-PC-E1-cardmaker.png',
+    '200_110o': 'V0-D-knowledgeanddefense-original-cardmaker.png',
+    '200_127o': 'V0-D-black2-original-cardmaker.png',
+    '200_15o': 'V0-L-harcseff-original-cardmaker.png',
+    '200_35o': 'V0-L-angerfearaggression-original-cardmaker.png',
+    '200_78o': 'V0-D-darthvader-original-cardmaker.png',
+    '2220_72': 'VB2-72E-Imperial_Occupation-original-cardmaker.png',
+    '2220_72_BACK': 'VB2-72E-Imperial_Control-original-cardmaker.png',
+    '2272_26': 'VB7-26-The_Camp-original-cardmaker.png',
+    '2_126d': 'ANH-D-swillacorey-Decipher-Errata-1998-cardmaker.png',
+    '3_60o1': 'Hoth-L-hothechomedlab-PC-Errata-2017-cardmaker.png',
+    '54_57': 'Dagobah-Revised-L-movingtoattackposition-physical-photo-straightened.png',
+    '5_5o1': 'CC-L-landocalrissian-PC-Errata-2013-cardmaker.png',
+    '6_3o1': 'JP-L-artoo-PC-Errata-2013-cardmaker.png',
+    '7_123o1': 'SE-L-rendezvouspoint-PC-Errata-2013-cardmaker.png',
+}))
+    assert(defaults.CardUnderTest.getImageUrl(id).endsWith('/' + file), 'Whole card picture: ' + id);

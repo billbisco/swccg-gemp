@@ -36,7 +36,7 @@ public class Card9_173 extends AbstractSquadron {
     public Card9_173() {
         super(Side.DARK, 2, 5, 3, null, 3, null, 6, "The Emperor's Sword", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Elite pilots sworn to defend the Emperor to the death. Assigned older TIEs due to their years of experience with them. Stationed at Coruscant but always travel with the Emperor.");
-        setGameText("Deploys -2 to Coruscant or Death Star II. May deploy as a 'react'. Permanent pilots provide total ability of 3. Power +3 at Coruscant or when Emperor is at same or related location.");
+        setGameText("Deploys -2 to Coruscant or Death Star II. May deploy as a 'react.' Permanent pilots provide total ability of 3. Power +3 at Coruscant or when Emperor is at same or related location.");
         addIcons(Icon.DEATH_STAR_II);
         addIcon(Icon.PILOT, 3);
         addKeywords(Keyword.NO_HYPERDRIVE);

@@ -33,7 +33,7 @@ public class Card9_146 extends AbstractSector {
     public Card9_146() {
         super(Side.DARK, Title.Reactor_Core, Title.Death_Star_II, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
         setLocationDarkSideGameText("Deploys only if Capacitors on table. You may deploy That Thing's Operational from Reserve Deck; reshuffle. Ominous Rumors is suspended.");
-        setLocationLightSideGameText("When attempting to 'blow away' Death Star II, add 1 to total destiny for each of your piloted starfighter here.");
+        setLocationLightSideGameText("When attempting to 'blow away' Death Star II, add 1 to total destiny for each of your piloted starfighters here.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.DEATH_STAR_II, Icon.MOBILE);
     }

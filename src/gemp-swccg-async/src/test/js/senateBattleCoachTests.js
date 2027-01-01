@@ -3,10 +3,11 @@ var assert = require("assert");
 var C = require(require("path").resolve(process.argv[2]));
 
 function now(me, them, more) {
-    return Object.assign({ me: Object.assign({ seat: "me", name: "Amidala", politics: 2, force: 8, damage: 0, attrition: 0, battleDamage: 0, seats: 1 }, me),
-        them: Object.assign({ seat: "them", name: "Lott Dod", politics: 4, force: 8, damage: 0, attrition: 0, battleDamage: 0, seats: 1 }, them), number: 1, target: 2, agree: { "for": 3, against: 1 } }, more);
+    return Object.assign({ me: Object.assign({ seat: "me", name: "Amidala", politics: 2, force: 8, damage: 0, attrition: 0, battleDamage: 0, seats: 1, senators: 0, flipped: false }, me),
+        them: Object.assign({ seat: "them", name: "Lott Dod", politics: 4, force: 8, damage: 0, attrition: 0, battleDamage: 0, seats: 1 }, them), number: 1, target: 2 }, more);
 }
-var NOTHING = { whips: [], lobby: [] };
+var SEEN = { goal: true, objective: true };
+var NOTHING = { lobby: [] };
 function deploy(name, value) { return { kind: "deploy", label: "Deploy " + name, value: value, card: { cardId: value } }; }
 function ids(decision, places, state) {
     var seen = {}, out = [], tip;
@@ -14,29 +15,27 @@ function ids(decision, places, state) {
     return out;
 }
 
-//test1: first how to win, by a button, then what to choose
-assert.deepStrictEqual(ids({ ask: "position" }, NOTHING, now()), ["goal", "position"]);
-assert.strictEqual(C.forAsk({ ask: "position" }, NOTHING, now(), {}).next, true);
-assert.strictEqual(C.forAsk({ ask: "position" }, NOTHING, now(), { goal: true }).next, false);
-assert.strictEqual(C.forAsk({ ask: "position" }, NOTHING, now(), { goal: true }).title, "Click For");
-assert.deepStrictEqual(C.forAsk({ ask: "position" }, NOTHING, now({}, {}, { agree: { "for": 0, against: 2 } }), { goal: true }).at, [".sb-position-against"]);
-assert.strictEqual(C.forAsk({ ask: "position" }, NOTHING, now({}, {}, { agree: { "for": 2, against: 2 } }), { goal: true }).at.length, 2);
+//test1: first how to win and the Objective, by a button, then what to choose
+var simple = { ask: "turn", options: [deploy("Yarua", 4), { kind: "end" }] };
+assert.deepStrictEqual(ids(simple, NOTHING, now()), ["goal", "objective", "deploy", "more", "end"]);
+assert.strictEqual(C.forAsk(simple, NOTHING, now(), {}).next, true);
+assert.strictEqual(C.forAsk(simple, NOTHING, now(), SEEN).next, false);
+assert.strictEqual(C.forAsk(simple, NOTHING, now({ flipped: true }), { goal: true }).id, "deploy", "nothing about flipping what has flipped");
 
-//test2: a turn: the senator with the most politics, the whip before more senators, and the end at last
+//test2: a turn: the senator with the most politics, and the end at last
 var turn = { ask: "turn", options: [deploy("Yarua", 4), deploy("Sei Taria", 5), { kind: "card", card: { cardId: 9 } }, { kind: "end" }] };
-assert.ok(C.forAsk(turn, NOTHING, now(), {}).text.indexOf("Sei Taria gives the most: 5.") > 0);
-assert.strictEqual(C.forAsk(turn, NOTHING, now(), {}).at[0], ".sb-hand [data-hand='5']", "points at that very card");
-assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now()), ["deploy", "whip", "more", "end"], "no cards and no lobbying in the first motion");
-assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 })), ["deploy", "whip", "more", "cards", "lobby", "end"]);
-assert.deepStrictEqual(ids({ ask: "turn", options: [{ kind: "end" }] }, NOTHING, now()), ["end"]);
-assert.ok(C.forAsk(turn, NOTHING, now({ seats: 3 }), {}).text.indexOf("1 more senator.") > 0);
+assert.ok(C.forAsk(turn, NOTHING, now(), SEEN).text.indexOf("Sei Taria gives the most: 5.") > 0);
+assert.strictEqual(C.forAsk(turn, NOTHING, now(), SEEN).at[0], ".sb-hand [data-hand='5']", "points at that very card");
+assert.deepStrictEqual(ids(turn, { lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now()), ["goal", "objective", "deploy", "more", "end"], "no cards and no lobbying in the first motion");
+assert.deepStrictEqual(ids(turn, { lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 })), ["goal", "objective", "deploy", "more", "cards", "lobby", "end"]);
+assert.deepStrictEqual(ids({ ask: "turn", options: [{ kind: "end" }] }, NOTHING, now()), ["goal", "objective", "end"]);
 
-var lobby = C.forAsk({ ask: "turn", options: [{ kind: "lobby" }] }, { whips: [], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 }), {});
+var lobby = C.forAsk({ ask: "turn", options: [{ kind: "lobby" }] }, { lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 }), SEEN);
 assert.ok(lobby.text.indexOf("Lobby Orn Free Taa") === 0 && lobby.text.indexOf("higher than 2") > 0, "with the name and the number of this game");
 
 var twice = now({}, {}, { barred: { barred: "played", title: "Vote Now!", cardId: 12 } });
-assert.deepStrictEqual(ids(turn, NOTHING, twice), ["deploy", "unique", "more", "end"]);
-var dot = C.forAsk(turn, NOTHING, twice, { deploy: true });
+assert.deepStrictEqual(ids(turn, NOTHING, twice), ["goal", "objective", "deploy", "unique", "more", "end"]);
+var dot = C.forAsk(turn, NOTHING, twice, Object.assign({ deploy: true }, SEEN));
 assert.ok(dot.next && dot.text.indexOf("Vote Now!") > 0 && dot.at[0].indexOf("'12'") > 0, "why this card cannot be played");
 
 //test3: attrition must be paid, battle damage may be taken
@@ -52,6 +51,8 @@ assert.strictEqual(C.forEvent(totals, now(), { totals: true }), null);
 assert.strictEqual(C.forEvent({ type: "destiny", seat: "them", value: 3 }, now(), {}), null, "only your own");
 assert.ok(C.forEvent({ type: "destiny", seat: "me", value: 3 }, now(), {}).next);
 assert.strictEqual(C.forEvent({ type: "result" }, now({}, {}, { number: 2 }), {}), null, "nothing comes after the last motion");
+assert.ok(C.forEvent({ type: "flip", seat: "me", flipped: true }, now(), {}).next);
+assert.strictEqual(C.forEvent({ type: "flip", seat: "them", flipped: true }, now(), {}), null);
 assert.strictEqual(C.forEvent({ type: "position", seat: "them" }, now(), {}), null);
 assert.ok(C.forEvent({ type: "position", seat: "them" }, now({}, {}, { number: 2 }), {}));
 

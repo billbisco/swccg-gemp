@@ -28,7 +28,7 @@ import java.util.List;
 public class Card3_110 extends AbstractNormalEffect {
     public Card3_110() {
         super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Silence_Is_Golden, Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U2);
-        setLore("'Excuse me, sir, might I in--'");
+        setLore("'Excuse me sir, might I in--'");
         setGameText("Use 2 Force to deploy on your side of table. Neither player may move or deploy cards as a 'react' to a location where a droid is present. May be canceled by Scomp Link Access.");
         addIcons(Icon.HOTH);
     }

@@ -26,12 +26,10 @@ public final class Delegation {
     private volatile int _damage;
     // on this motion
     private volatile Position _position;
-    private volatile int _lobbies;
+    private volatile boolean _lobbied;
     private volatile int _addedDestinies;
     private volatile int _destiny;
     private volatile int _bonus;
-    private volatile int _shelter;
-    private volatile int _addedDamage;
     private volatile Integer _bannedDestiny;
     private volatile int _attrition;
     private volatile int _battleDamage;
@@ -167,13 +165,13 @@ public final class Delegation {
         _position = position;
     }
 
-    /** How often this side has lobbied on this motion. */
-    public int getLobbies() {
-        return _lobbies;
+    /** Whether this side has lobbied on this motion: it can do so once. */
+    public boolean hasLobbied() {
+        return _lobbied;
     }
 
     public void lobbied() {
-        _lobbies++;
+        _lobbied = true;
     }
 
     /** Battle destinies that cards have added on this motion. */
@@ -212,24 +210,6 @@ public final class Delegation {
         _bonus += bonus;
     }
 
-    /** By how much attrition against this side is lower. */
-    public int getShelter() {
-        return _shelter;
-    }
-
-    public void addShelter(int shelter) {
-        _shelter += shelter;
-    }
-
-    /** What cards add to the battle damage if this side wins. */
-    public int getAddedDamage() {
-        return _addedDamage;
-    }
-
-    public void addToDamage(int damage) {
-        _addedDamage += damage;
-    }
-
     /** If the next battle destiny of this side is this number, it is 0; or null. */
     public Integer getBannedDestiny() {
         return _bannedDestiny;
@@ -260,12 +240,10 @@ public final class Delegation {
     /** A new motion: everybody is home again. */
     void newMotion() {
         _position = null;
-        _lobbies = 0;
+        _lobbied = false;
         _addedDestinies = 0;
         _destiny = 0;
         _bonus = 0;
-        _shelter = 0;
-        _addedDamage = 0;
         _bannedDestiny = null;
         _attrition = 0;
         _battleDamage = 0;

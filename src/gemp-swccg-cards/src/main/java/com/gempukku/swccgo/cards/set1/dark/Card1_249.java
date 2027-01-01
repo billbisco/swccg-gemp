@@ -36,7 +36,7 @@ import java.util.List;
 public class Card1_249 extends AbstractUsedInterrupt {
     public Card1_249() {
         super(Side.DARK, 4, Title.Imperial_Barrier, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("As is often the case with a hasty plan, a quick heroic escape from the Death Star was temporarily thwarted by the magnetically sealed door in the trash compactor.");
+        setLore("As is often the case with a hasty plan, a quick, heroic escape from the Death Star was temporarily thwarted by the magnetically sealed door in the trash compactor.");
         setGameText("Use 1 Force to prevent any character or starship just deployed by the opponent from battling or moving for the remainder of this turn.");
     }
 

@@ -33,7 +33,7 @@ public class Card9_161 extends AbstractStarfighter {
     public Card9_161() {
         super(Side.DARK, 2, 3, 3, null, 4, 3, 4, Title.Onyx_2, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
         setLore("Part of limited production run of TIE defenders. Testing of the prototype defender indicated the need for a more powerful hyperdrive, which was added for this production model.");
-        setGameText("Deploys for free to any mobile system. May deploy with a pilot as a 'react'. May add 1 pilot. Any starship cannon may deploy aboard. Immune to attrition < 4 when Yorr piloting.");
+        setGameText("Deploys for free to any mobile system. May deploy with a pilot as a 'react.' May add 1 pilot. Any starship cannon may deploy aboard. Immune to attrition < 4 when Yorr piloting.");
         addIcons(Icon.DEATH_STAR_II, Icon.NAV_COMPUTER);
         addKeywords(Keyword.ONYX_SQUADRON);
         addModelType(ModelType.TIE_DEFENDER);

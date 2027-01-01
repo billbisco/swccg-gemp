@@ -43,7 +43,7 @@ import java.util.List;
 public class Card109_004_BACK extends AbstractObjective {
     public Card109_004_BACK() {
         super(Side.LIGHT, 7, Title.Independent_Operation, ExpansionSet.ENHANCED_CLOUD_CITY, Rarity.PM);
-        setGameText("While this side up, your aliens, cloud cars and [Independent Starship] starships are immune to attrition < 4. At each Bespin location you control with an alien, your Force drains may not be modified or canceled by opponent. Your [Independent Starship] starships are deploy -1. Once during each of your deploy phases, you may deploy one docking bay from Reserve Deck; reshuffle. Flip this card if opponent controls Bespin system (or three Cloud City sites and/or Bespin cloud sectors). Place out of play if Bespin is 'blown away'.");
+        setGameText("While this side up, your aliens, cloud cars and [Independent Starship] starships are immune to attrition < 4. At each Bespin location you control with an alien, your Force drains may not be modified or canceled by opponent. Your [Independent Starship] starships are deploy -1. Once during each of your deploy phases, you may deploy one docking bay from Reserve Deck; reshuffle. Flip this card if opponent controls Bespin system (or three Cloud City sites and/or Bespin cloud sectors). Place out of play if Bespin is 'blown away.'");
         addIcons(Icon.PREMIUM);
     }
 

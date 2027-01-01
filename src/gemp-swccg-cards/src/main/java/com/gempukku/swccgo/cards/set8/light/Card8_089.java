@@ -35,7 +35,7 @@ public class Card8_089 extends AbstractCharacterWeapon {
     public Card8_089() {
         super(Side.LIGHT, 4, "Ewok Spear", Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.C);
         setLore("Chosen weapon of most Ewok warriors. Pointed tip made of stone or animal horn.");
-        setGameText("Use 2 Force to deploy on your Ewok (free on Ewok Spearman). Adds 1 to power. May target a character or creature using 1 Force. Both players draw destiny. Target's power or ferocity for remainder of turn = 0 if your destiny + Ewok's power > opponent's destiny.");
+        setGameText("Use 2 Force to deploy on your Ewok (free on Ewok Spearman). Adds 1 to power. May target a character or creature using 1 Force. Both players draw destiny. Target's power or ferocity = 0 for remainder of turn if your destiny + Ewok's power > opponent's destiny.");
         addIcons(Icon.ENDOR);
         addKeywords(Keyword.EWOK_WEAPON);
     }

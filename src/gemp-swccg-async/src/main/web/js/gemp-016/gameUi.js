@@ -3599,6 +3599,8 @@ var GempSwccgGameUI = Class.extend({
             this.alertBox.append(this.alertButtons);
 
             $("#main").append(this.alertBox);
+            if (window.GempHotkeys && GempHotkeys.game)
+                GempHotkeys.game.watch();
         }
 
         var dragFunc = function (event) {
@@ -5718,7 +5720,7 @@ var GempSwccgGameUI = Class.extend({
                 that.showErrorDialog("Game access forbidden", "This game is private and does not allow spectators.", false, false, true);
             },
             "409": function () {
-                that.showErrorDialog("Concurrent access error", "This game is open in another browser or window. Close this one, or click \"Refresh page\" to go on here.", true, false, false);
+                that.showErrorDialog("You are playing in another tab", "This game was opened again in another tab or window, and goes on there. Close this one, or play here instead.", "Play here", false, false);
             },
             "410": function () {
                 that.showErrorDialog("Inactivity error", "You were inactive for too long and have been removed from observing this game. If you wish to start again, click \"Refresh page\".", true, false, false);
@@ -5759,7 +5761,7 @@ var GempSwccgGameUI = Class.extend({
                 };
         }
         if (reloadButton) {
-            buttons["Refresh page"] =
+            buttons[typeof reloadButton === "string" ? reloadButton : "Refresh page"] =
                 function () {
                     location.reload(true);
                 };
@@ -6137,6 +6139,7 @@ var GempSwccgGameUI = Class.extend({
                     continue;
                 if (i > 0 && i == animateFrom)
                     this.animations.layoutNow();
+                this.animations.hurried = animate && i < animateFrom;
                 this.processGameEvent(gameEvent, animate && i >= animateFrom);
                 if (eventType == "D")
                     hasDecision = true;
