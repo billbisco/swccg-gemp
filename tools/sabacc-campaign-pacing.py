@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monte Carlo of the Sabacc campaign's economy with a human-like player (swccg-guild/work#1802).
+"""Monte Carlo of the Sabacc campaign's economy with a human-like player (ticket 1802).
 
 Per-hand outcome rates per dealer come from the Test playthrough (the driver's careful-but-plain play: draw below 8,
 greedy wild/clone values, no Best values). Rules mirror SabaccCampaign: banks only drain, beaten opponents refill
@@ -18,7 +18,7 @@ RATES = {  # (win, lose, draw) per hand, measured on Test, 25 Dec 2026
     "valdez": (0.46, 0.50, 0.04), "callum": (0.36, 0.46, 0.17), "hollis": (0.40, 0.42, 0.17),
     "derlin": (0.40, 0.52, 0.08), "stoo-vees": (0.39, 0.42, 0.19), "brangus": (0.30, 0.59, 0.11),
     "lando-dark": (0.28, 0.63, 0.09), "lando-light": (0.32, 0.55, 0.13),  # Light Lando: no data, a guess
-    # Yavin 4 (swccg-guild/work#1828): the Hoth slot's rates moved by the AI-vs-AI difference between the decks
+    # Yavin 4 (ticket 1828): the Hoth slot's rates moved by the AI-vs-AI difference between the decks
     # (2,000 hands each, same seeds)
     "yavin-trooper": (0.43, 0.515, 0.055), "rebel-guard": (0.36, 0.463, 0.177), "tiree": (0.388, 0.428, 0.184),
     "willard": (0.365, 0.537, 0.098),

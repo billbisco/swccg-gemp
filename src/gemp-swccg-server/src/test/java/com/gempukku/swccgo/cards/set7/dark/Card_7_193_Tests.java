@@ -39,7 +39,7 @@ public class Card_7_193_Tests {
     public void OrdMantellOperativeStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("ordMantellOperative").getBlueprint();
-        
+
         assertEquals("Ord Mantell Operative", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

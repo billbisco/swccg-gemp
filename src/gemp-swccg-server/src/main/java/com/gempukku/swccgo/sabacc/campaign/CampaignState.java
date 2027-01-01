@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One player's Sabacc campaign (swccg-guild/work#1802), saved as JSON after every change: the purse, which chapters are
+ * One player's Sabacc campaign (ticket 1802), saved as JSON after every change: the purse, which chapters are
  * open, who is beaten, each opponent's bank left, the story pages still to show, Lando's side this playthrough.
  * Plain fields so it reads and writes as JSON.
  */

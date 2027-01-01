@@ -1,5 +1,5 @@
 {
-  "_comment": "PLACEHOLDER for the prologue engine (swccg-guild/work#1802). The real prologue's story, cast, art and music are still being agreed with Bill; another agent replaces this file. Engine reference: PrologueBook.java (items, hands, steps) and sabaccScenes.js (beats).",
+  "_comment": "PLACEHOLDER for the prologue engine (ticket 1802). The real prologue's story, cast, art and music are still being agreed with Bill; another agent replaces this file. Engine reference: PrologueBook.java (items, hands, steps) and sabaccScenes.js (beats).",
   "music": "audio/sabacc-song.m4a",
   "sequence": [
     {

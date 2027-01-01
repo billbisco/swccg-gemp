@@ -1,6 +1,6 @@
-# Build plan: Decipher-era achievements (swccg-guild/work#1673)
+# Build plan: Decipher-era achievements (ticket 1673)
 
-Bill approved the proposals in `proposals/` (final 18 Dec 2026). They are built in batches. **Status (18 Dec 2026): all 24 batches are merged and live on Play** (each batch's notes are in `batch-bNN.md`; open questions for Bill are on swccg-guild/work#1702). Each batch adds:
+Bill approved the proposals in `proposals/` (final 18 Dec 2026). They are built in batches. **Status (18 Dec 2026): all 24 batches are merged and live on Play** (each batch's notes are in `batch-bNN.md`; open questions for Bill are on ticket 1702). Each batch adds:
 
 - its catalog rows in `src/gemp-swccg-server/src/main/resources/achievements/catalog-bNN.json` (achiever rows and their inverse rows, in proposal order);
 - its detection in one class `com.gempukku.swccgo.achievements.modules.BatchNNModule` (implements `AchievementListener`,
@@ -39,4 +39,4 @@ A row that cannot be built as written is left out of the batch and listed in the
 | b24 | strategy-and-card-types | 12. Weapons not yet covered; 15. Podracing and Senate extras; 16. Equipment and starship devices | 22 | [#1020](https://github.com/billbisco/swccg-gemp/pull/1020) |
 
 After each batch merges: deploy Test then Play, add its rows to the wiki Achievements page (pictures shown as a dash),
-list its rows for pictures on swccg-guild/work#1661, close the batch ticket.
+list its rows for pictures on ticket 1661, close the batch ticket.

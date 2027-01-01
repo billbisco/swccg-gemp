@@ -43,7 +43,7 @@ public class Card_5_146_Tests {
     public void LevitationAttackStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("levitationAttack").getBlueprint();
-        
+
         assertEquals("Levitation Attack", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

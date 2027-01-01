@@ -27,7 +27,7 @@ import java.util.TreeSet;
 import static com.gempukku.swccgo.game.formats.CustomCardPoolTestSupport.*;
 import static org.junit.Assert.*;
 
-/** swccg-guild/work#222: a tournament's custom card pool (sets, allows, bans) on top of a named format. */
+/** ticket 222: a tournament's custom card pool (sets, allows, bans) on top of a named format. */
 public class CustomCardPoolTests {
     private static final SwccgoFormatLibrary FORMATS = VirtualTableScenario._formatLibrary;
     private static final SwccgCardBlueprintLibrary CARDS = VirtualTableScenario._cardLibrary;

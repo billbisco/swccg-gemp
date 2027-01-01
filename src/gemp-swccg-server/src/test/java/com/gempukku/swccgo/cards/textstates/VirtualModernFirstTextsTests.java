@@ -25,7 +25,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** First published texts of Virtual Modern cards that play differently from the current card (swccg-guild/work#257). */
+/** First published texts of Virtual Modern cards that play differently from the current card (ticket 257). */
 public class VirtualModernFirstTextsTests extends ModernTextStateSupport {
     @Test
     public void FirstTextsAreTheSameCardsWithTheirOwnWords() {

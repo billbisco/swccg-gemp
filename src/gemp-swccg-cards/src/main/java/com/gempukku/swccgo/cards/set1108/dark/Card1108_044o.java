@@ -61,7 +61,7 @@ public class Card1108_044o extends Card1108_044 {
                                                     new DrawDestinyEffect(action, playerId) {
                                                         @Override
                                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
-                                                            
+
                                                             final int x = (int) game.getModifiersQuerying().getDestiny(game.getGameState(), finalTarget);
                                                                 if (totalDestiny == null || totalDestiny >= x)
                                                                     return;

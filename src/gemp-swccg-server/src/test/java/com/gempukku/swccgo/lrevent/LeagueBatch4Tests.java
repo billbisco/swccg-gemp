@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * League batch 4 (swccg-guild/work#1426): one standings table with tie-break playoffs (#1434), a short "How scoring
+ * League batch 4 (ticket 1426): one standings table with tie-break playoffs (#1434), a short "How scoring
  * works" (#1434 R3), and in-GEMP notices (#1437 R1).
  */
 public class LeagueBatch4Tests {

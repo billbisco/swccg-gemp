@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The Sabacc campaign's achievements (swccg-guild/work#1660, Epic #1802). Rows are in catalog-b90.json. They are earned
+ * The Sabacc campaign's achievements (ticket 1660, Epic #1802). Rows are in catalog-b90.json. They are earned
  * at a campaign table by the punter only, and saved with the table's other awards when the game ends.
  */
 public final class SabaccCampaignAwards {

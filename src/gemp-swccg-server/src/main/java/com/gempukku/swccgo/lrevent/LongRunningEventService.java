@@ -15,7 +15,7 @@ import java.util.Set;
  * repository again, which is what a server restart does.
  * <p>
  * Every public method holds the service lock, so hall requests and game-end callbacks never
- * see a half-reloaded copy (swccg-guild/work#1428). Pairings, results and tokens always hold
+ * see a half-reloaded copy (ticket 1428). Pairings, results and tokens always hold
  * seat IDs ({@code lr_participant.id}); an account is turned into its seat once, by
  * {@link #seatOf(int, int)}, and no method accepts "a seat or an account".
  */

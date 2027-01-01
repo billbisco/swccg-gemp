@@ -176,7 +176,7 @@ accents ignores accents in card names ("padme" finds Padmé), a word typed with 
   (reachable from Bill's PC shell). Check by eye that the slip shows the old text; if no published image shows it,
   make a CardMaker image of that text (ai-team-skills `shared/swccg-cardmaker/LEGACY-VERSION-IMAGES.md`), upload it to
   the wiki and use its URL (batch method, Bill 2026-11-08: every version shows its own text).
-- `printedOn` / `supersededOn` are for the period-accurate formats epic (swccg-guild/work#225). When the exact errata
+- `printedOn` / `supersededOn` are for the period-accurate formats epic (ticket 225). When the exact errata
   date is unknown, use the Virtual Cards Master List date (2014-02-04) as an upper bound and say so in the source.
 
 ## Current card image (Bill, 2026-11-08)
@@ -250,7 +250,7 @@ title rules see one card. Deck counts (restricted list) and bans count it as the
 - **Label:** `Printed` for `o`; `<Issuer>-E<n>` for an errata (`D-E1` = Decipher's first errata, as for Legacy
   versions). The full name shows it: `Blast The Door, Kid! [D-E1]`. In-game card info adds
   `Text: D-E1 (<source>; Anything Goes only)`.
-- `printedOn` / `supersededOn`: dates for the period-accurate formats (swccg-guild/work#225); use an upper bound and
+- `printedOn` / `supersededOn`: dates for the period-accurate formats (ticket 225); use an upper bound and
   say so when the exact date is unknown.
 - `setDisplayTitle(...)` works for a text state printed under another name, as for Legacy versions.
 
@@ -262,7 +262,7 @@ title rules see one card. Deck counts (restricted list) and bans count it as the
   collection and in Anything Goes format searches. Deck builder set filter: "Older card texts (printed / Decipher
   errata)" (`set:text_states`).
 - Not built yet: a format **text era** that rewrites bare ids to the state in force on a date (identity skill,
-  swccg-guild/work#11), and a deck-load rewrite of states to bare for "latest" formats.
+  ticket 11), and a deck-load rewrite of states to bare for "latest" formats.
 
 ## Checklist: add a text state
 
@@ -339,7 +339,7 @@ known): the 2016 errata notice says which two immunities it added. Hoth: Ice Pla
 30 August 2022) prints "Ice Storm is canceled at Hoth sites" on the Dark Side; bare `208_49` now follows it and `208_49o`
 keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
 I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
-Done (Virtual Modern, first texts found by the check of all versions, 26 Dec 2026, swccg-guild/work#257; tests
+Done (Virtual Modern, first texts found by the check of all versions, 26 Dec 2026, ticket 257; tests
 `cards/textstates/VirtualModernFirstTextsTests.java`): `200_15o` Harc Seff (V) (your leaders deploy -2 to same site), `200_35o`
 Anger, Fear, Aggression (V) and `200_110o` Knowledge And Defense (V) (at most 15 cards; only a Defensive Shield may be played
 from there), `701_16o` Jabba's Prize (V) (takes one of those 15), `200_108o` Imperial Decree (V) (Light Side icons for 1 Force, no

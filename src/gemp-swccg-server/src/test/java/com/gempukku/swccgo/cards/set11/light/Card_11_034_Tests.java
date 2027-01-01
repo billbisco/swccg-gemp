@@ -38,7 +38,7 @@ public class Card_11_034_Tests {
     public void EnteringTheArenaStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("enteringTheArena").getBlueprint();
-        
+
         assertEquals("Entering The Arena", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

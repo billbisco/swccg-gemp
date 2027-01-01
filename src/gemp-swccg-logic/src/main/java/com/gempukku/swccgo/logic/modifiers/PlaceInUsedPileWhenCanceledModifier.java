@@ -33,7 +33,7 @@ public class PlaceInUsedPileWhenCanceledModifier extends AbstractModifier {
      */
     public PlaceInUsedPileWhenCanceledModifier(PhysicalCard source, Filterable affectFilter)
     {
-        this (source, affectFilter, null, null, Filters.any);
+        this(source, affectFilter, null, null, Filters.any);
     }
 
     /**

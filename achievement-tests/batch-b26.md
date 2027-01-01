@@ -1,6 +1,6 @@
 # Batch b26: pass 3 species rows, part 2
 
-swccg-guild/work#1715 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections Dug
+ticket 1715 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections Dug
 (Sebulba), Anx, Arcona, Nimbanel, Baragwin and Ugnaught, Amanin, Sullustan, Yarkora (added 19 Dec), Extras for groups
 already at 2 (destiny tricks and the dark Yuzzum) and One-card species (the 4-row section). 19 achiever rows; every row's
 Inverse column is "none", so there are no inverse rows. Names, descriptions, points and sides are the table rows as

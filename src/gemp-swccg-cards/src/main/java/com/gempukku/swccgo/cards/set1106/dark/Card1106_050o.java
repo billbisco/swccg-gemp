@@ -40,7 +40,7 @@ public class Card1106_050o extends Card1106_050 {
 
     private Filter baitEffectFilter() {
         return Filters.and(Filters.Effect, Filters.or(
-                
+
                 Filters.gameTextContains("Bespin"), Filters.gameTextContains("Cloud City")));
     }
 

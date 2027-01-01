@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b26 (swccg-guild/work#1715, part of #1707): pass 3 species rows, part 2. Dug (Sebulba), Anx, Arcona,
+ * Batch b26 (ticket 1715, part of #1707): pass 3 species rows, part 2. Dug (Sebulba), Anx, Arcona,
  * Nimbanel, Baragwin and Ugnaught, Amanin, Sullustan, Yarkora, the destiny-trick extras (Rune Haako, the dark
  * Yuzzum) and the first four one-card species (Salacious Crumb, Kal'Falnl C'ndros, Leesub Sirln, Leslomy Tacema).
  * Rows: catalog-b26.json. Every row is earned at most once per player per game.

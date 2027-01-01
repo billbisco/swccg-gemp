@@ -21,7 +21,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** A campaign shows its games on its own page: the Hall never announces them as new games (swccg-guild/work#1849). */
+/** A campaign shows its games on its own page: the Hall never announces them as new games (ticket 1849). */
 public class CampaignGamesHallTests {
     private static final String NAME = "Traveller";
     private final PlayNowTestServer _server = new PlayNowTestServer();

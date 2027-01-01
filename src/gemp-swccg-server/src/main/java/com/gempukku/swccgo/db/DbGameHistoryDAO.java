@@ -25,7 +25,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
     private volatile boolean _playerIdColumnsReady;
     private final ThreadLocal<Integer> _lastGameId = new ThreadLocal<>();
 
-    /** Adds game_history.game_setup (#116, approved by Bill in swccg-guild/work#114 Q2). Idempotent. */
+    /** Adds game_history.game_setup (#116, approved by Bill in ticket 114 Q2). Idempotent. */
     private void ensureSetupColumn(Connection connection) throws SQLException {
         if (_setupColumnReady)
             return;
@@ -36,7 +36,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
     }
 
     /**
-     * swccg-guild/work#264: game_history.winner_id / loser_id, the player id beside the name shown at the table, so a
+     * ticket 264: game_history.winner_id / loser_id, the player id beside the name shown at the table, so a
      * player's games follow the account after a rename while each row keeps the name that was at the table. When the
      * columns are first added, existing rows are backfilled from the current player names (same as
      * db-scripts/update_history_player_id.sql). Rows of bots and guests have no player row and keep a null id.

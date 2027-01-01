@@ -1,5 +1,5 @@
 /*
- * A minigame with a friend (swccg-guild/work#1989). Without a code this page opens a table (?game=podrace, else sabacc)
+ * A minigame with a friend (ticket 1989). Without a code this page opens a table (?game=podrace, else sabacc)
  * and gives the link to send; while nobody has sat down yet, the host can play the computer. With a code it says who
  * waits, and sits you down. ?again=<game id> brings the two people of a game that is over together once more. Playing
  * with people needs an account: a visitor makes one and comes straight back here.
@@ -11,8 +11,8 @@ var Friend = {
      */
     GAMES: {
         sabacc: {
-            title: "Play sabacc with a friend", lead: "Pick a table. You get a link to send.", legend: "Table",
-            about: "You send a link, your friend sits down, and the two of you play and talk.",
+            title: "Play sabacc with friends", lead: "Pick a table. You get a link to send.", legend: "Table", crowd: true,
+            about: "You send a link, your friends sit down, and you play and talk.",
             choices: [
                 { id: "rkik", name: "Dune Sea", image: "images/sabacc/rkik.png" },
                 { id: "doallyn", name: "Jabba's Palace", image: "images/sabacc/doallyn.png" },
@@ -183,6 +183,9 @@ var Friend = {
     choose: function () {
         var that = this, game = this.game, tables = this.choices(game);
         this.head(game.title, game.lead);
+        if (game.crowd)
+            this.box.append("<fieldset class='fr-many'><legend class='visitor-hidden'>How many play</legend>"
+                + "<label><input type='radio' name='many' value='2' checked><span>Two of you</span></label><label><input type='radio' name='many' value='8'><span>Up to eight</span></label></fieldset>");
         this.box.append(tables);
         if (game.long)
             this.box.append($("<label class='fr-open fr-long'></label>").append("<input type='checkbox'>").append($("<span></span>").text(game.long)));
@@ -190,6 +193,10 @@ var Friend = {
             .append($("<button type='button' class='mg-btn fr-big'>Get my link</button>").on("click", function () {
                 var button = $(this).prop("disabled", true);
                 that.last(tables.find("input:checked").val());
+                if (that.box.find(".fr-many input:checked").val() === "8") {
+                    that.openFullTable(tables.find("input:checked").val(), button);
+                    return;
+                }
                 $.ajax({
                     type: "POST", url: GEMP_SERVER + "/friend/open", dataType: "json", timeout: 20000,
                     data: { game: that.gameId, table: tables.find("input:checked").val() + (that.box.find(".fr-long input").prop("checked") ? "-long" : ""), open: that.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
@@ -202,6 +209,20 @@ var Friend = {
                     }
                 });
             })).append("<p class='fr-error' role='alert'></p>");
+    },
+
+    /** A table for up to eight is a page of its own (sabaccFull.js): gamblers of the house keep its seats warm. */
+    openFullTable: function (house, button) {
+        var that = this;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + "/fullTable/open", dataType: "json", timeout: 20000,
+            data: { house: house, gamblers: 3, open: this.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
+            success: function (body) { window.location.href = "sabacc-full.html?code=" + encodeURIComponent(body.code); },
+            error: function () {
+                button.prop("disabled", false);
+                that.error("The table could not be opened. Try again in a moment.");
+            }
+        });
     },
 
     error: function (text) {

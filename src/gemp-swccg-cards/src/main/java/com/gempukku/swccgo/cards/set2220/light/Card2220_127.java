@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Original version of 1220_127: the text of the Virtual Block 2 release sheet (2009-12-07), card #127; the PC card
  * image and the Master List of 2013-04-27 print it (the Master List copy is a stale reprint). It has "Dark Side
  * Republic characters". The PC website card list (by 2012-07-21, PC-E1, the current card) writes "Dark side" with a
- * small s (swccg-guild/work#236: spelling, capitals and punctuation are versions; batch C1). Same play. Anything Goes
+ * small s (ticket 236: spelling, capitals and punctuation are versions; batch C1). Same play. Anything Goes
  * only (docs/legacy-versions.md).
  */
 public class Card2220_127 extends Card1220_127 {

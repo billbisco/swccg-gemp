@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The registry of game options (swccg-guild/work#114/#116). Adding an option here is all the setup form, validation,
+ * The registry of game options (ticket 114/116). Adding an option here is all the setup form, validation,
  * chips and the stored setup need; its effect on the game is wired where the rule lives.
  */
 public final class GameOptions {

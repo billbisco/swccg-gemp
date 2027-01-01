@@ -5,8 +5,8 @@ package com.gempukku.swccgo.logic.sabacc;
  *
  * @param blueprintId the card's blueprint ID, for its picture
  * @param title       the card's title
- * @param value       the sabacc value it counted for
+ * @param value       the sabacc value it counted for, or null for a card that never got one (a perfect sabacc ended the hand first)
  * @param kind        "wild", "clone" or "fixed"
  */
-public record SabaccShownCard(String blueprintId, String title, int value, String kind) {
+public record SabaccShownCard(String blueprintId, String title, Integer value, String kind) {
 }

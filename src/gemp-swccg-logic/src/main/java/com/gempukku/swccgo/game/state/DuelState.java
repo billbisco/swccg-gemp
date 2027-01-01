@@ -34,7 +34,7 @@ public class DuelState {
     private boolean _canceled;
     private String _winner;
     private String _loser;
-    
+
     public DuelState(SwccgGame game, String playerId, PhysicalCard cardToInitiateDuel, PhysicalCard location, PhysicalCard darkSideCharacter, PhysicalCard lightSideCharacter, DuelDirections duelDirections) {
         _game = game;
         // By seat with a Dark and a Light deck, otherwise whoever owns the characters

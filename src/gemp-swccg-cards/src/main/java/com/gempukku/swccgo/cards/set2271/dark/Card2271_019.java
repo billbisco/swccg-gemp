@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 7.1
- * Type: 
+ * Type:
  * Title: Rise Of The Dark Lord
  * Original version of 1271_19: the Virtual Block 7.1 release sheet (2010-06-18; copy re-made 2010-07-28) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "(deploys only at start of game)" for "(only at start of game)" and "from your Reserve Deck" for "from Reserve Deck"), the current card.

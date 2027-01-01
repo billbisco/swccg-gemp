@@ -39,7 +39,7 @@ public class Card_11_007_Tests {
     public void ObiWanKenobiPadawanLearnerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("obiwan").getBlueprint();
-        
+
         assertEquals("Obi-Wan Kenobi, Padawan Learner", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -39,7 +39,7 @@ public class Card1104_003o extends Card1104_003 {
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
         modifiers.add(new ManeuverModifier(self, Filters.Rogue_1, whilePilotingRogue1, 2));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, whilePilotingRogue1, 2));
-        
+
         return modifiers;
     }
 

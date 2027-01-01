@@ -26,7 +26,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 /**
- * A sabacc table (swccg-guild/work#89) played headless on the real game engine: the eight dealer decks, many hands,
+ * A sabacc table (ticket 89) played headless on the real game engine: the eight dealer decks, many hands,
  * bets settled, shoes refilled, wild and clone cards valued, and the table closing cleanly.
  */
 public class SabaccTableTests {
@@ -257,6 +257,8 @@ public class SabaccTableTests {
                     assertNotNull(id + ": final totals known", result.dealersTotal());
                     assertNotNull(id + ": final totals known", result.puntersTotal());
                 }
+                assertShowable(id, result.dealersCards(), result.dealersTotal());
+                assertShowable(id, result.puntersCards(), result.puntersTotal());
             }
             // No card leaves the shoe: the Interrupt, the lair and the seated characters are the only cards set aside
             assertEquals(id + ": the sabacc Interrupt is the rule card", 1,
@@ -273,6 +275,51 @@ public class SabaccTableTests {
         // At a table nobody is asked the order cards go back to the Used Pile
         for (String text : allDecisions.keySet())
             assertFalse(text, text.contains("Used Pile"));
+    }
+
+    /** What the table shows of a finished hand: never a "no value yet" (-1), and a total only when every card has a value. */
+    private static void assertShowable(String id, List<com.gempukku.swccgo.logic.sabacc.SabaccShownCard> cards, Float total) {
+        assertTrue(id + ": the hand is shown", cards.size() >= 2);
+        int sum = 0;
+        boolean all = true;
+        for (com.gempukku.swccgo.logic.sabacc.SabaccShownCard card : cards) {
+            if (card.value() == null) {
+                all = false;
+                assertNotEquals(id + ": a plain card has its destiny: " + card, "fixed", card.kind());
+            } else {
+                assertTrue(id + ": " + card, card.value() >= 0);
+                sum += card.value();
+            }
+        }
+        if (all)
+            assertEquals(id + ": " + cards, sum, total, 0.01f);
+        else
+            assertNull(id + ": " + cards, total);
+    }
+
+    /** A perfect sabacc ends the hand before values are chosen: the other hand still reads right (many hands, each dealer). */
+    @Test
+    public void theHandBesideAPerfectSabaccIsNeverMinusOne() throws Exception {
+        JSONArray decks = dealerDecks();
+        int whole = 0, open = 0;
+        for (int d = 0; d < decks.size(); d++) {
+            Bank bank = new Bank(1000000);
+            new Table(decks.getJSONObject(d), decks.getJSONObject((d + 3) % decks.size()), bank, new Bot(d, 10), 150, true).playOut();
+            String id = decks.getJSONObject(d).getString("id");
+            for (SabaccHandResult result : bank.results) {
+                if (!result.perfect())
+                    continue;
+                assertShowable(id, result.dealersCards(), result.dealersTotal());
+                assertShowable(id, result.puntersCards(), result.puntersTotal());
+                boolean dealerWon = DEALER.equals(result.winner());
+                assertEquals(11f, dealerWon ? result.dealersTotal() : result.puntersTotal(), 0.01f);
+                if ((dealerWon ? result.puntersTotal() : result.dealersTotal()) == null)
+                    open++;
+                else
+                    whole++;
+            }
+        }
+        assertTrue("both kinds of losing hand came up: " + whole + " and " + open, whole > 0 && open > 0);
     }
 
     @Test
@@ -315,7 +362,7 @@ public class SabaccTableTests {
     }
 
     /**
-     * The house-edge simulation (swccg-guild/work#89): the AI dealer against an AI punter playing the house deck (the
+     * The house-edge simulation (ticket 89): the AI dealer against an AI punter playing the house deck (the
      * dealer's opposite number, as at a credits table), at the dealer's house odds and with Lando's sleight of hand,
      * with and without wild and clone cards. {@code -Dsabacc.hands=N} sets the hands per table (default 60, a smoke
      * run); {@code -Dsabacc.punter=standOn8} uses a simple punter instead. {@code -Dsabacc.punterDeck=own} has the
@@ -376,7 +423,7 @@ public class SabaccTableTests {
     }
 
     /** Lando palms a better card when his hand is poor: every card stays in his deck, the punter gets a tell, and the
-     *  game log names the palmed card after the showdown (swccg-guild/work#89). */
+     *  game log names the palmed card after the showdown (ticket 89). */
     @Test
     public void landoCheatsWithATellAndARevealAndKeepsEveryCard() throws Exception {
         JSONArray decks = dealerDecks();
@@ -580,7 +627,7 @@ public class SabaccTableTests {
     }
 
     /**
-     * Wild cards are valued before clone cards (swccg-guild/work#89): a clone copies its card's value as it stands, so
+     * Wild cards are valued before clone cards (ticket 89): a clone copies its card's value as it stands, so
      * every card a clone may copy must already have one. A punter who picks at random, clone cards included, never
      * meets a clone prompt offering a card without a value, and every hand still settles.
      */

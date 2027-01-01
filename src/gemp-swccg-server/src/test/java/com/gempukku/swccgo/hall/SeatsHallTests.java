@@ -33,7 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** Waiting tables for more than two players (swccg-guild/work#18, #25, #36; docs/multiplayer.md). */
+/** Waiting tables for more than two players (ticket 18, #25, #36; docs/multiplayer.md). */
 public class SeatsHallTests {
     private static final String NOT_STARTED = "The game could not be started because of an error. Please report it.";
 

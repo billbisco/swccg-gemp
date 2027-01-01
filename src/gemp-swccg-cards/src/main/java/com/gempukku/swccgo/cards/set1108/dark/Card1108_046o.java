@@ -62,7 +62,7 @@ public class Card1108_046o extends AbstractAlien {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
-                
+
                 && GameConditions.hasHand(game, playerId)
                 && GameConditions.hasReserveDeck(game, playerId)) {
 

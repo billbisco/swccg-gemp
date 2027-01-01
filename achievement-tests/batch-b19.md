@@ -1,6 +1,6 @@
 # Batch b19: hand and pile play, Effects, Defensive Shields and variety, locations
 
-swccg-guild/work#1696 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1696 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 4 (Hand, Reserve Deck, Used Pile and Lost Pile play), 7 (Effects, Defensive Shields and deck variety) and
 14 (Locations). 16 achiever rows and 1 inverse row (Interrogated): all 17 built. Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b19.json`. Detection:

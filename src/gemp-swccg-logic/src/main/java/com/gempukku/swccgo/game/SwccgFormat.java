@@ -43,7 +43,7 @@ public interface SwccgFormat {
     /** The code of the format this one is based on; differs from {@link #getCode()} only when a deck size was chosen. */
     default String getBaseCode() { return getCode(); }
 
-    /** Whether the deck size was chosen at setup instead of being the format's own (swccg-guild/work#90). */
+    /** Whether the deck size was chosen at setup instead of being the format's own (ticket 90). */
     default boolean isDeckSizeChosen() { return false; }
 
     /** The smallest deck size that may be chosen at setup (#80). */

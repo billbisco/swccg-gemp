@@ -428,7 +428,7 @@ public class AuthService {
     }
 
     /**
-     * Close account, Play's part (swccg-guild/work#524): rewrites the old name in every replay of the player's games
+     * Close account, Play's part (ticket 524): rewrites the old name in every replay of the player's games
      * (both seats), then in one transaction renames the player to the placeholder and removes their personal data
      * (see {@link PlayerDAO#erasePlayer}). Safe to retry.
      * @return null when done, else "not_found", "name_invalid" or "name_taken"

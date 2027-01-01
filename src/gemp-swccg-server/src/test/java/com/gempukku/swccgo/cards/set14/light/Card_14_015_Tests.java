@@ -42,7 +42,7 @@ public class Card_14_015_Tests {
     public void LieutenantArvenWendikStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("lieutenantArvenWendik").getBlueprint();
-        
+
         assertEquals("Lieutenant Arven Wendik", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

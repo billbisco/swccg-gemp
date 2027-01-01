@@ -42,7 +42,7 @@ public class Card_9_153_Tests {
     public void BlackElevenStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("blackEleven").getBlueprint();
-        
+
         assertEquals("Black 11", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

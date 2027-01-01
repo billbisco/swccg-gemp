@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b11 (swccg-guild/work#1688): the ground war, part 4. Matching pilots and named crews; vehicle decks in
+ * Batch b11 (ticket 1688): the ground war, part 4. Matching pilots and named crews; vehicle decks in
  * general. Rows in {@code /achievements/catalog-b11.json}. Each row is earned at most once per player per game.
  */
 public final class Batch11Module implements AchievementListener {

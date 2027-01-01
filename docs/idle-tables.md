@@ -1,7 +1,7 @@
 # Tables that nobody is playing
 
 A game with a bot and only one person has no clock (`SwccgGameMediator.isUntimed`): it waits for its player. What happens when the player is
-gone depends on the table (swccg-guild/work#1844):
+gone depends on the table (ticket 1844):
 
 | Table | Play | Test |
 |---|---|---|

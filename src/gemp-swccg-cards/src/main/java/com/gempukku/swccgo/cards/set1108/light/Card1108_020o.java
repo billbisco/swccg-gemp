@@ -166,7 +166,7 @@ public class Card1108_020o extends AbstractImmediateEffect {
     private static final Filter YOUR_STARFIGHTER = Filters.and(Filters.Rebel_starfighter, Filters.piloted);
     private static final Filter FLAGSHIP = Filters.and(Filters.starship, Filters.or(ModelType.NEBULON_B_FRIGATE, ModelType.MODIFIED_NEBULON_B_FRIGATE, ModelType.MON_CALAMARI_STAR_CRUISER));
 
-    
+
     protected List<PlayCardAction> getDeployWithStarshipActions(String playerId, SwccgGame game, PhysicalCard self,
                                                                 PlayCardOption option, PhysicalCard system, boolean forFree) {
         PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
@@ -179,7 +179,7 @@ public class Card1108_020o extends AbstractImmediateEffect {
             return Collections.emptyList();
 
         PlayCardAction action = deployOnNewStarship(playerId, game, self, option, system, forFree, new Filter() {
-            
+
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
                 return starships.contains(card);
             }

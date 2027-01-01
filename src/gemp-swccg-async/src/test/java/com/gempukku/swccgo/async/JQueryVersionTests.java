@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Every page has the hall's jQuery; the versions of 2011 are gone (swccg-guild/work#1481). */
+/** Every page has the hall's jQuery; the versions of 2011 are gone (ticket 1481). */
 public class JQueryVersionTests {
     private static final Path WEB = Paths.get("src", "main", "web");
     @Test

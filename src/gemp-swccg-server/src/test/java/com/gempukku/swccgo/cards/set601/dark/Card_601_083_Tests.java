@@ -67,7 +67,7 @@ public class Card_601_083_Tests {
     public void GarindanStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("garindan").getBlueprint();
-        
+
         assertEquals("Garindan", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

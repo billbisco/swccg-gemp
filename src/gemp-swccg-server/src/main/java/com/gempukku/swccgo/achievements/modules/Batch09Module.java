@@ -29,7 +29,7 @@ import java.util.Set;
 
 /**
  * Batch b09 (ground-war): Imperial command and leaders on the ground, troopers and infantry, artillery, mines and
- * ground weapons. swccg-guild/work#1686.
+ * ground weapons. ticket 1686.
  * <p>
  * Board rows (2 generals, a general + vehicle + trooper at one site, a sentry with its partner) are
  * checked only when a card that can change them deploys or moves, and only for its owner. Battle rows read the

@@ -43,7 +43,7 @@ public class Card_14_094_Tests {
     public void AfterHerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("afterHer").getBlueprint();
-        
+
         assertEquals("After Her!", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

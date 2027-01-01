@@ -1,4 +1,4 @@
-// Scenes for the Sabacc campaign's playable prologue (swccg-guild/work#1802; Bill, 25 Dec 2026). Data-driven: a scene
+// Scenes for the Sabacc campaign's playable prologue (ticket 1802; Bill, 25 Dec 2026). Data-driven: a scene
 // is a list of beats from prologue.json, played one after another over the whole screen. A beat may have:
 //   bg          a background (a path, or "card:<blueprintId>" for a card's picture)
 //   transition  how the background arrives: "cut" (default), "fade", "transform" (a red flash and a shake: Lando
@@ -36,7 +36,7 @@
 // "{ship}" (or any {name} in opts.vars) in a beat's text or caption is replaced (the ship's fixed name).
 // Skip (always shown when the page allows it) leaves the whole prologue.
 //
-// Flights: a journey as one unbroken shot (swccg-guild/work#1802, point 7), from layered pictures that the camera moves
+// Flights: a journey as one unbroken shot (ticket 1802, point 7), from layered pictures that the camera moves
 // past while the craft stays in view. A scene keeps its flights by name in "flights"; any journey can be one (Bespin to
 // Tatooine, into the Death Star on a tractor beam, down to Yavin 4). A click or Enter jumps to the flight's end; with
 // prefers-reduced-motion it's a few still pictures that fade into each other. A flight has:

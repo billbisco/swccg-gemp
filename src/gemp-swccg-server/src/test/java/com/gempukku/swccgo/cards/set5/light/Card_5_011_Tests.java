@@ -39,7 +39,7 @@ public class Card_5_011_Tests {
     public void WiorkettleStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("wiorkettle").getBlueprint();
-        
+
         assertEquals("Wiorkettle", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

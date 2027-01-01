@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
 
 /**
  * Whole games for more than two players, from the table in the hall to the empty server afterwards
- * (swccg-guild/work#18, #25; docs/multiplayer.md): the real hall, server, engine and bots. The people are scripts that
+ * (ticket 18, #25; docs/multiplayer.md): the real hall, server, engine and bots. The people are scripts that
  * answer as a page does, with the beginner bot's choices. {@code -Dseats.hallSeed=N} plays other games.
  */
 public class WholeSeatsGameTests extends SeatsHallGame {

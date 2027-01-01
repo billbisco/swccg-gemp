@@ -3516,11 +3516,24 @@ public class GameConditions {
      * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId) {
+        return canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId, false);
+    }
+
+    /**
+     * Checks if the player can search own Reserve Deck to take cards into hand with the specified game text action on the specified card.
+     * @param game the game
+     * @param playerId the player
+     * @param self the card
+     * @param gameTextActionId the game text action id
+     * @param skipCardPileExistsCheck true if card pile does not need to exist at the time, otherwise false
+     * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
+     */
+    public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId, boolean skipCardPileExistsCheck) {
         if (mayNotTakeOrDeployFromReserveDeckNow(game, playerId)) {
             return false;
         }
         game.getActionsEnvironment().noteReserveDeckSearch(self, gameTextActionId);
-        return canSearchReserveDeck(game, playerId, self, gameTextActionId);
+        return canSearchCardPile(game, playerId, Zone.RESERVE_DECK, playerId, self, gameTextActionId, skipCardPileExistsCheck);
     }
 
     /**

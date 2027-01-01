@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * Batch b03 (characters-and-factions): Jabba's court and the Audience Chamber, first half (Favor Of The Court to
- * Poison Stinger). swccg-guild/work#1680.
+ * Poison Stinger). ticket 1680.
  * <p>
  * The leader rows (a leader at the Audience Chamber with 2 or more others of its group on table), Favor Of The Court
  * (6 or more of your characters at the Audience Chamber) and The Success Of Bossk (3 or more Trandoshans on table) are

@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Batch b02 (characters-and-factions): Naboo (Queen, handmaidens, Royal Naboo Security), Jawas, Tusken Raiders and
- * banthas, moisture farmers. swccg-guild/work#1679.
+ * banthas, moisture farmers. ticket 1679.
  * <p>
  * Board rows (3 Royal Naboo Security on Naboo, 3 Jawas on table, ...) are checked only when a card is deployed or a
  * move completes, and only for the owners of the cards involved. Every row is earned at most once per player per game.

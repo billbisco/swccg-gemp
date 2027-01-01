@@ -165,7 +165,7 @@ public class Card_5_029_Tests {
         var scn = furyOnVaderDuringDarkTurn("luke");
         assertEquals(2, forceLostAtEndOfTurn(scn));
 
-        
+
         assertEquals(scn.LS, scn.GetCurrentPlayer());
         assertEquals(0, forceLostAtEndOfTurn(scn));
         assertEquals(scn.DS, scn.GetCurrentPlayer());

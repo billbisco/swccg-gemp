@@ -40,7 +40,7 @@ public class Card_7_239_Tests {
     public void ReturnToBaseStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("returnToBase").getBlueprint();
-        
+
         assertEquals("Return To Base", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

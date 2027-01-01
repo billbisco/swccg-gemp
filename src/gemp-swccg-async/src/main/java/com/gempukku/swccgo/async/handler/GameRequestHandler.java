@@ -390,7 +390,7 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
 
         if (gameMediator.getGameRulesSummary() != null)
             gameState.setAttribute("rules", gameMediator.getGameRulesSummary());
-        // swccg-guild/work#89: a sabacc table's dealer and art
+        // ticket 89: a sabacc table's dealer and art
         if (gameMediator.getSabaccTableInfo() != null)
             gameState.setAttribute("sabacc", gameMediator.getSabaccTableInfo());
         // a Podrace has its own page

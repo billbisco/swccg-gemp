@@ -37,7 +37,7 @@ public class Card_3_106_Tests {
     public void ImperialDominationStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("imperialDomination").getBlueprint();
-        
+
         assertEquals("Imperial Domination", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.RESTRICTED_2, card.getUniqueness());

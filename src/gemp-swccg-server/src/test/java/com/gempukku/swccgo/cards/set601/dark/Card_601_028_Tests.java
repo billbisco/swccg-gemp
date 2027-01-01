@@ -60,7 +60,7 @@ public class Card_601_028_Tests {
     public void TarkinsBountyStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("bounty").getBlueprint();
-        
+
         assertEquals("Tarkin's Bounty", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

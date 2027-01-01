@@ -55,7 +55,7 @@ public class Card702_225004 extends AbstractNormalEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
-        
+
         GameTextActionId gameTextActionId = GameTextActionId.NO_BARGAIN__DOWNLOAD_SALACIOUS_CRUMB;
         // Check condition(s)
         if (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, Title.Salacious_Crumb)) {
@@ -70,7 +70,7 @@ public class Card702_225004 extends AbstractNormalEffect {
 
             actions.add(action);
         }
-        
+
         Filter raisableAudienceChamber = Filters.and(Filters.canBeConvertedByRaisingYourLocationToTop(playerId), Filters.Audience_Chamber);
 
         // Intentionally shared gameTextActionId with the hand-to-Force-Pile action

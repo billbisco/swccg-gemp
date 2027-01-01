@@ -53,7 +53,7 @@ public class Card_227_015_Tests {
     public void UtapauRepublicControlledStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("starting-location").getBlueprint();
-        
+
         assertEquals("Utapau", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

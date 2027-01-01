@@ -1,6 +1,6 @@
 # Pass 3: locations and Reflections Gold combo cards
 
-Research for swccg-guild/work#1673 pass 3 (18 Dec 2026). Nothing here is built. Every row follows [DESIGN.md](../DESIGN.md): Decipher pool first (Virtual cards may also count, but no row needs one), points 1/3/5/10, practical first (§2a), inverse rows only where §3 allows, wording per §4. Names were checked by script against `catalog*.json` and the four earlier proposal files (not against other pass-3 files written at the same time).
+Research for ticket 1673 pass 3 (18 Dec 2026). Nothing here is built. Every row follows [DESIGN.md](../DESIGN.md): Decipher pool first (Virtual cards may also count, but no row needs one), points 1/3/5/10, practical first (§2a), inverse rows only where §3 allows, wording per §4. Names were checked by script against `catalog*.json` and the four earlier proposal files (not against other pass-3 files written at the same time).
 
 ## Bill's review (19 Dec 2026)
 

@@ -42,7 +42,7 @@ public class Card_101_001_Tests {
     public void DeathStarLevelSixCoreShaftCorridorStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("corridor").getBlueprint();
-        
+
         assertEquals("Death Star: Level 6 Core Shaft Corridor", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

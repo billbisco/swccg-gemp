@@ -74,9 +74,9 @@ public class Card223_025o extends AbstractUsedOrLostInterrupt {
         GameTextActionId gameTextActionId2 = GameTextActionId.THE_EMPIRES_BACK_V__OUT_OF_PLAY_OR_RECIRCULATE;
 
         // Check Condition(s)
-        if (GameConditions.isOncePerGame(game, self, gameTextActionId2) 
+        if (GameConditions.isOncePerGame(game, self, gameTextActionId2)
                 && (GameConditions.isDuringBattle(game)
-                && (GameConditions.canTarget(game, self, Filters.and(Filters.Xizor, Filters.participatingInBattle)) 
+                && (GameConditions.canTarget(game, self, Filters.and(Filters.Xizor, Filters.participatingInBattle))
                     || GameConditions.canTarget(game, self, 2, Filters.and(Filters.Imperial_leader, Filters.participatingInBattle))))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId2, CardSubtype.LOST);
@@ -91,7 +91,7 @@ public class Card223_025o extends AbstractUsedOrLostInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new RecirculateEffect(action, playerId));                                            
+                                    new RecirculateEffect(action, playerId));
                         }
                     }
             );
@@ -111,7 +111,7 @@ public class Card223_025o extends AbstractUsedOrLostInterrupt {
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
 
             final PhysicalCard cardBeingPlayed = ((RespondablePlayCardEffect) effect).getCard();
-            
+
             if (cardBeingPlayed != null) {
                 if (GameConditions.interruptCanBePlacedOutOfPlay(game, cardBeingPlayed)) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.LOST);

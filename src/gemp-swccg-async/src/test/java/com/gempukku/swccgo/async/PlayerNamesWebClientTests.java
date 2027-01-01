@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Player names in the browser (swccg-guild/work#249, t129u): name boxes filter as typed, names filter as shown. */
+/** Player names in the browser (ticket 249, t129u): name boxes filter as typed, names filter as shown. */
 public class PlayerNamesWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
     private static final String[] PAGES = {"index.html", "hall.html", "game.html", "deckBuild.html", "merchant.html",
@@ -37,7 +37,7 @@ public class PlayerNamesWebClientTests {
 
     @Test
     public void NameBoxesAreFiltered() throws IOException {
-        //test2: Play has no name box of its own any more (swccg-guild/work#512): names are chosen on the one
+        //test2: Play has no name box of its own any more (ticket 512): names are chosen on the one
         // sign-in page at swccg.com/login, so index.html has no sign-in box, password box or classic signup.
         String index = read("index.html");
         assertTrue(!index.contains("swccg-login-box"), "index.html still loads the sign-in box");

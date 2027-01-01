@@ -1,4 +1,4 @@
-# Card test audit, warn-only (swccg-guild/work#1439). Scores the card test files a PR adds or changes against the
+# Card test audit, warn-only (ticket 1439). Scores the card test files a PR adds or changes against the
 # lintable test-quality rules (#1438) and posts each finding as a warning annotation. It never fails the build;
 # the switch to failing on new violations is an open question on #1439.
 name: testaudit

@@ -12,7 +12,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * swccg-guild/work#1703: achievement tables saw no deploy action from hand for Wookiee (7_50), Chewbacca (2_3),
+ * ticket 1703: achievement tables saw no deploy action from hand for Wookiee (7_50), Chewbacca (2_3),
  * Chewbacca Of Kashyyyk (8_2), Mon Calamari Star Cruiser (9_79, 107_1) and Home One (9_74). None of them is a card
  * bug: those tables added Force with a Force cheat after the deploy-phase decision had already been built, and that
  * decision only lists what the Force Pile could pay for when it was built. With the Force in the pile before the

@@ -1,4 +1,4 @@
-// The classic table for 3 to 8 players (swccg-guild/work#1806): seats, teams, rows and places at a location.
+// The classic table for 3 to 8 players (ticket 1806): seats, teams, rows and places at a location.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2];
 const context = vm.createContext({console, setTimeout, clearTimeout, window: {}, $: () => ({toggleClass() {}})});

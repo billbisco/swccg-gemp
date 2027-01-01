@@ -1,4 +1,4 @@
-# Batch b21: Epic Events and signature Effects, second half (swccg-guild/work#1698, part of #1673)
+# Batch b21: Epic Events and signature Effects, second half (ticket 1698, part of #1673)
 
 Proposal: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md), section "8. Epic Events and
 signature Effects", second half.

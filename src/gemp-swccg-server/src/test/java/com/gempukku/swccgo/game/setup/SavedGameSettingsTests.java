@@ -9,7 +9,7 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-/** swccg-guild/work#135: settings saved on the account are checked before they are stored. */
+/** ticket 135: settings saved on the account are checked before they are stored. */
 public class SavedGameSettingsTests {
     private static final SwccgoFormatLibrary LIBRARY = VirtualTableScenario._formatLibrary;
 

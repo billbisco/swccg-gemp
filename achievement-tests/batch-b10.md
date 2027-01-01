@@ -1,6 +1,6 @@
 # Batch b10: Battle of Naboo; transports, skiffs, sandcrawlers, landspeeders, swoops and cloud cars
 
-Ticket swccg-guild/work#1687 (part of #1673). Rows from [proposals/ground-war.md](proposals/ground-war.md), sections
+Ticket 1687 (part of #1673). Rows from [proposals/ground-war.md](proposals/ground-war.md), sections
 "Battle of Naboo (Trade Federation army and Gungans)" and "Transports, skiffs, sandcrawlers, landspeeders, swoops and
 cloud cars". Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b10.json`. Detection:
 `com.gempukku.swccgo.achievements.modules.Batch10Module`. Tests: `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b10/`

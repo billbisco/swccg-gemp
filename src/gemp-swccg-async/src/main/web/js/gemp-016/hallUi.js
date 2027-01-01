@@ -858,7 +858,7 @@ var GempSwccgHallUI = Class.extend({
         this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
         this.playSabaccChoice.button().click(function () { that.showSabaccPanel(); });
         this.playSelectionPanel.append(this.playTournamentChoice);
-        // Sabacc is a Beta on Test and Play (swccg-guild/work#1641)
+        // Sabacc is a Beta on Test and Play (ticket 1641)
         this.playSelectionPanel.append(this.playSabaccChoice);
         // The Light Side Campaign has a page of its own; shown once the server has it
         this.playStoryChoice = $("<button type='button' id='story-campaign-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><circle cx='15' cy='16' r='7' fill='#ffd27a'/><circle cx='28' cy='12' r='4' fill='#ff9c5a'/><path d='M2 34 Q14 25 24 31 T40 28 V38 H2 Z' fill='#d99a33'/></svg><span>Light Side Campaign: Biggs's Recruit</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>A story on Tatooine, played with SWCCG games against the computer.</span></button>");
@@ -919,7 +919,7 @@ var GempSwccgHallUI = Class.extend({
         this.playTournamentSelectionPanel.append(this.playCubeChoice);
         panel.append(this.playTournamentSelectionPanel);
 
-        // Sabacc (swccg-guild/work#89): a table is a GEMP game. The AI dealer deals on the game engine; others may
+        // Sabacc (ticket 89): a table is a GEMP game. The AI dealer deals on the game engine; others may
         // watch and chat unless Private Mode is on. This panel only sets the table up.
         this.sabaccHouseSelect = $("<select class='play-form-select'></select>");
         this.sabaccYourSelect = $("<select class='play-form-select'></select>");
@@ -928,7 +928,7 @@ var GempSwccgHallUI = Class.extend({
         this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
         this.playSabaccPanel.append(this.sabaccMoney);
-        // The campaign (swccg-guild/work#1802): Lando left you stranded on Tatooine; win your way back to Cloud City
+        // The campaign (ticket 1802): Lando left you stranded on Tatooine; win your way back to Cloud City
         var campaignBanner = $("<div class='sabacc-campaign-banner'></div>");
         campaignBanner.append($("<div class='sabacc-campaign-text'></div>")
             .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
@@ -937,7 +937,7 @@ var GempSwccgHallUI = Class.extend({
         campaignButton.button().click(function () { that.openCampaign("campaign.html"); });
         campaignBanner.append(campaignButton);
         this.playSabaccPanel.append(campaignBanner);
-        this.playSabaccPanel.append("<p class='play-subtitle'><a href='friend.html'>Play a friend instead</a>: you send a link, they sit down.</p>");
+        this.playSabaccPanel.append("<p class='play-subtitle'><a href='friend.html'>Play with friends instead</a>: two, or up to eight at one table.</p>");
         // shown once the server has the campaign (Test first, then Play)
         campaignBanner.hide();
         $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
@@ -4550,7 +4550,7 @@ var GempSwccgHallUI = Class.extend({
             win.close();
     },
 
-    /** A sabacc table's game: opened on the sabacc page, never the game page first (swccg-guild/work#89). */
+    /** A sabacc table's game: opened on the sabacc page, never the game page first (ticket 89). */
     markSabaccGame:function(gameId) {
         if (gameId == null || gameId === "")
             return;
@@ -6091,7 +6091,7 @@ var GempSwccgHallUI = Class.extend({
                             lastField.append(but);
                         }
                     } else if (status == "PLAYING") {
-                        // a sabacc table opens on its own page (swccg-guild/work#89)
+                        // a sabacc table opens on its own page (ticket 89)
                         var gamePage = "game.html";
                         if (table.getAttribute("formatCode") === "sabacc") {
                             gamePage = "sabacc.html";
@@ -6116,7 +6116,7 @@ var GempSwccgHallUI = Class.extend({
                             this.markSenateGame(gameId);
                         }
                         if (playing == "true" && table.getAttribute("campaignPage")) {
-                            // a campaign's game: its own page shows it (swccg-guild/work#1849)
+                            // a campaign's game: its own page shows it (ticket 1849)
                             (function (page, hall) {
                                 lastField.append($("<a class='hall-row-link'></a>").attr("href", hall.campaignUrl(page))
                                     .text("Back to the campaign").button()

@@ -291,7 +291,7 @@ public class SwccgGameMediator {
         _saveHooks = saveHooks;
     }
 
-    /** Makes this game a sabacc table (swccg-guild/work#89). Call before {@link #startGame()}. */
+    /** Makes this game a sabacc table (ticket 89). Call before {@link #startGame()}. */
     public void setSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable) {
         ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSabaccTable(sabaccTable);
     }
@@ -301,7 +301,7 @@ public class SwccgGameMediator {
     /**
      * The page of the campaign this game belongs to ("campaign.html"), or null for a game on its own. The campaign's page
      * shows the game inside itself (campaignHost.js), so the Hall never announces it as a new game and its link in the
-     * Hall opens the campaign (swccg-guild/work#1849). For any kind of game a campaign starts.
+     * Hall opens the campaign (ticket 1849). For any kind of game a campaign starts.
      */
     public String getCampaignPage() {
         return _campaignPage;
@@ -323,7 +323,7 @@ public class SwccgGameMediator {
         _sabaccTableInfo = sabaccTableInfo;
     }
 
-    /** The game itself (for the sabacc table page, swccg-guild/work#89). Read it under {@link #readSabaccTable}. */
+    /** The game itself (for the sabacc table page, ticket 89). Read it under {@link #readSabaccTable}. */
     public SwccgGame getSwccgGame() {
         return _swccgoGame;
     }
@@ -1100,12 +1100,12 @@ public class SwccgGameMediator {
      * Notes an achievement earned in this game. Cards, Force, and the winner are unchanged.
      * The notice plays the first time, and again in a tournament or league, once per game.
      * A later hall game and a second hit in the same game stay quiet. The earn is still stored.
-     * swccg-guild/work#1447. Notice rule: swccg-guild/work#1448.
+     * ticket 1447. Notice rule: ticket 1448.
      */
     public void earnAchievement(String playerId, String achievementId, String detail) {
         if (playerId == null || achievementId == null || achievementId.isEmpty())
             return;
-        // A sabacc table gives only the sabacc achievements, and only to the punter (swccg-guild/work#1670)
+        // A sabacc table gives only the sabacc achievements, and only to the punter (ticket 1670)
         if (!com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(getSabaccTable(), playerId, achievementId))
             return;
         // A Podrace gives only its win and loss achievements, and only to the person who races

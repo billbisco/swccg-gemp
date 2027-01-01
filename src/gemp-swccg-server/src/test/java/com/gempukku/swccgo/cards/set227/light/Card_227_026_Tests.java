@@ -57,7 +57,7 @@ public class Card_227_026_Tests {
     public void TheMandalorianAndGroguStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("combo").getBlueprint();
-        
+
         assertEquals("The Mandalorian & Grogu", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

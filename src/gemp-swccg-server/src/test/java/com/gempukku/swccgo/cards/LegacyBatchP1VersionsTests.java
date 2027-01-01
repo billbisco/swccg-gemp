@@ -14,7 +14,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 /**
- * Legacy batch P1 (swccg-guild/work#236 pilot, Bill 2026-11-09: spelling, capitals and punctuation in a card document
+ * Legacy batch P1 (ticket 236 pilot, Bill 2026-11-09: spelling, capitals and punctuation in a card document
  * are versions). Kuat Drive Yards (V): the card list's "Imperial-Class" is PC-E1 (current), the slip's "Imperial-class"
  * the original 2240_33. Colonel Jendon In Onyx 1: the card list's comma ("•Jendon, who") is PC-E1 (current), the slip
  * the original 2263_17. Han's Blaster, So Uncivilized and Het Nkik (V): the 2012-07-21 card-list text ("cancelled") is

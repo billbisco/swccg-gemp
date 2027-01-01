@@ -41,7 +41,7 @@ public class Card_6_086_Tests {
     public void TatooineHuttCanyonStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("canyon").getBlueprint();
-        
+
         assertEquals("Tatooine: Hutt Canyon", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

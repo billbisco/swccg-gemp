@@ -59,7 +59,7 @@ public class Card_601_121_Tests {
     public void TwilekAdvisorStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("advisor").getBlueprint();
-        
+
         assertEquals("Twi'lek Advisor", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

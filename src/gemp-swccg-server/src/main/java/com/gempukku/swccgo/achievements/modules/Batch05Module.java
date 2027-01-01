@@ -31,7 +31,7 @@ import java.util.Set;
 
 /**
  * Batch b05 (characters-and-factions): little-loved species (Snivvians, Ithorians, Kitonaks, Corellians, Wookiees,
- * Bothans), many groups (rainbow decks) and excluding characters from battle. swccg-guild/work#1682.
+ * Bothans), many groups (rainbow decks) and excluding characters from battle. ticket 1682.
  * <p>
  * Board rows are checked only when one of the player's characters is deployed (or Momaw Nadon or a Bothan finishes a
  * move), and only for that card's owner. Every row is earned at most once per player per game.

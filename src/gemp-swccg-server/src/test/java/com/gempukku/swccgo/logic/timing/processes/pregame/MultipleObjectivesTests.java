@@ -11,7 +11,7 @@ import java.util.HashMap;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#141: a deck with several Objectives (Anything Goes allows it) lets its player choose which one to
+ * ticket 141: a deck with several Objectives (Anything Goes allows it) lets its player choose which one to
  * play, like a starting location; the others stay in the deck.
  */
 public class MultipleObjectivesTests {

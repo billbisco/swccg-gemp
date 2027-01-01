@@ -41,7 +41,7 @@ public class Card_11_095_Tests {
     public void BenQuadinarosPodracerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("benQuadinarosPodracer").getBlueprint();
-        
+
         assertEquals("Ben Quadinaros' Podracer", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

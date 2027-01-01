@@ -6,7 +6,7 @@ import com.gempukku.swccgo.guest.GuestIdentity;
 import com.gempukku.swccgo.guest.PlayNowSide;
 
 /**
- * What the player menu may show about a name (swccg-guild/work#264, AC6; Bill 2026-11-11, t133u): the account's
+ * What the player menu may show about a name (ticket 264, AC6; Bill 2026-11-11, t133u): the account's
  * player id, which game history and replays already key on, or that the name is a guest or a bot. Nothing else
  * about the account (no email, address, type or dates) leaves the server through this.
  */

@@ -122,6 +122,14 @@ public final class OddsSide {
         _ticking = ticking;
     }
 
+    /** True when a unique card may not be deployed: it, or another card of the same persona (R2-D2, Artoo), is on table. */
+    public boolean hasOnTable(PhysicalCard card) {
+        for (OddsPiece piece : _pieces)
+            if (piece.getTitle().equals(card.getBlueprint().getTitle()) || (OddsPiece.isArtoo(card) && OddsPiece.isArtoo(piece.getCard())))
+                return true;
+        return false;
+    }
+
     /** True when a character of this title is on table, missing or not. */
     public boolean hasOnTable(String title) {
         for (OddsPiece piece : _pieces)

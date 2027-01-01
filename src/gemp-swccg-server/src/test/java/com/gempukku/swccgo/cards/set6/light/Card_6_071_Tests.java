@@ -45,7 +45,7 @@ public class Card_6_071_Tests {
     public void MandalorianMishapStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("mandalorianMishap").getBlueprint();
-        
+
         assertEquals("Mandalorian Mishap", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -38,7 +38,7 @@ public class Card_5_103_Tests {
     public void TrooperJerrolBlendinStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("trooperJerrolBlendin").getBlueprint();
-        
+
         assertEquals("Trooper Jerrol Blendin", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

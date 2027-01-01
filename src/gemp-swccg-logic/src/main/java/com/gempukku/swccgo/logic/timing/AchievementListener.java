@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * Told when the engine queues an effect result. Implementations record awards.
- * They must not change cards, Force, or the winner. swccg-guild/work#1578.
+ * They must not change cards, Force, or the winner. ticket 1578.
  */
 public interface AchievementListener {
     void onEffectResult(SwccgGame game, EffectResult result);

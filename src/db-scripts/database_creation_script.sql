@@ -130,7 +130,7 @@ AUTO_INCREMENT = 71300
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
 
--- swccg-guild/work#1447. Rollback: DROP TABLE achievement_award;
+-- ticket 1447. Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`achievement_award` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `player_id` INT(11) NOT NULL ,

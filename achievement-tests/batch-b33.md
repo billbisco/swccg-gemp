@@ -1,6 +1,6 @@
 # Batch b33: weapons with a moment of their own
 
-swccg-guild/work#1722 (part of #1707). Source: [proposals/pass3-weapons-devices-pilots.md](proposals/pass3-weapons-devices-pilots.md)
+ticket 1722 (part of #1707). Source: [proposals/pass3-weapons-devices-pilots.md](proposals/pass3-weapons-devices-pilots.md)
 section 4 (Weapons with a moment of their own), with Bill's review of 19 Dec 2026 applied: 12 achiever rows and the one
 inverse row (Caught In The Blast, for Blow The Bunker). Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b33.json`. Detection:

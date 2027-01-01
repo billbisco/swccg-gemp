@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Original version of 1250_83: the text of the Virtual Block 5 release sheet (2009-12-07), card #83; the PC card image
  * and the Master List of 2013-04-27 print it (the Master List copy is a stale reprint). It has "may not 'cloak'" and
  * the title "Obi-Wan In Radiant VII". The PC website card list (by 2012-07-21, PC-E1, the current card) drops the
- * quote marks ("may not cloak") and prints the title "Obi-Wan in Radiant VII" (swccg-guild/work#236: spelling,
+ * quote marks ("may not cloak") and prints the title "Obi-Wan in Radiant VII" (ticket 236: spelling,
  * capitals and punctuation are versions; batch C1). Same play. Anything Goes only (docs/legacy-versions.md).
  */
 public class Card2250_083 extends Card601_249 {

@@ -19,7 +19,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 /**
- * swccg-guild/work#136: a player's answer runs the engine on the game engine pool, not on the Netty thread that read
+ * ticket 136: a player's answer runs the engine on the game engine pool, not on the Netty thread that read
  * the request, so a slow step in one game doesn't hold up that thread's other connections.
  */
 public class GameEngineExecutorTests {

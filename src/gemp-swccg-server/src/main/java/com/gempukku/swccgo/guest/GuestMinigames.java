@@ -6,7 +6,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
 /**
- * Minigames for visitors without an account (swccg-guild/work#1988): whether they may play, and how many they may
+ * Minigames for visitors without an account (ticket 1988): whether they may play, and how many they may
  * start. A visitor sits under their guest id, plays for fun, in private, and nothing is recorded for them except the
  * Sabacc campaign's progress. A minigame is short and a campaign is many tables, so the limits are wider than Play now's.
  */

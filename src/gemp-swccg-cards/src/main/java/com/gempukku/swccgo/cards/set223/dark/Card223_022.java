@@ -142,7 +142,7 @@ public class Card223_022 extends AbstractUsedInterrupt {
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Path_Of_Least_Resistance, Title.Path_Of_Least_Resistance);
             actions.add(action);
         }
-        
+
         if (GameConditions.canTargetToCancel(game, self, Filters.Run_Luke_Run)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Run_Luke_Run, Title.Run_Luke_Run);

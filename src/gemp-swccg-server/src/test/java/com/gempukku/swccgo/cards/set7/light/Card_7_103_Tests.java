@@ -42,7 +42,7 @@ public class Card_7_103_Tests {
     public void StarDestroyerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("starDestroyer").getBlueprint();
-        
+
         assertEquals("Star Destroyer!", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

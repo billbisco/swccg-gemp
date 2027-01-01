@@ -41,7 +41,7 @@ public class Card_5_021_Tests {
     public void CrackShotStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("crackShot").getBlueprint();
-        
+
         assertEquals("Crack Shot", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
