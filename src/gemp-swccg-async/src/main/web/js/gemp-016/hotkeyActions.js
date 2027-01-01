@@ -372,7 +372,7 @@ class GameHotkeys {
     }
 
     isNew() {
-        return !!window.gameViews && window.gameViews.current === "new";
+        return !!window.gameViews && window.gameViews.current !== "original";
     }
 
     /** The windows in which the game asks its questions. */
@@ -422,10 +422,20 @@ class GameHotkeys {
 
     /** Enter is for OK and Done: not for "Pass to ...", a Yes or No, or the start of a battle. */
     done(key) {
-        const done = this.button("Done", ["Done", "OK", "Bet"]);
+        const done = this.button("Done", ["Done", "OK", "Bet"]) || this.only();
         if (key === "Enter")
             return done && done !== this.pass() && !this.yesOrNo() ? done : null;
         return done || (this.isNew() ? HotkeyPage.ready(HotkeyPage.first("#newTable .nt-decide button:first-child")) : null);
+    }
+
+    /** The one answer of a question that has no other ("Select OK to start game"): it stands in the window, not under it. */
+    only() {
+        for (const dialog of this.questions()) {
+            const inside = HotkeyPage.shown(dialog) ? HotkeyPage.all(".ui-dialog-content button, .ui-dialog-content select, .ui-dialog-content .card, .ui-dialog-buttonpane button", dialog) : [];
+            if (inside.length === 1 && inside[0].matches("button"))
+                return HotkeyPage.ready(inside[0]);
+        }
+        return null;
     }
 
     confirmKey() {

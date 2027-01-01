@@ -407,7 +407,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-num b { font-size: 62px; } .ls-behind b { font-size: 50px; } .ls-num > span:not(.ls-gain) { font-size: 13px; } .ls-gain { bottom: 36px; font-size: 14px; }
     .ls-verdict-kind { font-size: 13px; } .ls-verdict b { font-size: 18px; } .ls-verdict span:last-child:not(.ls-verdict-kind) { font-size: 14px; }
     .ls-watching .ls-row-0 { left: 8px; } .ls-watching .ls-slot-0 { left: 8px; } .ls-row { gap: 5px; max-width: 49vw; } .ls-pile { gap: 0; } .ls-pile .ls-down + .ls-down { margin-left: -28px !important; } #lightsaber .ls-chip { flex: none; width: min(46px, calc((49vw - 72px - 5px * var(--n)) / var(--n))); } .ls-extras { position: absolute; bottom: calc(100% + 5px); left: 0; justify-items: start; } .ls-row-1 .ls-extras { left: auto; right: 0; justify-items: end; } .ls-row-label { display: none; } .ls-chip b { font-size: 15px; line-height: 20px; min-width: 24px; } .ls-extras span { font-size: 12px; padding: 2px 6px; } .ls-extras b { font-size: 13px; }
-    .ls-hand { left: 0; right: 0; bottom: 124px; height: 184px; padding: 8px 8px 0; gap: 7px; justify-content: safe center; overflow-x: auto; scrollbar-width: none; } .ls-card { flex: 0 0 var(--card); } .ls-wide { flex-basis: calc(var(--card) + 112px); display: grid; grid-template: 1fr auto / var(--card) minmax(0, 1fr); column-gap: 7px; align-self: flex-start; } .ls-wide .ls-card-face { grid-row: 1 / 3; } #lightsaber .ls-hand .ls-card-text { margin: 9px 0 0; font-size: 11px; line-height: 1.15; -webkit-line-clamp: 3; } #lightsaber .ls-hand .ls-wide .ls-card-text { margin: 0; font-size: 12px; line-height: 1.22; -webkit-line-clamp: 6; } #lightsaber .ls-can:not(.ls-wide) .ls-card-text { display: none; } .ls-card-foot { gap: 3px; } #lightsaber .ls-card-play { font-size: 13px; }
+    .ls-hand { left: 0; right: 0; bottom: 124px; height: 184px; padding: 8px 8px 0; gap: 7px; justify-content: safe center; overflow-x: auto; scrollbar-width: none; } .ls-card { flex: 0 0 var(--card); } .ls-wide { flex-basis: calc(var(--card) + 112px); display: grid; grid-template: 1fr auto / var(--card) minmax(0, 1fr); column-gap: 7px; align-self: flex-start; } .ls-wide .ls-card-face { grid-row: 1 / 3; } #lightsaber .ls-hand .ls-card-text { margin: 9px 0 0; font-size: 12px; line-height: 1.15; -webkit-line-clamp: 3; } #lightsaber .ls-hand .ls-wide .ls-card-text { margin: 0; font-size: 12px; line-height: 1.22; -webkit-line-clamp: 6; } #lightsaber .ls-can:not(.ls-wide) .ls-card-text { display: none; } .ls-card-foot { gap: 3px; } #lightsaber .ls-card-play { font-size: 13px; }
     .ls-actions { left: 62px; right: 8px; bottom: 8px; width: auto; max-height: 118px; flex-flow: row wrap; align-content: flex-end; gap: 6px; } #lightsaber .ls-prompt { width: 100%; font-size: 14px; line-height: 1.25; } .ls-actions .ls-btn { flex: 1 1 40%; } .ls-actions .ls-btn:not(.ls-btn-card) .ls-btn-detail { display: none; }
     #lightsaber .ls-btn { min-height: 46px; padding: 4px 10px; font-size: 14px; } #lightsaber .ls-btn-main { min-height: 54px; }
     [data-ask="attack"] .ls-say, .ls-ended .ls-say { visibility: hidden; } .ls-actions .ls-btn-detail { font-size: 12px; }
@@ -425,6 +425,40 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-dialog-in { flex-direction: column; gap: 12px; padding: 14px; } .ls-dialog-in .ls-face { width: min(66vw, 44vh); } .ls-dialog-in .ls-face.ls-sideways { width: 80vw; } .ls-dialog-side { width: min(80vw, 330px); } .ls-sheet { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; } .ls-sheet .ls-face { width: 36vw; } .ls-sheet .ls-dialog-side { grid-column: 1 / 3; }
     .ls-tray { padding: 14px 8px; width: 96vw; } .ls-tray-row { gap: 4px; flex-wrap: nowrap; justify-content: safe center; max-width: 100%; overflow-x: auto; } #lightsaber .ls-pick { flex: 0 0 auto; width: 115px; padding: 4px; } .ls-pick-label { font-size: 13px; }
     .ls-finish { padding: 18px 14px; gap: 12px; } .ls-finish h2 { font-size: 27px; } .ls-score { gap: 12px; } .ls-score b { font-size: 48px; } .ls-score > div { font-size: 13px; } .ls-finish-links { width: 100%; gap: 8px; } #lightsaber .ls-finish-links .ls-btn { min-width: 0; flex: 1; }
+}
+
+/* a card held large leaves room for its words and buttons; what closes a panel is always in sight */
+@media (max-width: 640px) and (orientation: portrait) {
+    .ls-dialog-in { max-height: 100%; } .ls-dialog-in:not(.ls-sheet) .ls-face { flex: 0 1000 calc(min(66vw, 44vh) * 1.4); width: auto !important; min-height: 90px; } .ls-dialog-in:not(.ls-sheet) .ls-face.ls-sideways { flex-basis: 57vw; }
+    .ls-dialog-in:not(.ls-sheet) .ls-dialog-side { min-height: 0; overflow-y: auto; padding: 4px; } #lightsaber .ls-dialog-side > .ls-btn:last-child { position: sticky; bottom: 0; flex: none; background: #14181f; }
+    #lightsaber .ls-pick { flex: 0 1 115px; min-width: 88px; }
+    .ls-finish-links { position: sticky; bottom: 0; }
+}
+/* Under the browser's address bar there is less. Choosing an attack is then the whole page, with the next cards below it;
+   so is drawing with combat cards, where the hand has nothing to play. */
+@media (max-width: 640px) and (orientation: portrait) {
+    [data-ask="attack"] .ls-row, [data-ask="draws"] .ls-hand { visibility: hidden; }
+    [data-ask="draws"] .ls-actions { max-height: none; } [data-ask="draws"] .ls-actions .ls-btn-main { flex-basis: 100%; }
+    /* the press shows the next card itself: the strip makes room for the hand */
+    .ls-pressing .ls-tracker { display: none; } .ls-pressing .ls-hand { bottom: 178px; } .ls-pressing .ls-actions { max-height: 176px; }
+}
+@media (max-width: 640px) and (max-height: 800px) and (orientation: portrait) {
+    [data-ask="attack"] :is(.ls-hand, .ls-tip) { visibility: hidden; }
+    .ls-attack { top: 138px; } .ls-more { padding-left: 54px; } #lightsaber .ls-more .ls-btn { padding: 3px 8px; }
+}
+@media (max-width: 640px) and (max-height: 700px) and (orientation: portrait) {
+    [data-ask="attack"] .ls-place { visibility: hidden; }
+    .ls-attack { top: 92px; gap: 5px; } .ls-attack h2 { align-self: flex-start; padding-left: 10px; font-size: 16px; } .ls-band { gap: 5px; }
+    #lightsaber .ls-choice { min-height: 0; padding: 7px 8px 7px 14px; gap: 1px 8px; } .ls-choice-name { font-size: 16px; } .ls-choice-how { font-size: 12px; line-height: 1.22; } .ls-choice-cost { font-size: 12px; }
+    .ls-nums { gap: 8px; } .ls-fig b { font-size: 24px; } .ls-fig small { max-width: 52px; }
+}
+@media (max-width: 640px) and (max-height: 620px) and (orientation: portrait) {
+    .ls-place { visibility: hidden; } #lightsaber { --card: 72px; } #lightsaber.ls-tracking { --row: 372px; }
+    .ls-hand { height: 156px; } .ls-tracker { bottom: 276px; } .ls-peek { margin-top: -6px; }
+    [data-ask="draws"] .ls-actions:has(.ls-tip) .ls-prompt, .ls-pressing .ls-verdict span:last-child:not(.ls-verdict-kind) { display: none; }
+    [data-ask="attack"] .ls-tracker { bottom: 8px; } .ls-attack { top: 97px; gap: 4px; } .ls-band { gap: 4px; } #lightsaber .ls-choice { padding-top: 5px; padding-bottom: 5px; }
+    .ls-more .ls-btn-label { font-size: 13px; } #lightsaber .ls-more .ls-btn { max-width: none; } .ls-more .ls-btn-detail { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.15; }
+    .ls-extras { bottom: auto; top: calc(100% + 8px); } .ls-num b { font-size: 46px; } .ls-behind b { font-size: 40px; }
 }
 
 /* ---- phone on its side */
@@ -445,7 +479,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-num b { font-size: 54px; } .ls-behind b { font-size: 44px; } .ls-num > span:not(.ls-gain) { font-size: 12px; } .ls-gain { bottom: 30px; font-size: 13px; }
     .ls-verdict { line-height: 1.15; } .ls-verdict-kind:not(:last-child) { display: none; } .ls-verdict-kind { font-size: 12px; } .ls-verdict b { font-size: 16px; } .ls-verdict span:last-child:not(.ls-verdict-kind) { font-size: 13px; }
     .ls-row { gap: 5px; } .ls-row-label { display: none; } .ls-chip b { font-size: 14px; line-height: 19px; min-width: 22px; bottom: -4px; } .ls-extras span { font-size: 12px; padding: 1px 6px; } .ls-extras b { font-size: 13px; }
-    .ls-hand { left: 58px; gap: 6px; bottom: 4px; height: 166px; justify-content: safe center; overflow-x: auto; padding: 6px 5px 0; scrollbar-width: none; } .ls-card { flex: 0 0 var(--card); } .ls-wide { flex-basis: calc(var(--card) + 108px); display: grid; grid-template: 1fr auto / var(--card) minmax(0, 1fr); column-gap: 7px; align-self: flex-start; } .ls-wide .ls-card-face { grid-row: 1 / 3; } #lightsaber .ls-hand .ls-card-text { margin: 7px 0 0; font-size: 11px; line-height: 1.12; -webkit-line-clamp: 3; } #lightsaber .ls-hand .ls-wide .ls-card-text { margin: 0; font-size: 12px; line-height: 1.2; -webkit-line-clamp: 6; } #lightsaber .ls-can:not(.ls-wide) .ls-card-text { display: none; } .ls-card-foot { gap: 2px; padding-top: 7px; } .ls-worth { font-size: 14px; line-height: 18px; min-width: 22px; bottom: -5px; } #lightsaber .ls-card-play { font-size: 12px; } .ls-card-play small { font-size: 11px; }
+    .ls-hand { left: 58px; gap: 6px; bottom: 4px; height: 166px; justify-content: safe center; overflow-x: auto; padding: 6px 5px 0; scrollbar-width: none; } .ls-card { flex: 0 0 var(--card); } .ls-wide { flex-basis: calc(var(--card) + 108px); display: grid; grid-template: 1fr auto / var(--card) minmax(0, 1fr); column-gap: 7px; align-self: flex-start; } .ls-wide .ls-card-face { grid-row: 1 / 3; } #lightsaber .ls-hand .ls-card-text { margin: 7px 0 0; font-size: 12px; line-height: 1.12; -webkit-line-clamp: 3; } #lightsaber .ls-hand .ls-wide .ls-card-text { margin: 0; font-size: 12px; line-height: 1.2; -webkit-line-clamp: 6; } #lightsaber .ls-can:not(.ls-wide) .ls-card-text { display: none; } .ls-card-foot { gap: 2px; padding-top: 7px; } .ls-worth { font-size: 14px; line-height: 18px; min-width: 22px; bottom: -5px; } #lightsaber .ls-card-play { font-size: 12px; } .ls-card-play small { font-size: 12px; }
     .ls-actions { gap: 5px; } #lightsaber .ls-prompt { font-size: 13px; line-height: 1.22; } #lightsaber .ls-btn { min-height: 44px; padding: 3px 10px; font-size: 14px; } .ls-actions .ls-btn:not(.ls-btn-card) .ls-btn-detail { display: none; } #lightsaber .ls-btn-main { min-height: 48px; }
     [data-ask="attack"] .ls-say, .ls-ended .ls-say { visibility: hidden; } .ls-actions .ls-btn-detail { font-size: 12px; }
     [data-ask="draws"] .ls-actions { width: 352px; flex-flow: row wrap; } [data-ask="draws"] .ls-actions > * { flex: 1 1 44%; } [data-ask="draws"] .ls-actions .ls-prompt { flex-basis: 100%; } [data-ask="draws"] .ls-hand { right: 372px; } .ls-actions .ls-btn-card { grid-template-columns: 26px 1fr !important; column-gap: 7px !important; font-size: 13px !important; line-height: 1.15 !important; }
@@ -460,6 +494,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-dialog { padding: 6px; } .ls-dialog-in { padding: 10px; gap: 14px; } .ls-dialog-in .ls-face { width: calc((100vh - 40px) / 1.4); } .ls-dialog-in .ls-face.ls-sideways { width: 400px; } .ls-sheet .ls-face { width: 190px; } .ls-dialog-side { gap: 6px; } .ls-dialog-side p, .ls-dialog-side dl { font-size: 13px; line-height: 1.25; } .ls-dialog-side h2 { font-size: 17px; }
     .ls-tray { top: 50%; padding: 8px 12px; gap: 6px; } .ls-tray h2 { font-size: 16px; } .ls-tray-row { flex-wrap: nowrap; gap: 8px; } #lightsaber .ls-pick { width: 150px; padding: 4px 8px; } .ls-pick .ls-face { width: 118px; } .ls-pick-label { margin-top: 5px; font-size: 13px; } .ls-pick-detail { font-size: 12px; }
     .ls-finish { bottom: auto; top: 8px; max-height: calc(100% - 16px); padding: 12px 18px; gap: 8px; } .ls-finish h2 { font-size: 25px; } .ls-finish h2::after { margin-top: 6px; } .ls-score b { font-size: 40px; } .ls-score > div { font-size: 13px; } #lightsaber .ls-money b { font-size: 17px; } #lightsaber .ls-finish-links .ls-btn { min-height: 46px; }
+}
+@media (max-width: 350px) and (orientation: portrait) { #lightsaber[data-ask="attack"] { --tc: 36px; } }
+@media (max-width: 640px), (max-height: 520px) { .ls-attack { pointer-events: none; } .ls-attack .ls-btn, .ls-attack .ls-choice { pointer-events: auto; } }
+/* on its side: three attacks side by side, then what else can be done, beside the next cards */
+@media (max-height: 520px) and (orientation: landscape) {
+    [data-ask="attack"] :is(.ls-hand, .ls-row), [data-ask="draws"] .ls-hand { visibility: hidden; }
+    .ls-attack { top: 102px; } .ls-attack h2 { display: none; } .ls-band { box-sizing: border-box; padding: 0 14px 0 64px; } #lightsaber .ls-choice { flex: 1 1 0; max-width: 270px; padding: 4px 12px; gap: 2px; }
+    .ls-more { box-sizing: border-box; align-self: flex-start; max-width: calc(100% - 300px); margin: 2px 0 0 60px; } #lightsaber .ls-more .ls-btn { padding: 3px 8px; }
+    #lightsaber[data-ask="draws"].ls-tracking { --row: 190px; } [data-ask="draws"] .ls-actions { width: auto; left: 60px; right: 8px; } [data-ask="draws"] .ls-actions > * { flex: 1 1 20%; } [data-ask="draws"] .ls-actions .ls-prompt { flex-basis: 30%; } [data-ask="draws"] .ls-actions .ls-tip { flex-basis: 60%; }
+    /* the press shows the next card itself */
+    .ls-pressing .ls-tracker { display: none; } #lightsaber.ls-pressing.ls-tracking { --trk: 0px; }
+    .ls-tracker-head::after { inset: -3px 0 -10px; } .ls-tray-row { justify-content: safe center; max-width: 100%; overflow-x: auto; }
 }
 @media (hover: none) { .ls-zoom { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
