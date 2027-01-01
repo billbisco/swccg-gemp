@@ -49,7 +49,7 @@ public class DatedModernPoolsTests {
     @Test
     public void TheWorldsPoolsSayWhichWorlds() {
         WORLDS.forEach((year, set) -> {
-            assertTrue(FORMATS.getFormatInfo("premiere_vs" + set).description().contains("(" + year + " Worlds)"));
+            assertTrue(FORMATS.getFormatInfo("premiere_vs" + set).description().contains("(" + year + " World Championship)"));
             assertEquals(year.intValue(), pool(set).getOccupancyDate().getYear());
         });
     }
