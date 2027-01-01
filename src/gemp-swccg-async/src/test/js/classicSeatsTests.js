@@ -42,6 +42,11 @@ assert.deepStrictEqual(plain(table.ownersAt(1)), {above: [{id: 'p4', count: 1}],
 table.ui.locationDivs = [{}, {}];
 const split = table.split();
 assert.ok(Math.abs(split.above + split.location + split.below - 1) < 1e-9 && split.above >= 0.32 && split.above <= 0.48);
+// Many locations: the empty ones are narrow, together they are as wide as before; with room for all nothing changes
+assert.strictEqual(table.shares(() => false, 300), null);
+table.ui.locationDivs = [{}, {}, {}, {}];
+assert.deepStrictEqual(plain(table.shares(() => false, 60)), [1.5, 1.5, 0.5, 0.5]);
+assert.deepStrictEqual(plain(table.shares((i) => i === 0, 60)), [1, 2, 0.5, 0.5], 'a fight has its own width');
 
 // Several owners share a narrow place so that their cards are largest
 const one = {count: 1};

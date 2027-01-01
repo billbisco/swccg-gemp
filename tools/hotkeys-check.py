@@ -354,6 +354,10 @@ def game(kind, name, view):
     def ready(t):
         t.page.wait_for_timeout(700)
 
+    with Page(kind, address, Server([yes_no(5, -1, ("OK",)), actions(6)])) as t: # "Select OK to start game"
+        ready(t)
+        t.key("Enter")
+        report(f"{label}: Enter is the only answer a question has", t.server.answers == ["5:0"], t.server.answers)
     with Page(kind, address, Server([actions(5), actions(6), actions(7), select(8, 1, 3), actions(9), yes_no(10), actions(11), select(12, 0, 2), actions(13)])) as t:
         page, server = t.page, t.server
         ready(t)
