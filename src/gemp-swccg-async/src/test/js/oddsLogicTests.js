@@ -16,10 +16,21 @@ assert.strictEqual(L.oddsLine(7, 7), 'You 7, them 7: a tie, nobody would lose');
 assert.strictEqual(L.oddsLineOf({name: 'Han Solo', total: 5}, {name: 'Grand Moff Tarkin', total: 9}), 'Han Solo 5, Grand Moff Tarkin 9: Han Solo would lose 4');
 assert.strictEqual(L.oddsLineOf({name: 'Han Solo', total: 5}, {name: 'Grand Moff Tarkin', total: 5}), 'Han Solo 5, Grand Moff Tarkin 5: a tie');
 
-// the warning is rough: four words for where the insert is, never a number
-assert.deepStrictEqual(['none', 'far', 'close', 'now', undefined].map((b) => L.warning(b).level), ['none', 'far', 'close', 'now', 'none']);
-for (const band of ['none', 'far', 'close', 'now'])
-    assert.ok(!/\d/.test(L.warning(band).text), 'no number in: ' + L.warning(band).text);
+// the odds: everybody is told how many places the insert may be in, never which one
+assert.deepStrictEqual([0, undefined, 20, 9, 4, 1].map((n) => L.fuse(n).level), ['none', 'none', 'far', 'close', 'now', 'now']);
+assert.strictEqual(L.fuse(12).odds, '1 in 12');
+assert.ok(/1 in 12/.test(L.fuse(12).text));
+assert.ok(/next card/.test(L.fuse(1).text));
+assert.ok(!/\d/.test(L.fuse(0).text));
+assert.deepStrictEqual([0, 10, 25, 49, 50, 100].map(L.risk), ['none', 'low', 'mid', 'mid', 'high', 'high']);
+
+// a card in hand that is deployed: tap it, then tap the site or the character it goes to
+const where = L.placing([{action: 'deploy', site: 0, target: 0, cost: 2}, {action: 'deploy', site: 2, target: 0, cost: 2}]);
+assert.deepStrictEqual(Object.keys(where.sites), ['0', '2']);
+assert.deepStrictEqual(Object.keys(L.placing([{action: 'deploy', site: 1, target: 77}]).pieces), ['77']);
+assert.strictEqual(L.placing([{action: 'insert', site: -1, target: 0}]), null, 'an insert has no place to choose');
+assert.strictEqual(L.placing([]), null);
+assert.strictEqual(L.sort({ask: 'turn', options: [{kind: 'piece', action: 'defuse', by: 5, site: 1}]}).defuse.length, 1);
 
 const view = {active: 'a', sides: [{seat: 'a', life: 20, force: 2, total: 5}, {seat: 'b', life: 18, force: 1, total: 9}]};
 const now = L.standing(view);

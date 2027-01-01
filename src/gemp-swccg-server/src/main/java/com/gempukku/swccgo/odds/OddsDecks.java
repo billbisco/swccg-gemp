@@ -103,27 +103,31 @@ public final class OddsDecks {
 
     private OddsDecks() {
         _decks.put("light", new Entry("light", Side.LIGHT, "Han Solo", cards(
-                // regular characters: Han Solo, Leia Organa, Chewbacca, Lieutenant Page
-                "1_11", 1, "1_17", 1, "2_3", 1, "8_19", 1,
-                // scouts: Corporal Janse, Lieutenant Greeve, Endor Scout Trooper
-                "8_6", 1, "8_18", 1, "8_10", 2,
-                // droids: R4-E1, R5-D4, 8D8, C-3PO
-                "1_25", 2, "2_15", 2, "6_1", 1, "1_5", 1,
-                // Never Tell Me The Odds, Battle Plan, A280 Sharpshooter Rifle, Sorry About The Mess
-                "4_27", 3, "8_35", 2, "8_84", 2, "2_57", 3,
-                // Lost In The Wilderness, Nabrun Leids, Concussion Grenade
-                "8_57", 2, "1_97", 2, "3_73", 2)));
+                // numbers and ability both: Luke Skywalker, Jedi Knight (6)
+                "9_24", 1,
+                // droids, numbers only: Artoo (6), R2-D2 (5), 8D8 (5), R4-E1 (4), R5-D4 (4), C-3PO
+                "6_3", 1, "2_14", 1, "6_1", 1, "1_25", 2, "2_15", 2, "1_5", 1,
+                // mining droids for the Timer Mines: LIN-V8K (3)
+                "1_18", 3,
+                // ability, low numbers: Han Solo, Leia Organa, Lieutenant Page, Corporal Janse, Lieutenant Greeve, Endor Scout Trooper
+                "1_11", 1, "1_17", 1, "8_19", 1, "8_6", 1, "8_18", 1, "8_10", 2,
+                // Never Tell Me The Odds, Timer Mine, A280 Sharpshooter Rifle
+                "4_27", 6, "1_162", 4, "8_84", 3,
+                // Lost In The Wilderness; Battle Plan starts on table
+                "8_57", 2, "8_35", 1)));
         _decks.put("dark", new Entry("dark", Side.DARK, "Grand Moff Tarkin", cards(
-                // regular characters: Darth Vader, Grand Moff Tarkin, Commander Igar, Colonel Dyer
-                "1_168", 1, "1_179", 1, "8_94", 1, "8_93", 1,
-                // troopers: Corporal Drazin, Sergeant Tarl, Navy Trooper
-                "8_96", 1, "8_114", 1, "8_107", 2,
-                // droids: R4-M9, R5-A2, CZ-4
-                "1_193", 2, "2_101", 2, "6_100", 2,
-                // 3,720 To 1, Battle Order, Assault Rifle, Sniper
-                "4_114", 3, "8_118", 2, "1_311", 2, "2_139", 3,
-                // Always Thinking With Your Stomach, Elis Helrot, Program Trap
-                "8_135", 2, "1_243", 2, "2_124", 2)));
+                // numbers and ability both: Emperor Palpatine (6), Tech Mo'r (6)
+                "9_109", 1, "2_105", 1,
+                // droids, numbers only: CZ-4 (4), R4-M9 (4), R5-A2 (4)
+                "6_100", 2, "1_193", 2, "2_101", 2,
+                // mining droids for the Timer Mines: LIN-V8M (3)
+                "1_186", 3,
+                // ability, low numbers: Darth Vader, Grand Moff Tarkin, Commander Igar, Corporal Drazin, Navy Trooper
+                "1_168", 1, "1_179", 1, "8_94", 1, "8_96", 1, "8_107", 2,
+                // 3,720 To 1, Timer Mine, Assault Rifle
+                "4_114", 6, "1_322", 4, "1_311", 3,
+                // Always Thinking With Your Stomach, Program Trap; Battle Order starts on table
+                "8_135", 2, "2_124", 2, "8_118", 1)));
     }
 
     private static List<String> cards(Object... pairs) {

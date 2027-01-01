@@ -40,10 +40,8 @@ public class OddsGameProcess implements GameProcess {
     }
 
     /** The cards a first game begins with in hand, so that what there is to learn comes up. */
-    private static final List<String> FIRST_LIGHT = List.of("2_15", "8_10", "8_84", "2_57", "8_57", "4_27");
-    private static final List<String> FIRST_DARK = List.of("2_101", "8_107", "1_311", "2_139", "8_135", "4_114");
-    /** In a first game the insert in the learner's deck has this many cards above it. */
-    private static final int FIRST_DEPTH = 7;
+    private static final List<String> FIRST_LIGHT = List.of("6_1", "2_15", "1_25", "8_10", "4_27", "1_18", "1_162", "8_57");
+    private static final List<String> FIRST_DARK = List.of("6_100", "2_101", "1_193", "8_107", "4_114", "1_186", "1_322", "8_135");
 
     private static final int CONTROL = 0;
     private static final int DEPLOY = 1;
@@ -91,35 +89,18 @@ public class OddsGameProcess implements GameProcess {
             _table.setSite(site, card);
         }
         for (OddsSide side : _table.getSides()) {
-            for (String starter : side.getSide() == Side.LIGHT ? OddsTable.LIGHT_STARTERS : OddsTable.DARK_STARTERS) {
-                PhysicalCard card = takeFromDeck(gameState, side.getSeat(), starter);
-                gameState.addCardToZone(card, Zone.SIDE_OF_TABLE, side.getSeat());
-                side.add(card, OddsTable.MIDDLE);
-            }
+            // Battle Plan and Battle Order are on table from the start: a Force drain costs 3 Force
+            PhysicalCard plan = takeFromDeck(gameState, side.getSeat(), (side.getSide() == Side.LIGHT ? OddsCard.BATTLE_PLAN : OddsCard.BATTLE_ORDER).getBlueprintId());
+            gameState.addCardToZone(plan, Zone.SIDE_OF_TABLE, side.getSeat());
+            side.setPlan(plan);
             gameState.shuffleReserveDeck(side.getSeat());
             if (_table.isTutorial() && !side.isAi())
                 prepareFirstGame(gameState, side);
             for (int i = 0; i < OddsTable.STARTING_HAND; i++)
                 drawFromReserve(gameState, side);
         }
-        // One insert of each side is in the other deck from the start
-        for (OddsSide side : _table.getSides()) {
-            PhysicalCard insert = findInsert(gameState.getReserveDeck(side.getSeat()));
-            if (insert == null)
-                insert = findInsert(gameState.getHand(side.getSeat()));
-            if (insert == null)
-                continue;
-            OddsSide other = _table.getOther(side);
-            gameState.removeCardsFromZone(List.of(insert));
-            insert.setInserted(true);
-            gameState.addCardToZone(insert, Zone.RESERVE_DECK, other.getSeat());
-            gameState.shufflePile(other.getSeat(), Zone.RESERVE_DECK);
-            side.setTicking(insert);
-            if (_table.isTutorial() && !other.isAi())
-                sink(gameState, insert, other.getSeat(), FIRST_DEPTH);
-        }
-        gameState.sendMessage("Never Tell Me The Odds: " + light.getName() + " against " + dark.getName() + " on Endor. An insert is in each Reserve Deck.");
-        _table.event(game, "start", null).text("An insert is hidden in each Reserve Deck. When it comes to the top, the lower total loses the difference.");
+        gameState.sendMessage("Never Tell Me The Odds: " + light.getName() + " against " + dark.getName() + " on Endor. Nobody is on table yet.");
+        _table.event(game, "start", null).text("Nobody is on table yet. Deploy characters for their numbers, and insert your card in their Reserve Deck: when it comes to the top, the lower total loses the difference.");
         _todo.add(this::askForBet);
         // As in the card game, the Dark Side goes first
         _todo.add(g -> startTurn(g, dark));
@@ -134,13 +115,6 @@ public class OddsGameProcess implements GameProcess {
         throw new IllegalStateException("The deck of " + seat + " needs " + blueprintId);
     }
 
-    private static PhysicalCard findInsert(List<PhysicalCard> cards) {
-        for (PhysicalCard card : cards)
-            if (kind(card) == Kind.INSERT)
-                return card;
-        return null;
-    }
-
     /** In a first game the learner begins with cards to learn from. */
     private void prepareFirstGame(GameState gameState, OddsSide side) {
         List<String> wanted = new ArrayList<>(side.getSide() == Side.LIGHT ? FIRST_LIGHT : FIRST_DARK);
@@ -152,23 +126,6 @@ public class OddsGameProcess implements GameProcess {
                     gameState.addCardToTopOfZone(card, Zone.RESERVE_DECK, card.getOwner());
                     break;
                 }
-    }
-
-    /** Puts an insert that is in a Reserve Deck under this many of its cards. */
-    private static void sink(GameState gameState, PhysicalCard insert, String seat, int depth) {
-        gameState.removeCardsFromZone(List.of(insert));
-        List<PhysicalCard> above = new ArrayList<>();
-        for (int i = 0; i < depth; i++) {
-            PhysicalCard top = gameState.getTopOfReserveDeck(seat);
-            if (top == null)
-                break;
-            gameState.removeCardsFromZone(List.of(top));
-            above.add(top);
-        }
-        insert.setInserted(true);
-        gameState.addCardToTopOfZone(insert, Zone.RESERVE_DECK, seat);
-        for (int i = above.size() - 1; i >= 0; i--)
-            gameState.addCardToTopOfZone(above.get(i), Zone.RESERVE_DECK, seat);
     }
 
     private void askForBet(SwccgGame game) {
@@ -201,15 +158,84 @@ public class OddsGameProcess implements GameProcess {
         _table.setPhase("activate");
         _reached = CONTROL;
         log(game, "turn", active, possessive(active.getName()) + " turn.");
-        first(g -> askToActivate(g, active));
+        List<Step> steps = new ArrayList<>();
+        // "Explodes at beginning of your next turn"
+        for (OddsTable.Mine mine : _table.getMines())
+            if (mine.owner() == active && mine.turn() < _table.getTurn())
+                steps.add(g -> explode(g, mine));
+        steps.add(g -> askToActivate(g, active));
+        first(steps.toArray(new Step[0]));
+    }
+
+    // ---- Timer Mine
+
+    private void explode(SwccgGame game, OddsTable.Mine mine) {
+        if (isOver(game) || !_table.getMines().contains(mine))
+            return;
+        OddsSide owner = mine.owner(), other = _table.getOther(owner);
+        drawDestiny(game, owner, "Timer Mine", (g, drawn) -> {
+            if (!_table.getMines().remove(mine))
+                return;
+            int number = OddsPiece.destiny(drawn), there = other.getAt(mine.site()).size(), lost = Math.min(number, there);
+            g.getGameState().removeCardsFromZone(List.of(mine.card()));
+            put(g, mine.card(), Zone.LOST_PILE);
+            log(g, "explode", owner, "Timer Mine explodes at " + OddsTable.SITE_NAMES[mine.site()] + ": destiny " + number + ". "
+                    + (lost == 0 ? "Nobody of " + other.getName() + " is there." : other.getName() + " loses " + (lost == there ? (there == 1 ? "the character" : "all " + there + " characters") : lost + " of " + there + " characters") + " there."))
+                    .card(ShownCard.of(mine.card())).with("site", mine.site()).with("number", number).with("mine", true);
+            Step[] steps = new Step[lost];
+            for (int i = 0; i < lost; i++)
+                steps[i] = h -> loseToMine(h, other, mine.site());
+            first(steps);
+        });
+    }
+
+    /** "Owner's choice": who lost a character to a mine chooses which. */
+    private void loseToMine(SwccgGame game, OddsSide side, int site) {
+        List<OddsPiece> there = side.getAt(site);
+        if (isOver(game) || there.isEmpty())
+            return;
+        if (there.size() == 1) {
+            removePiece(game, there.get(0), "mine");
+            return;
+        }
+        List<OddsOption> options = new ArrayList<>();
+        for (OddsPiece piece : there)
+            options.add(new OddsOption("piece", "mine", piece.getTitle(), "Destiny " + piece.getDestiny() + (piece.getAbility() > 0 ? ", ability " + piece.getAbility() : ", a droid"), 0, ShownCard.of(piece.getCard()), 0, site, piece.getCard().getCardId(), 0));
+        ask(game, side, "mine", "The Timer Mine takes one of your characters at " + OddsTable.SITE_NAMES[site] + ". Choose which.", options, index -> removePiece(game, there.get(index), "mine"));
+    }
+
+    /** A mining droid defuses a mine at its site for 1 Force, in its owner's turn. */
+    private void addDefuses(SwccgGame game, OddsSide active, List<OddsOption> options, List<Step> steps) {
+        if (force(game, active) < OddsCard.DEFUSE_PRICE)
+            return;
+        for (OddsTable.Mine mine : _table.getMines()) {
+            if (mine.owner() == active)
+                continue;
+            for (OddsPiece droid : active.getAt(mine.site()))
+                if (droid.isMiningDroid()) {
+                    add(options, steps, new OddsOption("piece", "defuse", "Defuse the Timer Mine", droid.getTitle() + " at " + OddsTable.SITE_NAMES[mine.site()] + " defuses it.", OddsCard.DEFUSE_PRICE,
+                            ShownCard.of(mine.card()), 0, mine.site(), 0, droid.getCard().getCardId()), g -> {
+                        if (!_table.getMines().remove(mine))
+                            return;
+                        payForce(g, active, OddsCard.DEFUSE_PRICE);
+                        g.getGameState().removeCardsFromZone(List.of(mine.card()));
+                        put(g, mine.card(), Zone.LOST_PILE);
+                        log(g, "defuse", active, droid.getTitle() + " defuses the Timer Mine at " + OddsTable.SITE_NAMES[mine.site()] + ".").card(ShownCard.of(mine.card())).with("site", mine.site());
+                    });
+                    break;
+                }
+        }
     }
 
     /** How much Force: each takes a card off the top of the Reserve Deck, and so brings an insert in it nearer. */
     private void askToActivate(SwccgGame game, OddsSide active) {
         int most = Math.min(_table.getForceGeneration(active), reserve(game, active));
         List<OddsOption> options = new ArrayList<>();
-        for (int i = 0; i <= most; i++)
-            options.add(new OddsOption("activate", "activate", i == 0 ? "Activate no Force" : "Activate " + i + " Force", null, 0, null, i, -1, 0, 0));
+        for (int i = 0; i <= most; i++) {
+            int chance = OddsTable.chance(game.getGameState(), active.getSeat(), i);
+            options.add(new OddsOption("activate", "activate", i == 0 ? "Activate no Force" : "Activate " + i + " Force",
+                    i == 0 || OddsTable.places(game.getGameState(), active.getSeat()) == 0 ? null : chance + "% that the insert comes up", 0, null, i, -1, 0, chance));
+        }
         ask(game, active, "activate", "Activate Force", options, index -> {
             Step[] steps = new Step[index + 1];
             for (int i = 0; i < index; i++)
@@ -444,6 +470,7 @@ public class OddsGameProcess implements GameProcess {
             addShots(game, active, options, steps);
             addDrains(game, active, options, steps);
         }
+        addDefuses(game, active, options, steps);
         if (_reached <= DEPLOY)
             addDeploys(game, active, options, steps);
         if (_reached <= MOVE)
@@ -469,16 +496,17 @@ public class OddsGameProcess implements GameProcess {
     // ---- control phase: weapons
 
     private void addShots(SwccgGame game, OddsSide shooter, List<OddsOption> options, List<Step> steps) {
-        PhysicalCard fire = inHand(game, shooter, Kind.FIRE);
-        if (fire == null)
-            return;
+        // There are no battles here, so a character fires its weapon once in its owner's control phase
+        PhysicalCard fire = null;
         OddsSide other = _table.getOther(shooter);
         int force = force(game, shooter);
         for (OddsPiece piece : shooter.getActive()) {
             OddsCard weapon = piece.getWeaponCard();
-            if (weapon == null || weapon.getFire() > force)
+            if (weapon == null || weapon.getFire() > force || piece.getFiredInTurn() == _table.getTurn())
                 continue;
             if (weapon.getKind() == Kind.GRENADE) {
+                if (fire == null)
+                    continue;
                 for (int site = 0; site < OddsTable.SITES; site++)
                     if (Math.abs(site - piece.getSite()) <= 1 && !other.getAt(site).isEmpty()) {
                         int at = site;
@@ -493,9 +521,9 @@ public class OddsGameProcess implements GameProcess {
                     continue;
                 int bonus = bonus(shooter, piece, target, fire);
                 add(options, steps, new OddsOption("piece", "fire", "Fire at " + target.getTitle(),
-                        title(fire) + ": " + piece.getTitle() + " fires. Destiny" + (bonus > 0 ? " + " + bonus : "") + " has to be over " + target.getDefenseValue()
+                        piece.getTitle() + " fires the " + title(piece.getWeapon()) + ". Destiny" + (bonus > 0 ? " + " + bonus : "") + " has to be over " + target.getDefenseValue()
                                 + (target.isDroid() ? " (a droid has no ability): a sure hit." : " (ability)."),
-                        weapon.getFire(), ShownCard.of(fire), bonus, target.getSite(), target.getCard().getCardId(), piece.getCard().getCardId()), g -> shoot(g, shooter, fire, piece, target));
+                        weapon.getFire(), ShownCard.of(piece.getWeapon()), bonus, target.getSite(), target.getCard().getCardId(), piece.getCard().getCardId()), g -> shoot(g, shooter, fire, piece, target));
             }
         }
     }
@@ -515,7 +543,9 @@ public class OddsGameProcess implements GameProcess {
         reach(CONTROL);
         OddsCard weapon = piece.getWeaponCard();
         int bonus = bonus(shooter, piece, target, fire);
-        play(game, shooter, fire, Zone.LOST_PILE);
+        if (fire != null)
+            play(game, shooter, fire, Zone.LOST_PILE);
+        piece.setFiredInTurn(_table.getTurn());
         payForce(game, shooter, weapon.getFire());
         log(game, "fire", shooter, piece.getTitle() + " fires the " + title(piece.getWeapon()) + " at " + target.getTitle() + ".")
                 .card(ShownCard.of(piece.getWeapon())).with("by", piece.getCard().getCardId()).with("target", target.getCard().getCardId());
@@ -661,10 +691,13 @@ public class OddsGameProcess implements GameProcess {
             ShownCard shown = ShownCard.of(card);
             if (what == null) {
                 int cost = OddsPiece.deployCost(card);
-                if (cost > force || (OddsPiece.isUnique(card) && active.hasOnTable(title(card))))
+                if (cost > force || (OddsPiece.isUnique(card) && active.hasOnTable(card)))
                     continue;
                 for (int site = 0; site < OddsTable.SITES; site++) {
                     int at = site;
+                    // Emperor Palpatine: "Never deploys or moves to a site opponent occupies"
+                    if (OddsCard.EMPEROR_PALPATINE.equals(card.getBlueprintId(true)) && other.hasPresence(site))
+                        continue;
                     add(options, steps, new OddsOption("card", "deploy", "Deploy to " + OddsTable.SITE_NAMES[site], null, cost, shown, 0, site, 0, 0), g -> {
                         reach(DEPLOY);
                         payForce(g, active, cost);
@@ -681,15 +714,25 @@ public class OddsGameProcess implements GameProcess {
                     if (active.getTicking() == null)
                         add(options, steps, new OddsOption("card", "insert", "Insert in their Reserve Deck", what.getText(), 0, shown, 0, -1, 0, 0), g -> insert(g, active, card));
                 }
-                case PLAN -> {
-                    if (active.getPlan() == null)
-                        add(options, steps, new OddsOption("card", "deploy", "Deploy on table", what.getText(), 0, shown, 0, -1, 0, 0), g -> {
+                case MINE -> {
+                    for (int site = 0; site < OddsTable.SITES; site++) {
+                        int at = site;
+                        boolean droid = false, mined = false;
+                        for (OddsPiece piece : active.getAt(site))
+                            droid |= piece.isMiningDroid();
+                        for (OddsTable.Mine mine : _table.getMines())
+                            mined |= mine.owner() == active && mine.site() == site;
+                        if (!droid || mined)
+                            continue;
+                        add(options, steps, new OddsOption("card", "deploy", "Deploy at " + OddsTable.SITE_NAMES[site], what.getText(), 0, shown, 0, site, 0, 0), g -> {
                             reach(DEPLOY);
                             g.getGameState().removeCardsFromZone(List.of(card));
                             g.getGameState().addCardToZone(card, Zone.SIDE_OF_TABLE, active.getSeat());
-                            active.setPlan(card);
-                            log(g, "deploy", active, active.getName() + " deploys " + title(card) + ": every Force drain now costs " + OddsTable.DRAIN_TAX + " Force first.").card(ShownCard.of(card));
+                            _table.getMines().add(new OddsTable.Mine(card, active, at, _table.getTurn()));
+                            log(g, "deploy", active, active.getName() + " deploys a Timer Mine at " + OddsTable.SITE_NAMES[at] + ". It explodes at the beginning of " + possessive(active.getName()) + " next turn.")
+                                    .card(ShownCard.of(card)).with("site", at).with("mine", true);
                         });
+                    }
                 }
                 case RIFLE, GRENADE -> {
                     if (what.getDeploy() > force || !roomFor(active, what))
@@ -766,7 +809,8 @@ public class OddsGameProcess implements GameProcess {
         gameState.addCardToZone(card, Zone.RESERVE_DECK, other.getSeat());
         gameState.shufflePile(other.getSeat(), Zone.RESERVE_DECK);
         active.setTicking(card);
-        log(game, "insertIn", active, active.getName() + " inserts " + shown.title() + " in " + possessive(other.getName()) + " Reserve Deck, which is shuffled.").card(shown);
+        log(game, "insertIn", active, active.getName() + " inserts " + shown.title() + " in " + possessive(other.getName()) + " Reserve Deck, which is shuffled.").card(shown)
+                .with("into", other.getSeat()).with("places", OddsTable.places(gameState, other.getSeat()));
         checkInsert(game, other);
     }
 
@@ -776,12 +820,16 @@ public class OddsGameProcess implements GameProcess {
         if (force(game, active) < OddsTable.MOVE_PRICE)
             return;
         for (int from = 0; from < OddsTable.SITES; from++) {
-            List<OddsPiece> movable = new ArrayList<>();
+            List<OddsPiece> movable0 = new ArrayList<>();
             for (OddsPiece piece : active.getAt(from))
                 if (piece.getMovedInTurn() != _table.getTurn())
-                    movable.add(piece);
+                    movable0.add(piece);
+            List<OddsPiece> all = movable0;
             for (int to : new int[]{from - 1, from + 1}) {
-                if (to < 0 || to >= OddsTable.SITES || movable.isEmpty())
+                if (to < 0 || to >= OddsTable.SITES)
+                    continue;
+                List<OddsPiece> movable = mayGo(all, to);
+                if (movable.isEmpty())
                     continue;
                 for (OddsPiece piece : movable)
                     add(options, steps, new OddsOption("piece", "move", "Move to " + OddsTable.SITE_NAMES[to], null, OddsTable.MOVE_PRICE, ShownCard.of(piece.getCard()), 0, to, 0, piece.getCard().getCardId()),
@@ -793,6 +841,15 @@ public class OddsGameProcess implements GameProcess {
                 }
             }
         }
+    }
+
+    /** Emperor Palpatine never moves to a site the opponent occupies; everybody else may go. */
+    private List<OddsPiece> mayGo(List<OddsPiece> pieces, int to) {
+        List<OddsPiece> may = new ArrayList<>();
+        for (OddsPiece piece : pieces)
+            if (!piece.isEmperor() || !_table.getOther(piece.getOwner()).hasPresence(to))
+                may.add(piece);
+        return may;
     }
 
     private void move(SwccgGame game, OddsSide active, List<OddsPiece> pieces, int to) {
@@ -818,7 +875,7 @@ public class OddsGameProcess implements GameProcess {
             if (count == 0)
                 continue;
             for (int to = 0; to < OddsTable.SITES; to++) {
-                if (to == from)
+                if (to == from || mayGo(side.getAt(from), to).size() < count)
                     continue;
                 int origin = from, goal = to;
                 add(options, steps, new OddsOption("card", "transport", "Relocate from " + OddsTable.SITE_NAMES[from] + " to " + OddsTable.SITE_NAMES[to],
@@ -929,16 +986,29 @@ public class OddsGameProcess implements GameProcess {
         if (what == null) {
             if (deployOver)
                 return "Your deploy phase is over this turn.";
-            if (OddsPiece.isUnique(card) && side.hasOnTable(title(card)))
-                return title(card) + " is unique (\u2022): one on table at a time.";
+            if (OddsPiece.isUnique(card) && side.hasOnTable(card))
+                return OddsPiece.isArtoo(card) && !side.hasOnTable(title(card)) ? "R2-D2 is on table already: Artoo and R2-D2 are the same droid." : title(card) + " is unique (\u2022): one on table at a time.";
             int cost = OddsPiece.deployCost(card);
             return cost > force ? "Needs " + cost + " Force. You have " + force + "." : null;
         }
         switch (what.getKind()) {
             case INSERT:
                 return deployOver ? "Your deploy phase is over this turn." : side.getTicking() != null ? "Your insert is in their Reserve Deck already. One at a time." : null;
-            case PLAN:
-                return deployOver ? "Your deploy phase is over this turn." : side.getPlan() != null ? title(card) + " is unique (\u2022) and on table already." : null;
+            case MINE: {
+                if (deployOver)
+                    return "Your deploy phase is over this turn.";
+                boolean droid = false, free = false;
+                for (int site = 0; site < OddsTable.SITES; site++) {
+                    boolean here = false, mined = false;
+                    for (OddsPiece piece : side.getAt(site))
+                        here |= piece.isMiningDroid();
+                    for (OddsTable.Mine mine : table.getMines())
+                        mined |= mine.owner() == side && mine.site() == site;
+                    droid |= here;
+                    free |= here && !mined;
+                }
+                return !droid ? "Needs one of your mining droids (LIN) on table: it goes at that site." : free ? null : "Your mine is at that site already.";
+            }
             case RIFLE:
             case GRENADE: {
                 if (deployOver)

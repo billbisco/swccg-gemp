@@ -21,7 +21,7 @@ public class OddsBalanceTests {
     @Test
     public void howTheSidesFare() {
         Map<String, Integer> causes = new TreeMap<>();
-        long turns = 0, decisions = 0, light = 0, drains = 0, inserts = 0, pops = 0, lost = 0, missing = 0, longest = 0, margin = 0, shots = 0, deployed = 0, drawn = 0;
+        long turns = 0, decisions = 0, light = 0, drains = 0, inserts = 0, pops = 0, lost = 0, missing = 0, planted = 0, mines = 0, popSize = 0, longest = 0, margin = 0, shots = 0, deployed = 0, drawn = 0;
         for (int i = 0; i < GAMES; i++) {
             OddsGame game = new OddsGame(1000L * i + 7);
             game.playOut();
@@ -37,6 +37,9 @@ public class OddsBalanceTests {
             }
             for (var event : game.table.getEvents()) {
                 pops += event.getType().equals("insert") ? 1 : 0;
+                popSize += event.getType().equals("insert") ? ((Number) event.getExtra().get("amount")).intValue() : 0;
+                planted += event.getType().equals("insertIn") ? 1 : 0;
+                mines += event.getType().equals("explode") && event.getExtra().containsKey("mine") ? 1 : 0;
                 lost += event.getType().equals("characterLost") ? 1 : 0;
                 missing += event.getType().equals("missing") ? 1 : 0;
                 shots += event.getType().equals("fire") ? 1 : 0;
@@ -46,8 +49,8 @@ public class OddsBalanceTests {
             margin += Math.abs(game.life(OddsGame.LIGHT) - game.life(OddsGame.DARK));
         }
         System.out.println(String.format(Locale.ROOT, "Never Tell Me The Odds, %d games: Light wins %.1f%%; turns %.1f (longest %d); decisions %.0f; Force lost to drains %.1f, to inserts %.1f; "
-                        + "inserts that came up %.2f; characters lost %.2f, missing %.2f; shots %.2f; deployed %.1f; cards drawn %.1f; Life Force apart at the end %.1f; ended by %s",
-                GAMES, 100.0 * light / GAMES, (double) turns / GAMES, longest, (double) decisions / GAMES, (double) drains / GAMES, (double) inserts / GAMES, (double) pops / GAMES,
+                        + "inserts played %.2f, came up %.2f for %.1f Force each; mines exploded %.2f; characters lost %.2f, missing %.2f; shots %.2f; deployed %.1f; cards drawn %.1f; Life Force apart at the end %.1f; ended by %s",
+                GAMES, 100.0 * light / GAMES, (double) turns / GAMES, longest, (double) decisions / GAMES, (double) drains / GAMES, (double) inserts / GAMES, (double) planted / GAMES, (double) pops / GAMES, pops == 0 ? 0 : (double) popSize / pops, (double) mines / GAMES,
                 (double) lost / GAMES, (double) missing / GAMES, (double) shots / GAMES, (double) deployed / GAMES, (double) drawn / GAMES, (double) margin / GAMES, causes));
         assertTrue(turns > 0);
     }
