@@ -101,12 +101,14 @@ final class TextInForce {
     }
 
     /**
-     * The formats that are played with the texts of the day, by code: those of the current play and the novelties. A format of a certain time has the texts of
-     * its own rules, and in Anything Goes a player may choose an older text.
+     * The formats that are played with the texts of the day, by code: those of the current play, the dated pools of Virtual Modern (Open as it was) and the
+     * novelties. Another format of a certain time has the texts of its own rules, and in Anything Goes a player may choose an older text.
      */
     static Predicate<String> dailyFormats(SwccgoFormatLibrary formats) {
         return code -> {
             FormatInfo info = code == null || formats.getFormat(code) == null ? null : formats.getFormatInfo(formats.getFormat(code).getCode());
+            if (info != null && "Premiere - Virtual Modern".equals(info.family()))
+                return true;
             return info != null && ("Current play".equals(info.family()) || "Novelty".equals(info.family())) && !code.equals("anything_goes") && !code.startsWith("premiere");
         };
     }
