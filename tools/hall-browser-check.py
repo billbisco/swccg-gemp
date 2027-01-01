@@ -208,11 +208,11 @@ def formats(browser):
     page.keyboard.press("ArrowDown")
     check("every card on top, then the kinds of formats, all closed and all seen", page.evaluate(LABELS) == ["Anything Goes", "Decipher", "Virtual Modern", "Virtual Legacy", "Virtual Original", "Novelty"] and page.evaluate("() => { const l = document.querySelector('.sp-list'); return l.scrollHeight <= l.clientHeight + 1; }"), page.evaluate(LABELS))
     picture(page, "formats-1280")
-    for typed, first in (("vs1", "Premiere - Original VS1"), ("original 1", "Premiere - Original VS1"), ("ds2", "Premiere - Death Star II"), ("jabbas pal", None)):
+    for typed, first in (("ovs1", "Premiere - Original VS1"), ("original 1", "Premiere - Original VS1"), ("ds2", "Premiere - Death Star II"), ("jabbas pal", None)):
         page.locator(".sp-search").fill(typed)
         seen = page.evaluate(LABELS)
         check("typing %r finds %s" % (typed, first or "Jabba's Palace"), seen[0] == first if first else any("Jabba" in s for s in seen), seen[:4])
-    page.locator(".sp-search").fill("vs1")
+    page.locator(".sp-search").fill("ovs1")
     picture(page, "formats-search-1280")
     page.keyboard.press("ArrowDown")
     check("arrows move, screen readers follow", page.evaluate(ACTIVE) == "Premiere - Original VS10", page.evaluate(ACTIVE))
@@ -292,7 +292,7 @@ def formats(browser):
 
     page = open_page(browser, server, "hall.html", missing="(searchPicker|formatPicker|pickerSettings).js")
     play_form(page)
-    check("without the scripts the plain lists are there", page.evaluate("() => hall.supportedFormatsSelect.is(':visible') && hall.supportedFormatsSelect.find('option').length") == 56 and not page.errors, page.errors)
+    check("without the scripts the plain lists are there", page.evaluate("() => hall.supportedFormatsSelect.is(':visible') && hall.supportedFormatsSelect.find('option').length") == 84 and not page.errors, page.errors)
     close(page)
 
     page = open_page(browser, server, "hall.html", 390, 780)
@@ -360,10 +360,11 @@ def finding(browser):
         if code == "anything_goes":
             picture(page, "formats-about-1280")
     links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
-    check("with links that leave the form as it is", links[:3] == [["https://wiki.swccg.com/Anything_Goes", "_blank"], ["formats.html?format=anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
+    check("with a link to the wiki that leaves the form as it is", links == [["https://wiki.swccg.com/Anything_Goes", "_blank"]], links)
     page.locator("#create-table-popup .play-close-button:visible").first.click()
     name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
-    check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
+    name.hover()
+    check("the format of a table is a link to what it is", name.get_attribute("href") == "https://wiki.swccg.com/Open", name.get_attribute("href"))
     page.locator("button", has_text="Join table").first.click()
     page.wait_for_timeout(500)
     text = page.locator("#join-table-popup .format-about").inner_text()
@@ -444,7 +445,7 @@ def lists(browser):
     asked = len(server.asked)
 
     page.locator("#hall-filter-format + .sp-button").click()
-    page.locator(".sp-search").fill("vs1")
+    page.locator(".sp-search").fill("ovs1")
     page.keyboard.press("Enter")
     expected = [str(i) for i in range(30) if i % 3 == 2]
     check("a format shows only its tables, and mine", (rows("waitingTables"), rows("playingTables")) == (["mine", "invited"] + [i for i in expected if int(i) < 10], [i for i in expected if int(i) >= 10]), (rows("waitingTables"), rows("playingTables")))
@@ -1031,7 +1032,7 @@ def format_definitions(browser):
     shown = "() => [...document.querySelectorAll('.fd-format')].map((e) => e.id.replace('format-', ''))"
     check("every format is there", sorted(page.evaluate(shown)) == sorted(f["code"] for f in DEFINITIONS["formats"]), len(page.evaluate(shown)))
     picture(page, "definitions-1280")
-    page.locator("#fd-search").fill("vs1")
+    page.locator("#fd-search").fill("ovs1")
     check("a format is found by name", page.evaluate(shown)[0] == "premiere_ovs1", page.evaluate(shown))
     ewok = next(f for f in DEFINITIONS["formats"] if f["code"] == "ewok")
     name = next(n for n in CARDS if any(a["code"] == "ewok" and a["status"] == "banned" for a in CARDS[n]["formats"]))
