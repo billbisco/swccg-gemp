@@ -26,8 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <ul>
  *   <li>No battles. Characters leave by a Timer Mine, a weapon fired with Sniper or Sorry About The Mess, Program Trap,
  *       Concussion Grenade, or by going missing.</li>
- *   <li>The sites, Battle Plan and Battle Order start on table, and nothing else: every character is deployed from
- *       hand.</li>
+ *   <li>The sites start on table, and nothing else: every character is deployed from hand.</li>
  *   <li>Ready-made decks.</li>
  *   <li>No insert in the first turn of the game, when the other player has had no chance to deploy anybody.</li>
  *   <li>Missing characters stay missing.</li>
