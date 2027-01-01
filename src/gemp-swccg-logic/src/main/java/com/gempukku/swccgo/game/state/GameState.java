@@ -74,6 +74,8 @@ public class GameState implements Snapshotable<GameState> {
     private boolean _skipListenerUpdateAllowed;
     private boolean _insertFound;
 
+    /** What happens in a story campaign's game; null in any other. */
+    private com.gempukku.swccgo.logic.story.StoryState _story;
     private PhysicalCard _podraceInitiatedByCard;
     private boolean _podraceFinishing;
     /** Whether the loser of the Podrace that is finishing is known; until then getPodraceLoser is the one of the race before. */
@@ -423,6 +425,7 @@ public class GameState implements Snapshotable<GameState> {
         }
         snapshot._locationsLayout = snapshotData.getDataForSnapshot(_locationsLayout);
         snapshot._usedPilesTurnedOver = _usedPilesTurnedOver;
+        snapshot._story = snapshotData.getDataForSnapshot(_story);
         snapshot._tableChangedSinceStatsSent = _tableChangedSinceStatsSent;
         snapshot._nextPileRevealId = _nextPileRevealId;
         for (Map.Entry<Integer, Set<PhysicalCard>> reveal : _pileReveals.entrySet()) {
@@ -522,6 +525,16 @@ public class GameState implements Snapshotable<GameState> {
 
     public GameState(SwccgGame game) {
         _game = game;
+    }
+
+    /** The story this game belongs to, or null. */
+    public com.gempukku.swccgo.logic.story.StoryState getStory() {
+        return _story;
+    }
+
+    /** Makes this a story campaign's game. Call before the game starts. */
+    public void setStory(com.gempukku.swccgo.logic.story.StoryScenario scenario) {
+        _story = new com.gempukku.swccgo.logic.story.StoryState(scenario);
     }
 
     /**

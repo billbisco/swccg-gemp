@@ -56,6 +56,7 @@ public class DaoBuilder {
         objectMap.put(AchievementAwardDAO.class, new DbAchievementAwardDAO(dbAccess));
         objectMap.put(LongRunningEventRepository.class, new DbLongRunningEventRepository(dbAccess));
         objectMap.put(com.gempukku.swccgo.db.PlayerGameSettingsDAO.class, new com.gempukku.swccgo.db.DbPlayerGameSettingsDAO(dbAccess));
+        objectMap.put(com.gempukku.swccgo.story.StoryCampaignDAO.class, new com.gempukku.swccgo.story.DbStoryCampaignDAO(dbAccess));
         objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.class, new com.gempukku.swccgo.sabacc.campaign.DbSabaccCampaignDAO(dbAccess));
 
         DbDeckDAO dbDeckDao = new DbDeckDAO(dbAccess, library);

@@ -74,3 +74,10 @@ var GameTab = {
 // On a game's own page (not the Hall, and not a replay, which has no gameId)
 if (/\/(game|sabacc|podrace|lightsaber|senate|senate-battle)\.html$/.test(window.location.pathname))
     GameTab.hold(getUrlParam("gameId"), getUrlParam("participantId"));
+
+// A story campaign's game inside the campaign's page (campaignHost.js): only then is there more to load
+if (/\/game\.html$/.test(window.location.pathname) && window.parent !== window && getUrlParam("hosted") == "1") {
+    var storyGame = document.createElement("script");
+    storyGame.src = "js/gemp-016/storyGame.js";
+    document.head.appendChild(storyGame);
+}

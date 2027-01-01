@@ -117,8 +117,9 @@ public class DbGameSaveDAO implements GameSaveDAO {
     @Override
     public int deleteLastPlayedAtOrBefore(long cutoffMillis) {
         try (Connection connection = _dbAccess.getDataSource().getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM game_save WHERE updated_at <= ?")) {
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM game_save WHERE updated_at <= ? AND owner NOT LIKE ?")) {
             statement.setLong(1, cutoffMillis);
+            statement.setString(2, GameSaveDAO.KEPT_OWNER + "%");
             return statement.executeUpdate();
         } catch (SQLException exp) {
             throw new RuntimeException("Unable to delete old saved games", exp);

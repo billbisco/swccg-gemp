@@ -806,6 +806,113 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** The page that shows the Light Side story campaign and its games. */
+    static final String STORY_CAMPAIGN_PAGE = "story-campaign.html";
+    private static final String STORY_CAMPAIGN = "Light Side Campaign";
+
+    /** What a story campaign hears about its games. */
+    public interface StoryGameResults {
+        void finished(String player, String campaignId, String gameId, boolean won, com.gempukku.swccgo.logic.story.StoryState state);
+
+        void cancelled(String player, String campaignId, String gameId);
+    }
+
+    private volatile StoryGameResults _storyGameResults;
+
+    public void setStoryGameResults(StoryGameResults results) {
+        _storyGameResults = results;
+    }
+
+    /** Saved games of a story campaign are not listed among the player's Play now games, and are kept until played. */
+    static String storyOwner(String player) {
+        return GameSaveDAO.KEPT_OWNER + player;
+    }
+
+    /**
+     * Opens a game of a story campaign: SWCCG against a bot, set up by the campaign, without timers. It is saved like a
+     * Play now game, has a replay, and gives no bot statistics.
+     */
+    public String createStoryGame(com.gempukku.swccgo.story.StoryCampaigns.GameToOpen story) throws HallException {
+        if (_shutdown)
+            throw new HallException("The server is about to restart. Your campaign is saved; go on in a few minutes.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            ensurePlayNowRoom();
+            final PlayNowBot bot = PlayNowBot.OZZEL;
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(story.player(), story.light()),
+                    new SwccgGameParticipant(bot.getPlayerId(), story.dark())};
+            SwccgFormat format = _formatLibrary.getFormat(story.formatCode());
+            final PlayNowSaves saves = _playNowSaves;
+            String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, STORY_CAMPAIGN,
+                    story.title(), true, true, true, true, false, 300, 60, false, bot.getPlayerId(), bot.getSkill(), null, false,
+                    mediator -> {
+                        mediator.getGameState().setStory(story.scenario());
+                        followStoryGame(mediator, story.player(), story.campaignId());
+                        if (saves != null) {
+                            long seed = saves.newSeed();
+                            mediator.setRandomSeed(seed);
+                            mediator.setSaveHooks(saves.hooksFor(mediator, storyOwner(story.player()),
+                                    PlayNowSaves.storyHeader(mediator.getGameId(), story, bot, seed)));
+                            mediator.addGameResultListener(saves.deleteSaveWhenOver(mediator.getGameId()));
+                        }
+                    });
+            _playNowGames.add(new PlayNowGames.Entry(gameId, storyOwner(story.player()), story.player(), PlayNowSide.LIGHT, bot, null, false));
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    private static final boolean STORY_READY = com.gempukku.swccgo.story.StoryBook.lightPrologue().ready;
+
+    /** Until a story campaign is ready, nobody but its player sees in the hall that a game of it is played. */
+    private static boolean isUnfinishedCampaignOfAnother(SwccgGameMediator mediator, String player) {
+        return !STORY_READY && STORY_CAMPAIGN_PAGE.equals(mediator.getCampaignPage()) && !mediator.isPlayerPlaying(player);
+    }
+
+    private void followStoryGame(final SwccgGameMediator mediator, final String player, final String campaignId) {
+        mediator.setCampaignPage(STORY_CAMPAIGN_PAGE);
+        _swccgoServer.recordGame(mediator, STORY_CAMPAIGN, Collections.<String, String>emptyMap());
+        mediator.addGameResultListener(new GameResultListener() {
+            @Override
+            public void gameFinished(String winner, String reason, Map<String, String> losers, String winnerSide, String loserSide) {
+                StoryGameResults results = _storyGameResults;
+                if (results != null)
+                    results.finished(player, campaignId, mediator.getGameId(), player.equals(winner), mediator.getGameState().getStory());
+            }
+
+            @Override
+            public void gameCancelled() {
+                StoryGameResults results = _storyGameResults;
+                if (results != null)
+                    results.cancelled(player, campaignId, mediator.getGameId());
+            }
+        });
+    }
+
+    /** Puts a story campaign's game back on the server if it is not there. @return false if it is over or can't go on */
+    public boolean resumeStoryGame(String player, String gameId) throws HallException {
+        SwccgGameMediator live = _swccgoServer.getGameById(gameId);
+        if (live != null && !live.isDestroyed())
+            return !live.isFinished();
+        try {
+            return resumePlayNowGame(storyOwner(player), gameId, null) != null;
+        } catch (PlayNowIncompatibleException exp) {
+            return false;
+        }
+    }
+
+    /** The campaign of this game was deleted: nobody can go on with its save. */
+    public void forgetStoryGame(String gameId) {
+        PlayNowSaves saves = _playNowSaves;
+        if (saves != null)
+            saves.getManager().finished(gameId);
+    }
+
     /**
      * Opens a sabacc table (swccg-guild/work#89): a GEMP game in which the AI dealer deals hands of sabacc on the game
      * engine, others may watch and chat unless the table is private, and each hand is bet in credits or for-fun points.
@@ -2081,7 +2188,8 @@ public class HallServer extends AbstractServer {
         String gameId = header.gameId;
         GameSaveHeader.Seat humanSeat = PlayNowSaves.humanSeat(header);
         GameSaveHeader.Seat botSeat = PlayNowSaves.botSeat(header);
-        PlayNowSide side = PlayNowSide.fromDeckName(humanSeat.deckName);
+        boolean story = header.story != null;
+        PlayNowSide side = story ? PlayNowSide.LIGHT : PlayNowSide.fromDeckName(humanSeat.deckName);
         PlayNowBot bot = PlayNowBot.fromCode(botSeat.bot);
         boolean member = !GuestIdentity.isGuestId(owner);
         GameSetup savedSetup = _formatLibrary.storedSetup(header.formatCode, header.gameSetup);
@@ -2109,14 +2217,17 @@ public class HallServer extends AbstractServer {
             mediator.setChatRoom(chatRoom);
 
         PlayNowGames.Entry entry = new PlayNowGames.Entry(gameId, owner, humanSeat.playerId, side, bot, ip,
-                member && !humanSeat.playerId.equals(owner));
+                !story && member && !humanSeat.playerId.equals(owner));
         _playNowGames.add(entry);
-        saves.recordFor(mediator, entry);
+        if (story)
+            followStoryGame(mediator, humanSeat.playerId, header.storyCampaign);
+        else
+            saves.recordFor(mediator, entry);
         mediator.setSaveHooks(saves.hooksFor(mediator, owner, null));
         mediator.addGameResultListener(saves.deleteSaveWhenOver(gameId));
         mediator.addGameResultListener(_notifyHallListeners);
         _runningTables.put(new SwccgUuid().generateNewTableId(), new RunningTable(mediator, format.getName(),
-                getPlayNowTournamentName(), member ? "Play now" : "Play now (guest)", null, null));
+                story ? STORY_CAMPAIGN : getPlayNowTournamentName(), story ? header.tableDesc : member ? "Play now" : "Play now (guest)", null, null));
         mediator.resumeGame();
         if (_gameMetrics != null)
             _gameMetrics.resumed(mediator, member ? null : owner, header.updatedAt);
@@ -3429,7 +3540,7 @@ public class HallServer extends AbstractServer {
             for (Map.Entry<String, RunningTable> runningGame : _runningTables.entrySet()) {
                 final RunningTable runningTable = runningGame.getValue();
                 SwccgGameMediator swccgGameMediator = runningTable.getSwccgoGameMediator();
-                if (swccgGameMediator != null) {
+                if (swccgGameMediator != null && !isUnfinishedCampaignOfAnother(swccgGameMediator, player.getName())) {
                     if (!swccgGameMediator.isFinished()) {
                         Map<String, String> deckArchetypeMap = new HashMap<String, String>();
                         for (SwccgGameParticipant participant : swccgGameMediator.getPlayersPlaying()) {

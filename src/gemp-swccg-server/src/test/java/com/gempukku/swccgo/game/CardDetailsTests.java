@@ -127,6 +127,9 @@ public class CardDetailsTests {
         assertTrue(CardDetails.of(LIBRARY, FORMATS.getAllFormats().values(), "1_109", true).formats().stream()
                 .anyMatch(format -> format.code().equals("playtesting")));
         for (int set = 501; set < 600; set++) {
+            // the campaign's own cards: only its formats have them, and no list shows those
+            if (set == com.gempukku.swccgo.common.ExpansionSet.CAMPAIGN.getSetNumber())
+                continue;
             for (int number = 1; number < 100; number++) {
                 String id = set + "_" + number;
                 if (LIBRARY.getSwccgoCardBlueprint(id) == null || CardDetails.of(LIBRARY, FORMATS.getAllFormats().values(), id, true) == null)

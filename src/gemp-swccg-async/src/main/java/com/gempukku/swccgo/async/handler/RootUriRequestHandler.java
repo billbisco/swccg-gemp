@@ -41,6 +41,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
     private final SabaccRequestHandler _sabaccRequestHandler;
+    private final StoryRequestHandler _storyRequestHandler;
     private final WompHuntRequestHandler _wompHuntRequestHandler;
     private final FriendRequestHandler _friendRequestHandler;
     private final PodraceRequestHandler _podraceRequestHandler;
@@ -106,6 +107,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
         _sabaccRequestHandler = new SabaccRequestHandler(context);
+        _storyRequestHandler = new StoryRequestHandler(context);
         _wompHuntRequestHandler = new WompHuntRequestHandler(context);
         _friendRequestHandler = new FriendRequestHandler(context);
         _podraceRequestHandler = new PodraceRequestHandler(context);
@@ -323,6 +325,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.equals(_serverContextPath + "story") || uri.startsWith(_serverContextPath + "story/")) {
+                _storyRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "story".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "podrace")) {
                 if (!podraceEnabled())

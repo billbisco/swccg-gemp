@@ -594,6 +594,15 @@ public class DefaultSwccgGame implements SwccgGame {
         gameWon(winner, reason);
     }
 
+    @Override
+    public void endStoryGame(String winner, String reason) {
+        if (_finished)
+            return;
+        String loser = getOpponent(winner);
+        _losers.putIfAbsent(loser, reason);
+        gameWon(winner, reason);
+    }
+
     /**
      * Makes this game a single Podrace. Call before {@link #startGame()}.
      * @param podraceTable the race's settings

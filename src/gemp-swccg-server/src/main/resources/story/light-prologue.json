@@ -1,0 +1,2385 @@
+{
+ "id": "biggs-recruit",
+ "side": "light",
+ "title": "Biggs's Recruit",
+ "campaign": "Light Side Campaign",
+ "species": [
+  {
+   "id": "human",
+   "name": "Human",
+   "card": "2_6"
+  },
+  {
+   "id": "rodian",
+   "name": "Rodian",
+   "card": "2_104"
+  },
+  {
+   "id": "twilek",
+   "name": "Twi'lek",
+   "card": "6_29"
+  },
+  {
+   "id": "wookiee",
+   "name": "Wookiee",
+   "card": "7_50"
+  },
+  {
+   "id": "ishi-tib",
+   "name": "Ishi Tib",
+   "card": "6_19"
+  }
+ ],
+ "ranks": {
+  "contact": "Contact",
+  "organizer": "Cell organizer"
+ },
+ "flags": {
+  "arrest_won": "You drove off the patrol at Docking Bay 94",
+  "entry_fight": "You fought your way into the prefect's office",
+  "entry_sneak": "You slipped past the guards into the prefect's office",
+  "files": "You have the garrison's patrol schedule and the list of the accused",
+  "office_run": "You ran from the prefect's office",
+  "office_fight": "You fought your way out of the prefect's office",
+  "joined_willingly": "You told Biggs yes",
+  "reluctant": "You told Biggs you were not sure",
+  "warned_debnoli": "You warned Debnoli",
+  "warned_garouf": "You warned Garouf Lafoe",
+  "job_debnoli": "Debnoli has his blaster back",
+  "job_jawas": "You traded with Kalit",
+  "job_water": "Ardon Crell has water again",
+  "job_ronto": "The ronto is home",
+  "job_canyon": "You raced Biggs through Beggar's Canyon",
+  "luke_found": "Luke said he would help for a day",
+  "heist_a": "You took back your freighter",
+  "heist_b": "You stole a Sentinel-class landing craft",
+  "prologue_biggs_recruit": "You left Tatooine with Biggs"
+ },
+ "start": "scene:intro",
+ "scenes": {
+  "intro": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "tatooine",
+     "cut": "devastator",
+     "caption": "Above Tatooine, the Devastator takes the Tantive IV.",
+     "hold": 4200
+    },
+    {
+     "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
+    },
+    {
+     "transition": "fade",
+     "bg": "docking-bay-94",
+     "cut": "yt1300",
+     "caption": "Docking Bay 94. Your freighter landed this morning.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Kosh",
+     "text": "Your flight path crossed a Rebel blockade runner. The ship is Imperial property now. Take the broker.",
+     "portrait": "kosh",
+     "transition": "fade",
+     "bg": "docking-bay-94"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I hauled water filters. Check the manifest.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Kosh",
+     "text": "Aiding the Rebellion. Write it up.",
+     "portrait": "kosh"
+    }
+   ],
+   "next": "game:arrest"
+  },
+  "arrest_fled": {
+   "beats": [
+    {
+     "speaker": "Biggs",
+     "text": "What did you do to make the Empire so mad at you?",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I landed.",
+     "portrait": "me"
+    }
+   ],
+   "next": "scene:scene2"
+  },
+  "arrest_fled_early": {
+   "beats": [
+    {
+     "speaker": "Biggs",
+     "text": "Looks like you could use a friend. Bring your people, this way!",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Who are you?",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Someone who's late. Move!",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "What did you do to make the Empire so mad at you?",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I landed.",
+     "portrait": "me"
+    }
+   ],
+   "next": "scene:scene2"
+  },
+  "arrest_won": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "docking-bay-94",
+     "cut": "sandtrooper",
+     "caption": "The patrol falls back. Your ship stays locked down.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Biggs",
+     "text": "You drove them off. They'll be back with more, and your ship is still impounded.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "docking-bay-94"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Who are you?",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Someone who's late. Move!",
+     "portrait": "biggs"
+    }
+   ],
+   "next": "scene:scene2"
+  },
+  "scene2": {
+   "beats": [
+    {
+     "speaker": "Fixer",
+     "text": "You brought strangers into my station.",
+     "portrait": "fixer",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Camie",
+     "text": "Keep it down. I'm watching the road.",
+     "portrait": "camie"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'll just pay the fine.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "There's no fine. They put you down as a Rebel the minute you landed.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Great. Now I have to explain myself. I'll tell them they've got the wrong person. I had nothing to do with that ship. The Tantive IV? I've never even seen it.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Explain it to who? Nobody's going to check. There's an accusation on file. You're accused, so that's what you are now.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "So they'll figure out it's a mistake.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "They don't care whether it's true. Going back to check isn't their job. Processing you is. It's more efficient that way.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'm not a Rebel.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "The Empire doesn't care what you are. It cares what's in your file.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "You know they're starting to nationalize commerce in the central systems...",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "In the central systems. This is Tatooine.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "And they just took your ship.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "I was on the Rand Ecliptic. We took her from her captain and ran. An old friend turned me down today. His uncle needs him.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "Great. Another organizer.",
+     "portrait": "fixer"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'm a broker.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "Even worse.",
+     "portrait": "fixer"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "I need the garrison's patrol schedule, and it's in the spaceport prefect's office. So is your file.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "...You did save my neck. One break-in.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Camie",
+     "text": "Try not to get caught. Fixer's only brave indoors.",
+     "portrait": "camie"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "I'm brave anywhere with a roof.",
+     "portrait": "fixer"
+    }
+   ],
+   "do": [
+    "flag:scene2",
+    "at:tosche_station",
+    "safe"
+   ],
+   "next": "map"
+  },
+  "office_briefing": {
+   "beats": [
+    {
+     "speaker": "Biggs",
+     "text": "I need their patrol schedule. You want to see what they wrote about you. Same terminal.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "{name}",
+     "text": "One break-in. Then we're even.",
+     "portrait": "me"
+    }
+   ],
+   "next": "choose:entry"
+  },
+  "sneak_in": {
+   "beats": [
+    {
+     "speaker": "Biggs",
+     "text": "Three guards between us and the door. Watch where they look.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    }
+   ],
+   "next": "sneak"
+  },
+  "terminal": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "Kosh's code cylinder. He left it in the terminal at the docking bay.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "prefects-office",
+     "cut": "code-cylinder",
+     "caption": "An Imperial code cylinder, left in the Docking Bay 94 terminal"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Then let's see if it still opens anything.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "prefects-office"
+    }
+   ],
+   "next": "terminal"
+  },
+  "office_run": {
+   "beats": [
+    {
+     "speaker": "Sandtrooper",
+     "text": "You there. Have you seen the broker?",
+     "portrait": "sandtrooper",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "The broker? Wish I knew. They still owe me for a cooling unit. Went toward Mos Espa an hour ago.",
+     "portrait": "fixer"
+    },
+    {
+     "speaker": "{name}",
+     "text": "You can't stand me. Why did you do that?",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "I can't stand you. I can't stand them more. Don't make a big thing of it.",
+     "portrait": "fixer"
+    }
+   ],
+   "do": [
+    "flag:office_done",
+    "flag:office_run",
+    "grant:502_1",
+    "grant:7_9"
+   ],
+   "next": "scene:speech"
+  },
+  "office_fought": {
+   "beats": [
+    {
+     "speaker": "Sandtrooper",
+     "text": "You there. Which way did they go?",
+     "portrait": "sandtrooper",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "The broker? Toward Mos Espa. They owe me for a cooling unit.",
+     "portrait": "fixer"
+    }
+   ],
+   "do": [
+    "flag:office_done",
+    "flag:office_fight",
+    "grant:502_1",
+    "grant:7_9"
+   ],
+   "next": "scene:speech"
+  },
+  "speech": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "They added made-up charges on top of it. They just blatantly pile on lies. The cylinder we took could only read the charges. It didn't have authorization to fix them. We need to steal a higher-ranking cylinder.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "So you'll steal a captain's, then a commander's, then an ISB officer's cylinder, hoping to get lucky? They keep backups of every file with serious charges, and they'll audit any discrepancy soon enough.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "They're coming after you, {name}. Sooner or later. There's no joy in saying it.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Whatever the real worry was about that Rebel ship, the Tantive IV or whatever it was called, doesn't matter now. Anyone remotely connected to it is flagged as a Rebel, a collaborator or a traitor. It's not going away.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Listen. You can hide from the Empire for the rest of your life, never really resting, full of anxiety, and you'll probably get caught.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Or you can join me, join the Rebellion, make a difference, and hit these bastards back for what they did to you and to all the other innocent people like you. What do you say?",
+     "portrait": "biggs"
+    }
+   ],
+   "do": [
+    "at:tosche_station"
+   ],
+   "next": "choose:answer"
+  },
+  "answer_yes": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "Yes. I'll join you.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Excellent.",
+     "portrait": "biggs"
+    }
+   ],
+   "next": "scene:instructions"
+  },
+  "answer_unsure": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "I'm not sure...",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Look, friend, I'm not sure you have much choice here. Either you choose to make a difference now, or you don't have much of a future anyway.",
+     "portrait": "biggs"
+    }
+   ],
+   "next": "scene:instructions"
+  },
+  "instructions": {
+   "beats": [
+    {
+     "speaker": "Biggs",
+     "text": "Stay out of sight and gather anyone who'll help us. Take as long as you need.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "When you're ready, go to the hidden landing site past the city outskirts and light the signal. I'll meet you there.",
+     "portrait": "biggs",
+     "cut": "hidden-landing-site",
+     "caption": "The hidden landing site, past the outskirts of Mos Eisley"
+    }
+   ],
+   "do": [
+    "flag:answered",
+    "reveal:hidden_landing_site",
+    "at:tosche_station",
+    "safe"
+   ],
+   "next": "map"
+  },
+  "lockdown": {
+   "beats": [
+    {
+     "speaker": "Kosh",
+     "text": "No departures. Anyone at the docks without a permit is detained.",
+     "portrait": "kosh",
+     "transition": "fade",
+     "bg": "docking-bay-94"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Then we go get a ship.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "hidden-landing-site"
+    }
+   ],
+   "next": "choose:branch"
+  },
+  "heist_failed": {
+   "beats": [
+    {
+     "speaker": "Kosh",
+     "text": "Lock down every bay. Nothing leaves this dust bowl.",
+     "portrait": "kosh",
+     "transition": "fade",
+     "bg": "docking-bay-94"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Back to the station. We'll try another way in.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "tosche-station"
+    }
+   ],
+   "next": "choose:failed"
+  },
+  "ending_a": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
+    },
+    {
+     "transition": "fade",
+     "bg": "docking-bay-94",
+     "cut": "yt1300",
+     "caption": "Your freighter lifts out of Docking Bay 94.",
+     "hold": 3600
+    },
+    {
+     "speaker": "Camie",
+     "text": "Go on. Before Fixer asks for a docking fee.",
+     "portrait": "camie",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "There is a docking fee.",
+     "portrait": "fixer"
+    }
+   ],
+   "next": "scene:farewell"
+  },
+  "ending_b": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
+    },
+    {
+     "transition": "fade",
+     "bg": "imperial-landing-site",
+     "cut": "sentinel",
+     "caption": "The Sentinel folds its wings and climbs.",
+     "hold": 3600
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Don't worry about the Imperial gray. Nobody stops an Imperial ship.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "imperial-landing-site"
+    },
+    {
+     "speaker": "Camie",
+     "text": "Go on. Before Fixer asks for a docking fee.",
+     "portrait": "camie",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Fixer",
+     "text": "There is a docking fee.",
+     "portrait": "fixer"
+    }
+   ],
+   "next": "scene:farewell"
+  },
+  "farewell": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "For the record, this is transportation.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "tatooine",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Noted.",
+     "portrait": "biggs",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Biggs",
+     "text": "See you at Yavin.",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "tatooine"
+    },
+    {
+     "speaker": "{name}",
+     "text": "See you when this is over.",
+     "portrait": "me",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Yavin, then.",
+     "portrait": "biggs",
+     "if": [
+      "reluctant"
+     ]
+    }
+   ],
+   "do": [
+    "flag:prologue_biggs_recruit",
+    "rank:organizer",
+    "flag:chapter_ralltiir",
+    "keep:1_3",
+    "keep:1_145",
+    "keep:6_26",
+    "keep:502_1",
+    "keep:2_75",
+    "keep:7_9",
+    "keep:1115_22"
+   ],
+   "next": "galaxy"
+  },
+  "warn_debnoli": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "Your name is on a list in the prefect's office. They added charges this morning.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "cantina"
+    },
+    {
+     "speaker": "Debnoli",
+     "text": "They already have my ship. What's left to charge me for?",
+     "portrait": "debnoli"
+    },
+    {
+     "speaker": "Debnoli",
+     "text": "Their men sit in the back room with my blaster. Help me get it back and I'm with you.",
+     "portrait": "debnoli"
+    }
+   ],
+   "do": [
+    "flag:warned_debnoli"
+   ],
+   "next": "map"
+  },
+  "warn_garouf": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "They taxed you on figures somebody made up. I saw the file.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "marketplace"
+    },
+    {
+     "speaker": "Garouf Lafoe",
+     "text": "I knew it. I sell ice. How much can a man owe on ice?",
+     "portrait": "garouf-lafoe"
+    },
+    {
+     "speaker": "Garouf Lafoe",
+     "text": "Take this. It has talked me out of worse.",
+     "portrait": "garouf-lafoe"
+    }
+   ],
+   "do": [
+    "flag:warned_garouf",
+    "grant:6_53"
+   ],
+   "next": "map"
+  },
+  "job_debnoli": {
+   "beats": [
+    {
+     "speaker": "Debnoli",
+     "text": "Back room. Two of them, and one big lizard outside.",
+     "portrait": "debnoli",
+     "transition": "fade",
+     "bg": "cantina"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Same charge, different ship. Let's go.",
+     "portrait": "me"
+    }
+   ],
+   "next": "game:cantina"
+  },
+  "job_debnoli_done": {
+   "beats": [
+    {
+     "speaker": "Debnoli",
+     "text": "That's my blaster. And I still know where to find a freighter.",
+     "portrait": "debnoli",
+     "transition": "fade",
+     "bg": "cantina"
+    }
+   ],
+   "do": [
+    "flag:job_debnoli",
+    "grant:7_14",
+    "grant:1_152",
+    "grant:7_144"
+   ],
+   "next": "map"
+  },
+  "job_jawas": {
+   "beats": [
+    {
+     "speaker": "Kalit",
+     "text": "Utinni!",
+     "portrait": "kalit",
+     "transition": "fade",
+     "bg": "jawa-camp"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Good parts for one droid with a bad motivator. And it gets a home.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Kalit",
+     "text": "Togo togu!",
+     "portrait": "kalit"
+    }
+   ],
+   "do": [
+    "flag:job_jawas",
+    "grant:6_22",
+    "grant:7_152",
+    "grant:1_12*3"
+   ],
+   "next": "map"
+  },
+  "job_water": {
+   "beats": [
+    {
+     "speaker": "Ardon Crell",
+     "text": "The Sand People broke my vaporator, and the Empire taxes me for the water I don't have.",
+     "portrait": "vapor-crell",
+     "transition": "fade",
+     "bg": "farm"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I know. I read your file. This one works.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:job_water",
+    "grant:6_2",
+    "grant:1_37",
+    "grant:2_76"
+   ],
+   "next": "map"
+  },
+  "job_ronto": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "marketplace",
+     "cut": "ronto",
+     "caption": "An overloaded ronto has bolted through a checkpoint.",
+     "hold": 3000
+    },
+    {
+     "speaker": "Momaw Nadon",
+     "text": "Softly. It is more afraid of the speeders than of you.",
+     "portrait": "momaw-nadon",
+     "transition": "fade",
+     "bg": "marketplace"
+    },
+    {
+     "speaker": "{name}",
+     "text": "It walked through a checkpoint. I wish I could do that.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:job_ronto",
+    "grant:7_155*2",
+    "grant:1_20",
+    "grant:11_48"
+   ],
+   "next": "map"
+  },
+  "job_canyon": {
+   "beats": [
+    {
+     "speaker": "Fixer",
+     "text": "Two skyhoppers, one canyon. I hold the bets.",
+     "portrait": "fixer",
+     "transition": "fade",
+     "bg": "beggars-canyon"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Try to keep up.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "You took that corner sideways!",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Was that a corner?",
+     "portrait": "biggs"
+    }
+   ],
+   "do": [
+    "flag:job_canyon",
+    "grant:2_75",
+    "grant:1_35"
+   ],
+   "next": "map"
+  },
+  "job_luke": {
+   "beats": [
+    {
+     "speaker": "Luke",
+     "text": "I can't leave. My uncle needs me for the harvest.",
+     "portrait": "luke",
+     "transition": "fade",
+     "bg": "anchorhead"
+    },
+    {
+     "speaker": "Luke",
+     "text": "But if it's the garrison you're after, you can count on me for one day.",
+     "portrait": "luke"
+    }
+   ],
+   "do": [
+    "flag:job_luke",
+    "flag:luke_found",
+    "grant:101_2",
+    "grant:102_4"
+   ],
+   "next": "map"
+  }
+ },
+ "choices": {
+  "entry": {
+   "bg": "mos-eisley",
+   "text": "How do you get into the prefect's office?",
+   "options": [
+    {
+     "id": "sneak",
+     "label": "Sneak past the guards",
+     "next": "scene:sneak_in"
+    },
+    {
+     "id": "fight",
+     "label": "Fight your way in",
+     "next": "game:entry"
+    }
+   ]
+  },
+  "entry_lost": {
+   "bg": "mos-eisley",
+   "text": "The guards drove you back.",
+   "options": [
+    {
+     "id": "retry",
+     "label": "Try the fight again",
+     "next": "game:entry"
+    },
+    {
+     "id": "sneak",
+     "label": "Sneak in instead",
+     "next": "scene:sneak_in"
+    }
+   ]
+  },
+  "alarm": {
+   "bg": "prefects-office",
+   "text": "The alarm sounds.",
+   "options": [
+    {
+     "id": "run",
+     "label": "Run",
+     "next": "scene:office_run"
+    },
+    {
+     "id": "fight",
+     "label": "Fight",
+     "next": "game:alarm"
+    }
+   ]
+  },
+  "alarm_lost": {
+   "bg": "prefects-office",
+   "text": "Too many of them. You still have the files.",
+   "options": [
+    {
+     "id": "retry",
+     "label": "Fight again",
+     "next": "game:alarm"
+    },
+    {
+     "id": "run",
+     "label": "Run",
+     "next": "scene:office_run"
+    }
+   ]
+  },
+  "answer": {
+   "bg": "tosche-station",
+   "portrait": "biggs",
+   "text": "What do you say?",
+   "checkpoint": true,
+   "options": [
+    {
+     "id": "yes",
+     "label": "Yes. I'll join you.",
+     "do": [
+      "flag:joined_willingly",
+      "unflag:reluctant"
+     ],
+     "next": "scene:answer_yes"
+    },
+    {
+     "id": "unsure",
+     "label": "I'm not sure...",
+     "do": [
+      "flag:reluctant",
+      "unflag:joined_willingly"
+     ],
+     "next": "scene:answer_unsure"
+    }
+   ]
+  },
+  "signal": {
+   "bg": "hidden-landing-site",
+   "text": "Light the signal? Jobs you have not finished will stay unfinished.",
+   "options": [
+    {
+     "id": "light",
+     "label": "Light the signal",
+     "do": [
+      "flag:signal"
+     ],
+     "next": "scene:lockdown"
+    },
+    {
+     "id": "wait",
+     "label": "Not yet",
+     "next": "map"
+    }
+   ]
+  },
+  "branch": {
+   "bg": "hidden-landing-site",
+   "text": "Which ship?",
+   "options": [
+    {
+     "id": "a",
+     "label": "Take back your freighter",
+     "next": "brief:heist_a"
+    },
+    {
+     "id": "b",
+     "label": "Steal an Imperial craft",
+     "next": "brief:heist_b"
+    }
+   ]
+  },
+  "failed": {
+   "bg": "tosche-station",
+   "text": "The docks are locked down.",
+   "options": [
+    {
+     "id": "retry",
+     "label": "Try again",
+     "next": "choose:branch"
+    },
+    {
+     "id": "map",
+     "label": "Back to the map",
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   ]
+  }
+ },
+ "games": {
+  "arrest": {
+   "format": "story_arrest",
+   "title": "The Arrest",
+   "opponent": "Captain Kosh's patrol",
+   "light": "L1",
+   "dark": "D1",
+   "goal": "Hold out until help arrives. Losing here is part of the story.",
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_129",
+      "side": "light"
+     },
+     {
+      "card": "1_133",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "6_26",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_92",
+      "site": 0
+     }
+    ],
+    "hands": {
+     "light": [
+      "1_31",
+      "2_6",
+      "6_53",
+      "4_48",
+      "1_152"
+     ]
+    },
+    "rescue": {
+     "card": "1_3",
+     "site": 1,
+     "earlyTurn": 2,
+     "lateTurn": 3,
+     "withdraw": true
+    },
+    "lines": {
+     "rescue": [
+      {
+       "speaker": "Biggs",
+       "text": "Looks like you could use a friend."
+      },
+      {
+       "speaker": "{name}",
+       "text": "Who are you?"
+      },
+      {
+       "speaker": "Biggs",
+       "text": "Someone who's late. Move!"
+      }
+     ]
+    }
+   },
+   "results": {
+    "won": {
+     "do": [
+      "collect:L1",
+      "grant:1_153",
+      "flag:arrest_won"
+     ],
+     "next": "scene:arrest_won"
+    },
+    "withdrew": {
+     "do": [
+      "collect:L1"
+     ],
+     "next": "scene:arrest_fled"
+    },
+    "lost": {
+     "do": [
+      "collect:L1"
+     ],
+     "next": "scene:arrest_fled"
+    },
+    "lostEarly": {
+     "do": [
+      "collect:L1"
+     ],
+     "next": "scene:arrest_fled_early"
+    }
+   },
+   "banter": true
+  },
+  "patrol": {
+   "format": "story_patrol",
+   "title": "Patrol",
+   "opponent": "Sandtroopers",
+   "light": "L1",
+   "dark": "D1",
+   "place": true,
+   "goal": "Win when no enemy is left, or when the Empire runs out of Force.",
+   "scenario": {
+    "sites": [
+     {
+      "card": "$place",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_312",
+      "site": 0,
+      "with": [
+       "7_201"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [
+      "pool",
+      "safe"
+     ],
+     "next": "map"
+    },
+    "lost": {
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "cantina": {
+   "format": "story_patrol",
+   "title": "Same charge, different ship",
+   "opponent": "Sandtroopers",
+   "light": "L1",
+   "dark": "D1",
+   "goal": "Win when no enemy is left, or when the Empire runs out of Force.",
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_128",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_312",
+      "site": 0,
+      "with": [
+       "7_201"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:job_debnoli_done"
+    },
+    "lost": {
+     "do": [],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "tuskens": {
+   "format": "story_patrol",
+   "title": "The farmer's water",
+   "opponent": "Tusken Raiders",
+   "light": "L1",
+   "dark": "D1",
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "swap": {
+    "light": [
+     "1_129>106_8"
+    ],
+    "dark": [
+     "7_201>1_196",
+     "7_312>1_196"
+    ]
+   },
+   "scenario": {
+    "sites": [
+     {
+      "card": "106_8",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:job_water"
+    },
+    "lost": {
+     "do": [],
+     "next": "map"
+    }
+   }
+  },
+  "entry": {
+   "format": "story_entry",
+   "title": "The way in",
+   "opponent": "The guards",
+   "light": "L1",
+   "dark": "D1",
+   "goal": "Control Mos Eisley at the end of any turn.",
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_133",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "6_26",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "2_6",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_92",
+      "site": 0
+     }
+    ],
+    "lightWins": "control",
+    "lightWinsAt": 0
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:entry_fight"
+     ],
+     "next": "scene:terminal"
+    },
+    "lost": {
+     "do": [],
+     "next": "choose:entry_lost"
+    }
+   }
+  },
+  "alarm": {
+   "format": "story_alarm",
+   "title": "The alarm",
+   "opponent": "The garrison",
+   "light": "L1",
+   "dark": "D1",
+   "goal": "Clear the office of every enemy, or make the Empire run out of Force.",
+   "swap": {
+    "dark": [
+     "1_291>7_290"
+    ]
+   },
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_133",
+      "side": "light"
+     },
+     {
+      "card": "7_290",
+      "side": "dark"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 1
+     },
+     {
+      "side": "light",
+      "card": "6_26",
+      "site": 1
+     },
+     {
+      "side": "light",
+      "card": "1_31",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "2_91",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1
+     }
+    ],
+    "hands": {
+     "light": [
+      "4_48",
+      "6_53"
+     ]
+    },
+    "reinforcement": {
+     "card": "7_201",
+     "site": 1,
+     "endOfTurn": 2
+    },
+    "lightWins": "clearSite",
+    "lightWinsAt": 1
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:office_fought"
+    },
+    "lost": {
+     "do": [],
+     "next": "choose:alarm_lost"
+    }
+   }
+  },
+  "heist_a": {
+   "format": "story_heist",
+   "title": "The Heist: take back your freighter",
+   "opponent": "Captain Kosh",
+   "light": "L2",
+   "dark": "D2",
+   "goal": "Control Docking Bay 94, take over your ship in your control phase, and fly it to the Tatooine system with a pilot aboard.",
+   "essential": [
+    "1115_22",
+    "7_133",
+    "1_133",
+    "1_3",
+    "6_26",
+    "2_6",
+    "6_10",
+    "1_97",
+    "4_48",
+    "6_53",
+    "1_129",
+    "8_80"
+   ],
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_289",
+      "side": "dark"
+     },
+     {
+      "card": "1115_22",
+      "side": "light"
+     },
+     {
+      "card": "7_133",
+      "side": "light"
+     },
+     {
+      "card": "1_133",
+      "side": "light"
+     },
+     {
+      "card": "1_129",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 1
+     },
+     {
+      "side": "light",
+      "card": "6_26",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "502_2",
+      "site": 4
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 4,
+      "with": [
+       "1_312"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 4
+     },
+     {
+      "side": "dark",
+      "card": "7_312",
+      "site": 3,
+      "with": [
+       "7_201"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "1_304",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_304",
+      "site": 0
+     }
+    ],
+    "hands": {
+     "light": [
+      "2_6",
+      "6_10",
+      "1_97",
+      "4_48",
+      "6_53"
+     ]
+    },
+    "ship": {
+     "card": "8_80",
+     "side": "light",
+     "site": 4,
+     "goal": 0
+    },
+    "lines": {
+     "takeover": [
+      {
+       "speaker": "Biggs",
+       "text": "She's yours. Get her off the ground!"
+      }
+     ]
+    }
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:heist_a",
+      "keep:8_80"
+     ],
+     "next": "scene:ending_a"
+    },
+    "lost": {
+     "do": [],
+     "next": "scene:heist_failed"
+    }
+   },
+   "banter": true
+  },
+  "heist_b": {
+   "format": "story_heist",
+   "title": "The Heist: an Imperial craft",
+   "opponent": "Captain Kosh",
+   "light": "L2",
+   "dark": "D2",
+   "goal": "Control the Imperial Landing Site, take over the Sentinel in your control phase, and fly it to the Tatooine system with a pilot aboard.",
+   "swap": {
+    "light": [
+     "8_80>7_33"
+    ],
+    "dark": [
+     "1_304>7_307",
+     "112_20>221_35"
+    ]
+   },
+   "essential": [
+    "1115_22",
+    "7_133",
+    "1_133",
+    "1_3",
+    "6_26",
+    "2_6",
+    "6_10",
+    "1_97",
+    "4_48",
+    "6_53"
+   ],
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_289",
+      "side": "dark"
+     },
+     {
+      "card": "221_35",
+      "side": "dark"
+     },
+     {
+      "card": "7_133",
+      "side": "light"
+     },
+     {
+      "card": "1115_22",
+      "side": "light"
+     },
+     {
+      "card": "1_133",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 3
+     },
+     {
+      "side": "light",
+      "card": "6_26",
+      "site": 3
+     },
+     {
+      "side": "dark",
+      "card": "502_2",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 1,
+      "with": [
+       "1_312"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "7_201",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "7_312",
+      "site": 4,
+      "with": [
+       "7_201"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "1_304",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_304",
+      "site": 0
+     }
+    ],
+    "hands": {
+     "light": [
+      "2_6",
+      "6_10",
+      "1_97",
+      "4_48",
+      "6_53"
+     ]
+    },
+    "ship": {
+     "card": "7_307",
+     "side": "dark",
+     "site": 1,
+     "goal": 0
+    },
+    "lines": {
+     "takeover": [
+      {
+       "speaker": "Biggs",
+       "text": "She's yours. Get her off the ground!"
+      }
+     ]
+    }
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:heist_b",
+      "keep:7_307"
+     ],
+     "next": "scene:ending_b"
+    },
+    "lost": {
+     "do": [],
+     "next": "scene:heist_failed"
+    }
+   },
+   "banter": true
+  }
+ },
+ "places": {
+  "mos_eisley": {
+   "name": "Mos Eisley",
+   "site": "1_133",
+   "town": "town-mos-eisley",
+   "bg": "mos-eisley",
+   "delivery": true,
+   "spots": {
+    "cantina": {
+     "name": "Cantina",
+     "x": 36.3,
+     "y": 41.7,
+     "bg": "cantina",
+     "text": "Loud, dark, and nobody asks for your name.",
+     "actions": [
+      {
+       "id": "warn_debnoli",
+       "label": "Warn Debnoli",
+       "next": "scene:warn_debnoli",
+       "hint": "He is on the list",
+       "if": [
+        "answered"
+       ],
+       "unless": [
+        "warned_debnoli"
+       ]
+      },
+      {
+       "id": "job_debnoli",
+       "label": "Help Debnoli get his blaster back",
+       "next": "scene:job_debnoli",
+       "hint": "A fight. Reward: Debnoli, a Blaster and a Medium Bulk Freighter",
+       "if": [
+        "answered",
+        "warned_debnoli"
+       ],
+       "unless": [
+        "job_debnoli"
+       ]
+      }
+     ]
+    },
+    "marketplace": {
+     "name": "Marketplace",
+     "x": 56.2,
+     "y": 56.5,
+     "bg": "marketplace",
+     "text": "Everything is for sale, and most of it was somebody else's.",
+     "actions": [
+      {
+       "id": "warn_garouf",
+       "label": "Warn Garouf Lafoe",
+       "next": "scene:warn_garouf",
+       "hint": "He is on the list. Reward: Bargaining Table",
+       "if": [
+        "answered"
+       ],
+       "unless": [
+        "warned_garouf"
+       ]
+      },
+      {
+       "id": "job_ronto",
+       "label": "Return the ronto",
+       "next": "scene:job_ronto",
+       "hint": "Reward: two Rontos, Momaw Nadon and an Eopie",
+       "if": [
+        "answered"
+       ],
+       "unless": [
+        "job_ronto"
+       ]
+      }
+     ]
+    },
+    "docking_bay_94": {
+     "name": "Docking Bay 94",
+     "x": 27.3,
+     "y": 57.6,
+     "bg": "docking-bay-94",
+     "text": "Your ship is in there, behind a row of sandtroopers.",
+     "actions": []
+    },
+    "prefects_office": {
+     "name": "Prefect's Office",
+     "x": 56.2,
+     "y": 36.5,
+     "bg": "prefects-office",
+     "text": "Spaceport Prefect Eugene Talmont signs everything here.",
+     "actions": [
+      {
+       "id": "office",
+       "label": "Meet Biggs by the wall",
+       "next": "scene:office_briefing",
+       "hint": "Break in for the patrol schedule and your file",
+       "story": true,
+       "if": [
+        "scene2"
+       ],
+       "unless": [
+        "office_done"
+       ]
+      }
+     ]
+    }
+   },
+   "actions": []
+  },
+  "tosche_station": {
+   "name": "Tosche Station, Anchorhead",
+   "site": "7_133",
+   "bg": "tosche-station",
+   "delivery": true,
+   "text": "Fixer's place. It has a roof.",
+   "actions": [
+    {
+     "id": "job_canyon",
+     "label": "Race with Biggs in Beggar's Canyon",
+     "next": "scene:job_canyon",
+     "hint": "Reward: a T-16 Skyhopper and Electrobinoculars",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_canyon"
+     ]
+    },
+    {
+     "id": "job_luke",
+     "label": "Talk to Luke",
+     "next": "scene:job_luke",
+     "hint": "Reward: Luke and his T-16 Skyhopper",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_luke"
+     ]
+    }
+   ]
+  },
+  "moisture_farm": {
+   "name": "Moisture farm",
+   "site": "7_120",
+   "bg": "farm",
+   "delivery": true,
+   "text": "A few vaporators and a lot of sand.",
+   "actions": [
+    {
+     "id": "job_water",
+     "label": "Bring a replacement vaporator",
+     "next": "scene:job_water",
+     "hint": "Reward: Ardon 'Vapor' Crell, a Hydroponics Station and a Rogue Bantha",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_water"
+     ]
+    },
+    {
+     "id": "job_tuskens",
+     "label": "Drive off the Tusken Raiders",
+     "next": "game:tuskens",
+     "hint": "A fight, for the same reward",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_water"
+     ]
+    }
+   ]
+  },
+  "jawa_camp": {
+   "name": "Jawa Camp",
+   "site": "1_131",
+   "bg": "jawa-camp",
+   "text": "Small eyes watch your pockets.",
+   "actions": [
+    {
+     "id": "job_jawas",
+     "label": "Make the trade",
+     "next": "scene:job_jawas",
+     "hint": "Reward: Kalit, his Sandcrawler and three Jawas",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_jawas"
+     ]
+    }
+   ]
+  },
+  "dune_sea": {
+   "name": "Dune Sea",
+   "site": "1_130",
+   "bg": "dune-sea",
+   "text": "Nothing but sand, and tracks that are not yours.",
+   "actions": []
+  },
+  "hidden_landing_site": {
+   "name": "Hidden Landing Site",
+   "site": "1115_22",
+   "bg": "hidden-landing-site",
+   "text": "Biggs marked this place on your map.",
+   "actions": [
+    {
+     "id": "signal",
+     "label": "Light the signal",
+     "next": "choose:signal",
+     "hint": "This starts the heist",
+     "story": true,
+     "if": [
+      "answered"
+     ]
+    }
+   ]
+  }
+ },
+ "banter": [
+  {
+   "id": "stolen_name",
+   "together": [
+    "Fixer",
+    "Camie",
+    "Biggs Darklighter"
+   ],
+   "lines": [
+    {
+     "speaker": "Fixer",
+     "text": "So you're the new fixer."
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'm a broker."
+    },
+    {
+     "speaker": "Fixer",
+     "text": "That's what I said before I started charging."
+    },
+    {
+     "speaker": "Camie",
+     "text": "He charges too much."
+    }
+   ]
+  },
+  {
+   "id": "wormie",
+   "together": [
+    "Luke",
+    "Camie"
+   ],
+   "lines": [
+    {
+     "speaker": "Camie",
+     "text": "Hi, Wormie."
+    },
+    {
+     "speaker": "Luke",
+     "text": "I'm in the middle of something."
+    },
+    {
+     "speaker": "Camie",
+     "text": "Then get back to it, Wormie."
+    }
+   ]
+  },
+  {
+   "id": "luke_and_biggs",
+   "together": [
+    "Luke",
+    "Biggs Darklighter"
+   ],
+   "lines": [
+    {
+     "speaker": "Biggs",
+     "text": "I thought your uncle needed you."
+    },
+    {
+     "speaker": "Luke",
+     "text": "He does. Don't tell him I came."
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Tell him yourself."
+    }
+   ]
+  },
+  {
+   "id": "power_converters",
+   "together": [
+    "Fixer",
+    "R5-D4 (Arfive-Defour)"
+   ],
+   "at": "Tatooine: Tosche Station",
+   "lines": [
+    {
+     "speaker": "Fixer",
+     "text": "Power converters? Everyone wants power converters."
+    }
+   ]
+  },
+  {
+   "id": "two_of_a_kind",
+   "together": [
+    "Debnoli"
+   ],
+   "ship": true,
+   "lines": [
+    {
+     "speaker": "Debnoli",
+     "text": "They took your ship too? Did you fill out the form?"
+    },
+    {
+     "speaker": "{name}",
+     "text": "There's a form?"
+    },
+    {
+     "speaker": "Debnoli",
+     "text": "No."
+    }
+   ]
+  },
+  {
+   "id": "stubborn_eopie",
+   "together": [
+    "Dewback",
+    "Eopie"
+   ],
+   "battle": true,
+   "lines": [
+    {
+     "speaker": "Biggs",
+     "text": "Is your eopie going to help?"
+    },
+    {
+     "speaker": "{name}",
+     "text": "It's thinking about it."
+    }
+   ]
+  }
+ ],
+ "decks": {
+  "L1": {
+   "6_26": 1,
+   "2_6": 6,
+   "1_31": 4,
+   "6_10": 5,
+   "7_33": 4,
+   "2_8": 1,
+   "6_19": 2,
+   "1_3": 1,
+   "1_129": 1,
+   "1_133": 1,
+   "1_128": 1,
+   "12_85": 1,
+   "11_48": 3,
+   "2_76": 1,
+   "6_48": 1,
+   "1_152": 3,
+   "1_64": 3,
+   "6_53": 1,
+   "1_41": 2,
+   "4_48": 4,
+   "1_109": 3,
+   "1_71": 2,
+   "1_97": 2,
+   "8_57": 3,
+   "2_46": 1,
+   "1_72": 1,
+   "1_80": 2
+  },
+  "D1": {
+   "2_92": 4,
+   "2_91": 2,
+   "1_167": 1,
+   "106_16": 2,
+   "7_201": 6,
+   "1_194": 6,
+   "2_106": 1,
+   "1_177": 1,
+   "1_184": 1,
+   "7_312": 4,
+   "1_291": 1,
+   "1_295": 1,
+   "1_289": 1,
+   "7_293": 1,
+   "1_312": 5,
+   "8_126": 1,
+   "7_244": 1,
+   "2_142": 3,
+   "1_249": 3,
+   "1_266": 2,
+   "1_256": 2,
+   "1_251": 2,
+   "1_267": 3,
+   "4_139": 2,
+   "3_128": 2,
+   "2_117": 1,
+   "1_234": 1
+  },
+  "L2": {
+   "1_3": 1,
+   "6_26": 1,
+   "6_10": 4,
+   "2_6": 4,
+   "1_31": 3,
+   "7_33": 3,
+   "2_8": 1,
+   "7_9": 1,
+   "502_1": 1,
+   "1_12": 4,
+   "2_15": 2,
+   "8_80": 1,
+   "1115_22": 1,
+   "1_129": 1,
+   "1_133": 1,
+   "7_133": 1,
+   "12_84": 1,
+   "11_48": 3,
+   "7_155": 2,
+   "6_48": 1,
+   "1_152": 3,
+   "1_64": 2,
+   "1_49": 2,
+   "1_159": 1,
+   "6_53": 1,
+   "1_41": 1,
+   "4_48": 4,
+   "1_109": 2,
+   "1_71": 2,
+   "1_97": 2,
+   "5_68": 1,
+   "2_44": 1,
+   "1_88": 1
+  },
+  "D2": {
+   "502_2": 1,
+   "2_92": 3,
+   "2_91": 1,
+   "1_167": 1,
+   "106_16": 1,
+   "7_201": 6,
+   "1_194": 6,
+   "2_106": 1,
+   "1_177": 1,
+   "1_184": 1,
+   "7_312": 4,
+   "1_304": 4,
+   "1_180": 2,
+   "1_291": 1,
+   "1_295": 1,
+   "1_289": 1,
+   "1_293": 1,
+   "112_20": 1,
+   "1_312": 4,
+   "8_126": 1,
+   "7_244": 1,
+   "7_217": 1,
+   "2_142": 2,
+   "1_249": 3,
+   "1_266": 2,
+   "1_251": 2,
+   "1_267": 2,
+   "4_139": 2,
+   "3_128": 2,
+   "4_150": 1
+  }
+ },
+ "pool": [
+  "2_6",
+  "1_31",
+  "6_10",
+  "7_33",
+  "1_12",
+  "1_152",
+  "4_48",
+  "1_109",
+  "8_57",
+  "2_15"
+ ],
+ "patrolSite": {
+  "default": "1_133"
+ },
+ "achievements": [
+  {
+   "id": "story-could-use-a-friend",
+   "if": [
+    "arrest_rescued"
+   ]
+  },
+  {
+   "id": "story-not-without-a-fight",
+   "if": [
+    "arrest_won"
+   ]
+  },
+  {
+   "id": "story-didnt-see-a-thing",
+   "if": [
+    "office_run"
+   ]
+  },
+  {
+   "id": "story-read-only",
+   "if": [
+    "office_done"
+   ]
+  },
+  {
+   "id": "story-every-door-in-mos-eisley",
+   "if": [
+    "job_debnoli",
+    "job_jawas",
+    "job_water",
+    "job_ronto",
+    "job_canyon"
+   ],
+   "unless": [
+    "signal"
+   ]
+  },
+  {
+   "id": "story-repossessed",
+   "if": [
+    "heist_a"
+   ]
+  },
+  {
+   "id": "story-imperial-colors",
+   "if": [
+    "heist_b"
+   ]
+  }
+ ],
+ "ready": false,
+ "sneak": {
+  "bg": "mos-eisley",
+  "guards": [
+   {
+    "portrait": "stormtrooper",
+    "watching": true
+   },
+   {
+    "portrait": "stormtrooper",
+    "watching": false
+   },
+   {
+    "portrait": "sandtrooper",
+    "watching": true
+   }
+  ],
+  "done": [
+   "flag:entry_sneak"
+  ],
+  "next": "scene:terminal",
+  "caught": "game:entry"
+ },
+ "terminal": {
+  "bg": "prefects-office",
+  "lines": [
+   "{name}",
+   "Accusation: aiding the Rebellion",
+   "Accuser: Captain Kosh",
+   "Status: awaiting processing",
+   "Withdrawal: prefect clearance required"
+  ],
+  "charges": [
+   "Smuggling",
+   "Tax evasion",
+   "Resisting arrest",
+   "Harboring fugitives"
+  ],
+  "signed": "Prefect Eugene Talmont",
+  "others": [
+   {
+    "name": "Garouf Lafoe",
+    "charge": "Tax evasion, on figures that do not add up"
+   },
+   {
+    "name": "Debnoli",
+    "charge": "Aiding the Rebellion. Starship impounded"
+   },
+   {
+    "name": "Leesub Sirln",
+    "charge": "Resisting arrest"
+   },
+   {
+    "name": "Moisture farmers, Mos Eisley district (14)",
+    "charge": "Tax evasion, water theft"
+   }
+  ],
+  "do": [
+   "flag:files"
+  ],
+  "next": "choose:alarm"
+ },
+ "galaxy": {
+  "places": [
+   {
+    "id": "tatooine",
+    "name": "Tatooine",
+    "x": 30,
+    "y": 62
+   },
+   {
+    "id": "ralltiir",
+    "name": "Ralltiir",
+    "x": 68,
+    "y": 30
+   }
+  ],
+  "preview": "Chapter 1: Ralltiir. The Empire has sealed the system. You arrive aboard {ship}.",
+  "reluctant": "You are still aboard only for the transportation."
+ },
+ "objectives": [
+  {
+   "if": [
+    "prologue_biggs_recruit"
+   ],
+   "text": "Chapter 1 begins on Ralltiir."
+  },
+  {
+   "if": [
+    "answered"
+   ],
+   "text": "When you are ready, light the signal at the Hidden Landing Site.",
+   "place": "hidden_landing_site"
+  },
+  {
+   "if": [
+    "scene2"
+   ],
+   "text": "Break into the prefect's office in Mos Eisley.",
+   "place": "mos_eisley"
+  }
+ ]
+}
