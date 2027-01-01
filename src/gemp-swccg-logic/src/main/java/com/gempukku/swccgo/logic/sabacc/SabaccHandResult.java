@@ -9,9 +9,9 @@ package com.gempukku.swccgo.logic.sabacc;
  * @param winsDouble      true if the winner "wins double" (a perfect sabacc, or a character who wins double)
  * @param usedClone       true if the winning hand used a clone card
  * @param dealer          the player who played the sabacc Interrupt (the dealer at a table)
- * @param dealersTotal    the dealer's final total, or null if not reached; -1 means "no perfect sabacc"
+ * @param dealersTotal    the dealer's final total, or null if not reached (a perfect sabacc ended the hand before a wild or clone card got its value)
  * @param punter          the other player
- * @param puntersTotal    the punter's final total, or null if not reached
+ * @param puntersTotal    the punter's final total, or null if not reached, as for the dealer
  * @param dealersCards    the dealer's hand as revealed (empty if the hand was not played)
  * @param puntersCards    the punter's hand as revealed
  */

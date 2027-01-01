@@ -3,6 +3,8 @@
 // may see. You sit across from the dealer in their lair; the centre of the table is where the hand happens.
 var SabaccTablePage = (function () {
     var STAGE_W = 1440, STAGE_H = 900;
+    // Mobile view in a computer's window: as wide as this, in the middle
+    var COLUMN_W = 560;
     var BET_TEXT = "choose your bet";
     // The two hands are drawn at the same size: the dealer's cards are as readable as your own
     var HAND_CARD = 118;
@@ -107,6 +109,14 @@ var SabaccTablePage = (function () {
         if (typeof w !== "number" || typeof h !== "number")
             return;
         var phone = this.phoneLayout(w, h), was = this.phone;
+        // Mobile view chosen on a computer: the upright phone's table in the middle of the window, not a sideways phone's
+        // stretched over all of it (the same table a player on a phone sees)
+        var column = phone === "side" && this.viewState.autoDefault === "desktop" && h >= 560;
+        if (column) {
+            phone = "upright";
+            this.viewState.orientation = phone;
+            w = Math.min(w, COLUMN_W);
+        }
         // An opening on-screen keyboard must not flip Automatic mode out of Mobile
         if (was && !phone && this.viewState && this.viewState.choice === "auto"
                 && typeof document !== "undefined" && document.activeElement && $(document.activeElement).is("input")) {
@@ -116,7 +126,7 @@ var SabaccTablePage = (function () {
         }
         this.phone = phone;
         var campaign = $("body").hasClass("sb-campaign") || $("body").hasClass("sb-prologue");
-        $("body").toggleClass("sb-phone", !!phone).toggleClass("sb-side", phone === "side").toggleClass("sb-view-desktop", !phone);
+        $("body").toggleClass("sb-column", !!(phone && column)).toggleClass("sb-phone", !!phone).toggleClass("sb-side", phone === "side").toggleClass("sb-view-desktop", !phone);
 
         // Persistent full-size Mobile return button outside the scaled stage when a phone/tablet uses Desktop view
         var showReturn = !phone && this.viewState && (this.viewState.autoDefault === "mobile" || this.viewState.choice === "desktop");
@@ -539,6 +549,7 @@ var SabaccTablePage = (function () {
                 shown.push(boxCard);
             }
             var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, this.overlapFor(shown.length, size.dealer, -8, size.dealerWidth)));
+            // No total when a perfect sabacc ended the hand before their wild or clone card got a value
             var dt = showLast ? v.lastResult.dealerTotal : null;
             if (dt != null)
                 reveal.append($("<div class='sb-reveal-total'></div>").text(this.totalText(Math.round(dt))));
@@ -587,7 +598,7 @@ var SabaccTablePage = (function () {
     SabaccTablePage.prototype.resultBanner = function (v) {
         var that = this;
         var r = v.lastResult, t = v.table || {};
-        var you = v.role === "punter" ? "You" : (v.punter || "The player");
+        var you = v.role === "punter" ? "You" : this.playerName(v, "The player").replace(/^a visitor$/, "The visitor");
         var title, line;
         var words = function (t, l, cls) {
             return $("<div class='sb-result'></div>").addClass(cls).append($("<div class='sb-result-title'></div>").text(t))
@@ -754,7 +765,7 @@ var SabaccTablePage = (function () {
             total = "?";
         }
         this.$(".sb-medallion-total").text(total);
-        this.$(".sb-medallion-label").text(v.role === "punter" ? "YOUR HAND" : ((v.punter || "PLAYER").toUpperCase()));
+        this.$(".sb-medallion-label").text(v.role === "punter" ? "YOUR HAND" : this.playerName(v, "Player").replace(/^a /, "").toUpperCase());
         this.$(".sb-medallion-note").text(note);
         if (!cards || !cards.length) {
             if (v.role === "spectator" && hand.count) {
@@ -762,7 +773,9 @@ var SabaccTablePage = (function () {
                 for (var b = 0; b < hand.count; b++)
                     backs.push(this.cardBox(null, (this.sizes || WIDE).hand, { back: "-1_1", rotate: this.tilt(b, hand.count, 6, 9) }));
                 this.placeHand(area, backs);
-            } else if (!v.finished && v.role === "punter" && !v.handInProgress)
+            } else if (!v.finished && v.role === "spectator" && !v.handInProgress)
+                area.append($("<div class='sb-hint'></div>").text(this.watchingHint(v)));
+            else if (!v.finished && v.role === "punter" && !v.handInProgress)
                 area.append($("<div class='sb-hint'></div>").text(v.table && v.table.people && !decision ? "You take turns betting. " + v.table.dealer + " bets this time." : "Place your bet. Your cards are dealt when you bet."));
             return;
         }
@@ -791,6 +804,21 @@ var SabaccTablePage = (function () {
             })(cards[i], i);
         }
         this.placeHand(area, boxes);
+    };
+
+    /** The player's name for somebody watching; a visitor has no name of their own, only a long id. */
+    SabaccTablePage.prototype.playerName = function (v, none) {
+        var name = v.punter || none || "the player";
+        return /^guest-/.test(name) ? "a visitor" : name;
+    };
+
+    /** An empty table, before a hand: what somebody watching is waiting for. */
+    SabaccTablePage.prototype.watchingHint = function (v) {
+        if (v.phase !== "bet")
+            return "The cards are being shuffled.";
+        if (v.table && v.table.people)
+            return "Waiting for a bet. The cards are dealt after it.";
+        return "Waiting for " + this.playerName(v).replace(/^a visitor$/, "the visitor") + " to bet. The cards are dealt after the bet.";
     };
 
     /** Your cards: in the middle of the table; a hand of many cards grows to the right, away from its total. */
@@ -958,7 +986,9 @@ var SabaccTablePage = (function () {
         if (v.role === "punter")
             balance.append(this.moneyIcon(v.balance, v.currency));
         else if (v.role === "spectator")
-            balance.text("You are watching " + (v.punter || "the player") + (v.bet ? " · bet " + this.money(v.bet, v.currency) : ""));
+            balance.attr("title", v.punter || "").append($("<div></div>").text("You are watching " + this.playerName(v)))
+                .append($("<div class='sb-watch-money'></div>").text((v.campaign ? "Purse: " : "Has ") + this.money(v.balance || 0, v.currency)
+                    + (v.bet && v.handInProgress ? " · this bet: " + this.money(v.bet, v.currency) : "")));
         box.append(balance);
         if (v.finished || v.role !== "punter")
             return;

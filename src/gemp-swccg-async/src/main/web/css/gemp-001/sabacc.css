@@ -812,3 +812,16 @@ body.sb-phone:not(.sb-side) #sabacc-stage > .sb-medallion-note {
 /* a table of two people (swccg-guild/work#1989): the other one's points */
 .sb-their-points { margin-top: 2px; font: 600 15px Inter, sans-serif; color: #f0d9a8; text-shadow: 0 1px 6px #000; }
 body:not(.sb-phone) .sb-people > .sb-opponent-name { top: 254px; }
+
+/* Upright phone: a wide total ("15, over!") must not push the opponent's bank under their cards. The total takes two
+   lines, and the bank's name and amount stand under each other when there is no room for both beside the cards. */
+body.sb-phone:not(.sb-side) .sb-reveal-total { box-sizing: border-box; max-width: 66px; padding: 0 6px; white-space: normal; text-align: center; line-height: 1.05; }
+body.sb-phone:not(.sb-side) .sb-camp-bank-label { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+
+/* Mobile view in a computer's window: the upright phone's table in the middle, its place behind all of it */
+body.sb-column #sabacc-stage { max-width: 560px; margin: 0 auto; }
+body.sb-column #sabacc-stage > :is(.sb-scene, .sb-vignette) { position: fixed; inset: 0; }
+
+/* Watching: what the player has, under who it is */
+.sb-watch-money { margin-top: 2px; color: #f6dc9e; }
+body:not(.sb-phone) .sb-hint { max-width: 440px; text-align: center; }
