@@ -36,6 +36,11 @@ public class LastStandTable extends PrologueTable implements SabaccCheatWatch {
     public synchronized java.util.Map<String, Object> view() {
         java.util.Map<String, Object> view = super.view();
         view.put("lastStand", true);
+        // The scene after the hand is Lando being caught: not for a player who missed it
+        if (!_punterWon) {
+            view.remove("sceneAfter");
+            view.remove("sceneAfterKey");
+        }
         return view;
     }
 
