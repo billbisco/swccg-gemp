@@ -1739,6 +1739,73 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Starts a game of Never Tell Me The Odds: a GEMP game in which the player and the computer, Light against Dark, play
+     * with an insert in each Reserve Deck, for credits or for fun. Others may watch and chat unless it is private.
+     *
+     * @param player    the player
+     * @param sideId    the player's side, an id of {@link com.gempukku.swccgo.odds.OddsDecks}: "light" or "dark"
+     * @param isForFun  true for nothing to bet; else the player bets credits before the game
+     * @param isPrivate true for no spectators ("Private Mode")
+     * @param tutorial  true for a first game: for fun, with cards to learn from, and the page explains each step
+     * @return the game id
+     */
+    public String createOddsGame(Player player, String sideId, boolean isForFun, boolean isPrivate, boolean tutorial) throws HallException {
+        final boolean forFun = isForFun || tutorial;
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.odds.OddsDecks decks = com.gempukku.swccgo.odds.OddsDecks.get();
+        final com.gempukku.swccgo.odds.OddsDecks.Entry side = decks.byId(sideId);
+        if (side == null)
+            throw new HallException("Choose your side");
+        final com.gempukku.swccgo.odds.OddsDecks.Entry opponent = decks.opponentOf(side);
+        final com.gempukku.swccgo.stakes.CreditPurse purse = forFun ? null : purseFor(player, "Never Tell Me The Odds");
+
+        final String opponentSeat = opponent.getSeatId();
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), side.deck(side.getName() + "'s deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("odds");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = side.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : "");
+            final com.gempukku.swccgo.logic.odds.OddsTable table = MiniGameTables.odds(side, player.getName(), opponent, purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.ODDS, side.getId(), opponent.getId(),
+                    com.gempukku.swccgo.logic.odds.OddsTable.GAME, purse);
+            table.setTutorial(tutorial);
+            if (tutorial)
+                record.tutorial = true;
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", side.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("private", isPrivate);
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Never Tell Me The Odds", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setOddsTable(table);
+                        mediator.setMiniGame(record);
+                        mediator.setOddsInfo(infoJson);
+                        if (table.getStakes() != null)
+                            mediator.addGameResultListener(table.getStakes());
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Never Tell Me The Odds", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.odds.OddsAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** The player's credits to bet with, or an exception when there are none. */
     private com.gempukku.swccgo.stakes.CreditPurse purseFor(Player player, String game) throws HallException {
         com.gempukku.swccgo.stakes.CreditPurse purse = new com.gempukku.swccgo.stakes.CreditPurse(_collectionsManager, player, game);

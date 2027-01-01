@@ -561,6 +561,27 @@ public class SwccgGameMediator {
         _asteroidInfo = asteroidInfo;
     }
 
+    /** Makes this game Never Tell Me The Odds. Call before {@link #startGame()}. */
+    public void setOddsTable(com.gempukku.swccgo.logic.odds.OddsTable oddsTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setOddsTable(oddsTable);
+    }
+
+    /** The game of Never Tell Me The Odds this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.odds.OddsTable getOddsTable() {
+        return _swccgoGame != null ? _swccgoGame.getOddsTable() : null;
+    }
+
+    private String _oddsInfo;
+
+    /** What the page of Never Tell Me The Odds needs besides the game itself (who plays which side), as JSON; null for a normal game. */
+    public String getOddsInfo() {
+        return _oddsInfo;
+    }
+
+    public void setOddsInfo(String oddsInfo) {
+        _oddsInfo = oddsInfo;
+    }
+
     /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
@@ -1093,8 +1114,8 @@ public class SwccgGameMediator {
         // A lightsaber match gives only what winning or losing a duel or lightsaber combat gives, and only to the person
         if (!com.gempukku.swccgo.achievements.LightsaberAwards.atLightsaberTable(getLightsaberTable(), playerId, achievementId))
             return;
-        // Senate Politics and Asteroid Dogfight give none yet
-        if (getSenateTable() != null || getSenateBattleTable() != null || getAsteroidTable() != null)
+        // Senate Politics, Asteroid Dogfight and Never Tell Me The Odds give none yet
+        if (getSenateTable() != null || getSenateBattleTable() != null || getAsteroidTable() != null || getOddsTable() != null)
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));

@@ -49,6 +49,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final SenateRequestHandler _senateRequestHandler;
     private final SenateBattleRequestHandler _senateBattleRequestHandler;
     private final AsteroidRequestHandler _asteroidRequestHandler;
+    private final OddsRequestHandler _oddsRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -116,6 +117,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _senateRequestHandler = new SenateRequestHandler(context);
         _senateBattleRequestHandler = new SenateBattleRequestHandler(context);
         _asteroidRequestHandler = new AsteroidRequestHandler(context);
+        _oddsRequestHandler = new OddsRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -177,6 +179,19 @@ public class RootUriRequestHandler implements UriRequestHandler {
     static boolean asteroidsEnabled() {
         String value = ApplicationConfiguration.getProperty("asteroids.enabled");
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /**
+     * Never Tell Me The Odds is first open only where test accounts are (the Test server), until it has been played
+     * there; {@code odds.enabled=true} in gemp-swccg.properties opens it anywhere and {@code false} closes it. The Hall
+     * and the minigames page show it when GET /odds/setup answers.
+     */
+    static boolean oddsEnabled() {
+        return oddsEnabled(ApplicationConfiguration.getProperty("odds.enabled"), testAccountsEnabled());
+    }
+
+    static boolean oddsEnabled(String value, boolean testServer) {
+        return value == null || value.trim().isEmpty() ? testServer : Boolean.parseBoolean(value.trim());
     }
 
     /** The first version of Senate Politics is off; {@code senate.enabled=true} in gemp-swccg.properties turns it on. */
@@ -351,6 +366,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!asteroidsEnabled())
                     throw new HttpProcessingException(404);
                 _asteroidRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "asteroids".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "odds")) {
+                if (!oddsEnabled())
+                    throw new HttpProcessingException(404);
+                _oddsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "odds".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "senatebattle")) {
                 // before "senate", which it starts with

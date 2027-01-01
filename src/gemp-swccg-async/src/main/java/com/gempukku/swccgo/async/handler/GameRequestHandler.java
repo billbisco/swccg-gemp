@@ -408,6 +408,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         // and an asteroid dogfight
         if (gameMediator.getAsteroidInfo() != null)
             gameState.setAttribute("asteroids", gameMediator.getAsteroidInfo());
+        // and Never Tell Me The Odds
+        if (gameMediator.getOddsInfo() != null)
+            gameState.setAttribute("odds", gameMediator.getOddsInfo());
         doc.appendChild(gameState);
 
         responseWriter.writeXmlResponse(doc);

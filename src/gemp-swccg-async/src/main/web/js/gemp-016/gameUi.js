@@ -5873,6 +5873,15 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
+    // And Never Tell Me The Odds
+    readOdds: function (root) {
+        if (!root.getAttribute("odds") || this.replayMode || !getUrlParam("gameId"))
+            return;
+        var participant = getUrlParam("participantId");
+        window.location.replace("odds.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+            + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
+    },
+
     // And a Senate battle, and a debate of the first version of Senate Politics
     readSenate: function (root) {
         var battle = root.getAttribute("senatebattle");
@@ -5973,6 +5982,7 @@ var GempSwccgGameUI = Class.extend({
             this.readLightsaber(root);
             this.readSenate(root);
             this.readAsteroids(root);
+            this.readOdds(root);
             this.processGameEventsXml(root, animate);
         }
     },
