@@ -1274,12 +1274,13 @@ public class HallServer extends AbstractServer {
                     .withBetweenPlayers(true).withLair(seat.getLair());
             String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, "Sabacc",
                     seat.getVariant().getName() + " Sabacc for two",
-                    !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true,
+                    !isPrivate, true, true, true, false, SECONDS_FOR_TWO, 60, isPrivate, null, null, null, true,
                     mediator -> {
                         mediator.setSabaccTable(table);
                         mediator.setMiniGame(MiniGameTables.record("sabacc-two", null, seat.getId(), 0, null));
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(seat, true, false, isPrivate, false));
                         info.put("people", true);
+                        info.put("seconds", SECONDS_FOR_TWO);
                         info.put("housePays", 1.0);
                         info.put("minBet", 1);
                         info.put("maxBet", 0);
@@ -1481,9 +1482,13 @@ public class HallServer extends AbstractServer {
                 });
     }
 
+    /** How long a person may think about one decision at a minigame for two; the page counts the last minute down. */
+    private static final int SECONDS_FOR_TWO = 300;
+
     private static String infoForTwo(int target, boolean isPrivate, String places, Object list) {
         Map<String, Object> info = new LinkedHashMap<String, Object>();
         info.put("people", true);
+        info.put("seconds", SECONDS_FOR_TWO);
         info.put("target", target);
         info.put("private", isPrivate);
         if (places != null)
@@ -1507,7 +1512,7 @@ public class HallServer extends AbstractServer {
                 format = _formatLibrary.getFormat("open");
             String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(),
                     new SwccgGameParticipant[]{new SwccgGameParticipant(host.getName(), hostsDeck), new SwccgGameParticipant(guest.getName(), guestsDeck)},
-                    null, format, name, description, !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true, beforeStart);
+                    null, format, name, description, !isPrivate, true, true, true, false, SECONDS_FOR_TWO, 60, isPrivate, null, null, null, true, beforeStart);
             hallChanged();
             return gameId;
         } finally {

@@ -35,7 +35,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-plate-0 { left: var(--gap); justify-items: start; --b: var(--b0); }
 .ls-plate-1 { right: var(--gap); justify-items: end; --b: var(--b1); }
 #lightsaber .ls-name { min-height: 34px; padding: 0; border: 0; background: none; font: 700 26px/1.2 Cinzel, Inter, serif; text-align: inherit; text-shadow: 0 1px 8px #000; }
-.ls-person { display: inline-block; margin: 0 10px; font: 600 15px/1.2 Inter, system-ui, sans-serif; color: #c9d3e0; }
+.ls-person { display: block; max-width: 44vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1.2 Inter, system-ui, sans-serif; color: #c9d3e0; }
 #lightsaber .ls-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .ls-hilts { display: flex; gap: 14px; height: 16px; align-items: center; }
 .ls-plate-1 .ls-hilts { flex-direction: row-reverse; }

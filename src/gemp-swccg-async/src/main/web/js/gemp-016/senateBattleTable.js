@@ -569,7 +569,10 @@ var SenateBattlePage = (function () {
         this.playingSeat = v.role === "player";
         this.people = ForTwo.people(v.sides);
         this.root.classList.toggle("sb-watching", !this.playingSeat);
-        if (this.people) ForTwo.chat(this.root, "sb", function () { that.panel("chat", true); });
+        if (this.people && this.playingSeat) {
+            ForTwo.chat(this.root, "sb", v.sides[1].seat, function () { that.panel("chat", true); });
+            ForTwo.clock(function () { return that.view; }, v.sides[1].seat);
+        }
         document.title = "Senate: " + v.sides.map(function (s) { return s.name; }).join(" against ");
         this.root.dataset.you = v.sides[0].side;
         v.sides.forEach(function (s, i) {
@@ -811,7 +814,7 @@ var SenateBattlePage = (function () {
                 var img = box.querySelector(".sb-face-now"), url = face.portrait || L.portraitOf(face.blueprintId);
                 if (img.getAttribute("src") !== url) { img.setAttribute("src", url); that.replay(img, "sb-cuts"); }
                 box.querySelector(".sb-third b").textContent = face.name;
-                box.querySelector(".sb-third span").textContent = face.leader ? s.world || "" : face.agendas && face.agendas.length ? "For " + low(face.agendas) : "";
+                box.querySelector(".sb-third span").textContent = face.leader ? (that.people && !s.you ? s.seat : s.world || "") : face.agendas && face.agendas.length ? "For " + low(face.agendas) : "";
             }
             box.classList.toggle("sb-turn", that.view.turn === s.seat && !that.playing && !that.view.finished);
             that.drawState(box.querySelector(".sb-state"), s, now, places);

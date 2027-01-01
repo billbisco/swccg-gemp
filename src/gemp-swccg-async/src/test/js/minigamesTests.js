@@ -48,4 +48,14 @@ const ids = (file, list) => JSON.parse(fs.readFileSync(path.join(RES, file), 'ut
 for (const [game, file, list] of [['podrace', 'podrace/racers.json', 'racers'], ['lightsaber', 'lightsaber/duelists.json', 'duelists'], ['senate', 'senatebattle/leaders.json', 'leaders']])
     assert.deepStrictEqual(Friend.GAMES[game].choices.map((c) => [c.id, game === 'podrace' ? undefined : c.side]).sort(),
         ids(file, list).map(([id, side]) => [id, game === 'podrace' ? undefined : side]), game);
+
+const ForTwo = require(path.join(path.dirname(path.resolve(process.argv[2])), 'forTwo.js'));
+assert.strictEqual(ForTwo.countdown(61, 'Rey'), null);
+assert.strictEqual(ForTwo.countdown(60, 'Rey'), 'Your turn. In 60 seconds Rey wins.');
+assert.strictEqual(ForTwo.countdown(1, 'Rey'), 'Your turn. In 1 second Rey wins.');
+assert.strictEqual(ForTwo.countdown(0, 'Rey'), 'Time is up.');
+assert.strictEqual(ForTwo.said(' Rey:  Hello there ', 'Rey'), 'Rey: Hello there');
+assert.strictEqual(ForTwo.said('System: Rey joined the room', 'Rey'), null);
+assert.strictEqual(ForTwo.who({seat: '~Sebulba', ai: true}, 'Sebulba'), 'Sebulba');
+assert.strictEqual(ForTwo.who({seat: 'Rey', ai: false}, 'Sebulba'), 'Rey');
 console.log('ok 2');
