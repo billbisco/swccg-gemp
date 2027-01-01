@@ -5,11 +5,11 @@ vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), context);
 const Setup = vm.runInContext('SenateBattleSetup', context);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const leaders = [['amidala', 'LIGHT'], ['yarua', 'LIGHT'], ['orn', 'DARK'], ['passel', 'DARK']].map(([id, side]) => ({id, side}));
-const defaults = {leader: null, opponent: 'random', quick: false, stakes: 'credits', isPrivate: false, printed: false};
+const defaults = {leader: null, opponent: 'random', quick: false, stakes: 'credits', isPrivate: false};
 
 const store = {data: {}, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = v; }};
 assert.deepStrictEqual(plain(Setup.load(store)), defaults, 'nothing kept yet');
-const chosen = {leader: 'orn', opponent: 'yarua', quick: true, stakes: 'fun', isPrivate: true, printed: false};
+const chosen = {leader: 'orn', opponent: 'yarua', quick: true, stakes: 'fun', isPrivate: true};
 Setup.save(store, chosen);
 assert.deepStrictEqual(plain(Setup.load(store)), chosen, 'the last choices come back');
 store.data[Setup.KEY] = '{broken';
@@ -53,12 +53,3 @@ assert.strictEqual(Setup.isFirstGame(null), false);
 Setup.tutorialDone(null);
 assert.strictEqual(Setup.request(chosen, 410, null, true).tutorial, 'true');
 assert.strictEqual('tutorial' in Setup.request(chosen, 410, null, false), false);
-
-// the printed rules: only where the server offers them, for fun and without the tutorial
-const trial = {...credits, printed: true};
-assert.strictEqual(Setup.byPrintedRules(trial, true), true);
-assert.strictEqual(Setup.byPrintedRules(trial, false), false, 'kept from the Test server, opened elsewhere');
-assert.strictEqual(Setup.byPrintedRules(credits, true), false);
-assert.deepStrictEqual(plain(Setup.request(trial, 410, null, true, true)),
-    {leader: 'orn', opponent: 'yarua', quick: 'true', stakes: 'fun', isPrivate: 'true', printed: 'true'});
-assert.strictEqual('printed' in Setup.request(trial, 410, null, false, false), false);

@@ -178,8 +178,9 @@ public class SenateBattleViewTests {
             JSONObject leader = dark.getJSONArray("floor").getJSONObject(0);
             assertEquals(Politician.LOTT_DOD.getName(), leader.getString("name"));
             assertTrue(leader.getBooleanValue("leader"));
-            assertEquals(4, leader.getIntValue("printedPolitics"));
-            assertEquals(2, leader.getJSONArray("conscience").size());
+            assertEquals(4, leader.getIntValue("politics"));
+            assertTrue(leader.getBooleanValue("senator"));
+            assertEquals("12_179", dark.getJSONObject("objective").getString("blueprintId"));
             assertEquals(effect.getBlueprint().getTitle(), dark.getJSONArray("effects").getJSONObject(0).getString("title"));
             assertFalse(dark.getJSONArray("effects").getJSONObject(0).getBooleanValue("used"));
             assertNotNull(view.getJSONObject("motion").getString("resolution"));

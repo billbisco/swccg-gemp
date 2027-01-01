@@ -113,7 +113,7 @@ public final class GameSaveHeader {
         public Integer sites;
         /** A first game of Senate Politics, Asteroid Dogfight or Never Tell Me The Odds, with a prepared hand; null in any other. */
         public Boolean tutorial;
-        /** A game of Senate Politics by the printed rules; null in any other. */
+        /** A game of Senate Politics in which the cards do what is printed on them, as in all since January 2027; null in any other. */
         public Boolean printed;
         /** A sabacc table without wild or clone cards. */
         public Boolean fairDecks;

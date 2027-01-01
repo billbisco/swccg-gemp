@@ -76,11 +76,6 @@ public class SenateBattleDialogue implements SenateBattleScript {
         return spokenBy(speaker, pick(_motions.closing(motion, position), random));
     }
 
-    @Override
-    public String torn(SenateBattleTable table, Motion motion, Senator senator, Random random) {
-        return spokenBy(senator.getPolitician(), pick(_motions.torn(motion), random));
-    }
-
     /** What a Wookiee says, and what it means; everybody else speaks for themselves. */
     private static String spokenBy(Politician speaker, String line) {
         return line != null && speaker == Politician.YARUA ? "Hrrn. (" + line + ")" : line;

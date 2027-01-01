@@ -16,7 +16,6 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 import com.gempukku.swccgo.logic.senate.SenateTable;
 import com.gempukku.swccgo.logic.senatebattle.Delegation;
-import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.stakes.Stakes;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
@@ -82,10 +81,9 @@ final class MiniGameTables {
     }
 
     static SenateBattleTable senateBattle(SenateBattleLeaders.Entry leader, String seat, SenateBattleLeaders.Entry opponent,
-                                          int target, Stakes.Purse purse, boolean printed) {
+                                          int target, Stakes.Purse purse) {
         Delegation first = leader.atTable(seat, false), second = opponent.atTable(opponent.getSeatId(), true);
-        SenateBattleTable table = printed ? new PrintedSenateBattleTable(first, second, target, SenateBattleMotions.get().all(), new SenateBattleDialogue())
-                : new SenateBattleTable(first, second, target, SenateBattleMotions.get().all(), new SenateBattleDialogue());
+        SenateBattleTable table = new SenateBattleTable(first, second, target, SenateBattleMotions.get().all(), new SenateBattleDialogue());
         if (purse != null)
             table.setStakes(new Stakes(seat, SenateBattleLeaders.get().pays(target, leader, opponent), purse));
         return table;
@@ -154,10 +152,13 @@ final class MiniGameTables {
                         record.target, purse));
             }
             case GameSaveHeader.MiniGame.SENATE_BATTLE -> {
+                // until January 2027 the cards had other texts: such a game cannot go on
+                if (!Boolean.TRUE.equals(record.printed))
+                    throw new IllegalArgumentException("A game of Senate Politics by rules that are gone");
                 SenateBattleLeaders leaders = SenateBattleLeaders.get();
                 SenateBattleLeaders.Entry opponent = leaders.byId(record.opponent);
                 game.setSenateBattleTable(senateBattle(leaders.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent,
-                        record.target, purse, Boolean.TRUE.equals(record.printed)));
+                        record.target, purse));
                 game.getSenateBattleTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
             case GameSaveHeader.MiniGame.ASTEROIDS -> {
