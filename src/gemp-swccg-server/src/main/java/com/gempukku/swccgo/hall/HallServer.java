@@ -1478,7 +1478,14 @@ public class HallServer extends AbstractServer {
 
     /** As above. With {@code tutorial} it is a first game: 2 motions for fun, with a prepared hand, and the page explains each step. */
     public String createSenateBattle(Player player, String leaderId, String opponentId, boolean isQuick, boolean isForFun, boolean isPrivate, boolean tutorial) throws HallException {
-        final boolean quick = isQuick || tutorial, forFun = isForFun || tutorial;
+        return createSenateBattle(player, leaderId, opponentId, isQuick, isForFun, isPrivate, tutorial, false);
+    }
+
+    /** As above. With {@code printed} the cards do what is printed on them: on trial, only for fun, and only where {@link com.gempukku.swccgo.senatebattle.PrintedRules} are on. */
+    public String createSenateBattle(Player player, String leaderId, String opponentId, boolean isQuick, boolean isForFun, boolean isPrivate, boolean isTutorial, boolean printed) throws HallException {
+        if (printed && !com.gempukku.swccgo.senatebattle.PrintedRules.enabled())
+            throw new HallException("The printed rules are not open on this server.");
+        final boolean tutorial = isTutorial && !printed, quick = isQuick || tutorial, forFun = isForFun || tutorial || printed;
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -1506,18 +1513,20 @@ public class HallServer extends AbstractServer {
         try {
             verifyNotExceedingMaxTables(player, true);
             SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
-                    new SwccgGameParticipant(player.getName(), leader.deck(leader.getName() + "'s deck")),
-                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck"))};
+                    new SwccgGameParticipant(player.getName(), leader.deck(leader.getName() + "'s deck", printed)),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck", printed))};
             SwccgFormat format = _formatLibrary.getFormat("senatebattle");
             if (format == null)
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
-            String tableDesc = leader.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : quick ? " (quick)" : "");
-            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse);
+            String tableDesc = leader.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : quick ? " (quick)" : "") + (printed ? " (printed rules)" : "");
+            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse, printed);
             final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE, leader.getId(), opponent.getId(), target, purse);
             battle.setTutorial(tutorial);
             if (tutorial)
                 record.tutorial = true;
+            if (printed)
+                record.printed = true;
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", leader.getId());
             info.put("opponentId", opponent.getId());

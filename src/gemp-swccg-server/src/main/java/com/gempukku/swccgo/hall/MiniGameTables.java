@@ -10,6 +10,8 @@ import com.gempukku.swccgo.logic.podrace.PodraceTableListener;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 import com.gempukku.swccgo.logic.senate.SenateTable;
+import com.gempukku.swccgo.logic.senatebattle.Delegation;
+import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.stakes.Stakes;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
@@ -75,9 +77,10 @@ final class MiniGameTables {
     }
 
     static SenateBattleTable senateBattle(SenateBattleLeaders.Entry leader, String seat, SenateBattleLeaders.Entry opponent,
-                                          int target, Stakes.Purse purse) {
-        SenateBattleTable table = new SenateBattleTable(leader.atTable(seat, false), opponent.atTable(opponent.getSeatId(), true),
-                target, SenateBattleMotions.get().all(), new SenateBattleDialogue());
+                                          int target, Stakes.Purse purse, boolean printed) {
+        Delegation first = leader.atTable(seat, false), second = opponent.atTable(opponent.getSeatId(), true);
+        SenateBattleTable table = printed ? new PrintedSenateBattleTable(first, second, target, SenateBattleMotions.get().all(), new SenateBattleDialogue())
+                : new SenateBattleTable(first, second, target, SenateBattleMotions.get().all(), new SenateBattleDialogue());
         if (purse != null)
             table.setStakes(new Stakes(seat, SenateBattleLeaders.get().pays(target, leader, opponent), purse));
         return table;
@@ -135,7 +138,7 @@ final class MiniGameTables {
                 SenateBattleLeaders leaders = SenateBattleLeaders.get();
                 SenateBattleLeaders.Entry opponent = leaders.byId(record.opponent);
                 game.setSenateBattleTable(senateBattle(leaders.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent,
-                        record.target, purse));
+                        record.target, purse, Boolean.TRUE.equals(record.printed)));
                 game.getSenateBattleTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
             default -> throw new IllegalArgumentException("No table of kind " + record.kind);
