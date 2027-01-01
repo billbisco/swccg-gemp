@@ -34,7 +34,10 @@ const apart = (a, b) => a.x1 <= b.x0 + .01 || b.x1 <= a.x0 + .01 || a.z1 <= b.z0
     // My side is the one towards me
     const mine = p.items.filter((i) => i.pile && i.near), theirs = p.items.filter((i) => i.pile && !i.near);
     if (theirs.length) assert.ok(Math.min(...mine.map((i) => i.z)) > Math.max(...theirs.map((i) => i.z)), what);
-    assert.strictEqual(p.hands.length, model.players.filter((q) => !q.near).length);
+    assert.ok([0, model.players.filter((q) => !q.near).length].includes(p.hands.length) && (seats > 2 || p.hands.length === 1));
+    // Everybody's own part of the table
+    model.players.forEach((q) => { const a = p.areas[q.index]; p.items.filter((i) => i.player === q.index && i.pile).forEach((i) => assert.ok(i.x > a.x0 && i.x < a.x1 && i.z > a.z0 && i.z < a.z1, what)); });
+    assert.strictEqual(p.labels.filter((l) => l.kind === 'seat').length, seats > 2 ? seats : 0);
     assert.strictEqual(p.places.length, count);
 })));
 
@@ -60,6 +63,8 @@ const apart = (a, b) => a.x1 <= b.x0 + .01 || b.x1 <= a.x0 + .01 || a.z1 <= b.z0
 {
     const model = table(2, 9), depth = (aspect) => { const p = plan(model, aspect); return p.depth / p.width; };
     assert.ok(depth(.55) > depth(1.7) * 1.5);
+    const eight = plan(table(8, 7), .55);
+    assert.ok(eight.depth / eight.width > 1.2, 'eight players on a phone: several rows of seats')
 }
 
 // The fan: inside its room, symmetric, never more turned than allowed, and wide enough strips for a finger
@@ -81,7 +86,7 @@ for (let n = 1; n <= 40; n++) [[1000, 170, false], [500, 110, false], [370, 420,
     const around = (v) => [1, 2, 3].map(() => v.current = v.next().id);
     assert.deepStrictEqual(around(views(false, true)), ['new', '3d', 'original']);
     assert.deepStrictEqual(around(views(false, false)), ['new', 'original', 'new']);
-    assert.deepStrictEqual(around(views(true, true)), ['new', 'original', 'new'], 'more than two players: ticket 2006');
+    assert.deepStrictEqual(around(views(true, true)), ['new', '3d', 'original'], 'and for more than two players');
     assert.strictEqual(views(false, true).instead('3d'), 'new');
     assert.strictEqual(views(false, true, {new: true}).instead('3d'), 'original');
 }
