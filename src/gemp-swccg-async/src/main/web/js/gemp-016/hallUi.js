@@ -4809,6 +4809,7 @@ var GempSwccgHallUI = Class.extend({
 
         this.comm.getHall(
             function(xml) {
+                BigGames.meetNewcomer(that.comm.url);
                 that.processHall(xml);
             }, this.hallErrorMap());
     },
