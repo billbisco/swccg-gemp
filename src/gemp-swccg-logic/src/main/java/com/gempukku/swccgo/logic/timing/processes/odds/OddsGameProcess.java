@@ -711,7 +711,8 @@ public class OddsGameProcess implements GameProcess {
             }
             switch (what.getKind()) {
                 case INSERT -> {
-                    if (active.getTicking() == null)
+                    // not in the first turn of the game: the other player has had no chance to deploy anybody
+                    if (active.getTicking() == null && _table.getTurn() > 1)
                         add(options, steps, new OddsOption("card", "insert", "Insert in their Reserve Deck", what.getText(), 0, shown, 0, -1, 0, 0), g -> insert(g, active, card));
                 }
                 case MINE -> {
@@ -993,7 +994,8 @@ public class OddsGameProcess implements GameProcess {
         }
         switch (what.getKind()) {
             case INSERT:
-                return deployOver ? "Your deploy phase is over this turn." : side.getTicking() != null ? "Your insert is in their Reserve Deck already. One at a time." : null;
+                return deployOver ? "Your deploy phase is over this turn." : side.getTicking() != null ? "Your insert is in their Reserve Deck already. One at a time."
+                        : table.getTurn() <= 1 ? "Not in the first turn of the game: they have had no chance to deploy." : null;
             case MINE: {
                 if (deployOver)
                     return "Your deploy phase is over this turn.";
