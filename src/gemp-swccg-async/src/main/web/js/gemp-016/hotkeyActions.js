@@ -91,7 +91,7 @@ class HallHotkeys {
     }
 
     static tables() {
-        return HotkeyPage.all("#tablesDiv table.waitingTables tr, #tablesDiv table.playingTables tr, #tablesDiv table.finishedTables tr").filter((row) => !row.querySelector("th"));
+        return HotkeyPage.all("#tablesDiv table.yourTables tr, #tablesDiv table.waitingTables tr, #tablesDiv table.playingTables tr, #tablesDiv table.finishedTables tr").filter((row) => !row.querySelector("th"));
     }
 
     /** Goes to a table's own button (Join, Watch, ...), which Enter then presses as always. */

@@ -2525,20 +2525,20 @@ td.gemp-table-empty {
     .table-seats-actions .ui-button { flex: 1 1 0; min-height: 44px; margin: 0; font-size: 15px; }
 
     /* the lists of tables: a card for each table instead of five narrow columns */
-    table.waitingTables, table.playingTables, table.finishedTables,
-    table.waitingTables tbody, table.playingTables tbody, table.finishedTables tbody { display: block; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid #aaa; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) tr:has(th) { display: none; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td { border: 0; padding: 0; overflow-wrap: anywhere; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(1) { grid-area: 1 / 1; font-weight: bold; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: #cfcfcf; font-size: 90%; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(4) { grid-area: 3 / 1; }
-    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(5) { grid-area: 3 / 2; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    table.yourTables, table.waitingTables, table.playingTables, table.finishedTables,
+    table.yourTables tbody, table.waitingTables tbody, table.playingTables tbody, table.finishedTables tbody { display: block; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid #aaa; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) tr:has(th) { display: none; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td { border: 0; padding: 0; overflow-wrap: anywhere; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(1) { grid-area: 1 / 1; font-weight: bold; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: #cfcfcf; font-size: 90%; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(4) { grid-area: 3 / 1; }
+    :is(table.yourTables, table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(5) { grid-area: 3 / 2; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
     table.finishedTables td:nth-child(5) { grid-area: 4 / 1 / 5 / 3; display: block; }
     table.finishedTables td:nth-child(5):not(:empty)::before { content: "Won by "; }
-    :is(table.waitingTables, table.playingTables) td:nth-child(5) .ui-button { min-height: 40px; margin: 0; padding: 4px 12px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
-    :is(table.waitingTables, table.playingTables) td:nth-child(5) .ui-button-text { white-space: nowrap; }
+    :is(table.yourTables, table.waitingTables, table.playingTables) td:nth-child(5) .ui-button { min-height: 40px; margin: 0; padding: 4px 12px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+    :is(table.yourTables, table.waitingTables, table.playingTables) td:nth-child(5) .ui-button-text { white-space: nowrap; }
     #create-table-popup .play-form-actions { bottom: 0; }
     .hall-ready-dialog { max-width: calc(100vw - 16px); left: 8px !important; right: 8px; margin: 0 auto; }
     .hall-ready-dialog .hall-ready-open.ui-button { display: flex; min-height: 46px; align-items: center; justify-content: center; font-size: 16px; }
@@ -2625,7 +2625,6 @@ td.gemp-table-empty {
 .hall-filter-count:not(:empty) { margin-top: 5px; font-size: 12px; color: #e2b15a; }
 .hall-finished-more { margin: 4px 2px 8px; }
 .hall-row-hidden { display: none !important; }
-.hall-mine { display: inline-block; margin-right: 6px; padding: 1px 6px; font-size: 11px; font-weight: bold; color: #1a1a1a; background: #ffcc66; border-radius: 8px; }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .hall-filter-toggle { display: block; width: 100%; min-height: 40px; }
     .hall-filter-fields { display: none; grid-template-columns: 1fr 1fr; margin-top: 8px; }
@@ -2813,3 +2812,40 @@ td.gemp-table-empty {
     .lightsaber-plain .lightsaber-option-body { padding: 8px 10px; }
     #create-table-popup .lightsaber-actions { bottom: -18px; }
 }
+
+/* ---- Classic Plus: what is the player's comes first; quiet lines; one size of button ---- */
+#yourTables { margin: 2px 2px 8px; padding: 4px 6px 6px; border: 1px solid #c4a035; border-radius: 4px; background: #17140a; }
+#yourTables[hidden], table.tables[hidden], .hall-none[hidden] { display: none; }
+#yourTablesHeader { margin: 2px 0 4px 4px; font-size: 120%; color: #ffcc66; }
+#yourTables tr.played { background-color: transparent; }
+#yourTables tr.invitedYou { outline: none; }
+.hall-unfinished { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px; }
+.hall-unfinished > span { flex: 1 1 16em; }
+.hall-none { margin: 2px 2px 8px; padding: 8px 10px; font-size: 13px; color: #cfcfcf; }
+
+table.tables th { color: #cfcfcf; background: #1c1c1c; }
+#tablesDiv table.tables td .hall-leave-game { color: #ffb0a0; background: none; border-color: #7a4a44; }
+#tablesDiv table.tables td .hall-leave-game:hover { color: #ffffff; background: #5a1a1a; }
+/* not on a phone, where each table is a card */
+@media (min-width: 701px) and (min-height: 501px), (min-width: 701px) and (pointer: fine), (min-width: 701px) and (pointer: none) {
+    table.tables { border-collapse: collapse; }
+    table.tables td, table.tables th { border: 1px solid #4a4a4a; }
+    #tablesDiv table.tables tr:not(.played, .invitedYou):hover td { background-color: #1a1a1a; }
+    #tablesDiv table.tables td .ui-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 26px; margin: 2px 0; padding: 2px 8px; font-size: 12px; text-align: center; }
+    #tablesDiv table.yourTables td:last-child .ui-button { display: inline-flex; width: auto; margin: 2px 6px 2px 0; }
+}
+.hall-leave-problem { color: #ff8080; }
+
+#infoButtons { align-items: center; gap: 6px; }
+#infoButtons > .ui-button, #infoButtons #signout-button, #infoButtons > .hk-open { box-sizing: border-box; display: inline-flex; align-items: center; height: 30px; margin: 0; padding: 0 10px; font: 12px Arial, sans-serif; border: 1px solid #555555; border-radius: 4px; }
+#infoButtons > .ui-button:has(> .custom-icon) { padding-left: 6px; }
+#infoButtons > #account-link { margin-left: auto; }
+#infoButtons > .hk-open { order: 0; }
+@media (pointer: coarse) { #tablesDiv table.tables td .ui-button { min-height: 40px; min-width: 40px; } #infoButtons > .ui-button, #infoButtons #signout-button { height: auto; } }
+
+/* the tabs on top and the small buttons: readable, and their words in the middle */
+@media (min-width: 701px) and (pointer: fine), (min-width: 701px) and (pointer: none) {
+    #tabs .ui-tabs-nav li { font-size: 12px; }
+    #tabs .ui-tabs-nav li > a.custom-icon { display: flex; align-items: center; box-sizing: border-box; height: 30px; padding: 0 12px 0 34px; background-position: 8px center; }
+}
+#find-decks-button.ui-button, .table-invite-line .ui-button, body .ui-dialog .ui-dialog-buttonpane .ui-button { font-size: 12px; padding: 5px 12px; }
