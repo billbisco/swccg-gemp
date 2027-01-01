@@ -28,6 +28,8 @@ var Visitor = {
                 // storage is blocked: this page knows, the next one asks again
             }
             $("body").toggleClass("is-visitor", who.guest === true);
+            if (who.guest)
+                $(".cp-back").text("\u2039 Minigames");
             if (done)
                 done(who);
         }, function () {
