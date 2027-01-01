@@ -7,6 +7,9 @@ public interface SabaccCampaignDAO {
 
     void save(String playerName, String stateJson);
 
+    /** Forgets this player's campaign. */
+    void delete(String playerName);
+
     /** Keeps campaigns in memory only (tests, and servers without a database). */
     class InMemory implements SabaccCampaignDAO {
         private final java.util.Map<String, String> _states = new java.util.concurrent.ConcurrentHashMap<>();
@@ -19,6 +22,11 @@ public interface SabaccCampaignDAO {
         @Override
         public void save(String playerName, String stateJson) {
             _states.put(playerName, stateJson);
+        }
+
+        @Override
+        public void delete(String playerName) {
+            _states.remove(playerName);
         }
     }
 }

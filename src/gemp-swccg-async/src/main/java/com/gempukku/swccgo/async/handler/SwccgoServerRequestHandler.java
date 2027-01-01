@@ -12,6 +12,7 @@ import com.gempukku.swccgo.db.vo.CollectionType;
 import com.gempukku.swccgo.game.CardCollection;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.guest.GuestIdentity;
+import com.gempukku.swccgo.guest.GuestMinigames;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.guest.PlayNowGames;
 import com.gempukku.swccgo.hall.HallServer;
@@ -48,6 +49,10 @@ public class SwccgoServerRequestHandler {
     protected GempSettingDAO _gempSettingDAO;
     protected AuthService _authService;
     protected PlayNowGames _playNowGames;
+    private final GuestMinigames _guestMinigames;
+    private final com.gempukku.swccgo.game.SwccgoServer _games;
+    private final com.gempukku.swccgo.sabacc.campaign.SabaccCampaign _sabaccCampaign;
+    private final com.gempukku.swccgo.metrics.MetricsRecorder _minigameMetrics;
 
     public SwccgoServerRequestHandler(Map<Type, Object> context) {
         _playerDao = extractObject(context, PlayerDAO.class);
@@ -58,6 +63,10 @@ public class SwccgoServerRequestHandler {
         _gempSettingDAO = extractObject(context, GempSettingDAO.class);
         _authService = extractObject(context, AuthService.class);
         _playNowGames = extractObject(context, PlayNowGames.class);
+        _guestMinigames = extractObject(context, GuestMinigames.class);
+        _games = extractObject(context, com.gempukku.swccgo.game.SwccgoServer.class);
+        _sabaccCampaign = extractObject(context, com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class);
+        _minigameMetrics = extractObject(context, com.gempukku.swccgo.metrics.MetricsRecorder.class);
     }
 
     protected final boolean isTest() {
@@ -186,6 +195,49 @@ public class SwccgoServerRequestHandler {
         }
     }
 
+    /**
+     * Who plays a minigame: the account, or else a visitor under the guest id of this browser (swccg-guild/work#1988).
+     * A browser with neither gets 401 and asks {@code POST /guest/visit} for a guest id first.
+     */
+    protected final Player playerOrGuest(HttpRequest request, String participantId) throws HttpProcessingException {
+        String guestId = getLoggedUser(request) == null && guestMinigamesOpen() ? getGuestId(request) : null;
+        return guestId != null ? new GuestSeatPlayer(guestId) : getResourceOwnerSafely(request, participantId);
+    }
+
+    /** As {@link #playerOrGuest} at a table; somebody who signed up in the middle of a game finishes it as the guest they were. */
+    protected final Player playerOrGuestAt(HttpRequest request, com.gempukku.swccgo.game.SwccgGameMediator game) throws HttpProcessingException {
+        Player guest = guestAt(request, game);
+        return guest != null ? guest : playerOrGuest(request, null);
+    }
+
+    private Player guestAt(HttpRequest request, com.gempukku.swccgo.game.SwccgGameMediator game) {
+        String guestId = guestMinigamesOpen() ? getGuestId(request) : null;
+        return guestId != null && game != null && game.isPlayerPlaying(guestId)
+                ? new GuestSeatPlayer(guestId, getLoggedUser(request)) : null;
+    }
+
+    protected final boolean guestMinigamesOpen() {
+        return _guestMinigames != null && _guestMinigames.enabled();
+    }
+
+    /** Called before a minigame is opened for this player; throws what to tell a visitor who may not start one now. */
+    protected final void checkGuestStart(Player player, String remoteIp) throws com.gempukku.swccgo.hall.HallException {
+        String refused = GuestSeatPlayer.isGuest(player) ? _guestMinigames.refuseStart(remoteIp) : null;
+        if (refused != null)
+            throw new com.gempukku.swccgo.hall.HallException(refused);
+    }
+
+    /** Called with every minigame that was opened: counts it, so that the best liked can be shown first. */
+    protected final String minigameStarted(HttpRequest request, Player player, String remoteIp, String game, String gameId) {
+        boolean guest = GuestSeatPlayer.isGuest(player);
+        if (guest)
+            _guestMinigames.started(gameId, remoteIp);
+        if (_minigameMetrics != null)
+            _minigameMetrics.record(com.gempukku.swccgo.metrics.MetricsEventType.MINIGAME_START, null, null, !guest,
+                    MetricsRequestHandler.asksNotToTrack(request), Map.of("game", game));
+        return gameId;
+    }
+
     /** The guest id from a valid guestSession cookie, or null. A guest cookie is never a login. */
     protected static String getGuestId(HttpRequest request) {
         String token = getCookieValue(request, GuestIdentity.COOKIE);
@@ -198,6 +250,7 @@ public class SwccgoServerRequestHandler {
      * <li>The owner of a Play now game sitting as a guest seat acts as that seat: a guest (guestSession cookie, no
      * login), or a guest who signed up and carries on under their account.</li>
      * <li>A guest in the look check they opened themselves acts as their seat there (Test server only).</li>
+     * <li>A visitor in a minigame they play themselves acts as their guest id there.</li>
      * <li>A guest cookie opens nothing else: 401.</li>
      * <li>Everyone else as {@link #getResourceOwnerSafely}.</li>
      * </ul>
@@ -216,6 +269,9 @@ public class SwccgoServerRequestHandler {
             if (seatId != null)
                 return new GuestSeatPlayer(seatId);
         }
+        Player minigameGuest = _games == null ? null : guestAt(request, _games.getGameById(gameId));
+        if (minigameGuest != null)
+            return minigameGuest;
         if (guestId != null)
             throw new HttpProcessingException(401);
         return getResourceOwnerSafely(request, participantId);
@@ -300,6 +356,8 @@ public class SwccgoServerRequestHandler {
         if (guestId == null || hallServer == null || account == null)
             return headers;
         try {
+            if (_sabaccCampaign != null)
+                _sabaccCampaign.adopt(guestId, account);
             hallServer.adoptGuestGames(guestId, account);
             return headers;
         } catch (RuntimeException exp) {

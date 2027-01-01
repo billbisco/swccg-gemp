@@ -3,7 +3,7 @@
     "comment": "Anything Goes is the default Casual/AI format. Structure only; 10-60 cards; Legacy plus non-Legacy. Sets 2200-2292 are pre-errata Legacy versions (docs/legacy-versions.md): Anything Goes only, never Legacy. textStates: older text states of printings (2_45o as printed, 2_45d Decipher errata; docs/legacy-versions.md \"Text states\") are legal here and in no other format.",
     "name":"Anything Goes",
     "code":"anything_goes",
-    "family":"Current play", "description":"Every card in the game, old and new. For casual games and bots.", "wiki":"Anything Goes",
+    "family":"Current play", "description":"Every card, with its older texts too.", "wiki":"Anything Goes",
     "startingCredits":true,
     "loreHeroicRule":true,
     "skipFormatPool":true,
@@ -103,7 +103,7 @@
     "name":"Legacy",
     "code":"legacy",
     "packRule": true,
-    "family":"Current play", "description":"Decipher cards and the older Virtual Blocks from before 2014.", "wiki":"Legacy Open",
+    "family":"Current play", "description":"Premiere - Virtual Block 9.2: Decipher cards and every Virtual Block.", "wiki":"Legacy Open",
     "loreHeroicRule":true,
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 601, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283, 1291, 1292],
     "banned": ["1220_124", "1220_164", "1210_175", "1230_119", "1230_120", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"],
@@ -193,19 +193,19 @@
   {
     "name": "Premiere - Original VS9",
     "code": "premiere_ovs9",
-    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 9.",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 9.", "wiki": "Premiere - Original VS9",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]
   },
   {
     "name": "Premiere - Original VS10",
     "code": "premiere_ovs10",
-    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 10.",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 10.", "wiki": "Premiere - Original VS10",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]
   },
   {
     "name": "Premiere - Original VS11",
     "code": "premiere_ovs11",
-    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 11.",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 11.", "wiki": "Premiere - Original VS11",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111]
   },
   {
@@ -252,7 +252,7 @@
     "name": "Premiere - Virtual Block 6.1",
     "code": "premiere_block_6_1",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 6.1, as at the 2009 Worlds.", "wiki":"Premiere - Virtual Block 6.1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 6.1 (2009 Worlds).", "wiki":"Premiere - Virtual Block 6.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261],
     "banned": ["1261_119"]
@@ -262,7 +262,7 @@
     "name": "Premiere - Virtual Block 7.1",
     "code": "premiere_block_7_1",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.1, as at the 2010 Worlds.", "wiki":"Premiere - Virtual Block 7.1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.1 (2010 Worlds).", "wiki":"Premiere - Virtual Block 7.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271],
     "banned": ["1261_119"]
@@ -272,7 +272,7 @@
     "name": "Premiere - Virtual Block 7.3",
     "code": "premiere_block_7_3",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.3, as at the 2011 Worlds.", "wiki":"Premiere - Virtual Block 7.3",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.3 (2011 Worlds).", "wiki":"Premiere - Virtual Block 7.3",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273],
     "banned": ["1230_119", "1261_119"]
@@ -282,7 +282,7 @@
     "name": "Premiere - Virtual Block 8.2",
     "code": "premiere_block_8_2",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.2, as at the 2012 Worlds.", "wiki":"Premiere - Virtual Block 8.2",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.2 (2012 Worlds).", "wiki":"Premiere - Virtual Block 8.2",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282],
     "banned": ["1230_119", "1230_120", "1210_175", "1261_119"]
@@ -292,7 +292,7 @@
     "name": "Premiere - Virtual Block 8.3",
     "code": "premiere_block_8_3",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.3, as at the 2013 Worlds.", "wiki":"Premiere - Virtual Block 8.3",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.3 (2013 Worlds).", "wiki":"Premiere - Virtual Block 8.3",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283],
     "banned": ["1230_119", "1230_120", "1210_175", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"]
@@ -302,7 +302,7 @@
     "name": "Premiere - Virtual Block 9.1",
     "code": "premiere_block_9_1",
     "packRule": true,
-    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 9.1, as at the 2014 Worlds.", "wiki":"Premiere - Virtual Block 9.1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 9.1 (2014 Worlds).", "wiki":"Premiere - Virtual Block 9.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283, 1291],
     "banned": ["1220_124", "1220_164", "1210_175", "1230_119", "1230_120", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"]
@@ -310,7 +310,7 @@
   {
     "name": "Decipher Cards Only",
     "code": "open_no_virtual",
-    "family":"Decipher-era", "description":"Every Decipher card, no virtual cards.",
+    "family":"Decipher-era", "description":"Every Decipher card, no virtual cards.", "wiki": "Premiere - Theed Palace",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {

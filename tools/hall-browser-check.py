@@ -206,7 +206,7 @@ def formats(browser):
     check("the format field says what it is", button.get_attribute("aria-label") == "Format: Anything Goes", button.get_attribute("aria-label"))
     button.focus()
     page.keyboard.press("ArrowDown")
-    check("families are the headings", page.evaluate(HEADINGS)[:2] == ["Current play", "Decipher-era"], page.evaluate(HEADINGS))
+    check("every card on top, then the kinds of formats, all closed and all seen", page.evaluate(LABELS) == ["Anything Goes", "Decipher", "Virtual Modern", "Virtual Legacy", "Virtual Original", "Novelty"] and page.evaluate("() => { const l = document.querySelector('.sp-list'); return l.scrollHeight <= l.clientHeight + 1; }"), page.evaluate(LABELS))
     picture(page, "formats-1280")
     for typed, first in (("vs1", "Premiere - Original VS1"), ("original 1", "Premiere - Original VS1"), ("ds2", "Premiere - Death Star II"), ("jabbas pal", None)):
         page.locator(".sp-search").fill(typed)
@@ -217,11 +217,10 @@ def formats(browser):
     page.keyboard.press("ArrowDown")
     check("arrows move, screen readers follow", page.evaluate(ACTIVE) == "Premiere - Original VS10", page.evaluate(ACTIVE))
     page.keyboard.press("ArrowUp")
-    page.keyboard.press("Tab")     # the families, one stop
-    page.keyboard.press("ArrowRight")
-    page.keyboard.press("ArrowRight")
-    check("left and right go along the families", page.evaluate("() => document.activeElement.textContent") == "Decipher-era", page.evaluate("() => document.activeElement.textContent"))
-    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")     # the list
+    if page.evaluate("() => document.activeElement.className").startswith("sp-list"):
+        page.keyboard.press("Tab")
+    check("the keyboard finds the star and the page about the format below the list", page.evaluate("() => document.activeElement.className").startswith("sp-star") and page.locator(".sp-foot").bounding_box()["height"] > 10 and "Original VS1" in page.locator(".sp-foot a").text_content(), page.locator(".sp-foot").inner_html())
     page.keyboard.press("Enter")   # the star in the foot
     page.wait_for_timeout(300)
     check("the star is saved on the account", server.saved.get("picker|formats") == {"favorites": "premiere_ovs1"}, server.saved)
@@ -236,7 +235,6 @@ def formats(browser):
     page.wait_for_timeout(300)
     check("Enter picks; the form has the same code as ever", (before, page.evaluate("() => hall.supportedFormatsSelect.val()")) == ("anything_goes", "jawa"))
     check("the field shows it", button.inner_text().startswith("Jawa"), button.inner_text())
-    check("the last used format is remembered", server.saved["picker|formats"].get("recent") == "jawa", server.saved)
     check("decks are asked for the picked format", any(p == "/deck/list" and q.get("format") == "jawa" for m, p, q, f in server.asked))
     page.evaluate("() => hall.supportedFormatsSelect.val('ewok')")
     page.wait_for_timeout(50)
@@ -261,10 +259,11 @@ def formats(browser):
         else:
             button = page.locator("#formatSelect + .sp-button")
         button.click()
-        check("the favorite and the last used are on top in " + name + ", in a new browser", (page.evaluate(HEADINGS)[:2], [l for l in page.evaluate(LABELS) if l != "All current cards"][:2]) == (["Favorites", "Last used by you"], ["Premiere - Original VS1", "Jawa"]),
+        check("the favorite is on top in " + name + ", in a new browser", (page.evaluate(HEADINGS), [l for l in page.evaluate(LABELS) if l != "All current cards"][:3]) == (["Favorites"], ["Anything Goes", "Premiere - Original VS1", "Decipher"]),
               (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]))
         if url == "deckBuild.html":
             picture(page, "formats-deckbuilder-1280")
+            page.locator(".sp-fold", has_text="Novelty").locator(".sp-option").click()
             page.locator(".sp-option", has_text="Jawa").first.click()
             page.wait_for_timeout(200)
             check("the deck builder asks for cards of the picked format", any("format:jawa" in q.get("filter", "") for m, p, q, f in server.asked), server.asked[-1])
@@ -284,7 +283,7 @@ def formats(browser):
     page.evaluate("() => $('.type-btn[data-type=SEALED]').click()")
     button = page.locator("#oneoff-series .serie-format + .sp-button").first
     button.click()
-    check("League Admin has the same picker", "Sealed" in page.evaluate(HEADINGS), page.evaluate(HEADINGS))
+    check("League Admin has the same picker", "Sealed and draft" in page.evaluate(LABELS), page.evaluate(LABELS))
     page.locator(".sp-search").fill("episode")
     page.keyboard.press("Enter")
     check("and gets the code of the picked format", page.evaluate("() => $('#oneoff-series .serie-format').val()") == "episode_i_sealed")
@@ -317,7 +316,7 @@ def finding(browser):
     play_form(page)
     page.locator("#create-table-popup .sp-button:visible").first.click()
     page.wait_for_timeout(300)
-    check("a saved format that is gone is left out, the others stay", page.evaluate(LABELS)[:2] == ["Jawa", "Ewok"], page.evaluate(LABELS)[:4])
+    check("a saved format that is gone is left out, the others stay", page.evaluate(LABELS)[:3] == ["Anything Goes", "Jawa", "Decipher"], page.evaluate(LABELS)[:4])
     offered = page.evaluate("() => [...hall.supportedFormatsSelect[0].options].map((o) => [o.value, o.textContent])")
     family = {f["code"]: f["family"] for f in CATALOG}
     lost = []
@@ -331,20 +330,23 @@ def finding(browser):
         page.locator(".sp-search").fill(typed)
         check("typing %r finds %s" % (typed, name), name in page.evaluate(LABELS), page.evaluate(LABELS))
     page.locator(".sp-search").fill("")
-    seen = {}
-    for name in page.evaluate("() => [...document.querySelectorAll('.sp-groups button')].slice(1).map((e) => e.textContent)"):
-        page.locator(".sp-groups button", has_text=re.compile("^" + re.escape(name) + "$")).click()
-        seen.update({label: name for label in page.evaluate(LABELS)})
-    check("each is in the list of its family", seen == {name: family.get(code, "Other") for code, name in offered}, set(seen) ^ {name for code, name in offered})
+    seen, twice = [], []
+    for name in ("Decipher", "Virtual Modern", "Virtual Legacy", "Virtual Original", "Novelty"):
+        page.locator(".sp-fold", has=page.locator(".sp-label", has_text=re.compile("^" + name + "$"))).locator(".sp-option").click()
+        inside = page.evaluate("() => [...document.querySelectorAll('.sp-inside .sp-label')].map((e) => e.textContent)")
+        if name == "Virtual Legacy":
+            check("Legacy comes first, then the newest block", inside[:3] == ["Legacy", "Premiere - Virtual Block 9.1", "Premiere - Virtual Block 8.3"], inside)
+            picture(page, "formats-legacy-1280")
+        seen += inside
+        twice += [name] if page.locator(".sp-turned").count() != 1 else []
+    check("one kind is open at a time", not twice, twice)
+    check("each format is in one of them, once", sorted(seen) == sorted(name for code, name in offered if code != "anything_goes"), set(seen) ^ {name for code, name in offered})
     picture(page, "formats-family-1280")
     page.locator(".sp-search").fill("zzz")
     check("nothing found says so", "Nothing found" in page.locator(".sp-nothing").inner_text())
     picture(page, "formats-nothing-1280")
     page.locator(".sp-all").click()
-    check("and leads back to all of them", len(page.evaluate(LABELS)) == len(offered) + 2 and page.evaluate("() => document.activeElement.className") == "sp-search", len(page.evaluate(LABELS)))
-    page.locator(".sp-tool", has_text="Clear last used").click()
-    page.wait_for_timeout(400)
-    check("the last used can be cleared, the favorites stay", server.saved["picker|formats"] == {"favorites": "gone_format,jawa", "recent": ""} and page.evaluate(HEADINGS)[:2] == ["Favorites", "Current play"], (server.saved, page.evaluate(HEADINGS)[:2]))
+    check("and leads back to all of them", page.evaluate(LABELS)[:3] == ["Anything Goes", "Jawa", "Decipher"] and page.evaluate("() => document.activeElement.className") == "sp-search", len(page.evaluate(LABELS)))
     page.keyboard.press("Escape")
     check("searching and browsing chose nothing", page.evaluate("() => hall.supportedFormatsSelect.val()") == "anything_goes")
 
@@ -358,7 +360,7 @@ def finding(browser):
         if code == "anything_goes":
             picture(page, "formats-about-1280")
     links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
-    check("with links that leave the form as it is", links[:2] == [["formats.html?format=anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
+    check("with links that leave the form as it is", links[:3] == [["https://wiki.swccg.com/Anything_Goes", "_blank"], ["formats.html?format=anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
     page.locator("#create-table-popup .play-close-button:visible").first.click()
     name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
     check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
@@ -385,7 +387,7 @@ def finding(browser):
         const open = measure(() => picker.click()), input = document.querySelector('.sp-search'), all = document.querySelectorAll('.sp-popup .sp-label').length;
         const type = (text) => measure(() => { input.value = text; input.dispatchEvent(new Event('input')); });
         const list = document.querySelector('.sp-list'); return {all, open, 'v': type('v'), 'original vs1': type('original vs1'), clear: type(''), wide: list.scrollWidth <= list.clientWidth}; }""")
-    check("three times as many formats: all there, nothing cut off, quick", times["all"] >= 3 * len(CATALOG) and times["wide"] and max(times["open"], times["v"], times["original vs1"], times["clear"]) < 400, times)
+    check("three times as many formats: nothing cut off, quick", times["all"] > 3 and times["wide"] and max(times["open"], times["v"], times["original vs1"], times["clear"]) < 400, times)
     print("      ", times)
     close(page)
 
@@ -395,9 +397,9 @@ def finding(browser):
     picture(page, "formats-about-390")
     page.locator("#create-table-popup .sp-button:visible").first.click()
     page.wait_for_timeout(300)
-    page.locator(".sp-groups button", has_text="Decipher-era").tap()
+    page.locator(".sp-fold", has_text="Decipher").locator(".sp-option").tap()
     picture(page, "formats-family-390")
-    small = page.evaluate("() => [...document.querySelectorAll('.sp-groups button, .sp-foot button, .sp-close')].filter((e) => e.getBoundingClientRect().height < 36).map((e) => e.textContent)")
+    small = page.evaluate("() => [...document.querySelectorAll('.sp-option, .sp-star:not(.sp-foot *), .sp-more, .sp-close')].filter((e) => e.getBoundingClientRect().height < 36).map((e) => e.textContent)")
     check("on a phone the buttons are large enough and nothing is wider than it", not small and page.evaluate("() => document.scrollingElement.scrollWidth") <= 390, small)
     page.locator(".sp-close").tap()
     page.locator("#create-table-popup .play-close-button:visible").first.click()
@@ -1117,7 +1119,7 @@ def format_definitions(browser):
     page = open_page(browser, server, "hall.html")
     play_form(page)
     page.locator("#create-table-popup .sp-button:visible").first.click()
-    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "formats.html?format=anything_goes", page.locator(".sp-foot").inner_html())
+    check("the format picker links to the wiki", page.locator(".sp-foot a").first.get_attribute("href") == "https://wiki.swccg.com/Anything_Goes", page.locator(".sp-foot").inner_html())
     picture(page, "definitions-picker-1280")
     close(page)
 

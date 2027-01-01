@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minigames - Star Wars CCG</title>
+    <meta name="description" content="Sabacc, Podracing, lightsabers and more with real Star Wars CCG cards. Free in your browser, no account to start.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/minigames.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/gemp-016/minigames.js"></script>
+</head>
+<body>
+<header class="mg-head">
+    <a class="mg-logo" href="https://swccg.com/"><img src="https://swccg.com/swccg_gold64.png" alt="Star Wars CCG: swccg.com" width="94" height="64"></a>
+    <a href="https://swccg.com/wiki/How_to_play">Learn</a>
+    <a class="mg-guest" id="mg-login" href="index.html" hidden>Log in</a>
+    <a class="mg-member" href="hall.html" hidden>Game Hall</a>
+    <a class="mg-guest visitor-account" id="mg-account" href="index.html" hidden>Create free account</a>
+</header>
+<main>
+    <h1>Choose a minigame</h1>
+    <p class="mg-say" role="status"></p>
+    <div class="mg-list"></div>
+    <section class="mg-full">
+        <div><h2>Ready for the full game?</h2><p>Star Wars CCG against a beginner computer player. Your deck is ready.</p></div>
+        <div class="mg-go"><a class="mg-btn mg-light" href="guest.html?side=light&amp;bot=ozzel">Light Side</a><a class="mg-btn mg-dark" href="guest.html?side=dark&amp;bot=ozzel">Dark Side</a></div>
+    </section>
+    <p class="mg-foot mg-guest" hidden>You are playing as a visitor. This browser keeps your Sabacc story for <span class="mg-days">15</span> days. <a href="index.html" id="mg-keep">Keep it for good</a></p>
+    <p class="mg-foot mg-member" hidden>Pick your own racer, duelist, dealer or stakes in the <a href="hall.html">Game Hall</a>.</p>
+</main>
+<script type="text/javascript">
+    $(function () {
+        $("#mg-account, #mg-keep").attr("href", Visitor.accountUrl());
+        if (GEMP_SERVER.indexOf("/play/") === 0)
+            $("#mg-login").attr("href", GEMP_SERVER + "/oidc/start");
+        Minigames.show($(".mg-list"));
+    });
+</script>
+</body>
+</html>

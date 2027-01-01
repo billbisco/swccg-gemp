@@ -30,6 +30,11 @@ public class PodraceWebClientTests {
         runNodeTests("lastBetTests.js", "lastBet.js");
     }
 
+    @Test
+    public void theMinigamesPage() throws Exception {
+        runNodeTests("minigamesTests.js", "minigames.js");
+    }
+
     private static void runNodeTests(String tests, String script) throws Exception {
         Assumptions.assumeTrue(nodeAvailable(), "node not installed");
         Process process = new ProcessBuilder("node", "src/test/js/" + tests,

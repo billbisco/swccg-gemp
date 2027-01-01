@@ -52,7 +52,7 @@
         this.closedForGood = true;
         var v = this.view || {}, c = v.campaign || this.campaignFacts || {};
         // What the table came to. Without a finished table the game is only left: the campaign offers it again
-        Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, boss: c.role === "boss", purse: c.purse, skipped: !!skipped } : null);
+        Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, boss: c.role === "boss", name: c.name, purse: c.purse, skipped: !!skipped } : null);
     };
 
     if (Host.hosted) {

@@ -1,0 +1,20 @@
+/* What the minigames' pages show to people without an account (visitor.js) */
+@font-face { font-family: "Montserrat"; font-weight: 100 900; font-display: swap; src: url("../../fonts/swccg/montserrat-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-display: swap; src: url("../../fonts/swccg/source-sans-3-latin-wght-normal.woff2") format("woff2"); }
+.visitor-account { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; box-sizing: border-box; border: 2px solid #e2b15a; border-radius: 9px; background: #14161f; color: #f6dc9e; font: 700 15px/1.2 Montserrat, Inter, system-ui, Arial, sans-serif; text-align: center; text-decoration: none; }
+.visitor-account:hover, .visitor-account:focus { background: #2a2416; color: #ffe9b8; }
+.visitor-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin: 14px auto 0; padding: 12px 14px; max-width: 560px; box-sizing: border-box; border: 1px solid #56607a; border-radius: 12px; background: #141822; color: #e6e0d2; }
+.visitor-card p { flex: 1 1 230px; margin: 0; font: 400 15px/1.4 "Source Sans 3", Inter, system-ui, Arial, sans-serif; text-align: left; color: #e6e0d2; }
+.is-visitor .chatTalk { display: none; }
+.visitor-layer { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 14px; overflow: auto; background: rgba(4, 5, 9, 0.94); }
+.visitor-boss { width: 100%; max-width: 430px; margin: auto; text-align: center; font-family: "Source Sans 3", Inter, system-ui, Arial, sans-serif; color: #e6e0d2; }
+.visitor-boss h2 { margin: 0 0 18px; font: 800 30px/1.15 Montserrat, Inter, system-ui, Arial, sans-serif; color: #f6dc9e; }
+.visitor-go { width: 100%; min-height: 58px; border: 0; border-radius: 10px; background: #e2b15a; color: #1a1208; font: 700 19px/1.2 Montserrat, Inter, system-ui, Arial, sans-serif; cursor: pointer; }
+.visitor-go:hover, .visitor-go:focus { background: #f6dc9e; }
+.visitor-keep { margin-top: 26px; padding: 18px; border: 1px solid #56607a; border-radius: 14px; background: #141822; }
+.visitor-keep h3 { margin: 0 0 6px; font: 800 20px/1.2 Montserrat, Inter, system-ui, Arial, sans-serif; color: #f3ecdc; }
+.visitor-keep p { margin: 0 0 12px; font-size: 17px; line-height: 1.4; }
+.visitor-keep .visitor-account { width: 100%; }
+.cp-account { display: none; }
+.is-visitor .cp-account { display: inline-flex; }
+@media (max-width: 760px) { .cp-account { min-height: 40px; padding: 4px 10px; font-size: 13px; } }
