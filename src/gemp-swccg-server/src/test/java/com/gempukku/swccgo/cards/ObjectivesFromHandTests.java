@@ -13,7 +13,7 @@ import java.util.HashMap;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#142 R3, game option "Objectives: deploy from hand" (Bill 2026-11-05, design A1): an Objective in
+ * ticket 142 R3, game option "Objectives: deploy from hand" (Bill 2026-11-05, design A1): an Objective in
  * hand may be deployed for free during its owner's deploy phase when the cards its setup deploys are in hand or already
  * on the table; the setup then takes them from hand instead of Reserve Deck.
  */

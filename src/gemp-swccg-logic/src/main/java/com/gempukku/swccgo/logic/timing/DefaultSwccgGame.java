@@ -574,7 +574,7 @@ public class DefaultSwccgGame implements SwccgGame {
     }
 
     /**
-     * Makes this game a sabacc table (swccg-guild/work#89). Call before {@link #startGame()}.
+     * Makes this game a sabacc table (ticket 89). Call before {@link #startGame()}.
      * @param sabaccTable the table's settings
      */
     public void setSabaccTable(SabaccTable sabaccTable) {

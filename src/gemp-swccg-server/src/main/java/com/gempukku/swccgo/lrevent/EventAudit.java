@@ -2,7 +2,7 @@ package com.gempukku.swccgo.lrevent;
 
 /**
  * Who changed an event, and the before and after values. A director's change to a game carries the
- * pairing it changed and the director's reason in {@code note} (swccg-guild/work#1431 R2, #1433 R3).
+ * pairing it changed and the director's reason in {@code note} (ticket 1431 R2, #1433 R3).
  */
 public record EventAudit(
         int id,

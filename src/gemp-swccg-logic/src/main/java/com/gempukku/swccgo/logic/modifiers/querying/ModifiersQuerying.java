@@ -35,7 +35,7 @@ public interface ModifiersQuerying extends BaseQuery, Ability, Armor, Attacks, A
 
     /**
      * Whether a battle can continue (BattleState.canContinue), computed by the computation and reused while a query
-     * scope is open, like the other cached queries (swccg-guild/work#136: it was recomputed for every card asked
+     * scope is open, like the other cached queries (ticket 136: it was recomputed for every card asked
      * "is this participating in the battle", which made starting a battle on a big board cost seconds).
      * @param battleState the battle
      * @param computation the computation of the answer

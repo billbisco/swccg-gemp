@@ -26,7 +26,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-/** swccg-guild/work#80: decks of 10 to 39 cards in Anything Goes. */
+/** ticket 80: decks of 10 to 39 cards in Anything Goes. */
 public class SmallDeckTests {
     private static final SwccgoFormatLibrary FORMATS = VirtualTableScenario._formatLibrary;
     private static final SwccgFormat ANYTHING_GOES = FORMATS.getFormat("anything_goes");

@@ -1,6 +1,6 @@
 # Batch b09: Imperial command and leaders, troopers and infantry, artillery, mines and ground weapons
 
-Ticket swccg-guild/work#1686 (part of #1673). Rows from [proposals/ground-war.md](proposals/ground-war.md), sections
+Ticket 1686 (part of #1673). Rows from [proposals/ground-war.md](proposals/ground-war.md), sections
 "Imperial command and leaders on the ground", "Troopers and infantry" and "Artillery, mines and ground weapons".
 Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b09.json`. Detection:
 `com.gempukku.swccgo.achievements.modules.Batch09Module`. Tests: `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b09/`

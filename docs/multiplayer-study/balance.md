@@ -1,6 +1,6 @@
 # Balance of big games, measured with bots
 
-24 December 2026. Part of [multiplayer.md](../multiplayer.md), tickets [#18](https://github.com/swccg-guild/work/issues/18) and [#25](https://github.com/swccg-guild/work/issues/25). A measurement only; no rule was changed.
+24 December 2026. Part of [multiplayer.md](../multiplayer.md), tickets ticket 18 and ticket 25. A measurement only; no rule was changed.
 
 The first part was measured before Bill's second round of rulings ([multiplayer-special-cards.md](../multiplayer-special-cards.md)). The part [Measured again](#measured-again-after-bills-second-round-of-rulings) shows what they changed, and is the one to go by for cards and for a limit.
 

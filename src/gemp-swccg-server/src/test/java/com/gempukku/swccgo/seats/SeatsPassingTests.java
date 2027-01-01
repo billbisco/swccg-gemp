@@ -390,7 +390,7 @@ public class SeatsPassingTests {
 
     @Test
     public void WhoDoesNotRevertAfterAllIsAskedAgain() throws Exception {
-        //test17: nothing is kept to go back to (after a restart of the server): the same question again, not a pass (swccg-guild/work#1992)
+        //test17: nothing is kept to go back to (after a restart of the server): the same question again, not a pass (ticket 1992)
         CardActionSelectionDecision before = askedOnceAboutAStandingOption();
         ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _table.game).forgetSnapshots();
         _table.answers("p3", "revert");
@@ -416,7 +416,7 @@ public class SeatsPassingTests {
 
     @Test
     public void AfterARevertWhoeverItWasIsAsked() throws Exception {
-        //test21: p3 does something in somebody else's phase and takes it back: p3 has the choice again (swccg-guild/work#1992)
+        //test21: p3 does something in somebody else's phase and takes it back: p3 has the choice again (ticket 1992)
         CardActionSelectionDecision before = askedOnceAboutAStandingOption();
         _table.answers("p3", "0");
         int state = _table.game.getSnapshots().size() - 1;

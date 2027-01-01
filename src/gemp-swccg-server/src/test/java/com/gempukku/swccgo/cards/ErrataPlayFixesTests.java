@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Bare cards play the text in force (current PC errata, Players Committee SWCCG 2023 Advanced Rulebook Appendix A),
- * printed text states keep the printed play (swccg-guild/work#285 follow-up): Remote, All Too Easy, Luminous (with
+ * printed text states keep the printed play (ticket 285 follow-up): Remote, All Too Easy, Luminous (with
  * Covert Landing), Attack Run, Luke Seeker, Chief Bast.
  */
 public class ErrataPlayFixesTests {

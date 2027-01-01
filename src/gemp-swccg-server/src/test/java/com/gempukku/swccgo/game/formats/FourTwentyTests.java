@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#224: the "Deck: 420" game option (Clayton Moore). No Objectives; locations count as destiny 0;
+ * ticket 224: the "Deck: 420" game option (Clayton Moore). No Objectives; locations count as destiny 0;
  * every other card needs printed destiny 0, 2 or 4, inside or outside the deck. It adds to the base format's rules.
  */
 public class FourTwentyTests {

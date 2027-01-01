@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.logic.sabacc;
 
 /**
- * What a sabacc table needs to let the punter call the dealer's cheat (swccg-guild/work#1828, Bill 25 Dec 2026:
+ * What a sabacc table needs to let the punter call the dealer's cheat (ticket 1828, Bill 25 Dec 2026:
  * "Call the cheat"). The dealer's hand hook knows whether a tell showed this hand and whether it was real.
  *
  * <p>When a tell showed and the dealer won the hand, the table asks the punter whether to call it. Calling a real

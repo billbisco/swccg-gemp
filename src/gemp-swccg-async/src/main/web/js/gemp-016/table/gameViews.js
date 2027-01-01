@@ -1,5 +1,5 @@
 /**
- * Which table is on the screen, and switching between them during a game (swccg-guild/work#1458).
+ * Which table is on the screen, and switching between them during a game (ticket 1458).
  *
  * The original (called Classic on the page) always runs, visible or not: it holds the game and asks the questions. The
  * new table watches it and draws on top. So switching changes only what is shown, a view added later is one more entry

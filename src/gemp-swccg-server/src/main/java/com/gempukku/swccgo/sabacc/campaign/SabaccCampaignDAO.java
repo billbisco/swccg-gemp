@@ -1,6 +1,6 @@
 package com.gempukku.swccgo.sabacc.campaign;
 
-/** Where Sabacc campaigns are kept (swccg-guild/work#1802): one JSON state per account. */
+/** Where Sabacc campaigns are kept (ticket 1802): one JSON state per account. */
 public interface SabaccCampaignDAO {
     /** The player's saved campaign as JSON, or null if they never started one. */
     String load(String playerName);

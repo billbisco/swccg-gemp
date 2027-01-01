@@ -14,7 +14,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 /**
- * Legacy batch C1 (swccg-guild/work#236, Bill 2026-11-09: spelling, capitals and punctuation in a card document are
+ * Legacy batch C1 (ticket 236, Bill 2026-11-09: spelling, capitals and punctuation in a card document are
  * versions). Nine families whose PC website card-list text (2012-07-21 to 2013-01-11) differs from the release-sheet slip
  * only in capitals or punctuation: the card-list text is PC-E1 and the current card, the slip text is the original
  * (22xx). The Master List (2013-04-27) reprints each original exactly: a stale reprint, not a version. Obi-Wan In

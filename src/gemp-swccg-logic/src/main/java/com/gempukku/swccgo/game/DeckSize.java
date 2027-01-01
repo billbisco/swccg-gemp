@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.game;
 
 /**
- * Deck size as a setup setting, separate from the format (swccg-guild/work#90).
+ * Deck size as a setup setting, separate from the format (ticket 90).
  * <p>
  * A table, league or tournament that plays a format at a size other than the format's own carries the size in its
  * format code as {@code <format>@<size>}, for example {@code open@100}. The format library resolves that code to the

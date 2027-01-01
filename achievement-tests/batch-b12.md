@@ -1,6 +1,6 @@
 # Batch b12: snub fighters, matching pilots and named starships
 
-Ticket: swccg-guild/work#1689 (part of #1673). Proposal: [space-and-admirals-orders.md](proposals/space-and-admirals-orders.md),
+Ticket: 1689 (part of #1673). Proposal: [space-and-admirals-orders.md](proposals/space-and-admirals-orders.md),
 sections "1. Snub fighters and the Rebel starfighter mix" and "3. Matching pilots and named starships".
 Catalog: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b12.json` (group "Ships and places").
 Detection: `com.gempukku.swccgo.achievements.modules.Batch12Module`. Tests: `achievements/b12/` (shared setup in

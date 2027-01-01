@@ -196,7 +196,7 @@ public class Card_1291_061_Tests {
 
     @Test
     public void MuunilinstCityOfHarnaidanDarkPresenceDroidWithoutSeparatistIconMovesToAndFromHereForFree() {
-        // swccg-guild/work#348: the Legacy [Presence Droid] icon is Icon.PRESENCE. P-59 has Presence but not Separatist.
+        // ticket 348: the Legacy [Presence Droid] icon is Icon.PRESENCE. P-59 has Presence but not Separatist.
         var scn = GetScenario();
         var harnaidan = scn.GetLSCard("harnaidan");
         var p59 = scn.GetDSCard("p59");

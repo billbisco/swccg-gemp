@@ -1,6 +1,6 @@
 /**
  * What each card is (category, virtual, printed Force icons), asked from the server once per card and kept
- * (swccg-guild/work#1458). Only cards the page already shows are asked about. If the answer never comes, a card is
+ * (ticket 1458). Only cards the page already shows are asked about. If the answer never comes, a card is
  * drawn without those marks.
  */
 class CardFacts {

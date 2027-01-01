@@ -1,7 +1,7 @@
 # card_labels.json: the PC's extra printed labels
 
 `card_labels.json` lists the small labels that the Players Committee prints on its Virtual cards. They don't appear in
-the PC's card data (`swccgpc/swccg-card-json`). This file is the single place they are recorded (swccg-guild/work#100;
+the PC's card data (`swccgpc/swccg-card-json`). This file is the single place they are recorded (ticket 100;
 Bill 2026-11-03, Q1). The wiki `{{Card}}` template and CardMaker copy from it. GEMP itself only stores the file and
 doesn't read it, because GEMP shows the PC's card images, which already have the labels printed on them.
 
@@ -60,5 +60,5 @@ that the strip is at the bottom.
 
 `card_labels.json` is built from the PC's own images (Virtual Sets 0–27, Virtual Defensive Shields and Virtual Premium at
 hires 745 × 1039; Virtual Legacy blocks at the 350 × 490 holotable size, the largest the PC publishes). Each label region is OCR'd, and each reading is then
-checked against the crop of the image. The build scripts and the per-card table are kept in swccg-guild/work
+checked against the crop of the image. The build scripts and the per-card table are kept in the ticket board
 `evidence/100/`.

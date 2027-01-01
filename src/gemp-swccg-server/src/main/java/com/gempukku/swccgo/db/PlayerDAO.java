@@ -102,7 +102,7 @@ public interface PlayerDAO {
     boolean updateLastLoginIp(String playerName, String remoteAddr) throws SQLException;
 
     /**
-     * Marks a new account's first Play session (swccg-guild/work#264 R6/AC3, Bill 2026-11-11 t135u): records the
+     * Marks a new account's first Play session (ticket 264 R6/AC3, Bill 2026-11-11 t135u): records the
      * last-login IP only if the account has never had a Play session (no last IP yet) and was created at most
      * maxAgeSeconds ago. Atomic, so exactly one session of a new account gets true. Existing accounts always get
      * false. Used to carry a guest's Play now games over to an account just made through the sign-in service.
@@ -187,7 +187,7 @@ public interface PlayerDAO {
     List<Player> findSimilarAccounts(String playerName);
 
     /**
-     * Renames a player by id for swccg-login (swccg-guild/work#261 and #264). The same name rules as a new
+     * Renames a player by id for swccg-login (ticket 261 and #264). The same name rules as a new
      * player apply (a change of case to one's own name is allowed). The places that hold the current name
      * (league and tournament entries and results, transfers, saved Play-now games) follow the player; game
      * history keeps the name that was at the table (rows are tied to the player by winner_id / loser_id).
@@ -198,7 +198,7 @@ public interface PlayerDAO {
     }
 
     /**
-     * Close account (swccg-guild/work#524): in one transaction, renames the player to the placeholder everywhere
+     * Close account (ticket 524): in one transaction, renames the player to the placeholder everywhere
      * Play stores the name as text (game history included, so the games show the placeholder), blanks the password
      * and stored addresses, deletes the collection and every deck not used in a League or Tournament game, and deletes
      * unfinished saved games, reset codes and game settings. Idempotent: a retry finishes the job.

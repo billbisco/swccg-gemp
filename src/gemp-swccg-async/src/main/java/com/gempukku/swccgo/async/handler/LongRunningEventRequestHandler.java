@@ -493,7 +493,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         return names;
     }
 
-    /** Director changes that must carry a reason (swccg-guild/work#1431 R2, #1433 R3). */
+    /** Director changes that must carry a reason (ticket 1431 R2, #1433 R3). */
     static final java.util.Set<String> NEEDS_REASON = java.util.Set.of(
             "void", "swap", "release", "extend", "result", "forfeit", "withdraw", "seat", "assign", "replay",
             "leg-settings", "change-seat", "claim-seat", "reinstate", "season-dates", "close-problem", "reviewed",

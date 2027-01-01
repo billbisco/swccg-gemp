@@ -70,7 +70,7 @@ import java.util.Set;
 
 /**
  * Turns engine results the game already emits into achievement earns.
- * Called while the battle or combat state is still on the game. swccg-guild/work#1578.
+ * Called while the battle or combat state is still on the game. ticket 1578.
  */
 public final class BattleAchievementWatcher implements AchievementListener {
     /** Where an earn is delivered. The live game uses the mediator. A test records the same calls. */
@@ -957,7 +957,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (lando)
             perfect = false;
         List<EarnedAchievement> awards = PlaysGroupAwards.sabacc(winner, opponentOf(game, winner), perfect, clone, lando);
-        // At a sabacc table only the punter earns: the house's dealer is a bot seat (swccg-guild/work#1670)
+        // At a sabacc table only the punter earns: the house's dealer is a bot seat (ticket 1670)
         com.gempukku.swccgo.logic.sabacc.SabaccTable table = game.getSabaccTable();
         if (table != null && !table.isBetweenPlayers())
             awards.removeIf(award -> table.getDealerPlayerId().equals(award.playerId()));

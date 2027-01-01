@@ -13,7 +13,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * The card blueprint database files are generated from the Java card classes (swccg-guild/work#284).
+ * The card blueprint database files are generated from the Java card classes (ticket 284).
  * The regen-blueprint-db workflow rewrites them on master after each merge, so PRs never carry them.
  * These tests keep the export stable (byte-identical every run) so the workflow's diffs stay clean.
  */

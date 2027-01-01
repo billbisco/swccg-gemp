@@ -76,7 +76,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
      */
     private final LoginRequestHandler _loginRequestHandler;
     /**
-     * Test-only accounts (swccg-guild/work#1476): sign-up with a name and password, for agents and testers on
+     * Test-only accounts (ticket 1476): sign-up with a name and password, for agents and testers on
      * test.swccg.com. Null, so /register and /testAccounts answer 404, unless TEST_ACCOUNTS_ENABLED=true.
      * Never set on Play.
      */
@@ -149,7 +149,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     }
 
     /**
-     * Sabacc tables are open on Test and Play as a Beta (Bill, 19 Dec 2026, swccg-guild/work#1641). The switch
+     * Sabacc tables are open on Test and Play as a Beta (Bill, 19 Dec 2026, ticket 1641). The switch
      * {@code sabacc.enabled=false} in gemp-swccg.properties turns them off again (the Hall then cannot reach a table).
      */
     static boolean sabaccEnabled() {
@@ -344,7 +344,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 _wompHuntRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "wompHunt".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "sabacc")) {
-                // Sabacc (swccg-guild/work#89): a Beta on Test and Play, off with sabacc.enabled=false
+                // Sabacc (ticket 89): a Beta on Test and Play, off with sabacc.enabled=false
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,

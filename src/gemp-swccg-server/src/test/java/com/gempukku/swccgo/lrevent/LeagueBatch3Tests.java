@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * League batch 3 (swccg-guild/work#1426): a game is played in its own week and a token moves it a week early or
+ * League batch 3 (ticket 1426): a game is played in its own week and a token moves it a week early or
  * late inside its format (TimeWorm, 19 Dec 2026); the Challenger League follows the Championship's Series (#1430);
  * differential tie-breaks, pre-play concedes, problem reports and review flags (#1433 R1, R3, R4, R5).
  */

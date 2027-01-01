@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.game.formats;
 
 /**
- * Deck rules a table's game options add to its format (swccg-guild/work#142/#144): checked when a deck is validated
+ * Deck rules a table's game options add to its format (ticket 142/144): checked when a deck is validated
  * for that table, on top of the format's own rules. Built by {@link SwccgoFormatLibrary#effectiveFormat}.
  */
 public final class DeckRules {

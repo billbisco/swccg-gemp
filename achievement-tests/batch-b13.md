@@ -1,4 +1,4 @@
-# Batch b13: TIEs and the Imperial starfighter corps (swccg-guild/work#1690, part of #1673)
+# Batch b13: TIEs and the Imperial starfighter corps (ticket 1690, part of #1673)
 
 Proposal: [proposals/space-and-admirals-orders.md](proposals/space-and-admirals-orders.md), section "2. TIEs and the
 Imperial starfighter corps". 14 achiever rows, all built. No inverse rows: 13 rows say "none" (§3.1/§3.2), and
@@ -40,7 +40,7 @@ None.
   which does not count as deploying, so [Sienar Fleet Systems](https://wiki.swccg.com/wiki/Sienar_Fleet_Systems) ("Each
   time you deploy a TIE, retrieve 1 Force (or 3 if a TIE squadron)") does not retrieve for it, and the old row ("You
   retrieve 3 Force with Sienar Fleet Systems by deploying a TIE squadron.") could only be earned with
-  [Death Star Assault Squadron](https://wiki.swccg.com/wiki/Death_Star_Assault_Squadron). Bill (swccg-guild/work#1702):
+  [Death Star Assault Squadron](https://wiki.swccg.com/wiki/Death_Star_Assault_Squadron). Bill (ticket 1702):
   count replacement too ("that makes it easier to use and achieve"); squadrons can also deploy directly with
   [Atmospheric Assault](https://wiki.swccg.com/wiki/Atmospheric_Assault) ("deploy one TIE Assault Squadron for free (no
   replacement is necessary)"), Virtual cards that let your TIE Assault Squadron deploy without replacement, and the

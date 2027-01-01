@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Decides which award rows a finished game writes. It does not touch cards, Force, or the winner.
- * swccg-guild/work#1447.
+ * ticket 1447.
  */
 public final class AchievementGrants {
     public static final String SILVER = "silver";
@@ -32,7 +32,7 @@ public final class AchievementGrants {
                 || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament)
                 || "Podrace".equals(tournament) // a race in the Hall
                 || "Lightsaber Combat".equals(tournament) // a lightsaber match in the Hall
-                || "Sabacc".equals(tournament); // a sabacc table in the Hall (swccg-guild/work#89)
+                || "Sabacc".equals(tournament); // a sabacc table in the Hall (ticket 89)
     }
 
     public static String metal(String tournament, String leagueType) {
@@ -82,7 +82,7 @@ public final class AchievementGrants {
 
     /**
      * The awards for one player of a game with no second account, such as a sabacc table against the house's dealer
-     * (swccg-guild/work#1670): that player's earned rows only.
+     * (ticket 1670): that player's earned rows only.
      */
     public static List<AchievementAward> decideForPlayer(Integer accountId, String tournament, String leagueType,
                                                          int gameId, long earnedAt, List<EarnedAchievement> earned,

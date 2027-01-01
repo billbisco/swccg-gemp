@@ -780,7 +780,7 @@ ul.ui-tabs-nav {
     }
 }
 
-/* swccg-guild/work#89: a sabacc table, dressed as the dealer's lair */
+/* ticket 89: a sabacc table, dressed as the dealer's lair */
 .sabacc-dealer-card { position: absolute; top: 8px; right: 12px; z-index: 5;
     display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px;
     background: rgba(0, 0, 0, 0.7); border: 1px solid #e2b15a; color: #f3ecdc; font-size: 12px; }

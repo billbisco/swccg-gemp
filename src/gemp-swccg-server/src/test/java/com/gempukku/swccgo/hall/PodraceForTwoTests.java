@@ -27,7 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** A Podrace between two people (swccg-guild/work#1989). */
+/** A Podrace between two people (ticket 1989). */
 @SuppressWarnings("unchecked")
 public class PodraceForTwoTests {
     private final PlayNowTestServer _server = new PlayNowTestServer();

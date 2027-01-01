@@ -17,7 +17,7 @@ import java.util.Random;
 
 import static org.junit.Assert.*;
 
-/** The Sabacc campaign's achievements (swccg-guild/work#1660): bosses, finishing, never broke, prologue hooks. */
+/** The Sabacc campaign's achievements (ticket 1660): bosses, finishing, never broke, prologue hooks. */
 public class SabaccCampaignAchievementsTests {
     private static final String BOOK = "{"
             + "\"startPurse\":50,"

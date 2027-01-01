@@ -1,4 +1,4 @@
-// Shared GEMP Mobile / Desktop view-switch helper (swccg-guild/work#1962; first adopter: Sabacc #1961).
+// Shared GEMP Mobile / Desktop view-switch helper (ticket 1962; first adopter: Sabacc #1961).
 // Each game stores its own choice per device in localStorage under gempViewMode.<game>:
 // "auto" (default: phones and tablets open in Mobile, computers in Desktop), "mobile", or "desktop".
 // Kept separate from main-table Classic/Art (?view=) and Deck Builder layouts (?layout=).

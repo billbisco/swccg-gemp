@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * Batch b25 (pass 3 species): Mon Calamari, Twi'lek, Gran, Klatooinian, H'nemthe, Toydarian (Watto), Quarren,
- * Pacithhip, Dresselian, Defel and Morseerian, Talz. swccg-guild/work#1714, proposals in
+ * Pacithhip, Dresselian, Defel and Morseerian, Talz. ticket 1714, proposals in
  * achievement-tests/proposals/pass3-species.md. Rows are in catalog-b25.json.
  * <p>
  * Board rows are checked only when one of the player's characters is deployed, and only for that card's owner.

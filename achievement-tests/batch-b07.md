@@ -1,6 +1,6 @@
 # Batch b07: professions
 
-Ticket swccg-guild/work#1684 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1684 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 section "Professions". Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b07.json` (group People).
 Detection: `com.gempukku.swccgo.achievements.modules.Batch07Module`. Tests:
 `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b07/` (shared table `B07Table`, freezing table

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/** What the player menu may show about a name (swccg-guild/work#264, AC6). */
+/** What the player menu may show about a name (ticket 264, AC6). */
 public class PlayerCardTests {
     @Test
     public void kinds() {

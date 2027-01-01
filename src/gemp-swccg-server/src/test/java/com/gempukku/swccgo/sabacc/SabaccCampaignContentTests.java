@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import static org.junit.Assert.*;
 
 /**
- * The Sabacc Campaign's content (swccg-guild/work#1802): the story and chapters (campaign.json), the campaign-only
+ * The Sabacc Campaign's content (ticket 1802): the story and chapters (campaign.json), the campaign-only
  * dealers (campaign-dealers.json) and what they say (campaign-lines.json). Every opponent is a real dealer with a
  * legal 60-card deck for its chapter's variant, every dealer has a line for every event, aliens speak only their own
  * language with a translation, and no line has quote marks. {@code -Dsabacc.campaign.hands=N} also prints each

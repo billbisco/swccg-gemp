@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 15 (swccg-guild/work#1692): starship weapons; space battles, systems and the battles of the films.
+ * Batch 15 (ticket 1692): starship weapons; space battles, systems and the battles of the films.
  * Each row is earned at most once per player per game.
  */
 public final class Batch15Module implements AchievementListener {

@@ -25,7 +25,7 @@ public interface GameHistoryDAO {
 
     /**
      * The account id of the player who sat at the table as {@code tableName} in the game whose replay for that seat is
-     * {@code recordingId} (swccg-guild/work#264). Null when the game or the account is unknown (bots, guests).
+     * {@code recordingId} (ticket 264). Null when the game or the account is unknown (bots, guests).
      */
     default Integer getRecordingOwnerId(String tableName, String recordingId) {
         return null;

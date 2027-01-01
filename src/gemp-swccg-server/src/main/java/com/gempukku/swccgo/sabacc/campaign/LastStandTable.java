@@ -5,7 +5,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
 
 /**
- * Lando's last stand in the campaign's finale (swccg-guild/work#1828; Bill, 25 Dec 2026): once his bank is nearly
+ * Lando's last stand in the campaign's finale (ticket 1828; Bill, 25 Dec 2026): once his bank is nearly
  * broken, the next hand mirrors the prologue. All in, ten against ten, his hands move a little too quickly, and a five
  * becomes a six. This time the player can call it, and the coach says to.
  *

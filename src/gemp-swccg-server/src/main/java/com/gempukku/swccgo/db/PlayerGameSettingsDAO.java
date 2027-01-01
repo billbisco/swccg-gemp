@@ -3,7 +3,7 @@ package com.gempukku.swccgo.db;
 import java.util.Map;
 
 /**
- * Game settings a player saved per setup form and format (swccg-guild/work#135): the options the Play form or the
+ * Game settings a player saved per setup form and format (ticket 135): the options the Play form or the
  * Create Tournament form starts from when that format is picked. Stored on the account so they follow the player.
  */
 public interface PlayerGameSettingsDAO {

@@ -1,6 +1,6 @@
 # Proposals: the ground war
 
-Ticket: swccg-guild/work#1673 (second pass, new achievements for varied and niche Decipher-era decks).
+Ticket: 1673 (second pass, new achievements for varied and niche Decipher-era decks).
 Theme: vehicles and everything that supports them on the ground: walkers, snowspeeders, speeder bikes,
 transports, creature vehicles, matching pilots, Imperial command, troopers, artillery and mines, and the
 big ground battles (Hoth, Endor, Naboo, Tatooine).

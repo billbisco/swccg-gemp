@@ -1,6 +1,6 @@
 # Batch b03: Jabba's court and the Audience Chamber, first half
 
-Ticket swccg-guild/work#1680 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1680 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 section "Jabba's court and the Audience Chamber", achiever rows 1 to 20 in table order: **Favor Of The Court** to
 **Poison Stinger** (last row taken: Poison Stinger; batch b04 starts at row 21, **Monoc**). None of these 20 rows has an
 inverse row. Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b03.json` (group People).

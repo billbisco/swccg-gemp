@@ -96,7 +96,7 @@ public class GameHistoryService {
         return _gameHistoryDAO.getGameHistoryForPlayer(player, start, count);
     }
 
-    /** The account id behind a replay (swccg-guild/work#264), or null. */
+    /** The account id behind a replay (ticket 264), or null. */
     public Integer getRecordingOwnerId(String tableName, String recordingId) {
         Integer owner = _gameHistoryDAO.getRecordingOwnerId(tableName, recordingId);
         return owner != null || _bigGameDAO == null ? owner : _bigGameDAO.getRecordingOwnerId(tableName, recordingId);

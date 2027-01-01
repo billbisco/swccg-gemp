@@ -84,7 +84,7 @@ One table row per achievement, grouped by theme:
 
 ## 6. Sections (catalog `group`)
 
-Approved by Bill 19 Dec 2026 (swccg-guild/work#1707; proposal: [proposals/grouping.md](proposals/grouping.md)).
+Approved by Bill 19 Dec 2026 (ticket 1707; proposal: [proposals/grouping.md](proposals/grouping.md)).
 Every catalog row, retired rows included, has a `group` that is exactly one of these 17 sections. The list lives in
 `AchievementCatalog.SECTIONS` (board order; the wiki page uses the same order), and `AchievementSectionsTests` fails
 on any other name. Do not invent a new group: if nothing fits, use the rules below; a new section needs Bill's OK.

@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Sabacc between two people (swccg-guild/work#1989, #91). */
+/** Sabacc between two people (ticket 1989, #91). */
 @SuppressWarnings("unchecked")
 public class SabaccForTwoTests {
     private final PlayNowTestServer _server = new PlayNowTestServer();

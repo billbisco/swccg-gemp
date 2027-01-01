@@ -21,7 +21,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Endor 8_151 Pitiful Little Band (swccg-guild/work#1668).
+ * Endor 8_151 Pitiful Little Band (ticket 1668).
  *
  * Game text: "If your scout is battling opponent's scout, spy or operative, add one battle destiny. OR If you have a
  * spy or scout at Bunker or any prison, place out of play one captured spy of ability < 3 or captured operative

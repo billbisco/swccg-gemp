@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Sabacc campaign's story and structure (swccg-guild/work#1802), read from resources/sabacc/campaign.json:
+ * The Sabacc campaign's story and structure (ticket 1802), read from resources/sabacc/campaign.json:
  * the prologue, five chapters (each a location, a variant, its regular opponents and a boss, with story pages before
  * and after), the pity grant for a player who goes broke, and the finale (Lando, Light or Dark at random).
  */

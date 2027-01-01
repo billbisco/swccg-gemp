@@ -9,7 +9,7 @@ import org.junit.Test;
 
 
 /**
- * swccg-guild/work#1514 (Bill, 7 Dec 2026): deck validation does not cap the Defensive Shields outside the deck at the
+ * ticket 1514 (Bill, 7 Dec 2026): deck validation does not cap the Defensive Shields outside the deck at the
  * Starting Effect's number (PR #235 had: originals 10, Legacy Virtual 15). The number applies in game only, when the
  * player picks the shields to stack (StartingEffectStackChoiceTests).
  */

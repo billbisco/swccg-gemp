@@ -25,7 +25,7 @@ import java.util.Set;
 
 import static org.junit.Assert.*;
 
-/** Games for more than two players go on after a restart of the server (docs/multiplayer.md, swccg-guild/work#25). */
+/** Games for more than two players go on after a restart of the server (docs/multiplayer.md, ticket 25). */
 public class SeatsSaveTests extends SeatsHallGame {
     private static final GameSaveCodec CODEC = new GameSaveCodec(VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary, SaveBuild.current());
 

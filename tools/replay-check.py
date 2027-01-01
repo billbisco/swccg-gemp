@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser checks of replays (swccg-guild/work#1424). Needs Python Playwright with Chromium; no server.
+"""Browser checks of replays (ticket 1424). Needs Python Playwright with Chromium; no server.
 
     tools/replay-check.py folder [folder for pictures]
 

@@ -1,5 +1,5 @@
 /*
- * The minigames (swccg-guild/work#1988): one list, in the order they are shown, and how one click starts each. A new
+ * The minigames (ticket 1988): one list, in the order they are shown, and how one click starts each. A new
  * minigame is one more entry here. The list should follow what people play the most (the minigame_start statistics);
  * Sabacc stands first.
  */

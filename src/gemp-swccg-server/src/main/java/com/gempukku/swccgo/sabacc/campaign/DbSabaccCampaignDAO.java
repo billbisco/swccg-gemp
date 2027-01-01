@@ -10,7 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * {@link SabaccCampaignDAO} on the {@code sabacc_campaign} table, which it creates when missing (swccg-guild/work#1802).
+ * {@link SabaccCampaignDAO} on the {@code sabacc_campaign} table, which it creates when missing (ticket 1802).
  * Rollback is DROP TABLE sabacc_campaign.
  */
 public class DbSabaccCampaignDAO implements SabaccCampaignDAO {

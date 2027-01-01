@@ -1,5 +1,5 @@
 /*
- * Visitors: people who play the minigames and the Sabacc story without an account (swccg-guild/work#1988). Everything a
+ * Visitors: people who play the minigames and the Sabacc story without an account (ticket 1988). Everything a
  * page says to them about accounts is here: the button that is always in sight, the card after a game, and the reminder
  * after a boss. None of it ever stands between a visitor and the next game.
  */

@@ -1,6 +1,6 @@
 # Batch b01: musicians and the Max Rebo Band, Ewoks, Gungans
 
-Ticket swccg-guild/work#1678 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1678 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 sections "Musicians and the Max Rebo Band", "Ewoks" and "Gungans". Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b01.json` (group People). Detection:
 `com.gempukku.swccgo.achievements.modules.Batch01Module`. Tests: `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b01/`

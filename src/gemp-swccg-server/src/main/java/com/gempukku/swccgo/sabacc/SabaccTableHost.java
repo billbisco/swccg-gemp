@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The house at a sabacc table (swccg-guild/work#89): it keeps the punter's money (through a {@link SabaccBank}) and
+ * The house at a sabacc table (ticket 89): it keeps the punter's money (through a {@link SabaccBank}) and
  * gives the dealer a voice. On each table event the dealer says one of their lines from
  * resources/sabacc/dealer-lines.json: a speech bubble on the table page and a line in chat.
  *
@@ -38,7 +38,7 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
 
     /**
      * Something besides the house's money that can choose the dealer's next line: a campaign table says
-     * "bankLow" or "bankBroken" instead of a plain win line (swccg-guild/work#1802).
+     * "bankLow" or "bankBroken" instead of a plain win line (ticket 1802).
      */
     public interface LineCues {
         /** The line key to say instead of {@code key}, or null to keep it. */
@@ -203,7 +203,7 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
 
     private static JSONObject loadLines() {
         JSONObject lines = read("/sabacc/dealer-lines.json");
-        // The campaign's cast has its own file (swccg-guild/work#1802); its dealers are added alongside
+        // The campaign's cast has its own file (ticket 1802); its dealers are added alongside
         JSONObject campaign = read("/sabacc/campaign-lines.json");
         JSONObject dealers = lines.getJSONObject("dealers");
         if (dealers == null) {

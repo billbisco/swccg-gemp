@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Sabacc campaign's playable prologue (swccg-guild/work#1802; Bill, 25 Dec 2026), read from
+ * The Sabacc campaign's playable prologue (ticket 1802; Bill, 25 Dec 2026), read from
  * resources/sabacc/prologue.json: a sequence of scenes (dialogue, backgrounds and transitions the page plays) and
  * scripted tables (rigged hands of real sabacc, with a coach telling the player each move).
  *

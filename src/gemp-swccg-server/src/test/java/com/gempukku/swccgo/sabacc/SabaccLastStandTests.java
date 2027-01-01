@@ -25,7 +25,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 /**
- * Lando's last stand in the campaign's finale (swccg-guild/work#1828; Bill, 25 Dec 2026): the prologue's all-in hand
+ * Lando's last stand in the campaign's finale (ticket 1828; Bill, 25 Dec 2026): the prologue's all-in hand
  * again, 10 against 10, his 5 becomes a 6, and this time the player calls the cheat and wins it all back.
  */
 public class SabaccLastStandTests {

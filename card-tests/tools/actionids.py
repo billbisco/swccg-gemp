@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""actionids.py: find cards that would stop a game because of how they use a GameTextActionId (swccg-guild/work#1737).
+"""actionids.py: find cards that would stop a game because of how they use a GameTextActionId (ticket 1737).
 
 GameConditions throws when a card asks "once per game?" with an id not registered as per game, or searches a pile with
 an id not registered as a pile search. Tests miss it when they never bring the card into play.
