@@ -3580,6 +3580,8 @@ var GempSwccgGameUI = Class.extend({
             this.alertBox.append(this.alertButtons);
 
             $("#main").append(this.alertBox);
+            if (window.GempHotkeys && GempHotkeys.game)
+                GempHotkeys.game.watch();
         }
 
         var dragFunc = function (event) {

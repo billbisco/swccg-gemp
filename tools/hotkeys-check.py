@@ -5,7 +5,8 @@
 
 Opens this checkout's hall.html, deckBuild.html and game.html with a stand-in server, presses real keys, and checks:
 the settings (change, clear, switch off, reload, restore, one player's keys are not another's), conflicts, typing and
-dialogs, and in a game on both tables that Pass and Done have no key at first, act on the open question only, and once.
+dialogs, and in a game on both tables that the keys of the answers (Space or P, Enter, Y and N, the arrows for a number)
+act on the open question only, and once, and that the buttons show them.
 """
 import mimetypes, os, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -40,8 +41,23 @@ def select(number, least=1, most=2):
     return f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_SELECTION" text="Choose cards">' + many("min", [least]) + many("max", [most]) + many("cardId", CARDS) + "</ge>"
 
 
-def yes_no(number):
-    return f'<ge type="D" id="{number}" participantId="me" decisionType="MULTIPLE_CHOICE" text="Draw destiny?">' + many("results", ["Yes", "No"]) + many("defaultIndex", [-1]) + "</ge>"
+def yes_no(number, default=-1, results=("Yes", "No")):
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="MULTIPLE_CHOICE" text="Draw destiny?">' + many("results", results) + many("defaultIndex", [default]) + "</ge>"
+
+
+def integer(number, most=4):
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="INTEGER" text="How much Force to activate?">' + many("min", [0]) + many("max", [most]) + many("defaultValue", [2]) + "</ge>"
+
+
+def reveal(number, least=0):
+    """Cards in a window of their own, as when a pile is searched."""
+    n = len(CARDS)
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="ARBITRARY_CARDS" text="Choose a card to take into hand">' + many("min", [least]) + many("max", [2]) + many("cardId", [f"temp{i}" for i in range(n)]) \
+        + many("blueprintId", [f"1_{i}" for i in CARDS]) + many("selectable", ["true"] * n) + many("testingText", ["null"] * n) + many("backSideTestingText", ["null"] * n) + many("horizontal", ["false"] * n) + "</ge>"
+
+
+def pass_to(number):
+    return select(number, 0, 2).replace("</ge>", many("passTo", ["Han"]) + "</ge>")
 
 
 class Server:
@@ -226,18 +242,31 @@ def settings(kind, name):
         t.key("d")  # used in the lobby, free in the Deckbuilder
         report(f"{name} settings: a key serves again on another screen", t.key_of("deck.save") == "D" and t.visible(".hk-says") == 0)
         page.click("[data-focus='key game.pass']")
+        t.key("q")
+        page.click("[data-focus='key game.pass']")
         t.key("Space")
         page.wait_for_timeout(100)
         report(f"{name} settings: Space can be chosen and does not press the button", t.key_of("game.pass") == "Space" and t.visible(".hk-asking") == 0)
+        page.click("[data-focus='clear game.confirm']")
+        off = t.key_of("game.confirm")
+        page.click("[data-focus='key game.confirm']")
+        t.key("Enter")
+        on = t.key_of("game.confirm")
+        page.click("[data-focus='key game.next']")
+        t.key("Enter")
+        report(f"{name} settings: Enter can be taken from OK and given back, and goes to nothing else", [off, on, t.key_of("game.next")] == ["", "Enter", "N"] and "usual meaning" in page.inner_text(".hk-says"), [off, on])
+        t.key("Escape")
+        page.click("[data-focus='key game.pass']")
+        t.key("q")
         t.load()
         kept = [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass", "hall.chat")]
         t.key("f")
         nothing = t.see("Number(document.activeElement.id === 'hall-filter-text')") == 0
         t.key("d")
-        report(f"{name} settings: kept after a reload, and used", kept == ["D", "", "", "D", "Space", "C"] and nothing and t.visible("#create-table-popup .play-flow-panel") == 1, kept)
+        report(f"{name} settings: kept after a reload, and used", kept == ["D", "", "", "D", "Q", "C"] and nothing and t.visible("#create-table-popup .play-flow-panel") == 1, kept)
         t.server.player = "Leia"
         t.load()
-        report(f"{name} settings: another player in the same browser has their own", [t.key_of("hall.play"), t.key_of("hall.filter"), t.key_of("game.pass")] == ["T", "F", ""])
+        report(f"{name} settings: another player in the same browser has their own", [t.key_of("hall.play"), t.key_of("hall.filter"), t.key_of("game.pass")] == ["T", "F", "Space"])
         t.server.player = "Luke"
         t.load()
         t.see("GempHotkeys.open('edit')")
@@ -249,7 +278,7 @@ def settings(kind, name):
         page.click("[data-focus='restore']")
         t.close()
         t.key("t")
-        report(f"{name} settings: restored to the defaults", [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass")] == ["T", "D", "F", "", ""] and t.visible("#create-table-popup .play-flow-panel") == 1)
+        report(f"{name} settings: restored to the defaults", [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass")] == ["T", "D", "F", "", "Space"] and t.visible("#create-table-popup .play-flow-panel") == 1)
         page.reload()
         t.load()
         page.keyboard.press("?")
@@ -328,8 +357,9 @@ def game(kind, name, view):
     with Page(kind, address, Server([actions(5), actions(6), actions(7), select(8, 1, 3), actions(9), yes_no(10), actions(11), select(12, 0, 2), actions(13)])) as t:
         page, server = t.page, t.server
         ready(t)
-        t.key("Space", "p", "x", "?")
-        report(f"{label}: no key answers the game until one is chosen", server.answers == [] and page.locator(".hk-unset").count() == 3, [server.answers, page.locator(".hk-unset").count()])
+        t.key("?")
+        said = page.inner_text(".hk-reference")
+        report(f"{label}: ? lists the keys of the answers", re.search(r"Pass\s+Space\s+or\s+P", said) and re.search(r"OK or Done\s+Enter", said) and page.locator(".hk-unset").count() == 1, said)
         t.picture(f"{name}-game-{view}-reference-1280")
         t.set("game.pass", "Space")
         t.set("game.confirm", "x")
@@ -388,9 +418,9 @@ def game(kind, name, view):
         t.see("document.activeElement.blur()")
         t.key("x", "Space")
         silent = len(server.answers) == 5
-        t.key("n", "n", "x")
+        t.key("Shift+N", "x")
         page.wait_for_timeout(200)
-        report(f"{label}: Yes or No: only after going to one", silent and server.answers[5:] == ["10:1"], server.answers)
+        report(f"{label}: Yes or No: an own key only after going to one", silent and server.answers[5:] == ["10:1"], server.answers)
         ready(t)
         t.key("i") if view == "original" else None
         t.see("document.activeElement.blur()")
@@ -439,6 +469,158 @@ def game(kind, name, view):
             t.see("document.activeElement.blur()")
             t.key("Space", "x", "n", "x", "Enter")
             report(f"{label}: nothing is sent {what}", server.answers == [] and not t.errors, [server.answers, t.errors])
+
+
+def answers(kind, name, view):
+    """The keys as they are for everybody: nothing was changed in the settings."""
+    label = f"{name} first keys, {view} table"
+    address = "game.html?gameId=1&participantId=me&view=" + view
+    asked = [actions(5), actions(6), select(7, 1, 3), select(8, 0, 2), pass_to(9), yes_no(10), yes_no(11), yes_no(12, 0), yes_no(13, 1, ("Leave", "Stay", "Wait")), integer(14), actions(15), reveal(16), actions(17).replace("</ge>", many("revertEligible", ["true"]) + "</ge>")]
+    with Page(kind, address, Server(asked)) as t:
+        page, server = t.page, t.server
+        ready = lambda: page.wait_for_timeout(700)
+        hint = lambda selector: t.see(f"(() => {{ const e = [...document.querySelectorAll(\"{selector}\")].find((b) => b.offsetWidth); return e ? getComputedStyle(e, '::after').content.replace(/\"/g, '') : 'no button'; }})()")
+        last = lambda: server.answers[-1] if server.answers else None
+        ready()
+        report(f"{label}: Pass shows Space", hint("#Pass") == "Space", hint("#Pass"))
+        t.picture(f"{name}-answers-{view}-pass")
+        t.key("Enter", "y")
+        report(f"{label}: Enter and Y do not pass", server.answers == [], server.answers)
+        # The mouse was on a card: Space still passes
+        card = page.locator("#newTable [data-card].nt-can:visible" if view == "new" else ".card.actionableCard:visible, .card.actionableCardSilent:visible").first
+        if view == "new":
+            t.see("document.activeElement.blur()")
+            box = card.bounding_box()
+            page.mouse.click(box["x"] + box["width"] / 2, box["y"] + 8)
+            page.wait_for_timeout(200)
+            t.key("Escape")
+            report(f"{label}: a click on a card does not leave the keyboard there", t.see("document.activeElement === document.body"), t.see("document.activeElement.outerHTML.slice(0, 90)"))
+        if not server.answers:
+            if hint("#Pass") == "no button":  # the click chose a card: back
+                page.click("#ClearSelection")
+            t.key("Space")
+            page.wait_for_timeout(100)
+        report(f"{label}: Space passes once", server.answers == ["5:"], server.answers)
+        ready()
+        t.key("n")
+        page.wait_for_timeout(100)
+        report(f"{label}: with a card in focus Pass shows P", hint("#Pass") == "P", hint("#Pass"))
+        t.picture(f"{name}-answers-{view}-pass-card")
+        t.key("p")
+        page.wait_for_timeout(100)
+        report(f"{label}: P passes then", server.answers == ["5:", "6:"], server.answers)
+        ready()
+        t.see("document.activeElement.blur()")
+        t.key("Space", "Enter")
+        none = len(server.answers) == 2
+        t.key("n")
+        page.keyboard.press("Enter")
+        page.keyboard.press("Enter")  # doubled: neither taken back nor sent
+        page.wait_for_timeout(500)
+        picked = t.see("document.querySelectorAll('.selectedCard').length")
+        shows = hint("#Done")
+        t.picture(f"{name}-answers-{view}-done")
+        still = len(server.answers) == 2
+        page.keyboard.down("Enter")
+        for _ in range(12):  # held until after the next question came
+            page.keyboard.down("Enter")
+            page.wait_for_timeout(80)
+        page.keyboard.up("Enter")
+        report(f"{label}: Enter chooses a card, then presses Done, once", none and picked == 1 and still and shows == "Enter" and len(server.answers) == 3 and re.match(r"7:1[123]$", last()) is not None, [none, picked, still, shows, server.answers])
+        page.wait_for_timeout(300)  # the new table gives the focus back to the card first
+        t.see("document.activeElement.blur()")
+        t.key("Space")
+        before = len(server.answers)
+        t.key("Enter")
+        page.wait_for_timeout(100)
+        report(f"{label}: Done with nothing chosen is Enter, not Space", before == 3 and last() == "8:", server.answers)
+        ready()
+        t.picture(f"{name}-answers-{view}-pass-to")
+        shows = hint("#Done")
+        t.key("Enter")
+        before = len(server.answers)
+        t.key("Space")
+        page.wait_for_timeout(100)
+        report(f"{label}: Pass to the next one is Space, not Enter", before == 4 and shows == "Space" and last() == "9:", [before, shows, server.answers])
+        ready()
+        shows = [hint(".ui-dialog [data-hk=yes]"), hint(".ui-dialog [data-hk=no]")]
+        t.picture(f"{name}-answers-{view}-yes-no")
+        t.key("Enter", "Space")
+        before = len(server.answers)
+        t.key("y")
+        t.key("n")  # at once: it was for the question before
+        page.wait_for_timeout(100)
+        report(f"{label}: Yes or No with Y, not with Enter or Space", before == 5 and shows == ["Y", "N"] and server.answers[5:] == ["10:0"], [before, shows, server.answers])
+        ready()
+        page.keyboard.press("n")
+        page.wait_for_timeout(100)
+        report(f"{label}: and No with N", server.answers[6:] == ["11:1"], server.answers)
+        ready()
+        at = t.see("document.activeElement.nodeName")
+        t.picture(f"{name}-answers-{view}-yes-no-list")
+        t.key("Enter")
+        before = len(server.answers)
+        t.key("n")
+        page.wait_for_timeout(100)
+        report(f"{label}: Yes or No as a list: N, not Enter", before == 7 and last() == "12:1", [at, before, server.answers])
+        ready()
+        t.picture(f"{name}-answers-{view}-list")
+        shows = hint(".ui-dialog [data-hk=confirm]")
+        t.key("y")
+        before = len(server.answers)
+        t.key("ArrowDown", "Enter")
+        page.wait_for_timeout(100)
+        report(f"{label}: a list of answers: Enter is OK", before == 8 and shows == "Enter" and last() == "13:2", [before, shows, server.answers])
+        ready()
+        t.key("ArrowUp", "ArrowDown", "ArrowDown", "ArrowDown")
+        t.picture(f"{name}-answers-{view}-number")
+        page.keyboard.down("ArrowUp")
+        for _ in range(8):
+            page.keyboard.down("ArrowUp")
+        page.keyboard.up("ArrowUp")
+        t.key("ArrowDown", "Enter")
+        page.wait_for_timeout(100)
+        report(f"{label}: a number with the arrows, a held one goes on to the end; Enter is OK", last() == "14:3", server.answers)
+        ready()
+        # A focused button is the browser's: once, and not in the first moment of a question
+        t.see("$('#Pass').focus()")
+        page.keyboard.press("Space")
+        page.wait_for_timeout(100)
+        t.see("$('#Pass').focus()")
+        page.keyboard.press("Enter")
+        page.keyboard.press("Space")
+        page.wait_for_timeout(150)
+        report(f"{label}: Space on the focused Pass button passes once, and the next question waits", server.answers[10:] == ["15:"], server.answers)
+        ready()
+        t.picture(f"{name}-answers-{view}-window")
+        t.key("Space")
+        before = len(server.answers)
+        t.key("n")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(500)
+        picked = t.see("$('.ui-dialog:visible .selectedCard').length")
+        t.picture(f"{name}-answers-{view}-window-chosen")
+        t.key("Enter")
+        page.wait_for_timeout(100)
+        report(f"{label}: cards in a window: Enter chooses one, then Done; Space does nothing", before == 11 and picked == 1 and server.answers[11:] == ["16:temp0"], [before, picked, server.answers])
+        ready()
+        t.picture(f"{name}-answers-{view}-revert")
+        t.key("Enter")
+        t.see("document.activeElement.blur()")
+        t.see("ui.replayMode = true")
+        t.key("Space", "p", "Enter")
+        t.see("ui.replayMode = false")
+        report(f"{label}: nothing in a replay", len(server.answers) == 12, server.answers)
+        t.see("GempHotkeys.hotkeys.setOn(false)")
+        t.see("document.activeElement.blur()")
+        t.key("Space", "p", "Enter")
+        report(f"{label}: switched off, nothing answers and no button shows a key", len(server.answers) == 12 and hint("#Pass") in ("none", "normal"), [server.answers, hint("#Pass")])
+        report(f"{label}: no script error", not t.errors, t.errors)
+    for seat in ("someone",):
+        server = Server([], seat=seat)
+        with Page(kind, address, server) as t:
+            t.key("Space", "p", "Enter", "y", "n", "ArrowUp")
+            report(f"{label}: nothing is sent for a watcher", server.answers == [] and not [s for s in server.sent if "decisionId" in s[1]] and not t.errors, [server.answers, t.errors])
 
 
 def layouts(kind, name):
@@ -491,6 +673,7 @@ def main():
             deck(kind, name)
             for view in ("original", "new"):
                 game(kind, name, view)
+                answers(kind, name, view)
             if name == "chromium":
                 layouts(kind, name)
             phone(kind, name)
