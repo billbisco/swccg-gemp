@@ -4,7 +4,7 @@ import java.util.Random;
 
 /** The words of a Senate Battle: what the senators, the leaders and the Chair say. The rules do not depend on them; null is silence. */
 public interface SenateBattleScript {
-    /** What a politician says about itself: "deploy", "battle", "whipped", "cross", "lobbied", "forfeit", "win" or "lose". */
+    /** What a politician says about itself: "deploy", "battle", "cross", "lobbied", "forfeit", "win" or "lose". */
     default String speaker(SenateBattleTable table, String event, Senator speaker, Random random) {
         return null;
     }
@@ -31,11 +31,6 @@ public interface SenateBattleScript {
 
     /** What the winner of the battle shouts, by the position that has won. */
     default String closing(SenateBattleTable table, Motion motion, Position position, Politician speaker, Random random) {
-        return null;
-    }
-
-    /** What a senator says who crosses the floor on this motion because of its conscience. */
-    default String torn(SenateBattleTable table, Motion motion, Senator senator, Random random) {
         return null;
     }
 

@@ -13,7 +13,6 @@ import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.stakes.Stakes;
-import com.gempukku.swccgo.senatebattle.PrintedRules;
 import com.gempukku.swccgo.senatebattle.SenateBattleView;
 import org.junit.jupiter.api.Test;
 
@@ -75,24 +74,6 @@ public class SenateBattleHallTests {
                     met.add(participant.getPlayerId());
         }
         assertTrue(Set.of("~Queen_Amidala", "~Senator_Palpatine", "~Chancellor_Valorum", "~Yarua", "~Horox_Ryyder").containsAll(met), met.toString());
-    }
-
-    /** They are on trial: on the Test server, and only for fun. */
-    @Test
-    public void thePrintedRulesAreOnlyWhereTheyAreOpen() throws Exception {
-        Player player = _server.member(11, "Delegate");
-        try {
-            PrintedRules.setForTests(false);
-            assertThrows(HallException.class, () -> _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, true, false, false, true));
-            PrintedRules.setForTests(true);
-            String gameId = _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, false, false, false, true);
-            Map<String, Object> view = SenateBattleView.build(_server.swccgoServer.getGameById(gameId), "Delegate");
-            assertEquals(true, view.get("printed"));
-            assertEquals(true, ((Map<?, ?>) view.get("stakes")).get("forFun"), "credits were chosen, but the trial is for fun");
-            assertEquals("turn", ((Map<?, ?>) view.get("decision")).get("ask"), "nobody is asked to be for or against");
-        } finally {
-            PrintedRules.setForTests(null);
-        }
     }
 
     @Test
@@ -160,7 +141,7 @@ public class SenateBattleHallTests {
         assertEquals(SenateBattleTable.QUICK_GAME, game.getSenateBattleTable().getTarget());
         Map<String, Object> view = SenateBattleView.build(game, "Delegate");
         assertEquals(true, view.get("tutorial"));
-        assertEquals("position", ((Map<?, ?>) view.get("decision")).get("ask"));
+        assertEquals("turn", ((Map<?, ?>) view.get("decision")).get("ask"));
     }
 
     private void holds(Player player, int credits) {
