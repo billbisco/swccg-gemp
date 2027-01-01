@@ -91,7 +91,7 @@ var AsteroidLogic = (function () {
     function sectorAhead(next) {
         for (var i = 0; i < (next || []).length; i++)
             if (next[i].sector)
-                return i === 0 ? "Asteroid Field is on top of your deck!" : "Asteroid Field: " + i + (i === 1 ? " card" : " cards") + " above it";
+                return i === 0 ? "Asteroid Field is on top of your deck!" : "Asteroid Field: " + i + " above it";
         return null;
     }
 
@@ -99,7 +99,7 @@ var AsteroidLogic = (function () {
     function returnedAhead(next) {
         for (var i = 0; i < (next || []).length; i++)
             if (next[i].returned && !next[i].sector && next[i].destiny == null)
-                return i === 0 ? "A card they put back is on top!" : "A card they put back: " + i + (i === 1 ? " card" : " cards") + " above it";
+                return i === 0 ? "Card put back: on top!" : "Card put back: " + i + " above it";
         return null;
     }
 

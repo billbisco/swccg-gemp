@@ -38,9 +38,9 @@ const unknown = {destiny: null}, sector = {destiny: 0, sector: true, title: 'Ast
 assert.deepStrictEqual(L.track([unknown, sector, hidden, five], 10).map((c) => c.kind), ['unknown', 'sector', 'returned', 'known']);
 assert.strictEqual(L.track([unknown, sector, hidden], 2).length, 2);
 assert.strictEqual(L.sectorAhead([sector]), 'Asteroid Field is on top of your deck!');
-assert.strictEqual(L.sectorAhead([five, sector]), 'Asteroid Field: 1 card above it');
+assert.strictEqual(L.sectorAhead([five, sector]), 'Asteroid Field: 1 above it');
 assert.strictEqual(L.sectorAhead([five, unknown]), null);
-assert.strictEqual(L.returnedAhead([five, unknown, hidden]), 'A card they put back: 2 cards above it');
+assert.strictEqual(L.returnedAhead([five, unknown, hidden]), 'Card put back: 2 above it');
 assert.strictEqual(L.returnedAhead([five]), null);
 
 assert.strictEqual(L.why('Boba Fett wins: Red 5 is shot down.'), 'Red 5 is shot down.');
