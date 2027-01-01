@@ -504,6 +504,11 @@ var SabaccTablePage = (function () {
         var points = this.$(".sb-their-points");
         if (!points.length)
             points = ($("#sabacc-stage").addClass("sb-people"), $("<div class='sb-their-points'></div>").insertAfter(this.$(".sb-status")));
+        if (!this.clockOn && v.role === "punter") {
+            var that = this;
+            this.clockOn = true;
+            ForTwo.clock(function () { return that.view; }, t.dealer);
+        }
         points.text((t.seat ? "Plays as " + t.seat + " · " : "") + this.money(v.theirBalance || 0, v.currency));
     };
 

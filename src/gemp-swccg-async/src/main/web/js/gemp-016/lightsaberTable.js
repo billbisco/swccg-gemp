@@ -1160,7 +1160,10 @@ var LightsaberTablePage = (function () {
         v.duelists.forEach(function (d) { that.blades[d.seat] = d.blade; });
         this.people = ForTwo.people(v.duelists);
         root.classList.toggle("ls-watching", !this.playingSeat);
-        if (this.people) ForTwo.chat(root, "ls", function () { that.panel("chat", true); });
+        if (this.people && this.playingSeat) {
+            ForTwo.chat(this.root, "ls", v.duelists[1].seat, function () { that.panel("chat", true); });
+            ForTwo.clock(function () { return that.view; }, v.duelists[1].seat);
+        }
         document.title = "Lightsaber Combat: " + v.duelists.map(L.shortName).join(" against ");
         this.scene.setSites(((v.info && v.info.sites) || []).map(function (s) { return { url: s.image, air: L.airOf(s.title) }; }));
         this.scene.setDuelists(v.duelists.map(function (d, i) {

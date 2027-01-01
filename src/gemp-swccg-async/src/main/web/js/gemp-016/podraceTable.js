@@ -612,7 +612,10 @@ var PodraceTablePage = (function () {
         this.racing = v.role === "racer";
         this.people = ForTwo.people(v.racers);
         this.root.classList.toggle("pr-watching", !this.racing);
-        if (this.people) ForTwo.chat(this.root, "pr", function () { that.panel("chat", true); });
+        if (this.people && this.racing) {
+            ForTwo.chat(this.root, "pr", v.racers[1].seat, function () { that.panel("chat", true); });
+            ForTwo.clock(function () { return that.view; }, v.racers[1].seat);
+        }
         document.title = "Podrace: " + v.racers.map(function (r) { return r.name; }).join(" against ");
         this.scene.setCourse(((v.info && v.info.course) || []).map(function (c) { return c.image; }));
         this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base }; }));

@@ -151,7 +151,7 @@ var Friend = {
     /** The pictures to choose from; without: one that is taken. */
     choices: function (game, without) {
         var box = $("<fieldset class='fr-tables'></fieldset>").append($("<legend class='visitor-hidden'></legend>").text(game.legend)), first = true;
-        var taken = $.grep(game.choices, function (one) { return one.id === without; })[0];
+        var before = this.last(), taken = $.grep(game.choices, function (one) { return one.id === without; })[0];
         $.each(game.choices, function (i, one) {
             // (with sides, the guest takes the other one)
             if (taken && (one === taken || (one.side && one.side === taken.side)))
@@ -163,7 +163,20 @@ var Friend = {
                 .append($("<span></span>").append($("<img alt=''>").attr("src", one.image)).append(words)));
             first = false;
         });
+        if (before)
+            box.find("input").filter(function () { return this.value === before; }).prop("checked", true);
         return box.addClass("fr-of-" + box.children("label").length);
+    },
+
+    /** What was chosen the last time at this game, kept in this browser. */
+    last: function (choice) {
+        try {
+            if (choice)
+                window.localStorage.setItem("friendChoice." + this.gameId, choice);
+            return window.localStorage.getItem("friendChoice." + this.gameId);
+        } catch (e) {
+            return null; // storage is blocked: the first one is chosen
+        }
     },
 
     // ---- the host
@@ -176,6 +189,7 @@ var Friend = {
         this.box.append("<label class='fr-open fr-anybody'><input type='checkbox'> Anybody may sit down, not just my friend</label>")
             .append($("<button type='button' class='mg-btn fr-big'>Get my link</button>").on("click", function () {
                 var button = $(this).prop("disabled", true);
+                that.last(tables.find("input:checked").val());
                 $.ajax({
                     type: "POST", url: GEMP_SERVER + "/friend/open", dataType: "json", timeout: 20000,
                     data: { game: that.gameId, table: tables.find("input:checked").val() + (that.box.find(".fr-long input").prop("checked") ? "-long" : ""), open: that.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
@@ -262,6 +276,8 @@ var Friend = {
         if (seat.hostThere)
             this.box.append($("<button type='button' class='mg-btn fr-big'></button>").text(game.sit).on("click", function () {
                 var button = $(this).prop("disabled", true);
+                if (mine)
+                    that.last(mine.find("input:checked").val());
                 $.ajax({
                     type: "POST", url: GEMP_SERVER + "/friend/" + encodeURIComponent(seat.code) + "/join", dataType: "json", timeout: 30000,
                     data: { choice: mine ? mine.find("input:checked").val() : "" },
