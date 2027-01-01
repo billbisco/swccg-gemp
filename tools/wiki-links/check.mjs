@@ -21,6 +21,8 @@ for (const line of fs.readFileSync(path.join(cards, 'resources/blueprintMapping.
 }
 const images = fs.readFileSync(path.join(root, 'src/gemp-swccg-async/src/main/web/js/gemp-016/cards/CardImages.js'), 'utf8');
 for (const m of images.matchAll(/["'](\d+_\d+ai)["']\s*:/g)) ids.add(m[1]);
+// The cards of a story campaign that is not open yet have no article. Take this out when it opens (docs/story-campaign.md).
+for (const id of ids) if (id.startsWith('502_')) ids.delete(id);
 if (ids.size < 7000) throw new Error(`Only ${ids.size} card ids found: is this a full checkout?`);
 
 async function api(params) {

@@ -8,7 +8,10 @@ SWCCG games against the bot. The page is `story-campaign.html`; the Hall's "Ligh
 Until `"ready": true` is set in `light-prologue.json`, the campaign is open only on the Test server (and on a local one started with
 `GEMP_WATCH_SCENARIOS=true`). On Play the server answers "not found" to everybody but administrators, also by the page's address: no button
 in the Hall, and no campaign achievements on the achievements board. Its formats have `"listed": false`, so they are in no list of formats
-on any server.
+on any server. The campaign's cards (set 502) have no text outside its games.
+
+When it opens: give `502_1` and `502_2` their wiki articles and take their exception out of `tools/wiki-links/check.mjs`, and add the
+seven achievements to the wiki's Achievements page.
 
 ## Where things are
 
