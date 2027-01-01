@@ -20,8 +20,11 @@ public final class SavedPickerSettings {
     public static final String HALL = "hall";
     /** The deck picker: per format (and side, for a tournament) the last deck used, "mine:name" or "library:name". */
     public static final String DECKS = "decks";
-    /** The format the deck builder opens on: {@code open} is "last" or "chosen", {@code last} the one last used there, {@code format} the chosen one. */
+    /** The format the deck builder opens on: {@code last}, the one last used there. {@code open} and {@code format} come from pages that are still open. */
     public static final String DECK_BUILDER = "deckbuilder";
+    /** The format each deck was last saved with in the deck builder: the name of the deck and a code. */
+    public static final String DECK_FORMATS = "deckformats";
+    private static final int MAX_DECK_FORMATS = 100;
     private static final int MAX_RECENT = 5;
     private static final int MAX_DECKS = 40;
     private static final int MAX_TEXT = 60;
@@ -39,6 +42,8 @@ public final class SavedPickerSettings {
     public static String normalize(SwccgoFormatLibrary formats, String picker, Map<String, String> raw) {
         if (DECKS.equals(picker))
             return lastDecks(raw);
+        if (DECK_FORMATS.equals(picker))
+            return deckFormats(formats, raw);
         JsonObject json = new JsonObject();
         for (Map.Entry<String, String> entry : raw.entrySet()) {
             String value = entry.getValue() == null ? "" : entry.getValue();
@@ -69,6 +74,18 @@ public final class SavedPickerSettings {
             if (!entry.getKey().matches("[A-Za-z0-9_@. -]{1,80}") || entry.getValue() == null || !entry.getValue().matches("(mine|library):.+"))
                 throw new IllegalArgumentException("Not a deck of a format: " + entry.getKey());
             json.addProperty(entry.getKey(), DeckTags.plain(entry.getValue(), MAX_TEXT));
+        }
+        return json.toString();
+    }
+
+    /** The last ones are the newest. A deck that was renamed or deleted elsewhere does no harm here and is dropped in time. */
+    private static String deckFormats(SwccgoFormatLibrary formats, Map<String, String> raw) {
+        JsonObject json = new JsonObject();
+        int skip = raw.size() - MAX_DECK_FORMATS;
+        for (Map.Entry<String, String> entry : raw.entrySet()) {
+            String code = formatCodes(formats, entry.getValue(), 1);
+            if (skip-- <= 0 && !code.isEmpty() && entry.getKey().length() <= MAX_TEXT)
+                json.addProperty(entry.getKey(), code);
         }
         return json.toString();
     }

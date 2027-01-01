@@ -17,8 +17,8 @@
 .deckArt:not(.deckTouch) #manageDecks > .ui-button[title="Save deck"] .ui-icon, .deckArt:not(.deckTouch) #manageDecks > .deckChosen .ui-icon { filter: invert(1); }
 .deckArt:not(.deckTouch) #manageDecks > .deckChosen { color: #17130a; background: #ffcc66; }
 .deckArt:not(.deckTouch) #auto-zoom-toggle { float: none; margin: 0; font-size: 0; } .deckArt:not(.deckTouch) #auto-zoom-toggle::after { font-size: 13px; }
-.deckArt #editingDeck { order: -2; flex: 1 0 calc(100% - 140px); font: bold 20px/1.3 Arial, Helvetica, sans-serif; color: #ffcc66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.deckArt:not(.deckTouch) #collectionSelect { order: -1; height: 28px; }
+.deckArt #editingDeck { order: -2; flex: 1 0 calc(100% - 320px); font: bold 20px/1.3 Arial, Helvetica, sans-serif; color: #ffcc66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deckArt:not(.deckTouch) #manageDecks > :is(#collectionSelect, #deckLayout) { order: -1; height: 28px; margin: 0; }
 .deckArt #wikiDeckNotice { padding-block: 5px; max-height: 64px; font-size: 13px; }
 
 /* adding by name, and how the deck is shown */

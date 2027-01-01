@@ -198,6 +198,7 @@ public final class SenateBattleView {
         c.put("blueprintId", id);
         c.put("title", card.getBlueprint().getTitle());
         c.put("destiny", card.getBlueprint().getDestiny());
+        c.put("barred", side.barredAsUnique(card));
         Politician politician = Politician.forBlueprint(id);
         Tactic tactic = Tactic.forBlueprint(id);
         if (politician != null) {

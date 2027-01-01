@@ -74,7 +74,7 @@ class DeckArt {
         const finder = $("<button type='button' title='Tournament decks and other public decks' data-word='Find decks' class='artOnly'><span class='ui-icon ui-icon-search'></span></button>").button();
         finder.click(() => this.ui.openDeckFinder(false));
         this.ui.manageDecksDiv.children("[title='Sample decks']").after(finder);
-        $("#auto-zoom-toggle", this.ui.manageDecksDiv).attr("data-word", "Zoom");
+        $("#auto-zoom-toggle", this.ui.manageDecksDiv).attr({"data-word": "Zoom", "data-tip": "Large picture of the card under the mouse"});
         const find = this.ui.findInDeck;
         if (find && !find.button) {   // a line of its own in the other layouts, here behind a button as on a touch screen
             find.button = $("<button type='button' title='Find in this deck' data-word='Find in deck' class='artOnly' aria-expanded='false'><span class='ui-icon ui-icon-zoomin'></span></button>").button().click(() => find.toggle());

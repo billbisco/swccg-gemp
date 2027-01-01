@@ -30,6 +30,11 @@ assert.strictEqual(L.brings(yarua, "torn"), 2);
 assert.strictEqual(L.price(3), "3 Force");
 assert.strictEqual(L.price(0), "Free");
 
+assert.strictEqual(L.barred({ barred: "played", when: "In your turn" }).title, "One each turn");
+assert.strictEqual(L.barred({ when: "In the battle" }).title, "In the battle");
+assert.strictEqual(L.barred({ when: "In your turn or in the battle" }), null);
+assert.strictEqual(L.barred({ when: "In your turn", politician: {} }), null);
+
 //test4: where the motion works against its issue, a friend of the issue is against the motion
 var turned = Object.assign({}, MOTION, { pro: "against" });
 assert.strictEqual(L.stance(Object.assign({}, yarua, { agendas: [] }), turned, "against"), "message");

@@ -16,13 +16,29 @@ def cards(server):
     return [q.get("filter", "") for m, path, q, f in server.asked if path.startswith("/collection/")]
 
 
+HOLD = """Object.defineProperty(window, 'GempSwccgDeckBuildingUI', {configurable: true, set(real) {
+    const held = function () { return window.UI = new real(...arguments); };
+    held.prototype = real.prototype;
+    Object.defineProperty(window, 'GempSwccgDeckBuildingUI', {value: held, writable: true}); }})"""
+
+
+class Holding:
+    def __init__(self, browser):
+        self.browser = browser
+
+    def new_page(self, **more):
+        page = self.browser.new_page(**more)
+        page.add_init_script(HOLD)
+        return page
+
+
 def main():
     with sync_playwright() as p:
         browser, server = p.chromium.launch(), hall.Server()
 
         def visit(url="deckBuild.html", **more):
             server.asked.clear()
-            return hall.open_page(browser, server, url, **more)
+            return hall.open_page(Holding(browser), server, url, **more)
 
         def choose(page, code, select="formatSelect"):
             """As a player does: in the list of the picker."""
@@ -44,7 +60,7 @@ def main():
 
         page = visit()
         hall.check("nothing saved: opens as always, cards asked for once, nothing written", page.evaluate(FORMAT) == "anything_goes" and len(cards(server)) == 1 and not server.saved, [page.evaluate(FORMAT), cards(server), server.saved])
-        hall.check("it says what it opens on", page.locator(".startFormat summary").text_content() == "Opens on: the last format I used")
+        hall.check("there is nothing to set about it", page.locator(".startFormat").count() == 0)
         hall.picture(page, "closed-1280")
         choose(page, "classic")
         page.wait_for_timeout(600)
@@ -65,48 +81,76 @@ def main():
         hall.check("the cross is back with a format", page.locator("#formatSelect ~ .sp-clear").is_visible())
         hall.picture(page, "clear-1280")
 
-        page.click(".startFormat summary")
-        page.check(".startFormat input[value=chosen]")
-        choose(page, "legacy", "startFormatSelect")
-        page.wait_for_timeout(800)
-        hall.check("choosing the default leaves this visit's format alone", page.evaluate(FORMAT) == "jawa" and server.saved["picker|deckbuilder"] == {"open": "chosen", "format": "legacy", "last": "jawa"}, server.saved)
-        hall.picture(page, "setting-1280")
-        fits = page.evaluate("() => { const t = document.querySelector('#filterTable').getBoundingClientRect(), c = document.querySelector('#normal-collection .card, #normal-collection').getBoundingClientRect(); return [t.bottom, c.top, document.querySelector('.startFormat').getBoundingClientRect().height]; }")
-        hall.check("the cards move down below the opened setting", fits[2] > 50 and fits[1] >= fits[0] - 12, fits)
+        def opened(page, name, format=None):
+            """A deck as the server sends it is opened."""
+            page.evaluate("""([name, format]) => UI.setupDeck(new DOMParser().parseFromString("<deck" + (format ? " format='" + format + "'" : "") + "><card blueprintId='1_19' title='Luke'/></deck>", "text/xml"), name, false)""", [name, format])
+            page.wait_for_timeout(500)
+
+        server.saved["picker|deckformats"] = {"My Ewoks": "ewok", "Gone": "gone_format"}
         leave(page)
         page = visit()
-        hall.check("AC1: opens on the chosen default", page.evaluate(FORMAT) == "legacy" and page.locator(".startFormat summary").text_content() == "Opens on: Legacy", page.evaluate(FORMAT))
-        hall.picture(page, "ac1-default-1280")
-        choose(page, "ewok")
-        page.wait_for_timeout(600)
-        leave(page)
-        page = visit()
-        hall.check("another format for one visit does not change the default", page.evaluate(FORMAT) == "legacy")
-        page.wait_for_timeout(600)
-        page.click(".startFormat summary")
-        page.check(".startFormat input[value=last]")
-        page.wait_for_timeout(600)
-        leave(page)
-        page = visit()
-        hall.check("back to the last format: the one in use then", page.evaluate(FORMAT) == "legacy" and server.saved["picker|deckbuilder"]["open"] == "last", server.saved)
+        asked = len(cards(server))
+        opened(page, "My Ewoks")
+        hall.check("a deck opens with the format it was saved with; its cards are asked for once", page.evaluate(FORMAT) == "ewok" and len(cards(server)) == asked + 1 and "format:ewok" in cards(server)[-1], [page.evaluate(FORMAT), cards(server)])
+        opened(page, "Never saved here")
+        opened(page, "Gone")
+        hall.check("a deck without one leaves the format alone", page.evaluate(FORMAT) == "ewok")
+        opened(page, None, "Legacy")
+        hall.check("a deck of the wiki or an event opens in the format it was played in", page.evaluate(FORMAT) == "legacy", page.evaluate(FORMAT))
+        page.evaluate("UI.startFormat.deckSaved('My Ewoks')")
+        page.wait_for_timeout(500)
+        hall.check("saving a deck keeps the format with it, and it is the newest", list(server.saved["picker|deckformats"].items()) == [("Gone", "gone_format"), ("My Ewoks", "legacy")], server.saved)
+        page.evaluate("UI.startFormat.renamed('My Ewoks', 'My Endor')")
+        page.wait_for_timeout(500)
+        hall.check("a new name keeps it too", server.saved["picker|deckformats"] == {"Gone": "gone_format", "My Endor": "legacy"}, server.saved)
         hall.check("AC3: no deck was written in all this", not [a for a in server.asked if a[0] == "POST" and a[1].startswith("/deck") and a[1] != "/deck/stats"])
+        leave(page)
+        server.saved["picker|deckbuilder"] = {"open": "chosen", "format": "legacy", "last": "jawa"}
+        page = visit()
+        hall.check("a default chosen earlier no longer counts: the last one used opens", page.evaluate(FORMAT) == "jawa", page.evaluate(FORMAT))
         leave(page)
 
         before = dict(server.saved["picker|deckbuilder"])
         page = visit("deckBuild.html?joinFix=1&deckName=My+dark+deck&format=open")
-        hall.check("the deck editor of a table's join screen has no such choice", page.locator(".startFormat").count() == 0 and page.evaluate(FORMAT) == "anything_goes" and server.saved["picker|deckbuilder"] == before)
+        hall.check("the deck editor of a table's join screen keeps nothing", page.evaluate(FORMAT) == "anything_goes" and server.saved["picker|deckbuilder"] == before)
         leave(page)
-        server.saved["picker|deckbuilder"] = {"open": "chosen", "format": "gone_format"}
+        server.saved["picker|deckbuilder"] = {"last": "gone_format"}
         page = visit()
         hall.check("a format that is no longer there: opens as always", page.evaluate(FORMAT) == "anything_goes")
         leave(page)
-        server.saved["picker|deckbuilder"] = {"open": "last", "last": "open"}
+        server.saved["picker|deckbuilder"] = {"last": "open"}
         page = visit("deckBuild.html?product=pack")
         hall.check("a link to a product still works", page.evaluate("$('#productSelect').val()") == "pack" and "product:pack" in cards(server)[-1], cards(server))
         leave(page)
-        page = visit(width=980, height=2120)  # a phone shows this page 980 wide, shrunk to its screen
-        page.click(".startFormat summary")
-        hall.picture(page, "setting-phone-980")
+
+        # the list that folds, on trial
+        page = visit("deckBuild.html?formatlist=fold")
+        page.click("#formatSelect + .sp-button")
+        page.wait_for_timeout(300)
+        labels = lambda: page.locator(".sp-list .sp-label").all_text_contents()
+        kinds = ["Decipher", "Virtual Modern", "Virtual Legacy", "Virtual Original", "Sealed and draft", "Novelty"]
+        hall.check("the kinds stand below each other; the one with the chosen format is open", [k for k in kinds if k in labels()] == [k for k in kinds if page.locator(".sp-fold .sp-label", has_text=k).count()] and page.locator(".sp-turned").count() == 1, labels())
+        hall.picture(page, "fold-1280")
+        page.locator(".sp-fold", has_text="Virtual Original").locator(".sp-option").click()
+        hall.check("an arrow opens a kind and the list stays", page.locator(".sp-turned").count() == 2 and any("Original VS" in l for l in labels()), labels())
+        hall.picture(page, "fold-open-1280")
+        page.keyboard.press("ArrowLeft")
+        hall.check("the left arrow key closes it", page.locator(".sp-turned").count() == 1)
+        page.keyboard.press("ArrowRight")
+        hall.check("and the right one opens it", page.locator(".sp-turned").count() == 2)
+        page.locator(".sp-groups button", has_text="Decipher cards only").click()
+        hall.check("a button leaves only the kinds with those cards", page.locator(".sp-fold .sp-label").all_text_contents() == ["Decipher"], page.locator(".sp-fold .sp-label").all_text_contents())
+        page.keyboard.press("Escape")
+        choose(page, "jawa")
+        hall.check("typing finds in closed kinds too", page.evaluate(FORMAT) == "jawa", page.evaluate(FORMAT))
+        page.click("#formatSelect + .sp-button")
+        page.locator(".sp-tool", has_text="Back to the other list").click()
+        hall.check("and back to the other list", page.locator(".sp-fold").count() == 0 and page.locator(".sp-heading").count() > 1)
+        leave(page)
+        page = visit(width=390, height=844, phone=True, url="deckBuild.html?formatlist=fold&layout=art")
+        page.click(".artFormat")
+        page.wait_for_timeout(300)
+        hall.picture(page, "fold-phone")
         leave(page)
         browser.close()
     sys.exit(1 if getattr(hall.check, "failed", False) else 0)
