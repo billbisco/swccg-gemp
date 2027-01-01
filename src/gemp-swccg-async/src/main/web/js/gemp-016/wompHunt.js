@@ -905,6 +905,8 @@ WompHuntPage.prototype.bindDebriefButtons = function () {
     var that = this;
     $("#debrief-replay").bind("click", function () { that.replayMission(); });
     $("#debrief-brief").bind("click", function () { that.openIntro(); });
+    if (window.Visitor)
+        Visitor.ending("#debrief-board", "womphunt");
 };
 
 WompHuntPage.prototype.replayMission = function () {

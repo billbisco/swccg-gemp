@@ -1,0 +1,124 @@
+/*
+ * The minigames (swccg-guild/work#1988): one list, in the order they are shown, and how one click starts each. A new
+ * minigame is one more entry here. The list should follow what people play the most (the minigame_start statistics);
+ * Sabacc stands first.
+ */
+var Minigames = {
+    /** start: what the server needs for a good first game, always for fun. page: where the game is played. more: its choices in the Game Hall. */
+    LIST: [
+        { id: "sabacc", name: "Sabacc", image: "images/sabacc/people/lando-light.jpg", focus: "50% 30%",
+            line: "Lando took everything you own. Win your way back to Cloud City, one table at a time.",
+            teaches: "sabacc, wild cards, clone cards and how to win back your credits",
+            url: "/sabacc/table", start: { dealer: "rkik", deckChoice: "sabacc", stakes: "fun" }, page: "sabacc.html", more: "hall.html" },
+        { id: "podrace", name: "Podracing", image: "images/podrace/race-anakin.webp", focus: "50% 50%",
+            line: "Win the most race destiny, turn after turn, and cross the line first.",
+            teaches: "Podracing, damaged Podracers and not to anger a Dug",
+            url: "/podrace/race", start: { racer: "anakin", opponent: "sebulba", stakes: "fun" }, page: "podrace.html", more: "hall.html?podrace=1" },
+        { id: "lightsaber", name: "Lightsaber Combat", image: "images/lightsaber/duelist-vader.webp", focus: "50% 42%",
+            line: "Track your destinies and defeat your opponent.",
+            teaches: "tracking destiny, lightsaber combat, dueling and weapon targeting",
+            url: "/lightsaber/duel", start: { duelist: "luke", opponent: "vader", quick: "true", stakes: "fun" }, page: "lightsaber.html", more: "hall.html?lightsaber=1" },
+        { id: "womphunt", name: "Womp Hunt", image: "images/womphunt/t-16.jpg", focus: "50% 50%",
+            line: "Take a T-16 through Beggar's Canyon and get the womp rats before they get the farmers.",
+            teaches: "creatures don't attack vehicles, and ferocity destiny draws",
+            url: "/wompHunt/open", start: { seats: "1" }, page: "wompHunt.html", more: "hall.html" },
+        { id: "senate", name: "Senate Politics", image: "images/senate/palpatine.webp", focus: "50% 20%",
+            line: "Win the vote. Bribes are part of the game.",
+            teaches: "politics, Senate battles, attrition and battle damage",
+            url: "/senatebattle/start", start: { leader: "amidala", opponent: "lottdod", quick: "true", tutorial: "true", stakes: "fun" }, page: "senate-battle.html", more: "hall.html?senate=1" }
+    ],
+
+    byId: function (id) {
+        for (var i = 0; i < Minigames.LIST.length; i++)
+            if (Minigames.LIST[i].id === id)
+                return Minigames.LIST[i];
+        return null;
+    },
+
+    /** The page of a started game, from the server's answer; null when it did not start. */
+    gamePage: function (game, body) {
+        if (body && body.matchId)
+            return game.page + "?matchId=" + encodeURIComponent(body.matchId);
+        return body && body.gameId ? game.page + "?gameId=" + encodeURIComponent(body.gameId) : null;
+    },
+
+    /** Starts a game and opens its page; failed(text) when that did not work. */
+    play: function (game, failed) {
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + game.url, data: game.start, dataType: "json", timeout: 30000,
+            success: function (body) {
+                var page = Minigames.gamePage(game, body);
+                if (page)
+                    window.location.href = page;
+                else
+                    failed(body && body.error || game.name + " could not be started.");
+            },
+            error: function () { failed(game.name + " could not be started. Try again in a moment."); }
+        });
+    },
+
+    // ---- minigames.html
+
+    /** Draws the list and reads what the address asks for: ?play=podrace starts one at once, ?welcome=1 greets a new account. */
+    show: function (box) {
+        var wanted = Minigames.byId(getUrlParam("play"));
+        if (getUrlParam("welcome") != null)
+            $("h1").text("You're in. What do you want to play?");
+        for (var i = 0; i < Minigames.LIST.length; i++)
+            box.append(Minigames.tile(Minigames.LIST[i], i === 0));
+        Visitor.visit(function (who) {
+            var guest = who == null || who.guest;
+            $(".mg-guest").prop("hidden", !guest);
+            $(".mg-member").prop("hidden", guest);
+            $(".mg-days").text(who && who.days || 15);
+            if (who == null) {
+                Minigames.say("The server could not be reached. Try again in a moment.");
+                return;
+            }
+            if (!who.guest && !who.loggedIn)
+                $(".mg-list button, .mg-story").prop("disabled", true);
+            if (wanted)
+                $("#mg-" + wanted.id + " .mg-play").trigger("click");
+            Minigames.story();
+        });
+    },
+
+    /** A story that has begun goes on. */
+    story: function () {
+        $.ajax({
+            url: GEMP_SERVER + "/sabacc/campaign", dataType: "json", timeout: 20000,
+            success: function (state) {
+                if (state && state.started)
+                    $(".mg-story").text("Continue the story");
+            }
+        });
+    },
+
+    tile: function (game, first) {
+        var tile = $("<section class='mg-tile'></section>").attr("id", "mg-" + game.id).toggleClass("mg-first", first);
+        tile.append($("<div class='mg-art' role='presentation'></div>").css({ backgroundImage: "url('" + game.image + "')", backgroundPosition: game.focus }));
+        var words = $("<div class='mg-words'></div>").appendTo(tile);
+        words.append($("<h2></h2>").text(game.name)).append($("<p></p>").text(game.line));
+        words.append($("<p class='mg-teaches'></p>").append("<b>Teaches:</b> ").append(document.createTextNode(game.teaches)));
+        var go = $("<div class='mg-go'></div>").appendTo(words);
+        if (game.id === "sabacc")
+            go.append("<a class='mg-btn mg-story' href='campaign.html'>Start the story</a>");
+        go.append($("<button type='button' class='mg-btn mg-play'></button>").text(game.id === "sabacc" ? "Just one table" : "Play")
+            .toggleClass("mg-second", game.id === "sabacc").on("click", function () {
+                var button = $(this).prop("disabled", true);
+                Minigames.say("");
+                Minigames.play(game, function (text) {
+                    button.prop("disabled", false);
+                    Minigames.say(text);
+                });
+            }));
+        return tile;
+    },
+
+    say: function (text) {
+        $(".mg-say").text(text);
+    }
+};
+
+if (typeof module !== "undefined")
+    module.exports = Minigames;

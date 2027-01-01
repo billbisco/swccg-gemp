@@ -18,6 +18,7 @@ Detailed rows (`metrics_event`) are deleted after 90 days. Daily totals (`metric
 |---|---|
 | `visit` | Once for each browser, page and UTC day: `hall`, or `start` (sign-in page and Play now page). The browser keeps the day in its local storage; one that keeps nothing is not counted |
 | `play_click` | A Play now game was started: `frontpage` by the buttons on swccg.com, `direct` on the Play now page |
+| `minigame_start` | A minigame was opened, by an account or a visitor: `sabacc` (each table, also in the story), `podrace`, `lightsaber`, `senate` or `womphunt`. Shows which to put first on the minigames page |
 | `game_start` | A game of the hall with at least one person: the side of the only person or `both`, and the bot, `none`, or `several` (more than two seats) |
 | `turn_reached` | The game got to turn 3, 5 or 10 |
 | `game_end` | `person_won` or `bot_won` with one person in it, `finished` with more, `cancelled` |

@@ -8,6 +8,7 @@ import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.podrace.PodraceRacers;
@@ -50,7 +51,7 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
         if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
             setup(request, responseWriter);
         else if ("/race".equals(uri) && request.method() == HttpMethod.POST)
-            startRace(request, responseWriter);
+            startRace(request, responseWriter, remoteIp);
         else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
             view(request, uri.substring("/view/".length()), responseWriter);
         else
@@ -58,7 +59,7 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
     }
 
     private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
+        Player player = playerOrGuest(request, null);
         List<Map<String, Object>> racers = new ArrayList<>();
         for (PodraceRacers.Racer racer : PodraceRacers.get().all()) {
             Map<String, Object> r = new LinkedHashMap<>();
@@ -71,24 +72,24 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
             r.putAll(racer.pictures());
             racers.add(r);
         }
-        responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("racers", racers, "credits", new CreditPurse(_collections, player, "Podrace").balance())));
+        responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("racers", racers, "credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Podrace").balance()))));
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
         if (mediator == null || mediator.getPodraceTable() == null)
             throw new HttpProcessingException(404);
+        Player player = playerOrGuestAt(request, mediator);
         if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         responseWriter.writeJsonResponse(JSON.toJSONString(PodraceTableView.build(mediator, player.getName()),
                 SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.WriteMapNullValue));
     }
 
-    private void startRace(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void startRace(HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            Player player = playerOrGuest(request, getFormParameterSafely(post, "participantId"));
             String racer = getFormParameterSafely(post, "racer");
             String opponent = getFormParameterSafely(post, "opponent");
             boolean longRace = Boolean.parseBoolean(getFormParameterSafely(post, "longRace"));
@@ -96,7 +97,9 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createPodrace(player, racer, opponent, longRace, forFun, isPrivate));
+                checkGuestStart(player, remoteIp);
+                boolean guest = GuestSeatPlayer.isGuest(player);
+                body.put("gameId", minigameStarted(request, player, remoteIp, "podrace", _hallServer.createPodrace(player, racer, opponent, longRace, forFun || guest, isPrivate || guest)));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

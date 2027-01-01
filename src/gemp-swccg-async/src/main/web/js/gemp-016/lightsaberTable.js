@@ -1632,6 +1632,7 @@ var LightsaberTablePage = (function () {
         links.appendChild(again);
         links.appendChild(hall);
         box.appendChild(links);
+        if (window.Visitor) Visitor.ending(box, "lightsaber");
         box.hidden = false;
         this.q(".ls-help").hidden = true;
         box.tabIndex = -1;
@@ -1812,7 +1813,7 @@ var LightsaberTablePage = (function () {
 
     T.leave = function () {
         var that = this, v = this.view, bet = v && v.stakes && !v.stakes.forFun && v.stakes.bet;
-        if (!this.playingSeat || !v || v.finished) { window.location.href = "hall.html"; return; }
+        if (!this.playingSeat || !v || v.finished) { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; return; }
         var box = clear(this.q(".ls-dialog")), inner = el("div", "ls-dialog-in"), side = el("div", "ls-dialog-side"), go = el("button", "ls-btn ls-btn-danger", "Leave the duel");
         this.panel("", false);
         this.focusBack = null;
@@ -1821,7 +1822,7 @@ var LightsaberTablePage = (function () {
         go.addEventListener("click", function () {
             go.disabled = true;
             that.over = true;
-            var hall = function () { window.location.href = "hall.html"; };
+            var hall = function () { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; };
             that.comm.concede({ "0": hall, "403": hall, "404": hall, "410": hall }, hall);
             setTimeout(hall, 4000);
         });
