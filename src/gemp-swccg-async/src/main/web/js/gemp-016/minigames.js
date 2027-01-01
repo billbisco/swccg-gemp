@@ -14,7 +14,7 @@ var Minigames = {
             line: "Win the most race destiny, turn after turn, and cross the line first.",
             teaches: "Podracing, damaged Podracers and not to anger a Dug",
             url: "/podrace/race", start: { racer: "anakin", opponent: "sebulba", stakes: "fun" }, page: "podrace.html", more: "hall.html?podrace=1" },
-        { id: "lightsaber", name: "Lightsaber Combat", image: "images/lightsaber/duelist-vader.webp", focus: "50% 42%",
+        { id: "lightsaber", name: "Lightsaber Combat", image: "images/lightsaber/maul-with-lightsaber.webp", focus: "45% 50%",
             line: "Track your destinies and defeat your opponent.",
             teaches: "tracking destiny, lightsaber combat, dueling and weapon targeting",
             url: "/lightsaber/duel", start: { duelist: "luke", opponent: "vader", quick: "true", stakes: "fun" }, page: "lightsaber.html", more: "hall.html?lightsaber=1" },
