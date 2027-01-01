@@ -85,10 +85,10 @@ public class SenateBattleHallTests {
             PrintedRules.setForTests(false);
             assertThrows(HallException.class, () -> _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, true, false, false, true));
             PrintedRules.setForTests(true);
-            assertThrows(HallException.class, () -> _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, false, false, false, true));
-            String gameId = _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, true, false, false, true);
+            String gameId = _server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, false, false, false, true);
             Map<String, Object> view = SenateBattleView.build(_server.swccgoServer.getGameById(gameId), "Delegate");
             assertEquals(true, view.get("printed"));
+            assertEquals(true, ((Map<?, ?>) view.get("stakes")).get("forFun"), "credits were chosen, but the trial is for fun");
             assertEquals("turn", ((Map<?, ?>) view.get("decision")).get("ask"), "nobody is asked to be for or against");
         } finally {
             PrintedRules.setForTests(null);
