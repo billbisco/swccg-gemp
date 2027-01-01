@@ -57,8 +57,11 @@ The import reads it as the text of that day (`TextInForce`), by the dates of `Te
 another older text or the current one.
 
 - **Only from older to newer.** The end that GEMP has for a text can be the last day possible. So a text that ended before the event has surely ended; that a text came too early is never sure.
-- **Not in formats of a certain time** ("Premiere - ..." and the like), which have texts of their own, and not in Anything Goes, where a player may choose. When only the year or the month is known
+- **Not in formats of a certain time** ("Premiere - Original VS7" and the like), which have texts of their own, and not in Anything Goes, where a player may choose. When only the year or the month is known
   and the text changed in it, the file is right.
+- **The dated pools of Virtual Modern** ("Premiere - Virtual Set 7": Open as it was, `premiere_vs0` to `premiere_vs27`) are read this way too. They also accept an older text that was in force on a
+  day between their `textsFrom` and `textsUntil`; `occupancyDate` decides which of the replaced and withdrawn cards (701, 702) are legal, and `valid` has the preview cards that could be played before
+  their set came out. So the decks of those events can be played with the cards they had.
 - **Never silently.** Each card is noted (`text` in `notes`), and the deck says so in the finder and in the deck builder.
 - **Why here:** the finder, the button on the wiki page and "Play this deck" all open the deck from the catalogue, the day is known here, and players' own files are read the same way. A server without the
   catalogue opens the files as they are.

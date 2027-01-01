@@ -84,7 +84,7 @@ class FormatPicker {
             const i = (kind.order || []).indexOf(item.code);
             return i < 0 ? 1000 : i;
         };
-        const number = (item) => kind.newestFirst ? (/_(?:ovs|block_)(\d+)(?:_(\d+))?$/.exec(item.code) || []).slice(1).reduce((sum, n, i) => sum + (+n || 0) * (i ? 1 : 100), 0) : 0;
+        const number = (item) => kind.newestFirst ? (/_(?:ovs|vs|block_)(\d+)(?:_(\d+))?$/.exec(item.code) || []).slice(1).reduce((sum, n, i) => sum + (+n || 0) * (i ? 1 : 100), 0) : 0;
         return items.map((item, i) => ({item, i})).sort((a, b) => place(a.item) - place(b.item) || number(b.item) - number(a.item) || a.i - b.i).map((x) => x.item);
     }
 
@@ -102,14 +102,14 @@ class FormatPicker {
         return text ? text.split(",") : [];
     }
 }
-FormatPicker.FAMILIES = ["Current play", "Decipher-era", "Premiere - Decipher sets", "Premiere - Virtual Original", "Premiere - Virtual Block",
+FormatPicker.FAMILIES = ["Current play", "Decipher-era", "Premiere - Decipher sets", "Premiere - Virtual Original", "Premiere - Virtual Block", "Premiere - Virtual Modern",
     "Sealed", "Draft and Cube", "Novelty"];
 // The first kind that names a format, or else its family, has it; the last one takes what is left
 FormatPicker.TREE = [
     {name: "Decipher", note: "Only the cards Decipher printed, 1995 to 2001", families: ["Decipher-era", "Premiere - Decipher sets"],
         sub: (code) => /^premiere|^reflections/.test(code) ? "Up to one set, as played at the time" : "All sets",
         order: ["open_no_virtual", "open_no_virtual_m", "open_no_shields_no_virtual", "classic_no_virtual", "classic_no_virtual_m"]},
-    {name: "Virtual Modern", note: "Adds the Virtual cards of today, since 2014", families: [],
+    {name: "Virtual Modern", note: "Adds the Virtual cards of today, since 2014", families: ["Premiere - Virtual Modern"], newestFirst: true,
         codes: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"], order: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"]},
     {name: "Virtual Legacy", note: "Adds the Virtual cards of 2009 to 2014", families: ["Premiere - Virtual Block"], codes: ["legacy"], order: ["legacy"], newestFirst: true},
     {name: "Virtual Original", note: "Adds the first Virtual cards, 2002 to 2009", families: ["Premiere - Virtual Original"], newestFirst: true},
