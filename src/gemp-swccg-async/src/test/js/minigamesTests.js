@@ -38,6 +38,9 @@ assert.strictEqual(Visitor.comingBack(), null);
 
 const Friend = require(path.join(path.dirname(path.resolve(process.argv[2])), 'friend.js'));
 assert.strictEqual(Friend.link({origin: 'https://swccg.com', pathname: '/play/friend.html'}, 'ABC234'), 'https://swccg.com/play/friend.html?code=ABC234');
-for (const table of Friend.TABLES)
-    assert.ok(fs.existsSync(path.join(web, table.image)), table.image);
+for (const game of Object.values(Friend.GAMES))
+    for (const choice of game.choices)
+        assert.ok(fs.existsSync(path.join(web, choice.image)), choice.image);
+Visitor.comeBackTo('friend.html?game=podrace');
+assert.strictEqual(Visitor.comingBack(), 'friend.html?game=podrace');
 console.log('ok 2');

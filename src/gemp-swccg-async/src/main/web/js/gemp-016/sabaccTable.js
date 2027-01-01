@@ -1563,7 +1563,9 @@ var SabaccTablePage = (function () {
             card.find(".sb-closed-title").text(says.title);
             if (says.line)
                 card.find(".sb-closed-line").text(says.line);
-            card.append("<a class='sb-btn sb-btn-primary' href='friend.html'>Open a new table</a> <a class='sb-btn' href='minigames.html'>More minigames</a>");
+            if (v.role === "punter")
+                card.append($("<a class='sb-btn sb-btn-primary'>Play again</a>").attr("href", "friend.html?again=" + encodeURIComponent(this.gameId)));
+            card.append(" <a class='sb-btn' href='minigames.html'>More minigames</a>");
         } else
             card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
         if (window.Visitor && !v.campaign && !v.prologue)

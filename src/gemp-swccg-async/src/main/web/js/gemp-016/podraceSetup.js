@@ -71,6 +71,7 @@ var PodracePanel = Class.extend({
         this.panel = $("<div id='create-podrace' class='table-form inner-table-form podrace-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Podracing <span class='sabacc-beta-tag podrace-beta-tag'>Beta</span></h1>");
         this.panel.append("<p class='play-subtitle'>Draw race destinies, play pit cards and be the first to finish three laps.</p>");
+        this.panel.append("<p class='play-subtitle'><a href='friend.html?game=podrace'>Race a friend instead</a>: you send a link, they pick a Podracer.</p>");
 
         this.racerCards = $("<div class='podrace-racers' role='radiogroup' aria-label='Your Podracer'></div>");
         this.panel.append($("<div class='podrace-part'></div>").append("<div class='podrace-label'>Your Podracer</div>").append(this.racerCards));

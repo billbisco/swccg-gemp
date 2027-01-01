@@ -57,6 +57,8 @@ var PodraceTablePage = (function () {
     T.q = function (sel) { return this.root.querySelector(sel); };
     T.both = function (fn) { for (var i = 0; i < 2; i++) if (this.view.racers[i]) fn.call(this, this.view.racers[i], i); };
     T.indexOf = function (seat) { return this.view.racers.findIndex(function (r) { return r.seat === seat; }); };
+    /** What to call a racer's player: a person by their own name, the computer by its racer's. */
+    T.who = function (r) { return !r ? "" : r.ai ? r.name : r.seat; };
     T.racer = function (seat) { return this.view.racers[this.indexOf(seat)]; };
 
     T.start = function () {
@@ -608,7 +610,10 @@ var PodraceTablePage = (function () {
     T.dress = function () {
         var that = this, v = this.view;
         this.racing = v.role === "racer";
+        this.people = !v.racers.some(function (r) { return r.ai; });
         this.root.classList.toggle("pr-watching", !this.racing);
+        // Two people: the chat is part of it. Open where it covers nothing, else a mark tells of something new.
+        if (this.people && window.innerWidth >= 1100 && window.innerHeight >= 700) this.panel("chat", true);
         document.title = "Podrace: " + v.racers.map(function (r) { return r.name; }).join(" against ");
         this.scene.setCourse(((v.info && v.info.course) || []).map(function (c) { return c.image; }));
         this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base }; }));
@@ -847,7 +852,7 @@ var PodraceTablePage = (function () {
             return;
         }
         if (!d) {
-            if (!this.playing) box.appendChild(el("p", "pr-prompt", this.answered != null && this.answered === (v.decision || {}).id ? "Racing…" : (v.racers[1] || {}).name + " is choosing…"));
+            if (!this.playing) box.appendChild(el("p", "pr-prompt", this.answered != null && this.answered === (v.decision || {}).id ? "Racing…" : this.who(v.racers[1]) + " is choosing…"));
             return;
         }
         if (places.pick.length || d.bet) return;
@@ -937,19 +942,20 @@ var PodraceTablePage = (function () {
         this.root.classList.add("pr-ended");
         this.scene.release();
         this.scene.go(0.08);
-        var title = !won ? "The race is over" : won.you ? "You win the Podrace" : won.name + " wins the Podrace";
+        var title = !won ? "The race is over" : won.you ? "You win the Podrace" : this.who(won) + " wins the Podrace";
         box.appendChild(el("h2", null, title));
         if (won) {
             box.style.setProperty("--win", this.paint(won).base);
             box.style.setProperty("--win-ink", this.paint(won).ink);
         }
         var totals = v.racers.map(function (r) { return r.total || 0; }), legs = ", in " + v.leg + (v.leg === 1 ? " leg." : " legs.");
-        if (won && Math.abs(totals[0] - totals[1]) <= 3) box.appendChild(el("p", "pr-finish-line", "A photo finish: " + number(Math.max.apply(null, totals)) + " to " + number(Math.min.apply(null, totals)) + legs));
+        if (v.left) box.appendChild(el("p", "pr-finish-line", v.left + " left the race."));
+        else if (won && Math.abs(totals[0] - totals[1]) <= 3) box.appendChild(el("p", "pr-finish-line", "A photo finish: " + number(Math.max.apply(null, totals)) + " to " + number(Math.min.apply(null, totals)) + legs));
         else if (v.summary) box.appendChild(el("p", "pr-finish-line", / legs?\b/.test(v.summary) ? v.summary : v.summary.replace(/\.$/, "") + legs));
         var table = el("table"), head = table.createTHead().insertRow(), body = table.createTBody();
         ["", "Race total", "Race destinies", "Biggest race destiny"].forEach(function (t) { var th = el("th", null, t); th.scope = "col"; head.appendChild(th); });
         v.racers.forEach(function (r) {
-            var s = L.summary(r), row = body.insertRow(), name = el("th", null, r.name), best = el("td");
+            var s = L.summary(r), row = body.insertRow(), name = el("th", null, r.name + (that.people && !r.you ? " (" + r.seat + ")" : "")), best = el("td");
             name.scope = "row";
             row.appendChild(name);
             row.appendChild(el("td", "pr-finish-total", number(s.total)));
@@ -969,7 +975,7 @@ var PodraceTablePage = (function () {
         if (this.racing && stakes.change != null && stakes.bet)
             box.appendChild(el("p", "pr-finish-stakes", (stakes.change < 0 ? "You lose " : "You win ") + credits(Math.abs(stakes.change)) + ". You have " + credits(stakes.balance) + "."));
         var links = el("div", "pr-finish-links"), again = el("a", "pr-btn pr-btn-draw", "Race again"), hall = el("a", "pr-btn", "Back to the Hall");
-        again.href = "hall.html?podrace=1";
+        again.href = this.people ? "friend.html?again=" + encodeURIComponent(this.gameId) + "&game=podrace" : "hall.html?podrace=1";
         hall.href = "hall.html";
         if (!this.racing) again.textContent = "Start a race";
         links.appendChild(again);
@@ -1005,6 +1011,12 @@ var PodraceTablePage = (function () {
         }, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
+        var lines = this.q(".chatMessages");
+        if (lines && window.MutationObserver)
+            new MutationObserver(function (changes) {
+                var said = changes.some(function (c) { return [].some.call(c.addedNodes, function (n) { return n.nodeType === 1 && !/^\s*System:/.test(n.textContent); }); });
+                if (said && that.people && that.q(".pr-chat").hidden) that.q(".pr-tool-chat").classList.add("pr-news");
+            }).observe(lines, { childList: true });
         var input = this.root.querySelector("#chatBox .chatTalk");
         if (input) { input.setAttribute("aria-label", "Write in the chat"); input.setAttribute("placeholder", "Write in the chat"); }
     };
@@ -1026,6 +1038,7 @@ var PodraceTablePage = (function () {
             that.q(".pr-tool-" + n).setAttribute("aria-expanded", show ? "true" : "false");
         });
         if (name === "chat" && open) {
+            this.q(".pr-tool-chat").classList.remove("pr-news");
             var log = this.q(".pr-pane-log"), lines = this.q(".chatMessages");
             log.scrollTop = log.scrollHeight;
             if (lines) lines.scrollTop = lines.scrollHeight;
@@ -1124,7 +1137,7 @@ var PodraceTablePage = (function () {
         var box = clear(this.q(".pr-dialog")), inner = el("div", "pr-dialog-in"), side = el("div", "pr-dialog-side");
         this.panel("", false);
         side.appendChild(el("h2", null, "Leave the race?"));
-        side.appendChild(el("p", null, (this.view.racers[1] || {}).name + " wins if you leave now" + ((this.view.stakes || {}).bet ? ", and you lose your bet of " + credits(this.view.stakes.bet) : "") + "."));
+        side.appendChild(el("p", null, this.who(this.view.racers[1]) + " wins if you leave now" + ((this.view.stakes || {}).bet ? ", and you lose your bet of " + credits(this.view.stakes.bet) : "") + "."));
         var go = el("button", "pr-btn pr-btn-main", "Leave race"), stay = el("button", "pr-btn", "Stay");
         go.addEventListener("click", function () {
             go.disabled = true;

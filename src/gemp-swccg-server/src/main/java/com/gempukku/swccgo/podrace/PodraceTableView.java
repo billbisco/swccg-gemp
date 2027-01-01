@@ -49,6 +49,9 @@ public final class PodraceTableView {
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
+        // A race that ended before anybody finished: who left it
+        if (game.isFinished() && table.getWinner() == null && game.getWinner() != null && table.getRacer(game.getWinner()) != null)
+            view.put("left", table.getOther(table.getRacer(game.getWinner())).getSeat());
         view.put("stakes", StakesView.of(table.getStakes(), viewer));
 
         List<PodraceRacer> racers = new ArrayList<>(table.getRacers());

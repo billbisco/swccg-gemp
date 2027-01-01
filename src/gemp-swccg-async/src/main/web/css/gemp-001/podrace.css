@@ -167,6 +167,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 .pr-tools { position: absolute; left: var(--gap); bottom: var(--gap); display: flex; flex-direction: column; gap: 8px; z-index: 6; }
 #podrace .pr-tool { width: 46px; height: 46px; padding: 11px; border: 0; border-radius: 3px; background: var(--glass); }
 #podrace .pr-tool:hover, #podrace .pr-tool[aria-expanded="true"] { background: #6b452a; }
+.pr-news::after { content: ""; position: absolute; top: 5px; right: 5px; width: 12px; height: 12px; border-radius: 50%; background: #ffd54a; }
+#podrace .pr-tool { position: relative; }
 .pr-tool svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .pr-panel { position: absolute; z-index: 8; background: #331e11; border-radius: 4px; box-shadow: 0 10px 34px rgba(30, 10, 0, 0.55); }

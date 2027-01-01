@@ -1412,6 +1412,58 @@ public class HallServer extends AbstractServer {
     }
 
     /**
+     * Starts a Podrace between two people (swccg-guild/work#1989), for fun: each with a Podracer of their own. The chat
+     * is open to both; others may watch unless it is private.
+     */
+    public String createPodraceForTwo(Player host, String hostsRacer, Player guest, String guestsRacer, boolean longRace, boolean isPrivate) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        com.gempukku.swccgo.podrace.PodraceRacers racers = com.gempukku.swccgo.podrace.PodraceRacers.get();
+        final com.gempukku.swccgo.podrace.PodraceRacers.Racer first = racers.byId(hostsRacer), second = racers.byId(guestsRacer);
+        if (first == null || second == null)
+            throw new HallException("Choose your Podracer");
+        if (first == second)
+            throw new HallException(host.getName() + " has that Podracer. Choose another one.");
+        if (host.getName().equals(guest.getName()))
+            throw new HallException("You can't race yourself");
+        final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(host, true);
+            verifyNotExceedingMaxTables(guest, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(host.getName(), first.deck(first.getName() + "'s race deck")),
+                    new SwccgGameParticipant(guest.getName(), second.deck(second.getName() + "'s race deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("podrace");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            final com.gempukku.swccgo.logic.podrace.PodraceTable table = new com.gempukku.swccgo.logic.podrace.PodraceTable(
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(host.getName(), first.getId(), first.getName(), first.getPodracer(), false),
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(guest.getName(), second.getId(), second.getName(), second.getPodracer(), false),
+                    target, null);
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("people", true);
+            info.put("target", target);
+            info.put("private", isPrivate);
+            info.put("course", racers.getCourse());
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info,
+                    com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+            String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, "Podrace",
+                    podracerOf(first) + " vs " + podracerOf(second) + (longRace ? " (long race)" : ""),
+                    !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true,
+                    mediator -> {
+                        mediator.setPodraceTable(table);
+                        mediator.setMiniGame(MiniGameTables.record("podrace-two", first.getId(), second.getId(), target, null));
+                        mediator.setPodraceInfo(infoJson);
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
      * Starts a Lightsaber Combat Dueling match: a GEMP game in which the player and one duelist of the computer, always
      * Light against Dark, fight on the game engine until one has won enough rounds, for credits or for fun. Others may
      * watch and chat unless it is private.

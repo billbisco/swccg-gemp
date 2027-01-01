@@ -17,6 +17,8 @@ public class SeatInvites {
     static final long AWAY_MS = 100_000;
     /** A link still works this long after the host was last there. */
     static final long KEEP_MS = 30 * 60_000;
+    /** A seat that was taken is kept this long, so that the two can play again. */
+    static final long KEEP_PLAYED_MS = 4 * 60 * 60_000;
     private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 6;
 
@@ -24,18 +26,26 @@ public class SeatInvites {
     public static final class Seat {
         public final String code;
         public final String host;
-        /** Which table: the sabacc dealer whose table it is. */
+        /** Which minigame: the id of a {@link FriendGame}. */
+        public final String game;
+        /** What the host chose there: the sabacc dealer whose table it is, the racer and the length of the race. */
         public final String table;
         public final boolean open;
+        /** For another game with the same person: who is expected. Else null. */
+        public final String expects;
         private long _seen;
         private String _gameId;
         private String _guest;
+        private String _guestsTable;
+        private Seat _next;
 
-        private Seat(String code, String host, String table, boolean open, long now) {
+        private Seat(String code, String host, String game, String table, boolean open, String expects, long now) {
             this.code = code;
             this.host = host;
+            this.game = game;
             this.table = table;
             this.open = open;
+            this.expects = expects;
             _seen = now;
         }
 
@@ -62,7 +72,11 @@ public class SeatInvites {
     }
 
     /** A new empty seat for this host; an older one of theirs that still waits is taken away. */
-    public synchronized Seat open(String host, String table, boolean open) {
+    public synchronized Seat open(String host, String game, String table, boolean open) {
+        return open(host, game, table, open, null);
+    }
+
+    private Seat open(String host, String game, String table, boolean open, String expects) {
         prune();
         _seats.values().removeIf(seat -> seat.host.equals(host) && seat._gameId == null);
         String code;
@@ -72,7 +86,7 @@ public class SeatInvites {
                 sb.append(LETTERS.charAt(_random.nextInt(LETTERS.length())));
             code = sb.toString();
         } while (_seats.containsKey(code));
-        Seat seat = new Seat(code, host, table, open, _clock.getAsLong());
+        Seat seat = new Seat(code, host, game, table, open, expects, _clock.getAsLong());
         _seats.put(code, seat);
         return seat;
     }
@@ -101,7 +115,12 @@ public class SeatInvites {
     }
 
     /** Sits this player down: once only, and only while the host is there. Returns the game's id. */
-    public synchronized String sit(Seat seat, String guest, Starter starter) throws HallException {
+    public String sit(Seat seat, String guest, Starter starter) throws HallException {
+        return sit(seat, guest, seat.table, starter);
+    }
+
+    /** As above; {@code guestsTable} is what the guest would open themselves with what they chose, for another game. */
+    public synchronized String sit(Seat seat, String guest, String guestsTable, Starter starter) throws HallException {
         if (seat._gameId != null) {
             if (guest.equals(seat._guest) || guest.equals(seat.host))
                 return seat._gameId;
@@ -113,8 +132,26 @@ public class SeatInvites {
             throw new HallException(seat.host + " is not at the table right now.");
         seat._gameId = starter.start(seat);
         seat._guest = guest;
+        seat._guestsTable = guestsTable;
         seat._seen = _clock.getAsLong();
         return seat._gameId;
+    }
+
+    /**
+     * Another game for the two who played this one: whoever asks first opens the seat, and the other one is led to it.
+     * @return the seat, or null when this player was not in that game or it is too long ago
+     */
+    public synchronized Seat again(String gameId, String player) {
+        prune();
+        for (Seat seat : _seats.values()) {
+            if (gameId == null || !gameId.equals(seat._gameId) || !(seat.host.equals(player) || player.equals(seat._guest)))
+                continue;
+            if (seat._next == null || _seats.get(seat._next.code) != seat._next || (!seat._next.host.equals(player) && !isHostThere(seat._next)))
+                seat._next = seat.host.equals(player) ? open(player, seat.game, seat.table, false, seat._guest)
+                        : open(player, seat.game, seat._guestsTable, false, seat.host);
+            return seat._next;
+        }
+        return null;
     }
 
     public synchronized void close(Seat seat) {
@@ -123,6 +160,6 @@ public class SeatInvites {
 
     private void prune() {
         long now = _clock.getAsLong();
-        _seats.values().removeIf(seat -> now - seat._seen > KEEP_MS);
+        _seats.values().removeIf(seat -> now - seat._seen > (seat._gameId == null ? KEEP_MS : KEEP_PLAYED_MS));
     }
 }
