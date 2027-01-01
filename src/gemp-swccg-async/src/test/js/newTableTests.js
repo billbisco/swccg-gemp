@@ -41,6 +41,24 @@ assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unread
     assert.ok(Tips.html('Choose Force to lose', false).startsWith("<span class='nt-tip'>"));
 }
 
+// A destiny draw (#1918): what the log says, and the events that come with the draw
+{
+    const D = load(['destinyReveal'])('DestinyReveal'), card = "<div class='cardHint' value='1_168'>\u2022Darth Vader</div>";
+    assert.deepStrictEqual(plainly(D.drawn('p2 draws ' + card + ' as a 1 for battle destiny')), {player: 'p2', value: '1', type: 'battle destiny'});
+    assert.deepStrictEqual(plainly(D.drawn('p2 draws ' + card + ' as a 3.5 for weapon destiny (draw 2 and choose 1)')), {player: 'p2', value: '3.5', type: 'weapon destiny'});
+    assert.strictEqual(D.drawn('p2 draws 3 cards into hand'), null);
+    assert.deepStrictEqual(plainly(D.total("p2's total battle destiny is 9")), {player: 'p2', type: 'battle destiny', value: '9'});
+    assert.deepStrictEqual(plainly(D.total("Shot 2: p2's total weapon destiny is 4")), {player: 'p2', type: 'weapon destiny', value: '4'});
+    assert.strictEqual(D.total("p2's total power is 9"), null);
+    assert.ok(D.changes("p1 cancels p2's battle destiny") && !D.changes("p2's total battle destiny is 9") && !D.changes('p1 deploys ' + card));
+    assert.strictEqual(D.numbers(['1.5', '2']), 3.5);
+    assert.strictEqual(D.numbers(['X', '2']), null, 'nothing is added up with an unknown value');
+    const chain = (events) => events.map((a) => ({getAttribute: (n) => a[n] === undefined ? null : a[n]})).reduceRight((next, e) => Object.assign(e, {nextElementSibling: next}), null);
+    const draw = {type: 'DD', participantId: 'p2', blueprintId: '-1_1'}, face = (owner) => ({type: 'PCIP', zone: 'TOP_OF_UNRESOLVED_DESTINY_DRAW', zoneOwnerId: owner, blueprintId: '1_168', horizontal: 'true'}), says = {type: 'M', message: 'p2 draws ' + card + ' as a 1 for battle destiny'};
+    assert.deepStrictEqual(plainly(D.ahead(chain([draw, {type: 'RCFP'}, face('p2'), says]))), {face: '1_168', wide: true, value: '1'});
+    assert.deepStrictEqual(plainly(D.ahead(chain([draw, face('p1'), {type: 'D'}, face('p2'), says]))), {face: null, wide: false, value: null}, 'not from behind a question, and nobody else\'s');
+}
+
 // Simple graphics: on by itself only when the browser asks for less movement; what the player chooses counts more
 {
     const asks = (matches) => load(['simpleGraphics', 'displaySettings'], {window: {matchMedia: () => ({matches})}})('DisplaySettings');
@@ -334,6 +352,7 @@ assert.ok([['TOP_OF_FROZEN_PILE', '1_9', true], ['TOP_OF_FROZEN_PILE', '5_23', f
 assert.deepStrictEqual(plain(TableLayout.hand(5, 613, 108, false)), {w: 77, gap: 5});
 assert.deepStrictEqual([3, 7, 10, 20].map((n) => TableLayout.hand(n, 800, 182, false).w), [129, 110, 96, 96], 'a large window: larger cards, side by side while there is room');
 assert.strictEqual(TableLayout.hand(20, 613, 108, false).w, 77, '20 cards overlap at full size');
+assert.strictEqual(TableLayout.hand(5, 613, 98, false).w, 69, 'a low window: the cards are as low as their line');
 [8, 12, 20].forEach((n) => { const h = TableLayout.hand(n, 370, 503, true), across = Math.floor((370 + 5) / (h.w + 5)); assert.ok(Math.ceil(n / across) * (h.w * 1.403 + 5) <= 510, n + ' on a phone'); });
 
 // The enlarged card is whole inside the window wherever the card pointed at is

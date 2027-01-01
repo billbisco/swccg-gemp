@@ -33,6 +33,7 @@ class GameViews {
             views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: () => this.ui.leaveTable(), again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
+        this.destiny = this.view.destiny;
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
         window.addEventListener("resize", () => this.changed());
         this.addSwitch();

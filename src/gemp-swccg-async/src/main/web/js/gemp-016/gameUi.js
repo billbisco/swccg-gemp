@@ -6118,6 +6118,7 @@ var GempSwccgGameUI = Class.extend({
                     continue;
                 if (i > 0 && i == animateFrom)
                     this.animations.layoutNow();
+                this.animations.hurried = animate && i < animateFrom;
                 this.processGameEvent(gameEvent, animate && i >= animateFrom);
                 if (eventType == "D")
                     hasDecision = true;

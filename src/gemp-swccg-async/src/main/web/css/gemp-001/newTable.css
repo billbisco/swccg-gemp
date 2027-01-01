@@ -72,7 +72,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 
 /* What is on a card: its name on a line, with the color of its kind; a number from three on; a stack is one line */
 .nt-top.nt-named { height: auto; background: #d9dee3; color: #0d1013; border-left: 4px solid var(--nt-type, #68737f); }
-.nt-topname { display: block; height: calc(var(--nt-w) * .137); min-height: 14px; padding: 0 2px 0 3px; overflow: hidden; white-space: nowrap; font: bold 11px/14px "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif; font-size: clamp(11px, calc(var(--nt-w) * .115), 14px); line-height: max(14px, calc(var(--nt-w) * .137)); font-stretch: condensed; letter-spacing: -.2px; }
+.nt-topname { display: block; text-overflow: ellipsis; height: calc(var(--nt-w) * .137); min-height: 14px; padding: 0 2px 0 3px; overflow: hidden; white-space: nowrap; font: bold 11px/14px "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif; font-size: clamp(11px, calc(var(--nt-w) * .115), 14px); line-height: max(14px, calc(var(--nt-w) * .137)); font-stretch: condensed; letter-spacing: -.2px; }
 .nt-top.nt-named .nt-note, .nt-top.nt-named .nt-note + .nt-note { position: static; margin-left: -4px; font: bold 11px/14px Arial, sans-serif; } .nt-site:has(.nt-card > .nt-note) .nt-icons { bottom: 19px; } .nt-top.nt-named .nt-v { background: #0d1013; color: #fff; }
 .nt-count { position: absolute; z-index: 2; left: 0; top: 0; min-width: 17px; padding: 0 3px; background: #0d1013; color: #fff; font: bold 13px/17px Arial, sans-serif; text-align: center; pointer-events: none; }
 #newTable .nt-stackline { display: block; width: 100%; min-height: 0; height: max(14px, calc(var(--nt-w) * .137)); margin-bottom: 1px; padding: 0 2px; border: 0; background: #eef1f4; color: #0d1013; font: 11px/14px Arial, sans-serif; line-height: max(14px, calc(var(--nt-w) * .137)); white-space: nowrap; overflow: hidden; } .nt-stackline b { font-size: 13px; }
@@ -180,7 +180,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 #newTable [data-card] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #newTable:is([data-ground=systems], [data-ground=darkHyperspeed], [data-ground=hyperRoute]) .nt-foot { background: rgba(13, 16, 19, .85); }
 /* An achievement's plaque stands above the question, never on its buttons */
-body.new-table #achievementPlaqueLayer { bottom: 136px; } body.new-table.nt-phone #achievementPlaqueLayer { top: 3px; right: 3px; bottom: auto; } /* over the opponent's strip: below are the hand and the questions */
+body.new-table #achievementPlaqueLayer { bottom: calc(var(--nt-ask-top, 168px) + 6px); } body.new-table.nt-phone #achievementPlaqueLayer { top: 3px; right: 3px; bottom: auto; } /* over the opponent's strip: below are the hand and the questions */
 .nt-lifted { z-index: 3; outline: 3px solid #fff !important; box-shadow: 0 6px 16px #000; transform: scale(1.06); }
 
 /* The original's Settings: how a foil card looks, and the background (Dark Hive, which everybody starts with, is this table's own) */
@@ -395,3 +395,49 @@ body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-l
 .nt-tip { display: none; }
 body.new-table.nt-show-tips .nt-tip { display: block; margin-top: 4px; font: 14px/1.35 Arial, sans-serif; color: inherit; opacity: .9; }
 body.new-table.nt-show-tips #arbitraryChoice ~ .nt-tip { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; background: #ffc767; color: #1b1405; border-radius: 4px; opacity: 1; pointer-events: none; }
+
+/*
+ * The question stands in the middle, in a line of its own just above the hand, as wide as its words and buttons: it covers
+ * nothing. tableView.js (fitQuestion) says where that line is and gives it the height it needs. A phone keeps its bar at
+ * the bottom. The cards in the hand get the width that the box in the corner had.
+ */
+body:not(.nt-phone):not(.nt-large) .nt-foot { --nt-handline: 118px; display: grid; grid-template: var(--nt-askrow, 44px) minmax(0, 1fr) / auto minmax(0, 1fr); gap: 4px 5px; height: calc(var(--nt-handline) + var(--nt-askrow, 44px) + 4px); }
+body:not(.nt-phone) .nt-foot.nt-bighand { --nt-handline: clamp(150px, 26vh, 240px); }
+body:not(.nt-phone) .nt-tools { grid-area: 1 / 1 / 3 / 2; } body:not(.nt-phone) .nt-asking { grid-area: 1 / 2; width: auto; display: flex; align-items: center; justify-content: center; } body:not(.nt-phone) .nt-hand { grid-area: 2 / 2; }
+body:not(.nt-phone):is(.nt-replaying, .nt-watching) { --nt-askrow: 30px; }
+body:not(.nt-phone) .nt-asking .nt-waiting { padding: 3px 16px; background: #1a1f25; border-left: 4px solid #ffc767; }
+.nt-show-log:not(.nt-phone) .nt-foot { margin-right: 305px; } body.new-table.nt-show-log:not(.nt-phone):not(.nt-replaying):not(.nt-watching) #main > #bottomLeftTabs { bottom: 5px; } body:not(.nt-phone):not(.nt-large):is(.nt-replaying, .nt-watching) .nt-foot { margin-right: 305px; }
+body.new-table:not(.nt-phone) #main > .nt-question { left: var(--nt-ask-x, 50%) !important; right: auto; bottom: var(--nt-ask-b, 127px); transform: translateX(-50%); width: max-content !important; max-width: var(--nt-ask-w, 90vw); min-height: 44px; z-index: 41; flex-direction: row; align-items: center; justify-content: center; gap: 4px 14px; padding: 4px 6px 4px 14px; font-size: 16px; line-height: 19px; box-shadow: 0 0 0 1px #0d1013; }
+body.new-table:not(.nt-phone):not(.nt-asked) #main > .nt-question { visibility: hidden !important; }
+body.new-table:not(.nt-phone) .nt-question > div:first-child { min-width: 0; } body.new-table:not(.nt-phone) .nt-question .alertButtons { align-items: center; justify-content: flex-end; max-width: 60%; flex-wrap: nowrap; } body.new-table:not(.nt-phone) .nt-question .alertButtons:empty { display: none; } body.new-table:not(.nt-phone) .nt-question .alertButtons button { flex: none; margin: 0; }
+body.new-table:not(.nt-phone) .nt-question > div:first-child br { display: none; }
+body.new-table:not(.nt-phone) .ui-dialog.nt-box { inset: auto auto var(--nt-ask-b, 127px) var(--nt-ask-x, 50%) !important; transform: translateX(-50%); z-index: 41 !important; width: max-content !important; max-width: var(--nt-ask-w, 90vw); min-height: 44px; padding: 4px 6px 4px 14px; font-size: 16px; line-height: 19px; box-shadow: 0 0 0 1px #0d1013; }
+body.new-table:not(.nt-phone) .ui-dialog.nt-box:not([style*="display: none"]) { display: flex !important; align-items: center; gap: 4px 14px; }
+body.new-table:not(.nt-phone) .nt-box > .ui-dialog-content { flex: 0 1 auto; min-width: 0; } body.new-table:not(.nt-phone) .nt-box > .ui-dialog-buttonpane { flex: none; margin: 0; } body.new-table:not(.nt-phone) .nt-box > .ui-dialog-content br { display: none; } body.new-table:not(.nt-phone) .nt-box > .ui-dialog-content button { margin: 0 0 0 8px; } body.new-table:not(.nt-phone) .nt-box select { margin-left: 8px; min-height: 32px; font-size: 15px; } body.new-table:not(.nt-phone) .nt-box .ui-dialog-buttonset button { margin: 0 !important; }
+body.new-table:not(.nt-phone) .nt-box .passNote { display: inline; margin-left: 6px; } body.new-table:not(.nt-phone) .nt-box .SpinnerControl { display: inline-block; float: none; vertical-align: middle; margin-left: 10px; }
+/* Whom: everybody side by side, over my own strip at most */
+body:not(.nt-phone) .nt-whom { left: var(--nt-ask-x, 50%); right: auto; bottom: var(--nt-ask-b, 127px); transform: translateX(-50%); width: max-content; max-width: min(960px, var(--nt-ask-w, 90vw)); z-index: 42; } body:not(.nt-phone) .nt-whom .nt-answers { display: flex; flex-wrap: wrap; justify-content: center; } body:not(.nt-phone) #newTable .nt-whom .nt-answer { width: auto; min-width: 150px; max-width: 420px; }
+body:not(.nt-phone) .nt-menu:not(.nt-help) { bottom: calc(var(--nt-ask-top, 168px) + 6px); } body:not(.nt-phone) .nt-help { z-index: 43; }
+@media (max-height: 800px) { body:not(.nt-phone) .nt-foot:not(.nt-bighand) { --nt-handline: 106px; } body:not(.nt-phone) .nt-hand { padding: 0 4px; } }
+/* A large window has the room in its line: the question above the hand there */
+.nt-large .nt-asking { grid-area: var(--nt-low, 3) / 3 / auto / 5 !important; align-self: start; height: var(--nt-askrow, 44px); } .nt-large .nt-hand { grid-area: var(--nt-low, 3) / 3 / auto / 5 !important; margin-top: calc(var(--nt-askrow, 44px) + 4px); }
+.nt-large .nt-tools { grid-area: var(--nt-low, 3) / 1 !important; } .nt-large:is(.nt-show-log, .nt-replaying, .nt-watching) :is(.nt-asking, .nt-hand) { margin-right: 305px; }
+.nt-show-virtual .nt-top.nt-named:has(> .nt-v) .nt-topname { padding-right: 13px; }
+
+/* A destiny draw: the card turns over in the middle of the table, with what it makes (table/destinyReveal.js) */
+#newTableDestiny { position: absolute; z-index: 39; left: 0; right: 0; top: 0; bottom: var(--nt-ask-top, 168px); display: flex; align-items: center; justify-content: center; pointer-events: none; } .nt-show-log:not(.nt-phone) #newTableDestiny { right: 305px; } .nt-phone #newTableDestiny { bottom: calc(50px + var(--nt-ask, 52px)); } #newTableDestiny:empty { display: none; }
+.nt-destiny { --nt-d: clamp(210px, 42vh, 460px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* Fading in is the frame's: a browser lays a turning card flat while it fades itself */
+.nt-dframe { perspective: 1200px; animation: nt-dcomes calc(var(--nt-turn) * .4) ease-out both; } .nt-phone .nt-destiny { --nt-d: clamp(200px, 38vh, 330px); }
+.nt-dcard { position: relative; width: calc(var(--nt-d) * .714); height: var(--nt-d); transform-style: preserve-3d; } .nt-dcard > div { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.nt-dcard img { flex: none; display: block; width: calc(var(--nt-d) * .714); height: var(--nt-d); border-radius: calc(var(--nt-d) * .035); box-shadow: 0 0 0 2px #0d1013, 0 0 46px rgba(255, 199, 103, .55), 0 14px 40px #000; } .nt-dwide .nt-dface img { width: var(--nt-d); height: calc(var(--nt-d) * .714); } .nt-dface { transform: rotateY(180deg); }
+.nt-dcard.nt-turns { animation: nt-dturns calc(var(--nt-turn) * .6) ease-in-out calc(var(--nt-turn) * .4) forwards; }
+.nt-dsays { z-index: 1; min-width: 210px; padding: 6px 18px 8px; background: #14181d; border: 2px solid #ffc767; text-align: center; box-shadow: 0 6px 24px #000; animation: nt-dsaid .15s linear calc(var(--nt-turn) * .75) both; } .nt-dwho { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 16px; line-height: 21px; } .nt-dname { display: inline-flex; gap: 5px; align-items: center; } .nt-dname b { color: var(--nt-ink, #eef1f4); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-dvalue { font: bold 46px/46px Arial, sans-serif; color: #fff; } .nt-dsum { font-size: 17px; line-height: 22px; } .nt-dsum b { font-size: 22px; color: #ffc767; }
+.nt-still .nt-dframe, .nt-still .nt-dcard, .nt-still .nt-dsays { animation: none; } .nt-still .nt-turns { transform: rotateY(180deg); }
+.nt-dline { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; justify-content: center; max-width: 94%; padding: 10px 20px; background: #14181d; border: 2px solid #ffc767; font-size: 18px; line-height: 26px; box-shadow: 0 6px 24px #000; } .nt-dline > span > b { font-size: 24px; color: #ffc767; } .nt-dline .nt-dname b { font-size: 18px; color: var(--nt-ink, #eef1f4); }
+.nt-flat .nt-destiny { --nt-d: clamp(150px, 58vh, 230px); flex-direction: row; gap: 14px; } .nt-flat .nt-dsays { min-width: 170px; }
+.nt-fdrawn b { color: #ffc767; white-space: nowrap; } .nt-fdrawn .nt-num { margin-right: 4px; }
+@keyframes nt-dcomes { from { opacity: 0; transform: scale(.45) translateY(30%); } to { opacity: 1; transform: none; } }
+@keyframes nt-dturns { from { transform: rotateY(0); } 50% { transform: rotateY(90deg) scale(1.1); } to { transform: rotateY(180deg); } }
+@keyframes nt-dsaid { from { opacity: 0; } }

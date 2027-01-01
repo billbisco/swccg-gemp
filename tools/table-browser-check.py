@@ -594,7 +594,7 @@ def fingers_and_sizes(p, report):
         page = t.page
         t.feed(start + cards)
         size = page.evaluate("(() => { const w = (s) => document.querySelector(s).getBoundingClientRect(); return [w('.nt-hand .nt-handcard').width, w('.nt-mine .nt-pilecard').width, w('.nt-mine .nt-side .nt-card').width, w('.nt-middle').height, w('.nt-hand').bottom]; })()")
-        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 120 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
+        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 100 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
         grounds = set()
         for ground in ("darkHive", "black", "lightGray", "systems"):
             page.evaluate("(v) => $('#gameBackgroundSetting').val(v).change()", ground)
@@ -908,6 +908,108 @@ def phones(p, report):
             report(f"Classic when the player chooses it, as wide as before, also next time: {name}", changed == kept == ["original", 980, 1], str([changed, kept]))
 
 
+# What the reveal shows over time: [card or line, its words, whether a question is open]
+REVEAL = """() => { window.LOG = []; const box = document.querySelector('#newTableDestiny'); window.WATCHING = new MutationObserver(() => {
+  const s = [box.querySelector('.nt-destiny') ? 'card' : box.querySelector('.nt-dline') ? 'line' : '', box.innerText.replace(/\\s+/g, ' ').trim(), ui.pendingDecisionId != null];
+  if (!LOG.length || String(LOG[LOG.length - 1]) !== String(s)) LOG.push(s); });
+  WATCHING.observe(document.body, {childList: true, subtree: true, characterData: true}); }"""
+
+
+def destinies(p, report):
+    """A destiny draw: the back, then the front, its value and what it makes; the numbers stay in the fight; no time lost (#1918)."""
+    seats = lambda ids: f'<ge type="P" allParticipantIds="{",".join(ids)}" participantId="me"/>'
+    put = '<ge type="PCIP" blueprintId="%s" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Battle"%s/>'
+    board = put % ("1_290", "500", "me", "me", "LOCATIONS", "true", ' systemName="Tatooine"') + put % ("1_3", "11", "me", "me", "AT_LOCATION", "false", "") + put % ("1_5", "21", "you", "you", "AT_LOCATION", "false", "")
+    draw = lambda who, kind, value, card="1_168", number="900": f'<ge type="DD" blueprintId="-1_1" cardId="{number}" participantId="{who}" destinyText="{kind}" horizontal="false"/>' + put % (card, number, who, who, "TOP_OF_UNRESOLVED_DESTINY_DRAW", "false", "") \
+        + f"""<ge type="M" message="{who} draws &lt;div class='cardHint' value='{card}'&gt;Card&lt;/div&gt; as a {value} for {kind}"/>"""
+    total = lambda who, kind, value: f"""<ge type="RCFP" otherCardIds="900"/><ge type="M" message="{who}'s total {kind} is {value}"/>"""
+    power = lambda mine, yours, many: '<ge type="GS" cardStates="" darkBattlePower="%s" lightBattlePower="%s">' % (yours, mine) + "".join(f'<playerZones name="{n}" HAND="4" RESERVE_DECK="20" forceGeneration="5"' + (f' battlePower="{v}"' if v else "") + "/>" for n, v in (("me", mine), ("you", yours), ("her", ""))[:3 if many else 2]) \
+        + "<darkPowerAtLocations/><lightPowerAtLocations/>" + (f'<battleSide side="attackers" players="me" power="{mine}" numBattleDestiny="1"/><battleSide side="defenders" players="you" power="{yours}" numBattleDestiny="1"/>' if many else "") + "</ge>"
+    ask = '<ge type="D" id="77" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Optional responses"><parameter name="noPass" value="false"/><parameter name="cardId" value="11"/><parameter name="actionId" value="0"/><parameter name="actionText" value="x"/><parameter name="blueprintId" value="inPlay"/>' \
+        '<parameter name="testingText" value="null"/><parameter name="backSideTestingText" value="null"/><parameter name="horizontal" value="false"/></ge>'
+    send = lambda t, xml: t.page.evaluate("(x) => ui.processXml(new DOMParser().parseFromString('<update cn=\"1\">' + x + '</update>', 'text/xml'), true)", xml)
+    for ids in (["you", "me"], ["you", "her", "me"]):
+        for size in ((1366, 768), (1915, 1008), (390, 844), (844, 390)):
+            name, many = f"{len(ids)} players, {size[0]}", len(ids) > 2
+            serve = lambda what, parameters: '<gameState cn="1">' + seats(ids) + board + "</gameState>" if what == "/start" else "{}" if what == "/passing" else '<update cn="1"/>'
+            with Page(p, "", size, "new", server=serve, touch=size[0] < 1000) as t:
+                page = t.page
+                page.wait_for_timeout(700)
+                send(t, '<ge type="SB" participantId="me" locationIndex="0" otherCardIds="11,21"/>' + power("9", "6", many))
+                page.wait_for_timeout(500)
+                page.evaluate(REVEAL)
+                send(t, draw("me", "battle destiny", "4") + ask)
+                page.wait_for_timeout(1000)
+                half = page.evaluate("""() => { const c = document.querySelector('.nt-dcard').getBoundingClientRect(), s = document.querySelector('.nt-dsays').getBoundingClientRect(), f = document.querySelector('.nt-dface img');
+                    return [f.getAttribute('src').indexOf('1_168') >= 0 || /[Vv]ader/.test(f.src), new DOMMatrix(getComputedStyle(document.querySelector('.nt-dcard')).transform).m11 < -.99, [c, s].every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), c.height > 140]; }""")
+                report(f"the card turned over, in the window: {name}", half == [True] * 4, str(half))
+                page.wait_for_function("ui.pendingDecisionId != null", timeout=3000)
+                page.wait_for_timeout(1000)
+                log = page.evaluate("LOG")
+                report(f"its value and the new power, then it leaves: {name}", log[0][0] == "card" and log[0][1].endswith("Battle destiny 4 Power 9 + 4 = 13") and log[-1] == ["", "", True], str(log))
+                page.evaluate("ui.cleanupDecision(); LOG.length = 0")
+                send(t, draw("me", "battle destiny", "2.5", "1_171"))
+                page.wait_for_timeout(1000)
+                page.mouse.click(size[0] / 2, 3) if size[0] > 1000 else page.keyboard.press("Shift")
+                page.wait_for_timeout(100)
+                log = page.evaluate("LOG")
+                report(f"a second one is added, and leaves with the first press: {name}", log[-2][1].endswith("2.5 Power 9 + 4 + 2.5 = 15.5") and log[-1][0] == "", str(log))
+                idle = lambda: page.wait_for_function("$('#main').queue().length === 0 && !$('#main').is(':animated')", timeout=5000)
+                in_fight = "$('.nt-fdrawn').map((i, e) => $(e).text()).get().join()"
+                idle()
+                page.wait_for_timeout(300)
+                open_ = page.evaluate(in_fight)
+                send(t, total("me", "battle destiny", "6.5") + power("15.5", "6", many))
+                idle()
+                page.wait_for_timeout(300)
+                line = page.evaluate("document.querySelector('.nt-dline') && document.querySelector('.nt-dline').innerText.replace(/\\s+/g, ' ')")
+                report(f"the total, what it did to the power, and it stays in the fight: {name}", open_.endswith("4 + 2.5Battle destiny drawn") and line is not None and line.endswith("Total battle destiny 6.5 Power 9 \u2192 15.5") and page.evaluate(in_fight).endswith("6.5Battle destiny drawn"), str([open_, line]))
+                page.evaluate("LOG.length = 0")
+                send(t, draw("you", "weapon destiny", "3"))
+                idle()
+                send(t, '<ge type="M" message="me cancels you\'s weapon destiny"/>' + draw("you", "weapon destiny", "5"))
+                idle()
+                log = [l[1] for l in page.evaluate("LOG") if l[0] == "card"]
+                report(f"a weapon destiny counts by itself; after a cancelled one nothing is added up: {name}", log[0].endswith("Weapon destiny 3") and log[-1].endswith("Weapon destiny 5"), str(log))
+                page.evaluate("LOG.length = 0; gameViews.settings.toggle('simple'); gameViews.lookChanged()")
+                send(t, '<ge type="EB"/>' + draw("you", "destiny", "1"))
+                page.wait_for_timeout(350)
+                still = page.evaluate("[getComputedStyle(document.querySelector('.nt-dcard')).animationName, new DOMMatrix(getComputedStyle(document.querySelector('.nt-dcard')).transform).m11, $('.nt-fdrawn').length]")
+                report(f"simple graphics: the front at once; a fight that is over keeps nothing: {name}", still[0] == "none" and still[1] == -1 and still[2] == 0 and not t.errors, str([still, t.errors[:2]]))
+    with Page(p, "", (1366, 768), "original", server=serve) as t:
+        t.page.wait_for_timeout(600)
+        send(t, draw("you", "battle destiny", "4"))
+        t.page.wait_for_timeout(500)
+        report("the classic table has its own animation", t.page.evaluate("[$('.destinyTypeOverlay').length, $('.nt-destiny').length]") == [1, 0])
+
+
+def question_line(p, report):
+    """On a computer the question stands in its line above the hand: on nothing that can be chosen, and not under the enlarged card."""
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%s" participantId="me" zoneOwnerId="me" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+    many = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
+    select = lambda text: f'<ge type="D" id="5" participantId="me" decisionType="CARD_SELECTION" text="{text}">' + many("min", [1]) + many("max", [1]) + many("cardId", range(100, 109)) + "</ge>"
+    number = '<ge type="D" id="6" participantId="me" decisionType="INTEGER" text="Choose amount of Force to use"><parameter name="min" value="0"/><parameter name="max" value="9"/></ge>'
+    choose = '<ge type="D" id="7" participantId="me" decisionType="MULTIPLE_CHOICE" text="Choose what to do">' + many("results", ["Draw two and choose one", "Add one battle destiny", "Cancel"]) + many("defaultIndex", [-1]) + "</ge>"
+    place = """() => { const box = (s) => { const e = [...document.querySelectorAll(s)].find((x) => x.offsetWidth && getComputedStyle(x).visibility === 'visible'); return e && e.getBoundingClientRect(); };
+      const q = box('.nt-question') || box('.ui-dialog.nt-box'), hand = box('.nt-hand'), cards = [...document.querySelectorAll('.nt-hand .nt-handcard')].map((e) => e.getBoundingClientRect()), mine = box('.nt-mine'), large = document.body.classList.contains('nt-large');
+      const words = [...document.querySelectorAll('.nt-last b')][0].getBoundingClientRect();
+      return {above: cards.every((c) => c.top >= q.bottom - 1), middle: Math.abs(q.left + q.right - hand.left - hand.right) < 6, strip: large ? q.left >= mine.right : q.top >= mine.bottom - 1, inside: q.left >= 0 && q.right <= innerWidth && cards.every((c) => c.bottom <= innerHeight), phase: words.bottom <= innerHeight && words.height > 10, high: Math.round(q.height)}; }"""
+    for ids in (["you", "me"], [f"p{i}" for i in range(1, 8)] + ["me"]):
+        for size in ((1366, 768), (1280, 650), (1700, 950), (1915, 1008)):
+            with Page(p, '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>', size, "new") as t:
+                t.page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+                t.feed(f'<ge type="P" allParticipantIds="{",".join(ids)}" participantId="me"/><ge type="TC" participantId="me"/><ge type="GPC" phase="Deploy (turn #9)"/>' + "".join(put % (i, 97 + i, "HAND") for i in range(3, 12)) + put % (40, 300, "SIDE_OF_TABLE"))
+                for chat in (True, False):
+                    t.page.evaluate("(chat) => { const s = gameViews.settings; if (s.get('log') !== chat) s.toggle('log'); gameViews.changed(); }", chat)
+                    for what, ask in (("cards", select("Choose a card")), ("a number", number), ("a list", choose), ("many words", select("Choose the character that leaves the site now, because the one who was there first may not stay when somebody else comes " * 2))):
+                        t.page.evaluate("ui.cleanupDecision(); ui.smallDialog.dialog('close')")
+                        t.feed(ask)
+                        t.page.wait_for_timeout(250)
+                        seen = t.page.evaluate(place)
+                        good = all(seen[k] for k in ("above", "middle", "inside", "phase")) and (seen["strip"] or what == "many words") and (seen["high"] <= 52 or what == "many words")
+                        report(f"the question above the hand, {what}: {len(ids)} players, {size[0]}x{size[1]}, chat {'open' if chat else 'closed'}", good and not t.errors, "" if good else str(seen) + str(t.errors[:2]))
+
+
 def main(files):
     failed = 0
 
@@ -952,6 +1054,8 @@ def main(files):
                         shown = t.page.evaluate(HAND)
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
+        destinies(p, report)
+        question_line(p, report)
         sabacc_of_two(p, report)
         big_log_and_strips(p, report)
         teams_and_races(p, report)
