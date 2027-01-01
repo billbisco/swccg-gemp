@@ -29,6 +29,9 @@ public class OddsAi implements SwccgAiController {
     private final Random _random;
     private final boolean _careful;
     private final double _numbers;
+    /** The last turn the computer did something in, and how many of its turns in a row it has only passed. */
+    private int _actedTurn = -1;
+    private int _idle;
     private SwccgGame _game;
     private OddsTable _table;
     private OddsSide _me;
@@ -75,6 +78,27 @@ public class OddsAi implements SwccgAiController {
             if (worth > bestWorth) {
                 bestWorth = worth;
                 best = i;
+            }
+        }
+        if ("turn".equals(ask)) {
+            // Passing a whole turn changes nothing. After two such turns the computer does the least bad thing it can
+            // do instead: a game is won by making something happen, and the other player may be waiting as well.
+            if ("end".equals(options.get(best).kind()) && _actedTurn != _table.getTurn() && _idle >= 2) {
+                double least = -3;
+                for (int i = 0; i < options.size(); i++) {
+                    OddsOption option = options.get(i);
+                    double worth = inTurn(option);
+                    if ("end".equals(option.kind()) || worth == -1 || worth <= least)
+                        continue;
+                    least = worth;
+                    best = i;
+                }
+            }
+            if ("end".equals(options.get(best).kind())) {
+                _idle = _actedTurn != _table.getTurn() ? _idle + 1 : 0;
+            } else {
+                _actedTurn = _table.getTurn();
+                _idle = 0;
             }
         }
         return String.valueOf(best);
@@ -338,8 +362,12 @@ public class OddsAi implements SwccgAiController {
         double company = drains == 0 && !_me.getAt(option.site()).isEmpty() ? 0.05 : 0;
         // a mining droid goes where their characters are, with a mine to follow
         String id = card.getBlueprintId(true);
-        if ((OddsCard.LIN_V8K.equals(id) || OddsCard.LIN_V8M.equals(id)) && holds(OddsCard.Kind.MINE) && !_other.getAt(option.site()).isEmpty())
-            company += 0.6;
+        if ((OddsCard.LIN_V8K.equals(id) || OddsCard.LIN_V8M.equals(id)) && holds(OddsCard.Kind.MINE) && !_other.getAt(option.site()).isEmpty()) {
+            double taken = 0;
+            for (OddsPiece piece : _other.getAt(option.site()))
+                taken = Math.max(taken, gone(piece));
+            company += 0.4 + 0.5 * taken;
+        }
         return weight() * total + 1.1 * drains - FORCE * option.cost() + company;
     }
 
@@ -401,7 +429,7 @@ public class OddsAi implements SwccgAiController {
         }
         // ahead: at once. Level, or a little behind with inserts to spare: a gamble on being ahead when it comes up
         boolean numbers = _me.getActive().size() >= 3;
-        return lead > 0 ? 1.2 + 0.25 * lead : numbers && (lead == 0 || (held >= 2 && lead >= -2)) ? 0.3 : -0.5;
+        return lead > 0 ? 1.2 + 0.25 * lead : (numbers || _idle >= 1) && (lead == 0 || (held >= 2 && lead >= -2)) ? 0.3 : -0.5;
     }
 
     private double moving(OddsOption option) {
@@ -421,9 +449,11 @@ public class OddsAi implements SwccgAiController {
         for (int site = 0; site < OddsTable.SITES; site++)
             drainer |= _table.controls(_me, site);
         int keep = _table.isPlanOnTable() && drainer ? OddsTable.DRAIN_TAX : 0;
-        // Cards are what the game is played with: Force left over buys them, but never the last of the Life Force
-        if (_state.getPlayerLifeForce(_me.getSeat()) <= 6)
+        // Cards are what the game is played with: Force left over buys them, but never the last of the Life Force.
+        // Ahead on the numbers with no insert to play, or after a turn with nothing to do, it digs deeper for one.
+        boolean wantsInsert = !holds(OddsCard.Kind.INSERT) && _me.getTicking() == null && _me.getTotal() >= _other.getTotal();
+        if (_state.getPlayerLifeForce(_me.getSeat()) <= (_idle >= 1 || wantsInsert ? 3 : 6))
             return -1;
-        return force > keep && hand < 10 ? 0.15 : -1;
+        return force > keep && hand < (wantsInsert || _idle >= 1 ? 16 : 10) ? 0.15 : -1;
     }
 }
