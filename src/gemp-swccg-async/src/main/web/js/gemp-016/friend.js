@@ -1,5 +1,5 @@
 /*
- * A minigame with a friend (swccg-guild/work#1989). Without a code this page opens a table (?game=podrace, else sabacc)
+ * A minigame with a friend (ticket 1989). Without a code this page opens a table (?game=podrace, else sabacc)
  * and gives the link to send; while nobody has sat down yet, the host can play the computer. With a code it says who
  * waits, and sits you down. ?again=<game id> brings the two people of a game that is over together once more. Playing
  * with people needs an account: a visitor makes one and comes straight back here.

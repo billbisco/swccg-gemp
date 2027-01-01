@@ -8,7 +8,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 
 /**
- * The punter's money at a sabacc table (swccg-guild/work#89).
+ * The punter's money at a sabacc table (ticket 89).
  *
  * <ul>
  *   <li><b>Credits:</b> the player's credits, the same money as the card store. Each hand is paid or taken right away, as "Sabacc win" / "Sabacc loss".</li>

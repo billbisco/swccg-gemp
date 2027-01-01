@@ -1,6 +1,6 @@
 # Batch b25: pass 3 species, Mon Calamari to Talz
 
-swccg-guild/work#1714 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections
+ticket 1714 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections
 Mon Calamari, Twi'lek, Gran, Klatooinian, H'nemthe, Toydarian (Watto), Quarren, Pacithhip, Dresselian, Defel and
 Morseerian, Talz, with Bill's 19 Dec review applied (Ryll Spice removed; Embezzlement, Muftak And Kabe changed; Jabba's
 Majordomo and Resistance Fighters added). 21 achiever rows; every row's Inverse column is "none", so no inverse rows.

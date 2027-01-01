@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * swccg-guild/work#136: the threads that run game-engine work for player answers.
+ * ticket 136: the threads that run game-engine work for player answers.
  * <p>
  * Without it, an answer runs the engine (the action, every triggered response, and any AI turns that follow) on the
  * Netty event-loop thread that read the request. That thread serves many other connections, so one slow step in a huge

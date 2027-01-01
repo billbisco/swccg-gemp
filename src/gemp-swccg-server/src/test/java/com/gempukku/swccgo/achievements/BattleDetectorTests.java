@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** swccg-guild/work#1578 */
+/** ticket 1578 */
 public class BattleDetectorTests {
     @Test
     public void thirtyDamageEarnsEveryDealtAndTakenStep() {

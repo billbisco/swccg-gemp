@@ -7,7 +7,7 @@ import com.gempukku.swccgo.game.setup.GameSetup;
 
 import java.util.List;
 
-/** The game setup of a league serie (swccg-guild/work#119): its stored options, or what its format code implies. */
+/** The game setup of a league serie (ticket 119): its stored options, or what its format code implies. */
 public final class LeagueSetups {
     private LeagueSetups() {
     }

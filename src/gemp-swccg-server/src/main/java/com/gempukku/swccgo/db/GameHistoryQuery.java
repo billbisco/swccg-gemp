@@ -33,7 +33,7 @@ public final class GameHistoryQuery {
     }
 
     /**
-     * @param playerId the player's account id; rows are matched on winner_id / loser_id (swccg-guild/work#264), so a
+     * @param playerId the player's account id; rows are matched on winner_id / loser_id (ticket 264), so a
      *                 player's games follow the account after a rename. The opponent filter still matches the name
      *                 shown at the table.
      */

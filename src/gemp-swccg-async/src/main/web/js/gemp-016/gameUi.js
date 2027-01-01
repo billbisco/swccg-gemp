@@ -5687,7 +5687,7 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
         // Send at most one answer per decision, and never one for a decision that is no longer on screen: a timer
         // (empty decision, "no actions" pass, auto-pass countdown) or a double click can fire after the answer was
-        // sent or after the next decision arrived (swccg-guild/work#1485).
+        // sent or after the next decision arrived (ticket 1485).
         if (this.pendingDecisionId == null || String(decisionId) !== String(this.pendingDecisionId))
             return;
         this.pendingDecisionId = null;
@@ -5911,7 +5911,7 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
-    // swccg-guild/work#89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
+    // ticket 89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
     // table's song (off until the player turns it on; browsers do not let pages start sound by themselves).
     readSabaccTable: function (root) {
         var value = root.getAttribute("sabacc");
@@ -6280,7 +6280,7 @@ var GempSwccgGameUI = Class.extend({
     participant: function (element) {
         var participantId = element.getAttribute("participantId");
         this.allPlayerIds = element.getAttribute("allParticipantIds").split(",");
-        this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (swccg-guild/work#25)
+        this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (ticket 25)
         this.playerSides = element.getAttribute("sides");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
@@ -6389,7 +6389,7 @@ var GempSwccgGameUI = Class.extend({
             val = parseInt(defaultValue);
 
         var that = this;
-        // swccg-guild/work#89: a sabacc bet gets a box to type in and quick bets
+        // ticket 89: a sabacc bet gets a box to type in and quick bets
         if (this.sabaccTable && !this.replayMode && text && text.indexOf("choose your bet") >= 0) {
             this.sabaccBetDecision(id, text, parseInt(min), parseInt(max), val);
             return;

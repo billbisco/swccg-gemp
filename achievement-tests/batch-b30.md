@@ -1,6 +1,6 @@
 # Batch b30: location rows (Tatooine; Dagobah, Hoth and the war rooms; Cloud City, Jabba's Palace and Coruscant; Naboo, Yavin 4 and the Death Star)
 
-swccg-guild/work#1719 (part of #1707). Source: [proposals/pass3-locations-and-combos.md](proposals/pass3-locations-and-combos.md)
+ticket 1719 (part of #1707). Source: [proposals/pass3-locations-and-combos.md](proposals/pass3-locations-and-combos.md)
 section A2, sub-sections Tatooine; Dagobah, Hoth and the war rooms; Cloud City, Jabba's Palace and Coruscant; Naboo,
 Yavin 4 and the Death Star, after Bill's review of 19 Dec 2026 (the removed rows are gone; the changed rows and the new
 row Beggar's Canyon Run use the table wording). 21 rows, no inverse rows (the proposal gives none): all 21 built.

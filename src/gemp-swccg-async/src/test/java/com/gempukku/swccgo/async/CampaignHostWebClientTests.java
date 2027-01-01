@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A campaign's page runs its games inside itself (campaignHost.js, swccg-guild/work#1849). */
+/** A campaign's page runs its games inside itself (campaignHost.js, ticket 1849). */
 public class CampaignHostWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

@@ -1,4 +1,4 @@
-# Batch b14: Capital starships and fleets (swccg-guild/work#1691, part of #1673)
+# Batch b14: Capital starships and fleets (ticket 1691, part of #1673)
 
 Proposal: [proposals/space-and-admirals-orders.md](proposals/space-and-admirals-orders.md), section "4. Capital
 starships and fleets". 20 achiever rows and 3 inverse rows (Abandon Ship, We've Lost Our Bridge Deflector Shields,

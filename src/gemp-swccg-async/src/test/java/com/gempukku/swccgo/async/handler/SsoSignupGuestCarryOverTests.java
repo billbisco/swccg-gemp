@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 
 /**
  * A membership made through the sign-in service carries this browser's guest Play now games over on its first Play
- * session, like a classic signup (swccg-guild/work#264 R6/AC3; Bill 2026-11-11, t135u). Existing accounts signing
+ * session, like a classic signup (ticket 264 R6/AC3; Bill 2026-11-11, t135u). Existing accounts signing
  * in never take them.
  */
 public class SsoSignupGuestCarryOverTests {

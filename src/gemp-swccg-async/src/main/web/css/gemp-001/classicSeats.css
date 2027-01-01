@@ -1,4 +1,4 @@
-/* The classic table for games with 3 to 8 players (swccg-guild/work#1806). Everything is under body.cs-on or .cs-, so a game for two is untouched. */
+/* The classic table for games with 3 to 8 players (ticket 1806). Everything is under body.cs-on or .cs-, so a game for two is untouched. */
 /* The seats' colors are those of the new table (newTable.css), told apart with every kind of color blindness as well */
 .cs-s0 { --cs-seat: #ffc767; } .cs-s1 { --cs-seat: #c9bcff; } .cs-s2 { --cs-seat: #0f9d80; } .cs-s3 { --cs-seat: #ff67b3; }
 .cs-s4 { --cs-seat: #a0f4ff; } .cs-s5 { --cs-seat: #a8a62a; } .cs-s6 { --cs-seat: #f3f56a; } .cs-s7 { --cs-seat: #c65cfa; }

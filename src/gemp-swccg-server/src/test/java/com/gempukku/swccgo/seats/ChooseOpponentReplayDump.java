@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * A Force drain and the Interrupt Fear in games with several opponents, up to the opponent's answer, as replay files for
- * the game page (swccg-guild/work#25). Not a test: run main.
+ * the game page (ticket 25). Not a test: run main.
  * <pre>ChooseOpponentReplayDump outDir</pre>
  */
 public final class ChooseOpponentReplayDump {

@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 import static org.junit.Assert.*;
 
 /**
- * The Sabacc campaign's real prologue (swccg-guild/work#1829, prologue.json): every card it names exists, every
+ * The Sabacc campaign's real prologue (ticket 1829, prologue.json): every card it names exists, every
  * scripted table deals and ends exactly as the script says on the real engine, the coach's every step can be done,
  * and the money adds up from table to table (the beaten dealers in between included) to 30,000, down to nothing, and
  * on to a debt of 40,000 to Lando.

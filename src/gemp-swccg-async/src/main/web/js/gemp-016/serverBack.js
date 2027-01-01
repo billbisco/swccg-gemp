@@ -1,5 +1,5 @@
 /**
- * Brings the game page back by itself after a restart of the server (swccg-guild/work#1806). Games for more than two
+ * Brings the game page back by itself after a restart of the server (ticket 1806). Games for more than two
  * players and Play now games are saved and go on after a restart, but the page used to stop with "press F5", and
  * everybody at the table waited for whoever had not read it. A page is told here about every failed request; while the
  * server is away it asks every few seconds and loads itself again as soon as the game answers.

@@ -1,9 +1,9 @@
-// The Sabacc Campaign journey page (swccg-guild/work#1802, #1803). Lando strands you on Tatooine with a few pity
+// The Sabacc Campaign journey page (ticket 1802, #1803). Lando strands you on Tatooine with a few pity
 // credits; you win your way from the Dune Sea to Jabba's Palace, the Death Star, Echo Base and Cloud City.
 // The server keeps the purse, the banks and the story (GET /sabacc/campaign); this page draws the route, the
 // chapter you're looking at, its opponents, and the story pages as a full-screen overlay. The page stays loaded for the
 // whole campaign: the tables (sabacc.html) run inside it through campaignHost.js, and it owns the music
-// (SabaccScenes.music), which the tables ask to change track (swccg-guild/work#1849).
+// (SabaccScenes.music), which the tables ask to change track (ticket 1849).
 var SabaccCampaignPage = (function () {
     // Bill's lair art, in route order, for chapters that don't name their own
     var FALLBACK_ART = ["images/sabacc/bg-dune-ls.png", "images/sabacc/bg-palace-ds.png", "images/sabacc/bg-trooper-ds.png",

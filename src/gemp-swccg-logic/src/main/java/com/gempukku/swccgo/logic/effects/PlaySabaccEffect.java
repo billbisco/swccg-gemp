@@ -46,7 +46,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     private Map<Filterable, Integer> _cloneCardPerks;
     private Filterable _stakes;
     private boolean _sabaccInitiated;
-    // Sabacc table mode (swccg-guild/work#89): no stakes cards change hands; the table settles the bet instead.
+    // Sabacc table mode (ticket 89): no stakes cards change hands; the table settles the bet instead.
     private Consumer<SabaccHandResult> _tableHandListener;
     private com.gempukku.swccgo.logic.sabacc.SabaccHandHook _tableHandHook;
     private String _handWinner;
@@ -925,7 +925,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
         /**
          * The cards to offer now: wild cards (and other cards still needing a value) first, clone cards only once those
          * all have a value. A clone copies its card's value as it stands, so cloning a wild card that has no value yet
-         * would leave the clone without one too (swccg-guild/work#89).
+         * would leave the clone without one too (ticket 89).
          */
         static List<PhysicalCard> cardsToOfferNow(Collection<PhysicalCard> cardsWithVariableValue, Collection<PhysicalCard> cloneOnlyCards) {
             List<PhysicalCard> unset = cardsStillNeedingSabaccValue(cardsWithVariableValue);

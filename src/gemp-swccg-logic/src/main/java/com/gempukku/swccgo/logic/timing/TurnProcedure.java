@@ -101,7 +101,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             // Take game snapshot for start of game
             _game.takeSnapshot("Start of game");
             // Create the first game process of the game, which is "Playing Starting Effects"
-            // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
+            // ... or, at a sabacc table (ticket 89), the table's hands in place of the whole game
             // ... or a single Podrace, a lightsaber match, a Senate debate, or an asteroid dogfight
             _gameProcess = _game.getPodraceTable() != null
                     ? new PodraceGameProcess(_game.getPodraceTable())

@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 13 (swccg-guild/work#1690): TIEs and the Imperial starfighter corps.
+ * Batch 13 (ticket 1690): TIEs and the Imperial starfighter corps.
  * Each row is earned at most once per player per game.
  */
 public final class Batch13Module implements AchievementListener {

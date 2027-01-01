@@ -29,7 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-/** swccg-guild/work#222: a player-made tournament with a custom card pool, end to end through the hall. */
+/** ticket 222: a player-made tournament with a custom card pool, end to end through the hall. */
 public class CustomCardPoolHallTests {
     private static final SwccgoFormatLibrary FORMATS = VirtualTableScenario._formatLibrary;
 

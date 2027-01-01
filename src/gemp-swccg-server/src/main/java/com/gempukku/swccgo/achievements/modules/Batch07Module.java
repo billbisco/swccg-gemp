@@ -17,7 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Batch b07 (characters-and-factions): professions. swccg-guild/work#1684.
+ * Batch b07 (characters-and-factions): professions. ticket 1684.
  * <p>
  * The board rows (3 bounty hunters on table, 3 smugglers on table, ...) are checked only when one of a player's
  * profession characters is deployed or finishes a move, and only for that card's owner. Prepare The Chamber reacts to

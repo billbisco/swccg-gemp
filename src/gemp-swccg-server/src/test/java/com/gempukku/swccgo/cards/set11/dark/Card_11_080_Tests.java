@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
  * If The Trace Was Correct (11_80, Dark Epic Event): "... While Maul escorting Amidala, opponent's battle destiny draws
  * are -1 and during your turn you may use up to 3 Force in opponent's Force Pile. ..."
  * <p>
- * swccg-guild/work#1704: when Dark must use Light's Force (own Force Pile too small), the required "Use opponent's
+ * ticket 1704: when Dark must use Light's Force (own Force Pile too small), the required "Use opponent's
  * Force" trigger asked again after every answer and each answer counted toward the 3, so a 1-Force cost took up to
  * 3 of Light's Force. Like Beggar (1_44), it now asks only while more of the opponent's Force is still needed.
  */

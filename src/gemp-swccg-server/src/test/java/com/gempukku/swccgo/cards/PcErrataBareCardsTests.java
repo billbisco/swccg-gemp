@@ -23,7 +23,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Bare GEMP cards play their Players Committee errata (swccg-guild/work, "Bare GEMP cards don't play their PC errata").
+ * Bare GEMP cards play their Players Committee errata (the ticket board, "Bare GEMP cards don't play their PC errata").
  * The bare id is the current text: for each card below it is the text of the wiki's "(PC Errata)" article (Players
  * Committee Advanced Rulebook 2023 Appendix A); the printed text stays playable as the card's o state
  * (docs/legacy-versions.md "Text states"). Gameplay tests cover every card whose errata changes how it plays.

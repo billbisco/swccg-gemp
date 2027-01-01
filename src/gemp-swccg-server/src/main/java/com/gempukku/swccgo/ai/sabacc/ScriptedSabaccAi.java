@@ -11,7 +11,7 @@ import com.gempukku.swccgo.sabacc.campaign.PrologueTable;
 import java.util.Map;
 
 /**
- * The dealer at a scripted prologue table (swccg-guild/work#1802): draws exactly as often as the script says and
+ * The dealer at a scripted prologue table (ticket 1802): draws exactly as often as the script says and
  * gives wild cards the script's values; anything else (who draws first, clone choices) is the ordinary
  * {@link SabaccAi}'s.
  */

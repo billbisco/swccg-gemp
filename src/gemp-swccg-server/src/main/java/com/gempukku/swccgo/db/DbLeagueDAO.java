@@ -23,7 +23,7 @@ public class DbLeagueDAO implements LeagueDAO {
 
     private volatile boolean _setupColumnReady;
 
-    /** Adds league.game_setup (#119, approved by Bill in swccg-guild/work#114 Q2). Idempotent. */
+    /** Adds league.game_setup (#119, approved by Bill in ticket 114 Q2). Idempotent. */
     private void ensureSetupColumn(Connection connection) throws SQLException {
         if (_setupColumnReady)
             return;

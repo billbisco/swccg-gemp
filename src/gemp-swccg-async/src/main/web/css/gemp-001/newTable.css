@@ -1,4 +1,4 @@
-/* The new table (swccg-guild/work#1458). Everything here is under body.new-table or #newTable, so the original page is untouched. */
+/* The new table (ticket 1458). Everything here is under body.new-table or #newTable, so the original page is untouched. */
 .tableViewSwitch { padding: 4px 0 8px; }
 /* The button to the new table, beside the chat's tabs; back again it is under Display */
 .ui-tabs .ui-tabs-nav li.tableViewTab { margin: 0 0 0 4px; border: 0; background: none; } body.new-table .tableViewTab { display: none !important; }

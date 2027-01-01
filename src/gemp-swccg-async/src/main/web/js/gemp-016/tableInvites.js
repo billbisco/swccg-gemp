@@ -1,6 +1,6 @@
 /**
  * "Somebody invites you to a table": a line above the hall's buttons, on every page of the hall, for as long as the
- * invitation can be answered (swccg-guild/work#357). Before this, the invited player saw only a green row in the list of
+ * invitation can be answered (ticket 357). Before this, the invited player saw only a green row in the list of
  * tables, and nothing at all on another page of the hall or in another browser tab. A new invitation also plays the
  * hall's sound and is named in the title of a tab that is not in front. Nothing is said for a host the player muted.
  */

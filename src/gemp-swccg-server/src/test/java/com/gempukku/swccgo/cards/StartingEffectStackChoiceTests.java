@@ -12,7 +12,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * swccg-guild/work#1514 (Bill, 7 Dec 2026): a deck may hold more Defensive Shields outside the deck than its Starting
+ * ticket 1514 (Bill, 7 Dec 2026): a deck may hold more Defensive Shields outside the deck than its Starting
  * Effect takes. In game the Starting Effect's number still applies: the player chooses up to that many to stack and
  * the rest stay outside the deck. (PR #235 had stacked nothing and printed "Invalid deck" instead.)
  */

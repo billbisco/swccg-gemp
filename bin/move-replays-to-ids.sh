@@ -1,5 +1,5 @@
 #!/bin/bash
-# swccg-guild/work#264: move replay folders from replays/<name>/ to replays/<account id>/.
+# ticket 264: move replay folders from replays/<name>/ to replays/<account id>/.
 # Usage: move-replays-to-ids.sh REPLAYS_DIR UNDO_FILE < name<TAB>id lines (from the player table)
 #   e.g. mariadb -N -e 'select name, id from player' | move-replays-to-ids.sh /opt/gemp-swccg/replays undo.tsv
 # Moves file by file and never overwrites; a name with no folder is skipped. Every move is written to

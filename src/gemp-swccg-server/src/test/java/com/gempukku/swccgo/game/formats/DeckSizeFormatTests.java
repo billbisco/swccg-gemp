@@ -19,7 +19,7 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-/** swccg-guild/work#90: deck size is a setup setting, separate from the format. */
+/** ticket 90: deck size is a setup setting, separate from the format. */
 public class DeckSizeFormatTests {
     private static final SwccgoFormatLibrary LIBRARY = VirtualTableScenario._formatLibrary;
 

@@ -1,4 +1,4 @@
-# Achievements: second pass (swccg-guild/work#1672)
+# Achievements: second pass (ticket 1672)
 
 Every catalog row was checked against [DESIGN.md](DESIGN.md): points (§2), "it happened to you" rows (§3) and wording (§4).
 No id and no name changed. Award code changed only to give the 7 new rows and to limit the two one-Life-Force rows to
@@ -197,4 +197,4 @@ Since, I Am Altering The Deal, Unlimited Power!
 6. **Bill 18 Dec: Blown Cover gets its achiever row.** New row `dont-act-so-surprised` **Don't Act So Surprised**
    (3 points, People, Generic): "You break the cover of an opponent's Undercover spy." Earned by the breaker at the
    same moment the spy's owner earns Blown Cover; Blown Cover (unchanged) is now its inverse.
-7. Bill, 17 Dec 2026 (swccg-guild/work#1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.
+7. Bill, 17 Dec 2026 (ticket 1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.

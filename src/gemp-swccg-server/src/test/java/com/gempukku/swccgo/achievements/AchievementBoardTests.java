@@ -102,7 +102,7 @@ public class AchievementBoardTests {
         return tiles.stream().filter(tile -> id.equals(tile.id())).findFirst().orElseThrow();
     }
 
-    /** swccg-guild/work#1449: a casual game stays private on a board that somebody else looks at. */
+    /** ticket 1449: a casual game stays private on a board that somebody else looks at. */
     @Test
     public void othersSeeNoReplayOfACasualGame() {
         List<PlayerEarn> earns = List.of(

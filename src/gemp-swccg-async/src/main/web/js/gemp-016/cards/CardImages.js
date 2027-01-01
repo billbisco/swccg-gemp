@@ -7758,7 +7758,7 @@ const fixedImages = {
 "2250_44ai":"https://wiki.swccg.com/images/a/ad/VB5-45AI-Master_Qui_Gon_AI-original-cardmaker.png",
 "2250_45ai":"https://res.starwarsccg.org/cards/legacy/VirtualBlock5-Light/large/macewinduai.gif",
 "2281_30ai":"https://res.starwarsccg.org/cards/legacy/VirtualBlock8-Light/large/supremechancellorvalorumai.gif",
-// Batch P1 (swccg-guild/work#236 pilot: spelling, capitals and punctuation are versions): current cards show a CardMaker recreation of their latest card-list text; 601_193 / 601_207 / 601_108 are the current classes of 1240_33 / 1263_17 / 1281_46.
+// Batch P1 (ticket 236 pilot: spelling, capitals and punctuation are versions): current cards show a CardMaker recreation of their latest card-list text; 601_193 / 601_207 / 601_108 are the current classes of 1240_33 / 1263_17 / 1281_46.
 // Kuat Drive Yards (V) PC-E1 "Imperial-Class"; Colonel Jendon In Onyx 1 PC-E1 "•Jendon, who"; Han's Blaster and Het Nkik (V) renumbered: the 2012-07-21 card-list text ("cancelled") is PC-E1 (2281_1046 / 2281_1029), the current text ("canceled", 2012-12-12) PC-E2. The originals 2240_33 / 2263_17 show the PC card images, which print them.
 "1240_33":"https://wiki.swccg.com/images/5/50/VB4-31E-Kuat_Drive_Yards-PC-E3-cardmaker.png",
 "601_193":"https://wiki.swccg.com/images/5/50/VB4-31E-Kuat_Drive_Yards-PC-E3-cardmaker.png",
@@ -7771,7 +7771,7 @@ const fixedImages = {
 "2281_1046":"https://wiki.swccg.com/images/0/00/VB8-03-Hans_Blaster_So_Uncivilized-PC-E1-cardmaker.png",
 "1281_29":"https://res.starwarsccg.org/cards/legacy/VirtualBlock8-Light/large/hetnkik.gif",
 "2281_1029":"https://wiki.swccg.com/images/b/bf/VB8-p5-30-Het_Nkik-PC-E1-cardmaker.png",
-// Batch C1 (swccg-guild/work#236: spelling, capitals and punctuation are versions): current cards show a CardMaker recreation of their PC website card-list text (PC-E1); the originals (22xx) show the PC card images, which print the release-sheet text. 601_149 / 601_249 / 601_103 are the current classes of 1240_34 / 1250_83 / 1210_116.
+// Batch C1 (ticket 236: spelling, capitals and punctuation are versions): current cards show a CardMaker recreation of their PC website card-list text (PC-E1); the originals (22xx) show the PC card images, which print the release-sheet text. 601_149 / 601_249 / 601_103 are the current classes of 1240_34 / 1250_83 / 1210_116.
 "1220_127":"https://wiki.swccg.com/images/2/22/VB2-127-Leia_Of_Alderaan-PC-E3-cardmaker.png",
 "2220_127":"https://res.starwarsccg.org/cards/legacy/VirtualBlock2-Light/large/leiaofalderaan.gif",
 "1240_34":"https://wiki.swccg.com/images/c/cb/VB4-32E-No_Bargain-original-cardmaker.png",
@@ -7917,7 +7917,7 @@ const fixedImages = {
 "1271_2":"https://wiki.swccg.com/images/c/c1/VL-history-1271-2-front-master.png",
 "1271_39":"https://wiki.swccg.com/images/6/6e/VL-history-1271-39-front-master.png",
 "1261_65":"https://wiki.swccg.com/images/5/59/VL-history-1261-65-front-master.png",
-// Batch C2/C3 (swccg-guild/work#236; Bill 2026-11-11: every publication is a version, PC card images placed at their server upload date): each version shows its own document: release-sheet slip (originals), CardMaker recreation (card list), PC card image, Master List slip. Current cards of Virtual Blocks 1-7 show the Master List slip; You'll Be Dead! and Bane Malar (Virtual Block 8) keep the PC card image (uploaded 7 May 2013, after the Master List).
+// Batch C2/C3 (ticket 236; Bill 2026-11-11: every publication is a version, PC card images placed at their server upload date): each version shows its own document: release-sheet slip (originals), CardMaker recreation (card list), PC card image, Master List slip. Current cards of Virtual Blocks 1-7 show the Master List slip; You'll Be Dead! and Bane Malar (Virtual Block 8) keep the PC card image (uploaded 7 May 2013, after the Master List).
 "2210_37":"https://swccg.com/wiki/images/8/84/VB1-37-Hyperwave_Scan-original-cardmaker.png",
 "2230_74":"https://wiki.swccg.com/images/1/1c/VB3-75-Lieutenant_Blount-original-cardmaker.png",
 "2230_78":"https://wiki.swccg.com/images/a/ac/VB3-79-Princess_Leia_Organa-original-cardmaker.png",
@@ -8607,7 +8607,7 @@ const fixedImages = {
 "601_72":"https://wiki.swccg.com/images/c/ca/VB7-Velken_Tezeri-PC-E2-cardmaker.png",
 "2263_3029":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/imheretorescueyou.gif",
 "1263_29":"https://wiki.swccg.com/images/e/e1/VB6-29-Im_Here_To_Rescue_You-PC-E2-cardmaker.png",
-// PC errata on bare cards (swccg-guild/work, "Bare GEMP cards don't play their PC errata"): the printed (o) state of each card whose
+// PC errata on bare cards (the ticket board, "Bare GEMP cards don't play their PC errata"): the printed (o) state of each card whose
 // bare text is now its Players Committee errata (Advanced Rulebook 2023 Appendix A) shows the wiki's Decipher archive scan of the print.
 "10_21o":"https://wiki.swccg.com/images/3/32/Ref2-L-sense%26recoilinfear-decipher-archive.gif",
 "10_27o":"https://wiki.swccg.com/images/5/5c/Ref2-L-yodastew%26youdohaveyourmoments-decipher-archive.gif",
@@ -8719,7 +8719,7 @@ const fixedImages = {
 "4_123o":"https://wiki.swccg.com/images/3/3a/Dagobah-D-heisnotready-decipher-archive.gif",
 "5_53o":"https://wiki.swccg.com/images/8/8f/CC-L-innocentscoundrel-decipher-archive.gif",
 "7_224o":"https://wiki.swccg.com/images/7/7a/SE-D-comehereyoubigcoward-decipher-archive.gif",
-// Virtual Legacy states with no card before 24 December 2026 (swccg-guild/work#5, #7). Current 1272_14 / 1240_10 show the Master List slip they print.
+// Virtual Legacy states with no card before 24 December 2026 (ticket 5, #7). Current 1272_14 / 1240_10 show the Master List slip they print.
 "2240_10":"https://wiki.swccg.com/images/6/69/VB4-9E-Mara_Jade_With_Lightsaber.png",
 "2240_1010":"https://res.starwarsccg.org/cards/legacy/VirtualBlock4-Dark/large/marajadewithlightsaber.gif",
 "2240_3058":"https://wiki.swccg.com/images/f/f5/VB4-D-huntdownanddestroythejedi-pre.gif",
@@ -8733,7 +8733,7 @@ const fixedImages = {
 "2273_4010":"https://wiki.swccg.com/images/0/0d/VB7-00-Kessel_Surveillance_System-PC-E3-cardmaker.png",
 "2281_4032":"https://wiki.swccg.com/images/c/c8/VB8-03-Imperial_Navigation_Charts-PC-E3-cardmaker.png",
 "2281_4037":"https://res.starwarsccg.org/cards/legacy/VirtualBlock8-Light/large/scoundrelsluck.gif",
-// PC card images of Virtual Blocks 1-4 (file date 25 February 2013) that repeat the words of a coded version: ids of their own, aliased in blueprintMapping.txt (swccg-guild/work#5, #7).
+// PC card images of Virtual Blocks 1-4 (file date 25 February 2013) that repeat the words of a coded version: ids of their own, aliased in blueprintMapping.txt (ticket 5, #7).
 "2210_1":"https://wiki.swccg.com/images/f/fb/VB1-D-admiralmotti-pre.gif",
 "2210_2":"https://wiki.swccg.com/images/b/bf/VB1-D-bobafett-pre.gif",
 "2210_3":"https://wiki.swccg.com/images/3/3f/VB6-D-admiralmottibattlestationcoordinator-pre.gif",
@@ -10157,7 +10157,7 @@ const fixedImages = {
 "2_126d":"https://swccg.com/wiki/images/1/14/ANH-D-swillacorey-Decipher-Errata-1998-glossary.png",
 "200_120o":"https://swccg.com/wiki/images/a/a8/V0-D-forcepush-2018-07-08.gif",
 "207_15o1":"https://swccg.com/wiki/images/7/7c/V7-L-This_Is_MY_Ship-2023-05-31-e41c05e.png",
-// First texts of Virtual Modern cards that play differently (swccg-guild/work#257); 200_108o and 208_37o are CardMaker recreations; 200_42o: Holotable, December 2014
+// First texts of Virtual Modern cards that play differently (ticket 257); 200_108o and 208_37o are CardMaker recreations; 200_42o: Holotable, December 2014
 "200_15o":"https://wiki.swccg.com/images/e/ec/PC-Set0-HarcSeff-2016-08-06-slip.png",
 "200_35o":"https://wiki.swccg.com/images/4/4c/PC-Set0-AngerFearAggression-2016-08-06-slip.png",
 "200_42o":"https://wiki.swccg.com/images/d/d5/VB1-L-klorslug-pre.gif",

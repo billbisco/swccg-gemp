@@ -1,4 +1,4 @@
-# Proposed new achievements (Decipher era), swccg-guild/work#1673
+# Proposed new achievements (Decipher era), ticket 1673
 
 About 421 new achievements plus their "it happened to you" rows, proposed 15 Dec 2026 for Bill to rule on.
 Each follows [../DESIGN.md](../DESIGN.md): the Decipher pool (Premiere - Reflections Gold, sets 1-15 and 101-112),
@@ -18,7 +18,7 @@ yet says "(no wiki page yet)". Each file ends with the ideas its author rejected
 
 For each row: approve, strike, rename, or change points. Anything not struck can be built. Approved rows are built
 in batches with real-card tests (README.md), then added to the catalog, the wiki Achievements page and the
-picture list (swccg-guild/work#1661).
+picture list (ticket 1661).
 
 ## Merged across files
 
@@ -55,7 +55,7 @@ Revised after Bill's review of strategy-and-card-types (18 Dec): 2 rows removed 
 
 Revised after Bill's ruling on the "may be too opponent-dependent" lists (18 Dec): no rows removed or added; changed Speeder Chase (any use of Get Alongside That One / High-speed Tactics) and Crash Site Memorial (3 cards stacked) in ground-war; Corellian Slip (any failed Tallon Roll), Into The Superstructure, Fleet And Fighters and Lord Vader's Shuttle in space; At Last We Will Reveal Ourselves To The Jedi (Beggar too) and Into The Pit (the objective flips back) in strategy, whose inverse Fed To The Rancor is removed (the catalog's Eaten rows cover it). Each file records Bill's ruling per row.
 
-# Pass 3 (18 Dec 2026), swccg-guild/work#1707
+# Pass 3 (18 Dec 2026), ticket 1707
 
 Bill asked for a deep second pass: does every group have at least 2 achievements that a deck of that group can earn
 (e.g. Snivvians, Zutton), plus bad weapons, hidden weapons and capturing, pilot boosts (Ellorrs Madak), location rows

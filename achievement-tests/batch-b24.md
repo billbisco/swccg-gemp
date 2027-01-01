@@ -1,6 +1,6 @@
 # Batch b24: weapons, Podracing and Senate extras, equipment and starship devices
 
-swccg-guild/work#1701 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1701 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 12 (Weapons not yet covered), 15 (Podracing and Senate extras) and 16 (Equipment loadouts and starship
 devices, Bill 18 Dec): 21 achiever rows and their 5 inverse rows, 26 rows in all. Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b24.json`. Detection:

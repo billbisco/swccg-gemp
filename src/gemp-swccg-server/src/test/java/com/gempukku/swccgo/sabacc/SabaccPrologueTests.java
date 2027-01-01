@@ -23,7 +23,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 /**
- * The Sabacc campaign's playable prologue (swccg-guild/work#1802): a scripted table played on the real engine (the
+ * The Sabacc campaign's playable prologue (ticket 1802): a scripted table played on the real engine (the
  * stacked shoe, the dealer's scripted draws, the cheat at the reveal, the coach refusing off-script moves), and the
  * campaign's prologue steps (scenes, the table, skip, replay, hidden chapters).
  */

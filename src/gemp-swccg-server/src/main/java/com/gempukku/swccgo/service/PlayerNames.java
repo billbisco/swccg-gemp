@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  * The site's rule for a <em>new</em> player name on Play (classic signup, the sign-in service's signup and rename),
- * matching the sign-in service (swccg-guild/work#249, #260; Bill 2026-11-11 t121u, t122u):
+ * matching the sign-in service (ticket 249, #260; Bill 2026-11-11 t121u, t122u):
  * <ul>
  * <li>1 to 32 characters.</li>
  * <li>Letters and digits from any writing system (combining marks after them), space, hyphen and underscore.</li>
@@ -129,7 +129,7 @@ public final class PlayerNames {
     public static final String DISPLAY_PLACEHOLDER = "(unnamed player)";
 
     /**
-     * A stored name as it may be shown on a page (swccg-guild/work#249, t129u): every character a name can never
+     * A stored name as it may be shown on a page (ticket 249, t129u): every character a name can never
      * hold is removed (above U+FFFF, emoji and other symbols, punctuation other than "-" and "_", control and
      * invisible characters, combining marks with no letter or digit before them, characters added after Unicode 15.0); other dashes and spaces show as
      * "-" and " ". A safety net for old rows, imports or a future bug; stored data is never changed. It never

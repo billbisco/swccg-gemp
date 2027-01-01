@@ -59,7 +59,7 @@
     html, body { height: 100%; }
     body { box-sizing: border-box; margin: 0; padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: hidden; }
     /* Not as an app on the home screen: when it has just been opened there, Chrome on Android can count its address bar, which
-       an app does not have, into dvh and vh, and the bar with Play was below the screen (swccg-guild/work#239). 100% is right. */
+       an app does not have, into dvh and vh, and the bar with Play was below the screen (ticket 239). 100% is right. */
     @supports (height: 100dvh) { @media not all and (display-mode: standalone) { html, body { height: 100dvh; } } }
     #main { min-height: 0; }
     #main > .ui-tabs-panel { flex: 1 1 0; min-width: 0; min-height: 0; height: auto; overflow-y: auto; }

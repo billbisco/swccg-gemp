@@ -335,7 +335,7 @@ def the_rest(browser):
 
 
 def samples(browser, layout, phone):
-    """An empty deck leads to the sample decks: beginners' first, a press on the name opens one, and nothing stays in front of it (swccg-guild/work#1885)."""
+    """An empty deck leads to the sample decks: beginners' first, a press on the name opens one, and nothing stays in front of it (ticket 1885)."""
     b = Builder(browser, layout, phone)
     b.server.library = [hall.xml("darkDeck", {}, "Old champion"), hall.xml("lightDeck", {}, "Beginner Light")]
     page, name = b.page, b.name

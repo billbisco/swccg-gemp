@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /**
  * The game settings a format (leg) stores in {@code lr_leg.game_setup}: minutes per side and minutes to act.
  * A game opened from a pairing uses its leg's settings and the players cannot change them
- * (swccg-guild/work#1429 R1). Legs stored as {@code {}} before this existed read as 45/5.
+ * (ticket 1429 R1). Legs stored as {@code {}} before this existed read as 45/5.
  */
 public record LegSettings(int gameMinutes, int decisionMinutes) {
     public static final LegSettings DEFAULT = new LegSettings(45, 5);

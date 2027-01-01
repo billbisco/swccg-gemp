@@ -21,7 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Batch b01 (characters-and-factions): musicians and the Max Rebo Band, Ewoks, Gungans. swccg-guild/work#1678.
+ * Batch b01 (characters-and-factions): musicians and the Max Rebo Band, Ewoks, Gungans. ticket 1678.
  * <p>
  * Board rows (3 musicians on table, 3 Ewoks on table, ...) are checked only when a card is deployed or a move
  * completes, and only for the owners of the cards involved. Every row is earned at most once per player per game.

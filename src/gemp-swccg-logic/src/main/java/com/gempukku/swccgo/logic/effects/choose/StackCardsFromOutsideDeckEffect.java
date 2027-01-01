@@ -102,7 +102,7 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
     }
 
     /**
-     * For a Starting Effect that takes "cards" and not only Defensive Shields (swccg-guild/work#1223): cards such as
+     * For a Starting Effect that takes "cards" and not only Defensive Shields (ticket 1223): cards such as
      * Advanced Preparation (V) deploy others from under it. While only shields are outside the deck they are stacked as
      * always. With other cards there the player is asked, with the shields chosen already, as many a card has to stay
      * outside to be of use (a Lift Tube, a Hidden Base system).
