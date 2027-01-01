@@ -127222,6 +127222,49 @@
     ]
   },
   {
+    "cardId": "502_2",
+    "title": "Captain Kosh",
+    "slug": "captain-kosh",
+    "slugWithSetName": "captain-kosh-campaign",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Captain Kosh",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "CAMPAIGN",
+    "rarity": "PM",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "IMPERIAL"
+    ],
+    "lore": "Leader of the sandtroopers at the Mos Eisley docks. Writes his reports before he asks his questions.",
+    "gameText": "Once per turn, during your deploy phase, may deploy one Sandtrooper from Reserve Deck to same site; reshuffle.",
+    "deployCost": 3.0,
+    "destiny": 2.0,
+    "credits": 0,
+    "power": 2.0,
+    "ability": 3.0,
+    "forfeit": 4.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "IMPERIAL",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER"
+    ]
+  },
+  {
     "cardId": "52_125",
     "title": "Spice Mines Of Kessel",
     "slug": "spice-mines-of-kessel",

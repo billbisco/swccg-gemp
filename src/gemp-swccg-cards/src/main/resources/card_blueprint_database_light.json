@@ -131211,6 +131211,46 @@
     ]
   },
   {
+    "cardId": "502_1",
+    "title": "Fixer",
+    "slug": "fixer",
+    "slugWithSetName": "fixer-campaign",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Fixer",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "CAMPAIGN",
+    "rarity": "PM",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "ALIEN"
+    ],
+    "lore": "Runs Tosche Station in Anchorhead. Camie's boyfriend. Complains about strangers, then lies to stormtroopers for them.",
+    "gameText": "Adds 2 to power of anything he pilots. Deploys -1 to same site as Camie. Once per game, when opponent initiates a battle at same site, may use 2 Force to cancel that battle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 2.0,
+    "ability": 2.0,
+    "forfeit": 3.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "ALIEN",
+        "count": 1
+      },
+      {
+        "icon": "PILOT",
+        "count": 1
+      }
+    ]
+  },
+  {
     "cardId": "51_142",
     "title": "Gold 5",
     "slug": "gold-5",
