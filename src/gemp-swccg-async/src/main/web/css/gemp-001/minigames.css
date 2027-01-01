@@ -60,10 +60,23 @@ h1 { margin: 0; text-align: center; font-weight: 800; font-size: 38px; line-heig
     .mg-foot { font-size: 16px; }
 }
 .mg-friend { align-self: center; padding: 8px 12px; color: #b9cdf0; font-size: 17px; }
-.mg-seats, .mg-tables { display: grid; gap: 8px; margin: 0 0 14px; }
+.mg-seats, .mg-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 14px; }
 .mg-seats:empty, .mg-tables:empty { display: none; }
 .mg-seat { display: flex; align-items: center; gap: 12px; padding: 7px 14px 7px 7px; border: 1px solid #5d8a5b; border-radius: 12px; background: #12201a; color: #f3ecdc; text-decoration: none; }
 .mg-seat img { width: 78px; height: 46px; border-radius: 7px; object-fit: cover; }
 .mg-seat span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mg-seat em { font: 700 16px Montserrat, Inter, system-ui, Arial, sans-serif; color: #9fd39d; white-space: nowrap; }
 .mg-seat:hover, .mg-seat:focus { background: #1a2f25; }
+/* the first game starts without scrolling, also on a small phone: its picture gives way */
+@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) { .mg-first .mg-art { flex-basis: clamp(80px, calc(100vh - 475px), 200px); } }
+@media (max-height: 520px) and (orientation: landscape) {
+    main { padding: 8px 12px 20px; }
+    h1 { font-size: 22px; }
+    .mg-say { min-height: 0; margin: 4px 0; }
+    .mg-first { flex-direction: row; }
+    .mg-first .mg-art { flex: 0 0 38%; min-height: 0; }
+    .mg-first .mg-words { gap: 4px; padding: 10px 14px; }
+    .mg-first h2 { font-size: 22px; }
+    .mg-first p { font-size: 16px; line-height: 1.3; }
+    .mg-first .mg-teaches { font-size: 14px; }
+}
