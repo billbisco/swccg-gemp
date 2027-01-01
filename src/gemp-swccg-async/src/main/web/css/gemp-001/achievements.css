@@ -98,6 +98,11 @@ html[data-theme="light"] .ach-page,
     font: inherit;
 }
 
+/* filtered out; the display above would show it */
+.ach-tile[hidden] {
+    display: none;
+}
+
 .ach-tile:hover,
 .ach-tile.ach-selected {
     border-color: #d4af37;
