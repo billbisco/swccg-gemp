@@ -363,6 +363,12 @@ body.new-table.nt-flat #main > .nt-question { left: auto !important; right: 3px;
 body.new-table.nt-flat.nt-show-log #main > #bottomLeftTabs { right: 256px; bottom: 0; width: auto !important; height: 100% !important; }
 body.new-table.nt-flat .ui-dialog:not(.nt-box) { width: calc(100vw - 262px) !important; top: 2px !important; max-height: calc(100vh - 4px); }
 .nt-flat #newTableReader img { width: auto; height: calc(100vh - 12px); max-height: 490px; } .nt-flat #newTableReader.nt-wide img { width: min(490px, calc((100vh - 12px) * 1.4)); height: auto; } .nt-flat .nt-news { font-size: 13px; } body.nt-flat .achievement-plaque { width: 250px; }
+/* Eight players on a phone held sideways (1979): the others stand in one row, and my own line is one line, so the table gets the height */
+.nt-flat .nt-seats { flex-wrap: nowrap; } .nt-flat .nt-seats .nt-slot { flex: 1 1 0; } .nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot { height: 46px; } .nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot .nt-seat:not(.nt-open) { padding: 2px 3px; gap: 0 5px; }
+.nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot .nt-seat:not(.nt-open) :is(.nt-p-force:not(:has(.nt-can)), .nt-turnword) { display: none; }
+.nt-flat .nt-n1 > .nt-lv-full:not(:has(.nt-side .nt-can)) { flex-wrap: nowrap; } .nt-flat .nt-n1 > .nt-lv-full:not(:has(.nt-side .nt-can)) > .nt-who { order: -2; flex: 0 1 auto; } .nt-flat .nt-n1 > .nt-lv-full:not(:has(.nt-side .nt-can)) > .nt-side { order: -1; flex: 1 1 40px; min-width: 0; margin-left: 0; justify-content: flex-start; --nt-w: 50px; }
+.nt-flat :is(.nt-m3, .nt-m4, .nt-yours .nt-n3) .nt-slot { height: 48px; } .nt-flat .nt-m4 .nt-slot .nt-seat:not(.nt-open) .nt-who { flex-basis: 100% !important; }
+.nt-flat .nt-teamrow { flex-wrap: nowrap; }
 .nt-flat.nt-replaying #main > .replay { bottom: 97px; } .nt-flat.nt-replaying #newTable .nt-tools .nt-last { margin-right: 0; }
 
 /* A number to choose: it was dark on black; on a phone a finger needs more than the small arrows */
