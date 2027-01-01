@@ -3,17 +3,13 @@ package com.gempukku.swccgo.senatebattle;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.gempukku.swccgo.common.Agenda;
 import com.gempukku.swccgo.logic.senatebattle.Issue;
 import com.gempukku.swccgo.logic.senatebattle.Motion;
 import com.gempukku.swccgo.logic.senatebattle.Position;
-import com.gempukku.swccgo.logic.senatebattle.Twist;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,19 +25,11 @@ public final class SenateBattleMotions {
         for (int i = 0; i < list.size(); i++) {
             JSONObject data = list.getJSONObject(i);
             Motion motion = new Motion(data.getString("id"), data.getString("blueprintId"), data.getString("title"), Issue.valueOf(data.getString("issue")),
-                    data.getString("resolution"), agendas(data.getJSONArray("for")), agendas(data.getJSONArray("against")), Twist.valueOf(data.getString("twist")),
-                    "against".equals(data.getString("pro")) ? Position.AGAINST : Position.FOR);
-            if (_motions.put(motion.getId(), motion) != null)
-                throw new IllegalStateException("There are two motions " + motion.getId());
-            _words.put(motion.getId(), data);
+                    data.getString("resolution"));
+            if (_motions.put(motion.id(), motion) != null)
+                throw new IllegalStateException("There are two motions " + motion.id());
+            _words.put(motion.id(), data);
         }
-    }
-
-    private static Collection<Agenda> agendas(JSONArray names) {
-        List<Agenda> agendas = new ArrayList<>();
-        for (int i = 0; i < names.size(); i++)
-            agendas.add(Agenda.valueOf(names.getString(i)));
-        return agendas;
     }
 
     public static SenateBattleMotions get() {
@@ -74,16 +62,12 @@ public final class SenateBattleMotions {
         return closing == null ? List.of() : SenateBattleDialogue.strings(closing.getJSONArray(position.getId()));
     }
 
-    List<String> torn(Motion motion) {
-        return SenateBattleDialogue.strings(words(motion).getJSONArray("torn"));
-    }
-
     String headline(Motion motion, boolean carried) {
         return words(motion).getString(carried ? "carried" : "defeated");
     }
 
     private JSONObject words(Motion motion) {
-        return _words.get(motion.getId());
+        return _words.get(motion.id());
     }
 
     private static SenateBattleMotions load() {

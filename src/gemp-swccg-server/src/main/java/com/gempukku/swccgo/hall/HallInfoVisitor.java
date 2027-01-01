@@ -54,6 +54,13 @@ public interface HallInfoVisitor {
     default void visitCampaignTable(String tableId, String campaignPage) {
     }
 
+    /**
+     * The viewer plays this game and may leave it from the hall; right after {@link #visitTable} for it.
+     * @param costs "nothing", "bet" or "game", see {@link HallServer.LeavingCosts}
+     */
+    default void visitLeavable(String tableId, String costs) {
+    }
+
     void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName, String tournamentPrizes,
                                      String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,

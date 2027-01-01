@@ -8,10 +8,8 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.senatebattle.Delegation;
-import com.gempukku.swccgo.logic.senatebattle.Issue;
 import com.gempukku.swccgo.logic.senatebattle.Politician;
-import com.gempukku.swccgo.logic.senatebattle.Position;
-import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
+import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.Tactic;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import com.gempukku.swccgo.stakes.Odds;
@@ -38,19 +36,17 @@ public final class SenateBattleLeaders {
         private final Politician _politician;
         private final Side _side;
         private final List<String> _cards;
-        private final List<String> _printedCards;
 
         Entry(JSONObject data) {
             _data = data;
             _politician = Politician.valueOf(data.getString("politician"));
             _side = Side.valueOf(data.getString("side"));
-            _cards = cards(data, "cards");
-            _printedCards = cards(data, "printedCards");
+            _cards = cards(data);
         }
 
-        private static List<String> cards(JSONObject data, String deck) {
+        private static List<String> cards(JSONObject data) {
             List<String> cards = new ArrayList<>();
-            for (Object card : data.getJSONArray(deck))
+            for (Object card : data.getJSONArray("cards"))
                 cards.add((String) card);
             return Collections.unmodifiableList(cards);
         }
@@ -90,11 +86,6 @@ public final class SenateBattleLeaders {
             return _cards;
         }
 
-        /** The 26 cards of the deck for a game by the printed rules. */
-        public List<String> getPrintedCards() {
-            return _printedCards;
-        }
-
         /** The leader's seat when the computer plays, a bot name like the Hall's bots: "~Lott_Dod". */
         public String getSeatId() {
             return "~" + getName().replaceAll("[^A-Za-z0-9 ]", "").trim().replaceAll("\\s+", "_");
@@ -107,22 +98,18 @@ public final class SenateBattleLeaders {
 
         /** A fresh copy of the deck: the leader, then the 26 cards. */
         public SwccgDeck deck(String deckName) {
-            return deck(deckName, false);
-        }
-
-        public SwccgDeck deck(String deckName, boolean printed) {
             SwccgDeck deck = new SwccgDeck(deckName);
             deck.addCard(_politician.getBlueprintId());
-            for (String card : printed ? _printedCards : _cards)
+            for (String card : _cards)
                 deck.addCard(card);
             return deck;
         }
 
         /** The deck as the Hall shows it, each different card once: first the politicians, then the other cards. */
-        public List<Map<String, Object>> shownDeck(SwccgCardBlueprintLibrary library, boolean printed) {
+        public List<Map<String, Object>> shownDeck(SwccgCardBlueprintLibrary library) {
             Map<String, Map<String, Object>> shown = new LinkedHashMap<>();
             for (boolean politicians : new boolean[]{true, false})
-                for (String card : printed ? _printedCards : _cards) {
+                for (String card : _cards) {
                     Politician politician = Politician.forBlueprint(card);
                     if ((politician != null) != politicians)
                         continue;
@@ -137,7 +124,7 @@ public final class SenateBattleLeaders {
                     c.put("title", blueprint.getTitle());
                     c.put("destiny", blueprint.getDestiny());
                     c.put("politician", politician != null);
-                    c.put("text", politician != null ? about(politician, printed) : printed ? PrintedSenateBattleTable.text(Tactic.forBlueprint(card), card) : Tactic.forBlueprint(card).getText());
+                    c.put("text", politician != null ? about(politician) : SenateBattleTable.text(Tactic.forBlueprint(card), card));
                     c.put("count", 1);
                     shown.put(card, c);
                 }
@@ -192,21 +179,11 @@ public final class SenateBattleLeaders {
         return words;
     }
 
-    /** A politician in a line: politics, agendas, what the conscience says and the game text. */
+    /** A politician in a line: politics, agendas and what the game text does at the Senate. */
     public static String about(Politician politician) {
-        return about(politician, false);
-    }
-
-    public static String about(Politician politician, boolean printed) {
-        if (printed) {
-            boolean leader = PrintedSenateBattleTable.isLeaderOfWar(politician), none = politician == Politician.RUNE_HAAKO || politician.isGuard();
-            return (PrintedSenateBattleTable.isSenator(politician) ? "Senator. " : "") + (leader ? "Politics 4." : none ? "No politics." : "Politics " + politician.getPolitics() + ".")
-                    + (leader || none ? "" : " Agenda: " + String.join(", ", agendas(politician.getAgendas())) + ".") + " " + PrintedSenateBattleTable.text(politician);
-        }
-        StringBuilder about = new StringBuilder("Politics " + politician.getPolitics() + ". Agenda: " + String.join(", ", agendas(politician.getAgendas())) + ".");
-        for (Map.Entry<Issue, Position> stance : politician.getConscience().entrySet())
-            about.append(stance.getValue() == Position.FOR ? " For " : " Against ").append(stance.getKey().getName().toLowerCase(Locale.ROOT)).append(".");
-        return about.append(" ").append(politician.getText()).toString();
+        int politics = SenateBattleTable.politicsOf(politician);
+        return (SenateBattleTable.isSenator(politician) ? "Senator. " : "") + (politics > 0 ? "Politics " + politics + "." : "No politics.")
+                + (politician.getAgendas().isEmpty() ? "" : " Agenda: " + String.join(", ", agendas(politician.getAgendas())) + ".") + " " + SenateBattleTable.text(politician);
     }
 
     private static SenateBattleLeaders load() {

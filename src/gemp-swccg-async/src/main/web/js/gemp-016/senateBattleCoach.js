@@ -6,7 +6,7 @@ var SenateBattleCoach = (function () {
     function idOf(card) { return card && typeof card === "object" ? card.cardId : card; }
 
     /**
-     * @param now  {me, them: {name, politics, force, damage, seats, attrition, battleDamage}, number, target, agree: {for, against}}
+     * @param now  {me, them: {name, politics, force, damage, seats, senators, flipped, attrition, battleDamage}, number, target}
      * @param seen the ids of the tips shown so far
      * @return {id, title, text, at, next} or null. "at" are selectors, the first is what the arrow points at; all are lit.
      *         With next the player goes on by a button, not by a choice in the game.
@@ -15,19 +15,12 @@ var SenateBattleCoach = (function () {
         var me = now.me, them = now.them, options = (decision || {}).options || [], tips = [];
         function tip(id, title, text, at, next) { tips.push({ id: id, title: title, text: text, at: at, next: !!next }); }
         switch ((decision || {}).ask) {
-            case "position": {
-                tip("goal", "How you win", "There are " + count(now.target, "motion") + ". Each one is a battle, and the loser takes damage. The least damage at the end wins.", [".sb-score"], true);
-                var a = now.agree || { "for": 0, against: 0 }, best = a.against > a["for"] ? "against" : "for", worse = best === "for" ? "against" : "for";
-                function named(p) { return p === "for" ? "For" : "Against"; }
-                if (a["for"] === a.against)
-                    tip("position", "Click For or Against", "As many of your senators agree with one as with the other. Each one who agrees gives you +2 politics.", [".sb-position-for", ".sb-position-against"]);
-                else
-                    tip("position", "Click " + named(best), a[best] + " of your senators agree with " + named(best) + ", and " + (a[worse] || "none") + " with " + named(worse) + ". Each one who agrees gives you +2 politics.", [".sb-position-" + best]);
-                break;
-            }
             case "turn": {
                 var deploys = options.filter(function (o) { return o.kind === "deploy"; }), cards = options.filter(function (o) { return o.kind === "card"; });
                 var top = deploys.reduce(function (x, o) { return !x || (o.value || 0) > (x.value || 0) ? o : x; }, null), it = top && ".sb-hand [data-hand='" + idOf(top.card) + "']";
+                tip("goal", "How you win", "There are " + count(now.target, "motion") + ". Each one is a battle, and the loser takes damage. The least damage at the end wins.", [".sb-score"], true);
+                if (!me.flipped)
+                    tip("objective", "This is your Objective", "Bring in senators to flip it. Its other side does more for you. 3 senators are always enough, and you have " + me.senators + " now.", [".sb-side-0 .sb-objective"], true);
                 if (top && me.seats <= 1)
                     tip("deploy", "Bring in a senator", "You have " + me.force + " Force. Each card shows its price and the politics it gives you. " + after(top.label, "Deploy") + " gives the most: " + top.value + ".", [it, ".sb-purse"]);
                 if (now.barred)
@@ -36,10 +29,8 @@ var SenateBattleCoach = (function () {
                         table: "You have " + now.barred.title + " on the table. In Star Wars CCG, you can have only one copy of a unique card there.",
                         here: now.barred.title + " is at the Senate already. In Star Wars CCG, you can have only one copy of a unique character on the table."
                     }[now.barred.barred], [".sb-hand [data-hand='" + now.barred.cardId + "']"], true);
-                if (places.whips.length)
-                    tip("whip", "Keep " + after(places.whips[0].label, "Whip"), "This senator disagrees and will leave you for " + them.name + ". Whip the senator, and nobody leaves.", [".sb-do-whip"]);
                 if (top)
-                    tip("more", "Bring in another", "It is " + me.politics + " to " + them.politics + ". You have " + me.force + " Force left, and room for " + count(4 - me.seats, "more senator") + ".", [it, ".sb-purse"]);
+                    tip("more", "Bring in another", "It is " + me.politics + " to " + them.politics + ". You have " + me.force + " Force left. Each senator also counts for your Objective.", [it, ".sb-purse"]);
                 // one new thing at a time: the rest comes with the second motion
                 if (now.number > 1 && cards.length)
                     tip("cards", "Not only senators", "This card can be played too. Click the picture to read what it does.", [".sb-hand [data-hand='" + idOf(cards[0].card) + "']"]);
@@ -72,7 +63,7 @@ var SenateBattleCoach = (function () {
         var me = now.me, them = now.them, tip = null;
         switch (e.type) {
             case "rollcall":
-                tip = { id: "rollcall", title: "The battle begins", text: "Your politics against theirs: " + me.politics + " to " + them.politics + ". Senators who disagree change sides now.", at: [".sb-chart"] };
+                tip = { id: "rollcall", title: "The battle begins", text: "Your politics against theirs: " + me.politics + " to " + them.politics + ".", at: [".sb-chart"] };
                 break;
             case "destiny":
                 if (e.seat === me.seat)
@@ -93,9 +84,13 @@ var SenateBattleCoach = (function () {
                 if (now.number < now.target)
                     tip = { id: "result", title: "On to motion " + (now.number + 1), text: "Damage so far: you " + me.damage + ", " + them.name + " " + them.damage + ". The senators you still have stay with you.", at: [".sb-score"] };
                 break;
+            case "flip":
+                if (e.seat === me.seat && e.flipped)
+                    tip = { id: "flip", title: "Your Objective has flipped", text: "You will see new choices in your turn. It stays this way as long as you have 2 senators.", at: [".sb-big-cards"] };
+                break;
             case "position":
                 if (now.number > 1 && e.seat === them.seat)
-                    tip = { id: "theirs", title: "Now they choose", text: "The sides take turns. " + them.name + " has picked a side, so you get the other one.", at: [".sb-stands"] };
+                    tip = { id: "theirs", title: "Now it is their battle", text: "The sides take turns. " + them.name + " proposes this motion, and will initiate the battle.", at: [".sb-stands"] };
                 break;
         }
         if (!tip || seen[tip.id]) return null;

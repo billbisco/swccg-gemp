@@ -18,6 +18,8 @@ const TableLayout = {
         const high = Math.floor(height / o.ratio);
         if (!lines && high > o.w)
             o.w = Math.min(high, Math.max(Math.min(high, o.grown), Math.floor((width - (n - 1) * o.gap) / n)));
+        if (!lines && high > 0 && high < o.w - 1) // a low window
+            o.w = high;
         if (n === 0)
             return {w: o.w, gap: o.gap};
         if (!lines) {

@@ -8,7 +8,11 @@
  *   key      the key it has until the player chooses one; "" for none
  *   run      what it does; it presses the control on the page, so the mouse and the keyboard go the same way
  *   enabled  whether it can be done now
- *   answers  true for what answers a question of the game: these never have a key of their own, and one press is one answer
+ *   answers  true for what answers a question of the game: one press is one answer
+ *   also     a second key, as long as the player has not changed the first
+ *   beside   the id of an action that may have the same key, because the two are never wanted at the same moment; this one goes first
+ *   inField  whether the key works in this field of the page, for a field that is itself the question (optional)
+ *   repeats  true when a held key does it again and again
  *   control  the control on the page that does the same, for the hint shown on it (optional)
  */
 class Hotkeys {
@@ -78,10 +82,20 @@ class Hotkeys {
         return null;
     }
 
+    /** Enter, and the arrows for a number, are no keys to choose, but an action that has one from the start can get it back. */
+    static refusedFor(action, name) {
+        return action && action.key === name ? null : Hotkeys.refused(name);
+    }
+
     // ---- the player's keys ----
 
     static overlap(a, b) {
         return a === b || a === "all" || b === "all";
+    }
+
+    /** Whether two actions would be in each other's way with the same key. */
+    static meet(a, b) {
+        return a !== b && Hotkeys.overlap(a.scope, b.scope) && a.beside !== b.id && b.beside !== a.id;
     }
 
     action(id) {
@@ -135,13 +149,18 @@ class Hotkeys {
     keyOf(action) {
         if (this.isOwn(action.id))
             return this.saved.keys[action.id];
-        const taken = this.actions.some((a) => a !== action && this.isOwn(a.id) && this.saved.keys[a.id] === action.key && Hotkeys.overlap(a.scope, action.scope));
+        const taken = this.actions.some((a) => Hotkeys.meet(a, action) && this.isOwn(a.id) && this.saved.keys[a.id] === action.key);
         return taken ? "" : action.key;
+    }
+
+    /** Its second key, "" without one. */
+    alsoOf(action) {
+        return action.also && this.keyOf(action) === action.key && !this.conflicts(action, action.also).length ? action.also : "";
     }
 
     /** The other actions that have this key where this action works too. */
     conflicts(action, key) {
-        return key ? this.actions.filter((a) => a !== action && Hotkeys.overlap(a.scope, action.scope) && this.keyOf(a) === key) : [];
+        return key ? this.actions.filter((a) => Hotkeys.meet(a, action) && this.keyOf(a) === key) : [];
     }
 
     /** Gives the key to the action; with replace it is taken from the others. Returns the conflicts that stopped it. */
@@ -197,23 +216,27 @@ class Hotkeys {
             this.down.add(code);
         // A held key does its thing once, and does not start to type in the field it has just opened
         if (held) {
+            const again = this.used.has(code) ? this.repeating : null;
             if (this.used.has(code))
                 event.preventDefault();
+            if (again && event.repeat && again.enabled())
+                again.run();
             return false;
         }
         if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || this.player === null || !this.saved.on)
             return false;
         const target = event.composedPath ? event.composedPath()[0] : event.target;
-        if (Hotkeys.isTextField(target) || Hotkeys.isTextField(document.activeElement))
-            return false;
+        const typing = Hotkeys.isTextField(target) || Hotkeys.isTextField(document.activeElement);
         const name = Hotkeys.nameOf(event);
-        if (!name || (name === "Space" && Hotkeys.isControl(target)))
+        // Space and Enter press what has the focus
+        if (!name || (!typing && (name === "Space" || name === "Enter") && Hotkeys.isControl(target)))
             return false;
-        const action = this.here().find((a) => this.keyOf(a) === name);
-        if (!action || !action.enabled())
+        const action = this.here().find((a) => (this.keyOf(a) === name || this.alsoOf(a) === name) && (!typing || (!!a.inField && a.inField(target, name))) && a.enabled());
+        if (!action)
             return false;
         event.preventDefault();
         this.used.add(code);
+        this.repeating = action.repeats ? action : null;
         const started = Date.now();
         action.run();
         // The browser's own question ("Enter the name of the deck") swallows the letting go of the key
@@ -265,8 +288,13 @@ class HotkeysWindow {
         const make = HotkeysWindow.make, box = make("span", {class: "hk-key"});
         // "Shift+N" is two caps; "+" itself is one
         const parts = name.length > 1 && /\+$/.test(name) ? name.slice(0, -1).split("+").filter(Boolean).concat("+") : name === "+" ? ["+"] : name.split("+");
-        parts.forEach((part) => box.append(make("kbd", {}, part)));
+        parts.forEach((part) => box.append(make("kbd", {}, HotkeysWindow.sign(part))));
         return box;
+    }
+
+    /** What is printed on the key. */
+    static sign(key) {
+        return {ArrowUp: "\u2191", ArrowDown: "\u2193"}[key] || key;
     }
 
     get isOpen() {
@@ -342,7 +370,7 @@ class HotkeysWindow {
     }
 
     chosen(action, name) {
-        const refused = Hotkeys.refused(name);
+        const refused = Hotkeys.refusedFor(action, name);
         if (refused) {
             this.note = {id: action.id, text: refused};
             this.draw("key " + action.id);
@@ -385,8 +413,8 @@ class HotkeysWindow {
             this.body.append(make("p", {class: "hk-note"}, "Hotkeys are switched off."));
         const table = make("dl", {class: "hk-reference"});
         hotkeys.here().forEach((action) => {
-            const key = hotkeys.keyOf(action);
-            table.append(make("div", {class: key ? null : "hk-unset"}, make("dt", {}, action.label), make("dd", {}, key ? HotkeysWindow.key(key) : "No key")));
+            const key = hotkeys.keyOf(action), also = hotkeys.alsoOf(action);
+            table.append(make("div", {class: key ? null : "hk-unset"}, make("dt", {}, action.label), make("dd", {}, key ? HotkeysWindow.key(key) : "No key", also ? " or " : null, also ? HotkeysWindow.key(also) : null)));
         });
         this.body.append(table);
         foot.append(make("button", {type: "button", "data-focus": "edit", click: () => { this.view = "edit"; this.draw("search"); }}, "Change hotkeys"));
@@ -432,7 +460,7 @@ class HotkeysWindow {
         clear.disabled = !key;
         first.disabled = key === action.key || !action.key;
         const row = make("div", {class: "hk-row", "data-action": action.id},
-            make("div", {class: "hk-what"}, action.label, make("small", {}, (action.key ? "Default: " + action.key : "Default: no key") + (action.help ? ". " + action.help : ""))),
+            make("div", {class: "hk-what"}, action.label, make("small", {}, (action.key ? "Default: " + HotkeysWindow.sign(action.key) + (action.also ? " or " + action.also : "") : "Default: no key") + (action.help ? ". " + action.help : ""))),
             make("div", {class: "hk-buttons"}, button, clear, first));
         if (this.note && this.note.id === action.id) {
             const says = make("div", {class: "hk-says", role: "alert"}, this.note.text);

@@ -8,7 +8,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 #senate {
     --light: #4fb3ff; --light-ink: #a9dbff; --light-fill: #10314c; --dark: #ff5a4e; --dark-ink: #ffb9b3; --dark-fill: #4a1714;
     --line: #2f3a4f; --panel: #131a27; --ink: #eef2f8; --soft: #b3bfd1; --amber: #ffb32e;
-    --message: #1f7a48; --torn: #b3500a; --whip: #6b4bc4;
+    --message: #1f7a48;
     position: relative; display: flex; flex-direction: column; box-sizing: border-box; height: 100vh; height: 100dvh; overflow: hidden;
     color: var(--ink); font: 400 14px/1.4 Inter, Verdana, Arial, sans-serif; user-select: none; -webkit-user-select: none;
 }
@@ -68,7 +68,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-caption .sb-longer { font-size: clamp(14px, 1.2vw, 18px); }
 .sb-tone-good p { background: #0c4a2a; }
 .sb-tone-bad p { background: #6b1a10; }
-.sb-tone-whip p { background: #3d2a78; }
 
 .sb-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 13px; min-height: 28px; font-size: 13px; color: var(--soft); }
 .sb-side-1 .sb-state { flex-direction: row-reverse; }
@@ -80,7 +79,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-effect img { margin-top: -8px; }
 
 #senate .sb-taken { border: 2px solid var(--amber); }
-/* the printed rules: each side's Objective is on the table */
+/* each side's Objective is on the table */
 #senate .sb-objective { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 2px 8px 2px 2px; border: 1px solid #55637c; border-radius: 5px; background: #131a27; text-align: left; line-height: 1.2; }
 #senate .sb-objective:hover { border-color: #fff; }
 .sb-side-1 .sb-objective { flex-direction: row-reverse; text-align: right !important; }
@@ -89,20 +88,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-objective span { flex: 1; min-width: 0; }
 .sb-objective b, .sb-objective i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sb-is-senator .sb-mark { background: #2b3446; font-weight: 500; }
-.sb-printed .sb-twist { display: none; }
 
 /* while the cards are played the pictures are small, and the senators large */
 @media (min-width: 701px) and (min-height: 801px) and (orientation: landscape) {
-    :is([data-phase="position"], [data-phase="turn"]) .sb-side { display: grid; grid-template: minmax(0, 5fr) minmax(0, 7fr) / minmax(0, 5fr) minmax(0, 6fr); gap: 8px 14px; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-side-1 { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-side-1 .sb-screen { grid-area: 1 / 2; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-side-1 .sb-state { grid-area: 1 / 1; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-state { align-self: end; align-content: end; padding-bottom: 4px; font-size: 15px; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-floor { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-pod { height: 100%; max-height: 300px; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-side { display: grid; grid-template: minmax(0, 5fr) minmax(0, 7fr) / minmax(0, 5fr) minmax(0, 6fr); gap: 8px 14px; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 .sb-screen { grid-area: 1 / 2; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 .sb-state { grid-area: 1 / 1; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-state { align-self: end; align-content: end; padding-bottom: 4px; font-size: 15px; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-floor { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-pod { height: 100%; max-height: 300px; }
 }
 /* the first motion of a first game: only the numbers that matter */
-.sb-simple :is(.sb-fact:nth-child(3), .sb-fact:nth-child(4), .sb-majority, .sb-next-motion, .sb-next) { display: none; }
+.sb-simple :is(.sb-fact:nth-child(4), .sb-fact:nth-child(5), .sb-majority, .sb-next-motion, .sb-next) { display: none; }
 
 /* ---- the senators */
 .sb-floor { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
@@ -115,12 +113,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-forfeit b { font-size: 14px; color: #fff; }
 .sb-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 2px 4px; overflow: hidden; background: rgba(5, 7, 11, 0.84); font-size: 12px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
 .sb-mark { position: absolute; left: 0; right: 0; bottom: 21px; padding: 1px 4px 2px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; white-space: nowrap; color: #fff; }
-.sb-is-message .sb-mark, .sb-card-mark.sb-is-message { background: var(--message); }
-.sb-is-torn .sb-mark, .sb-card-mark.sb-is-torn { background: var(--torn); }
-.sb-is-whipped .sb-mark { background: var(--whip); }
 .sb-is-crossed .sb-mark { background: #fff; color: #0a0d14; }
 .sb-is-silent .sb-mark { background: #55637c; }
-.sb-is-torn { border-color: #ff8a3d; }
 .sb-is-silent img { filter: grayscale(1) brightness(0.55); }
 .sb-is-crossed { border-color: var(--mine); }
 .sb-empty { display: flex; align-items: center; justify-content: center; padding: 6px; border: 2px dashed var(--line); background: rgba(14, 20, 32, 0.4); font-size: 12px; line-height: 1.3; text-align: center; color: var(--soft); }
@@ -163,8 +157,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-stands b { flex: none; width: 52px; font-weight: 700; }
 .sb-stands span { min-width: 0; }
 .sb-stands i { flex: 0 1 auto; margin-left: auto; overflow: hidden; color: var(--mine-ink); white-space: nowrap; text-overflow: ellipsis; }
-.sb-twist { font-size: 13px; line-height: 1.3; color: var(--soft); }
-.sb-twist b { margin-right: 6px; color: #ffb48a; }
 .sb-next-motion { align-self: end; width: 50px; font-size: 12px; color: var(--soft); text-align: center; }
 .sb-new { animation: sb-drop 0.5s; }
 
@@ -196,7 +188,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-row-total .sb-ahead { color: var(--mine); }
 .sb-row-total .sb-row-word { font-weight: 700; color: var(--ink); }
 .sb-row-pay { display: none; }
-[data-phase="turn"] .sb-row-total, [data-phase="position"] .sb-row-total { display: none; }
+[data-phase="turn"] .sb-row-total, [data-phase="motion"] .sb-row-total { display: none; }
 .sb-paying .sb-row-pay { display: grid; }
 .sb-row-pay .sb-cell { font-size: 14px; font-weight: 500; color: var(--soft); }
 .sb-row-pay .sb-owes { font-weight: 700; color: #ffb48a; }
@@ -232,7 +224,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-purse { flex: none; align-self: flex-start; display: flex; padding-right: 12px; align-items: center; gap: 10px; height: 42px; font-size: 18px; font-weight: 600; }
 .sb-purse b { min-width: 26px; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
 .sb-watching .sb-desk { grid-template-columns: 1fr; height: 44px; }
-[data-ask="position"] .sb-desk { grid-template-columns: minmax(0, 1fr) minmax(400px, 52vw); }
 .sb-hand { flex: 1; display: flex; gap: 8px; min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .sb-card { position: relative; display: flex; flex-direction: column; flex: 0 1 134px; min-width: 88px; }
 .sb-card-face { flex: 1; min-height: 0; padding: 0; overflow: hidden; border: 2px solid transparent !important; border-radius: 8px; background: none; }
@@ -267,14 +258,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-btn-cost { font-size: 13px; font-weight: 500; opacity: 0.85; }
 .sb-btn-detail { flex-basis: 100%; font-size: 13px; font-weight: 400; text-align: left; }
 #senate .sb-btn-danger { background: #a3221a; border-color: #ff7468; color: #fff; }
-#senate .sb-do-whip { background: #35256b; border-color: #9b7cf0; }
 #senate .sb-do-lobby { background: #4a3208; border-color: #c48a22; }
 #senate .sb-do-text { background: #123a33; border-color: #3aa68f; }
 .sb-btn:has(.sb-btn-detail) { justify-content: flex-start; }
 .sb-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; background: #0b0e16; }
 #senate .sb-end { flex: none; background: #e9edf4; border-color: #e9edf4; color: #0a0d14; }
 #senate .sb-end.sb-only { background: var(--amber); border-color: var(--amber); }
-.sb-do-lobby, .sb-do-whip { max-width: 520px; }
+.sb-do-lobby { max-width: 520px; }
 .sb-row-answers .sb-btn { flex: 0 1 auto; justify-content: flex-start; max-width: 100%; }
 #senate .sb-do-forfeit { border-color: #c48a22; }
 .sb-do-forfeit .sb-btn-detail { flex-basis: auto; color: var(--soft); }
@@ -311,23 +301,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-finish-lesson { margin: 0 0 10px !important; padding: 8px 12px; border-left: 4px solid #8794aa; background: #1b2434; font-size: 16px; }
 
 /* for or against */
-.sb-positions { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#senate .sb-position { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-width: 0; padding: 8px 12px; border: 2px solid var(--amber); border-radius: 10px; background: #1b2434; text-align: left; }
-#senate .sb-position:hover { background: #263249; border-color: #fff; }
-.sb-position-head { display: flex; align-items: baseline; gap: 10px; }
-.sb-position-head b { font-size: 21px; font-weight: 700; line-height: 1.2; color: var(--amber); }
-.sb-position-head span { font-size: 14px; font-weight: 500; }
-.sb-group { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }
-.sb-group-word { font-size: 12px; line-height: 1.25; font-weight: 600; }
-.sb-group-message .sb-group-word { color: #7ee0a8; }
-.sb-group-torn .sb-group-word { color: #ffb07a; }
-.sb-group-faces { display: flex; gap: 5px; min-width: 0; overflow: hidden; }
-.sb-mini { flex: 0 1 66px; min-width: 0; font-size: 12px; line-height: 1.2; text-align: center; }
-.sb-mini img { display: block; width: 100%; height: 38px; border: 2px solid #55637c; border-radius: 4px; object-fit: cover; object-position: 50% 15%; }
-.sb-group-message .sb-mini img { border-color: #3aa66a; }
-.sb-group-torn .sb-mini img { border-color: #ff8a3d; }
-#senate .sb-mini-hand img { border-style: dashed; }
-.sb-mini i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* ---- the news */
 .sb-ticker { flex: none; display: flex; align-items: center; height: 27px; overflow: hidden; background: #f3f4f6; color: #12161f; font-size: 13px; font-weight: 500; white-space: nowrap; }
@@ -353,12 +326,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-bet input { width: 110px; padding: 0 12px; border: 1px solid #55637c; border-radius: 8px; background: #05070b; color: #fff; font: 700 20px Inter, sans-serif; }
 .sb-bet .sb-btn-main { flex: 1; }
 
-.sb-feeding { position: absolute !important; z-index: 20 !important; inset: 0; overflow: hidden; background: #1a0502; pointer-events: none; }
-.sb-feeding img { position: absolute; left: 50%; top: 50%; width: 140vw; height: 130vh; object-fit: cover; object-position: 26% 50%; transform: translate(-42%, -46%); }
-.sb-feeding b { position: absolute; left: 50%; bottom: 9vh; padding: 0 26px; background: #ff3b20; color: #fff; font-size: clamp(40px, 8vw, 116px); font-weight: 700; line-height: 1.2; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); }
-.sb-feeding small { display: block; font-size: max(14px, 0.34em); font-weight: 600; text-align: center; padding-bottom: 0.5em; }
-.sb-roars { animation: sb-fade 0.12s; }
-.sb-roars img { animation: sb-lunge 3.2s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sb-quakes { animation: sb-shake 0.3s 2; }
 
 /* ---- panels, dialogs, the end */
@@ -427,7 +394,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-score-side span { font-size: 19px; }
     .sb-score-mid, .sb-live { font-size: 15px; }
     .sb-state { font-size: 17px; }
-    :is([data-phase="position"], [data-phase="turn"]) .sb-state { font-size: 18px; }
+    :is([data-phase="motion"], [data-phase="turn"]) .sb-state { font-size: 18px; }
     .sb-fact:first-child b { font-size: 20px; }
     .sb-majority { font-size: 16px; }
     .sb-third b { font-size: 21px; }
@@ -437,7 +404,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-forfeit b { font-size: 18px; }
     .sb-name, .sb-mark, .sb-empty, .sb-crowded .sb-mark::before { font-size: 16px; }
     .sb-mark { bottom: 26px; }
-    .sb-issue, .sb-twist, .sb-stands p, .sb-row-word, .sb-votes-word, .sb-next-motion, .sb-call b, .sb-call .sb-long { font-size: 16px; }
+    .sb-issue, .sb-stands p, .sb-row-word, .sb-votes-word, .sb-next-motion, .sb-call b, .sb-call .sb-long { font-size: 16px; }
     .sb-stands b { width: 66px; }
     .sb-resolution { font-size: 21px; }
     .sb-row { grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr); }
@@ -457,10 +424,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-prompt { font-size: 21px; }
     .sb-hint, .sb-minutes, .sb-next, .sb-owed p, .sb-btn-cost, .sb-btn-detail { font-size: 17px; }
     #senate .sb-btn { font-size: 19px; }
-    .sb-group { grid-template-columns: 124px minmax(0, 1fr); }
-    .sb-group-word { font-size: 16px; }
-    .sb-position-head b { font-size: 25px; }
-    .sb-position-head span { font-size: 18px; }
     .sb-ticker { font-size: 16px; }
 }
 
@@ -485,7 +448,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-motion { padding: 6px; gap: 10px; }
     .sb-motion-words { gap: 3px; }
     .sb-resolution { font-size: 15px; }
-    .sb-stands p, .sb-twist { font-size: 12px; }
+    .sb-stands p { font-size: 12px; }
     .sb-next-motion { width: 40px; }
     .sb-pod { height: 98px; }
     .sb-pol { font-size: 17px; }
@@ -505,11 +468,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-about { padding-right: 124px; }
     .sb-about > .sb-face { width: 114px; }
     .sb-card-foot, #senate .sb-card-play { height: 34px; }
-    .sb-group { grid-template-columns: 80px minmax(0, 1fr); }
-    #senate .sb-position { gap: 3px; padding: 5px 10px; }
-    .sb-position-head b { font-size: 18px; }
-    .sb-mini img { height: 26px; }
-    .sb-hand-key { display: none; }
     .sb-panel { top: 50px; }
 }
 
@@ -532,12 +490,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-motion { grid-column: 1 / 3; grid-row: 1; gap: 8px; min-height: 92px; padding: 5px; }
     .sb-motion-card { --tall: 88px; }
     .sb-motion-words { gap: 2px; }
-    .sb-issue, .sb-twist span { display: none; }
+    .sb-issue { display: none; }
     .sb-resolution { font-size: 14px; line-height: 1.2; }
     .sb-stands { gap: 2px; }
     .sb-stands p { padding: 0 6px; font-size: 12px; }
     .sb-stands b { width: 46px; }
-    .sb-twist { font-size: 12px; }
     .sb-next-motion { width: 34px; }
     .sb-side { grid-row: 2; gap: 4px; }
     .sb-screen { flex: none; height: 19vh; }
@@ -552,11 +509,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-state { flex-wrap: nowrap; gap: 0 7px; height: 22px; min-height: 0; overflow: hidden; font-size: 12px; white-space: nowrap; }
     #senate .sb-effect { flex: none; width: 19px; height: 20px; }
     .sb-fact:nth-child(3), .sb-fact:nth-child(4) { display: none; }
-    .sb-printed .sb-state { flex-wrap: wrap; height: auto; max-height: 50px; }
-    .sb-printed .sb-fact { display: none; }
-    .sb-printed .sb-objective + .sb-fact, .sb-printed .sb-fact + .sb-fact:nth-child(3) { display: inline; }
+    .sb-state { flex-wrap: wrap; height: auto; max-height: 50px; }
+    .sb-fact { display: none; }
+    .sb-objective + .sb-fact, .sb-fact + .sb-fact:nth-child(3) { display: inline; }
     /* as many senators as they like: two rows, and while you choose they have the room of the pictures */
-    .sb-printed.sb-asked .sb-screen { display: none; }
+    .sb-asked .sb-screen { display: none; }
     .sb-packed { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     #senate .sb-packed .sb-pod { height: 42px; }
     .sb-packed .sb-is-senator .sb-mark { display: none; }
@@ -592,14 +549,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-drawn .sb-face + .sb-face { margin-left: -9px; }
     .sb-call { grid-column: 1 / 3; grid-row: 4; min-height: 36px; max-height: 52px; overflow: hidden; font-size: 13px; }
     .sb-call b { font-size: 12px; }
-    .sb-desk, [data-ask="position"] .sb-desk { flex: 0 0 auto; display: flex; flex-direction: column-reverse; justify-content: space-between; height: auto; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+    .sb-desk { flex: 0 0 auto; display: flex; flex-direction: column-reverse; justify-content: space-between; height: auto; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
     .sb-watching .sb-stage { flex: 1; grid-template-rows: auto minmax(0, 1fr) auto auto; }
     .sb-watching .sb-screen { flex: 1; height: auto; }
     .sb-watching .sb-desk, .sb-watching[data-ask] .sb-desk { flex: none; height: auto; }
     .sb-hand { flex: none; height: 162px; }
     .sb-purse { height: 30px; font-size: 15px; }
     .sb-purse b { min-width: 18px; font-size: 26px; }
-    .sb-asked:not([data-ask="turn"]):not([data-ask="position"]) .sb-purse, #senate:not(.sb-asked) .sb-purse { display: none; }
+    .sb-asked:not([data-ask="turn"]) .sb-purse, #senate:not(.sb-asked) .sb-purse { display: none; }
     .sb-card-mark, .sb-card-title { font-size: 12px; }
     #senate .sb-card-play b { font-size: 15px; }
     .sb-card-price { font-size: 13px; }
@@ -620,7 +577,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     #senate:not(.sb-asked) .sb-actions:not(:has(.sb-onward)) { min-height: 0; }
     /* the choices take what they need, up to a third of the page, and scroll; "End your turn" stays on top of them */
     .sb-actions { flex: none; min-height: 40px; max-height: 32vh; max-height: 32dvh; gap: 5px; }
-    [data-ask="position"] .sb-actions { max-height: 40vh; max-height: 40dvh; }
     .sb-prompt { font-size: 15px; }
     .sb-btn { min-height: 40px; padding: 4px 11px; font-size: 14px; }
     .sb-row-of { gap: 5px; }
@@ -632,15 +588,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-asked:not([data-ask="turn"]) :is(.sb-card-foot, .sb-card-mark, .sb-card-title) { display: none; }
     .sb-asked:not([data-ask="turn"]) .sb-hand { height: 84px; }
     .sb-asked:not([data-ask="turn"]) .sb-card { flex-basis: 62px; min-width: 62px; }
-    #senate .sb-position { gap: 4px; padding: 6px 8px; }
-    .sb-position-head { flex-direction: column; gap: 0; }
-    .sb-position-head b { font-size: 17px; }
-    .sb-position-head span { font-size: 12px; }
-    .sb-group { grid-template-columns: 1fr; gap: 1px; }
-    .sb-group-word { font-size: 12px; }
-    .sb-mini { flex: 0 1 32px; }
-    .sb-mini img { height: 28px; }
-    .sb-mini i, .sb-hand-key { display: none; }
     .sb-ticker { display: flex; height: 22px; font-size: 12px; }
     .sb-ticker b { padding: 2px 8px; }
     .sb-big { width: 90vw; top: 0; bottom: 0; }
@@ -680,9 +627,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-motion { min-height: 150px; padding: 10px; gap: 14px; }
     .sb-motion-card { --tall: 136px; }
     .sb-resolution { font-size: 19px; }
-    .sb-stands p, .sb-twist { font-size: 14px; }
+    .sb-stands p { font-size: 14px; }
     .sb-stands b { width: 60px; }
-    .sb-twist span { display: inline; }
     .sb-next-motion { width: 54px; }
     .sb-screen { height: 25vh; }
     .sb-pod { height: 104px; }

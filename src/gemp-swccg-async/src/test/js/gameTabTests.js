@@ -9,7 +9,7 @@ function browser(options) {
         Date: {now: () => b.now}, setTimeout: (f) => b.timers.push(f),
         localStorage: {getItem: (k) => k in store ? store[k] : null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; }},
         navigator: options.noLocks ? {} : {locks: {query: () => Promise.resolve({held: held.map((name) => ({name}))}),
-            request: (name, how) => { b.requested.push([name, how.mode]); return Promise.resolve(); }}}
+            request: (name, how, run) => { if (how.mode === 'exclusive') return Promise.resolve().then(run); b.requested.push([name, how.mode]); return Promise.resolve(); }}}
     });
     vm.runInContext(source, b.context);
     b.tab = vm.runInContext('GameTab', b.context);

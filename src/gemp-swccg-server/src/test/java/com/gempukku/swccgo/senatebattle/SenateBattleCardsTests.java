@@ -8,7 +8,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.senatebattle.Politician;
-import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.Senator;
 import com.gempukku.swccgo.logic.senatebattle.Tactic;
@@ -26,15 +25,15 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-/** Senate Politics by the printed rules. */
-public class PrintedSenateBattleTests {
+/** The cards of Senate Politics do what is printed on them, and the Objectives flip. */
+public class SenateBattleCardsTests {
     private static final String LIGHT = "light", DARK = "~dark";
     private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
 
     /** A turn of this side with an empty hand on both sides and 10 Force each. */
     private static Battle turn(String first) {
         for (long seed = 1; seed < 200; seed++) {
-            Battle battle = new Battle("amidala", "lottdod", SenateBattleTable.FULL_GAME, SenateBattleMotions.get().all(), true, seed, false, true);
+            Battle battle = new Battle("amidala", "lottdod", SenateBattleTable.FULL_GAME, SenateBattleMotions.get().all(), true, seed, false);
             if (!battle.asked().equals(first))
                 continue;
             assertEquals("nobody is asked for a position", "turn", battle.table.getAsk(first));
@@ -59,28 +58,27 @@ public class PrintedSenateBattleTests {
             }
     }
 
-    private static PrintedSenateBattleTable table(Battle battle) {
-        return (PrintedSenateBattleTable) battle.table;
+    private static SenateBattleTable table(Battle battle) {
+        return battle.table;
     }
 
     @Test
     public void whatIsPrintedIsWhatCounts() {
-        PrintedSenateBattleTable table = table(turn(LIGHT));
         for (Politician politician : Politician.values()) {
             SwccgCardBlueprint card = LIBRARY.getSwccgoCardBlueprint(politician.getBlueprintId());
             String name = politician.name();
-            assertEquals(name + " is a senator", card.hasKeyword(Keyword.SENATOR), PrintedSenateBattleTable.isSenator(politician));
+            assertEquals(name + " is a senator", card.hasKeyword(Keyword.SENATOR), SenateBattleTable.isSenator(politician));
             boolean leader = card.hasKeyword(Keyword.LEADER) && card.getAbility() < 4;
-            if (PrintedSenateBattleTable.isLeaderOfWar(politician)) {
+            if (SenateBattleTable.isLeaderOfWar(politician)) {
                 assertTrue(name, leader);
-                assertEquals("+2 from each Objective", 4, table.politicsOf(politician));
+                assertEquals("+2 from each Objective", 4, SenateBattleTable.politicsOf(politician));
             } else if (card.hasPoliticsAttribute())
-                assertEquals(name, card.getPolitics(), table.politicsOf(politician), 0.01);
+                assertEquals(name, card.getPolitics(), SenateBattleTable.politicsOf(politician), 0.01);
             else
-                assertEquals(name, 0, table.politicsOf(politician));
+                assertEquals(name, 0, SenateBattleTable.politicsOf(politician));
             for (Agenda agenda : Agenda.values())
-                assertEquals(name + " " + agenda, printed(card, agenda), table.agendasOf(politician).contains(agenda));
-            assertFalse(name, table.textOf(politician).isEmpty());
+                assertEquals(name + " " + agenda, printed(card, agenda), politician.getAgendas().contains(agenda));
+            assertFalse(name, SenateBattleTable.text(politician).isEmpty());
         }
     }
 
@@ -93,17 +91,15 @@ public class PrintedSenateBattleTests {
     @Test
     public void everyDeckIsPlayable() {
         for (SenateBattleLeaders.Entry leader : SenateBattleLeaders.get().all()) {
-            assertEquals(leader.getId(), 26, leader.getPrintedCards().size());
-            assertFalse(leader.getId(), leader.getPrintedCards().contains(leader.getPolitician().getBlueprintId()));
+            assertEquals(leader.getId(), 26, leader.getCards().size());
+            assertFalse(leader.getId(), leader.getCards().contains(leader.getPolitician().getBlueprintId()));
             int senators = 0;
-            for (String card : leader.getPrintedCards()) {
+            for (String card : leader.getCards()) {
                 Politician politician = Politician.forBlueprint(card);
                 assertTrue(card, politician != null || Tactic.forBlueprint(card) != null);
                 assertEquals(leader.getSide(), LIBRARY.getSwccgoCardBlueprint(card).getSide());
-                assertTrue(leader.getId() + " " + card, Collections.frequency(leader.getPrintedCards(), card) <= 2);
-                senators += politician != null && PrintedSenateBattleTable.isSenator(politician) ? 1 : 0;
-                // drains, bribes and borrowed texts are not in this version
-                assertFalse(card, politician == null && Set.of(Tactic.OUTRAGE, Tactic.DEFER, Tactic.CREDITS, Tactic.REDRAW, Tactic.WIPE_THEM_OUT, Tactic.BODYGUARD, Tactic.BRAIN_DEAD, Tactic.KEDER).contains(Tactic.forBlueprint(card)));
+                assertTrue(leader.getId() + " " + card, Collections.frequency(leader.getCards(), card) <= 2);
+                senators += politician != null && SenateBattleTable.isSenator(politician) ? 1 : 0;
             }
             assertTrue(leader.getId() + " has " + senators, senators >= 7);
         }
@@ -112,7 +108,7 @@ public class PrintedSenateBattleTests {
     @Test
     public void theObjectiveFlipsWithTheSenators() {
         Battle battle = turn(LIGHT);
-        PrintedSenateBattleTable table = table(battle);
+        SenateBattleTable table = table(battle);
         assertEquals("12_88", table.getObjective(battle.side(LIGHT)));
         assertEquals("12_179", table.getObjective(battle.side(DARK)));
         battle.joins(LIGHT, Politician.YARUA);
@@ -160,7 +156,7 @@ public class PrintedSenateBattleTests {
         assertEquals(7, battle.force(LIGHT));
         assertFalse("once in a turn", battle.can(LIGHT, "objective_random"));
         battle.choose(LIGHT, "objective_fetch");
-        battle.chooseCard(LIGHT, "12_48");
+        // the only one in the deck besides the one on table
         assertEquals(1, battle.hand(LIGHT));
         battle.choose(LIGHT, "objective_clear");
         assertFalse("it can be used again", battle.side(LIGHT).getEffects().get(0).isUsed());
@@ -274,7 +270,7 @@ public class PrintedSenateBattleTests {
             if (light.getSide() == Side.LIGHT)
                 for (SenateBattleLeaders.Entry dark : SenateBattleLeaders.get().opponentsOf(light))
                     for (Set<String> clever : List.of(Set.of(LIGHT, DARK), Set.<String>of())) {
-                        Battle battle = new Battle(light.getId(), dark.getId(), games % 2 == 0 ? 4 : 2, SenateBattleMotions.get().all(), false, 900 + games, false, true);
+                        Battle battle = new Battle(light.getId(), dark.getId(), games % 2 == 0 ? 4 : 2, SenateBattleMotions.get().all(), false, 900 + games, false);
                         battle.playToTheEnd(clever, new Random(games));
                         assertNotNull(battle.game.getWinner());
                         for (String seat : List.of(LIGHT, DARK))
