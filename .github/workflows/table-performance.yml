@@ -4,6 +4,7 @@ on:
     paths:
       - "src/gemp-swccg-async/src/main/web/**"
       - "tools/table-perf-*"
+      - "tools/table-3d-check.py"
       - ".github/workflows/table-performance.yml"
   push:
     branches:
@@ -11,6 +12,7 @@ on:
     paths:
       - "src/gemp-swccg-async/src/main/web/**"
       - "tools/table-perf-*"
+      - "tools/table-3d-check.py"
       - ".github/workflows/table-performance.yml"
 
 permissions:
@@ -24,7 +26,7 @@ jobs:
   budget:
     name: Game table within its budget
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +42,17 @@ jobs:
       # Seconds do not count here: nobody knows how fast this computer is (docs/table-performance.md)
       - name: Measure and compare
         run: python3 tools/table-perf-check.py --no-times --json perf.json
+
+      - name: The 3D table (docs/table-3d.md)
+        if: always()
+        run: python3 tools/table-3d-check.py --shots shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: table-3d
+          path: shots
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: always()

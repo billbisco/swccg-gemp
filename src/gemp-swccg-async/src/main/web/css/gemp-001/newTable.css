@@ -447,3 +447,17 @@ body:not(.nt-phone) .nt-menu:not(.nt-help) { bottom: calc(var(--nt-ask-top, 168p
 @keyframes nt-dcomes { from { opacity: 0; transform: scale(.45) translateY(30%); } to { opacity: 1; transform: none; } }
 @keyframes nt-dturns { from { transform: rotateY(0); } 50% { transform: rotateY(90deg) scale(1.1); } to { transform: rotateY(180deg); } }
 @keyframes nt-dsaid { from { opacity: 0; } }
+
+/* The hand as a fan (ticket 1954; sizes: TableLayout.fan). .nt-handcard is a card's place and stays still; .nt-face is what is seen. */
+.nt-fanend { flex: 0 0 100%; height: 0; }
+.nt-fan .nt-hand > .nt-handcard { outline: 0 !important; }
+.nt-fan .nt-face { position: absolute; inset: 0; border-radius: 5%/3.6%; box-shadow: -3px 0 7px rgba(0, 0, 0, .55); transform: translateY(calc(var(--f, 0) * var(--f, 0) * var(--nt-fan-drop, 0px))) rotate(calc(var(--f, 0) * var(--nt-fan-deg, 0deg))) var(--lean, translateZ(0)); transform-origin: 50% 100%; transition: transform .14s ease-out; }
+.nt-fan .nt-face img { border-radius: inherit; }
+.nt-fan .nt-hand .nt-can .nt-face { box-shadow: 0 0 0 3px #5fd068, -3px 0 9px 3px rgba(0, 0, 0, .55); } .nt-fan .nt-hand .nt-picked .nt-face { box-shadow: 0 0 0 4px #fff, -3px 0 9px 4px rgba(0, 0, 0, .55); } .nt-fan .nt-hand .nt-lit .nt-face { box-shadow: 0 0 0 4px #ffe14d; } .nt-fan .nt-hand .nt-lifted .nt-face { box-shadow: 0 0 0 3px #fff, 0 6px 16px #000; }
+.nt-fan .nt-hand .nt-picked .nt-face { transform: translateY(-14px) rotate(calc(var(--f, 0) * var(--nt-fan-deg, 0deg))); }
+.nt-fan .nt-hand .nt-handcard:is(:focus-visible, .nt-raised, .nt-lifted) { z-index: 6; } .nt-fan .nt-hand .nt-handcard:is(:focus-visible, .nt-raised) .nt-face { transform: translateY(-4px) scale(1.3); }
+.nt-fan .nt-hand .nt-handcard:focus-visible .nt-face { outline: 3px solid #ffe14d; outline-offset: 3px; }
+@media (hover: hover) { .nt-fan .nt-hand .nt-handcard:hover { z-index: 7; } .nt-fan .nt-hand .nt-handcard:hover .nt-face { transform: scale(1.2); } .nt-fan .nt-hand .nt-handcard:hover::before { content: ""; position: absolute; left: -18%; right: -18%; bottom: 100%; height: 42%; } }
+.nt-fan.nt-foils .nt-hand .nt-foil::after { display: none; } .nt-fan.nt-foils .nt-hand .nt-foil .nt-face::after { content: ""; position: absolute; inset: 0; background: var(--nt-foil) 0 0 / 100% 100%; opacity: .2; }
+body.simple-graphics .nt-fan .nt-face, body.simple-graphics.nt-fan .nt-face { transition: none; }
+.nt-phone.nt-fan.nt-handopen .nt-hand { gap: 5px 0; justify-content: center; overflow: visible; } .nt-phone.nt-fan .nt-hand .nt-handcard + .nt-handcard { margin-left: var(--nt-hand-gap, 0) !important; } .nt-phone.nt-fan.nt-handopen .nt-hand::after { content: "Tap a card to lift it, tap it again to use it"; }

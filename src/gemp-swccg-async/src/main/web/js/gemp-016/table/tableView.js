@@ -57,6 +57,11 @@ class TableView {
         this.bind();
     }
 
+    /** Which table this is, as in GameViews.LIST. */
+    get id() {
+        return "new";
+    }
+
     static esc(text) {
         return String(text == null ? "" : text).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
     }
@@ -235,6 +240,35 @@ class TableView {
     full(card, extra) {
         const facts = this.facts.get(card.blueprintId);
         return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' " + this.source(card.image) + ">" + this.asking(card) + this.mark(facts) + "</div>";
+    }
+
+    // ---- my hand
+
+    /** A large card has a place of its own in the hand, which a fan has not. */
+    fanned() {
+        const choice = this.id === "3d" ? "fan3d" : "fan";
+        return this.settings.get(choice) && !(this.phone() && this.id === "new") && !this.model.hand.concat(this.model.extra).some((c) => c.large);
+    }
+
+    /** In a fan the card's place stays still and only its face is turned and raised, so that it cannot flicker under the mouse. */
+    hand(model) {
+        if (!this.fanned())
+            return model.hand.map((c) => this.full(c)).join("");
+        const n = model.hand.length;
+        if (!model.hand.some((c) => String(c.id) === this.raised))
+            this.raised = null;
+        return model.hand.map((card, i) => {
+            const facts = this.facts.get(card.blueprintId), at = TableLayout.fanPlace(i, n, this.fanRows || 1);
+            return "<div" + this.attrs(card, facts, "nt-handcard" + (String(card.id) === this.raised ? " nt-raised" : "")) + " style='--f:" + at.f + "'><div class='nt-face'><img alt='' " + this.source(card.image) + ">" + this.asking(card) + this.mark(facts) + "</div></div>"
+                + (at.ends ? "<i class='nt-fanend'></i>" : "");
+        }).join("");
+    }
+
+    /** With a finger the cards of a fan are narrow: the first tap lifts one out, the second one uses it. True: this was the first. */
+    lifts(id) {
+        const before = this.raised;
+        this.raised = this.touching && this.fanned() && this.model.hand.some((c) => String(c.id) === String(id)) ? String(id) : null;
+        return this.raised !== null && this.raised !== before;
     }
 
     // Two players: mine is the first color. More: a seat has the same color and number for everybody.
@@ -781,11 +815,11 @@ class TableView {
     }
 
     menu() {
-        const choices = DisplaySettings.CHOICES.map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
+        const choices = DisplaySettings.offered(this.id, this.phone()).map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
-        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
+        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === this.id) + "'>" + v.label + "</button>").join("") + "</div>" : "")
             + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + (this.ui.rulesKnown ? "<button type='button' data-tool='rules'>Game rules</button>" : "") + "</div></div>";
     }
 
@@ -880,7 +914,7 @@ class TableView {
         const other = model.other.concat(model.sabacc);
         const loose = other.length ? "<div class='nt-loose'><h3>Other cards</h3><div class='nt-group'>" + other.map((c) => this.unit(c)).join("") + "</div></div>" : "";
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
-        const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
+        const hand = model.spectator ? "" : this.hand(model);
         const otherHand = this.otherHands(model);
         const seats = this.seats(model);
         const far = otherHand ? "<div class='nt-far'>" + seats.far + otherHand + "</div>" : seats.far;
@@ -890,7 +924,8 @@ class TableView {
             + (window.Feedback && !model.spectator && !this.ui.replayMode && !this.ui.lookCheckMode && !model.result ? "<button type='button' class='nt-flag' data-tool='flag' title='Flag this moment: something looks wrong' aria-label='Flag this moment'>&#9873;</button>" : "")
             + "<button type='button' class='nt-last' data-tool='log' aria-label='" + TableView.esc(("Chat and log. " + (model.last || "")).trim()) + "' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model) + stack;
         const body = $("body");
-        this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
+        this.large = this.isLarge(model);
+        body.toggleClass("nt-fan", this.fanned());
         const line = this.askingControl(model) !== "";
         body.toggleClass("nt-large", this.large).toggleClass("nt-askline", line).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
@@ -1066,6 +1101,15 @@ class TableView {
             this.root[0].style.setProperty("--nt-hand-n", grid.columns);
             return;
         }
+        if (this.fanned()) {
+            const fan = TableLayout.fan(Math.max(1, this.model.hand.length), hand.clientWidth - edge - label - (extra ? extra.querySelectorAll(".nt-handcard").length * 82 : 0), height, lines);
+            this.measureTo("--nt-hand-w", fan.w);
+            this.measureTo("--nt-hand-gap", fan.gap);
+            this.measureTo("--nt-fan-drop", fan.drop);
+            if (this.fanDeg !== fan.deg) this.root[0].style.setProperty("--nt-fan-deg", (this.fanDeg = fan.deg) + "deg");
+            if ((this.fanRows || 1) !== fan.rows) { this.fanRows = fan.rows; this.actions.redraw(); }
+            return;
+        }
         const plan = TableLayout.hand(cards, hand.clientWidth - edge - label, height, lines);
         this.measureTo("--nt-hand-w", plan.w);
         this.measureTo("--nt-hand-gap", plan.gap);
@@ -1193,6 +1237,11 @@ class TableView {
             this.root.addClass("nt-grown");
         }
         this.fightFor = fightFor;
+    }
+
+    /** On a large window my strip and my hand stand side by side. */
+    isLarge(model) {
+        return !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
     }
 
     options() {
@@ -1587,7 +1636,10 @@ class TableView {
             case "data-pick": return this.actions.pickPlayer(player);
             case "data-battle": return Number(value) < 0 ? undefined : this.actions.answerAt(Number(value));
             case "data-enemy": this.toggleEnemy(player); break;
-            case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
+            case "data-card":
+                if (e.shiftKey) return this.details(value);
+                if (this.lifts(value)) { this.closeReader(); break; }
+                return this.choose(value, e);
             case "data-watch": this.seatOpen = this.seatPointed = null; return this.actions.watchFrom(player);
             case "data-turn": return this.turn();
             case "data-next": {

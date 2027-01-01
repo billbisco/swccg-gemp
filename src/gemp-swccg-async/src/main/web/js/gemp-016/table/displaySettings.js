@@ -16,7 +16,11 @@ class DisplaySettings {
         {key: "asking", label: "Always/never ask signs", on: true},
         // On by itself when the browser asks for less movement (simpleGraphics.js)
         {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},
-        {key: "log", label: "Chat and actions", on: true, phone: false}
+        {key: "log", label: "Chat and actions", on: true, phone: false},
+        // The hand held as a fan (ticket 1954): each table has its own. The Art table of a phone shows the hand in lines
+        {key: "fan", label: "Hand as a fan", on: true, phone: false, views: ["new"], desktop: true},
+        {key: "fan3d", label: "Hand as a fan", on: true, views: ["3d"]},
+        {key: "kitchen", label: "Kitchen table", on: false, views: ["3d"]}
     ];
     static STORE = "gempTableDisplay";
 
@@ -43,6 +47,11 @@ class DisplaySettings {
         const choice = DisplaySettings.CHOICES.find((c) => c.key === key);
         const usual = this.phone && choice.phone !== undefined ? choice.phone : choice.on;
         return typeof usual === "function" ? usual() : usual;
+    }
+
+    /** What the menu of this table offers. */
+    static offered(view, phone) {
+        return DisplaySettings.CHOICES.filter((c) => (!c.views || c.views.indexOf(view) >= 0) && !(c.desktop && phone));
     }
 
     toggle(key) {
