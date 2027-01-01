@@ -37,11 +37,11 @@ var ForTwo = {
             var spot = button.getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight;
             bubble.textContent = text.length > 140 ? text.substring(0, 139) + "\u2026" : text;
             // beside the button at the left edge, under it at the top
-            // (over it on a phone, where the choices are)
+            // (on a phone with the button at the bottom: near the top, away from the cards and the choices)
             if (w <= 640 && spot.top > 100) { bubble.style.left = "8px"; bubble.style.right = "auto"; }
             else if (spot.left < w / 2) { bubble.style.left = spot.right + 8 + "px"; bubble.style.right = "auto"; }
             else { bubble.style.right = Math.max(8, w - spot.right) + "px"; bubble.style.left = "auto"; }
-            if (w <= 640 && spot.top > 100) { bubble.style.top = "auto"; bubble.style.bottom = h - spot.top + 8 + "px"; }
+            if (w <= 640 && spot.top > 100) { bubble.style.bottom = spot.top > h / 2 ? "auto" : h - spot.top + 8 + "px"; bubble.style.top = spot.top > h / 2 ? "132px" : "auto"; }
             else if (spot.left < w / 2 || spot.top > h / 2) { bubble.style.top = "auto"; bubble.style.bottom = h - spot.bottom + "px"; }
             else { bubble.style.bottom = "auto"; bubble.style.top = spot.bottom + 8 + "px"; }
             bubble.hidden = false;
