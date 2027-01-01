@@ -253,3 +253,13 @@ same(ends('Me', 30), {title: 'You win the table', line: null});
 same(ends('Me', 0), {title: 'You win the table', line: 'Rey left the table.'});
 same(ends('Rey', 20), {title: 'Rey wins the table', line: 'You left the table.'});
 same(ends('Rey', -100), {title: 'Rey wins the table', line: null});
+
+//test: somebody watching an empty table is told what it waits for, and a visitor is not called by their id
+{
+    const at = (more) => ({role: 'spectator', punter: 'Lisa', phase: 'bet', table: {}, ...more});
+    assert.strictEqual(T.playerName(at()), 'Lisa');
+    assert.strictEqual(T.playerName(at({punter: 'guest-z6RPSHwNGcEv'})), 'a visitor');
+    assert.strictEqual(T.watchingHint(at()), 'Waiting for Lisa to bet. The cards are dealt after the bet.');
+    assert.strictEqual(T.watchingHint(at({punter: 'guest-z6RPSHwNGcEv'})), 'Waiting for the visitor to bet. The cards are dealt after the bet.');
+    assert.strictEqual(T.watchingHint(at({phase: 'hand'})), 'The cards are being shuffled.');
+}

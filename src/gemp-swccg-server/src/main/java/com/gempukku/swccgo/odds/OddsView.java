@@ -80,6 +80,14 @@ public final class OddsView {
             s.put("controls", holder != null ? holder.getSeat() : null);
             s.put("drain", holder != null ? table.getDrain(holder, site) : 0);
             s.put("drained", table.hasDrained(site));
+            List<Map<String, Object>> mines = new ArrayList<>();
+            for (OddsTable.Mine mine : table.getMines())
+                if (mine.site() == site) {
+                    Map<String, Object> m = card(ShownCard.of(mine.card()));
+                    m.put("owner", mine.owner().getSeat());
+                    mines.add(m);
+                }
+            s.put("mines", mines);
             sites.add(s);
         }
         view.put("sites", sites);
@@ -178,9 +186,10 @@ public final class OddsView {
         s.put("lostToInserts", table.getLost(seat, "insert"));
         List<PhysicalCard> hand = gameState.getHand(seat);
         s.put("handCount", hand.size());
+        // Everybody can work the odds out: an insert in this deck is in one of this many places. Never which.
+        s.put("places", OddsTable.places(gameState, seat));
         if (!own)
             return s;
-        s.put("warning", OddsTable.warning(gameState, seat));
         List<Map<String, Object>> cards = new ArrayList<>();
         for (PhysicalCard card : hand) {
             Map<String, Object> c = card(ShownCard.of(card));
@@ -188,6 +197,11 @@ public final class OddsView {
             c.put("text", text(card.getBlueprint(), what));
             c.put("kind", what != null ? what.getKind().name() : "CHARACTER");
             c.put("cost", what != null ? what.getDeploy() : OddsPiece.deployCost(card));
+            if (what == null) {
+                c.put("number", OddsPiece.destiny(card));
+                c.put("ability", OddsPiece.ability(card));
+                c.put("droid", OddsPiece.isDroid(card));
+            }
             c.put("whyNot", OddsGameProcess.whyNot(table, gameState, side, card));
             cards.add(c);
         }
@@ -201,15 +215,20 @@ public final class OddsView {
             return what.getText();
         if (blueprint.getDestiny() == null || blueprint.getDeployCost() == null)
             return null;
-        int number = Math.round(blueprint.getDestiny());
+        int number = Math.max(Math.round(blueprint.getDestiny()), blueprint.getAlternateDestiny() != null ? Math.round(blueprint.getAlternateDestiny()) : 0);
+        String name = blueprint.getTitle();
         if (blueprint.isCardType(CardType.DROID))
-            return "Destiny number " + number + ". A droid: no ability, so no presence, no Force drain, and a weapon always hits it.";
+            return "Destiny number " + number + ". A droid: no ability, so no presence, no Force drain, and a weapon always hits it."
+                    + (name.startsWith("LIN-") ? " A mining droid: your Timer Mine goes at its site, and for 1 Force in your turn it defuses their mine there." : "")
+                    + (name.equals("Artoo") || name.startsWith("R2-D2") ? " Artoo and R2-D2 are the same droid: one of them on table." : "");
         int ability = blueprint.getAbility() != null ? Math.round(blueprint.getAbility()) : 0;
         String id = blueprint.getTitle();
         return "Destiny number " + number + ". Ability " + ability + ": presence, so it can Force drain and stop a drain."
                 + (blueprint.hasIcon(Icon.WARRIOR) ? blueprint.hasKeyword(Keyword.SCOUT) ? " A scout and warrior: may carry any weapon." : " A warrior: may carry a weapon, but not the A280." : "")
                 + (id.equals("Corporal Janse") || id.equals("Lieutenant Greeve") ? " Adds 1 to the destiny of a weapon he fires." : "")
-                + (id.equals("Han Solo") ? " Adds 1 when he fires with Sorry About The Mess." : "");
+                + (id.equals("Han Solo") ? " Adds 1 when he fires with Sorry About The Mess." : "")
+                + (id.equals("Luke Skywalker, Jedi Knight") ? " Deploys for 3 less on Endor." : "")
+                + (id.equals("Emperor Palpatine") ? " Never deploys or moves to a site where they have presence." : "");
     }
 
     private static Map<String, Object> event(OddsEvent event) {

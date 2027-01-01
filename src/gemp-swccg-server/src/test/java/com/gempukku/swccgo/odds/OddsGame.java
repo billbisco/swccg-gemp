@@ -60,7 +60,9 @@ class OddsGame {
                 OddsTable.ICONS[i / 2][i % 2] = icons.charAt(i) - '0';
         game.setOddsTable(table);
         for (String seat : List.of(LIGHT, DARK)) {
-            OddsAi ai = new OddsAi(new Random(seed), LIGHT.equals(seat) ? lightCareful : darkCareful);
+            String styles = System.getenv("ODDS_STYLES");
+            double numbers = styles == null ? 1 : Double.parseDouble(styles.split(",")[LIGHT.equals(seat) ? 0 : 1]);
+            OddsAi ai = new OddsAi(new Random(seed), LIGHT.equals(seat) ? lightCareful : darkCareful, numbers);
             ai.setGame(game);
             players.put(seat, ai);
         }
@@ -195,6 +197,15 @@ class OddsGame {
             state().removeCardsFromZone(List.of(piece.getCard()));
             side(seat).remove(piece);
         }
+    }
+
+    /** Takes Battle Plan and Battle Order off the table: a Force drain is free. */
+    void noPlan() {
+        for (OddsSide side : table.getSides())
+            if (side.getPlan() != null) {
+                state().removeCardsFromZone(List.of(side.getPlan()));
+                side.setPlan(null);
+            }
     }
 
     /** Takes the other player's insert out of this deck, so that nothing comes up by surprise. */

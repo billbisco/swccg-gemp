@@ -17,45 +17,49 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Settings and state of a game played as Never Tell Me The Odds rather than a normal game of the card game.
  *
- * <p>Light against Dark at three exterior Endor sites in a row. An insert (Never Tell Me The Odds, 3,720 To 1) waits in
- * each Reserve Deck; when it reaches the top, up to the three lowest destiny numbers of each player's characters on table
- * are totaled and the lower total loses the difference. Droids have the high numbers but no ability, so only the other
- * characters can Force drain or stop a drain. The printed rules and card texts apply. What is different from the card
- * game:</p>
+ * <p>Light against Dark at three exterior Endor sites in a row. Each player inserts Never Tell Me The Odds or 3,720 To 1
+ * in the other's Reserve Deck; when it reaches the top, up to the three lowest destiny numbers of each player's
+ * characters on table are totaled and the lower total loses the difference. So the first three characters each add to
+ * a total, and after that every low number pulls it down. Droids have high numbers but no ability, so only the other
+ * characters can Force drain or stop a drain; a few characters (Luke Skywalker, Jedi Knight; Emperor Palpatine; Tech
+ * Mo'r) have both. The printed rules and card texts apply. What is different from the card game:</p>
  * <ul>
- *   <li>No battles. Characters leave by a weapon fired with Sniper or Sorry About The Mess, Program Trap, Concussion
- *       Grenade, or by going missing.</li>
- *   <li>The sites, and one regular character and one droid of each side at the middle site, start on table, and one
- *       insert of each side starts in the other Reserve Deck.</li>
- *   <li>Ready-made decks; only one of a player's inserts is in the other deck at a time.</li>
+ *   <li>No battles. Characters leave by a Timer Mine, a weapon fired with Sniper or Sorry About The Mess, Program Trap,
+ *       Concussion Grenade, or by going missing.</li>
+ *   <li>The sites, Battle Plan and Battle Order start on table, and nothing else: every character is deployed from
+ *       hand.</li>
+ *   <li>Ready-made decks.</li>
  *   <li>Missing characters stay missing.</li>
- *   <li>Both totals are shown, and a rough warning as an insert nears the top.</li>
+ *   <li>R2-D2 and Artoo, who print two destiny numbers, always use the higher one.</li>
+ *   <li>Both totals are shown, and the odds that an insert in a deck comes up with the next cards off its top; never
+ *       its place.</li>
  * </ul>
  * <p>You win when the other player's Life Force is gone. The Dark Side goes first.</p>
  */
 public class OddsTable {
     /** There is one length of game. */
     public static final int GAME = 1;
-    public static final int STARTING_HAND = 6;
+    public static final int STARTING_HAND = 8;
     public static final int SITES = 3;
     public static final int MIDDLE = 1;
     /** What a Force drain costs while Battle Plan or Battle Order is on table. */
     public static final int DRAIN_TAX = 3;
     public static final int MOVE_PRICE = 1;
-    /** A game nobody has won after this many turns, of both players together, goes to the player with more Life Force. */
-    public static final int MOST_TURNS = 20;
-    /** An insert this near the top of a deck is "close", and this near "any moment now". */
-    public static final int CLOSE = 6;
-    public static final int NOW = 3;
+    /**
+     * A safety net only, far beyond a game's usual length: a game nobody has won after this many turns, of both players
+     * together, goes to the player with more Life Force.
+     */
+    public static final int MOST_TURNS = 40;
 
     /** Endor: Dense Forest, Endor: Back Door (both in the Light deck) and Endor: Ancient Forest (in the Dark deck). */
     public static final String[] SITE_CARDS = {"8_72", "8_69", "8_158"};
     public static final String[] SITE_NAMES = {"Dense Forest", "Back Door", "Ancient Forest"};
     /** The Force icons of each site as printed: Light Side, Dark Side. */
     public static final int[][] ICONS = {{2, 1}, {2, 2}, {1, 2}};
-    /** Who starts on table at the middle site: a regular character and a droid. */
-    public static final String[] LIGHT_STARTERS = {OddsCard.HAN_SOLO, "1_25"};
-    public static final String[] DARK_STARTERS = {"1_179", "1_193"};
+
+    /** A Timer Mine on table: whose it is, where, and the turn it was deployed in. */
+    public record Mine(PhysicalCard card, OddsSide owner, int site, int turn) {
+    }
 
     private final List<OddsSide> _sides;
     private final List<OddsEvent> _events = new CopyOnWriteArrayList<>();
@@ -63,6 +67,7 @@ public class OddsTable {
     private final Map<String, String> _asks = new ConcurrentHashMap<>();
     private final PhysicalCard[] _sites = new PhysicalCard[SITES];
     private final Set<Integer> _drained = ConcurrentHashMap.newKeySet();
+    private final List<Mine> _mines = new CopyOnWriteArrayList<>();
     private final Map<String, Integer> _lost = new ConcurrentHashMap<>();
     private volatile String _phase = "start";
     private volatile int _turn;
@@ -182,6 +187,11 @@ public class OddsTable {
         return side.hasPresence(site) && !getOther(side).hasPresence(site);
     }
 
+    /** The Timer Mines on table. */
+    public List<Mine> getMines() {
+        return _mines;
+    }
+
     public boolean isPlanOnTable() {
         return _sides.get(0).getPlan() != null || _sides.get(1).getPlan() != null;
     }
@@ -223,7 +233,7 @@ public class OddsTable {
 
     /**
      * How near the top of this player's Reserve Deck the other player's insert is: -1 without one, else the number of
-     * cards above it.
+     * cards above it. Not for the players: they are told the odds only.
      */
     public static int depth(GameState gameState, String seat) {
         List<PhysicalCard> reserve = gameState.getReserveDeck(seat, false);
@@ -233,10 +243,23 @@ public class OddsTable {
         return -1;
     }
 
-    /** The rough warning a player gets about the insert in the own deck: "none", "far", "close" or "now". Never its place. */
-    public static String warning(GameState gameState, String seat) {
-        int depth = depth(gameState, seat);
-        return depth < 0 ? "none" : depth <= NOW ? "now" : depth <= CLOSE ? "close" : "far";
+    /**
+     * What everybody can work out about the insert in this player's Reserve Deck: 0 without one, else the number of
+     * places it may be in. It is never the top card, and is equally likely to be in each place under it, so the chance
+     * that it comes up while this many cards leave the top is that many out of the places.
+     */
+    public static int places(GameState gameState, String seat) {
+        List<PhysicalCard> reserve = gameState.getReserveDeck(seat, false);
+        for (PhysicalCard card : reserve)
+            if (card.isInserted())
+                return reserve.size() - 1;
+        return 0;
+    }
+
+    /** The chance, in percent, that the insert in this player's deck comes up while this many cards leave its top. */
+    public static int chance(GameState gameState, String seat, int cards) {
+        int places = places(gameState, seat);
+        return places <= 0 || cards <= 0 ? 0 : Math.min(100, Math.round(100f * cards / places));
     }
 
     /** The winner's seat, or null while the game is on. */
