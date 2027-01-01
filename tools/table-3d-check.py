@@ -250,6 +250,9 @@ def answers(browser):
     p = Page(browser, phone=True, question=choose(7, [401, 402]))
     p.page.wait_for_timeout(300)
     card = p.page.locator(".nt-hand [data-card='402']")
+    under = p.js("""() => { const at = [], foot = document.querySelector('.nt-foot').getBoundingClientRect();
+        for (let x = 2; x < innerWidth; x += 6) for (let y = foot.top + 2; y < innerHeight; y += 6) if (document.elementFromPoint(x, y) === gameViews.solid.canvas) at.push([x, y]); return at; }""")
+    report("phone: no card of the table shows between the buttons", not under, under[:3] or "")
     report("phone: a question about the hand opens it", card.is_visible())
     card.tap(position={"x": 12, "y": 40})
     p.page.wait_for_timeout(500)

@@ -32,7 +32,7 @@
 #newTable .t3-cameras [data-camera=next] { display: none; }
 
 /* A phone */
-.table-3d.nt-phone .nt-foot { height: calc(48px + var(--nt-ask, 52px)); }
+.table-3d.nt-phone .nt-foot { height: calc(48px + var(--nt-ask, 52px)); } .table-3d.nt-phone .t3-seat.nt-seat { background: #14181d; pointer-events: auto; }
 .nt-phone .t3-seat.nt-seat { flex: 1 1 100%; justify-content: space-between; padding: 2px 8px; } .nt-phone .t3-seat .nt-who { flex: 0 1 auto; } .nt-phone .t3-seat .nt-numbers { gap: 9px; }
 .nt-phone .t3-seats.nt-mine { position: static; } .nt-phone #newTable .t3-cameras button { display: none; } .nt-phone #newTable .t3-cameras [data-camera=next] { display: block; min-width: 44px; min-height: 40px; padding: 2px 6px; font-size: 12px; text-align: center; }
 .nt-phone .t3-fight { width: 100%; box-sizing: border-box; padding: 3px 6px; } .nt-phone .t3-fight h3 { font-size: 13px; line-height: 15px; } .nt-phone .t3-sides { gap: 4px; } .nt-phone .t3-sides > i { display: none; } .nt-phone .t3-side { flex: 1 1 0; padding: 1px 4px; gap: 2px 6px; } .nt-phone .t3-numbers { gap: 7px; flex-wrap: wrap; } .nt-phone .t3-drawn .nt-handcard { --nt-hand-w: 44px; }

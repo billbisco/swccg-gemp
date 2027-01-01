@@ -114,8 +114,11 @@ class Table3dView extends TableView {
             return true;
         if (!this.scene) this.enter();
         const fight = this.board[0].querySelector(".t3-fight"), model = this.onTable(this.model);
-        const insets = {left: free.left - all.left, right: 0, top: free.top - all.top + (fight ? fight.offsetHeight + 4 : 0), bottom: all.bottom - free.bottom};
-        const width = Math.round(free.right - all.left), height = Math.round(all.height), groups = TableView.systems(model.locations);
+        const insets = {left: free.left - all.left, right: 0, top: free.top - all.top + (fight ? fight.offsetHeight + 4 : 0), bottom: 0};
+        // On an upright phone the table ends above the bar with the buttons: a card seen between them would be tapped there
+        const end = this.phone() && !this.flat() ? this.board[0].querySelector(".nt-foot").getBoundingClientRect().top : all.bottom;
+        insets.bottom = end - free.bottom;
+        const width = Math.round(free.right - all.left), height = Math.round(end - all.top), groups = TableView.systems(model.locations);
         const plan = Table3dLayout.plan(model, (width - insets.left) / Math.max(80, height - insets.top - insets.bottom),
             (name, index) => this.systemName(groups.find((g) => g.places.some((p) => p.index === model.locations[index].index)) || {name: name, places: []}));
         plan.hands.forEach((hand) => hand.back = this.backOf(model.players.find((p) => p.index === hand.player)));
