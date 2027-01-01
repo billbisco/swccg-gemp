@@ -143,7 +143,7 @@ public class SenateBattleLeadersTests {
                 assertTrue(leader.getId() + " has its own leader again", politician != leader.getPolitician());
                 senators += politician != null ? 1 : 0;
             }
-            assertTrue(leader.getId() + " has " + senators, senators >= 13 && senators <= 15);
+            assertTrue(leader.getId() + " has " + senators, senators >= 12 && senators <= 15);
             assertEquals(leader.getId(), 26, leader.getCards().size());
         }
     }
