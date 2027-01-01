@@ -62,7 +62,13 @@ public class OddsRequestHandler extends SwccgoServerRequestHandler implements Ur
     }
 
     private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        Player player = playerOrGuest(request, null);
+        // anybody may read the choices (the minigames page asks before a visitor has a seat); credits are the player's own
+        Player player;
+        try {
+            player = playerOrGuest(request, null);
+        } catch (HttpProcessingException nobody) {
+            player = null;
+        }
         List<Map<String, Object>> sides = new ArrayList<>();
         for (OddsDecks.Entry side : OddsDecks.get().all()) {
             Map<String, Object> s = new LinkedHashMap<>();
@@ -73,7 +79,7 @@ public class OddsRequestHandler extends SwccgoServerRequestHandler implements Ur
             sides.add(s);
         }
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Never Tell Me The Odds").balance()));
+        body.put("credits", (player == null || GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Never Tell Me The Odds").balance()));
         body.put("pays", OddsDecks.get().pays());
         body.put("sides", sides);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));

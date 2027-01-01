@@ -88,6 +88,8 @@ var OddsPage = (function () {
         }
         box.querySelector(".od-start").addEventListener("click", function () { begin(false); });
         box.querySelector(".od-start-tutorial").addEventListener("click", function () { begin(true); });
+        // a visitor gets a guest seat first, so that Play works for somebody who is not signed in
+        (window.Visitor ? Visitor.visit : function (done) { done(null); })(function () {
         $.ajax({ type: "GET", url: GEMP_SERVER + "/odds/setup", dataType: "json", timeout: 20000, cache: false,
             success: function (body) {
                 var sides = box.querySelector(".od-setup-sides"), deck = box.querySelector(".od-setup-deck");
@@ -114,6 +116,7 @@ var OddsPage = (function () {
                 show();
             },
             error: function () { say("The server could not be reached. Try again in a moment."); } });
+        });
     };
 
     // ---- the game connection, as at any other GEMP table
