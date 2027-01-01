@@ -297,7 +297,7 @@ var CardFilter = Class.extend({
             + "<option value='anything_goes' selected='selected'>Anything Goes</option>"
             + "<option value='all' data-first data-note='Every card once, with its current text.'>All current cards</option>"
             + "<option value='open'>Open</option>"
-            + "<option value='open_no_shields' data-family='Current play' data-wiki='Open (no shields)' data-note='Open, without Defensive Shields.'>Open (no shields)</option>"
+            + "<option value='open_no_shields' data-family='Current play' data-wiki='Open (no shields)' data-note='Open, without Defensive Shields (cards that wait beside the deck).'>Open (no shields)</option>"
             + "<option value='open_no_shields_no_virtual'>Open (no shields / no v-cards)</option>"
             + "<option value='open_no_episodevii'>Open (no Episode VII)</option>"
             + "<option value='classic'>Classic</option>"

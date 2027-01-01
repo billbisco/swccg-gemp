@@ -747,6 +747,12 @@ function gameFormatWithChips(formatName, chipsText, formatCode, showRules) {
     var cell = $("<span class='format-with-options'></span>");
     var code = String(formatCode || "").split("@")[0];
     var name = /^\w+$/.test(code) ? $("<a target='_blank' rel='noopener noreferrer' title='What this format is'></a>").attr("href", "hall.html#format-" + code) : $("<span></span>");
+    // to the wiki's page about it, once the formats are here
+    name.filter("a").on("mouseenter focus click", function () {
+        var known = window.FormatPicker && FormatPicker.known ? FormatPicker.known.formats[code] : null;
+        if (known && known.wiki)
+            $(this).attr("href", FormatPicker.wikiPage(known.wiki));
+    });
     cell.append(name.addClass("format-name-text").text(formatName || ""));
     if (chipsText) {
         var chips = showRules ? $("<button type='button' class='game-option-chips' title='Show all the rules'></button>").on("click", showRules)

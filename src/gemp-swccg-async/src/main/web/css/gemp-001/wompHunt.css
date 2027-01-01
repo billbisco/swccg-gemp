@@ -1,5 +1,7 @@
 html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
 #hunt { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+/* as an app on the home screen dvh can be too high: hallPhone.css */
+@media (display-mode: standalone) { #hunt { height: 100%; } }
 #world, #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
 #sky { cursor: crosshair; touch-action: none; }
 #hud { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(120px + env(safe-area-inset-right, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 3; display: flex; flex-wrap: wrap; gap: 10px 14px; pointer-events: none; }
