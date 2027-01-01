@@ -142,8 +142,23 @@ var GameAnimations = Class.extend({
     },
 
     destinyDrawn:function (element, animate) {
+        var that = this;
+        // The Art table turns the card over (DestinyReveal); which table is on the screen is asked when it is played
+        var onArt = function () {
+            return window.gameViews != null && window.gameViews.current !== "original" && window.gameViews.destiny != null;
+        };
+        if (window.gameViews && (animate || this.hurried)) {
+            DestinyReveal.fetch(element);
+            $("#main").queue(function (next) {
+                if (!onArt())
+                    return next();
+                // One of many events of a big game comes without waiting
+                var lasts = animate ? that.getAnimationLength(that.destinyDrawnDuration) : 0;
+                window.gameViews.destiny.show(element, lasts);
+                if (animate) setTimeout(next, lasts); else next();
+            });
+        }
         if (animate) {
-            var that = this;
 
             var participantId = element.getAttribute("participantId");
             var blueprintId = element.getAttribute("blueprintId");
@@ -162,6 +177,8 @@ var GameAnimations = Class.extend({
 
             $("#main").queue(
                 function (next) {
+                    if (onArt())
+                        return next();
                     cardDiv.data("card", card);
                     $("#main").append(cardDiv);
 
@@ -196,6 +213,8 @@ var GameAnimations = Class.extend({
                             complete:next});
                 }).queue(
                 function (next) {
+                    if (!cardDiv.parent().length)
+                        return next();
                     setTimeout(next, that.getAnimationLength(4 * that.destinyDrawnDuration / 5));
                 }).queue(
                 function (next) {
@@ -1693,6 +1712,8 @@ var GameAnimations = Class.extend({
                 var message = element.getAttribute("message");
                 if (that.game.chatBox != null)
                     that.game.logMessage(message);
+                if (window.gameViews && window.gameViews.destiny)
+                    window.gameViews.destiny.said(message);
 
                 next();
             });

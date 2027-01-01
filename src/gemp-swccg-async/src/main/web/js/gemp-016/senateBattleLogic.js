@@ -1,5 +1,5 @@
 // What the Senate battle page works out without a page: which events are new, what they do to what is shown, how long they
-// take, what is said about them, the seats of the chamber, where each senator stands, what a player may do with which card,
+// take, what is said about them, the seats of the chamber, what a player may do with which card,
 // and bets. Tested by node (senateBattleTableTests.js).
 var SenateBattleLogic = (function () {
     /** The news at the bottom, in no order. */
@@ -57,7 +57,7 @@ var SenateBattleLogic = (function () {
         "12_98": "baskol-yeesrim", "12_105": "edcel-bar-gane", "12_122": "tikkes", "12_126": "yeb-yeb-ademthorn", "12_117": "rune-haako",
         "8_22": "mon-mothma", "12_3": "guard-light", "1_179": "tarkin", "1_164": "motti", "12_100": "guard-dark"
     };
-    /** The Objectives of the printed rules, front and back. */
+    /** The Objectives, front and back. */
     var OBJECTIVES = { "12_88": ["Plead My Case To The Senate", "Sanity And Compassion"], "12_179": ["My Lord, Is That Legal?", "I Will Make It Legal"] };
     /** What the server may have changed of a side by an event. */
     var NUMBERS = ["damage", "force", "politics", "ability", "destiny", "attrition", "battleDamage"];
@@ -88,8 +88,8 @@ var SenateBattleLogic = (function () {
         var read = e.line ? 900 + 44 * e.line.length : 0, ms;
         switch (e.type) {
             case "banter": ms = Math.min(6200, read); break;
-            case "opening": case "say": case "tie": case "deploy": case "whip": case "forfeit": ms = Math.max(1300, Math.min(5600, read)); break;
-            case "cross": case "bribe": ms = 1900 + Math.min(5600, read); break;
+            case "opening": case "say": case "tie": case "deploy": case "forfeit": ms = Math.max(1300, Math.min(5600, read)); break;
+            case "cross": ms = 1900 + Math.min(5600, read); break;
             case "lobby": ms = Math.max(2600, Math.min(5800, 700 + read)); break;
             case "rollcall": ms = Math.max(2600, Math.min(5600, read)); break;
             case "chair": ms = Math.max(1200, Math.min(5000, read)); break;
@@ -101,7 +101,6 @@ var SenateBattleLogic = (function () {
             case "destiny": ms = 2100; break;
             case "change": case "cancelled": case "note": ms = 1700; break;
             case "totals": ms = 3200; break;
-            case "eaten": ms = 3200; break;
             case "result": ms = Math.max(4200, Math.min(6400, 1500 + read)); break;
             case "session": ms = 1100; break;
             case "activate": case "draw": ms = 650; break;
@@ -126,7 +125,7 @@ var SenateBattleLogic = (function () {
         (view.events || []).forEach(function (e, i) { if (e.type === "session" || e.type === "rollcall") since = i; });
         (view.events || []).slice(since).forEach(function (e) { drew(shown, e); });
         (view.sides || []).forEach(function (s) { var x = shown.seats[s.seat]; if (x.waiting && x.waiting.before !== s.destiny) x.waiting = null; });
-        if (/^(position|turn)$/.test(view.phase)) Object.keys(shown.seats).forEach(function (seat) { shown.seats[seat].drawn = []; shown.seats[seat].waiting = null; });
+        if (/^(motion|turn)$/.test(view.phase)) Object.keys(shown.seats).forEach(function (seat) { shown.seats[seat].drawn = []; shown.seats[seat].waiting = null; });
         return shown;
     }
     /** An Objective with this side up; its text is known only for the side that is up at the server. */
@@ -146,7 +145,7 @@ var SenateBattleLogic = (function () {
         var shown = shownFrom(view);
         shown.motion = shown.next = null;
         shown.number = 0;
-        shown.phase = "position";
+        shown.phase = "motion";
         shown.results = {};
         Object.keys(shown.seats).forEach(function (seat) {
             var s = shown.seats[seat];
@@ -175,24 +174,6 @@ var SenateBattleLogic = (function () {
             .concat(them ? shown.seats[them].floor.filter(function (d) { return d.crossed; }).map(function (d) { return { senator: d, home: them }; }) : []);
     }
 
-    /**
-     * Where a senator stands on a motion if the side takes this position: "message", "torn" or "plain". A conscience is for
-     * or against an issue, and motion.pro is the position that serves the issue.
-     */
-    function stance(senator, motion, position) {
-        if (!motion || !position || !senator) return "plain";
-        var issue = (motion.issue || "").toString().toLowerCase(), agrees = false, torn = false;
-        (senator.conscience || []).forEach(function (c) {
-            if ((c.issue || "").toString().toLowerCase() !== issue) return;
-            if ((c.stance === "for") === (position === (motion.pro || "for"))) agrees = true;
-            else torn = true;
-        });
-        if (torn) return senator.leader ? "plain" : "torn";
-        var wanted = (motion[position] || []).map(function (a) { return a.toLowerCase(); });
-        return agrees || (senator.agendas || []).some(function (a) { return wanted.indexOf(a.toLowerCase()) >= 0; }) ? "message" : "plain";
-    }
-    /** The politics a senator in hand would bring now. */
-    function brings(p, standing) { return (known(p.printedPolitics) ? p.printedPolitics : p.politics) + (standing === "message" ? 2 : 0); }
     /** What a card costs, in words. */
     function price(cost) { return cost ? number(cost) + " Force" : "Free"; }
 
@@ -207,16 +188,6 @@ var SenateBattleLogic = (function () {
         var when = card.politician ? "" : String(card.when || "");
         if (!when || /your turn/i.test(when)) return null;
         return { title: /drawn/.test(when) ? "For destiny" : /damage/.test(when) ? "After the battle" : /they play/.test(when) ? "As an answer" : "In the battle", text: null };
-    }
-
-    /** What each position would mean for a side: who agrees and who would leave, at the Senate and in hand. */
-    function outlook(side, motion, position) {
-        var out = { message: [], torn: [], plain: [] };
-        (side.floor || []).forEach(function (d) { out[stance(d, motion, position)].push({ senator: d, hand: false }); });
-        (side.hand || []).forEach(function (c) {
-            if (c.politician) out[stance(c.politician, motion, position)].push({ senator: Object.assign({ blueprintId: c.blueprintId, name: c.title, portrait: portraitOf(c.blueprintId) }, c.politician), hand: true });
-        });
-        return out;
     }
 
     /** A battle destiny goes on the table of its side; a changed or cancelled one is marked. */
@@ -253,24 +224,18 @@ var SenateBattleLogic = (function () {
             case "session":
                 shown.number = e.number || e.motion;
                 shown.motion = null;
-                shown.phase = "position";
-                all(function (d, s) { s.position = null; d.standing = "plain"; d.whipped = d.crossed = d.discredited = false; d.politics = known(d.printedPolitics) ? d.printedPolitics : d.politics; });
+                shown.phase = "motion";
+                all(function (d, s) { s.position = null; d.crossed = d.discredited = d.silenced = false; d.politics = known(d.printedPolitics) ? d.printedPolitics : d.politics; });
                 break;
             case "motion": {
                 var card = e.card || {};
-                shown.motion = (motions || {})[card.blueprintId] || (view.motion && view.motion.blueprintId === card.blueprintId ? view.motion : { blueprintId: card.blueprintId, title: card.title, resolution: e.resolution, "for": [], against: [] });
+                shown.motion = (motions || {})[card.blueprintId] || (view.motion && view.motion.blueprintId === card.blueprintId ? view.motion : { blueprintId: card.blueprintId, title: card.title, resolution: e.resolution });
                 shown.next = e.motion === view.number ? view.next : null;
                 break;
             }
             case "position":
                 if (mine) mine.position = e.position;
                 if (them) shown.seats[them].position = e.position === "for" ? "against" : "for";
-                all(function (d, s) {
-                    d.standing = stance(d, shown.motion, s.position);
-                    var now = e.motion === view.number ? inView(view, d.cardId) : null;
-                    if (now && !now.crossed) d.politics = now.politics;
-                    else if (d.standing === "message" && known(d.printedPolitics)) d.politics = d.printedPolitics + 2;
-                });
                 break;
             case "turn": shown.phase = "turn"; break;
             case "flip":
@@ -279,13 +244,12 @@ var SenateBattleLogic = (function () {
             case "deploy":
                 if (mine && !who) {
                     var made = inView(view, e.actor), blueprintId = (e.card || {}).blueprintId;
-                    mine.floor.push(Object.assign({ cardId: e.actor, blueprintId: blueprintId, name: (e.card || {}).title, portrait: portraitOf(blueprintId), agendas: [] }, made, { crossed: false, whipped: false, discredited: false }));
+                    mine.floor.push(Object.assign({ cardId: e.actor, blueprintId: blueprintId, name: (e.card || {}).title, portrait: portraitOf(blueprintId), agendas: [] }, made, { crossed: false, discredited: false }));
                 }
                 break;
-            case "whip": if (who) who.senator.whipped = true; break;
-            case "cross": if (who) { who.senator.crossed = true; who.senator.whipped = false; } break;
+            case "cross": if (who) who.senator.crossed = true; break;
             case "home": if (who) who.senator.crossed = false; break;
-            case "leave": case "forfeit": case "eaten": gone(who); break;
+            case "leave": case "forfeit": gone(who); break;
             case "rollcall": shown.phase = "battle"; break;
             case "destiny": if (shown.phase === "battle") shown.phase = "destiny"; break;
             case "totals": shown.phase = "damage"; break;
@@ -332,15 +296,13 @@ var SenateBattleLogic = (function () {
     /** The id of a card or a card id; 0 means none. */
     function cardId(c) { return (known(c) && typeof c === "object" ? c.cardId : c) || null; }
     function places(decision) {
-        var out = { hand: {}, senators: {}, positions: {}, whips: [], lobby: [], texts: [], picks: [], forfeits: [], take: null, draw: null, end: null, pass: null };
+        var out = { hand: {}, senators: {}, lobby: [], texts: [], picks: [], forfeits: [], take: null, draw: null, end: null, pass: null };
         function at(id, o) { if (known(id)) (out.senators[id] = out.senators[id] || []).push(o); }
         ((decision || {}).options || []).forEach(function (o) {
             var actor = cardId(o.actor), target = cardId(o.target), card = cardId(o.card);
             switch (o.kind) {
-                case "position": out.positions[o.action] = o; break;
                 case "deploy": case "card": if (known(card)) (out.hand[card] = out.hand[card] || []).push(o); else out.picks.push(o); break;
                 case "text": out.texts.push(o); at(actor, o); break;
-                case "whip": out.whips.push(o); at(known(actor) ? actor : target, o); break;
                 case "lobby": out.lobby.push(o); at(target, o); break;
                 case "forfeit": out.forfeits.push(o); at(known(actor) ? actor : known(target) ? target : card, o); break;
                 case "take": out.take = o; break;
@@ -388,8 +350,8 @@ var SenateBattleLogic = (function () {
     }
 
     var api = { NEWS: NEWS, SEATS: SEATS, number: number, signed: signed, count: count, pending: pending, newestId: newestId, shortName: shortName, shared: shared, destinyOf: destinyOf, portraitOf: portraitOf, time: time, shownFrom: shownFrom, shownAtStart: shownAtStart,
-        find: find, other: other, senators: senators, standing: standing, stance: stance, outlook: outlook, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
-        barred: barred, brings: brings, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
+        find: find, other: other, senators: senators, standing: standing, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
+        barred: barred, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
     if (typeof module !== "undefined" && module.exports)
         module.exports = api;
     return api;

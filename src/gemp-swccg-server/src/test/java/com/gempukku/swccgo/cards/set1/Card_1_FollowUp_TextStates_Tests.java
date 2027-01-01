@@ -79,7 +79,7 @@ public class Card_1_FollowUp_TextStates_Tests {
         assertState("1_98o", "Cancel a battle just initiated at a site where any Rebel of ability > 2 is present, by moving all your characters there away (at normal use of the Force).",
                 "Printed", PREMIERE, SUPPLEMENT);
         assertState("1_98d", "If opponent just initiated battle at a site where you have a Rebel of ability > 2 present, move all of your cards with ability there away (using their landspeed at normal use of Force) and cancel battle.",
-                "D-E1", SUPPLEMENT, null);
+                "D-E1", SUPPLEMENT, LocalDate.of(2017, 5, 31));
     }
 
     /**

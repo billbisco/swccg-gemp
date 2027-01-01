@@ -15,6 +15,9 @@ function tablePlayerName(entry) {
     return at < 0 ? s : s.substring(0, at);
 }
 
+/** This page among the player's open halls. */
+var HALL_PAGE = String(Math.random());
+
 var HallConnectionIndicator = Class.extend({
 	root: null,
 	button: null,
@@ -512,7 +515,7 @@ var GempSwccgHallUI = Class.extend({
 
         // The Game Hall sub-bar: Feedback, the SWCCG Wiki and the Merchant, as buttons.
         $("#feedback-button").button().click(function () { Feedback.open({hall: that}); });
-        $("#how-to-test-button").button();
+        $("#how-to-test-button").button().toggle(GEMP_UI_ROOT !== "/play/"); // not on the live site
         $("#wiki-button").button();
         $("#merchant-button").button();
         // #504: Sign out posts to Play's own server path (older hosts serve it at the root).
@@ -676,24 +679,22 @@ var GempSwccgHallUI = Class.extend({
         var participantId = getUrlParam("participantId");
         $.getJSON(GEMP_SERVER + "/hall/unfinished" + (participantId ? "?participantId=" + encodeURIComponent(participantId) : ""), function (games) {
             var box = $("#unfinishedGames").empty();
-            if (!games || !games.length) {
-                box.hide();
+            that.unfinishedCount = games ? games.length : 0;
+            that.showYours();
+            if (!that.unfinishedCount)
                 return;
-            }
-            box.show().append($("<b></b>").text("Unfinished games"));
             games.forEach(function (game) {
-                var row = $("<div></div>").css("margin", "4px 0");
-                var label = (game.event || "Casual") + " vs " + game.opponent + ", turn " + game.turn;
+                var row = $("<div class='hall-unfinished'></div>");
+                var label = "Saved: " + (game.event || "Casual") + " vs " + game.opponent + ", turn " + game.turn;
                 if (game.canContinue === false)
                     label += ". This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.";
-                row.append($("<span></span>").text(label + " "));
-                row.append($("<button type='button'></button>").text("Put up table").click(function () {
+                row.append($("<span></span>").text(label));
+                row.append($("<button type='button'></button>").text("Put up table").button().click(function () {
                     $.post(GEMP_SERVER + "/hall/unfinished/table", {gameId: game.gameId, participantId: participantId})
                         .fail(function (xhr) { alert(xhr.getResponseHeader("message") || "The table could not be put up."); })
                         .done(function () { that.refreshUnfinishedGames(); });
                 }));
-                row.append(" ");
-                row.append($("<button type='button'></button>").text("Concede").click(function () {
+                row.append($("<button type='button'></button>").text("Concede").button().click(function () {
                     if (!confirm("Concede this unfinished game? You lose and your opponent wins."))
                         return;
                     $.post(GEMP_SERVER + "/hall/unfinished/concede", {gameId: game.gameId, participantId: participantId})
@@ -705,6 +706,13 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+
+    /** "Your tables" is there while the player has any, saved games included. */
+    showYours: function () {
+        var count = $("table.yourTables tr", this.tablesDiv).length - 1 + (this.unfinishedCount || 0);
+        $("#yourTables").prop("hidden", count === 0);
+        $("#yourTablesHeader .count").text("(" + count + ")");
+    },
 
     // Cookie "hallSettings": one "1" / "0" per section, in this order, telling whether it was left open.  The order
     // is the one the hall has always written, so cookies from before the shell was rebuilt still line up.
@@ -4809,6 +4817,7 @@ var GempSwccgHallUI = Class.extend({
 
         this.comm.getHall(
             function(xml) {
+                BigGames.meetNewcomer(that.comm.url);
                 that.processHall(xml);
             }, this.hallErrorMap());
     },
@@ -4835,18 +4844,13 @@ var GempSwccgHallUI = Class.extend({
                     that.connection.set("disconnected", {message: "You are not logged in.", action: "login"});
                 that.showErrorDialog("Authentication error", "You are not logged in", false, true);
             },
-            "409":function() {
-                // The Hall was opened in another tab, for instance by "Back to the Hall" after a game. A tab nobody
-                // looks at says nothing, and takes the Hall back when it is looked at again
+            "410":function() {
+                // The server has not heard from this page for a minute (a computer that slept, a tab the browser put to
+                // rest). A tab nobody looks at says nothing, and is there again when it is looked at
                 if (document.hidden) {
                     $(document).one("visibilitychange", function () { window.location.reload(); });
                     return;
                 }
-                if (that.connection)
-                    that.connection.set("disconnected", {message: "Game Hall opened in another window.", action: "reload"});
-                that.showErrorDialog("Concurrent access error", "You are accessing Game Hall from another browser or window. Close this window or if you wish to access Game Hall from here, click \"Refresh page\".", true, false);
-            },
-            "410":function() {
                 if (that.connection)
                     that.connection.set("disconnected", {message: "Removed from Game Hall due to inactivity.", action: "reload"});
                 that.showErrorDialog("Inactivity error", "You were inactive for too long and have been removed from the Game Hall. If you wish to re-enter, click \"Refresh page\".", true, false);
@@ -5281,6 +5285,38 @@ var GempSwccgHallUI = Class.extend({
         return parts.join(", ");
     },
 
+    /** What the player is asked before a running game is left from the hall. */
+    leaveGameQuestion: function (costs, people) {
+        if (costs === "nothing")
+            return "The game is called off. Nobody wins or loses.";
+        if (costs === "bet")
+            return "You lose this game, and any bet on it.";
+        return people > 2 ? "You are out of the game and lose it. The others play on." : "You lose this game, and your opponent wins.";
+    },
+
+    leaveGameButton: function (tableId, formatName, eventName, costs, people) {
+        var that = this;
+        return $("<button type='button' class='hall-leave-game'>Leave game</button>").button().click(function () {
+            var box = $("<div></div>").append($("<p></p>").text(formatName + (eventName ? " \u00b7 " + eventName : "")), $("<p></p>").text(that.leaveGameQuestion(costs, people)));
+            var problem = $("<p role='alert' class='hall-leave-problem'></p>").appendTo(box);
+            box.dialog({
+                title: "Leave this game?", modal: true, resizable: false, width: Math.min(360, $(window).width() - 16),
+                buttons: {
+                    "Keep playing": function () { $(this).dialog("close"); },
+                    "Leave game": function () {
+                        that.comm.leaveGame(tableId, function (error) {
+                            if (error)
+                                problem.text(error);
+                            else
+                                box.dialog("close");
+                        });
+                    }
+                },
+                close: function () { $(this).dialog("destroy").remove(); }
+            });
+        });
+    },
+
     animateRowUpdate: function(rowSelector) {
         $(rowSelector, this.tablesDiv)
             .css({borderTopColor:"#000000", borderLeftColor:"#000000", borderBottomColor:"#000000", borderRightColor:"#000000"})
@@ -5288,6 +5324,14 @@ var GempSwccgHallUI = Class.extend({
     },
     
     playSound: function(soundObj) {
+        try {
+            // with the hall open in several tabs, one of them is heard
+            var last = JSON.parse(localStorage.getItem("gemp.hallSound"));
+            if (last != null && last.page !== HALL_PAGE && Math.abs(Date.now() - last.at) < 3000)
+                return;
+            localStorage.setItem("gemp.hallSound", JSON.stringify({page: HALL_PAGE, at: Date.now()}));
+        } catch (e) {
+        }
         try {
             var myAudio = document.getElementById(soundObj);
             if (myAudio)
@@ -6012,7 +6056,7 @@ var GempSwccgHallUI = Class.extend({
                     var playing = table.getAttribute("playing");
                     var winner = table.getAttribute("winner");
 
-                    var row = $("<tr class='table" + id + "'></tr>");
+                    var row = $("<tr class='table" + id + "'></tr>").attr("data-status", status);
                     // #116: the format name, plus chips for the options that differ from its defaults
                     var tableOptions = table.getAttribute("options") || "";
 
@@ -6132,6 +6176,8 @@ var GempSwccgHallUI = Class.extend({
                                 .attr("href", gamePage + "?gameId=" + gameId + participantIdAppend)
                                 .text("Play the game")
                                 .button());
+                            if (table.getAttribute("leavingCosts"))
+                                lastField.append(this.leaveGameButton(id, formatName, tournamentName, table.getAttribute("leavingCosts"), players.length));
                         } else if (watchable == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
@@ -6234,6 +6280,7 @@ var GempSwccgHallUI = Class.extend({
             $(".count", $(".eventHeader.finishedTables")).html("(" + ($("tr", $("table.finishedTables")).length - 1) + ")");
             if (this.lists != null)
                 this.lists.apply();
+            this.showYours();
             this.syncSectionVisibility();
             this.refreshTableAges();
             this.invites.ready();

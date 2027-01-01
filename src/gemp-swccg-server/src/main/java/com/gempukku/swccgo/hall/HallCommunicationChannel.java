@@ -186,6 +186,11 @@ public class HallCommunicationChannel implements LongPollableResource {
                     }
 
                     @Override
+                    public void visitLeavable(String tableId, String costs) {
+                        tablesOnServer.get(tableId).put("leavingCosts", costs);
+                    }
+
+                    @Override
                     public void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName,
                                                      String tournamentPrizes, String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,

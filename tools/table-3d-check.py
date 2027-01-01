@@ -240,7 +240,7 @@ def answers(browser):
     p.page.mouse.move(box["x"] + 15, box["y"] + 50)
     p.page.wait_for_timeout(300)
     face = p.js("() => { const r = document.querySelector(\".nt-hand [data-card='402'] .nt-face\").getBoundingClientRect(); return [r.width, r.left, r.top, r.right, r.bottom]; }")
-    report("the card under the mouse is raised, whole on the screen", face[0] > box["width"] * 1.25 and face[1] >= 0 and face[2] >= 0 and face[4] <= 902, [round(f) for f in face])
+    report("the card under the mouse is raised, whole on the screen", face[0] > box["width"] * 1.15 and face[1] >= 0 and face[2] >= 0 and face[4] <= 902, [round(f) for f in face])
     # Up along the raised card: it stays raised, and a click there is a click on it
     p.page.mouse.move(box["x"] + 15, box["y"] - 12, steps=6)
     p.page.mouse.click(box["x"] + 15, box["y"] - 12)

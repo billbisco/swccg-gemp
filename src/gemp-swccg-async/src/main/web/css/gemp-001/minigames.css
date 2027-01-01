@@ -64,6 +64,6 @@ h1 { margin: 0; text-align: center; font-weight: 800; font-size: 38px; line-heig
 .mg-seats:empty, .mg-tables:empty { display: none; }
 .mg-seat { display: flex; align-items: center; gap: 12px; padding: 7px 14px 7px 7px; border: 1px solid #5d8a5b; border-radius: 12px; background: #12201a; color: #f3ecdc; text-decoration: none; }
 .mg-seat img { width: 78px; height: 46px; border-radius: 7px; object-fit: cover; }
-.mg-seat span { flex: 1; }
+.mg-seat span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mg-seat em { font: 700 16px Montserrat, Inter, system-ui, Arial, sans-serif; color: #9fd39d; white-space: nowrap; }
 .mg-seat:hover, .mg-seat:focus { background: #1a2f25; }

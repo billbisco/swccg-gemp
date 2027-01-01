@@ -51,6 +51,11 @@ class GameViews {
         return this.current === "3d" && this.solid ? this.solid : this.art;
     }
 
+    /** Shows destiny draws on that table. */
+    get destiny() {
+        return this.view.destiny;
+    }
+
     /** Whether one of our own tables is on the screen, not the original page. */
     drawn() {
         return this.current !== "original";

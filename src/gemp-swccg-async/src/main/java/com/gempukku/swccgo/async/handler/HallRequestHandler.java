@@ -138,6 +138,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             dropFromTournament(request, uri.substring(12, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/leave") && request.method() == HttpMethod.POST) {
             leaveTable(request, uri.substring(1, uri.length() - 6), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/leaveGame") && request.method() == HttpMethod.POST) {
+            leaveRunningGame(request, uri.substring(1, uri.length() - 10), responseWriter);
         } else if (SEAT_URI.matcher(uri).matches() && request.method() == HttpMethod.POST) {
             changeSeat(request, SEAT_URI.matcher(uri), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/again") && request.method() == HttpMethod.POST) {
@@ -473,6 +475,22 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /** POST /hall/{table}/leaveGame: gives up a game that is being played, or calls it off when only bots play along. */
+    private void leaveRunningGame(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _hallServer.leaveRunningGame(resourceOwner, tableId);
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
     /** GET /hall/rules?tableId= or ?eventId= : all the rules of a table or an event, {format, options: {label: value}, pool: [lines]}. */
     private void getRules(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder query = new QueryStringDecoder(request.uri());
@@ -607,7 +625,10 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
             try {
-                _hallServer.refuseIfAtCap(resourceOwner);
+                if (playVsAi)
+                    _hallServer.refuseIfAtBotCap(resourceOwner);
+                else
+                    _hallServer.refuseIfAtCap(resourceOwner);
             } catch (HallException e) {
                 responseWriter.writeXmlResponse(marshalException(e));
                 return;
@@ -1271,8 +1292,6 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 _longPollingSystem.processLongPollingResource(polledResource, pollableResource, com.gempukku.polling.LongPollingSystem.QUIET_ROOM_WAIT_MS);
             } catch (SubscriptionExpiredException exp) {
                 responseWriter.writeError(410);
-            } catch (SubscriptionConflictException exp) {
-                responseWriter.writeError(409);
             }
         }
         finally {

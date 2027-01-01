@@ -6,7 +6,7 @@ package com.gempukku.swccgo.logic.senatebattle;
  * <p>A card that needs a target has one option for each target, and a card that can do two things has options with
  * different actions; the page puts those with the same card together.</p>
  *
- * @param kind   "position", "deploy", "card", "text" (a game text), "whip", "lobby", "draw", "pick", "forfeit", "take", "pass" or "end"
+ * @param kind   "deploy", "card", "text" (a game text), "lobby", "draw", "pick", "forfeit", "take", "pass" or "end"
  * @param action what it does exactly: the kind again, or a {@link Tactic} in lower case, with "_retrieve", "_fetch", "_activate", "_send" or
  *               "_destiny" for one of two uses, "_use" for a Political Effect on the table, or a {@link Politician} in lower case for a game text
  * @param label  the choice in a few words

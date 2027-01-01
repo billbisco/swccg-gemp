@@ -8,11 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.senatebattle.Delegation;
 import com.gempukku.swccgo.logic.senatebattle.EffectOnTable;
-import com.gempukku.swccgo.logic.senatebattle.Issue;
 import com.gempukku.swccgo.logic.senatebattle.Motion;
 import com.gempukku.swccgo.logic.senatebattle.Politician;
-import com.gempukku.swccgo.logic.senatebattle.Position;
-import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleEvent;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleOption;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
@@ -20,7 +17,6 @@ import com.gempukku.swccgo.logic.senatebattle.Senator;
 import com.gempukku.swccgo.logic.senatebattle.ShownCard;
 import com.gempukku.swccgo.logic.senatebattle.SideState;
 import com.gempukku.swccgo.logic.senatebattle.Tactic;
-import com.gempukku.swccgo.logic.senatebattle.Twist;
 import com.gempukku.swccgo.stakes.StakesView;
 
 import java.util.ArrayList;
@@ -61,10 +57,9 @@ public final class SenateBattleView {
         view.put("target", table.getTarget());
         view.put("turn", table.getTurn() != null ? table.getTurn().getSeat() : null);
         view.put("proposer", table.getProposer() != null ? table.getProposer().getSeat() : null);
-        view.put("motion", motion(table, table.getMotion()));
-        view.put("next", motion(table, table.getNext()));
+        view.put("motion", motion(table.getMotion()));
+        view.put("next", motion(table.getNext()));
         view.put("tutorial", table.isTutorial());
-        view.put("printed", table.isPrinted());
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
@@ -124,23 +119,15 @@ public final class SenateBattleView {
         return asked;
     }
 
-    private static Map<String, Object> motion(SenateBattleTable table, Motion motion) {
+    private static Map<String, Object> motion(Motion motion) {
         if (motion == null)
             return null;
-        Twist twist = motion.getTwist();
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("id", motion.getId());
-        m.put("blueprintId", motion.getBlueprintId());
-        m.put("title", motion.getTitle());
-        m.put("issue", motion.getIssue().getName());
-        m.put("pro", motion.getPro().getId());
-        m.put("resolution", motion.getResolution());
-        // by the printed rules nobody agrees or disagrees with a motion
-        m.put("for", table.isPrinted() ? List.of() : SenateBattleLeaders.agendas(motion.getAgendas(Position.FOR)));
-        m.put("against", table.isPrinted() ? List.of() : SenateBattleLeaders.agendas(motion.getAgendas(Position.AGAINST)));
-        m.put("twist", twist == Twist.NONE ? null : twist.getName());
-        m.put("twistId", twist == Twist.NONE ? null : twist.name());
-        m.put("twistText", twist == Twist.NONE ? null : twist.getText());
+        m.put("id", motion.id());
+        m.put("blueprintId", motion.blueprintId());
+        m.put("title", motion.title());
+        m.put("issue", motion.issue().getName());
+        m.put("resolution", motion.resolution());
         return m;
     }
 
@@ -167,23 +154,21 @@ public final class SenateBattleView {
         s.put("attrition", side.getAttrition());
         s.put("battleDamage", side.getBattleDamage());
         s.put("battleDestinies", table.battleDestinies(side));
-        s.put("lobbyLeft", table.getLobbiesLeft(side));
+        s.put("lobbyLeft", side.hasLobbied() ? 0 : 1);
         List<Map<String, Object>> effects = new ArrayList<>();
         for (EffectOnTable effect : side.getEffects())
-            effects.add(effect(table, effect));
+            effects.add(effect(effect));
         s.put("effects", effects);
-        if (table instanceof PrintedSenateBattleTable printed) {
-            Map<String, Object> objective = new LinkedHashMap<>();
-            objective.put("blueprintId", printed.getObjective(side));
-            objective.put("title", printed.getObjectiveTitle(side));
-            objective.put("text", printed.getObjectiveText(side));
-            objective.put("flipped", printed.isFlipped(side));
-            objective.put("senators", printed.countSenators(side));
-            s.put("objective", objective);
-        }
+        Map<String, Object> objective = new LinkedHashMap<>();
+        objective.put("blueprintId", table.getObjective(side));
+        objective.put("title", table.getObjectiveTitle(side));
+        objective.put("text", table.getObjectiveText(side));
+        objective.put("flipped", table.isFlipped(side));
+        objective.put("senators", table.countSenators(side));
+        s.put("objective", objective);
         List<Map<String, Object>> floor = new ArrayList<>();
         for (Senator senator : side.getFloor())
-            floor.add(senator(table, side, senator));
+            floor.add(senator(table, senator));
         s.put("floor", floor);
         if (gameState == null)
             return s;
@@ -196,7 +181,7 @@ public final class SenateBattleView {
             return s;
         List<Map<String, Object>> cards = new ArrayList<>();
         for (PhysicalCard card : hand)
-            cards.add(inHand(table, side, card));
+            cards.add(inHand(side, card));
         s.put("hand", cards);
         List<Object> next = new ArrayList<>();
         List<PhysicalCard> reserve = gameState.getReserveDeck(seat);
@@ -206,7 +191,7 @@ public final class SenateBattleView {
         return s;
     }
 
-    private static Map<String, Object> inHand(SenateBattleTable table, Delegation side, PhysicalCard card) {
+    private static Map<String, Object> inHand(Delegation side, PhysicalCard card) {
         String id = card.getBlueprintId(true);
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("cardId", card.getCardId());
@@ -217,28 +202,25 @@ public final class SenateBattleView {
         Politician politician = Politician.forBlueprint(id);
         Tactic tactic = Tactic.forBlueprint(id);
         if (politician != null) {
-            c.put("short", SenateBattleLeaders.about(politician, table.isPrinted()));
+            c.put("short", SenateBattleLeaders.about(politician));
             c.put("when", Tactic.When.TURN.getText());
             c.put("cost", politician.getDeploy());
-            Map<String, Object> p = politician(table, politician);
-            p.put("standing", table.standing(side, politician).getId());
-            c.put("politician", p);
+            c.put("politician", politician(politician));
         } else if (tactic != null) {
-            c.put("short", table.textOf(tactic, id));
-            c.put("when", table.whenFor(tactic));
-            c.put("cost", table.cost(table.forceFor(tactic)));
+            c.put("short", SenateBattleTable.text(tactic, id));
+            c.put("when", tactic.getWhen());
+            c.put("cost", tactic.getForce());
         }
         return c;
     }
 
-    private static Map<String, Object> senator(SenateBattleTable table, Delegation side, Senator senator) {
-        Map<String, Object> d = politician(table, senator.getPolitician());
+    private static Map<String, Object> senator(SenateBattleTable table, Senator senator) {
+        Map<String, Object> d = politician(senator.getPolitician());
         d.put("cardId", senator.getCardId());
         d.put("politics", table.politics(senator));
+        d.put("printedPolitics", SenateBattleTable.politicsOf(senator.getPolitician()));
         d.put("forfeit", table.forfeit(senator));
         d.put("leader", senator.isLeader());
-        d.put("standing", table.standing(side, senator.getPolitician()).getId());
-        d.put("whipped", senator.isWhipped());
         d.put("crossed", senator.hasCrossed());
         d.put("discredited", senator.isDiscredited());
         d.put("silenced", senator.isSilenced());
@@ -247,40 +229,31 @@ public final class SenateBattleView {
     }
 
     /** A politician as printed. */
-    private static Map<String, Object> politician(SenateBattleTable table, Politician politician) {
+    private static Map<String, Object> politician(Politician politician) {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("blueprintId", politician.getBlueprintId());
         p.put("name", politician.getName());
         p.put("portrait", SenateBattleLeaders.portrait(politician));
-        p.put("politics", table.politicsOf(politician));
-        p.put("printedPolitics", table.politicsOf(politician));
+        p.put("politics", SenateBattleTable.politicsOf(politician));
         p.put("ability", politician.getAbility());
         p.put("forfeit", politician.getForfeit());
-        p.put("agendas", SenateBattleLeaders.agendas(table.agendasOf(politician)));
-        List<Map<String, Object>> conscience = new ArrayList<>();
-        for (Map.Entry<Issue, Position> stance : (table.isPrinted() ? Map.<Issue, Position>of() : politician.getConscience()).entrySet()) {
-            Map<String, Object> c = new LinkedHashMap<>();
-            c.put("issue", stance.getKey().getName());
-            c.put("stance", stance.getValue().getId());
-            conscience.add(c);
-        }
-        p.put("conscience", conscience);
-        p.put("text", table.textOf(politician));
-        p.put("senator", table.isPrinted() && PrintedSenateBattleTable.isSenator(politician));
+        p.put("agendas", SenateBattleLeaders.agendas(politician.getAgendas()));
+        p.put("text", SenateBattleTable.text(politician));
+        p.put("senator", SenateBattleTable.isSenator(politician));
         return p;
     }
 
-    private static Map<String, Object> effect(SenateBattleTable table, EffectOnTable effect) {
+    private static Map<String, Object> effect(EffectOnTable effect) {
         PhysicalCard card = effect.getCard(), senator = effect.getSenator();
         Map<String, Object> e = new LinkedHashMap<>();
         e.put("cardId", card.getCardId());
         e.put("blueprintId", card.getBlueprintId(true));
         e.put("title", card.getBlueprint().getTitle());
-        e.put("text", table.textOf(effect.getTactic(), card.getBlueprintId(true)));
+        e.put("text", SenateBattleTable.text(effect.getTactic(), card.getBlueprintId(true)));
         e.put("used", effect.isUsed());
         Politician politician = senator != null ? Politician.forBlueprint(senator.getBlueprintId(true)) : null;
         if (politician != null) {
-            Map<String, Object> p = politician(table, politician);
+            Map<String, Object> p = politician(politician);
             p.put("cardId", senator.getCardId());
             e.put("senator", p);
         } else

@@ -5,12 +5,12 @@
 /* The page lies over the table and lets everything through that is no control */
 .table-3d .nt-board { pointer-events: none; } .table-3d .nt-board :is(button, .nt-handcard, .nt-menu, .nt-news, .nt-fight-panel, .nt-loose, .nt-otherhand, .nt-seat[data-watch], .nt-seat[data-pick]) { pointer-events: auto; }
 .table-3d .nt-middle, .table-3d .nt-table, .table-3d .nt-blocks { position: static !important; overflow: visible !important; } .table-3d .nt-table { min-height: 0 !important; }
-.table-3d .nt-foot { background: none !important; height: 176px; } .table-3d .nt-loose { max-width: 50%; background: rgba(13, 16, 19, .85); }
+.table-3d .nt-foot { background: none !important; } body.table-3d:not(.nt-phone):not(.nt-large) .nt-foot { --nt-handline: 172px; } @media (max-height: 800px) { body.table-3d:not(.nt-phone):not(.nt-large) .nt-foot { --nt-handline: 140px; } } .table-3d .nt-loose { max-width: 50%; background: rgba(13, 16, 19, .85); }
 .t3-key { position: absolute; pointer-events: none; outline: 0 !important; } .t3-key:focus-visible { outline: 3px solid #ffe14d !important; outline-offset: 2px; }
 
 .t3-seats { gap: 5px; } .t3-seat.nt-seat { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px 16px; min-height: 0; height: auto; padding: 4px 12px; border-radius: 6px; background: rgba(13, 16, 19, .78); }
 .t3-seat .nt-who { display: flex; align-items: center; gap: 8px; min-width: 0; } .t3-seat .nt-numbers { display: flex; gap: 14px; margin: 0; } .t3-seat .nt-out { min-height: 0; }
-.t3-seats.nt-mine { position: absolute; left: 5px; bottom: 186px; z-index: 3; }
+.t3-seats.nt-mine { position: absolute; left: 5px; bottom: calc(var(--nt-ask-top, 222px) + 6px); z-index: 3; }
 
 .t3-cameras { position: absolute; left: 5px; top: var(--t3-top, 60px); display: flex; flex-direction: column; gap: 4px; z-index: 3; }
 #newTable .t3-cameras button { min-height: 30px; padding: 3px 10px; border: 1px solid #4d5966; border-radius: 5px; background: rgba(13, 16, 19, .72); color: #eef1f4; font: 13px Arial, sans-serif; text-align: left; cursor: pointer; } #newTable .t3-cameras button:hover { background: #2b333c; }

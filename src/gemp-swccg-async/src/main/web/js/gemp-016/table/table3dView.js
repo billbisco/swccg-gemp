@@ -66,7 +66,7 @@ class Table3dView extends TableView {
             const players = s.player ? [s.player] : (s.parties || []).map((p) => p.player);
             return "<div class='t3-side" + (s.player ? " nt-s" + this.color(s.player) : "") + "'><div class='nt-fname'>" + (players.length ? players.map((p) => this.badge(p) + "<b>" + TableView.esc(p.name) + "</b>").join(" ") : "<b>" + TableView.esc(s.role) + "</b>") + "</div><div class='t3-numbers'>"
                 + number(s.total, fight.kind === "Battle" || fight.kind === "Attack" ? "Power" : "Total", " nt-fmain") + number(s.damage, "Damage left", " nt-fbad") + number(s.attrition, s.immune ? "Attrition (immune)" : "Attrition left", s.immune ? "" : " nt-fbad")
-                + number(s.draws, "Destiny") + number(s.toPower, "To power") + number(s.toAttrition, "To attrition") + "</div>" + players.filter((p) => p.piles.destiny).map((p) => "<div class='t3-drawn'>" + this.full(p.piles.destiny) + "</div>").join("") + "</div>";
+                + number(s.draws, "Destiny") + number(s.toPower, "To power") + number(s.toAttrition, "To attrition") + this.drawnNumbers(players) + "</div>" + players.filter((p) => p.piles.destiny).map((p) => "<div class='t3-drawn'>" + this.full(p.piles.destiny) + "</div>").join("") + "</div>";
         };
         return "<section class='t3-fight' data-key='fight3d' role='status'><h3>" + fight.kind + (shown ? " at " + TableView.esc(shown.title) : "") + "</h3><div class='t3-sides'>" + fight.sides.slice().reverse().map(side).join("<i>against</i>") + "</div></section>";
     }

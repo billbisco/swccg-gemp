@@ -131,10 +131,10 @@
     <div id="tabs">
         <ul>
             <li id="tab-game-hall"><a href="#gameHall" class="custom-icon icon-hall">Game Hall</a></li>
-            <li id="tab-help"><a href="includes/help.html" class="custom-icon icon-help">Help</a></li>
             <li id="tab-events"><a href="includes/events.html" class="custom-icon icon-events">Events</a></li>
-            <li id="tab-info"><a href="includes/info.html" class="custom-icon icon-stats">Server Info</a></li>
             <li id="tab-account"><a href="includes/account.html" class="custom-icon icon-account">My Account</a></li>
+            <li id="tab-help"><a href="includes/help.html" class="custom-icon icon-help">Help</a></li>
+            <li id="tab-info"><a href="includes/info.html" class="custom-icon icon-stats">Server Info</a></li>
             <li id="admin-tab"><a href="includes/admin.html" class="custom-icon icon-admin">Admin</a></li>
         </ul>
     </div>
@@ -148,10 +148,6 @@
                         <span class="custom-icon icon-feedback"></span><span>Feedback</span>
                     </button>
 
-                    <a id="how-to-test-button" class="toolbar-button" href="howtotest.html" target="_blank">
-                        <span>How to test</span>
-                    </a>
-
                     <a id="wiki-button" class="toolbar-button" href="https://wiki.swccg.com/" target="_blank" rel="noopener noreferrer">
                         <span class="custom-icon icon-wiki"></span><span>Browse the SWCCG Wiki</span>
                     </a>
@@ -160,8 +156,13 @@
                         <span class="custom-icon icon-merchant"></span><span>Merchant</span>
                     </a>
 
+                    <!-- only on the Test server (hallUi.js) -->
+                    <a id="how-to-test-button" class="toolbar-button" href="howtotest.html" target="_blank">
+                        <span>How to test</span>
+                    </a>
+
                     <!-- #587: the swccg.com account page (where you're signed in, Sign out everywhere, name, close), next to Sign out -->
-                    <a id="account-link" href="/login/account" class="toolbar-button" title="Your swccg.com account: where you're signed in, Sign out everywhere, your name"><span>Account</span></a>
+                    <a id="account-link" href="/login/account" class="toolbar-button" title="Your swccg.com account: where you're signed in, Sign out everywhere, your name"><span>swccg.com account</span></a>
 
                     <!-- #504/#508: Sign out of this device, one click (Play ends its session, then swccg.com with the ID-token hint) -->
                     <form id="signout-form" method="post" action="/play/gemp-swccg-server/oidc/logout" style="display:inline;margin:0">
@@ -181,7 +182,20 @@
 
             <div id="hall">
                 <div id="tablesDiv">
-                    <div id="unfinishedGames" style="display:none; margin: 8px 0;"></div>
+                    <!-- What is this player's: tables and games, invitations, and games saved unfinished. There only while there are any. -->
+                    <section id="yourTables" aria-labelledby="yourTablesHeader" hidden>
+                        <h2 id="yourTablesHeader">Your tables <span class="count"></span></h2>
+                        <table class="tables yourTables">
+                            <tr>
+                                <th width="18%">Format</th>
+                                <th width="26%">Table Info</th>
+                                <th width="10%">Status</th>
+                                <th width="28%">Players</th>
+                                <th width="18%">Actions</th>
+                            </tr>
+                        </table>
+                        <div id="unfinishedGames"></div>
+                    </section>
                     <button type="button" id="waitingTablesHeader" class="eventHeader waitingTables" aria-expanded="true" aria-controls="waitingTablesContent">Waiting Tables<span class="count">(0)</span></button>
                     <div id="waitingTablesContent" class="visibilityToggle">
                         <table class="tables waitingTables">
@@ -193,6 +207,7 @@
                                 <th width="10%">Actions</th>
                             </tr>
                         </table>
+                        <p class="hall-none" hidden>Nobody is waiting for an opponent. Press <b>Play</b> to open a table: it stays as long as this page is open, so you can play a bot or a minigame meanwhile.</p>
                     </div>
 
                     <button type="button" id="playingTablesHeader" class="eventHeader playingTables" aria-expanded="true" aria-controls="playingTablesContent">Playing Tables<span class="count">(0)</span></button>
@@ -206,6 +221,7 @@
                                 <th width="10%">Actions</th>
                             </tr>
                         </table>
+                        <p class="hall-none" hidden>No games are being played right now.</p>
                     </div>
 
                     <button type="button" id="finishedTablesHeader" class="eventHeader finishedTables" aria-expanded="false" aria-controls="finishedTablesContent">Finished Tables<span class="count">(0)</span></button>
@@ -219,6 +235,7 @@
                                 <th width="10%">Winner</th>
                             </tr>
                         </table>
+                        <p class="hall-none" hidden>No games have finished lately.</p>
                     </div>
 
                     <!-- Server-run tournaments and queues: the headers show only while the server sends rows

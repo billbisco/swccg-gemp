@@ -248,7 +248,7 @@ var AsteroidPage = (function () {
         this.middle(null);
         this.bubble(0, null);
         this.bubble(1, null);
-        this.call(this.view.sides[i].you ? "Your turn" : this.words(e));
+        this.call(this.view.sides[i].you ? "Your turn" : this.people ? this.who(this.view.sides[i]) + "'s turn" : this.words(e));
     };
     T.on_arrive = function (e, i) {
         var that = this;
@@ -469,9 +469,17 @@ var AsteroidPage = (function () {
     };
 
     // ---- what stands
+    /** What to call who flies this ship: a person by their own name. */
+    T.who = function (s) { return ForTwo.who(s, s && s.pilot); };
     T.dress = function () {
         var that = this, v = this.view;
         this.playingSeat = v.role === "player";
+        this.people = ForTwo.people(v.sides);
+        this.root.classList.toggle("as-people", this.people);
+        if (this.people && this.playingSeat) {
+            ForTwo.chat(this.root, "as", v.sides[1].seat, function () { that.panel("chat", true); });
+            ForTwo.clock(function () { return that.view; }, v.sides[1].seat);
+        }
         document.title = "Dogfight: " + v.sides.map(function (s) { return s.pilot; }).join(" against ");
         v.sides.forEach(function (s, i) {
             var box = clear(that.sideOf(i)), head, air, img, cards;
@@ -484,6 +492,7 @@ var AsteroidPage = (function () {
             head = head.appendChild(el("div"));
             head.appendChild(el("b", null, s.pilot));
             head.appendChild(el("span", null, s.shipName.replace(/^the /, "") + (s.you ? " \u00b7 you" : "")));
+            if (that.people && !s.you) head.appendChild(el("span", "as-person", s.seat));
             box.appendChild(el("div", "as-hull"));
             air = box.appendChild(el("div", "as-air"));
             img = air.appendChild(el("img", "as-ship"));
@@ -625,7 +634,7 @@ var AsteroidPage = (function () {
         box.hidden = !active || this.view.finished;
         if (box.hidden) return;
         box.dataset.side = active.side;
-        box.setAttribute("aria-label", (active.you ? "Your" : active.pilot + "'s") + " turn");
+        box.setAttribute("aria-label", (active.you ? "Your" : this.who(active) + "'s") + " turn");
         L.phases(this.now.phase, places.phase).forEach(function (p) {
             var item = box.appendChild(el("li", "as-phase as-phase-" + p.state)), inner = item.appendChild(el(p.option ? "button" : "span", null, p.name));
             if (p.state === "now") item.setAttribute("aria-current", "step");
@@ -646,7 +655,7 @@ var AsteroidPage = (function () {
         if (!this.playingSeat) return "You are watching.";
         if (d) return d.ask === "turn" ? (this.PHASE[v.phase] || "Your turn").replace("{terminal}", me.onTable.length ? me.onTable[0].title : "").replace("{ship}", me.shipName.replace(/^the /, "")) : d.ask === "activate" ? "Activate phase. How much Force do you activate?" : d.ask === "bet" ? "" : "Your choice";
         if (this.playing) return "";
-        return v.sides[1].pilot + " is thinking\u2026";
+        return this.people ? this.who(v.sides[1]) + " is choosing\u2026" : v.sides[1].pilot + " is thinking\u2026";
     };
     T.drawActions = function (d, places) {
         var that = this, box = clear(this.q(".as-actions")), status = this.q(".as-status");
@@ -749,7 +758,7 @@ var AsteroidPage = (function () {
     T.showFinish = function () {
         if (this.over) return;
         this.over = true;
-        var v = this.view, won = v.sides.filter(function (s) { return s.seat === v.winner; })[0], box = clear(this.q(".as-finish")), stakes = v.stakes || {}, words, table, head, sums, links, again, hall;
+        var v = this.view, won = v.sides.filter(function (s) { return s.seat === v.winner; })[0], box = clear(this.q(".as-finish")), stakes = v.stakes || {}, that = this, words, table, head, sums, links, again, hall;
         this.call("");
         this.middle(null);
         if (won) {
@@ -759,7 +768,8 @@ var AsteroidPage = (function () {
             img.alt = "";
         }
         words = box.appendChild(el("div"));
-        words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win!" : won.pilot + " wins"));
+        words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win!" : this.who(won) + " wins"));
+        if (v.left) words.appendChild(el("p", "as-finish-why", v.left + " left the game."));
         if (v.summary) words.appendChild(el("p", "as-finish-why", L.why(v.summary)));
         if (this.coaching) {
             this.showTip(null);
@@ -770,7 +780,7 @@ var AsteroidPage = (function () {
         table = words.appendChild(el("table"));
         head = table.appendChild(el("tr"));
         head.appendChild(el("td"));
-        v.sides.forEach(function (s) { head.appendChild(el("th", null, s.pilot)); });
+        v.sides.forEach(function (s) { head.appendChild(el("th", null, s.pilot)).appendChild(el("span", "as-person", that.people && !s.you ? s.seat : "")); });
         sums = v.sides.map(function (s) { var x = L.summary(v.events, s.seat); x.hull = Math.max(0, s.hull); return x; });
         [["Hull left", "hull"], ["Damage by shots", "dealt"], ["Best weapon destiny", "best"], ["Damage from asteroids", "rockDamage"], ["Cards played", "cards"]].forEach(function (line) {
             var tr = table.appendChild(el("tr"));
@@ -780,14 +790,14 @@ var AsteroidPage = (function () {
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "as-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         links = words.appendChild(el("div", "as-finish-links"));
-        var rematch = this.playingSeat && !v.tutorial && !(window.Visitor && Visitor.guest());
+        var rematch = this.playingSeat && !this.people && !v.tutorial && !(window.Visitor && Visitor.guest());
         if (rematch) {
-            var once = links.appendChild(el("button", "as-btn as-btn-main", "Play again")), that = this;
+            var once = links.appendChild(el("button", "as-btn as-btn-main", "Play again"));
             once.addEventListener("click", function () { that.again(once); });
         }
         again = links.appendChild(el("a", "as-btn" + (rematch ? "" : " as-btn-main"), rematch ? "Change ships" : v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game"));
         hall = links.appendChild(el("a", "as-btn", "Back to the Hall"));
-        again.href = "hall.html?asteroids=1";
+        again.href = this.people && this.playingSeat ? ForTwo.again("asteroids", this.gameId) : "hall.html?asteroids=1";
         hall.href = "hall.html";
         if (window.Visitor) Visitor.ending(box, "asteroids");
         box.hidden = false;
@@ -934,7 +944,7 @@ var AsteroidPage = (function () {
         var that = this, v = this.view, bet = v && v.stakes && !v.stakes.forFun && v.stakes.bet;
         if (!this.playingSeat || !v || v.finished) { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; return; }
         this.panel("", false);
-        var side = this.openCard(null, "Leave the game?", [v.sides[1].name + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")]), go = el("button", "as-btn as-btn-danger", "Leave the game");
+        var side = this.openCard(null, "Leave the game?", [(this.people ? this.who(v.sides[1]) : v.sides[1].name) + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")]), go = el("button", "as-btn as-btn-danger", "Leave the game");
         side.lastChild.textContent = "Stay";
         go.addEventListener("click", function () {
             go.disabled = true;

@@ -113,7 +113,7 @@ public class HallServer extends AbstractServer {
     private Map<String, AwaitingTable> _awaitingTables = new LinkedHashMap<String, AwaitingTable>();
     private Map<String, RunningTable> _runningTables = new LinkedHashMap<>();
 
-    private Map<Player, HallCommunicationChannel> _playerChannelCommunication = new ConcurrentHashMap<Player, HallCommunicationChannel>();
+    private final HallChannels _hallPages = new HallChannels();
     private int _nextChannelNumber = 0;
 
     private Map<String, Tournament> _runningTournaments = new LinkedHashMap<String, Tournament>();
@@ -261,7 +261,7 @@ public class HallServer extends AbstractServer {
     }
 
     private void hallChanged() {
-        for (HallCommunicationChannel hallCommunicationChannel : _playerChannelCommunication.values())
+        for (HallCommunicationChannel hallCommunicationChannel : _hallPages.all())
             hallCommunicationChannel.hallChanged();
     }
 
@@ -303,7 +303,7 @@ public class HallServer extends AbstractServer {
     private void removePlayersWhoDidNotReturn() {
         if (_playersToReturn.isEmpty() || System.currentTimeMillis() < _returnDeadline)
             return;
-        for (Player player : _playerChannelCommunication.keySet())
+        for (Player player : _hallPages.players())
             _playersToReturn.remove(player.getName());
         for (TournamentQueue queue : _tournamentQueues.values())
             if (queue instanceof PlayerMadeQueue)
@@ -1474,11 +1474,53 @@ public class HallServer extends AbstractServer {
                 first.atTable(host.getName(), false), second.atTable(guest.getName(), false), target,
                 com.gempukku.swccgo.senatebattle.SenateBattleMotions.get().all(), new com.gempukku.swccgo.senatebattle.SenateBattleDialogue());
         final String info = infoForTwo(target, isPrivate, null, null);
-        return startForTwo(host, first.deck(first.getName() + "'s deck", false), guest, second.deck(second.getName() + "'s deck", false), "senatebattle", "Senate Politics",
+        return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "senatebattle", "Senate Politics",
                 first.getName() + " vs " + second.getName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
                     mediator.setSenateBattleTable(table);
                     mediator.setMiniGame(MiniGameTables.record("senatebattle-two", first.getId(), second.getId(), target, null));
                     mediator.setSenateBattleInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, an Asteroid Dogfight: each with a ship, Light against Dark. */
+    public String createAsteroidDogfightForTwo(Player host, String hostsShip, Player guest, String guestsShip, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.asteroid.AsteroidShips ships = com.gempukku.swccgo.asteroid.AsteroidShips.get();
+        final com.gempukku.swccgo.asteroid.AsteroidShips.Entry first = ships.byId(hostsShip), second = ships.byId(guestsShip);
+        if (first == null || second == null)
+            throw new HallException("Choose your ship");
+        if (!ships.opponentsOf(first).contains(second))
+            throw new HallException("Choose a ship from the other side of the Force");
+        final int target = com.gempukku.swccgo.logic.asteroid.AsteroidTable.GAME;
+        // No listener: the pilots speak only for the computer
+        final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = new com.gempukku.swccgo.logic.asteroid.AsteroidTable(
+                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), null);
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getPilotName() + "'s deck"), guest, second.deck(second.getPilotName() + "'s deck"), "asteroids", "Asteroid Dogfight",
+                first.getPilotName() + " vs " + second.getPilotName(), isPrivate, mediator -> {
+                    mediator.setAsteroidTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("asteroids-two", first.getId(), second.getId(), target, null));
+                    mediator.setAsteroidInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, a game of Never Tell Me The Odds: the guest has the side that the host left. */
+    public String createOddsGameForTwo(Player host, String hostsSide, Player guest, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.odds.OddsDecks decks = com.gempukku.swccgo.odds.OddsDecks.get();
+        final com.gempukku.swccgo.odds.OddsDecks.Entry first = decks.byId(hostsSide);
+        if (first == null)
+            throw new HallException("Choose your side");
+        final com.gempukku.swccgo.odds.OddsDecks.Entry second = decks.opponentOf(first);
+        final int target = com.gempukku.swccgo.logic.odds.OddsTable.GAME;
+        // The sides go by the people's names: Han Solo and Grand Moff Tarkin are characters on table as well
+        final com.gempukku.swccgo.logic.odds.OddsTable table = new com.gempukku.swccgo.logic.odds.OddsTable(
+                new com.gempukku.swccgo.logic.odds.OddsSide(host.getName(), host.getName(), first.getSide(), false),
+                new com.gempukku.swccgo.logic.odds.OddsSide(guest.getName(), guest.getName(), second.getSide(), false));
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "odds", "Never Tell Me The Odds",
+                first.getName() + " vs " + second.getName(), isPrivate, mediator -> {
+                    mediator.setOddsTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("odds-two", first.getId(), second.getId(), target, null));
+                    mediator.setOddsInfo(info);
                 });
     }
 
@@ -1694,14 +1736,7 @@ public class HallServer extends AbstractServer {
 
     /** As above. With {@code tutorial} it is a first game: 2 motions for fun, with a prepared hand, and the page explains each step. */
     public String createSenateBattle(Player player, String leaderId, String opponentId, boolean isQuick, boolean isForFun, boolean isPrivate, boolean tutorial) throws HallException {
-        return createSenateBattle(player, leaderId, opponentId, isQuick, isForFun, isPrivate, tutorial, false);
-    }
-
-    /** As above. With {@code printed} the cards do what is printed on them: on trial, only for fun, and only where {@link com.gempukku.swccgo.senatebattle.PrintedRules} are on. */
-    public String createSenateBattle(Player player, String leaderId, String opponentId, boolean isQuick, boolean isForFun, boolean isPrivate, boolean isTutorial, boolean printed) throws HallException {
-        if (printed && !com.gempukku.swccgo.senatebattle.PrintedRules.enabled())
-            throw new HallException("The printed rules are not open on this server.");
-        final boolean tutorial = isTutorial && !printed, quick = isQuick || tutorial, forFun = isForFun || tutorial || printed;
+        final boolean quick = isQuick || tutorial, forFun = isForFun || tutorial;
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -1729,20 +1764,19 @@ public class HallServer extends AbstractServer {
         try {
             verifyNotExceedingMaxTables(player, true);
             SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
-                    new SwccgGameParticipant(player.getName(), leader.deck(leader.getName() + "'s deck", printed)),
-                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck", printed))};
+                    new SwccgGameParticipant(player.getName(), leader.deck(leader.getName() + "'s deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck"))};
             SwccgFormat format = _formatLibrary.getFormat("senatebattle");
             if (format == null)
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
-            String tableDesc = leader.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : quick ? " (quick)" : "") + (printed ? " (printed rules)" : "");
-            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse, printed);
+            String tableDesc = leader.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : quick ? " (quick)" : "");
+            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse);
             final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE, leader.getId(), opponent.getId(), target, purse);
             battle.setTutorial(tutorial);
             if (tutorial)
                 record.tutorial = true;
-            if (printed)
-                record.printed = true;
+            record.printed = true;
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", leader.getId());
             info.put("opponentId", opponent.getId());
@@ -2084,16 +2118,28 @@ public class HallServer extends AbstractServer {
         live.concede(player);
     }
 
+    /** Each game against a bot takes the server's memory until it ends. */
+    private static final int MAX_GAMES_AGAINST_BOTS = 3;
+
     public void refuseIfAtCap(Player player) throws HallException {
         if (unfinishedFor(player) >= PairSaves.MAX_UNFINISHED)
             throw new HallException(PairSaves.CAP_MESSAGE);
     }
 
+    /** Before a new game against a bot. */
+    public void refuseIfAtBotCap(Player player) throws HallException {
+        long games = _runningTables.values().stream().map(RunningTable::getSwccgoGameMediator)
+                .filter(game -> game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()) && game.isAgainstBotsOnly()).count();
+        if (games >= MAX_GAMES_AGAINST_BOTS)
+            throw new HallException("You have " + games + " games against bots open. Finish or leave one before starting another: yours are at the top of the Game Hall.");
+    }
+
+    /** Games against people that are played, saved, or waiting to go on. */
     private int unfinishedFor(Player player) {
         int count = 0;
         for (RunningTable running : _runningTables.values()) {
             SwccgGameMediator game = running.getSwccgoGameMediator();
-            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()))
+            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()) && !game.isAgainstBotsOnly())
                 count++;
         }
         for (AwaitingTable table : _awaitingTables.values())
@@ -2711,6 +2757,7 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** Who sits down with others keeps them waiting while playing elsewhere, so games against people are few. Bots wait gladly. */
     private void verifyNotExceedingMaxTables(Player player, boolean forCreatingTable) throws HallException {
         final long MAX_TABLES_PER_PLAYER_FOR_CREATE = 8;
         final long MAX_TABLES_PER_PLAYER_FOR_JOIN = 2;
@@ -2726,7 +2773,8 @@ public class HallServer extends AbstractServer {
 
         for (RunningTable runningTable : _runningTables.values()) {
             SwccgGameMediator game = runningTable.getSwccgoGameMediator();
-            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName())) {
+            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName())
+                    && (forCreatingTable || !game.isAgainstBotsOnly())) {
                 numTables++;
             }
         }
@@ -2734,12 +2782,12 @@ public class HallServer extends AbstractServer {
         if (forCreatingTable) {
             if (numTables >= MAX_TABLES_PER_PLAYER_FOR_CREATE) {
                 throw new HallException(
-                        "You can't create any more tables. You've reach the allowed limit of tables to have open at one time.");
+                        "You have " + numTables + " tables and games open, which is as many as one player can have. Leave one of them first: they are at the top of the Game Hall.");
             }
         } else {
             if (numTables >= MAX_TABLES_PER_PLAYER_FOR_JOIN) {
                 throw new HallException(
-                        "You can't join any more tables. You've reach the allowed limit to join at one time.");
+                        "You are in " + numTables + " games against other players, which is as many as one player can have at a time. Finish or leave one of them first: they are at the top of the Game Hall. Games against bots don't count.");
             }
         }
     }
@@ -3694,6 +3742,43 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** What leaving a game that is being played costs its player. */
+    enum LeavingCosts {
+        /** A game against bots is called off, without a result. */
+        NOTHING,
+        /** A mini-game is lost, and with it a bet. */
+        BET,
+        /** The opponent wins, or the others play on. */
+        GAME
+    }
+
+    private static LeavingCosts leavingCosts(SwccgGameMediator game) {
+        if (game.isMiniGame())
+            return LeavingCosts.BET;
+        return game.isAgainstBotsOnly() && game.isCancellable() ? LeavingCosts.NOTHING : LeavingCosts.GAME;
+    }
+
+    /** "Leave game" in the hall, for a game that is being played. One in a campaign is left on the campaign's page. */
+    public void leaveRunningGame(Player player, String tableId) throws HallException {
+        SwccgGameMediator game;
+        _hallDataAccessLock.readLock().lock();
+        try {
+            RunningTable table = _runningTables.get(tableId);
+            game = table == null ? null : table.getSwccgoGameMediator();
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+        if (game == null || game.isFinished() || !game.isPlayerStillIn(player.getName()))
+            throw new HallException("You are not in this game any more.");
+        if (game.getCampaignPage() != null)
+            throw new HallException("This game belongs to your campaign. Leave it there.");
+        if (leavingCosts(game) == LeavingCosts.NOTHING)
+            game.cancel(player);
+        else
+            game.concede(player);
+        hallChanged();
+    }
+
     public boolean leaveAwaitingTablesForLeavingPlayer(Player player) {
         _hallDataAccessLock.writeLock().lock();
         try {
@@ -3720,29 +3805,15 @@ public class HallServer extends AbstractServer {
         try {
             HallCommunicationChannel channel = new HallCommunicationChannel(_nextChannelNumber++);
             channel.processCommunicationChannel(this, player, hallChannelVisitor);
-            _playerChannelCommunication.put(player, channel);
+            _hallPages.open(player, channel);
         } finally {
             _hallDataAccessLock.readLock().unlock();
         }
     }
 
-    public HallCommunicationChannel getCommunicationChannel(Player player, int channelNumber)
-            throws SubscriptionExpiredException, SubscriptionConflictException {
-        _hallDataAccessLock.readLock().lock();
-        try {
-            HallCommunicationChannel communicationChannel = _playerChannelCommunication.get(player);
-            if (communicationChannel != null) {
-                if (communicationChannel.getChannelNumber() == channelNumber) {
-                    return communicationChannel;
-                } else {
-                    throw new SubscriptionConflictException();
-                }
-            } else {
-                throw new SubscriptionExpiredException();
-            }
-        } finally {
-            _hallDataAccessLock.readLock().unlock();
-        }
+    /** One of the player's hall pages; each has its own, so a second page of the hall does not end the first. */
+    public HallCommunicationChannel getCommunicationChannel(Player player, int channelNumber) throws SubscriptionExpiredException {
+        return _hallPages.get(player, channelNumber);
     }
 
     /** The player id the player menu shows for a table seat's name; null for guests, bots and unknown names (#264). */
@@ -3839,6 +3910,8 @@ public class HallServer extends AbstractServer {
                             visitor.visitPlayersAway(runningGame.getKey(), away);
                         if (stillIn && swccgGameMediator.getCampaignPage() != null)
                             visitor.visitCampaignTable(runningGame.getKey(), swccgGameMediator.getCampaignPage());
+                        else if (stillIn)
+                            visitor.visitLeavable(runningGame.getKey(), leavingCosts(swccgGameMediator).name().toLowerCase(java.util.Locale.ROOT));
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
@@ -4732,17 +4805,11 @@ public class HallServer extends AbstractServer {
                     // The league store is unavailable; try again next minute.
                 }
             }
-            Map<Player, HallCommunicationChannel> visitCopy = new LinkedHashMap<Player, HallCommunicationChannel>(
-                    _playerChannelCommunication);
-            for (Map.Entry<Player, HallCommunicationChannel> lastVisitedPlayer : visitCopy.entrySet()) {
-                if (currentTime > lastVisitedPlayer.getValue().getLastAccessed() + _playerInactivityPeriod) {
-                    Player player = lastVisitedPlayer.getKey();
-                    _playerChannelCommunication.remove(player);
-                    boolean leftTables = leaveAwaitingTablesForLeavingPlayer(player);
-                    boolean leftQueues = leaveQueuesForLeavingPlayer(player);
-                    if (leftTables || leftQueues)
-                        hallChanged();
-                }
+            for (Player player : _hallPages.closeQuietSince(currentTime - _playerInactivityPeriod)) {
+                boolean leftTables = leaveAwaitingTablesForLeavingPlayer(player);
+                boolean leftQueues = leaveQueuesForLeavingPlayer(player);
+                if (leftTables || leftQueues)
+                    hallChanged();
             }
 
             removePlayersWhoDidNotReturn();

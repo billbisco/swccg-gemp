@@ -6,12 +6,34 @@ var BigGames = {
     /**
      * The table a player chose for the game page ("original" is called Classic there), apart for games for two and for
      * bigger ones, in this browser. With nothing chosen a game for two opens in the classic table, a bigger one in the new;
-     * on a phone every game opens in the new one, which has a layout for phones.
+     * on a phone every game opens in the new one, which has a layout for phones. Guests and new accounts start on the new
+     * one everywhere (1885); who played before keeps what they know.
      */
     savedTable: function (big, store) {
-        var saved = null;
-        try { saved = (store || window.localStorage).getItem(big ? "gempTableViewBig" : "gempTableView"); } catch (e) { /* the usual one */ }
-        return saved === "new" || saved === "original" || saved === "3d" ? saved : big || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
+        var saved = null, fresh = false;
+        try {
+            store = store || window.localStorage;
+            saved = store.getItem(big ? "gempTableViewBig" : "gempTableView");
+            fresh = store.getItem(BigGames.NEWCOMER) === "1" || typeof location !== "undefined" && /[?&]guest=1(&|$)/.test(location.search);
+        } catch (e) { /* the usual one */ }
+        return saved === "new" || saved === "original" || saved === "3d" ? saved : big || fresh || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
+    },
+    NEWCOMER: "gempNewcomer",
+    /** Asked once in a browser, in the hall: has this player any game in their history? "1" if not, and it stays so. */
+    meetNewcomer: function (url) {
+        var store;
+        try {
+            store = window.localStorage;
+            if (store.getItem(BigGames.NEWCOMER) !== null || store.getItem("gempTableView") !== null)
+                return;
+        } catch (e) {
+            return;
+        }
+        $.ajax({type: "GET", url: url + "/gameHistory", data: {start: 0, count: 1}, dataType: "xml", success: function (xml) {
+            var total = xml && xml.documentElement ? xml.documentElement.getAttribute("total") : null;
+            if (total !== null)
+                try { store.setItem(BigGames.NEWCOMER, total === "0" ? "1" : "0"); } catch (e) { /* asked again next time */ }
+        }});
     },
     /** The table that the address asks for (?view=classic, new or 3d), else the saved one. */
     wantedTable: function (big, search, store) {

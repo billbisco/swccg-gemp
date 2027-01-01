@@ -68,7 +68,7 @@ class TableInvites {
         document.addEventListener("visibilitychange", setTitle);
         const invites = new TableInvites({
             muted: (name) => typeof isUserMuted === "function" && !!isUserMuted(name),
-            playing: () => $("table.playingTables tr.played").length > 0,
+            playing: () => $("#tablesDiv tr.played[data-status=PLAYING]").length > 0,
             sound: () => hallUi.playSound("gamestart"),
             title: (text) => { news = text; setTitle(); },
             draw: (open) => {
@@ -84,7 +84,7 @@ class TableInvites {
             document.createTextNode(" invites you to a table: " + invite.format + (invite.words ? " \u00b7 " + invite.words : "")));
         const join = $("<button type='button' class='table-invite-join'>Join table</button>").button().click(() => {
             // the table's own button knows the deck, the sides and the seats
-            $("table.waitingTables .table" + invite.id + " .table-join", hallUi.tablesDiv).first().click();
+            $(".table" + invite.id + " .table-join", hallUi.tablesDiv).first().click();
         });
         const later = $("<button type='button' class='table-invite-later'>Not now</button>").button().click(() => invites.notNow(invite.id));
         return $("<div class='table-invite-line'></div>").append(text, join, later);
