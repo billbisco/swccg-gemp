@@ -104,6 +104,7 @@ public class StoryCampaigns {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("campaign", _book.campaign);
         body.put("title", _book.title);
+        body.put("ready", _book.ready);
         body.put("species", _book.species);
         body.put("campaigns", campaigns);
         body.put("most", MOST_CAMPAIGNS);

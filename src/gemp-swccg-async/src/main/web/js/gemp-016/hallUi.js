@@ -861,7 +861,8 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playStoryChoice);
         $.ajax({ type: "GET", url: GEMP_SERVER + "/story", cache: false, dataType: "json",
             data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
-            success: function () { that.playStoryChoice.show(); } });
+            // until its pictures are painted ("ready" in light-prologue.json), not on Play: there it has only its address
+            success: function (story) { if (story.ready || window.location.hostname !== "play.swccg.com") that.playStoryChoice.show(); } });
         // Podracing: its panel is in podraceSetup.js
         if (typeof PodracePanel !== "undefined" && PodracePanel) {
             this.podracePanel = new PodracePanel(this);

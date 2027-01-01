@@ -3,6 +3,9 @@
 The Light Side Campaign's prologue, *Biggs's Recruit*, is the first. A player picks a character, reads scenes, walks Tatooine and plays
 SWCCG games against the bot. The page is `story-campaign.html`; the Hall's "Light Side Campaign: Biggs's Recruit" button opens it.
 
+Until the pictures are painted, Play's Hall does not show the button (Test's does); the page works there by its address. When they are
+done, set `"ready": true` in `light-prologue.json`.
+
 ## Where things are
 
 | What | Where |
