@@ -42,7 +42,7 @@ public class Card1283_017 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Veteran of the Cloud City security forces. Loyal to Administrator Calrissian. Disdainful of the corruption of other Cloud City troopers.");
         setGameText("Deploys free to Cloud City. Power +2 in battles you initiate. Once per turn, while present at a battleground, if you just drew an alien (or [Independent] starship) for destiny anywhere, may take that card into hand to cancel and redraw that destiny.");
-        addIcons(Icon.WARRIOR);
+        addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.CLOUD_CITY_TROOPER);
     }
 

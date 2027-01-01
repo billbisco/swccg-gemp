@@ -22,7 +22,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Close account (swccg-guild/work#524): replaces a player's old name with the placeholder in saved replays.
+ * Close account (ticket 524): replaces a player's old name with the placeholder in saved replays.
  * Attributes that hold a player name are replaced when they equal the old name (comma lists item by item).
  * In message text, the old name is replaced as a whole word outside HTML tags and outside card hints, so a
  * player called "Luke" doesn't turn "Luke Skywalker" card names into the placeholder. Files are written to a

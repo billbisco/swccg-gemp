@@ -2,6 +2,7 @@ var GempSwccgSoloDraftUI = Class.extend({
     // Constants for card info dialog sizing
     DIALOG_HORIZONTAL_SPACE: 30,
     DIALOG_VERTICAL_SPACE: 45,
+    WIKI_FOOTER_HEIGHT: 28,
     CARD_HORIZONTAL_WIDTH: 500,
     CARD_HORIZONTAL_HEIGHT: 380,
     CARD_VERTICAL_WIDTH: 360,
@@ -137,6 +138,7 @@ var GempSwccgSoloDraftUI = Class.extend({
         };
         this.infoDialog.swipe(swipeOptions);
 
+        DraftCards.install(function (cardElem) { that.displayCardInfo(cardElem.data("card")); });
         this.bindEventDeckbuilderLink();
         this.getDraftState();
     },
@@ -224,6 +226,7 @@ var GempSwccgSoloDraftUI = Class.extend({
             var card = new Card(blueprintId, null, null, horizontal, "drafted", "deck", "player");
             var cardDiv = Card.CreateCardDiv(card.imageUrl, null, null, card.isFoil(), false, false, card.incomplete);
             cardDiv.data("card", card);
+            CardAccess.describe(cardDiv, card);
             if (sideClass) {
                 cardDiv.addClass(sideClass);
             }
@@ -252,6 +255,7 @@ var GempSwccgSoloDraftUI = Class.extend({
 
         cardDiv.data("card", card);
         cardDiv.data("choiceId", id);
+        CardAccess.describe(cardDiv, card);
 
         return cardDiv;
     },
@@ -404,6 +408,7 @@ var GempSwccgSoloDraftUI = Class.extend({
     },
 
     clickCardFunction:function (event) {
+        var that = this;
         var tar = $(event.target);
 
         // Allow anchor tag clicks to proceed normally
@@ -424,7 +429,10 @@ var GempSwccgSoloDraftUI = Class.extend({
                     this.displayCardInfo(selectedCardElem.data("card"));
                     return false;
                 } else {
-                    if (selectedCardElem.data("card").zone == "picks") {
+                    if (DraftCards.touch) {
+                        this.displayCardInfo(selectedCardElem.data("card"));
+                        DraftCards.ask(this, selectedCardElem.data("card").zone == "picks" ? function () { that.handlePickSelection(selectedCardElem); } : null);
+                    } else if (selectedCardElem.data("card").zone == "picks") {
                         this.handlePickSelection(selectedCardElem);
                     }
                 }
@@ -502,18 +510,25 @@ var GempSwccgSoloDraftUI = Class.extend({
 
          this.infoDialog.append(floatCardDiv);
 
+         var wiki = card.createWikiFooter();
+         var footerHeight = 0;
+         if (wiki) {
+             this.infoDialog.append(wiki);
+             footerHeight = this.WIKI_FOOTER_HEIGHT;
+         }
+
          var windowWidth = $(window).width();
          var windowHeight = $(window).height();
 
          if (card.horizontal) {
              this.infoDialog.dialog({
                  width: Math.min(this.CARD_HORIZONTAL_WIDTH + this.DIALOG_HORIZONTAL_SPACE, windowWidth),
-                 height: Math.min(this.CARD_HORIZONTAL_HEIGHT + this.DIALOG_VERTICAL_SPACE, windowHeight)
+                 height: Math.min(this.CARD_HORIZONTAL_HEIGHT + this.DIALOG_VERTICAL_SPACE + footerHeight, windowHeight)
              });
          } else {
              this.infoDialog.dialog({
                  width: Math.min(this.CARD_VERTICAL_WIDTH + this.DIALOG_HORIZONTAL_SPACE, windowWidth),
-                 height: Math.min(this.CARD_VERTICAL_HEIGHT + this.DIALOG_VERTICAL_SPACE, windowHeight)
+                 height: Math.min(this.CARD_VERTICAL_HEIGHT + this.DIALOG_VERTICAL_SPACE + footerHeight, windowHeight)
              });
          }
          this.infoDialog.dialog("open");
@@ -521,20 +536,7 @@ var GempSwccgSoloDraftUI = Class.extend({
 
     layoutUI:function (layoutDivs) {
         if (layoutDivs) {
-            var messageHeight = 40;
-            var padding = 5;
-
-            var topWidth = this.topDiv.width();
-            var topHeight = this.topDiv.height();
-
-            var bottomWidth = this.bottomDiv.width();
-            var bottomHeight = this.bottomDiv.height();
-
-            this.picksDiv.css({position:"absolute", left:padding, top:messageHeight+padding, width:topWidth-padding*2, height:topHeight-messageHeight-padding*2});
-            this.picksCardGroup.setBounds(0, 0, topWidth-padding*2, topHeight-messageHeight-padding*2);
-
-            this.draftedDiv.css({position:"absolute", left:padding, top:padding, width:bottomWidth-padding*2, height:bottomHeight-padding*2});
-            this.draftedCardGroup.setBounds(0, 0, bottomWidth-padding*2, bottomHeight-padding*2);
+            DraftCards.layout(this);
         } else {
             this.picksCardGroup.layoutCards();
             this.draftedCardGroup.layoutCards();

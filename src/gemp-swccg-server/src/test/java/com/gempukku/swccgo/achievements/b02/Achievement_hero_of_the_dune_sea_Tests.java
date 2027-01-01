@@ -44,7 +44,7 @@ public class Achievement_hero_of_the_dune_sea_Tests {
         assertEquals("Hero Of The Dune Sea", row.name());
         assertEquals("Your Jawa weapon hits, steals or excludes from a battle an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

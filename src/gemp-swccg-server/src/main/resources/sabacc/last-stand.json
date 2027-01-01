@@ -1,0 +1,187 @@
+{
+   "_comment": "Lando's last stand: the player stands at 10 with two cards. Lando draws 1, 4 and 5. Without the switch he has 10 with three cards and loses. He switches the 5 to a 6, making 11. The player has a short window to tap the switched card. A miss loses the hand.",
+ "sequence": [
+  {
+   "type": "table",
+   "id": "last-stand-lando-dark",
+   "dealer": "lando-dark",
+   "playerDeck": "lando-light",
+   "purse": 0,
+   "housePays": 1.0,
+   "portrait": "images/sabacc/lando-dark.png",
+   "background": "images/sabacc/prologue/casino-dark.jpg",
+   "hands": [
+    {
+     "bet": 0,
+     "punter": [
+      "2_43",
+      "1_105"
+     ],
+     "dealer": [
+      "2_132",
+      "1_234",
+      "1_235"
+     ],
+     "dealerDraws": 1,
+     "cheat": {
+      "out": "1_235",
+      "in": "1_274",
+      "tell": "Lando's hands move a little too quickly...",
+      "reveal": "Caught! Lando's Boring Conversation Anyway was a 5 a moment ago. Now it's Trooper Charge, a 6."
+     },
+     "sceneBefore": {
+      "beats": [
+       {
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-dark.jpg",
+        "text": "Well, old buddy. You've nearly cleaned me out. One more hand: everything you've got against everything I've got.",
+        "effect": "shake"
+       },
+       {
+        "stake": {
+         "image": "images/sabacc/people/yt1300.jpg",
+         "label": "Every credit you have goes onto the table. Lando matches it with the deed, and the keys to the {ship}."
+        },
+        "text": "It's just like that night on Cloud City. Only this time, you know his tell."
+       }
+      ]
+     },
+     "sceneAfter": {
+      "beats": [
+       {
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "sound": "audio/sabacc/campaign/caught.mp3",
+        "effect": "flash",
+        "text": "Lando is caught!"
+       },
+       {
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-dark.jpg",
+        "text": "All right, all right! Keep your voice down. You caught me.",
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-dark.jpg"
+       },
+       {
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+       }
+      ]
+     },
+     "says": {
+      "open": {
+       "say": "One last hand. Let's make it a good one.",
+       "mood": "smug"
+      },
+      "called": {
+       "say": "Hey, hey! It was a misunderstanding!",
+       "mood": "angry"
+      }
+     },
+     "steps": [
+      {
+       "do": "bet",
+       "answer": "all",
+       "coach": "All in: every credit you have. Press Deal."
+      },
+      {
+       "do": "stand",
+       "coach": "You're at 10. Stand."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "id": "last-stand-lando-light",
+   "dealer": "lando-light",
+   "playerDeck": "lando-dark",
+   "purse": 0,
+   "housePays": 1.0,
+   "portrait": "images/sabacc/lando-light.png",
+   "background": "images/sabacc/prologue/casino-light.jpg",
+   "hands": [
+    {
+     "bet": 0,
+     "punter": [
+      "1_274",
+      "1_279"
+     ],
+     "dealer": [
+      "2_50",
+      "1_105",
+      "2_54"
+     ],
+     "dealerDraws": 1,
+     "cheat": {
+      "out": "2_54",
+      "in": "1_78",
+      "tell": "Lando's hands move a little too quickly...",
+      "reveal": "Caught! Lando's Out Of Commission was a 5 a moment ago. Now it's Droid Shutdown, a 6."
+     },
+     "sceneBefore": {
+      "beats": [
+       {
+        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-light.jpg",
+        "text": "Well, old buddy. You've nearly cleaned me out. One more hand: everything you've got against everything I've got.",
+        "effect": "shake"
+       },
+       {
+        "stake": {
+         "image": "images/sabacc/people/yt1300.jpg",
+         "label": "Every credit you have goes onto the table. Lando matches it with the deed, and the keys to the {ship}."
+        },
+        "text": "It's just like that night on Cloud City. Only this time, you know his tell."
+       }
+      ]
+     },
+     "sceneAfter": {
+      "beats": [
+       {
+        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "sound": "audio/sabacc/campaign/caught.mp3",
+        "effect": "flash",
+        "text": "Lando is caught!"
+       },
+       {
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-light.jpg",
+        "text": "All right, all right! Keep your voice down. You caught me.",
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-light.jpg"
+       },
+       {
+        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+       }
+      ]
+     },
+     "says": {
+      "open": {
+       "say": "One last hand. Let's make it a good one.",
+       "mood": "smug"
+      },
+      "called": {
+       "say": "Hey, hey! It was a misunderstanding!",
+       "mood": "angry"
+      }
+     },
+     "steps": [
+      {
+       "do": "bet",
+       "answer": "all",
+       "coach": "All in: every credit you have. Press Deal."
+      },
+      {
+       "do": "stand",
+       "coach": "You're at 10. Stand."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

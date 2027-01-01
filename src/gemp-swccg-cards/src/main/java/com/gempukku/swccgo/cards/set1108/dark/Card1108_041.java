@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -20,7 +21,7 @@ import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveD
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToLocationModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotAttackModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotBeAttackedByModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.Collections;
@@ -39,6 +40,7 @@ public class Card1108_041 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Corellian. Worked for Circus Horrificus. Disapproves of Jabba's treatment of the rancor. Plotting with Lady Valarian to steal the immense beast away from Jabba's palace.");
         setGameText("Deploys -4 on Tatooine. Rancors may deploy here (even if Malakili is not the only character, habitat permitting), are defense value +4 here, and may not attack Malakili. During your deploy phase, may deploy one Rancor here from Reserve Deck; reshuffle.");
+        setSpecies(Species.CORELLIAN);
         addIcons(Icon.JABBAS_PALACE);
     }
 
@@ -56,7 +58,7 @@ public class Card1108_041 extends AbstractAlien {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayDeployToLocationModifier(self, Filters.Rancor, Filters.here(self)));
         modifiers.add(new DefenseValueModifier(self, rancorsHere, 4));
-        modifiers.add(new MayNotAttackModifier(self, rancorsHere));
+        modifiers.add(new MayNotBeAttackedByModifier(self, Filters.Rancor));
         return modifiers;
     }
 

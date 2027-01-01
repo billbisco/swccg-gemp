@@ -37,6 +37,11 @@ var PlayNow = {
             + "&playNow=1" + (guest ? "&guest=1" : "");
     },
 
+    /** Where a guest makes an account: swccg.com's sign-up page, which signs them in here (and brings their game along); the Test server has only its start page. */
+    accountUrl: function () {
+        return PlayNow.SERVER.indexOf("/play/") === 0 ? "https://swccg.com/login/signup" : "index.html";
+    },
+
     /** What to tell the player when a Play now request failed. */
     errorText: function (status, code, message) {
         if (message)
@@ -50,11 +55,6 @@ var PlayNow = {
         if (status == 0)
             return "Can't reach the server. Check your connection and try again.";
         return "Something went wrong (" + status + "). Please try again.";
-    },
-
-    /** Whether a game message is the end of the game ("X is the winner due to: ..."). */
-    isGameOverMessage: function (message) {
-        return message != null && message.indexOf(" is the winner due to: ") > 0;
     },
 
     /** One line about an unfinished game, e.g. "Light Side vs YodaBot, turn 7". */

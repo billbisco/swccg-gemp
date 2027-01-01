@@ -101,7 +101,8 @@ public final class TournamentAchievementWall {
     static String replay(String playerName, String recordingId) {
         if (playerName == null || playerName.isBlank() || recordingId == null || recordingId.isBlank())
             return null;
-        return playerName + "$" + recordingId;
+        // A recording is named by its game: the game link, opened from the earner's seat
+        return com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$" + recordingId;
     }
 
     private static String playerName(int playerId, Map<Integer, String> names) {

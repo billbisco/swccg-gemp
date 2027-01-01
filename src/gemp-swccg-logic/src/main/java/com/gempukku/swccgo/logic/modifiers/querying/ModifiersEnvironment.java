@@ -19,6 +19,11 @@ public interface ModifiersEnvironment {
     void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card);
 
     /**
+     * A player left the game: what lasts until that player's next turn lasts until the next player's.
+     */
+    void passOnNextTurnModifiers(String playerId, String nextPlayerId);
+
+    /**
      * Adds a modifier that expires when the current turn is finished.
      * @param modifier the modifier
      */

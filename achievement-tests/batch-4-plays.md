@@ -42,7 +42,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 26 | `three-grabs` (3) **Grabber** | You grab 3 or more cards in one game. (renamed from Three Grabs, Bill 17 Dec) |  | Done. First grab by deploying Hell To Pay, next two stacked by its required trigger. |
 | 27 | `stolen` (3) **Stolen** | You take a card from the other side of the Force. |  | Done. Weapon Levitation: Vader steals Han's Blaster. |
 | 28 | `taken` (1) **Taken** | An opponent takes one of your cards to their side. |  | Done. |
-| 29 | `three-down` (3) **Three Down** | You have 3 face-down cards on characters and sites at the same time. |  | Done. Hem Dazon, one card per Dark deploy phase. Code fix: stacked cards are not in the in-play list, so the face-down count was always 0; it now counts the cards stacked on each character and location. |
+| 29 | `three-down` (3) **Three Down** | You have 3 or more face-down cards on characters and/or sites at once. |  | Done. Hem Dazon, one card per Dark deploy phase. Code fix: stacked cards are not in the in-play list, so the face-down count was always 0; it now counts the cards stacked on each character and location. |
 | 30 | `no-one-on-board` (3) **No One On Board** | Your Scanning Crew moves a Rebel from an opponent's hand to that player's Used Pile. | [Scanning Crew](https://swccg.com/wiki/Scanning_Crew) | Done. Code: Scanning Crew now reports moving a Rebel to the Used Pile; no detector existed before. |
 | 31 | `vul-tazaene` (3) **Vul Tazaene** | You add 2 to a destiny of 2 with Vul Tazaene. | [Vul Tazaene](https://swccg.com/wiki/Vul_Tazaene) | Done. Kiffex with three starships (not doubled), destiny 2. |
 | 32 | `vul-tazaene-superstar` (5) **Vul Tazaene: Superstar** | You add 4 to a destiny of 4 with Vul Tazaene while Kiffex is on table. | [Vul Tazaene](https://swccg.com/wiki/Vul_Tazaene), [Kiffex](https://swccg.com/wiki/Kiffex) | Done. Setup from the brief (Kiffex, Gold 5 + Red 3, Vul on Gold 5). |
@@ -57,8 +57,8 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 41 | `shields-up` (1) **Shields Up** | You play a defensive shield. |  | Done. Shield played from An Unusual Amount Of Fear. |
 | 42 | `majority` (3) **Majority** | You are in a senate majority. |  | Done. Senator Leia Organa at the Galactic Senate; outvoted by Orn Free Taa gives Dark the majority instead. |
 | 43 | `their-majority` (1) **Their Majority** | An opponent is in a senate majority. |  | **Retired** (Bill, 18 Dec 2026, dropped: inverse row with no signature card). No longer earned; the catalog row stays flagged `"retired": true` so awards stored before then still show. Tests now prove the moment earns nothing. |
-| 44 | `the-council` (5) **The Council** | You have 6 Jedi Knights and Jedi Masters on table. |  | Done. Ki-Adi-Mundi as the sixth Jedi; a Rebel Trooper next to five is the near miss. |
-| 45 | `their-council` (1) **Their Council** | An opponent has 6 Jedi Knights and Jedi Masters on table. |  | Done. |
+| 44 | `the-council` (5) **The Council** | You have 6 or more Jedi Knights and/or Jedi Masters on table (any mix). |  | Done. Ki-Adi-Mundi as the sixth Jedi; a Rebel Trooper next to five is the near miss. |
+| 45 | `their-council` (1) **Their Council** | An opponent has 6 or more Jedi Knights and/or Jedi Masters on table (any mix). |  | Done. |
 | 46 | `this-deal-is-getting-worse-all-the-time` (1) **We Had No Choice** | An opponent deploys Dark Deal on Bespin: Cloud City. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) | Done. Code fix: Dark Deal deploys attached, and the detector only looked at the location fields, so the deploy rows (46, 48) never fired; it now uses the card it attached to. |
 | 47 | `here-goes-nothing` (5) **Here Goes Nothing** | You occupy 4 Bespin locations and Dark Deal is canceled. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) | Done. Fourth Bespin location makes Dark Deal cancel itself. |
 | 48 | `pray-i-dont-alter-it-any-further` (5) **Pray I Don't Alter It Any Further** | You deploy Dark Deal on Bespin: Cloud City. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) | Done (same fix as row 46). |
@@ -78,3 +78,5 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
    flexible and give multiple ways to get achievements."
    Wording: "An opponent's card makes you lose 2 or more cards from hand at once." / "Your card makes an opponent lose
    2 or more cards from hand at once." **Code change needed** (rows 11–12).
+
+Changed by Bill 21 Dec: wording only. The Council / Their Council say "6 or more Jedi Knights and/or Jedi Masters on table (any mix)" (the count was already any mix: the test uses five Jedi Masters and Ki-Adi-Mundi, a Jedi Knight). Three Down says "3 or more face-down cards on characters and/or sites at once" (still 3; Bill asked whether it should be 4, the main session asks him).

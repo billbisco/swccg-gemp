@@ -79,6 +79,8 @@ public class Card11_074 extends AbstractNormalEffect {
         if (GameConditions.isDuringYourPhase(game, self, Phase.MOVE)
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
+            // Remembered here, because the Effect is lost as a cost
+            final PhysicalCard aurra = self.getAttachedTo();
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("'Steal' lightsaber");
             // Choose target(s)
@@ -116,7 +118,7 @@ public class Card11_074 extends AbstractNormalEffect {
                                                                                     protected void yes() {
                                                                                         gameState.sendMessage(playerId + " chooses to 'steal' " + GameUtils.getCardLink(targetedCard));
                                                                                         action.appendEffect(
-                                                                                                new StealCardAndAttachFromTableEffect(action, targetedCard, self.getAttachedTo()));
+                                                                                                new StealCardAndAttachFromTableEffect(action, targetedCard, aurra));
                                                                                     }
                                                                                     @Override
                                                                                     protected void no() {

@@ -101,6 +101,9 @@ public class Card13_073 extends AbstractObjective {
         if (GameConditions.hasGameTextModification(game, self, ModifyGameTextType.LET_THEM_MAKE_THE_FIRST_MOVE__ONLY_TARGET_UNDERCOVER_SPIES)) {
             targetFilter = Filters.and(targetFilter, Filters.undercover_spy);
         }
+        if (GameConditions.hasGameTextModification(game, self, ModifyGameTextType.LEGACY__LET_THEM_MAKE_THE_FIRST_MOVE__ONLY_TARGET_DROIDS_AND_SPIES)) {
+            targetFilter = Filters.and(targetFilter, Filters.or(Filters.spy, Filters.droid));
+        }
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
 
         // Check condition(s)

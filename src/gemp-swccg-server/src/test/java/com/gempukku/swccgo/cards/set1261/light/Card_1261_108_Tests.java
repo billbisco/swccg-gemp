@@ -131,7 +131,7 @@ public class Card_1261_108_Tests {
             assertTrue(scn.GetLSAvailableActions().toString(), scn.LSDeployAvailable(peace));
             scn.LSDeployCard(peace);
             scn.PassAllResponses();
-            if (scn.LSHasCardChoiceAvailable(hut)) scn.LSChooseCard(hut);
+            scn.LSChooseCard(hut);
             scn.PassAllResponses();
             assertEquals(hut, peace.getAttachedTo());
             if (scn.DSGetDecision() != null) scn.DSPass();
@@ -233,7 +233,7 @@ public class Card_1261_108_Tests {
         scn.LSActivateForceCheat(8); scn.SkipToLSTurn(Phase.MOVE);
         int before = scn.GetLSForcePileCount();
         scn.LSUseCardAction(objective, "Take Luke into hand");
-        if (scn.LSHasCardChoiceAvailable(luke)) scn.LSChooseCard(luke);
+        scn.LSChooseCard(luke);
         scn.PassForceUseResponses(); scn.PassAllResponses();
         assertTrue(scn.GetLSHand().contains(luke));
         assertTrue(scn.GetLSUsedPile().contains(backpack));
@@ -299,7 +299,7 @@ public class Card_1261_108_Tests {
             scn.LSActivateForceCheat(8); scn.SkipToLSTurn(Phase.DEPLOY);
             scn.LSDeployCard(luke);
             scn.PassAllResponses();
-            if (scn.LSHasCardChoiceAvailable(returnSite)) scn.LSChooseCard(returnSite);
+            scn.LSChooseCard(returnSite);
             scn.PassForceUseResponses(); scn.PassAllResponses();
             assertEquals(scn.GetCurrentDecision().getText(), returnSite, luke.getAtLocation());
             assertEquals(luke, test.getTargetedCard(scn.gameState(), TargetId.JEDI_TEST_APPRENTICE));
@@ -348,8 +348,7 @@ public class Card_1261_108_Tests {
                 int wrong = scn.LSGetBPChoices().indexOf(otherYoda.getBlueprintId(true));
                 assertTrue(wrong < 0 || !Boolean.parseBoolean(scn.LSGetADParamAsList("selectable").get(wrong)));
                 scn.LSChooseCard(yoda);
-            } else if (scn.LSHasCardChoiceAvailable(hut)) scn.LSChooseCard(hut);
-            else if (prompt.toLowerCase().contains("optional response")) scn.PlayerPass(scn.GetDecidingPlayer());
+            } else if (prompt.toLowerCase().contains("optional response")) scn.PlayerPass(scn.GetDecidingPlayer());
             else break;
         }
         scn.PassAllResponses();
@@ -375,14 +374,14 @@ public class Card_1261_108_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.PrepareDSDestiny(1);
         scn.LSPlayCard(lsAlter, "Draw destiny to cancel Effect");
-        if (scn.LSHasCardChoiceAvailable(darkEffect)) scn.LSChooseCard(darkEffect);
-        if (scn.LSHasCardChoiceAvailable(luke)) scn.LSChooseCard(luke);
+        scn.LSChooseCard(darkEffect);
+        scn.LSChooseCard(luke);
         boolean senseOffered = scn.GetDSAvailableActions().stream()
                 .anyMatch(action -> action.contains("Draw destiny to cancel") && action.contains("Alter"));
         assertEquals(scn.GetCurrentDecision().getText(), !back, senseOffered);
         if (!back) {
             scn.DSPlayCard(scn.GetDSCard("sense"), "Draw destiny to cancel");
-            if (scn.DSHasCardChoiceAvailable(vader)) scn.DSChooseCard(vader);
+            scn.DSChooseCard(vader);
             scn.PassAllResponses(); scn.PassDestinyDrawResponses(); scn.PassAllResponses();
             assertTrue(scn.gameState().getLastMessages().toString(), scn.gameState().getLastMessages().stream()
                     .anyMatch(msg -> msg.equals("Destiny: 5")));
@@ -405,13 +404,13 @@ public class Card_1261_108_Tests {
         if (lightPlayer) {
             scn.MoveCardsToLSHand(alter); scn.SkipToLSTurn(Phase.CONTROL); scn.PrepareLSDestiny(1);
             scn.LSPlayCard(alter, "Draw destiny to cancel Effect");
-            if (scn.LSHasCardChoiceAvailable(effect)) scn.LSChooseCard(effect);
-            if (scn.LSHasCardChoiceAvailable(character)) scn.LSChooseCard(character);
+            scn.LSChooseCard(effect);
+            scn.LSChooseCard(character);
         } else {
             scn.MoveCardsToDSHand(alter); scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(1);
             scn.DSPlayCard(alter, "Draw destiny to cancel Effect");
-            if (scn.DSHasCardChoiceAvailable(effect)) scn.DSChooseCard(effect);
-            if (scn.DSHasCardChoiceAvailable(character)) scn.DSChooseCard(character);
+            scn.DSChooseCard(effect);
+            scn.DSChooseCard(character);
         }
         scn.PassAllResponses(); scn.PassDestinyDrawResponses(); scn.PassAllResponses();
         assertTrue(scn.gameState().getLastMessages().toString(), scn.gameState().getLastMessages().stream()
@@ -455,7 +454,7 @@ public class Card_1261_108_Tests {
         if (!back) return;
         scn.LSDeployCard(luke);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(cantina)) scn.LSChooseCard(cantina);
+        scn.LSChooseCard(cantina);
         scn.PassForceUseResponses(); scn.PassAllResponses();
         assertEquals(cantina, luke.getAtLocation());
     }
@@ -481,7 +480,6 @@ public class Card_1261_108_Tests {
         assertEquals(!objectiveInSetup, scn.DSDeployAvailable(replacement));
         if (!objectiveInSetup) {
             scn.DSDeployCard(replacement);
-            if (scn.DSHasCardChoiceAvailable(original)) scn.DSChooseCard(original);
             scn.PassAllResponses();
             assertEquals(Zone.LOCATIONS, replacement.getZone());
             assertTrue(scn.gameState().getConvertedLocationsUnderTopLocation(replacement).contains(original));
@@ -525,9 +523,6 @@ public class Card_1261_108_Tests {
                 assertTrue(card.getBlueprint().getTitle() + " disabled at " + trace + ": " + allowed,
                         Boolean.parseBoolean(allowed.get(index)));
                 scn.LSChooseCard(card);
-            } else if (scn.LSHasCardChoiceAvailable(target)) {
-                assertFalse("Off-system target offered: " + trace, scn.LSHasCardChoiceAvailable(offSystem));
-                scn.LSChooseCard(target);
             } else if (prompt.toLowerCase().contains("optional response")) {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             } else break;

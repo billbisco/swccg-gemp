@@ -37,7 +37,7 @@ public class Achievement_gungans_no_dien_without_a_fight_Tests {
         assertEquals("Gungans No Die'n Without A Fight", row.name());
         assertEquals("You win a battle in which all your characters are Gungans.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

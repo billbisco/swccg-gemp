@@ -7,6 +7,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents battle destiny draws from being canceled.
  */
@@ -114,5 +116,10 @@ public class MayNotCancelBattleDestinyModifier extends AbstractModifier {
     public boolean mayNotCancelBattleDestiny(String playerDrawing, String playerToCancel) {
         return (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToCancel == null || _playerToCancel.equals(playerToCancel));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToCancel);
     }
 }

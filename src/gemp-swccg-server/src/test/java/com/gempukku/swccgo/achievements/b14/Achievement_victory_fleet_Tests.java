@@ -61,7 +61,7 @@ public class Achievement_victory_fleet_Tests {
         assertEquals("Victory Fleet", row.name());
         assertEquals("You win a battle at a system in which 2 or more of your Victory-class Star Destroyers participate.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

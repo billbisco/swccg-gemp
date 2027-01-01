@@ -116,10 +116,13 @@ public class Card1105_001 extends AbstractNormalEffect {
 
         GameTextActionId deployId = GameTextActionId.LEGACY__ASTEROIDS_DO_NOT_CONCERN_ME_V__DEPLOY_RYCARS_RUN_OR_ASTEROID_SECTOR;
         Filter deployFilter = Filters.or(Filters.Rycars_Run, Filters.asteroid_sector);
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, deployId);
             action.setText("Deploy Rycar's Run or asteroid sector");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Deploy a Rycar's Run or asteroid sector from Reserve Deck");
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, deployFilter, true));
@@ -129,7 +132,7 @@ public class Card1105_001 extends AbstractNormalEffect {
         return actions;
     }
 
-    private int asteroidFieldForceLoss(SwccgGame game, String playerId) {
+    protected int asteroidFieldForceLoss(SwccgGame game, String playerId) {
         return Math.min(3, Filters.countTopLocationsOnTable(game, Filters.and(Filters.Asteroid_Field, Filters.controls(playerId))));
     }
 }

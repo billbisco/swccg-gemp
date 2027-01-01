@@ -46,6 +46,8 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(String playerId, SwccgGame game, final PhysicalCard self) {
 
+        List<PlayInterruptAction> actions = new LinkedList<>();
+
         Filter itoFilter = Filters.and(Filters.opponents(self), Filters.title(Title.IT0));
         if (GameConditions.canTarget(game, self, itoFilter)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
@@ -79,14 +81,14 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                     }
             );
 
-            return Collections.singletonList(action);
+            actions.add(action);
         }
 
         if (GameConditions.isDuringYourPhase(game, self, Phase.BATTLE)) {
             final var yourEscortedCaptive = Filters.and(Filters.escortedCaptive, Filters.your(playerId), Filters.not(Filters.frozenCaptive));
             var validCaptives = getBattleEligibleEscortedCaptives(game, self, yourEscortedCaptive);
             if(validCaptives == null || validCaptives.isEmpty())
-                return null;
+                return actions;
 
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
@@ -94,6 +96,8 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
             action.setActionMsg("Initiate battle with escorted captives");
 
             var selectedCaptives = new ArrayList<PhysicalCard>();
+            // Who holds the captives
+            final String opponent = game.getOpponent(playerId);
 
             chooseCaptives(action, playerId, validCaptives, selectedCaptives);
 
@@ -101,6 +105,7 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
+                            action.setChosenOpponent(opponent);
                             // Update usage limit(s)
                             action.addAnimationGroup(selectedCaptives);
                             var firstCaptive = selectedCaptives.getFirst();
@@ -120,10 +125,8 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                                                 // restore the escort status; our furious captive is not *escaping*,
                                                 // just moonlighting on the other side of the location for a battle.
                                                 var escort = captive.getEscort();
-                                                //According to the AR entry, this is supposed to go on the LS side, but
-                                                // if you leave the defaults here then the captive ends up on the DS side,
-                                                // but separated from the others. It's actually a little more clear.
-                                                game.getGameState().moveCardToLocation(captive, escort.getCardAttachedToAtLocation().getAtLocation());
+                                                // "The captive is temporarily placed on the Light Side of the site" (Advanced Rulebook)
+                                                game.getGameState().moveCardToLocation(captive, escort.getCardAttachedToAtLocation().getAtLocation(), true);
                                                 captive.setCaptiveEscort(escort);
                                             }
                                         }
@@ -136,9 +139,9 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                         }
                     }
             );
-            return Collections.singletonList(action);
+            actions.add(action);
         }
-        return null;
+        return actions;
     }
 
     private List<PhysicalCard> getBattleEligibleEscortedCaptives(SwccgGame game, PhysicalCard self, Filter filter) {
@@ -147,7 +150,9 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
         return captives.stream().filter(card -> {
             var location = card.getCardAttachedToAtLocation().getAtLocation();
             var player = card.getOwner();
+            // The battle is against the player who holds the captive
             return !GameConditions.hasParticipatedInBattleThisTurn(game, card) &&
+                    card.getEscort().getOwner().equals(game.getOpponent(player)) &&
                     (
                         GameConditions.canInitiateBattleAtLocation(player, game, location, false, true, true)
                         || GameConditions.canInitiateBattleAtLocation(player, game, location, true, true, true)
@@ -184,7 +189,7 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                 modifiers.add(new MayNotUseWeaponsModifier(self, Filters.in(chosenCaptives)));
                 modifiers.add(new MayNotUseDevicesModifier(self, Filters.in(chosenCaptives)));
                 // Hit captives may always be forfeited. Non-hit captives may not be forfeited
-                // unless mandatory (non-ignorable) attrition remains and they are the only remaining way to satisfy it (#951).
+                // unless mandatory (non-ignorable) attrition remains and there is no other card to forfeit.
                 Condition otherForfeitableExists = new InBattleCondition(self, Filters.and(Filters.your(playerId),
                         Filters.mayBeForfeited, Filters.not(Filters.in(chosenCaptives))));
                 Condition noMandatoryAttritionRemaining = new Condition() {

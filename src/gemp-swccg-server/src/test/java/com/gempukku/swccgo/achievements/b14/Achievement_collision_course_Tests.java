@@ -81,7 +81,7 @@ public class Achievement_collision_course_Tests {
         assertEquals("Collision Course", row.name());
         assertEquals("Your Collision! makes an opponent lose a starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

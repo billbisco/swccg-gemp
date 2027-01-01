@@ -44,7 +44,7 @@ public class Achievement_hidden_weapons_Tests {
         assertEquals("Hidden Weapons", row.name());
         assertEquals("You resolve Hidden Weapons.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

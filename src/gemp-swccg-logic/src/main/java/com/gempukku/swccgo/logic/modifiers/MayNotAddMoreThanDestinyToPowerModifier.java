@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -43,7 +44,7 @@ public class MayNotAddMoreThanDestinyToPowerModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final int value = (int) _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
-        String who = _playerId == null ? "Neither player" : (_playerId.equals(gameState.getDarkPlayer()) ? "Dark side" : "Light side");
+        String who = _playerId == null ? "Neither player" : (gameState.getSide(_playerId) == Side.DARK ? "Dark side" : "Light side");
         return who + (_playerId == null ? " may add more than " : " may not add more than ") + value + " destiny to power (or total power)";
     }
 

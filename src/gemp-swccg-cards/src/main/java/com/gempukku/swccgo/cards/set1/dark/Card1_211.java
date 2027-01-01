@@ -80,7 +80,8 @@ public class Card1_211 extends AbstractNormalEffect {
         };
 
         // Check condition(s)
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (!redeploysWeapons()
+                && GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
                 && GameConditions.hasStackedCards(game, self, transferableStackedWeapon)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
@@ -110,5 +111,10 @@ public class Card1_211 extends AbstractNormalEffect {
             actions.add(action);
         }
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean redeploysWeapons() {
+        return false;
     }
 }

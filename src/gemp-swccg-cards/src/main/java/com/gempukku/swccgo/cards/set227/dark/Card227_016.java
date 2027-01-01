@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set227.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.DuringBattleAtCondition;
@@ -44,7 +45,7 @@ public class Card227_016 extends AbstractSite {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId)
             && GameConditions.canActivateForce(game, playerOnDarkSideOfLocation)
             && GameConditions.controlsWith(game, self, playerOnDarkSideOfLocation, Filters.here(self), Filters.and(Filters.your(playerOnDarkSideOfLocation), Icon.SEPARATIST, Filters.leader))) {
 
@@ -53,6 +54,8 @@ public class Card227_016 extends AbstractSite {
             // Update usage limit(s)
             action.appendUsage(
                 new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerOnDarkSideOfLocation));
 
             // Perform result(s)
             action.appendEffect(

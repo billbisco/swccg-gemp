@@ -1,4 +1,4 @@
-/* A tournament's custom card pool (swccg-guild/work#222). No framework beyond jQuery, ES5 syntax.
+/* A tournament's custom card pool (ticket 222). No framework beyond jQuery, ES5 syntax.
  *
  *   - CardPoolForm.Form: the Create Tournament form's "Custom card pool" section. The organizer starts from the chosen
  *     format's sets or types a set list, searches cards by title or GEMP id and allows or bans them. Cards with the same
@@ -37,7 +37,7 @@ var CardPoolForm = (function () {
 
     /** A GEMP id as a pool names it: foil and alternate-image marks dropped ("1_80*" -> "1_80"). */
     function normalizeId(id) {
-        return String(id == null ? "" : id).replace(/[*^]/g, "").trim();
+        return String(id == null ? "" : id).replace(/[*^~]/g, "").trim();
     }
 
     /** Ids both allowed and banned (the server also checks other printings of the same card). */

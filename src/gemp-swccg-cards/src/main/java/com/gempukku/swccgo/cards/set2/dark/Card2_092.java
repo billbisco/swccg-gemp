@@ -1,11 +1,9 @@
 package com.gempukku.swccgo.cards.set2.dark;
 
 import com.gempukku.swccgo.cards.AbstractImperial;
-import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -42,7 +40,7 @@ public class Card2_092 extends AbstractImperial {
         setLore("Captain Mod Terrik, a typical officer of the Desert Sands sandtrooper unit. Fearless and highly motivated. Willing to sacrifice as many troops as necessary.");
         setGameText("Adds 1 to forfeit of your other troopers at same site. When moving with a 'squad' of exactly three other troopers, all four move for 1 Force. Imperial Trooper Guards at same site may move.");
         addIcons(Icon.A_NEW_HOPE, Icon.WARRIOR);
-        addKeywords(Keyword.SANDTROOPER, Keyword.LEADER);
+        addKeywords(Keyword.SANDTROOPER, Keyword.LEADER, Keyword.CAPTAIN);
     }
 
     @Override
@@ -64,9 +62,6 @@ public class Card2_092 extends AbstractImperial {
                         Filters.present(self), Filters.movableAsRegularMoveUsingLandspeed(playerId, movingResult.isReact(), movingResult.isMoveAway(), true, 0, null, Filters.sameCardId(toLocation))));
                 if (movingResult.isReact()) {
                     otherTroopers = Filters.filter(otherTroopers, game, Filters.isCardEligibleToJoinMoveAsReact);
-                } else if (!GameConditions.isPhaseForPlayer(game, Phase.MOVE, playerId)) {
-                    // it's not a react and not during your move phase so the other troopers are not able to make a regular move with him
-                    otherTroopers.clear();
                 }
                 if (otherTroopers.size() >= 3) {
 

@@ -61,7 +61,7 @@ public class Achievement_short_help_is_better_than_no_help_Tests {
         assertEquals("Short Help Is Better Than No Help", row.name());
         assertEquals("Your Ewok Rescue is successful: it releases a captive, or your Ewoks move as a 'react'.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

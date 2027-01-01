@@ -45,7 +45,7 @@ public class Card10_030 extends AbstractUsedOrLostInterrupt {
     public Card10_030() {
         super(Side.DARK, 4, "Alter & Collateral Damage", Uniqueness.UNRESTRICTED, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         addComboCardTitles(Title.Alter, Title.Collateral_Damage);
-        setGameText("USED: Target your highest-ability character and one Effect. Draw destiny. If destiny < ability of target character, cancel target Effect. LOST: If a battle was just initiated at a site where opponent has at least two characters and one weapon, draw destiny. If destiny is < number of opponent's characters at that site, opponent chooses one to be lost.");
+        setGameText("USED: Target your highest-ability character and one Effect. Draw destiny. If destiny < ability of target character, cancel target Effect. LOST: If a battle was just initiated at a site where opponent has at least two characters and one weapon, draw destiny. If destiny < number of opponent's characters at that site, opponent chooses one to be lost.");
         addIcons(Icon.REFLECTIONS_II);
     }
 
@@ -137,6 +137,7 @@ public class Card10_030 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canSpot(game, self, 2, filter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setText("Make opponent's character lost");
             action.setActionMsg("Cause an accident");
             // Allow response(s)
             action.allowResponses(

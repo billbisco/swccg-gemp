@@ -25,7 +25,7 @@ public class Achievement_target_that_gun_Tests {
         assertEquals("Target That Gun", row.name());
         assertEquals("Your artillery weapon hits.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

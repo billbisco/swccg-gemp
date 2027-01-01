@@ -78,7 +78,6 @@ public class Card1274_013 extends AbstractAdmiralsOrder {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         final String playerId = self.getOwner();
-        final String opponent = game.getOpponent(playerId);
 
         Evaluator nonUniqueOfClassPresentWith = new BaseEvaluator() {
             @Override
@@ -102,8 +101,7 @@ public class Card1274_013 extends AbstractAdmiralsOrder {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmunityToAttritionChangeModifier(self, Filters.and(Filters.unique, Filters.starfighter), nonUniqueOfClassPresentWith));
         modifiers.add(new DefenseValueModifier(self, Filters.and(Filters.unique, Filters.capital_starship, Filters.at(Filters.system)), nonUniquePresentAtSameSystem));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, pairsEvaluator(playerId), playerId));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, pairsEvaluator(opponent), opponent));
+        modifiers.add(new EachBattleDestinyModifier(self, Filters.or(Filters.system, Filters.site), pairsEvaluator(playerId), playerId));
         return modifiers;
     }
 

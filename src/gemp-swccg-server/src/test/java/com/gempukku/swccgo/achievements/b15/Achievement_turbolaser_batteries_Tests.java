@@ -86,7 +86,7 @@ public class Achievement_turbolaser_batteries_Tests {
         assertEquals("Turbolaser Batteries", row.name());
         assertEquals("Your Turbolaser Battery or Heavy Turbolaser Battery hits a capital starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

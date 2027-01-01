@@ -24,7 +24,7 @@ public class Achievement_malakili_weeps_Tests {
         assertEquals("Malakili Weeps", row.name());
         assertEquals("Your Rancor is lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

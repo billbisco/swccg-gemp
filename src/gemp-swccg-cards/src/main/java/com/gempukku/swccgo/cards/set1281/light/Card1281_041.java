@@ -31,6 +31,7 @@ public class Card1281_041 extends AbstractSite {
         setLocationLightSideGameText("Scoundrels Guild is immune to No Escape and your Force generation there is +1.");
         setLocationDarkSideGameText("Bounty hunters on Nar Shaddaa are power +1.");
         setGameText("Light: Scoundrels Guild is immune to No Escape and your Force generation there is +1. Dark: Bounty hunters on Nar Shaddaa are power +1.");
+        addIcons(Icon.EPISODE_I, Icon.REFLECTIONS_III);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.UNDERGROUND);
     }

@@ -91,6 +91,7 @@ public class Card111_004_BACK extends AbstractObjective {
             if (amountToAddToForceLoss > 0) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(self.getOwner()));
                 action.skipInitialMessageAndAnimation();
                 // Perform result(s)
                 action.appendEffect(

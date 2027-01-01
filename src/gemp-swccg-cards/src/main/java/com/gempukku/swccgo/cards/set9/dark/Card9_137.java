@@ -32,7 +32,7 @@ import java.util.List;
 public class Card9_137 extends AbstractUsedInterrupt {
     public Card9_137() {
         super(Side.DARK, 4, Title.Imperial_Command, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
-        setLore("The Emperor's high command is subjected to close scrutiny by the Imperial bureaucracy. Despite this apparent lack of trust, many turn out to be fine commanders.");
+        setLore("The Emperor's high command is subjected to close scrutiny by the Imperial bureaucracy. Despite this apparent lack of trust, many turned out to be fine commanders.");
         setGameText("Take one admiral or general into hand from Reserve Deck; reshuffle. OR If your admiral is in battle at a system (or your general is in battle at a site), you may either add one battle destiny or prevent opponent from drawing more than one battle destiny.");
         addIcons(Icon.DEATH_STAR_II);
     }
@@ -85,6 +85,7 @@ public class Card9_137 extends AbstractUsedInterrupt {
             }
 
             final PlayInterruptAction action2 = new PlayInterruptAction(game, self);
+            action2.setAboutSideOfBattle();
             action2.setText("Limit opponent to one battle destiny");
             // Allow response(s)
             action2.allowResponses("Prevent opponent from drawing more than one battle destiny",

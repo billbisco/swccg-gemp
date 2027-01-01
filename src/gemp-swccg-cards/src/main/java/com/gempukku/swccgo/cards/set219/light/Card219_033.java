@@ -36,7 +36,7 @@ import java.util.List;
 public class Card219_033 extends AbstractRebel {
     public Card219_033() {
         super(Side.LIGHT, 2, 5, 4, 5, 6, "Ezra, Hero Of Phoenix Squadron", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
-        setLore("Commander. Leader. Padawan");
+        setLore("Commander, leader, and Padawan.");
         setGameText("Other Phoenix Squadron characters here are forfeit and defense value +2. " +
                     "Once per game, may retrieve a Phoenix Squadron character into hand. " +
                     "[Set 13] Maul may not modify destiny draws. Immune to attrition < 4.");

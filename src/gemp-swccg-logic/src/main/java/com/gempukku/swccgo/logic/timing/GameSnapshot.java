@@ -35,6 +35,14 @@ public class GameSnapshot implements Snapshotable<GameSnapshot> {
     }
 
     /**
+     * Gets the game of this snapshot to be put back in play, with the cards of the game that is undone (see SnapshotData).
+     * @param undone the game state that is undone; it cannot be used any more
+     */
+    GameSnapshot putBack(GameState undone) {
+        return SnapshotData.keeping(undone.getAllPermanentCards()).getDataForSnapshot(this);
+    }
+
+    /**
      * Needed to generate snapshot.
      */
     public GameSnapshot() {

@@ -30,7 +30,7 @@ public class Achievement_too_accurate_for_sand_people_Tests {
         assertEquals("Too Accurate For Sand People", row.name());
         assertEquals("Your Laser Projector hits an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set12.dark;
 
+import com.gempukku.swccgo.cards.effects.ScrambledTransmissionPeek;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -146,6 +147,7 @@ public class Card12_180_BACK extends AbstractObjective {
                         @Override
                         protected void cardPlacedFaceDownOnSideOfTable(final PhysicalCard card) {
                             final GameState gameState = game.getGameState();
+                            ScrambledTransmissionPeek.offer(action, game, self, opponent, card);
                             if (GameConditions.canUseForce(game, opponent, 2)) {
                                 action.appendEffect(
                                         new PlayoutDecisionEffect(action, opponent,

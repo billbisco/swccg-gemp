@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -45,6 +46,7 @@ public class Card209_018 extends AbstractNormalEffect {
         setLore("");
         setGameText("Deploy on Data Vault. At any time, may relocate Stardust to your spy present. During your control phase, if on your spy at a battleground you occupy, opponent loses 1 Force. If about to leave table (for any reason, even if inactive), relocate to Data Vault. [Immune to Alter.]");
         addIcons(Icon.VIRTUAL_SET_9);
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -91,10 +93,11 @@ public class Card209_018 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
-            int num_force = 1;
+            int num_force = forceLost();
 
             if (damageConditionsSatisfied(game, self, playerId)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + num_force + " Force");
                 // Update usage limit(s)
                 action.appendUsage(
@@ -120,7 +123,7 @@ public class Card209_018 extends AbstractNormalEffect {
         // Check if reached end of each control phase and action was not performed yet.
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.CONTROL, playerId)
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
-            int num_force = 1;
+            int num_force = forceLost();
 
             if (damageConditionsSatisfied(game, self, playerId)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -202,5 +205,10 @@ public class Card209_018 extends AbstractNormalEffect {
         Filter yourSpyThatHasStardust = Filters.and(Filters.your(playerId), Filters.spy, Filters.hasAttached(Filters.Stardust));
         boolean occupiesBattlegroundWithStardust = Filters.canSpot(game, self, Filters.and(Filters.battleground, Filters.occupiesWith(playerId, self, Filters.Stardust)));
         return (Filters.canSpot(game, self, SpotOverride.INCLUDE_UNDERCOVER, yourSpyThatHasStardust) && occupiesBattlegroundWithStardust);
+    }
+
+    /** Force opponent loses during your control phase (text state 209_18o prints another number). */
+    protected int forceLost() {
+        return 1;
     }
 }

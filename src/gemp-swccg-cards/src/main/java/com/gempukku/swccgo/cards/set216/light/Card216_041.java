@@ -52,7 +52,7 @@ public class Card216_041 extends AbstractResistance {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new EachWeaponDestinyModifier(self, Filters.hasPassenger(self), 1));
+        modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, Filters.hasPassenger(self), 1));
         modifiers.add(new DefenseValueModifier(self, Filters.hasPassenger(self), 1));
         return modifiers;
     }

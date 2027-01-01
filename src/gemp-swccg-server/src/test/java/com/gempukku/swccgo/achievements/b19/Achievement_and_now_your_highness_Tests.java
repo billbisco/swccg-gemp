@@ -24,7 +24,7 @@ public class Achievement_and_now_your_highness_Tests {
         assertEquals("And Now, Your Highness", row.name());
         assertEquals("Your Hypo makes an opponent answer a question about their hand or lose 1 Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

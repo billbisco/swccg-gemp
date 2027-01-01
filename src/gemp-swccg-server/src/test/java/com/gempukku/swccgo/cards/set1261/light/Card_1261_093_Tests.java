@@ -69,7 +69,6 @@ public class Card_1261_093_Tests {
         assertTrue(hasAction(scn, source)); scn.LSPlayCard(scn.GetLSCard("combo"), source); scn.PassAllResponses();
         if (scn.LSHasCardChoiceAvailable(weapon)) scn.LSChooseCard(weapon);
         scn.PassAllResponses(); assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")));
-        if (scn.LSHasCardChoiceAvailable(obi)) scn.LSChooseCard(obi);
         scn.PassAllResponses(); assertEquals(obi, weapon.getAttachedTo()); assertEquals(force - 3, scn.GetLSForcePileCount());
         assertInZone(Zone.USED_PILE, scn.GetLSCard("combo"));
     }
@@ -101,8 +100,7 @@ public class Card_1261_093_Tests {
             if (decision == null || !decision.getText().toLowerCase().contains("response")) break;
             scn.PlayerPass(scn.GetAwaitingDecision(scn.LS) != null ? scn.LS : scn.DS);
         }
-        assertTrue("Expected real Stunning Leader cancel window: " + scn.GetCurrentDecision().getText() + " " + scn.GetLSAvailableActions(),
-                hasAction(scn, "Cancel"));
+        assertTrue(hasAction(scn, "Cancel"));
         scn.LSPlayCard(scn.GetLSCard("combo"), "Cancel"); scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("stunning")); assertInZone(Zone.USED_PILE, scn.GetLSCard("combo"));
         assertTrue(Filters.participatingInBattle.accepts(scn.game(), scn.GetLSCard("obi")));
@@ -114,7 +112,7 @@ public class Card_1261_093_Tests {
         scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("dsSaber"));
         scn.MoveCardsToDSHand(scn.GetDSCard("disarmed")); scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("disarmed"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("obi"))) scn.DSChooseCard(scn.GetLSCard("obi"));
+        scn.DSChooseCard(scn.GetLSCard("obi"));
         return scn;
     }
 
@@ -129,7 +127,7 @@ public class Card_1261_093_Tests {
         var scn = disarmed(); scn.PassAllResponses();
         assertTrue(Filters.Disarmed.accepts(scn.game(), scn.GetLSCard("obi")));
         scn.SkipToLSTurn(Phase.CONTROL); scn.LSPlayCard(scn.GetLSCard("combo"), "Cancel Disarmed");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi"))) scn.LSChooseCard(scn.GetLSCard("obi"));
+        scn.LSChooseCard(scn.GetLSCard("obi"));
         scn.PassAllResponses(); assertFalse(Filters.Disarmed.accepts(scn.game(), scn.GetLSCard("obi")));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("saber"));
     }
@@ -146,7 +144,7 @@ public class Card_1261_093_Tests {
         scn.LSPlayCard(scn.GetLSCard("combo"), "Deploy Obi-Wan"); scn.PassAllResponses();
         assertTrue(selectable(scn, "obi")); assertFalse(selectable(scn, "ref3"));
         scn.LSChooseCard(scn.GetLSCard("obi"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses(); assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("obi"));
         assertEquals(force - 6, scn.GetLSForcePileCount()); assertFalse(scn.gameState().isCardRevealedFromPile(marker));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("combo"));
@@ -176,13 +174,13 @@ public class Card_1261_093_Tests {
         assertTrue(hasAction(scn, PROTECT));
         if (protection) {
             scn.LSPlayCard(scn.GetLSCard("combo"), PROTECT);
-            if (scn.LSHasCardChoiceAvailable(obi)) scn.LSChooseCard(obi);
+            scn.LSChooseCard(obi);
         }
         scn.PassAllResponses();
         if (scn.AwaitingLSWeaponsSegmentActions()) scn.LSPass();
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(3), scn.GetDSDestiny(4));
         scn.DSUseCardAction(saber, "Fire");
-        if (scn.DSHasCardChoiceAvailable(obi)) scn.DSChooseCard(obi);
+        scn.DSChooseCard(obi);
         scn.PassAllResponses(); scn.PassWeaponFireWithDestinyDraw(2);
         assertTrue(obi.isHit()); assertEquals(protection ? forfeit : 0, scn.GetForfeit(obi));
     }

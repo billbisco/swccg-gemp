@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
@@ -8,7 +9,11 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public interface MovementCosts extends BaseQuery, MovementRestrictions, ModifiersState {
 
@@ -133,11 +138,19 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
             result += modifier.getMoveCostFromLocationToLocationModifier(gameState, query(), card, fromSite, toSite);
         }
 
-        // Extra Force to pass between-sites cards on the path (Access Denied). Each copy is its own slot.
-        for (PhysicalCard gate : gameState.getBetweenSiteCardsCrossed(fromSite, toSite)) {
-            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.PASS_COST, card)) {
-                if (modifier.getSource(gameState) != null && modifier.getSource(gameState).getCardId() == gate.getCardId()) {
-                    result += modifier.getPassCost(gameState, query(), card);
+        // Extra Force to pass between-sites cards on the path. Characters aboard the moving card pass too, and each needs
+        // the extra Force. Cards with the same title are not cumulative, so each title counts once per passing card.
+        List<PhysicalCard> passingCards = new ArrayList<PhysicalCard>();
+        passingCards.add(card);
+        passingCards.addAll(gameState.getAboardCards(card, false));
+        for (PhysicalCard passingCard : passingCards) {
+            Set<String> appliedTitles = new HashSet<String>();
+            for (PhysicalCard betweenSitesCard : gameState.getBetweenSiteCardsCrossed(fromSite, toSite)) {
+                for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.PASS_COST, passingCard)) {
+                    PhysicalCard source = modifier.getSource(gameState);
+                    if (source != null && source.getCardId() == betweenSitesCard.getCardId() && appliedTitles.add(source.getTitle())) {
+                        result += modifier.getPassCost(gameState, query(), passingCard);
+                    }
                 }
             }
         }
@@ -394,7 +407,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
 
         // Dark side starfighters moving (as first regular move) from Death Star II sector during move phase is free
         // when there are no Light side starfighters at Death Star II sectors.
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getDeckSide(card.getOwner()) == Side.DARK
                 && Filters.starfighter.accepts(gameState, query(), card)
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), fromLocation)) {
 
@@ -402,7 +415,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
             if (gameState.getCurrentPlayerId().equals(card.getOwner())
                     && gameState.getCurrentPhase() == Phase.MOVE
                     && !hasPerformedRegularMoveThisTurn(card)
-                    && !Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(gameState.getLightPlayer()), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)))) {
+                    && gameState.getLightPlayersAgainst(card.getOwner()).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 return 0;
             }
         }

@@ -48,7 +48,7 @@ public class Card1274_016 extends AbstractDroid {
         setLore("Threepio's extensive experience 'talking' to the Falcon's computer allowed him to pilot the freighter while on Coruscant. Artoo, an R-unit droid, provided moral support.");
         setGameText("When deployed, may draw top card of Reserve Deck. Unless hit, may re-target a weapon targeting Chewie, Leia, or Luke (of ability < 5) to this droid (targeting may not be canceled). If this droid was just forfeited during opponent's turn, may take it into hand.");
         addPersonas(Persona.R2D2, Persona.C3PO);
-        addIcons(Icon.NAV_COMPUTER);
+        addIcons(Icon.REFLECTIONS_II, Icon.NAV_COMPUTER);
         addModelTypes(ModelType.ASTROMECH, ModelType.PROTOCOL);
     }
 

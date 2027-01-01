@@ -37,8 +37,8 @@ public class Card6_142o extends Card6_142 {
         super();
         setGameText("If opponent just initiated a Force drain at a non-shielded planet location, deploy on that location. Your cards may deploy here regardless of presence and location deployment restrictions. (Immune to Control.)");
         setTextState(new TextState("6_142", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2002, 1, 29)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

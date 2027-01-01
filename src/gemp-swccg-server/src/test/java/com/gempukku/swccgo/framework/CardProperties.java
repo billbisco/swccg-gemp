@@ -341,7 +341,8 @@ public interface CardProperties extends TestBase {
      * @return True if no amount of attrition can affect this card, false otherwise.
      */
     default boolean IsImmuneToAttrition(PhysicalCardImpl card) {
-        return game().getModifiersQuerying().getImmunityToAttritionOfExactly(gameState(), card) == Float.MAX_VALUE;
+        return game().getModifiersQuerying().getImmunityToAttritionLessThan(gameState(), card) == Float.MAX_VALUE
+                || game().getModifiersQuerying().getImmunityToAttritionOfExactly(gameState(), card) == Float.MAX_VALUE;
     }
 
     /**

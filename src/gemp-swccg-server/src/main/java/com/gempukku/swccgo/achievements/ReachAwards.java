@@ -9,6 +9,7 @@ public final class ReachAwards {
     public static final String NOT_MY_FAULT = "its-not-my-fault";
     public static final String TWENTY_POWER = "twenty-power";
     public static final String LANDSPEED = "landspeed-3";
+    /** Retired 21 Dec 2026 (Bill): no award call; old earns still show. */
     public static final String TOURIST = "tourist";
     public static final String TALLON = "tallon-roll";
     public static final String RIGHT_BEHIND = "right-behind-you";
@@ -40,10 +41,6 @@ public final class ReachAwards {
 
     public static List<EarnedAchievement> landspeed(String player) {
         return one(player, LANDSPEED);
-    }
-
-    public static List<EarnedAchievement> tourist(String player) {
-        return one(player, TOURIST);
     }
 
     /** {@code player} succeeded with Tallon Roll. {@code opponent} is the player it succeeded against. */

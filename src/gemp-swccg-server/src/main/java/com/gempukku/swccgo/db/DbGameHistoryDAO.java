@@ -25,7 +25,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
     private volatile boolean _playerIdColumnsReady;
     private final ThreadLocal<Integer> _lastGameId = new ThreadLocal<>();
 
-    /** Adds game_history.game_setup (#116, approved by Bill in swccg-guild/work#114 Q2). Idempotent. */
+    /** Adds game_history.game_setup (#116, approved by Bill in ticket 114 Q2). Idempotent. */
     private void ensureSetupColumn(Connection connection) throws SQLException {
         if (_setupColumnReady)
             return;
@@ -36,7 +36,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
     }
 
     /**
-     * swccg-guild/work#264: game_history.winner_id / loser_id, the player id beside the name shown at the table, so a
+     * ticket 264: game_history.winner_id / loser_id, the player id beside the name shown at the table, so a
      * player's games follow the account after a rename while each row keeps the name that was at the table. When the
      * columns are first added, existing rows are backfilled from the current player names (same as
      * db-scripts/update_history_player_id.sql). Rows of bots and guests have no player row and keep a null id.
@@ -230,6 +230,22 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
         } catch (SQLException exp) {
             throw new RuntimeException("Unable to get count of player games", exp);
         }
+    }
+
+    @Override
+    public Map<Integer, SortedSet<Long>> getDaysPlayed() {
+        Map<Integer, SortedSet<Long>> days = new HashMap<>();
+        try (Connection connection = open();
+             PreparedStatement statement = connection.prepareStatement(
+                     "select winner_id, end_date div 86400000 from game_history where winner_id is not null and end_date > 0"
+                             + " union select loser_id, end_date div 86400000 from game_history where loser_id is not null and end_date > 0");
+             ResultSet rs = statement.executeQuery()) {
+            while (rs.next())
+                days.computeIfAbsent(rs.getInt(1), id -> new TreeSet<>()).add(rs.getLong(2));
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to get the days on which players played", exp);
+        }
+        return days;
     }
 
     public int getActivePlayersCount() {

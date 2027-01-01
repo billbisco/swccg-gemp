@@ -38,7 +38,7 @@ public class Achievement_the_negotiations_were_short_Tests {
         assertEquals("The Negotiations Were Short", row.name());
         assertEquals("You win a battle in which your Qui-Gon and your Obi-Wan both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

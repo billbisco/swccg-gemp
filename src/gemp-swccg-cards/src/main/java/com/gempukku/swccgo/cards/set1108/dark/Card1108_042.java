@@ -8,6 +8,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -41,6 +43,7 @@ public class Card1108_042 extends AbstractAlien {
         setLore("Guard from Corulag. Former bouncer at the Mos Eisley cantina. Assigned by Jabba to guard celebrities visiting Jabba's palace. Friend of Wuher. Loves juri juice.");
         setGameText("Whenever opponent Force drains at a non-battleground, may retrieve 1 Force. During your deploy phase, may deploy an Effect with 'matching' in game text from Reserve Deck; reshuffle. Once per turn, may place Juri Juice from hand on Force Pile to cancel a Force drain.");
         addIcons(Icon.WARRIOR, Icon.JABBAS_PALACE);
+        addKeywords(Keyword.GUARD);
     }
 
     @Override
@@ -52,6 +55,7 @@ public class Card1108_042 extends AbstractAlien {
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)) {
             final OptionalGameTextTriggerAction retrieve = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, retrieveId);
             retrieve.setText("Retrieve 1 Force");
+            retrieve.setAskHint(AskHint.GAIN);
             retrieve.appendEffect(
                     new RetrieveForceEffect(retrieve, playerId, 1));
             actions.add(retrieve);

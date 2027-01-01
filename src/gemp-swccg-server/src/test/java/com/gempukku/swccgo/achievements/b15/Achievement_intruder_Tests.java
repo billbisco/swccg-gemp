@@ -83,7 +83,7 @@ public class Achievement_intruder_Tests {
         assertEquals("Intruder", row.name());
         assertEquals("Your Intruder Missile hits a capital starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

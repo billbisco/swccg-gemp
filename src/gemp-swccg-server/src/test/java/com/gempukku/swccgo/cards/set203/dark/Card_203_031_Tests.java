@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -23,11 +24,14 @@ public class Card_203_031_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("coruscant", "203_31");
                     put("xizor", "10_45");
                     put("tie", "1_304");
+                    put("isb", "1263_6");
+                    put("pilot", "1_194");
                 }},
                 10,
                 10,
@@ -73,8 +77,8 @@ public class Card_203_031_Tests {
             add(Icon.DARK_FORCE);
             add(Icon.PLANET);
         }});
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(0, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetDSCard("coruscant"), Icon.DARK_FORCE));
+        assertEquals(0, scn.GetIconCount(scn.GetDSCard("coruscant"), Icon.LIGHT_FORCE));
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         assertEquals(ExpansionSet.SET_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -97,6 +101,39 @@ public class Card_203_031_Tests {
 
         scn.BoardAsPilot(tie, xizor);
 
+        assertEquals(3, scn.GetIconCount(coruscant, Icon.DARK_FORCE));
+        assertEquals(1, scn.GetIconCount(coruscant, Icon.LIGHT_FORCE));
+    }
+
+    @Test
+    public void CoruscantVGainsALightSideIconWhileLightSideControls() {
+        var scn = GetScenario();
+        //test1: with Light Side alone, 1 Light Side icon and still 2 Dark Side icons
+        //test2: with Dark Side there too, none
+
+        var coruscant = scn.GetDSCard("coruscant");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(coruscant);
+        scn.MoveCardsToLocation(coruscant, scn.GetLSCard("xwing"));
+        assertEquals(1, scn.GetIconCount(coruscant, Icon.LIGHT_FORCE)); //test1
+        assertEquals(2, scn.GetIconCount(coruscant, Icon.DARK_FORCE)); //test1
+
+        scn.MoveCardsToLocation(coruscant, scn.GetDSCard("tie"));
+        assertEquals(0, scn.GetIconCount(coruscant, Icon.LIGHT_FORCE)); //test2
+    }
+
+    @Test
+    public void CoruscantVGainsIconsWithAnISBAgentEvenIfOpponentIsThereToo() {
+        var scn = GetScenario();
+
+        var coruscant = scn.GetDSCard("coruscant");
+        var tie = scn.GetDSCard("tie");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(coruscant);
+        scn.MoveCardsToLocation(coruscant, tie, scn.GetLSCard("xwing"));
+        scn.BoardAsPilot(tie, scn.GetDSCard("isb"));
         assertEquals(3, scn.GetIconCount(coruscant, Icon.DARK_FORCE));
         assertEquals(1, scn.GetIconCount(coruscant, Icon.LIGHT_FORCE));
     }

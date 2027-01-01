@@ -42,7 +42,7 @@ public class Achievement_it_checks_out_Tests {
         assertEquals("It Checks Out", row.name());
         assertEquals("You deploy Tydirium.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

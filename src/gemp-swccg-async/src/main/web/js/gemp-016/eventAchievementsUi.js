@@ -1,7 +1,6 @@
 /**
  * Achievements earned in one event, and the players who earned each one.
  * GET /achievements/event?event=KEY. A player is listed once; gold wins over silver.
- * jQuery 1.6.2: bind, not on or off.
  */
 var EventAchievementsUI = function (url, container) {
     this.url = url;

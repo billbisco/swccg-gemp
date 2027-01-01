@@ -72,6 +72,7 @@ public class Card1263_001 extends AbstractAlien {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             final PhysicalCard target = ((HitResult) effectResult).getCardHit();
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("'Annihilate' " + GameUtils.getFullName(target));
             action.setActionMsg("'Annihilate' " + GameUtils.getCardLink(target) + " (placed out of play when forfeited this battle)");
             action.addAnimationGroup(target);

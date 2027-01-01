@@ -29,6 +29,29 @@ public final class AchievementCatalog {
         }
     }
 
+    /**
+     * The 17 achievement sections, in board and wiki order. Every catalog row's {@code group} is one of these
+     * (guarded by AchievementSectionsTests). Placement rules for new rows: achievement-tests/DESIGN.md.
+     */
+    public static final List<String> SECTIONS = List.of(
+            "Game",
+            "Battle",
+            "Weapons & Devices",
+            "Force",
+            "Jedi & Sith",
+            "Objectives",
+            "Characters",
+            "Species",
+            "Jabba's Palace",
+            "Professions & Droids",
+            "Captives & Creatures",
+            "Starfighters",
+            "Capital Ships & Space",
+            "Vehicles",
+            "Locations",
+            "Podracing & Sabacc",
+            "Interrupts & Effects");
+
     private AchievementCatalog() {
     }
 
@@ -79,6 +102,13 @@ public final class AchievementCatalog {
         return row.name;
     }
 
+    public static String description(String id) {
+        CatalogRow row = BY_ID.get(id);
+        if (row == null || row.description == null)
+            return "";
+        return row.description;
+    }
+
     public static int points(String id) {
         CatalogRow row = BY_ID.get(id);
         if (row == null || row.points == null)
@@ -88,7 +118,7 @@ public final class AchievementCatalog {
 
     /**
      * The main catalog, then the batch files {@code /achievements/catalog-bNN.json} (NN = 01..99) that exist,
-     * in that order (swccg-guild/work#1673: each build batch adds its rows in its own file). An id seen twice
+     * in that order (ticket 1673: each build batch adds its rows in its own file). An id seen twice
      * keeps its first row.
      */
     static List<CatalogRow> load() {

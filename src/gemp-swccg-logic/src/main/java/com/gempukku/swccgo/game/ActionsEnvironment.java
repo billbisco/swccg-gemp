@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -163,6 +164,16 @@ public interface ActionsEnvironment extends Snapshotable<ActionsEnvironment> {
     void removeEndOfBlowAwayActionProxies();
 
     /**
+     * A player left the game: what lasts until that player's next turn lasts until the next player's.
+     */
+    void passOnNextTurnActionProxies(String playerId, String nextPlayerId);
+
+    /**
+     * The actions being played, the current one last.
+     */
+    List<Action> getActionsInProgress();
+
+    /**
      * Adds the action to the action stack.
      * @param action the action
      */
@@ -179,4 +190,19 @@ public interface ActionsEnvironment extends Snapshotable<ActionsEnvironment> {
      * @return the effect results to be triggered
      */
     Set<EffectResult> consumeEffectResults();
+
+    /**
+     * Determines if the actions being gathered now are responses (to an effect or an effect result), as opposed to
+     * top-level actions.
+     * @return true if gathering responses, otherwise false
+     */
+    boolean isGatheringResponses();
+
+    /**
+     * Notes, while actions are being gathered, that the card's game text action takes a card into hand or deploys a card
+     * from the player's own Reserve Deck.
+     * @param card the card
+     * @param gameTextActionId the game text action id
+     */
+    void noteReserveDeckSearch(PhysicalCard card, GameTextActionId gameTextActionId);
 }

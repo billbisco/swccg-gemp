@@ -29,7 +29,7 @@ import java.util.List;
 public class Card13_025 extends AbstractCharacterWeapon {
     public Card13_025() {
         super(Side.LIGHT, 7, "Jar Jar's Electropole", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_III, Rarity.PM);
-        setLore("Jar Jar had to be instructed on how to use an electropole prior to the battle on the great grass plains. It's not his weapon of choice.");
+        setLore("Jar Jar had to be instructed on how to use an electropole prior to the battle on the Great Grass Plains. It's not his weapon of choice.");
         setGameText("Deploys on Jar Jar. May 'throw' (place in Used Pile) to target a character, creature or vehicle. Draw destiny. If destiny +2 > defense value, target is landspeed = 0 and power -2 for remainder of turn.");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);
         addKeywords(Keyword.ELECTROPOLE);

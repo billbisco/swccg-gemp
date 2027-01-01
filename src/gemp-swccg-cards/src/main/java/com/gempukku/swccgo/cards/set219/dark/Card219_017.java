@@ -98,7 +98,7 @@ public class Card219_017 extends AbstractLocationDevice {
                     @Override
                     protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                         action.appendCost(
-                                new LoseForceEffect(action, playerId, 1));
+                                new LoseForceEffect(action, playerId, 1, true));
                         action.allowResponses(new RespondableEffect(action) {
                             @Override
                             protected void performActionResults(Action targetingAction) {

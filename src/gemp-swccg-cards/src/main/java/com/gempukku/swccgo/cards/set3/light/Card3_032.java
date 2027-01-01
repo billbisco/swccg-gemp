@@ -82,7 +82,8 @@ public class Card3_032 extends AbstractNormalEffect {
             GameState gameState = game.getGameState();
             ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
             PhysicalCard patient = gameState.getStackedCards(self).iterator().next();
-            float deployCost = modifiersQuerying.getDeployCost(game.getGameState(), patient);
+            // A deploy cost defined by an asterisk is treated as zero (Advanced Rulebook, Appendix A, Bacta Tank)
+            float deployCost = patient.getBlueprint().getDeployCost() != null ? modifiersQuerying.getDeployCost(game.getGameState(), patient) : 0;
             final float valueForX = modifiersQuerying.getVariableValue(gameState, self, Variable.X, deployCost);
             if (GameConditions.canUseForce(game, playerId, valueForX)) {
 

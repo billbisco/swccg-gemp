@@ -37,7 +37,7 @@ public class Card7_188 extends AbstractAlien {
     public Card7_188() {
         super(Side.DARK, 3, 2, 1, 1, 2, "Lyn Me", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("Twi'lek musician whose village hired Boba Fett for protection from slavers. Fell in love with the famous mercenary. Vowed to kill Luke and Han.");
-        setGameText("Subtracts 1 from deploy cost of Bounty hunters at same site (Boba Fett deploy free). During battle, subtracts X from opponent's total power, where X = number of your musicians present (+2 if battling Luke or Han, or +4 if both).");
+        setGameText("Subtracts 1 from deploy cost of bounty hunters at same site (Boba Fett deploys free). During battle, subtracts X from opponent's total power, where X = number of your musicians present (+2 if battling Luke or Han, or +4 if both).");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.FEMALE, Keyword.MUSICIAN);
         setSpecies(Species.TWILEK);

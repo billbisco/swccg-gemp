@@ -119,6 +119,6 @@ public class ResetPowerForfeitAndLandspeedUntilEndOfYourNextTurnEffect extends A
                     new ResetLandspeedModifier(source, cardFilter, _resetValue), _playerId);
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }

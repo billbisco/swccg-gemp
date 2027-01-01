@@ -28,6 +28,8 @@ import com.gempukku.swccgo.logic.modifiers.CancelsGameTextOnSideOfLocationModifi
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.results.CanceledGameTextResult;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -42,7 +44,7 @@ public class Card223_022 extends AbstractUsedInterrupt {
     public Card223_022() {
         super(Side.DARK, 4, Title.Rite_Of_Passage, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("There are many different paths to becoming a Jedi, each with its own risks and consequences. A student must choose wisely.");
-        setGameText("Once per game, deploy a Lift Tube from outside your deck. [Immune to Sense.] OR [Upload] [Set 0] Imperial Decree. OR Cancel Path Of Least Resistance or Run Luke, Run! OR Cancel opponent's Mos Eisley or Upper Plaza Corridor site game text for remainder of turn.");
+        setGameText("Once per game, deploy a Lift Tube from outside your deck. [Immune to Sense.] OR Cancel Path Of Least Resistance or Run Luke, Run! OR [Upload] [Set 0] Imperial Decree. OR Cancel opponent's Mos Eisley or Upper Plaza Corridor game text for remainder of turn.");
         setVirtualSuffix(true);
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_23);
     }
@@ -54,6 +56,7 @@ public class Card223_022 extends AbstractUsedInterrupt {
 
         if (GameConditions.canSpot(game, self, filter)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Cancel opponent's site game text.");
             action.setActionMsg("Cancel opponent's Mos Eisley or Upper Plaza Corridor game text for remainder of turn.");
             // Choose target(s)
@@ -73,9 +76,20 @@ public class Card223_022 extends AbstractUsedInterrupt {
 
                                         // Perform result(s)
                                         action.appendEffect(
-                                            new AddUntilEndOfTurnModifierEffect(action,
-                                                new CancelsGameTextOnSideOfLocationModifier(self, finalTarget, opponent),
-                                            "Game text canceled."));
+                                                new AddUntilEndOfTurnModifierEffect(action,
+                                                        new CancelsGameTextOnSideOfLocationModifier(self, finalTarget, opponent),
+                                                        "Cancels " + opponent + "'s game text on " + GameUtils.getCardLink(finalTarget)));
+                                        // The game text stops working at once, not only when the table next changes
+                                        action.appendEffect(
+                                                new PassthruEffect(action) {
+                                                    @Override
+                                                    protected void doPlayEffect(SwccgGame game) {
+                                                        if (!game.getModifiersQuerying().getCardsMarkingGameTextCanceledForPlayer(game.getGameState(), finalTarget, opponent).isEmpty()) {
+                                                            finalTarget.setLocationGameTextCanceledForPlayer(true, opponent);
+                                                            game.getActionsEnvironment().emitEffectResult(new CanceledGameTextResult(playerId, finalTarget));
+                                                        }
+                                                    }
+                                                });
                                     }
                                 }
                         );

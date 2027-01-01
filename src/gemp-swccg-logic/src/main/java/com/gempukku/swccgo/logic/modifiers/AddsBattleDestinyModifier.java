@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -129,7 +130,7 @@ public class AddsBattleDestinyModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final int value = (int) _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
-        if (_playerId.equals(gameState.getDarkPlayer()))
+        if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark Side: Add " + value + " battle destiny";
         else
             return "Light Side: Add " + value + " battle destiny";

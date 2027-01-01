@@ -37,7 +37,7 @@ public class Card209_042 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Prepare For A Surface Attack", Uniqueness.UNIQUE, ExpansionSet.SET_9, Rarity.V);
         setLore("Ruthless and well-equipped for both air and ground assault, Vader's feared Death Squadron came to the icy Rebel Base with total domination in mind.");
         setGameText("Deploy on table. AT-AT Cannons deploy -1, fire for free, and add 1 to armor. During your control phase, may [upload] a non-[Jabba's Palace] vehicle weapon (without 'lost' in game text), [Hoth] device, or [Hoth] Epic Event. [Immune to Alter.]");
-        addIcons(Icon.VIRTUAL_SET_9, Icon.VIRTUAL_SET_9);
+        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_SET_9);
         addImmuneToCardTitle(Title.Alter);
         setVirtualSuffix(true);
     }

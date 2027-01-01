@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1105.light;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.common.TargetId;
+import com.gempukku.swccgo.common.JediTestStatus;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -81,5 +84,69 @@ public class Card_1105_021_Tests {
         scn.MoveCardsToLocation(site, luke);
         assertInZone(Zone.AT_LOCATION, luke);
         assertEquals(5, luke.getBlueprint().getPower(), scn.epsilon);
+    }
+
+    @Test
+    public void SonOfSkywalkerLosesForceFromAnywhereToSubstituteDestinyUsingJediTestFive() {
+        //test1: offered with an empty Force Pile; test2: 1 Force is lost; test3: the card on him is the destiny
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1105_21");
+                    put("test5", "4_78");
+                    put("hut", "4_89");
+                    put("obiwan", "1_21");
+                    put("friendly", "1_80");
+                    put("stacked", "1_80");
+                }},
+                new HashMap<>() {{
+                    put("guard1", "1_194");
+                    put("guard2", "1_194");
+                    put("rifle", "1_317");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+        var luke = scn.GetLSCard("luke");
+        var test5 = scn.GetLSCard("test5");
+        var stacked = scn.GetLSCard("stacked");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("hut"));
+        scn.MoveCardsToLocation(scn.GetLSCard("hut"), luke);
+        scn.AttachCardsTo(luke, test5);
+        test5.setTargetedCard(TargetId.JEDI_TEST_APPRENTICE, null, luke, Filters.sameCardId(luke));
+        test5.setJediTestStatus(JediTestStatus.COMPLETED);
+        scn.StackCardsOn(luke, stacked);
+        stacked.stackOn(luke, false, true);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("obiwan"), scn.GetDSCard("guard1"), scn.GetDSCard("guard2"));
+        scn.AttachCardsTo(scn.GetDSCard("guard1"), scn.GetDSCard("rifle"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("friendly"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSActivateForceCheat(1);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DrainLSForcePileTo(1);
+        scn.LSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("friendly"))); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertEquals(0, scn.GetLSForcePileCount());
+        int life = scn.GetPlayerLifeForceRemaining(scn.LS);
+        scn.LSPlayCard(scn.GetLSCard("friendly"));
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSActionAvailable("Substitute destiny")); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertTrue(scn.LSCardActionAvailable(test5, "Substitute destiny")); //test1
+        scn.LSUseCardAction(test5, "Substitute destiny");
+        scn.PassAllResponses();
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        assertEquals(life - 1, scn.GetPlayerLifeForceRemaining(scn.LS)); //test2
+        scn.PassAllResponses();
+        assertEquals(luke, stacked.getStackedOn()); //test3
+        assertEquals(life - 1, scn.GetPlayerLifeForceRemaining(scn.LS));
     }
 }

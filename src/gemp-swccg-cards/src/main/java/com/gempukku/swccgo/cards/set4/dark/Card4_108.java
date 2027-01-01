@@ -38,7 +38,7 @@ import java.util.List;
 public class Card4_108 extends AbstractCreature {
     public Card4_108() {
         super(Side.DARK, 5, 2, null, 2, 0, "Bog-wing", Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("Avian jungle-dweller. Fiercely territorial. Uses powerful talons to pick up and bear off victims. Carries up to nine times it's own body weight. Feeds primarily on root lizards and vine snakes.");
+        setLore("Avian jungle-dweller. Fiercely territorial. Uses powerful talons to pick up and bear off victims. Carries up to nine times its own body weight. Feeds primarily on root lizards and vine snakes.");
         setGameText("* Ferocity = destiny -1. Habitat: Dagobah. Parasite: Character (that can move). Relocate Bog-wing and host up to two sites away (opponent of victim chooses). Bog-wing then detaches.");
         addModelType(ModelType.AVIAN);
         addIcons(Icon.DAGOBAH, Icon.SELECTIVE_CREATURE);
@@ -63,7 +63,7 @@ public class Card4_108 extends AbstractCreature {
         // Check condition(s)
         if (TriggerConditions.justAttachedParasiteToHost(game, effectResult, self, Filters.any)) {
             final PhysicalCard victim = ((ParasiteAttachedResult) effectResult).getHost();
-            Filter siteFilter = Filters.and(Filters.siteWithinDistance(self, 2), Filters.locationCanBeRelocatedTo(self, true, false, true, 0, false), Filters.locationCanBeRelocatedTo(victim, true, false, true, 0, false));
+            Filter siteFilter = getSitesToRelocateTo(game, self, Filters.siteWithinDistance(self, 2), Filters.locationCanBeRelocatedTo(self, true, false, true, 0, false), Filters.locationCanBeRelocatedTo(victim, true, false, true, 0, false));
             if (GameConditions.canSpot(game, self, siteFilter)) {
                 final String opponentOfVictim = game.getOpponent(victim.getOwner());
 
@@ -104,5 +104,12 @@ public class Card4_108 extends AbstractCreature {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the sites that the host may be relocated to.
+     */
+    protected Filter getSitesToRelocateTo(SwccgGame game, PhysicalCard self, Filter withinTwoSites, Filter selfCanRelocateTo, Filter hostCanRelocateTo) {
+        return Filters.and(withinTwoSites, selfCanRelocateTo, hostCanRelocateTo);
     }
 }

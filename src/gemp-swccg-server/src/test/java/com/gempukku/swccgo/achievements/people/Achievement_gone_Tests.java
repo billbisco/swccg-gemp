@@ -27,7 +27,7 @@ public class Achievement_gone_Tests {
         assertEquals("Gone", row.name());
         assertEquals("You place an opponent's character out of play.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

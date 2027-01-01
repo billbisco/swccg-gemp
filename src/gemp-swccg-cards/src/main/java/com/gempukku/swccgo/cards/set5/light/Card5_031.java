@@ -38,7 +38,7 @@ public class Card5_031 extends AbstractLostInterrupt {
     public Card5_031() {
         super(Side.LIGHT, 3, Title.Ambush, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("'Well done. Hold them in the security tower, and keep it quiet. Move.'");
-        setGameText("During your turn, target a site where your total power is more than double opponent's total power. Unless opponent has a Dark Jedi or character weapon there, place each opponent character, vehicle and starship there (and cards on them) in owner's Used Pile.");
+        setGameText("During your turn, target a site where your total power is more than double opponent's total power. Unless opponent has a Dark Jedi or character weapon there, place each opponent's character, vehicle and starship there (and cards on them) in owner's Used Pile.");
         addIcons(Icon.CLOUD_CITY);
     }
 

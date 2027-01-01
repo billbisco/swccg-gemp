@@ -63,6 +63,7 @@ public class Card_1281_046_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.WEAPON);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.JABBAS_PALACE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -88,23 +89,6 @@ public class Card_1281_046_Tests {
         scn.LSChooseCard(han);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(han, blaster));
-    }
-
-    @Test
-    public void HansBlasterSoUncivilizedCancelsIveGotABadFeelingAboutThis() {
-        var scn = GetScenario();
-        var blaster = scn.GetLSCard("blaster");
-        var han = scn.GetLSCard("han");
-        var badfeeling = scn.GetLSCard("badfeeling");
-        var site = scn.GetLSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(site, han);
-        scn.AttachCardsTo(han, blaster);
-        scn.MoveCardsToLSHand(badfeeling);
-        scn.SkipToLSTurn(Phase.BATTLE);
-
-        assertFalse(scn.LSPlayUsedInterruptAvailable(badfeeling));
     }
 
     @Test

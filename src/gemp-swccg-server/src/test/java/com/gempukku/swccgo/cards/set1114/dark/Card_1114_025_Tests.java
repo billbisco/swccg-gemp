@@ -1,15 +1,6 @@
 package com.gempukku.swccgo.cards.set1114.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -17,10 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1114_025_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -30,8 +19,11 @@ public class Card_1114_025_Tests {
                 }},
                 new HashMap<>() {{
                     put("dominator", "1114_25");
+                    put("system", "1_282");
+                    put("tarkin", "1_179");
+                    put("trooper", "1_194");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -72,15 +64,46 @@ public class Card_1114_025_Tests {
     }
 
     @Test
-    public void DominatorMayBeRevealedFromHandToPlaceInUsedPile() {
+    public void DominatorMayBeRevealedFromHandToPlaceOnUsedPile() {
         var scn = GetScenario();
-        var dominator = scn.GetDSCard("dominator");
         scn.StartGame();
+        var dominator = scn.GetDSCard("dominator");
         scn.MoveCardsToDSHand(dominator);
-        scn.SkipToDSTurn();
-        assertTrue(scn.DSCardActionAvailable(dominator, "Reveal") || scn.DSCardActionAvailable(dominator, "Used Pile"));
-        scn.DSUseCardAction(dominator, "Reveal");
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(dominator, "Used Pile");
         scn.PassAllResponses();
-        assertInZone(Zone.USED_PILE, dominator);
+        assertEquals(dominator, scn.GetTopOfDSUsedPile());
+    }
+
+    @Test
+    public void DominatorIsDestinyPlusTwoWhenDrawnForDestiny() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("tarkin"), scn.GetDSCard("trooper"), scn.GetLSCard("luke"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("dominator"));
+        scn.SkipToEndOfPowerSegment(true);
+        assertEquals(3, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void DominatorPermanentPilotProvidesAbilityTwo() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveCardsToLocation(scn.GetDSCard("system"), scn.GetDSCard("dominator"));
+        assertEquals(6, scn.GetPower(scn.GetDSCard("dominator")));
+        assertEquals(2, scn.GetDSAbilityAtLocation(scn.GetDSCard("system")));
+    }
+
+    @Test
+    public void DominatorHoldsTwoPilotsFourPassengersAndTwoTies() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("dominator").getBlueprint();
+        assertEquals(2, card.getPilotCapacity());
+        assertEquals(4, card.getPassengerCapacity());
+        assertEquals(2, card.getStarfighterOrTIECapacity());
+        assertEquals(0, card.getVehicleCapacity());
     }
 }

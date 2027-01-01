@@ -39,18 +39,18 @@ public class RecordCardsBeingPlayedEffect extends AbstractSuccessfulEffect {
 
             // Increment card title played per turn
             for (String title : new HashSet<>(cardPlayed.getTitles())) {
-                modifiersQuerying.getCardTitlePlayedTurnLimitCounter(title).incrementToLimit(Integer.MAX_VALUE, 1);
+                modifiersQuerying.getCardTitlePlayedTurnLimitCounter(modifiersQuerying.getLimitTitle(cardPlayed, title)).incrementToLimit(Integer.MAX_VALUE, 1);
             }
 
             for (TitleComponent component : new HashSet<>(cardPlayed.getTitleComponents())) {
-                modifiersQuerying.getTitleComponentPlayedTurnLimitCounter(component).incrementToLimit(Integer.MAX_VALUE, 1);
+                modifiersQuerying.getTitleComponentPlayedTurnLimitCounter(cardPlayed, component).incrementToLimit(Integer.MAX_VALUE, 1);
             }
 
             // Record personas played this turn (including permanent personas aboard)
             Set<Persona> personas = new HashSet<Persona>(cardPlayed.getBlueprint().getPersonas());
             personas.addAll(modifiersQuerying.getPersonas(game.getGameState(), cardPlayed));
             for (Persona persona : personas) {
-                modifiersQuerying.recordPersonaPlayedThisTurn(persona);
+                modifiersQuerying.recordPersonaPlayedThisTurn(cardPlayed, persona);
             }
         }
     }

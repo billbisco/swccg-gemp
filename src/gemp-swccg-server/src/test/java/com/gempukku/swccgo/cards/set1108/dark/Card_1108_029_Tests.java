@@ -46,7 +46,7 @@ public class Card_1108_029_Tests {
         var card = scn.GetDSCard("cane").getBlueprint();
         assertEquals("Cane Adiss", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.RESTRICTED_2, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.IMMEDIATE, card.getCardSubtype());

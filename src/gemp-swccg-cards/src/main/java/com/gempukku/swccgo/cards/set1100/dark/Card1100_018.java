@@ -26,7 +26,7 @@ import java.util.List;
  */
 public class Card1100_018 extends AbstractDefensiveShield {
     public Card1100_018() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.You_Cannot_Hide_Forever, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.You_Cannot_Hide_Forever, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("\"Give yourself to the dark side. It is the only way you can save your friends.\"");
         setGameText("Plays on table. If an 'insert' card was just inserted or revealed, it is canceled.");

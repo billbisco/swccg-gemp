@@ -28,7 +28,7 @@ public class Achievement_imperial_walkers_are_coming_in_Tests {
         assertEquals("Imperial Walkers Are Coming In", row.name());
         assertEquals("You deploy an AT-AT to a Hoth site.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

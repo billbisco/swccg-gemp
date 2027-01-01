@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
+    <meta name="apple-mobile-web-app-title" content="SWCCG Play">
     <title>Play now - Gemp-Swccg</title>
-    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <style>
         body { background: #000; color: #ddd; font-family: Arial, sans-serif; margin: 0; }
         #playNow { max-width: 520px; margin: 40px auto; padding: 24px; background: #1b1b1b; border: 1px solid #444; border-radius: 6px; }
@@ -17,11 +21,20 @@
         .playNowNote { font-size: 12px; color: #999; }
         .playNowGame { margin: 6px 0; }
         .playNowGame button { margin-left: 8px; }
+        /* a phone or a tablet: 40px for a finger */
+        @media (pointer: coarse) {
+            #playNow { margin: 12px auto; padding: 16px; }
+            #playNow label { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; }
+            #playNow input[type=radio] { width: 22px; height: 22px; margin: 0; }
+            #playNow button { min-height: 44px; min-width: 60px; }
+        }
     </style>
-    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
     <script type="text/javascript" src="js/gemp-016/playNow.js"></script>
     <script type="text/javascript" src="js/gemp-016/guestUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitStats.js"></script>
+    <script type="text/javascript" src="js/gemp-016/feedbackButton.js"></script>
 </head>
 <body>
 <div id="playNow">
@@ -47,6 +60,7 @@
     <div id="playNowStarting">Setting up your game...</div>
     <div id="playNowError"></div>
     <p class="playNowNote">Games against bots have no timers. Spectators may watch and give tips in chat; you can mute them in the game.</p>
+    <button type="button" id="feedbackButton">Feedback</button>
 </div>
 </body>
 </html>

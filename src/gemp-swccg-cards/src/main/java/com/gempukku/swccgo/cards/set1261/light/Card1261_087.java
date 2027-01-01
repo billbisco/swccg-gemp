@@ -27,15 +27,20 @@ import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Strong Is Vader, final Legacy Light master p31. */
+/**
+ * Strong Is Vader, final Legacy Light master p31. The Master List and the revised Virtual Block 6.1 sheet (2261_1087)
+ * print the Virtual Block 6 mark before Mind What You Have Learned; the first sheet, the PC card list and the PC card
+ * image print [Virtual] (2261_87, 2261_2087, 2261_3087: any virtual printing, e.g. Set 25).
+ */
 public class Card1261_087 extends AbstractEpicEventDeployable {
     public Card1261_087() {
         super(Side.LIGHT, 0, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Strong_Is_Vader, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_6_1, Rarity.V);
-        setGameText("If [Virtual] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.");
+        setGameText("If [Virtual Block 6] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.");
         addIcons(Icon.DEATH_STAR_II);
     }
 
-    private static final Filter VIRTUAL_PRINTING = new Filter() {
+    /** [Virtual]: any virtual printing (e.g. Set 25 or Virtual Block 6), not the original Special Edition one. */
+    protected static final Filter VIRTUAL_PRINTING = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
             return card.getBlueprint().hasVirtualSuffix();
@@ -44,8 +49,12 @@ public class Card1261_087 extends AbstractEpicEventDeployable {
 
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId option, boolean asReact) {
-        // Any [Virtual] Mind What You Have Learned (e.g. Set 25 or Legacy Block 6), not the original Special Edition printing.
-        return GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Mind_What_You_Have_Learned, VIRTUAL_PRINTING));
+        return GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Mind_What_You_Have_Learned, requiredObjectivePrinting()));
+    }
+
+    /** The mark printed before Mind What You Have Learned: [Virtual Block 6]. */
+    protected Filter requiredObjectivePrinting() {
+        return Filters.icon(Icon.LEGACY_BLOCK_6);
     }
 
     @Override

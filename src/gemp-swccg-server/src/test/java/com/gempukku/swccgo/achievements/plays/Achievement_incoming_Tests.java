@@ -22,7 +22,7 @@ public class Achievement_incoming_Tests {
         assertEquals("Incoming", row.name());
         assertEquals("You react to a battle, or away from a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 

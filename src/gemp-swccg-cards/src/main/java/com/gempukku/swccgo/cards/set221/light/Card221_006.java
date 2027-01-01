@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set221.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -18,7 +19,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.GenerateNoForceModifier;
@@ -52,7 +52,7 @@ public class Card221_006 extends AbstractNormalEffect {
         String opponent = game.getOpponent(self.getOwner());
 
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new GenerateNoForceModifier(self, Filters.and(Filters.your(self), Filters.Endor_system), new UnlessCondition(new OnTableCondition(self, Filters.and(Filters.owner(opponent), Icon.ENDOR, Filters.Objective))), opponent));
+        modifiers.add(new GenerateNoForceModifier(self, Filters.and(Filters.your(self), Filters.Endor_system), new NoOpponentCondition(game, self.getOwner(), each -> new OnTableCondition(self, Filters.and(Filters.owner(each), Icon.ENDOR, Filters.Objective))), opponent));
         return modifiers;
     }
 

@@ -63,6 +63,7 @@ public class Card1274_014 extends AbstractAlien {
                 && GameConditions.canStealCardsFromLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal from opponent's Lost Pile");
             action.setActionMsg("Steal an Imperial-class Star Destroyer into hand from opponent's Lost Pile");
             // Update usage limit(s)

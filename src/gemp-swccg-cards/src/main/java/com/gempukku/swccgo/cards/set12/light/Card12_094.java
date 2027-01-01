@@ -33,7 +33,7 @@ public class Card12_094 extends AbstractCharacterWeapon {
     public Card12_094() {
         super(Side.LIGHT, 2, "Naboo Blaster Rifle", Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.C);
         setLore("Standard issue blaster given to Naboo security volunteers. Noted for its effectiveness in battle and cheap manufacturing cost.");
-        setGameText("Use 1 Force to deploy on your warrior. May target a character, creature, vehicle using 1 Force. Draw destiny. Target hit if destiny +2 > defense value.");
+        setGameText("Use 1 Force to deploy on your warrior. May target a character, creature, or vehicle using 1 Force. Draw destiny. Target hit if destiny +2 > defense value.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.BLASTER_RIFLE);
     }

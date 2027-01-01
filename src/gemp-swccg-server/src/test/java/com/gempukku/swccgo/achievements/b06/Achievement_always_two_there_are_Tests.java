@@ -40,7 +40,7 @@ public class Achievement_always_two_there_are_Tests {
         assertEquals("Always Two There Are", row.name());
         assertEquals("Your Maul and your Darth Sidious or Emperor take part in the same battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

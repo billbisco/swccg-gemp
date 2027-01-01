@@ -1,14 +1,18 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
     <title>Gemp-Swccg</title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
+    <meta name="apple-mobile-web-app-title" content="SWCCG Play">
 
     <link rel="stylesheet" type="text/css" href="css/gemp-001/index.css">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
-    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css">
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <style type="text/css">
@@ -26,6 +30,11 @@
         body.sbox-on #signin-page-packs img { max-width: 12vw; height: auto; }
         body.sbox-on .sbox-footer { margin: 14px 0 0; text-align: center; color: #a9abb3; font: 13px/1.4 system-ui, sans-serif; }
         body.sbox-on .sbox-footer a { color: #a9abb3; }
+        .signin-ways { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 14px 0; }
+        .signin-way { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 14px; border-radius: 10px; border: 1px solid #8a7550; color: #f6dc9e; font: 700 17px system-ui, Arial, sans-serif; text-decoration: none; }
+        .signin-way:hover, .signin-way:focus { background: rgba(226,177,90,0.18); }
+        .signin-ways a.signin-new { background: #e2b15a; color: #1a1208; }
+        .signin-ways a.signin-new:hover, .signin-ways a.signin-new:focus { background: #f6dc9e; }
         @media (max-width: 420px) {
             body.sbox-on { padding: 0 8px 16px; }
             body.sbox-on #signin-page-welcome-message h1 { font-size: 20px; }
@@ -33,43 +42,45 @@
         }
     </style>
 
-    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.spinnercontrol.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery.layout.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.touchSwipe.js"></script>
     <script type="text/javascript" src="js/jquery/jQueryRotate.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
     <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
-    <script type="text/javascript" src="js/gemp-016/common.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitStats.js"></script>
     <script type="text/javascript" src="js/gemp-016/logging.js"></script>
-    <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
-    <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/chat.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261021b"></script>
-    <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="js/gemp-016/deliveryService.js"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261006c"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261219-thumbs"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/gameOptionsForm.js?v=20261103-135"></script>
-    <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261209-play"></script>
-    <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js?v=20261111-nf"></script>
-    <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js?v=20261111-nf"></script>
+    <script type="text/javascript" src="js/gemp-016/gameOptionsForm.js"></script>
+    <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js"></script>
+    <script type="text/javascript" src="js/gemp-016/bigGames.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hallUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/playerStatsUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261111-pid"></script>
+    <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261209-toast"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js"></script>
-    <script type="text/javascript" src="js/gemp-016/merchantUi.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
 
     <script type="text/javascript">
         jQuery.fn.center = function () {
@@ -88,19 +99,35 @@
         // Discord, passkeys, password, "Forgot your password?" and "Create an account" all live.
         // ?return=/play/... (same origin, checked again by the server) brings you back to that page.
         function signInHref() {
+            var ret = returnPath();
+            return GEMP_SERVER + "/oidc/start" + (ret ? "?return=" + encodeURIComponent(ret) : "");
+        }
+
+        // The page to go back to after signing in, or "". Only a page of this GEMP: /play/... on swccg.com,
+        // /gemp-swccg/... on the Test server.
+        function returnPath() {
             var m = /[?&]return=([^&#]*)/.exec(window.location.search);
-            var ret = m ? decodeURIComponent(m[1]) : "";
-            var ok = /^\/play\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) && ret.indexOf("..") < 0;
-            return GEMP_SERVER + "/oidc/start" + (ok ? "?return=" + encodeURIComponent(ret) : "");
+            var ret = "";
+            try {
+                ret = m ? decodeURIComponent(m[1]) : "";
+            } catch (e) {
+            }
+            var ok = ret.indexOf(GEMP_UI_ROOT) === 0 && /^\/[a-z-]+\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) &&
+                ret.indexOf("..") < 0 && ret.indexOf("//") < 0;
+            return ok ? ret : "";
         }
 
         function signInScreen() {
             $(".interaction").html("");
-            if (/[?&]sso_error=/.test(window.location.search))
-                $(".error").text("Sign-in didn't finish. Try again.");
-            var go = $("<a id='signInButton'>Sign in</a>").attr("href", signInHref()).button();
-            $(".interaction").append(go);
-            $(".interaction").append("<p>Sign in or create an account on the swccg.com sign-in page. One account for Play, the wiki and the forum.</p>");
+            // Three plain choices, the one for new players first. On swccg.com a new account goes straight on to
+            // welcome.html, signed in; the Test server has its own simple form below.
+            var live = GEMP_UI_ROOT.indexOf("/play/") === 0;
+            var ways = $("<div class='signin-ways'></div>");
+            if (live)
+                ways.append($("<a class='signin-way signin-new' id='createAccountButton'>Create a free account</a>").attr("href", "https://swccg.com/login/signup"));
+            ways.append($("<a class='signin-way' id='signInButton'>Sign in</a>").attr("href", signInHref()));
+            ways.append($("<a class='signin-way' id='guestGame' href='guest.html'>Try a game first, no account</a>"));
+            $(".interaction").append(ways);
             $(".interaction").append("<p>Play the LOTR-TCG on GEMP at <a href='https://play.lotrtcgpc.net'>play.lotrtcgpc.net</a></p>");
             testAccountForm();
         }
@@ -109,7 +136,7 @@
         // simple name + password form for agents and testers from js/test-accounts.js. Play never loads it.
         function testAccountForm() {
             $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
-                success: function () { $.getScript("js/test-accounts.js"); }
+                success: function () { $.ajax({url: "js/test-accounts.js", dataType: "script", cache: true}); }
             });
         }
 
@@ -134,10 +161,8 @@
                         cache: false,
                         timeout: 4000,
                         success: function () {
-                            var m = /[?&]return=([^&#]*)/.exec(window.location.search);
-                            var ret = m ? decodeURIComponent(m[1]) : "";
-                            var ok = /^\/play\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) && ret.indexOf("..") < 0 &&
-                                !/^\/play\/(?:index\.html)?(?:\?|$)/.test(ret);
+                            var ret = returnPath();
+                            var ok = ret && !/^\/[a-z-]+\/(?:index\.html)?(?:\?|$)/.test(ret);
                             window.location.replace(ok ? ret : "hall.html");
                         },
                         error: function () {
@@ -162,20 +187,20 @@
 </div>
 <div id="signin-page-packs">
     <div style="text-align: center;">
-        <a href="https://wiki.swccg.com/wiki/Premiere_Limited"><img src="https://swccg.com/packs/premiere.jpg" border="0" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/A_New_Hope_Limited"><img src="https://swccg.com/packs/anewhope.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Hoth_Limited"><img src="https://swccg.com/packs/hoth.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Dagobah_Limited"><img src="https://swccg.com/packs/dagobah.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Cloud_City_Limited"><img src="https://swccg.com/packs/cloudcity.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Jabba%27s_Palace_Limited"><img src="https://swccg.com/packs/jabbaspalace.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Special_Edition"><img src="https://swccg.com/packs/specialedition.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Endor_(expansion)"><img src="https://swccg.com/packs/endor.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Death_Star_II_(expansion)"><img src="https://swccg.com/packs/deathstar2.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Reflections_II:_Expanding_the_Galaxy"><img src="https://swccg.com/packs/ref2.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Tatooine_(expansion)"><img src="https://swccg.com/packs/tatooine.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Coruscant_(expansion)"><img src="https://swccg.com/packs/coruscant.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Reflections_III"><img src="https://swccg.com/packs/ref3.jpg" vspace="25" hspace="1"/></a>
-        <a href="https://wiki.swccg.com/wiki/Theed_Palace"><img src="https://swccg.com/packs/theedpalace.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Premiere_Limited"><img alt="Premiere" src="https://swccg.com/packs/premiere.jpg" border="0" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/A_New_Hope_Limited"><img alt="A New Hope" src="https://swccg.com/packs/anewhope.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Hoth_Limited"><img alt="Hoth" src="https://swccg.com/packs/hoth.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Dagobah_Limited"><img alt="Dagobah" src="https://swccg.com/packs/dagobah.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Cloud_City_Limited"><img alt="Cloud City" src="https://swccg.com/packs/cloudcity.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Jabba%27s_Palace_Limited"><img alt="Jabba's Palace" src="https://swccg.com/packs/jabbaspalace.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Special_Edition"><img alt="Special Edition" src="https://swccg.com/packs/specialedition.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Endor_(expansion)"><img alt="Endor" src="https://swccg.com/packs/endor.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Death_Star_II_(expansion)"><img alt="Death Star II" src="https://swccg.com/packs/deathstar2.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Reflections_II:_Expanding_the_Galaxy"><img alt="Reflections II: Expanding the Galaxy" src="https://swccg.com/packs/ref2.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Tatooine_(expansion)"><img alt="Tatooine" src="https://swccg.com/packs/tatooine.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Coruscant_(expansion)"><img alt="Coruscant" src="https://swccg.com/packs/coruscant.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Reflections_III"><img alt="Reflections III" src="https://swccg.com/packs/ref3.jpg" vspace="25" hspace="1"/></a>
+        <a href="https://wiki.swccg.com/wiki/Theed_Palace"><img alt="Theed Palace" src="https://swccg.com/packs/theedpalace.jpg" vspace="25" hspace="1"/></a>
     </div>
 </div><!-- signin-page-packs -->
 </body>

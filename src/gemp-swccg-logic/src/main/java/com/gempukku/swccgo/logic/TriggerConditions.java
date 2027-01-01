@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.common.CaptureOption;
 import com.gempukku.swccgo.common.CardState;
 import com.gempukku.swccgo.common.DestinyType;
@@ -15,15 +16,16 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.AttackState;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.DuelState;
 import com.gempukku.swccgo.game.state.ForceDrainState;
 import com.gempukku.swccgo.game.state.ForceRetrievalState;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.game.state.MoveAsReactState;
 import com.gempukku.swccgo.game.state.UsingTractorBeamState;
 import com.gempukku.swccgo.game.state.WeaponFiringState;
+import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
 import com.gempukku.swccgo.logic.effects.DrawFerocityDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LookAtCardsInOpponentsHandEffect;
 import com.gempukku.swccgo.logic.effects.MovingAsReactEffect;
@@ -99,7 +101,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return isStartOfOpponentsTurn(game, effectResult, card.getOwner());
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_TURN && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -110,8 +112,8 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
-        return effectResult.getType() == EffectResult.Type.START_OF_TURN
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_TURN
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -160,7 +162,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return isStartOfOpponentsPhase(game, effectResult, phase, card.getOwner());
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_PHASE
+                && game.getGameState().getCurrentPhase() == phase
+                && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -172,9 +176,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
-        return effectResult.getType() == EffectResult.Type.START_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -247,7 +251,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return isEndOfOpponentsPhase(game, effectResult, phase, card.getOwner());
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_PHASE
+                && game.getGameState().getCurrentPhase() == phase
+                && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -259,9 +265,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
-        return effectResult.getType() == EffectResult.Type.END_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -305,7 +311,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return isEndOfOpponentsTurn(game, effectResult, card.getOwner());
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_TURN && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -316,8 +322,8 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
-        return effectResult.getType() == EffectResult.Type.END_OF_TURN
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_TURN
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
 
@@ -630,6 +636,20 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if an attempt to cancel and redraw a destiny is being performed, by any card. A card played for that reason
+     * is found while it is played, see {@link #isPlayingCardForReason}, so its effect is left out here.
+     * @param game the game
+     * @param effect the effect
+     * @return true or false
+     */
+    public static boolean isAttemptingToCancelAndRedrawDestiny(SwccgGame game, Effect effect) {
+        return effect instanceof CancelDestinyAndCauseRedrawEffect
+                && !effect.isCanceled()
+                && (effect.getAction().isFromGameText()
+                || effect.getAction().getGameTextActionId() != GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY);
+    }
+
+    /**
      * Determines if a card accepted by the card filter is performing a game text action.
      * @param game the game
      * @param effect the effect
@@ -651,6 +671,7 @@ public class TriggerConditions {
     public static boolean isPerformingGameTextActionType(SwccgGame game, Effect effect, Filterable cardFilter, GameTextActionId gameTextActionId)
     {
         if (effect.getType() == Effect.Type.RESPONDABLE_EFFECT
+            && effect.getAction().isFromGameText()
             && effect.getAction().getGameTextActionId() == gameTextActionId) {
             if (!effect.isCanceled()) {
                 Action action = effect.getAction();
@@ -1535,12 +1556,6 @@ public class TriggerConditions {
                 || effect.getType() == Effect.Type.TAKING_OFF_AS_REACT
                 || effect.getType() == Effect.Type.ENTERING_STARSHIP_VEHICLE_SITE_AS_REACT
                 || effect.getType() == Effect.Type.EXITING_STARSHIP_VEHICLE_SITE_AS_REACT) {
-            MoveAsReactState moveAsReactState = game.getGameState().getMoveAsReactState();
-            // Inner regular-move effects keep this type for other listeners; Sense/cancel is only
-            // on the initiation window before embarking.
-            if (moveAsReactState != null && moveAsReactState.isDuringRegularMovement()) {
-                return false;
-            }
             return true;
         }
 
@@ -2034,7 +2049,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.VERIFY_CARD_PILE) {
             VerifiedCardPileResult result = (VerifiedCardPileResult) effectResult;
             return playerId.equals(result.getPerformingPlayerId())
-                    && result.getZoneOwner().equals(game.getOpponent(playerId))
+                    && game.getGameState().areOpponents(playerId, result.getZoneOwner())
                     && result.getCardPile() == Zone.RESERVE_DECK;
         }
         return false;
@@ -2651,10 +2666,11 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isAboutToRemoveJustLostCardFromLostPile(SwccgGame game, EffectResult effectResult, Filterable cardFilter) {
-        String lightPlayer = game.getLightPlayer();
-        String darkPlayer = game.getDarkPlayer();
-        return isAboutToRemoveJustLostCardFromLostPile(game, effectResult, lightPlayer, cardFilter) ||
-                isAboutToRemoveJustLostCardFromLostPile(game, effectResult, darkPlayer, cardFilter);
+        for (String player : game.getGameState().getSeatedPlayers()) {
+            if (isAboutToRemoveJustLostCardFromLostPile(game, effectResult, player, cardFilter))
+                return true;
+        }
+        return false;
     }
 
     /**
@@ -3131,6 +3147,34 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if an opponent just initiated a battle that the player may 'react' to. With more than two players that is
+     * a battle the player is in, or one a partner has to defend; somebody else's battle is not.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player who would 'react'
+     * @return true or false
+     */
+    public static boolean mayReactToBattle(SwccgGame game, EffectResult effectResult, String playerId) {
+        BattleState battleState = game.getGameState().getBattleState();
+        BattleSides sides = battleState == null ? null : battleState.getSides();
+        if (sides == null)
+            return battleInitiated(game, effectResult, game.getOpponent(playerId));
+        return battleInitiated(game, effectResult)
+                && (sides.getDefenders().contains(playerId) || isPartnerOfDefender(game, sides, playerId));
+    }
+
+    /** The same for a battle at a location accepted by the filter. */
+    public static boolean mayReactToBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
+        return mayReactToBattle(game, effectResult, playerId) && battleInitiatedAt(game, effectResult, locationFilter);
+    }
+
+    /** Whether the player is not in the battle, but in a team with somebody who has to defend. */
+    public static boolean isPartnerOfDefender(SwccgGame game, BattleSides sides, String playerId) {
+        return !sides.isIn(playerId) && !sides.hasStayedOut(playerId)
+                && sides.getDefenders().stream().anyMatch(defender -> game.getGameState().arePartners(playerId, defender));
+    }
+
+    /**
      * Determines if a battle was just initiated by the specified player.
      * @param game the game
      * @param effectResult the effect result
@@ -3156,7 +3200,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.BATTLE_INITIATED) {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }
@@ -3174,7 +3218,7 @@ public class TriggerConditions {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return playerId.equals(initiateBattleResult.getPerformingPlayerId())
                     && game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }
@@ -3316,7 +3360,7 @@ public class TriggerConditions {
     public static boolean wonBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId);
+            return wonResult.isWinner(playerId);
         }
         return false;
     }
@@ -3335,7 +3379,7 @@ public class TriggerConditions {
             BattleState battleState = gameState.getBattleState();
             String winningPlayer = battleResult.getWinner();
             if (winningPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3346,7 +3390,7 @@ public class TriggerConditions {
     public static boolean wonBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable filters) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId)
+            return wonResult.isWinner(playerId)
                     && Filters.and(filters).accepts(game.getGameState(), game.getModifiersQuerying(), wonResult.getLocation());
         }
         return false;
@@ -3368,8 +3412,8 @@ public class TriggerConditions {
             String winningPlayer = battleResult.getWinner();
             String losingPlayer = battleResult.getLoser();
             if (winningPlayer != null && losingPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()
-                        && !Filters.filterCount(battleState.getCardsParticipating(losingPlayer), game, 1, loserFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()
+                        && !Filters.filterCount(battleState.getCardsParticipatingOnSide(losingPlayer), game, 1, loserFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3475,7 +3519,7 @@ public class TriggerConditions {
     public static boolean lostBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId);
+            return lostResult.isLoser(playerId);
         }
         return false;
     }
@@ -3491,7 +3535,7 @@ public class TriggerConditions {
     public static boolean lostBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId)
+            return lostResult.isLoser(playerId)
                     && Filters.and(locationFilter).accepts(game, lostResult.getLocation());
         }
         return false;
@@ -4461,6 +4505,28 @@ public class TriggerConditions {
     public static boolean isBattleDestinyDrawingJustCompletedForPlayer(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER
                 && playerId.equals(effectResult.getPerformingPlayerId());
+    }
+
+    /**
+     * Determines if the specified player just drew more than the specified number of battle destinies: right after a draw
+     * was completed while more are still to be made, or after the player's last draw. Canceled draws count as drawn.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player drawing battle destiny
+     * @param number the number to exceed
+     * @return true or false
+     */
+    public static boolean justDrewMoreThanBattleDestinies(SwccgGame game, EffectResult effectResult, String playerId, int number) {
+        BattleState battleState = game.getGameState().getBattleState();
+        if (battleState == null)
+            return false;
+        if (isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, playerId))
+            return battleState.getNumBattleDestinyDrawn(playerId) > number;
+        return effectResult.getType() == EffectResult.Type.COMPLETE_DESTINY_DRAW
+                && ((DestinyDrawCompleteResult) effectResult).getDestinyType() == DestinyType.BATTLE_DESTINY
+                && playerId.equals(effectResult.getPerformingPlayerId())
+                && !((DestinyDrawCompleteResult) effectResult).isOneOfSeveralToChooseFrom()
+                && battleState.getNumBattleDestinyDrawn(playerId) + ((DestinyDrawCompleteResult) effectResult).getNumCompletedDraws() > number;
     }
 
     /**
@@ -5702,6 +5768,18 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if the specified player just finished retrieving Force (once per retrieval, after the last card).
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player
+     * @return true or false
+     */
+    public static boolean justFinishedRetrievingForce(SwccgGame game, EffectResult effectResult, String playerId) {
+        return effectResult.getType() == EffectResult.Type.FORCE_RETRIEVAL_COMPLETED
+                && playerId.equals(effectResult.getPerformingPlayerId());
+    }
+
+    /**
      * Determines if the specified player just retrieved Force.
      * @param game the game
      * @param effectResult the effect result
@@ -5823,6 +5901,26 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.RELOCATED_TO_WEATHER_VANE) {
             PhysicalCard card = ((RelocateToWeatherVaneResult) effectResult).getCard();
             return Filters.and(filter).accepts(game, card);
+        }
+        return false;
+    }
+
+    /**
+     * Determines if an action performed by the specified player is about to modify the power of a card accepted by the filter.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player performing the action
+     * @param filter the filter
+     * @return true or false
+     */
+    public static boolean isAboutToModifyPowerBy(SwccgGame game, EffectResult effectResult, String playerId, Filterable filter) {
+        if (effectResult.getType() == EffectResult.Type.ABOUT_TO_MODIFY_POWER) {
+            AboutToModifyPowerResult aboutToModifyPowerResult = (AboutToModifyPowerResult) effectResult;
+            PhysicalCard card = aboutToModifyPowerResult.getCard();
+
+            return playerId.equals(aboutToModifyPowerResult.getPerformingPlayerId())
+                    && !aboutToModifyPowerResult.getPreventableCardEffect().isEffectOnCardPrevented(card)
+                    && Filters.and(Filters.onTable, filter).accepts(game, card);
         }
         return false;
     }

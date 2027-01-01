@@ -1,4 +1,5 @@
 package com.gempukku.swccgo.ai.models;
+import com.gempukku.swccgo.ai.common.DrawLimit;
 import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.ai.common.AiCardHelper;
 import com.gempukku.swccgo.ai.models.rando.DecisionSafety;
@@ -293,7 +294,12 @@ public abstract class HeuristicAiBase implements SwccgAiController {
         String[] actionCardIds = params.get("cardId");
         String[] actionBlueprintIds = params.get("blueprintId");
         boolean hasPreferredAction = false;
+        // The last cards of Life Force stay where they are
+        boolean noDraw = DrawLimit.leavesTooLittle(gameState, playerId);
         for (int i = 0; i < actions.length; i++) {
+            if (noDraw && DrawLimit.isDraw(getAtIndex(actionTexts, i))) {
+                continue;
+            }
             String actionText = lower(getAtIndex(actionTexts, i));
             String actionCardId = lower(getAtIndex(actionCardIds, i));
             String actionBlueprintId = lower(getAtIndex(actionBlueprintIds, i));
@@ -315,6 +321,11 @@ public abstract class HeuristicAiBase implements SwccgAiController {
             if (recentReassignment || priorReassignment) {
                 continue;
             }
+            // This card's search found nothing earlier in the game: rather pass than search, and have everyone check
+            // the Reserve Deck, again every turn
+            if (failedSearchActionTexts.contains(actionText) && failedSearchCardIds.contains(actionCardId)) {
+                continue;
+            }
             if (!blockText.isEmpty()) {
                 hasPreferredAction = true;
                 break;
@@ -334,6 +345,9 @@ public abstract class HeuristicAiBase implements SwccgAiController {
         int bestBlockedIdx = -1;
         int bestBlockedScore = Integer.MIN_VALUE;
         for (int i = 0; i < actions.length; i++) {
+            if (noDraw && hasPreferredAction && DrawLimit.isDraw(getAtIndex(actionTexts, i))) {
+                continue;
+            }
             String actionText = lower(getAtIndex(actionTexts, i));
             String actionCardId = lower(getAtIndex(actionCardIds, i));
             String actionBlueprintId = lower(getAtIndex(actionBlueprintIds, i));

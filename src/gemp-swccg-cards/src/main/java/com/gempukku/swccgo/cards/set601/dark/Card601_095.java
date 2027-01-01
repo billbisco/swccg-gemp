@@ -70,28 +70,24 @@ public class Card601_095 extends AbstractStarfighter {
 
         // Check condition(s)
         if (TriggerConditions.justTookOff(game, effectResult, self)
-                && GameConditions.isAtLocation(game, self, Filters.system)
-                && GameConditions.canUseForce(game, playerId, 2)) {
-            //TODO this shouldn't just check "do you have 2 force" just in case the costs are modified but this is a weird mechanic
-
+                && GameConditions.isAtLocation(game, self, Filters.system)) {
+            PhysicalCard currentSystem = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
             //must be able to target another system within range and an exterior site related to that system where you are intending to land
 
             Collection<PhysicalCard> systemsWithinRange = Filters.filterTopLocationsOnTable(game, Filters.canMoveToUsingHyperspeed(playerId, self, false, false, 0));
-            Collection<PhysicalCard> possibleSystems = new LinkedList<>();
             Collection<PhysicalCard> possibleDestinations = new LinkedList<>();
             for(PhysicalCard system: systemsWithinRange) {
                 if(!game.getModifiersQuerying().isProhibitedFromTarget(game.getGameState(), self, system)) {
                     Collection<PhysicalCard> sites = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.relatedSite(system), Filters.exterior_site));
-                    boolean addSystem = false;
+                    float hyperspeedCost = game.getModifiersQuerying().getMoveUsingHyperspeedCost(game.getGameState(), self, currentSystem, system, false, 0);
                     for (PhysicalCard site : sites) {
-                        //make sure it can exist there
-                        if (!game.getModifiersQuerying().isProhibitedFromTarget(game.getGameState(), self, site)) {
+                        float landingCost = game.getModifiersQuerying().getLandingCost(game.getGameState(), self, system, site, false, 0);
+                        //make sure both moves can be paid for and it can exist there
+                        if (GameConditions.canUseForce(game, playerId, hyperspeedCost + landingCost)
+                                && !game.getModifiersQuerying().isProhibitedFromTarget(game.getGameState(), self, site)) {
                             possibleDestinations.add(site);
-                            addSystem = true;
                         }
                     }
-                    if (addSystem)
-                        possibleSystems.add(system);
                 }
             }
 

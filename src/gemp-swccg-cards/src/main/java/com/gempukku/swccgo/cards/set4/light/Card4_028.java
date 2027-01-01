@@ -9,20 +9,23 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.OneOfPlayersLosesForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardToLoseFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Set: Dagobah
@@ -47,17 +50,23 @@ public class Card4_028 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
+        Filter huntersInBattle = Filters.and(Filters.opponents(self), Filters.bounty_hunter, Filters.participatingInBattle);
 
         // Check condition(s)
         if (TriggerConditions.justLost(game, effectResult, Filters.and(Filters.Rebel, Filters.abilityMoreThan(2)))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(self), Filters.bounty_hunter))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Make " + opponent + " lose 3 Force");
+            // The opponent with the bounty hunter in the battle
+            Set<String> opponents = new LinkedHashSet<String>();
+            for (PhysicalCard bountyHunter : Filters.filterActive(game, self, huntersInBattle))
+                opponents.add(bountyHunter.getOwner());
+            if (opponents.isEmpty())
+                opponents.add(game.getOpponent(playerId));
+            action.setText("Make " + (opponents.size() == 1 ? opponents.iterator().next() : "opponent") + " lose 3 Force");
             // Perform result(s)
             action.appendEffect(
-                    new LoseForceEffect(action, opponent, 3));
+                    new OneOfPlayersLosesForceEffect(action, playerId, opponents, 3));
             if (GameConditions.canSpot(game, self, Filters.Vader)) {
                 action.appendEffect(
                         new ChooseCardToLoseFromTableEffect(action, playerId, Filters.and(Filters.bounty_hunter, Filters.participatingInBattle)));

@@ -37,7 +37,7 @@ public class Achievement_in_league_with_lady_valarian_Tests {
         assertEquals("In League With Lady Valarian", row.name());
         assertEquals("You have J'Quille at the Audience Chamber and 2 or more other Whiphids on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -75,8 +75,8 @@ public class Card206_005 extends AbstractDroid {
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Take Jyn into hand.");
-            action.setActionMsg("Take Jyn info hand from Reserve Deck");
+            action.setText("Take Jyn into hand");
+            action.setActionMsg("Take Jyn into hand from Reserve Deck");
             // Perform result(s)
             action.appendEffect(
                     new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.Jyn, true));

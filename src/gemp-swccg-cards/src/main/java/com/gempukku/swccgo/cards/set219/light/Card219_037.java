@@ -39,7 +39,7 @@ public class Card219_037 extends AbstractSystem {
 
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
-        Condition condition = new OnTableCondition(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.Darksaber, Filters.attachedTo(Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.character))));
+        Condition condition = new OnTableCondition(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.character, Filters.armedWith(Filters.Darksaber)));
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new MayNotDeployToLocationModifier(self, Filters.opponents(playerOnDarkSideOfLocation), condition, Filters.here(self)));
         modifiers.add(new MayNotForceDrainAtLocationModifier(self, Filters.here(self), condition, game.getOpponent(playerOnDarkSideOfLocation)));
@@ -49,7 +49,7 @@ public class Card219_037 extends AbstractSystem {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new ForceDrainModifier(self, new HereCondition(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Mandalorian)), new ConditionEvaluator(1, 2, new HereCondition(self, Filters.Darksaber)), playerOnLightSideOfLocation));
+        modifiers.add(new ForceDrainModifier(self, new HereCondition(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Mandalorian)), new ConditionEvaluator(1, 2, new HereCondition(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Mandalorian, Filters.armedWith(Filters.Darksaber)))), playerOnLightSideOfLocation));
         return modifiers;
     }
 }

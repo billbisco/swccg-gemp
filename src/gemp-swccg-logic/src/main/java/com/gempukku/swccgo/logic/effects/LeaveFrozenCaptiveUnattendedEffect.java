@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -35,7 +36,7 @@ public class LeaveFrozenCaptiveUnattendedEffect extends AbstractSuccessfulEffect
         GameState gameState = game.getGameState();
 
         gameState.sendMessage(GameUtils.getCardLink(_escort) + " leaves 'frozen' captive " + GameUtils.getCardLink(_captive) + " 'unattended' at " + GameUtils.getCardLink(_site));
-        gameState.moveCardToLocation(_captive, _site, _captive.getOwner().equals(game.getDarkPlayer()));
+        gameState.moveCardToLocation(_captive, _site, game.getSide(_captive.getOwner()) == Side.DARK);
         //Something like this needs to be applied to fix the unattended captive no longer showing the escort
         // as a target in the UI.
         //_captive.clearTargetedCards();

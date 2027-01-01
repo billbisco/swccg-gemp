@@ -80,7 +80,7 @@ public class Card211_042 extends AbstractSite {
     }
 
     @Override
-    protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
+    protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         Filter here = Filters.here(self);
         Filter fetts = Filters.Fett;
 

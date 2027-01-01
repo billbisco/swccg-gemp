@@ -39,7 +39,7 @@ public class Achievement_gamorrean_guards_Tests {
         assertEquals("Gamorrean Guards", row.name());
         assertEquals("You win a battle in which 2 or more of your Gamorreans armed with Gamorrean Axes take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

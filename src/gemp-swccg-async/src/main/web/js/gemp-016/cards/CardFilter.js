@@ -1,3 +1,136 @@
+// Choices of the newer filters: [value sent to the server, label]. DeckBuilderFilterChoicesTests checks them against
+// the card pool, so a new species, system or characteristic on a card fails that test until it is listed here.
+var CardFilterChoices = {
+    uniqueness: [
+        ['UNIQUE', "\u2022 Unique"], ['RESTRICTED_2', "\u2022\u2022 Two"], ['RESTRICTED_3', "\u2022\u2022\u2022 Three"],
+        ['RESTRICTED_6', "\u2022\u2022\u2022\u2022\u2022\u2022 Six"], ['DOTS_2_OR_MORE', "\u2022\u2022 or more"],
+        ['DIAMOND_1', "\u25C7 One per system"], ['DIAMOND_3', "\u25C7\u25C7\u25C7 Three per system"], ['ANY_DIAMOND', "Any \u25C7"],
+        ['UNRESTRICTED', "No dot or \u25C7"]
+    ],
+    errata: [
+        ['HAS_ERRATA', "Has errata"], ['DECIPHER', "Decipher errata"], ['PLAYERS_COMMITTEE', "Players Committee errata"],
+        ['OLD_AND_NEW', "Old and new text"], ['OLD', "Older text only"], ['NO_ERRATA', "Never errata'd"]
+    ],
+    system: [
+        ['Ahch_To', "Ahch-To"], ['Ajan_Kloss', "Ajan Kloss"], ['Alderaan', "Alderaan"], ['Anoat', "Anoat"],
+        ['Aquaris', "Aquaris"], ['Bespin', "Bespin"], ['Bothawui', "Bothawui"], ['Carida', "Carida"],
+        ['Chandrila', "Chandrila"], ['Christophsis', "Christophsis"], ['Clak_dor_VII', "Clak'dor VII"],
+        ['Corellia', "Corellia"], ['Corulag', "Corulag"], ['Coruscant', "Coruscant"], ['Crait', "Crait"],
+        ['D_Qar', "D'Qar"], ['Dagobah', "Dagobah"], ['Dantooine', "Dantooine"], ['Dathomir', "Dathomir"],
+        ['Death_Star', "Death Star"], ['Death_Star_II', "Death Star II"], ['Dressel', "Dressel"], ['Endor', "Endor"],
+        ['Eriadu', "Eriadu"], ['Exegol', "Exegol"], ['Fondor', "Fondor"], ['Gall', "Gall"], ['Geonosis', "Geonosis"],
+        ['Hosnian_Prime', "Hosnian Prime"], ['Hoth', "Hoth"], ['Jabiim', "Jabiim"], ['Jakku', "Jakku"],
+        ['Jedha', "Jedha"], ['Kamino', "Kamino"], ['Kashyyyk', "Kashyyyk"], ['Kef_Bir', "Kef Bir"],
+        ['Kessel', "Kessel"], ['Kiffex', "Kiffex"], ['Kijimi', "Kijimi"], ['Kirdo_III', "Kirdo III"],
+        ['Kuat', "Kuat"], ['Lothal', "Lothal"], ['Malachor', "Malachor"], ['Malastare', "Malastare"],
+        ['Mandalore', "Mandalore"], ['Mapuzo', "Mapuzo"], ['Mon_Calamari', "Mon Calamari"], ['Mustafar', "Mustafar"],
+        ['Muunilinst', "Muunilinst"], ['Naboo', "Naboo"], ['Nal_Hutta', "Nal Hutta"], ['Nar_Shaddaa', "Nar Shaddaa"],
+        ['Ord_Mantell', "Ord Mantell"], ['Polis_Massa', "Polis Massa"], ['Raithal', "Raithal"],
+        ['Ralltiir', "Ralltiir"], ['Rendezvous_Point', "Rendezvous Point"], ['Rendili', "Rendili"],
+        ['Roche', "Roche"], ['Scarif', "Scarif"], ['Starkiller_Base', "Starkiller Base"], ['Sullust', "Sullust"],
+        ['Takodana', "Takodana"], ['Tatooine', "Tatooine"], ['Tibrin', "Tibrin"], ['Utapau', "Utapau"],
+        ['Wakeelmui', "Wakeelmui"], ['Yavin_4', "Yavin 4"]
+    ],
+    keyword: [
+        ['MARKER_1', "1st Marker"], ['MARKER_2', "2nd Marker"], ['MARKER_3', "3rd Marker"],
+        ['MARKER_4', "4th Marker"], ['MARKER_5', "5th Marker"], ['MARKER_6', "6th Marker"],
+        ['MARKER_7', "7th Marker"], ['ACCOUNTANT', "Accountant"], ['ADMIRAL', "Admiral"], ['ASSASSIN', "Assassin"],
+        ['ASTEROID', "Asteroid"], ['AT_AT_CANNON', "AT-AT Cannon"], ['AX', "Ax"], ['BANTHA', "Bantha"],
+        ['BARGE', "Barge"], ['BIKER_SCOUT', "Biker Scout"], ['BLACK_SQUADRON', "Black Squadron"],
+        ['BLACK_SUN_AGENT', "Black Sun Agent"], ['BLASTER', "Blaster"], ['BLASTER_RIFLE', "Blaster Rifle"],
+        ['BLUE_SQUADRON', "Blue Squadron"], ['BODYGUARD', "Bodyguard"], ['BOUNTY', "Bounty"],
+        ['BOUNTY_HUNTER', "Bounty Hunter"], ['BOWCASTER', "Bowcaster"], ['BRAVO_SQUADRON', "Bravo Squadron"],
+        ['CADET', "Cadet"], ['CANNON', "Cannon"], ['CANYON', "Canyon"], ['CAPTAIN', "Captain"],
+        ['CLONE_TROOPER', "Clone Trooper"], ['CLOUD_CITY_LOCATION', "Cloud City Location"],
+        ['CLOUD_CITY_TROOPER', "Cloud City Trooper"], ['CLOUD_SECTOR', "Cloud Sector"], ['COMMANDER', "Commander"],
+        ['CORUSCANT_GUARD', "Coruscant Guard"], ['CRIMSON_DAWN', "Crimson Dawn"], ['CRUISER', "Cruiser"],
+        ['DEATH_SQUADRON', "Death Squadron"], ['DEATH_STAR_TROOPER', "Death Star Trooper"],
+        ['DEATH_TROOPER', "Death Trooper"], ['DEJARIK', "Dejarik"], ['DESERT', "Desert"], ['DEWBACK', "Dewback"],
+        ['DFS_SQUADRON', "DFS Squadron"], ['DH17_BLASTER', "DH-17 Blaster"], ['DOCKING_BAY', "Docking Bay"],
+        ['DROID_CONTROL_SHIP', "Droid Control Ship"], ['DROIDSMITH', "Droidsmith"],
+        ['ECHO_BASE_TROOPER', "Echo Base Trooper"], ['ELECTROPOLE', "Electropole"], ['ENCLOSED', "Enclosed"],
+        ['EOPIE', "Eopie"], ['EWOK_VEHICLE', "Ewok Vehicle"], ['EWOK_WEAPON', "Ewok Weapon"], ['FAMBAA', "Fambaa"],
+        ['FARM', "Farm"], ['FEMALE', "Female"], ['FORCE_PIKE', "Force Pike"], ['FOREST', "Forest"],
+        ['FUSION_GENERATOR', "Fusion Generator"], ['GAMBLER', "Gambler"], ['GANGSTER', "Gangster"],
+        ['GAS_MINER', "Gas Miner"], ['GENERAL', "General"], ['GOLD_SQUADRON', "Gold Squadron"],
+        ['GRAY_SQUADRON', "Gray Squadron"], ['GREEN_SQUADRON', "Green Squadron"], ['GUARD', "Guard"],
+        ['GUNNER', "Gunner"], ['HANDMAIDEN', "Handmaiden"], ['HEROIC', "Heroic"], ['HOLOGRAM', "Hologram"],
+        ['HOLOSITE', "Holosite"], ['IMPERIAL_COUNCIL_MEMBER', "Imperial Council member"],
+        ['IMPERIAL_REMNANT', "Imperial Remnant"], ['IMPERIAL_TROOPER_GUARD', "Imperial Trooper Guard"],
+        ['INFANTRY_BATTLE_DROID', "Infantry Battle Droid"], ['INFORMATION_BROKER', "Information Broker"],
+        ['INQUISITOR', "Inquisitor"], ['INSURGENT', "Insurgent"], ['ION_CANNON', "Ion Cannon"],
+        ['ISB_AGENT', "ISB Agent"], ['JABBAS_PALACE_SITE', "Jabba's Palace Site"], ['JAWA_WEAPON', "Jawa Weapon"],
+        ['JEDI_COUNCIL_MEMBER', "Jedi Council Member"], ['JEDI_SURVIVOR', "Jedi Survivor"],
+        ['JEDI_TEST_1', "Jedi Test #1"], ['JEDI_TEST_2', "Jedi Test #2"], ['JEDI_TEST_3', "Jedi Test #3"],
+        ['JEDI_TEST_4', "Jedi Test #4"], ['JEDI_TEST_5', "Jedi Test #5"], ['JEDI_TEST_6', "Jedi Test #6"],
+        ['JUNGLE', "Jungle"], ['KAADU', "Kaadu"], ['KNIGHT_OF_REN', "Knight of Ren"], ['LANDSPEEDER', "Landspeeder"],
+        ['LASER_CANNON', "Laser Cannon"], ['LEADER', "Leader"], ['LIGHTSABER', "Lightsaber"],
+        ['MAGNAGUARD', "MagnaGuard"], ['MAZS_CASTLE_LOCATION', "Maz's Castle Location"],
+        ['MEDIUM_TRANSPORT', "Medium Transport"], ['MERCENARY', "Mercenary"], ['MINE', "Mine"], ['MINER', "Miner"],
+        ['MISSILE', "Missile"], ['MOFF', "Moff"], ['MUSICIAN', "Musician"], ['NO_HYPERDRIVE', "No Hyperdrive"],
+        ['OBSIDIAN_SQUADRON', "Obsidian Squadron"], ['OFFICER_BATTLE_DROID', "Officer Battle Droid"],
+        ['ONYX_SQUADRON', "Onyx Squadron"], ['OPERATIVE', "Operative"], ['PADAWAN', "Padawan"],
+        ['PARASITE', "Parasite"], ['PHOENIX_SQUADRON', "Phoenix Squadron"], ['PIRATE', "Pirate"], ['PIT', "Pit"],
+        ['PRISON', "Prison"], ['PROTON_TORPEDOES', "Proton Torpedoes"], ['RECRUIT', "Recruit"],
+        ['RED_SQUADRON', "Red Squadron"], ['REFINERY', "Refinery"], ['RESISTANCE_AGENT', "Resistance Agent"],
+        ['RIFLE', "Rifle"], ['ROGUE_SQUADRON', "Rogue Squadron"], ['RONTO', "Ronto"], ['ROYAL_GUARD', "Royal Guard"],
+        ['ROYAL_NABOO_SECURITY', "Royal Naboo Security Officer"], ['SABER_SQUADRON', "Saber Squadron"],
+        ['SANDCRAWLER', "Sandcrawler"], ['SANDCRAWLER_SITE', "Sandcrawler site"], ['SANDSPEEDER', "Sandspeeder"],
+        ['SANDTROOPER', "Sandtrooper"], ['SCAVENGER', "Scavenger"], ['SCIMITAR_SQUADRON', "Scimitar Squadron"],
+        ['SCOUNDREL', "Scoundrel"], ['SCOUT', "Scout"], ['SCYTHE_SQUADRON', "Scythe Squadron"],
+        ['SECURITY_BATTLE_DROID', "Security Battle Droid"], ['SEEKER', "Seeker"], ['SENATOR', "Senator"],
+        ['SHIP_DOCKING_CAPABILITY', "Ship-docking Capability"], ['SITH_APPRENTICE', "Sith Apprentice"],
+        ['SKIFF', "Skiff"], ['SKYWALKER', "Skywalker"], ['SLAVE', "Slave"], ['SLAVER', "Slaver"],
+        ['SMUGGLER', "Smuggler"], ['SNOWSPEEDER', "Snowspeeder"], ['SNOWTROOPER', "Snowtrooper"],
+        ['SPACEPORT_SITE', "Spaceport Site"], ['SPEEDER', "Speeder"], ['SPICE_RUNNER', "Spice runner"],
+        ['SPY', "Spy"], ['STORMTROOPER', "Stormtrooper"], ['SWAMP', "Swamp"], ['SWOOP', "Swoop"],
+        ['TAUNTAUN', "Tauntaun"], ['TAX_COLLECTOR', "Tax Collector"], ['THEED_PALACE_SITE', "Theed Palace Site"],
+        ['THIEF', "Thief"], ['TRACTOR_BEAM', "Tractor Beam"], ['TRADE_FEDERATION', "Trade Federation"],
+        ['TRANSPORT_SHIP', "Transport ship"], ['TROOPER', "Trooper"], ['TURBOLASER_BATTERY', "Turbolaser Battery"],
+        ['UWING', "U-Wing"], ['UTINNI_EFFECT_THAT_RETRIEVES_FORCE', "Utinni Effect that retrieves Force"],
+        ['VADERS_CASTLE_SITE', "Vader's Castle Site"], ['VIBRO_AX', "Vibro-Ax"], ['WAMPA', "Wampa"],
+        ['WAR_ROOM', "War Room"], ['XIZORS_PALACE_SITE', "Xizor's Palace Site"]
+    ],
+    species: [
+        ['ABEDNEDO', "Abednedo"], ['ABYSSIN', "Abyssin"], ['ADVOSZE', "Advosze"], ['ALDERAANIAN', "Alderaanian"],
+        ['AMANIN', "Amanin"], ['ANX', "Anx"], ['ANZATI', "Anzati"], ['ANZELLAN', "Anzellan"],
+        ['AQUALISH', "Aqualish"], ['ARCONA', "Arcona"], ['ARDENNIAN', "Ardennian"], ['BALOSAR', "Balosar"],
+        ['BARAGWIN', "Baragwin"], ['BESALISK', "Besalisk"], ['BITH', "Bith"], ['BOTHAN', "Bothan"],
+        ['BRIZZIT', "Brizzit"], ['CEREAN', "Cerean"], ['CHADRAFAN', "Chadra-Fan"], ['CHAGRIAN', "Chagrian"],
+        ['CHEVIN', "Chevin"], ['CHISS', "Chiss"], ['CHORINIAN', "Chorinian"], ['CLAWDITE', "Clawdite"],
+        ['CORELLIAN', "Corellian"], ['CROLUTE', "Crolute"], ['DATHOMIRIAN', "Dathomirian"], ['DEFEL', "Defel"],
+        ['DELPHIDIAN', "Delphidian"], ['DEVARONIAN', "Devaronian"], ['DOWUTIN', "Dowutin"], ['DRABATAN', "Drabatan"],
+        ['DRESSELIAN', "Dresselian"], ['DUG', "Dug"], ['DUROS', "Duros"], ['ELOM', "Elom"], ['EWOK', "Ewok"],
+        ['FALLEEN', "Falleen"], ['FLORN_LAMPROID', "Florn Lamproid"], ['GABDORIN', "Gabdorin"],
+        ['GAMORREAN', "Gamorrean"], ['GAND', "Gand"], ['GLEE_ANSELMIAN', "Glee Anselmian"], ['GOTAL', "Gotal"],
+        ['GRAN', "Gran"], ['GRINDALID', "Grindalid"], ['GUNGAN', "Gungan"], ['HNEMTHE', "H'nemthe"],
+        ['HARCH', "Harch"], ['HOOVER', "Hoover"], ['HUTT', "Hutt"], ['HYLOBON', "Hylobon"],
+        ['IMROOSIAN', "Imroosian"], ['IMZIG', "Imzig"], ['ISHI_TIB', "Ishi Tib"], ['ITHORIAN', "Ithorian"],
+        ['JAWA', "Jawa"], ['KEL_DOR', "Kel Dor"], ['KITONAK', "Kitonak"], ['KLATOOINIAN', "Klatooinian"],
+        ['KOWAKIAN', "Kowakian"], ['KUBAZ', "Kubaz"], ['LASAT', "Lasat"], ['LEPI', "Lepi"], ['LOBEL', "Lobel"],
+        ['LUTRILLIAN', "Lutrillian"], ['MAKURTH', "Makurth"], ['MANDALORIAN', "Mandalorian"],
+        ['MIRIALAN', "Mirialan"], ['MON_CALAMARI', "Mon Calamari"], ['MORSEERIAN', "Morseerian"], ['MUUN', "Muun"],
+        ['MYTHROL', "Mythrol"], ['NAUTOLAN', "Nautolan"], ['NEIMOIDIAN', "Neimoidian"], ['NIKTO', "Nikto"],
+        ['NIMBANEL', "Nimbanel"], ['NOGHRI', "Noghri"], ['ORTOLAN', "Ortolan"], ['PALOWICK', "Pa'lowick"],
+        ['PACITHHIP', "Pacithhip"], ['QIRAASH', "Qiraash"], ['QUARREN', "Quarren"], ['QUORSAV', "Quor'sav"],
+        ['RANAT', "Ranat"], ['RODIAN', "Rodian"], ['SAKIYAN', "Sakiyan"], ['SARKAN', "Sarkan"], ['SAURIN', "Saurin"],
+        ['SHAWDA_UBB', "Shawda Ubb"], ['SHISTAVANEN', "Shistavanen"], ['SICSIX', "Sic-Six"], ['SINITEEN', "Siniteen"],
+        ['SKAKOAN', "Skakoan"], ['SKRILLING', "Skrilling"], ['SNIVVIAN', "Snivvian"], ['SULLUSTAN', "Sullustan"],
+        ['SWOKES_SWOKES', "Swokes Swokes"], ['TALZ', "Talz"], ['TERRELIAN_JANGO_JUMPER', "Terrelian Jango Jumper"],
+        ['TOGRUTA', "Togruta"], ['TOYDARIAN', "Toydarian"], ['TRANDOSHAN', "Trandoshan"],
+        ['TUSKEN_RAIDER', "Tusken Raider"], ['TWILEK', "Twi'lek"], ['UGNAUGHT', "Ugnaught"], ['VUVRIAN', "Vuvrian"],
+        ['WEEQUAY', "Weequay"], ['WHIPHID', "Whiphid"], ['WOL_CABBASSHITE', "Wol Cabbasshite"],
+        ['WOOKIEE', "Wookiee"], ['XEXTO', "Xexto"], ['YAMRII', "Yam'rii"], ['YARKORA', "Yarkora"],
+        ['YUZZUM', "Yuzzum"]
+    ]
+};
+
+// Newer number filters: [id and request name, label, highest value]
+var CardFilterNumbers = [
+    ['lightForce', "Light&nbsp;icons", 3], ['darkForce', "Dark&nbsp;icons", 3],
+    ['politics', "Politics", 5], ['ferocity', "Ferocity", 4], ['parsec', "Parsec", 13]
+];
+
 var CardFilter = Class.extend({
     clearCollectionFunc:null,
     addCardFunc:null,
@@ -139,10 +272,12 @@ var CardFilter = Class.extend({
             slide:function (event, ui) {
                 that.start = 0;
                 that.count = ui.value;
+                $(ui.handle).attr("aria-valuenow", ui.value);
                 that.getCollection();
             }
         });
 
+        $(".ui-slider-handle", this.countSlider).attr({role: "slider", "aria-label": "Cards on a page", "aria-valuemin": 4, "aria-valuemax": 40, "aria-valuenow": 12});
         this.pageDiv.append(this.previousPageBut);
         this.pageDiv.append(this.nextPageBut);
         this.pageDiv.append(this.countSlider);
@@ -160,18 +295,72 @@ var CardFilter = Class.extend({
         this.formatLabel = $("<label for='formatSelect' class='filterLabel'>Format:</label>");
         this.formatSelect = $("<select id='formatSelect' class='filterInput'>"
             + "<option value='anything_goes' selected='selected'>Anything Goes</option>"
-            + "<option value='all'>All</option>"
+            + "<option value='all' data-first data-note='Every card once, with its current text.'>All current cards</option>"
             + "<option value='open'>Open</option>"
-            + "<option value='open_no_shields'>Open (no shields)</option>"
+            + "<option value='open_no_shields' data-family='Current play' data-wiki='Open (no shields)' data-note='Open, without Defensive Shields (cards that wait beside the deck).'>Open (no shields)</option>"
             + "<option value='open_no_shields_no_virtual'>Open (no shields / no v-cards)</option>"
             + "<option value='open_no_episodevii'>Open (no Episode VII)</option>"
             + "<option value='classic'>Classic</option>"
             + "<option value='classic_no_virtual'>Classic (no virtual cards)</option>"
             + "<option value='classic_no_virtual_m'>Classic (no virtual cards) (Modified)</option>"
             + "<option value='jawa'>Jawa</option>"
+            + "<option value='ewok'>Ewok</option>"
             + "<option value='legacy'>Legacy</option>"
             //+ "<option value='limited_resources'>Limited Resources</option>"
-            + "<option value='premiere_set3'>Premiere - Virtual Set 3</option>"
+            + "<option value='premiere_set3'>Premiere to Virtual Set 3</option>"
+            + "<option value='premiere_reflections_gold'>Premiere - Reflections Gold</option>"
+            + "<option value='reflections_gold_original'>Reflections Gold Original (2001 playtest)</option>"
+            + "<option value='premiere_ovs1'>Premiere - Original VS1</option>"
+            + "<option value='premiere_ovs2'>Premiere - Original VS2</option>"
+            + "<option value='premiere_ovs3'>Premiere - Original VS3</option>"
+            + "<option value='premiere_ovs4'>Premiere - Original VS4</option>"
+            + "<option value='premiere_ovs5'>Premiere - Original VS5</option>"
+            + "<option value='premiere_ovs6'>Premiere - Original VS6</option>"
+            + "<option value='premiere_ovs7'>Premiere - Original VS7</option>"
+            + "<option value='premiere_ovs8'>Premiere - Original VS8</option>"
+            + "<option value='premiere_ovs9'>Premiere - Original VS9</option>"
+            + "<option value='premiere_ovs10'>Premiere - Original VS10</option>"
+            + "<option value='premiere_ovs11'>Premiere - Original VS11</option>"
+            + "<option value='premiere_ovs12'>Premiere - Original VS12</option>"
+            + "<option value='premiere_ovs13'>Premiere - Original VS13</option>"
+            + "<option value='premiere_ovs14'>Premiere - Original VS14</option>"
+            + "<option value='premiere_ovs15'>Premiere - Original VS15</option>"
+            + "<option value='premiere_ovs16'>Premiere - Original VS16</option>"
+            + "<option value='premiere_ovs17'>Premiere - Original VS17</option>"
+            + "<option value='premiere_block_6_1'>Premiere - Virtual Block 6.1</option>"
+            + "<option value='premiere_block_7_1'>Premiere - Virtual Block 7.1</option>"
+            + "<option value='premiere_block_7_3'>Premiere - Virtual Block 7.3</option>"
+            + "<option value='premiere_block_8_2'>Premiere - Virtual Block 8.2</option>"
+            + "<option value='premiere_block_8_3'>Premiere - Virtual Block 8.3</option>"
+            + "<option value='premiere_block_9_1'>Premiere - Virtual Block 9.1</option>"
+            + "<option value='premiere_vs0'>Premiere - Virtual Set 0</option>"
+            + "<option value='premiere_vs1'>Premiere - Virtual Set 1</option>"
+            + "<option value='premiere_vs2'>Premiere - Virtual Set 2</option>"
+            + "<option value='premiere_vs3'>Premiere - Virtual Set 3</option>"
+            + "<option value='premiere_vs4'>Premiere - Virtual Set 4</option>"
+            + "<option value='premiere_vs5'>Premiere - Virtual Set 5</option>"
+            + "<option value='premiere_vs6'>Premiere - Virtual Set 6</option>"
+            + "<option value='premiere_vs7'>Premiere - Virtual Set 7</option>"
+            + "<option value='premiere_vs8'>Premiere - Virtual Set 8</option>"
+            + "<option value='premiere_vs9'>Premiere - Virtual Set 9</option>"
+            + "<option value='premiere_vs10'>Premiere - Virtual Set 10</option>"
+            + "<option value='premiere_vs11'>Premiere - Virtual Set 11</option>"
+            + "<option value='premiere_vs12'>Premiere - Virtual Set 12</option>"
+            + "<option value='premiere_vs13'>Premiere - Virtual Set 13</option>"
+            + "<option value='premiere_vs14'>Premiere - Virtual Set 14</option>"
+            + "<option value='premiere_vs15'>Premiere - Virtual Set 15</option>"
+            + "<option value='premiere_vs16'>Premiere - Virtual Set 16</option>"
+            + "<option value='premiere_vs17'>Premiere - Virtual Set 17</option>"
+            + "<option value='premiere_vs18'>Premiere - Virtual Set 18</option>"
+            + "<option value='premiere_vs19'>Premiere - Virtual Set 19</option>"
+            + "<option value='premiere_vs20'>Premiere - Virtual Set 20</option>"
+            + "<option value='premiere_vs21'>Premiere - Virtual Set 21</option>"
+            + "<option value='premiere_vs22'>Premiere - Virtual Set 22</option>"
+            + "<option value='premiere_vs23'>Premiere - Virtual Set 23</option>"
+            + "<option value='premiere_vs24'>Premiere - Virtual Set 24</option>"
+            + "<option value='premiere_vs25'>Premiere - Virtual Set 25</option>"
+            + "<option value='premiere_vs26'>Premiere - Virtual Set 26</option>"
+            + "<option value='premiere_vs27'>Premiere - Virtual Set 27</option>"
             + "<option value='open_no_virtual'>Decipher Cards Only</option>"
             + "<option value='open_no_virtual_m'>Decipher Cards Only (Modified)</option>"
             + "<option value='premiere_tatooine'>Premiere - Tatooine</option>"
@@ -194,69 +383,9 @@ var CardFilter = Class.extend({
             + "</select>");
 
         this.setLabel = $("<label for='setSelect' class='filterLabel'>Set:</label>");
+        // the sets come from the server (setPicker.js)
         this.setSelect = $("<select id='setSelect' class='filterInput'>"
             + "<option value='' selected='selected'>All</option>"
-            + "<option value='1'>Premiere</option>"
-            + "<option value='101'>Premiere 2-Player</option>"
-            + "<option value='102'>Jedi Pack</option>"
-            + "<option value='103'>Rebel Leader</option>"
-            + "<option value='2'>A New Hope</option>"
-            + "<option value='3'>Hoth</option>"
-            + "<option value='104'>ESB 2-Player</option>"
-            + "<option value='4'>Dagobah</option>"
-            + "<option value='105'>1st Anthology</option>"
-            + "<option value='5'>Cloud City</option>"
-            + "<option value='6'>Jabba's Palace</option>"
-            + "<option value='106'>Sealed Deck</option>"
-            + "<option value='107'>2nd Anthology</option>"
-            + "<option value='7'>Special Edition</option>"
-            + "<option value='108'>Enhanced Premiere Pack</option>"
-            + "<option value='8'>Endor</option>"
-            + "<option value='109'>Enhanced Cloud City</option>"
-            + "<option value='110'>Enhanced Jabba's Palace</option>"
-            + "<option value='111'>3rd Anthology</option>"
-            + "<option value='9'>Death Star II</option>"
-            + "<option value='112'>Jabba's Palace Sealed Deck</option>"
-            + "<option value='10'>Reflections II</option>"
-            + "<option value='11'>Tatooine</option>"
-            + "<option value='12'>Coruscant</option>"
-            + "<option value='13'>Reflections III</option>"
-            + "<option value='14'>Theed Palace</option>"
-            + "<option value='15'>Reflections Gold</option>"
-            + "<option value='200'>Set 0</option>"
-            + "<option value='201'>Set 1</option>"
-            + "<option value='202'>Set 2</option>"
-            + "<option value='203'>Set 3</option>"
-            + "<option value='204'>Set 4</option>"
-            + "<option value='205'>Set 5</option>"
-            + "<option value='206'>Set 6</option>"
-            + "<option value='207'>Set 7</option>"
-            + "<option value='208'>Set 8</option>"
-            + "<option value='209'>Set 9</option>"
-            + "<option value='210'>Set 10</option>"
-            + "<option value='211'>Set 11</option>"
-            + "<option value='212'>Set 12</option>"
-            + "<option value='213'>Set 13</option>"
-            + "<option value='214'>Set 14</option>"
-            + "<option value='215'>Set 15</option>"
-            + "<option value='216'>Set 16</option>"
-            + "<option value='217'>Set 17</option>"
-            + "<option value='218'>Set 18</option>"
-            + "<option value='219'>Set 19</option>"
-            + "<option value='220'>Set 20</option>"
-            + "<option value='221'>Set 21</option>"
-            + "<option value='222'>Set 22</option>"
-            + "<option value='223'>Set 23</option>"
-            + "<option value='224'>Set 24</option>"
-            + "<option value='225'>Set 25</option>"
-            + "<option value='226'>Set 26</option>"
-            + "<option value='227'>Set 27</option>"
-            + "<option value='301'>Virtual Premium Set</option>"
-            + "<option value='601'>Legacy</option>"
-            + "<option value='legacy_versions'>Legacy (pre-errata versions)</option>"
-            + "<option value='text_states'>Older card texts (printed / Decipher errata)</option>"
-            //+ "<option value='401'>Dream Cards</option>"
-            + "<option value='501'>Playtesting</option>"
             + "</select>");
 
         this.cardTypeLabel = $("<label for='cardTypeSelect' class='filterLabel'>Card&nbsp;type:</label>");
@@ -359,21 +488,36 @@ var CardFilter = Class.extend({
             + "<option value='name,set,cardType' selected='selected'>Title</option>"
             + "<option value='cardCategory,name,set'>Card category</option>"
             + "<option value='cardType,name,set'>Card type</option>"
+            + "<option value='set,name'>Set</option>"
+            + "<option value='destiny,name,set'>Destiny (high first)</option>"
+            + "<option value='power,name,set'>Power (high first)</option>"
+            + "<option value='ability,name,set'>Ability (high first)</option>"
+            + "<option value='deploy,name,set'>Deploy cost (low first)</option>"
             + "</select>");
 
         this.nameLabel = $("<label for='nameInput' class='filterLabel'>Title&nbsp;contains:</label>");
-        this.nameInput = $("<input id='nameInput' type='text' maxlength='100' class='filterInput' style='width: 250px;'>");
+        this.nameInput = $("<input id='nameInput' type='text' title='Finds cards with all of these words. Use &quot;quotes&quot; for an exact phrase.' maxlength='100' class='filterInput' style='width: 250px;'>");
 
         this.loreLabel = $("<label for='loreInput' class='filterLabel'>Lore&nbsp;contains:</label>");
-        this.loreInput = $("<input id='loreInput' type='text' maxlength='100' class='filterInput' style='width: 250px;'>");
+        this.loreInput = $("<input id='loreInput' type='text' title='Finds cards with all of these words. Use &quot;quotes&quot; for an exact phrase.' maxlength='100' class='filterInput' style='width: 250px;'>");
 
         this.gametextLabel = $("<label for='gametextInput' class='filterLabel'>Gametext&nbsp;contains:</label>");
-        this.gametextInput = $("<input id='gametextInput' type='text' maxlength='100' class='filterInput' style='width: 250px;'>");
+        this.gametextInput = $("<input id='gametextInput' type='text' title='Finds cards with all of these words. Use &quot;quotes&quot; for an exact phrase.' maxlength='100' class='filterInput' style='width: 250px;'>");
 
         this.iconLabel = $("<label for='iconSelect' class='filterLabel'>Icon:</label>");
-        this.iconSelect = $("<select id='iconSelect' class='filterInput'>"
+        var iconOptions = ""
             + "<option value='' selected='selected'>(Not specified)</option>"
             + "<option value='A_NEW_HOPE'>A New Hope</option>"
+            + "<option value='LEGACY_BLOCK_1'>Block 1 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_2'>Block 2 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_3'>Block 3 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_4'>Block 4 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_5'>Block 5 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_6'>Block 6 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_7'>Block 7 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_8'>Block 8 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_9'>Block 9 (Legacy)</option>"
+            + "<option value='LEGACY_BLOCK_D'>Block D (Legacy)</option>"
             + "<option value='CLONE_ARMY'>Clone Army</option>"
             + "<option value='CLOUD_CITY'>Cloud City</option>"
             + "<option value='CORUSCANT'>Coruscant</option>"
@@ -393,6 +537,7 @@ var CardFilter = Class.extend({
             + "<option value='MAINTENANCE'>Maintenance</option>"
             + "<option value='MOBILE'>Mobile</option>"
             + "<option value='NAV_COMPUTER'>Nav Computer</option>"
+            + "<option value='NEW_REPUBLIC'>New Republic</option>"
             + "<option value='PERMANENT_WEAPON'>Permanent Weapon</option>"
             + "<option value='PILOT'>Pilot</option>"
             + "<option value='PLANET'>Planet</option>"
@@ -400,9 +545,11 @@ var CardFilter = Class.extend({
             + "<option value='PRESENCE'>Presence</option>"
             + "<option value='REFLECTIONS_II'>Reflections II</option>"
             + "<option value='REFLECTIONS_III'>Reflections III</option>"
+            + "<option value='REFLECTIONS_GOLD'>Reflections Gold</option>"
             + "<option value='REPUBLIC'>Republic</option>"
             + "<option value='RESISTANCE'>Resistance</option>"
             + "<option value='SCOMP_LINK'>Scomp Link</option>"
+            + "<option value='SCOUNDREL'>Scoundrel</option>"
             + "<option value='SELECTIVE_CREATURE'>Selective Creature</option>"
             + "<option value='SEPARATIST'>Separatist</option>"
             + "<option value='SKYWALKER'>Skywalker</option>"
@@ -435,6 +582,8 @@ var CardFilter = Class.extend({
             + "<option value='VIRTUAL_SET_26'>Set 26</option>"
             + "<option value='VIRTUAL_SET_27'>Set 27</option>"
             + "<option value='VIRTUAL_SET_P'>Set P</option>"
+            + "<option value='SETUP'>Setup</option>"
+            + "<option value='SIDIOUS'>Sidious</option>"
             + "<option value='SPACE'>Space</option>"
             + "<option value='SPECIAL_EDITION'>Special Edition</option>"
             + "<option value='STARSHIP_SITE'>Starship Site</option>"
@@ -446,11 +595,11 @@ var CardFilter = Class.extend({
             + "<option value='VADER'>Vader</option>"
             + "<option value='VEHICLE_SITE'>Vehicle Site</option>"
             + "<option value='VIRTUAL_DEFENSIVE_SHIELD'>Virtual Defensive Shield</option>"
-            + "<option value='WARRIOR'>Warrior</option>"
-            + "</select>");
+            + "<option value='WARRIOR'>Warrior</option>";
+        this.iconSelect = $("<select id='iconSelect' class='filterInput filterChoice'>" + iconOptions + "</select>");
 
         this.personaLabel = $("<label for='personaSelect' class='filterLabel'>Persona:</label>");
-        this.personaSelect = $("<select id='personaSelect' class='filterInput'>"
+        this.personaSelect = $("<select id='personaSelect' class='filterInput filterChoice'>"
             + "<option value='' selected='selected'>(Not specified)</option>"
             + "<option value='_4_LOM'>4-LOM</option>"
             + "<option value='ACKBAR'>Ackbar</option>"
@@ -650,26 +799,33 @@ var CardFilter = Class.extend({
         this.resetAdvancedFiltersButton = $("<button id='resetAdvancedFiltersButton' class='ui-button-icon-primary'>Reset advanced filters only</button>")
         this.resetAllFiltersButton = $("<button id='resetAllFiltersButton' class='ui-button-icon-primary'>Reset all filters</button>")
 
-        var filterTable = $("<table id='filterTable' />");
-        // Shared-search pilot449: public read-only lookup, preserving builder context.
-        if (typeof window !== 'undefined' && /\/deckBuild\.html$/.test(window.location.pathname)) {
-            var sharedPilotWindow = null;
-            var sharedPilotLink = $("<a href='searchPilot.html' id='sharedSearchPilot449' style='color:#8fc8ff'>Symbols, uniqueness &amp; decklists (pilot)</a>");
-            sharedPilotLink.click(function (event) {
-                event.preventDefault();
-                var sharedPilotUrl = new URL('searchPilot.html', window.location.href);
-                var existingTitle = $('#nameInput').val();
-                if (existingTitle) sharedPilotUrl.searchParams.set('sp_text', existingTitle);
-                sharedPilotWindow = window.open(sharedPilotUrl.href, 'swccgSharedSearchPilot449');
-            });
-            window.addEventListener('message', function (event) {
-                if (event.origin !== window.location.origin || event.source !== sharedPilotWindow || !sharedPilotWindow) return;
-                if (!event.data || event.data.type !== 'swccg-search-pilot-title' || typeof event.data.title !== 'string') return;
-                if (!event.data.title.trim() || event.data.title.length > 120) return;
-                $('#nameInput').val(event.data.title).change();
-            });
-        }
+        var label = function (id, text) {
+            return "<label for='" + id + "' class='filterLabel'>" + text + ":</label>";
+        };
+        var choiceCells = function (name, text) {
+            var options = "<option value='' selected='selected'>All</option>";
+            for (var i = 0; i < CardFilterChoices[name].length; i++)
+                options += "<option value='" + CardFilterChoices[name][i][0] + "'>" + CardFilterChoices[name][i][1] + "</option>";
+            return "<td>" + label(name + 'Select', text) + "</td><td><select id='" + name + "Select' class='filterInput filterChoice'>" + options + "</select></td>";
+        };
+        var numberCells = function (number) {
+            var name = number[0];
+            return "<td>" + label(name + 'CompareSelect', number[1]) + "</td><td><select id='" + name + "CompareSelect' class='filterInput'>"
+                + "<option value='' selected='selected'>Any</option>"
+                + "<option value='EQUALS'>=</option>"
+                + "<option value='GREATER_THAN'>&gt;</option>"
+                + "<option value='GREATER_THAN_OR_EQUAL_TO'>&gt;=</option>"
+                + "<option value='LESS_THAN'>&lt;</option>"
+                + "<option value='LESS_THAN_OR_EQUAL_TO'>&lt;=</option>"
+                + "</select><input id='" + name + "ValueInput' type='number' min='0' max='" + number[2] + "' class='filterInput' style='width: 30px;'></td>";
+        };
+        // Ids of the newer fields, for the reset buttons, the triggers and the pack/box state
+        var newerSelects = '#uniquenessSelect, #errataSelect, #systemSelect, #keywordSelect, #speciesSelect, #secondIconSelect';
+        var newerCompares = CardFilterNumbers.map(function (n) { return '#' + n[0] + 'CompareSelect'; }).join(', ');
+        var newerValues = CardFilterNumbers.map(function (n) { return '#' + n[0] + 'ValueInput'; }).join(', ');
+        var newerFields = ', ' + newerSelects + ', ' + newerCompares + ', ' + newerValues;
 
+        var filterTable = $("<table id='filterTable' />");
         filterTable.append('<tr><td>' + this.productLabel[0].outerHTML + '</td><td>' + this.productSelect[0].outerHTML + '</td><td>'
                                       + this.rarityLabel[0].outerHTML + '</td><td>' + this.raritySelect[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.sideLabel[0].outerHTML + '</td><td>' + this.sideSelect[0].outerHTML + '</td><td>'
@@ -681,21 +837,31 @@ var CardFilter = Class.extend({
         filterTable.append('<tr><td>' + this.nameLabel[0].outerHTML + '</td><td colspan="3">' + this.nameInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.loreLabel[0].outerHTML + '</td><td colspan="3">' + this.loreInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.gametextLabel[0].outerHTML + '</td><td colspan="3">' + this.gametextInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.iconLabel[0].outerHTML + '</td><td>' + this.iconSelect[0].outerHTML + '</td><td>'
-                            + this.destinyLabel[0].outerHTML + '</td><td>' + this.destinyCompareSelect[0].outerHTML + this.destinyValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.personaLabel[0].outerHTML + '</td><td>' + this.personaSelect[0].outerHTML + '</td><td>'
-                            + this.powerLabel[0].outerHTML + '</td><td>' + this.powerCompareSelect[0].outerHTML + this.powerValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.abilityLabel[0].outerHTML + '</td><td>' + this.abilityCompareSelect[0].outerHTML + this.abilityValueInput[0].outerHTML
-                            + '</td><td>' + this.deployLabel[0].outerHTML + '</td><td>' + this.deployCompareSelect[0].outerHTML + this.deployValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.forfeitLabel[0].outerHTML + '</td><td>' + this.forfeitCompareSelect[0].outerHTML + this.forfeitValueInput[0].outerHTML
-                            + '</td><td>' + this.armorLabel[0].outerHTML + '</td><td>' + this.armorCompareSelect[0].outerHTML + this.armorValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.defenseValueLabel[0].outerHTML + '</td><td>' + this.defenseValueCompareSelect[0].outerHTML + this.defenseValueValueInput[0].outerHTML
-                            + '</td><td>' + this.maneuverLabel[0].outerHTML + '</td><td>' + this.maneuverCompareSelect[0].outerHTML + this.maneuverValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.hyperspeedLabel[0].outerHTML + '</td><td>' + this.hyperspeedCompareSelect[0].outerHTML + this.hyperspeedValueInput[0].outerHTML
-                            + '</td><td>' + this.landspeedLabel[0].outerHTML + '</td><td>' + this.landspeedCompareSelect[0].outerHTML + this.landspeedValueInput[0].outerHTML + '</td></tr>');
+        // Every filter is always shown: the lists first, then the numbers
+        filterTable.append("<tr>" + choiceCells('uniqueness', "Uniqueness") + choiceCells('errata', "Errata") + "</tr>");
+        filterTable.append("<tr>" + choiceCells('system', "System") + choiceCells('species', "Species") + "</tr>");
+        filterTable.append("<tr>" + choiceCells('keyword', "Characteristic") + "<td>" + this.personaLabel[0].outerHTML + "</td><td>" + this.personaSelect[0].outerHTML + "</td></tr>");
+        filterTable.append("<tr><td>" + this.iconLabel[0].outerHTML + "</td><td>" + this.iconSelect[0].outerHTML + "</td><td>"
+                            + label('secondIconSelect', "And&nbsp;icon") + "</td><td><select id='secondIconSelect' class='filterInput filterChoice'>" + iconOptions + "</select></td></tr>");
+        filterTable.append('<tr><td>' + this.destinyLabel[0].outerHTML + '</td><td>' + this.destinyCompareSelect[0].outerHTML + this.destinyValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.powerLabel[0].outerHTML + '</td><td>' + this.powerCompareSelect[0].outerHTML + this.powerValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.abilityLabel[0].outerHTML + '</td><td>' + this.abilityCompareSelect[0].outerHTML + this.abilityValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.deployLabel[0].outerHTML + '</td><td>' + this.deployCompareSelect[0].outerHTML + this.deployValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.forfeitLabel[0].outerHTML + '</td><td>' + this.forfeitCompareSelect[0].outerHTML + this.forfeitValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.armorLabel[0].outerHTML + '</td><td>' + this.armorCompareSelect[0].outerHTML + this.armorValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.defenseValueLabel[0].outerHTML + '</td><td>' + this.defenseValueCompareSelect[0].outerHTML + this.defenseValueValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.maneuverLabel[0].outerHTML + '</td><td>' + this.maneuverCompareSelect[0].outerHTML + this.maneuverValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.hyperspeedLabel[0].outerHTML + '</td><td>' + this.hyperspeedCompareSelect[0].outerHTML + this.hyperspeedValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.landspeedLabel[0].outerHTML + '</td><td>' + this.landspeedCompareSelect[0].outerHTML + this.landspeedValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[0]) + numberCells(CardFilterNumbers[1]) + "</tr>");
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[2]) + numberCells(CardFilterNumbers[3]) + "</tr>");
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[4]) + "<td colspan='2'></td></tr>");
         filterTable.append('<tr><td colspan="4"><div class="buttonHolder">' + this.resetAdvancedFiltersButton[0].outerHTML + this.resetAllFiltersButton[0].outerHTML + '</div></td></tr>');
 
-        if (typeof sharedPilotLink !== 'undefined') filterTable.find('.cardFilterText').append(' · ', sharedPilotLink);
+        // on a phone the labels may take two lines
+        if (typeof window !== "undefined" && (window.deckPhone || window.deckTablet || window.merchantTouch))
+            $(".filterLabel", filterTable).each(function () { $(this).text($(this).text().replace(/\u00a0/g, " ")); });
+
         this.fullFilterDiv.append(filterTable);
         elem.append(this.fullFilterDiv);
 
@@ -734,6 +900,8 @@ var CardFilter = Class.extend({
             $("#hyperspeedValueInput").prop("hidden", isPackOrBox);
             $("#landspeedCompareSelect").prop("disabled", isPackOrBox);
             $("#landspeedValueInput").prop("hidden", isPackOrBox);
+            $(newerSelects + ', ' + newerCompares).prop("disabled", isPackOrBox);
+            $(newerValues).prop("hidden", isPackOrBox);
             $("#resetAdvancedFiltersButton").prop("disabled", isPackOrBox);
             $("#resetAllFiltersButton").prop("disabled", isPackOrBox);
 
@@ -822,6 +990,13 @@ var CardFilter = Class.extend({
                 $("#landspeedValueInput").prop("hidden", false);
             }
 
+            CardFilterNumbers.forEach(function (number) {
+                var any = $("#" + number[0] + "CompareSelect").val() == "";
+                $("#" + number[0] + "ValueInput").prop("hidden", any);
+                if (any)
+                    $("#" + number[0] + "ValueInput").prop("value", '');
+            });
+
             return filterChanged();
         };
 
@@ -848,6 +1023,9 @@ var CardFilter = Class.extend({
         $("#maneuverValueInput").prop("hidden", true);
         $("#hyperspeedValueInput").prop("hidden", true);
         $("#landspeedValueInput").prop("hidden", true);
+        $(newerValues).prop("hidden", true);
+
+        $("#errataSelect").prop("title", "Older texts are legal only in Anything Goes. In another format this list finds current cards only.");
 
         // Reset buttons
         $("#resetAdvancedFiltersButton").click(
@@ -856,7 +1034,7 @@ var CardFilter = Class.extend({
                       ', #powerCompareSelect, #powerValueInput, #abilityCompareSelect, #abilityValueInput, #deployCompareSelect' +
                       ', #deployValueInput, #forfeitCompareSelect, #forfeitValueInput, #armorCompareSelect, #armorValueInput' +
                       ', #defenseValueCompareSelect, #defenseValueValueInput, #maneuverCompareSelect, #maneuverValueInput' +
-                      ', #hyperspeedCompareSelect, #hyperspeedValueInput, #landspeedCompareSelect, #landspeedValueInput').val('').trigger('change');
+                      ', #hyperspeedCompareSelect, #hyperspeedValueInput, #landspeedCompareSelect, #landspeedValueInput' + newerFields).val('').trigger('change');
                 });
         $("#resetAllFiltersButton").click(
                 function (event) {
@@ -865,7 +1043,7 @@ var CardFilter = Class.extend({
                       ', #powerCompareSelect, #powerValueInput, #abilityCompareSelect, #abilityValueInput, #deployCompareSelect' +
                       ', #deployValueInput, #forfeitCompareSelect, #forfeitValueInput, #armorCompareSelect, #armorValueInput' +
                       ', #defenseValueCompareSelect, #defenseValueValueInput, #maneuverCompareSelect, #maneuverValueInput' +
-                      ', #hyperspeedCompareSelect, #hyperspeedValueInput, #landspeedCompareSelect, #landspeedValueInput').val('').trigger('change');
+                      ', #hyperspeedCompareSelect, #hyperspeedValueInput, #landspeedCompareSelect, #landspeedValueInput' + newerFields).val('').trigger('change');
                     $('#formatSelect').val('anything_goes').trigger('change');
                 });
 
@@ -875,17 +1053,23 @@ var CardFilter = Class.extend({
         $("#sideSelect, #formatSelect, #setSelect, #cardTypeSelect, #raritySelect, #sortSelect, #nameInput, #loreInput, #gametextInput" +
           ", #iconSelect, #personaSelect, #destinyValueInput, #powerValueInput, #abilityValueInput, #deployValueInput" +
           ", #forfeitValueInput, #armorValueInput, #defenseValueValueInput, #maneuverValueInput" +
-          ", #hyperspeedValueInput, #landspeedValueInput").change(filterChanged);
+          ", #hyperspeedValueInput, #landspeedValueInput, " + newerSelects + ", " + newerValues).change(filterChanged);
 
         $("#destinyCompareSelect, #powerCompareSelect, #abilityCompareSelect, #deployCompareSelect" +
           ", #forfeitCompareSelect, #armorCompareSelect, #defenseValueCompareSelect, #maneuverCompareSelect" +
-          ", #hyperspeedCompareSelect, #landspeedCompareSelect").change(compareTypeChanged);
+          ", #hyperspeedCompareSelect, #landspeedCompareSelect, " + newerCompares).change(compareTypeChanged);
     },
 
     layoutUi:function (x, y, width, height) {
         this.pageDiv.css({ position:"absolute", left:x, top:y, width:width, height:40 });
         this.countSlider.css({width:width - 100});
-        this.fullFilterDiv.css({position:"absolute", left:x, top:y + 40, width:width, height:335});
+        this.fullFilterDiv.css({position:"absolute", left:x, top:y + 40, width:width, height:height,
+            "overflow-x":"hidden", "overflow-y":"auto", "scrollbar-width":"thin", "scrollbar-color":"#666 #000"});
+    },
+
+    // Height the filters need to be shown in full, at least the height they always had
+    getFiltersHeight:function () {
+        return Math.max(335, $("#filterTable").outerHeight() || 0);
     },
 
     layoutPageUi: function(x, y, width) {
@@ -896,7 +1080,6 @@ var CardFilter = Class.extend({
     disableNavigation:function () {
         this.previousPageBut.button("option", "disabled", true);
         this.nextPageBut.button("option", "disabled", true);
-        this.countSlider.button("option", "disabled", true);
     },
 
     calculateDeckFilter:function () {
@@ -933,29 +1116,23 @@ var CardFilter = Class.extend({
 
         var name = $("#nameInput").prop("value");
         if (name != "") {
-            var nameElems = name.split(" ");
-            name = "";
-            for (var i = 0; i < nameElems.length; i++)
-                name += " name:" + nameElems[i];
+            name = this.getTextParams("name", name);
         }
 
         var lore = $("#loreInput").prop("value");
         if (lore != "") {
-            var loreElems = lore.split(" ");
-            lore = "";
-            for (var i = 0; i < loreElems.length; i++)
-                lore += " lore:" + loreElems[i];
+            lore = this.getTextParams("lore", lore);
         }
 
         var gametext = $("#gametextInput").prop("value");
         if (gametext != "") {
-            var gametextElems = gametext.split(" ");
-            gametext = "";
-            for (var i = 0; i < gametextElems.length; i++)
-                gametext += " gametext:" + gametextElems[i];
+            gametext = this.getTextParams("gametext", gametext);
         }
 
         var icon = $("#iconSelect option:selected").prop("value");
+        var secondIcon = $("#secondIconSelect").val();
+        if (secondIcon)
+            icon = icon != "" ? icon + "," + secondIcon : secondIcon;
         if (icon != "")
             icon = " icon:" + icon;
 
@@ -1077,7 +1254,31 @@ var CardFilter = Class.extend({
                 + destinyCompare + destiny + powerCompare + power + abilityCompare + ability + deployCompare
                 + deploy + forfeitCompare + forfeit + armorCompare + armor + defenseValueCompare + defenseValue
                 + maneuverCompare + maneuver + hyperspeedCompare + hyperspeed + landspeedCompare + landspeed;
+
+        for (var name in CardFilterChoices) {
+            var choice = $("#" + name + "Select").val();
+            if (choice)
+                filterString += " " + name + ":" + choice;
+        }
+        CardFilterNumbers.forEach(function (number) {
+            var compare = $("#" + number[0] + "CompareSelect").val();
+            var value = $("#" + number[0] + "ValueInput").val();
+            if (compare && value)
+                filterString += " " + number[0] + "Compare:" + compare + " " + number[0] + ":" + value;
+        });
         return filterString.trim();
+    },
+
+    // One param for each word, and one for each "exact phrase", which is sent with _ for its spaces
+    getTextParams:function (param, text) {
+        var parts = text.match(/"[^"]*"|[^\s"]+/g) || [];
+        var result = "";
+        for (var i = 0; i < parts.length; i++) {
+            var part = parts[i].replace(/"/g, "").trim().replace(/\s+/g, "_");
+            if (part != "")
+                result += " " + param + ":" + part;
+        }
+        return result;
     },
 
     getCollection:function () {

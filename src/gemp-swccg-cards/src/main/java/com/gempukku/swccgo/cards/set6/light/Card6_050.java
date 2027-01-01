@@ -55,7 +55,7 @@ public class Card6_050 extends AbstractCharacterDevice {
         Filter filter = Filters.and(Filters.your(self), Filters.warrior, Filters.present(self));
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.isDuringBattleWithParticipant(game, filter)
                 && GameConditions.canUseDevice(game, self)

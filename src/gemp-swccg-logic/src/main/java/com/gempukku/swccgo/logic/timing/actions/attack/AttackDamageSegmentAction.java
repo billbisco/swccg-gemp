@@ -42,8 +42,8 @@ public class AttackDamageSegmentAction extends SystemQueueAction {
                         final ActionsEnvironment actionsEnvironment = game.getActionsEnvironment();
                         final AttackState attackState = gameState.getAttackState();
                         attackState.reachedDamageSegment();
-                        final PhysicalCard attackingCard = attackState.getCardsAttacking().iterator().next();
-                        final PhysicalCard defendingCard = attackState.getCardsDefending().iterator().next();
+                        final PhysicalCard attackingCard = attackState.getAttackingCreature();
+                        final PhysicalCard defendingCard = attackState.getDefendingCreature();
 
                         // If parasite attack, then attach parasite to host
                         if (attackState.isParasiteAttackingNonCreature()) {

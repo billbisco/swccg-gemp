@@ -37,7 +37,7 @@ class CheckCaptivityLimitEffect extends AbstractUsageLimitEffect {
         int incrementedBy = 1;
         List<String> titles = _card.getTitles();
         for (String title : titles) {
-            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(title, _gameTextActionId, _captive).incrementToLimit(_limit, 1));
+            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(game.getModifiersQuerying().getLimitTitle(_card, title), _gameTextActionId, _captive).incrementToLimit(_limit, 1));
         }
         return new FullEffectResult(incrementedBy > 0);
     }

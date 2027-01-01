@@ -28,7 +28,7 @@ public class Card6_040 extends AbstractAlien {
     public Card6_040() {
         super(Side.LIGHT, 3, 2, 2, 1, 3, "Sic-Six", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Gifted engineers. Sic-six believe their technology is superior. Have a poison stinger. Spin vast and intricate webs which create a hazard for landing starships. Avoided by pilots.");
-        setGameText("Subtracts 2 from forfeit of each opponent's pilot at same site. Prevents characters from moving to or from same or adjacent sites using Elis Helrot or Nabrun Leids.");
+        setGameText("Subtracts 2 from forfeit of each opponent's pilot at same site. Prevents characters from moving to or from same or adjacent site using Elis Helrot or Nabrun Leids.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.SICSIX);
     }

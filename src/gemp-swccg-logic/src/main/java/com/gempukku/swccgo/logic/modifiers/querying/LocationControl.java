@@ -355,8 +355,10 @@ public interface LocationControl extends BaseQuery, Ability, Battle, Ferocity, F
         if (treatsOccupyAsControl(gameState, location, playerId))
             return true;
 
-        if (occupiesLocation(gameState, location, gameState.getOpponent(playerId), SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE))
-            return false;
+        for (String opponent : gameState.getOpponents(playerId)) {
+            if (occupiesLocation(gameState, location, opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE))
+                return false;
+        }
 
         if (!meetsExtraRequirementsToControlLocation(gameState, location, playerId, spotOverrides))
             return false;

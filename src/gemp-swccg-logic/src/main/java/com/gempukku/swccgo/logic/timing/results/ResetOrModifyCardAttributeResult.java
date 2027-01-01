@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
  */
 public class ResetOrModifyCardAttributeResult extends EffectResult {
     private PhysicalCard _card;
+    private boolean _powerReduced;
 
     /**
      * Creates an effect result that is emitted when an attribute value (power, forfeit, hyperspeed, etc.) of a card is
@@ -26,5 +27,22 @@ public class ResetOrModifyCardAttributeResult extends EffectResult {
      */
     public PhysicalCard getCard() {
         return _card;
+    }
+
+    /**
+     * Marks that the attribute, or one of the attributes, is the power of the card, and that it was reduced or reset.
+     * @return this result
+     */
+    public ResetOrModifyCardAttributeResult ofReducedPower() {
+        _powerReduced = true;
+        return this;
+    }
+
+    /**
+     * Determines if the power of the card was reduced or reset (other attributes may have changed with it).
+     * @return true or false
+     */
+    public boolean isOfReducedPower() {
+        return _powerReduced;
     }
 }

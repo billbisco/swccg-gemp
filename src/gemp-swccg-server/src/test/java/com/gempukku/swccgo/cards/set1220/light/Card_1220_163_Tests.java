@@ -59,7 +59,7 @@ public class Card_1220_163_Tests {
                         scn.LSChooseCard(scn.GetLSCard("hoth"));
                     } else if (prompt.contains("Choose Main Power Generators to deploy")) {
                         int original = scn.LSGetBPChoices().indexOf(scn.GetLSCard("original").getBlueprintId(true));
-                        assertTrue("Stock generators were selectable", original < 0
+                        assertTrue(original < 0
                                 || !Boolean.parseBoolean(scn.LSGetADParamAsList("selectable").get(original)));
                         scn.LSChooseCard(scn.GetLSCard("generators"));
                     } else if (prompt.equals("Deploy Echo Base Garrison?")) {
@@ -166,7 +166,6 @@ public class Card_1220_163_Tests {
         assertFalse(selectable(scn, echo.getBlueprintId(true)));
         assertFalse(selectable(scn, outside.getBlueprintId(true)));
         scn.LSChooseCard(trench);
-        if (scn.LSDecisionAvailable("On which side of")) scn.LSChooseOption("Left");
         scn.PassAllResponses();
         assertTrue(scn.IsCardActive(trench));
         if (scn.DSGetDecision() != null) scn.DSPass();
@@ -223,7 +222,7 @@ public class Card_1220_163_Tests {
         scn.SkipToLSTurn(Phase.CONTROL); scn.EnsureDSForcePile(5);
         assertTrue(scn.LSCardPlayAvailable(first, "Cancel Walker Garrison"));
         scn.LSPlayCard(first, "Cancel Walker Garrison");
-        if (scn.LSHasCardChoiceAvailable(garrison)) scn.LSChooseCard(garrison);
+        scn.LSChooseCard(garrison);
         assertFalse(scn.GetDSAvailableActions().stream().anyMatch(x -> x.contains("Draw destiny to cancel")));
         scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(first));
@@ -356,15 +355,13 @@ public class Card_1220_163_Tests {
         scn.gameState().markCardsRevealedFromPile(List.of(unique));
         int before = scn.GetLSForcePileCount();
         scn.LSUseCardAction(objective, "Deploy a non-unique Rebel");
-        if (scn.LSDecisionAvailable("Choose card to deploy")) {
-            assertFalse(selectable(scn, unique.getBlueprintId(true)));
-            scn.LSChooseCard(rebel);
-        }
+        scn.LSExpectDecision("Choose card to deploy");
+        assertFalse(selectable(scn, unique.getBlueprintId(true)));
+        scn.LSChooseCard(rebel);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(generator)) {
-            assertFalse(scn.LSHasCardChoiceAvailable(outside));
-            scn.LSChooseCard(generator);
-        }
+        assertTrue(scn.LSHasCardChoiceAvailable(generator));
+        assertFalse(scn.LSHasCardChoiceAvailable(outside));
+        scn.LSChooseCard(generator);
         scn.PassForceUseResponses(); scn.PassAllResponses();
         assertEquals(generator, rebel.getAtLocation());
         assertEquals(rebel.getBlueprint().getDeployCost().intValue(), before - scn.GetLSForcePileCount());

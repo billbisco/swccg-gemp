@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.GameSave;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
@@ -235,6 +236,32 @@ public class PlayNowSaveTests {
     }
 
     @Test
+    public void PassesInAdvanceAreOrdinaryAnswersForTwoPlayersToo() throws Exception {
+        //test1: "Quick" and "pass until my next turn", pressed early in the own turn, then "every time" again
+        start(new MoveLogOnlyDAO(), 20);
+        String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.DARK, PlayNowBot.OZZEL, IP);
+        SwccgGameMediator m = game(gameId);
+        assertNull(m.getPassing("somebody"));
+        m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
+        playUntilTurn(m, "Dark Side", 3);
+        m.getPassing("Dark Side").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
+        playUntilTurn(m, "Dark Side", 4);
+        m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
+        playUntilTurn(m, "Dark Side", 5);
+        assertTrue(m.getPassing("Dark Side").getPassedCount() > 0);
+        //test2: the log has them as plain answers, and without any settings it gives the same game again
+        assertTrue(_dao.load(gameId).getLog().getEntries().stream().noneMatch(entry -> entry.player().startsWith("!")));
+        String before = hash(m);
+        _clock.advance(Duration.ofMinutes(16));
+        _server.hallServer.tickPlayNowSaves();
+        assertNull(game(gameId));
+        assertEquals(gameId, _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+        assertEquals(before, hash(game(gameId)));
+        //test3: and it goes on
+        playUntilTurn(game(gameId), "Dark Side", turns(game(gameId)) + 1);
+    }
+
+    @Test
     public void AGameThatCantBeReplayedIsReportedAndDropped() throws Exception {
         //test1: a save whose moves no longer replay (here: a different seed) can't be continued; the save is deleted
         start(new MoveLogOnlyDAO(), 20);
@@ -249,6 +276,39 @@ public class PlayNowSaveTests {
         assertThrows(HallServer.PlayNowIncompatibleException.class, () -> _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
         assertNull(_dao.load(gameId));
         assertNull(game(gameId));
+    }
+
+    @Test
+    public void AGameSavedWithAnUndoFromBeforeIsEndedPolitely() throws Exception {
+        //test1: until December 2026 an undo asked the other player; the answers of such a game do not fit any more.
+        //       The page gets the reason, the save is gone, and nobody's record hears of it
+        //test2: the same when an answer fails in the engine instead of meeting nobody
+        for (boolean fails : new boolean[]{false, true}) {
+            start(new MoveLogOnlyDAO(), 20);
+            String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.LIGHT, PlayNowBot.OZZEL, IP);
+            playUntilTurn(game(gameId), "Light Side", 2);
+            _clock.advance(Duration.ofMinutes(16));
+            _server.hallServer.tickPlayNowSaves();
+            GameSave good = _dao.load(gameId);
+            DecisionLog log = new DecisionLog();
+            for (DecisionLog.Entry e : good.getLog().getEntries())
+                log.add(e.player(), e.answer(), null);
+            assertEquals(gameId, _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+            boolean lightIsAsked = game(gameId).getAwaitingDecision("Light Side") != null;
+            start(new MoveLogOnlyDAO(), 20);
+            String other = lightIsAsked ? PlayNowBot.OZZEL.getPlayerId() : "Light Side";
+            log.add(fails ? DecisionLog.Mark.PASS.of(other) : other, "", null);
+            _dao.save(gameId, GUEST, new GameSave(good.getHeader(), log, null, 0, null));
+
+            HallServer.PlayNowIncompatibleException told = assertThrows(HallServer.PlayNowIncompatibleException.class,
+                    () -> _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+            assertEquals("This game can't be continued. The cards no longer play the same way as when it was saved, so the record was left as it is. Please start a new one.", told.getMessage());
+            assertNull(_dao.load(gameId));
+            assertNull(game(gameId));
+            org.mockito.Mockito.verifyNoInteractions(_server.botStatsDAO, _server.gameRecorder, _server.inGameStatisticsDAO, _server.leagueService);
+            // and a new game can be started
+            assertNotNull(_server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.LIGHT, PlayNowBot.OZZEL, IP));
+        }
     }
 
     @Test

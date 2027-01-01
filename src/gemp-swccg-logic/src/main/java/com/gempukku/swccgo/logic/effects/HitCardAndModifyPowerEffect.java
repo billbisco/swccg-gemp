@@ -91,7 +91,7 @@ public class HitCardAndModifyPowerEffect extends AbstractSubActionEffect impleme
                                     @Override
                                     protected void doPlayEffect(SwccgGame game) {
                                         if (!isEffectOnCardPrevented(_cardHitAndReset) && Filters.or(Filters.onTable, Filters.canBeTargetedByWeaponAsIfPresent).accepts(game, _cardHitAndReset)) {
-                                            boolean modifyPower = !modifiersQuerying.isProhibitedFromHavingPowerReduced(gameState, _cardHitAndReset, _hitByCard.getOwner());
+                                            boolean modifyPower = !modifiersQuerying.isProhibitedFromHavingPowerReducedByModifier(gameState, _cardHitAndReset, _hitByCard.getOwner());
                                             String message = GameUtils.getCardLink(_cardHitAndReset) + " is 'hit' by " + GameUtils.getCardLink(_hitByCard);
 
                                             if (modifyPower) {
@@ -131,26 +131,7 @@ public class HitCardAndModifyPowerEffect extends AbstractSubActionEffect impleme
                                                 } else {
                                                     modifiersEnvironment.addUntilEndOfGameModifier(modifier);
                                                 }
-                                                actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHitAndReset));
-                                            }
-
-                                            if (modifyPower) {
-                                                // Filter for same card while it is in play
-                                                Filter cardFilter = Filters.and(Filters.sameCardId(_cardHitAndReset), Filters.or(Filters.onTable, Filters.canBeTargetedByWeaponAsIfPresent));
-
-                                                Modifier modifier = new PowerModifier(source, cardFilter, _powerModifierAmount);
-                                                modifier.skipSettingNotRemovedOnRestoreToNormal();
-
-                                                // If during battle and the source if the action is not a weapon, then reset until end of the battle, otherwise
-                                                // lasts for remainder of game (until card leaves play).
-                                                if (gameState.isDuringBattle()
-                                                        && _hitByPermanentWeapon == null &&
-                                                        !Filters.weapon.accepts(gameState, modifiersQuerying, _hitByCard)) {
-                                                    modifiersEnvironment.addUntilEndOfBattleModifier(modifier);
-                                                } else {
-                                                    modifiersEnvironment.addUntilEndOfGameModifier(modifier);
-                                                }
-                                                actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHitAndReset));
+                                                actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHitAndReset).ofReducedPower());
                                             }
                                         }
                                     }

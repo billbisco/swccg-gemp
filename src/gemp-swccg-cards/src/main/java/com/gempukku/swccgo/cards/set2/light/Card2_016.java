@@ -37,7 +37,7 @@ import java.util.List;
 public class Card2_016 extends AbstractDroid {
     public Card2_016() {
         super(Side.LIGHT, 4, 2, 1, 3, "RA-7 (Aray-Seven)", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
-        setLore("The RA line of servant droids has fifth-degree primary programming: low intelligence with capabilities for mental labor only. Common among nobles and high-ranking officials.");
+        setLore("The RA line of servant droids has fifth-degree primary programming: low intelligence with capabilities for menial labor only. Common among nobles and high-ranking officials.");
         setGameText("May transfer character weapons (for free) to or from your other characters present. May carry up to four such weapons at one time.");
         addModelType(ModelType.SERVANT);
         addIcons(Icon.A_NEW_HOPE);
@@ -57,7 +57,7 @@ public class Card2_016 extends AbstractDroid {
 
         // Check condition(s)
         if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)) {
-            final Filter yourCharactersPresent = Filters.and(Filters.your(self), Filters.character, Filters.presentWith(self));
+            final Filter yourCharactersPresent = Filters.and(Filters.your(self), getReceiverFilter(), Filters.presentWith(self));
             final Filter characterWeaponsHeld = Filters.and(Filters.character_weapon, Filters.attachedTo(self));
             final Collection<PhysicalCard> transferableWeaponsHeld = Filters.filterAllOnTable(game, false, Filters.and(characterWeaponsHeld, Filters.deviceOrWeaponCanBeTransferredTo(true, yourCharactersPresent)));
 
@@ -132,5 +132,10 @@ public class Card2_016 extends AbstractDroid {
         }
 
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getReceiverFilter() {
+        return Filters.character;
     }
 }

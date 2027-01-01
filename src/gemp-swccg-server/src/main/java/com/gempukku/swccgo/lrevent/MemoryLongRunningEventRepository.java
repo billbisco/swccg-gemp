@@ -28,6 +28,14 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     }
 
     @Override
+    public synchronized void updateEvent(LongRunningEvent event) {
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).id() == event.id())
+                events.set(i, event);
+        }
+    }
+
+    @Override
     public synchronized int insertLeg(EventLeg leg) {
         int id = ids.getAndIncrement();
         legs.add(new EventLeg(id, leg.eventId(), leg.order(), leg.formatCode(), leg.gameSetup(), leg.windowStart(), leg.windowEnd()));
@@ -41,6 +49,17 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
             if (leg.eventId() == eventId)
                 found.add(leg);
         return found;
+    }
+
+    @Override
+    public synchronized void updateLeg(EventLeg leg) {
+        for (int i = 0; i < legs.size(); i++) {
+            if (legs.get(i).id() == leg.id()) {
+                legs.set(i, leg);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No leg " + leg.id());
     }
 
     @Override
@@ -128,7 +147,7 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     @Override
     public synchronized int insertAudit(EventAudit audit) {
         int id = ids.getAndIncrement();
-        audits.add(new EventAudit(id, audit.eventId(), audit.actor(), audit.at(), audit.action(), audit.beforeJson(), audit.afterJson(), audit.seatId(), audit.note()));
+        audits.add(new EventAudit(id, audit.eventId(), audit.actor(), audit.at(), audit.action(), audit.beforeJson(), audit.afterJson(), audit.seatId(), audit.note(), audit.pairingId()));
         return id;
     }
 
@@ -155,6 +174,18 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
             if (token.eventId() == eventId)
                 found.add(token);
         return found;
+    }
+
+    private final java.util.Map<Integer, Long> seen = new java.util.HashMap<>();
+
+    @Override
+    public synchronized long noticesSeen(int accountId) {
+        return seen.getOrDefault(accountId, 0L);
+    }
+
+    @Override
+    public synchronized void markNoticesSeen(int accountId, long at) {
+        seen.put(accountId, at);
     }
 
     private static EventPairing copy(int id, EventPairing pairing) {

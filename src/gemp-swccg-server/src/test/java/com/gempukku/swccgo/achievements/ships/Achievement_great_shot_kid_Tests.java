@@ -22,7 +22,7 @@ public class Achievement_great_shot_kid_Tests {
         assertEquals("Great Shot, Kid", row.name());
         assertEquals("You blow away the Death Star.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.*;
 
@@ -422,10 +423,21 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
             return false;
 
         if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.not(physicalCard), Filters.at(location),
-                Filters.owner(physicalCard.getOwner()), Filters.or(CardCategory.CHARACTER, Filters.abilityMoreThan(0, true)))))
+                ownerOrAlly(gameState, physicalCard), Filters.or(CardCategory.CHARACTER, Filters.abilityMoreThan(0, true)))))
             return false;
 
         return true;
+    }
+
+    /** In a battle nobody is alone who has an ally beside them. */
+    private Filter ownerOrAlly(GameState gameState, PhysicalCard card) {
+        BattleSides sides = gameState.getBattleState() == null ? null : gameState.getBattleState().getSides();
+        if (sides == null || sides.alliesOf(card.getOwner()).isEmpty() || !gameState.getBattleState().isCardParticipatingInBattle(card))
+            return Filters.owner(card.getOwner());
+        List<Filter> allies = new ArrayList<>();
+        for (String ally : sides.alliesOf(card.getOwner()))
+            allies.add(Filters.owner(ally));
+        return Filters.or(Filters.owner(card.getOwner()), Filters.and(Filters.participatingInBattle, Filters.or(allies.toArray(new Filter[0]))));
     }
 
     default boolean isStarshipOrVehicleAlone(GameState gameState, PhysicalCard physicalCard) {
@@ -449,7 +461,7 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
         if (location==null)
             return false;
 
-        if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.at(location), Filters.owner(physicalCard.getOwner()),
+        if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.at(location), ownerOrAlly(gameState, physicalCard),
                 Filters.or(CardCategory.CHARACTER, CardCategory.STARSHIP, CardCategory.VEHICLE),
                 Filters.not(Filters.or(physicalCard, Filters.aboardOrAboardCargoOf(physicalCard))))))
             return false;
@@ -537,7 +549,7 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
         // on the Tatooine: Podrace Arena, the adjacent sites are also prohibited from being battlegrounds while
         // either player has a race total > 0
         if (gameState.isDuringPodrace()) {
-            if (getHighestRaceTotal(gameState, gameState.getDarkPlayer()) > 0 || getHighestRaceTotal(gameState, gameState.getLightPlayer()) > 0) {
+            if (getHighestRaceTotalOfAnyPlayer(gameState) > 0) {
                 if (Filters.or(Filters.Podrace_Arena, Filters.adjacentSiteTo(null, Filters.and(Filters.Podrace_Arena,
                         Filters.hasAttached(Filters.Expand_The_Empire)))).accepts(gameState, query(), location)) {
                     return false;

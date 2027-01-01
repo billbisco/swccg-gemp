@@ -41,6 +41,7 @@ import java.util.List;
 public class Card224_021 extends AbstractStarfighter {
     public Card224_021() {
         super(Side.LIGHT, 4, 2, 2, null, 3, 6, 4, "StarSpeeder 3000", Uniqueness.UNRESTRICTED, ExpansionSet.SET_24, Rarity.V);
+        setLore("Star Tours.");
         setGameText("May add 6 passengers. Has ship-docking capability. Permanent pilot provides no ability. May deploy to exterior sites. Once per game, during your move phase, may use 2 Force to relocate (even if landed).");
         addIcons(Icon.EPISODE_VII, Icon.INDEPENDENT, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_24);
         addKeywords(Keyword.SHIP_DOCKING_CAPABILITY);

@@ -2,6 +2,8 @@ package com.gempukku.swccgo.cards.set2271.dark;
 
 import com.gempukku.swccgo.cards.set1271.dark.LegacyVaderEquipment;
 import com.gempukku.swccgo.common.LegacyVersion;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.time.LocalDate;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.Phase;
@@ -39,9 +41,14 @@ public class Card2271_017 extends LegacyVaderEquipment {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter wearer = Filters.hasAttached(self);
         String opponent = game.getOpponent(self.getOwner());
-        Condition defendingAtOpponentsSite = (state, modifiers) -> GameConditions.isDuringBattleInitiatedBy(game, opponent)
-            && GameConditions.isDuringBattleAt(game, Filters.and(Filters.site, Filters.owner(opponent)))
-            && GameConditions.isDuringBattleWithParticipant(game, wearer);
+        Condition defendingAtOpponentsSite = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return GameConditions.isDuringBattleInitiatedBy(game, opponent)
+                        && GameConditions.isDuringBattleAt(game, Filters.and(Filters.site, Filters.owner(opponent)))
+                        && GameConditions.isDuringBattleWithParticipant(game, wearer);
+            }
+        };
         return List.of(new PowerModifier(self, wearer, defendingAtOpponentsSite, 2),
             new ImmuneToAttritionModifier(self, wearer, defendingAtOpponentsSite));
     }

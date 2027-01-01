@@ -53,7 +53,7 @@ public class Card7_108 extends AbstractLostInterrupt {
             PhysicalCard planetSite = ((PlayCardResult) effectResult).getPlayedCard();
             final String systemName = planetSite.getPartOfSystem();
             if (systemName != null
-                    && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, systemName)) {
+                    && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, systemName, true)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Deploy " + systemName + " system from Reserve Deck");

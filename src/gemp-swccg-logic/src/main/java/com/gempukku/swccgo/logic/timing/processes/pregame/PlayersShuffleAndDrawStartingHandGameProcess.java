@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.timing.processes.pregame;
 
+import java.util.HashMap;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.FirstTurn;
 
 import com.gempukku.swccgo.common.Zone;
@@ -10,6 +12,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.turn.BetweenTurnsProcess;
 
@@ -26,7 +29,9 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess {
     private boolean _choicesOffered;
     private boolean _finished;
-    private String _darkPlayerId;
+    private boolean _handsDrawn;
+    // How many more cards each player may still draw into the starting hand
+    private final Map<String, Integer> _mayStillDraw = new HashMap<>();
     private String _lightPlayerId;
     private GameProcess _followingGameProcess;
 
@@ -35,7 +40,6 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
      * @param game the game
      */
     public PlayersShuffleAndDrawStartingHandGameProcess(SwccgGame game) {
-        _darkPlayerId = game.getDarkPlayer();
         _lightPlayerId = game.getLightPlayer();
         _followingGameProcess = new BetweenTurnsProcess();
     }
@@ -68,7 +72,9 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             // #176: FirstTurn reads the "Light Side goes first" cards seat-neutrally
             String firstPlayer = FirstTurn.firstPlayer(game);
             gameState.setFirstPlayer(firstPlayer);
-            if (gameState.isSameSideGame()) {
+            if (gameState.getSeatsInPlay() != null)
+                gameState.sendMessage(firstPlayer + " goes first; turns follow the seats");
+            else if (gameState.isSameSideGame()) {
                 if (FirstTurn.claimsTie(game))
                     gameState.sendMessage("Both players' cards claim the first turn and the claims tie; a coin toss decides who goes first: "
                             + firstPlayer + " wins the toss");
@@ -90,6 +96,28 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             }
         }
 
+        if (!_handsDrawn) {
+            drawHands(game);
+            _handsDrawn = true;
+        }
+        // A player who may draw more cards sees the hand first and then draws one card at a time
+        boolean asking = false;
+        for (String player : gameState.getPlayerOrder().getAllPlayers()) {
+            asking |= offerAnotherCard(game, player);
+        }
+        if (asking)
+            return;
+
+        // clear any modifiers, counters, action proxies that may exist prior to starting first turn
+        game.getModifiersEnvironment().removeEndOfTurnModifiers();
+        game.getModifiersEnvironment().removeEndOfTurnCounters();
+        game.getActionsEnvironment().removeEndOfTurnActionProxies();
+        _finished = true;
+    }
+
+    private void drawHands(SwccgGame game) {
+        GameState gameState = game.getGameState();
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
         for (String player : gameState.getPlayerOrder().getAllPlayers()) {
 
             // Shuffle Reserve Deck
@@ -100,14 +128,37 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             int openingHandSize = modifiersQuerying.getNumCardsToDrawInStartingHand(gameState, player);
             if (gameState.getStartingCredits() > 0)
                 openingHandSize = Math.max(0, openingHandSize - gameState.getHand(player).size());
-            gameState.sendMessage(player + " draws "  + openingHandSize + " cards into hand");
+            _mayStillDraw.put(player, modifiersQuerying.getMaxCardsToDrawInStartingHand(gameState, player)
+                    - modifiersQuerying.getNumCardsToDrawInStartingHand(gameState, player));
+            // As many as the deck has: the last card stays in the Reserve Deck, as Life Force (ticket 80)
+            int drawn = Math.max(0, Math.min(openingHandSize, gameState.getReserveDeckSize(player) - 1));
+            gameState.sendMessage(player + " draws "  + drawn + (drawn == 1 ? " card" : " cards") + " into hand");
             gameState.playerDrawsCardsIntoStartingHandFromReserveDeck(player, openingHandSize);
         }
-        // clear any modifiers, counters, action proxies that may exist prior to starting first turn
-        game.getModifiersEnvironment().removeEndOfTurnModifiers();
-        game.getModifiersEnvironment().removeEndOfTurnCounters();
-        game.getActionsEnvironment().removeEndOfTurnActionProxies();
-        _finished = true;
+    }
+
+    /** @return true if the player was asked */
+    private boolean offerAnotherCard(final SwccgGame game, final String player) {
+        final GameState gameState = game.getGameState();
+        final int mayStillDraw = _mayStillDraw.get(player);
+        // The last card of the Reserve Deck is never drawn into a starting hand
+        if (mayStillDraw <= 0 || gameState.getReserveDeckSize(player) < 2)
+            return false;
+        game.getUserFeedback().sendAwaitingDecision(player,
+                new YesNoDecision("Draw another card into your starting hand (up to " + mayStillDraw + " more)?") {
+                    @Override
+                    protected void yes() {
+                        _mayStillDraw.put(player, mayStillDraw - 1);
+                        gameState.sendMessage(player + " draws another card into hand");
+                        gameState.playerDrawsCardsIntoStartingHandFromReserveDeck(player, 1);
+                    }
+
+                    @Override
+                    protected void no() {
+                        _mayStillDraw.put(player, 0);
+                    }
+                });
+        return true;
     }
 
     private void offerCreditSelection(final SwccgGame game, final String player) {
@@ -146,6 +197,13 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
                 state.removeCardsFromZone(chosen);
                 for (PhysicalCard card : chosen)
                     state.addCardToZone(card, Zone.HAND, player);
+                // Achievements (Paid In Full, Money Well Spent, Big Spender): report only.
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null) {
+                    for (PhysicalCard card : chosen)
+                        listener.onCardFact(game, player, "bought-with-credits|" + card.getBlueprint().getCredits(), card);
+                    listener.onFact(game, player, "credits-spent|" + spent + "|" + budget);
+                }
             }
         });
     }

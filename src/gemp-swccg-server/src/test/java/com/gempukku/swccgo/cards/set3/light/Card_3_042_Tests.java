@@ -12,11 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.filters.Filters;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -42,6 +44,14 @@ public class Card_3_042_Tests {
                     put("droid","1_192"); //R1-G4 (no presence)
                     put("blizzard2","3_155");
                     put("surprise","5_156");
+                    put("cantina","1_290"); //interior
+                    put("sense","1_267");
+                    put("asajj","221_008"); //opponent may not cancel battles here
+                    put("saxon","217_010"); //while armed, opponent may not move away from or cancel battles here
+                    put("rifle","1_312");
+                    put("jquille","6_110"); //excludes a character of ability < 3
+                    put("blockade","12_138"); //Our Blockade Is Perfectly Legal
+                    put("dod","12_097"); //senator with blockade agenda
                 }},
                 10,
                 10,
@@ -148,9 +158,6 @@ public class Card_3_042_Tests {
         scn.DSPass(); //Playing Fall Back! - Optional responses
         scn.LSPass();
 
-        assertTrue(scn.LSDecisionAvailable("Choose next card to move away"));
-        assertTrue(scn.LSHasCardChoicesAvailable(rebelTrooper1));
-        scn.LSChooseCard(rebelTrooper1);
 
         scn.DSPass(); //MOVING_USING_LANDSPEED - Optional responses
         scn.LSPass();
@@ -223,10 +230,6 @@ public class Card_3_042_Tests {
         scn.DSPass(); //Playing Fall Back! - Optional responses
         scn.LSPass();
 
-        assertTrue(scn.LSDecisionAvailable("Choose next card to move away"));
-        assertTrue(scn.LSHasCardChoicesAvailable(rebelTrooper1));
-        assertFalse(scn.LSHasCardChoicesAvailable(rebelTrooper2,rogue1));
-        scn.LSChooseCard(rebelTrooper1);
 
         //automatically chooses destination, since only 1 option
         scn.DSPass(); //MOVING_USING_LANDSPEED - Optional responses
@@ -449,9 +452,6 @@ public class Card_3_042_Tests {
         scn.DSPass(); //Playing Fall Back! - Optional responses
         scn.LSPass();
 
-        assertTrue(scn.LSDecisionAvailable("Choose next card to move away"));
-        assertTrue(scn.LSHasCardChoicesAvailable(rebelTrooper1));
-        scn.LSChooseCard(rebelTrooper1);
 
         //automatically chooses destination, since only 1 option
         scn.DSPass(); //MOVING_USING_LANDSPEED - Optional responses
@@ -713,9 +713,6 @@ public class Card_3_042_Tests {
         scn.LSPass(); //Playing Fall Back! - Optional responses
         scn.DSPass();
 
-        assertTrue(scn.LSDecisionAvailable("Choose next card to move away"));
-        assertTrue(scn.LSHasCardChoicesAvailable(rebelTrooper1));
-        scn.LSChooseCard(rebelTrooper1);
 
         //automatically chooses destination, since only 1 option
         scn.DSPass(); //MOVING_USING_LANDSPEED - Optional responses
@@ -737,4 +734,238 @@ public class Card_3_042_Tests {
         assertTrue(scn.CardsAtLocation(hothsite1,rebelTrooper1)); //test1: successfully re-routed from hothsite3 to hothsite1
     }
 
+    @Test
+    public void FallBackNotPlayableAtInteriorSite() {
+        var scn = GetScenario();
+        var fallback = scn.GetLSCard("fallback");
+        var trooper = scn.GetLSFiller(1);
+        var cantina = scn.GetDSCard("cantina"); //adjacent to Marketplace, where nobody is
+
+        scn.StartGame();
+        scn.MoveCardsToHand(fallback);
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, trooper, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.LSActivateForceCheat(2);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(cantina);
+        for (int i = 0; i < 6 && !scn.AwaitingDSWeaponsSegmentActions(); ++i) {
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(fallback));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    private VirtualTableScenario battleAtNorthRidgeAgainst(String... darkCards) {
+        var scn = GetScenario();
+        var ridge = scn.GetDSCard("hothsite3");
+
+        scn.StartGame();
+        scn.MoveCardsToHand(scn.GetLSCard("fallback"));
+        scn.MoveLocationToTable(scn.GetDSCard("hothsite2"));
+        scn.MoveLocationToTable(ridge);
+        scn.MoveLocationToTable(scn.GetDSCard("hothsite4"));
+        scn.MoveCardsToLocation(ridge, scn.GetLSFiller(1), scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.MoveCardsToLocation(ridge, scn.GetDSFiller(4), scn.GetDSFiller(5), scn.GetDSFiller(6));
+        for (String name : darkCards) {
+            scn.MoveCardsToLocation(ridge, scn.GetDSCard(name));
+        }
+        if (scn.GetDSCard("asajj").getAtLocation() != null) {
+            scn.MoveCardsToLocation(ridge, scn.GetLSCard("guard"));
+        }
+        if (scn.GetDSCard("saxon").getAtLocation() != null) {
+            scn.AttachCardsTo(scn.GetDSCard("saxon"), scn.GetDSCard("rifle"));
+        }
+        scn.LSActivateForceCheat(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(ridge);
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("fallback"))); ++i) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn;
+    }
+
+    @Test
+    public void FallBackCanceledBySenseLeavesBattleAndCharactersInPlace() {
+        var scn = battleAtNorthRidgeAgainst();
+        var fallback = scn.GetLSCard("fallback");
+        var sense = scn.GetDSCard("sense");
+        scn.MoveCardsToHand(sense);
+        scn.EnsureDSForcePile(3);
+
+        scn.LSPlayCard(fallback);
+        scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        for (int i = 0; i < 6 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(sense)); ++i) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.DSPlayCard(sense);
+        scn.PrepareDSDestiny(0);
+        scn.DSChooseCard(scn.GetDSFiller(1));
+        scn.PassAllResponses();
+
+        assertEquals(Zone.TOP_OF_LOST_PILE, fallback.getZone());
+        assertTrue(scn.IsActiveBattle());
+        assertAtLocation(scn.GetDSCard("hothsite3"), scn.GetLSFiller(1));
+    }
+
+    @Test
+    public void FallBackMovesCharactersButDoesNotCancelBattleAgainstAsajjVentress() {
+        var scn = battleAtNorthRidgeAgainst("asajj");
+        var trooper = scn.GetLSFiller(1);
+        var guard = scn.GetLSCard("guard"); //may not move, so the battle still has two sides
+
+        scn.LSPlayCard(scn.GetLSCard("fallback"));
+        scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+
+        assertAtLocation(scn.GetDSCard("hothsite4"), trooper);
+        assertAtLocation(scn.GetDSCard("hothsite3"), guard);
+        assertTrue(scn.IsActiveBattle());
+        assertFalse(scn.IsBattleCanceled());
+    }
+
+    @Test
+    public void FallBackNeitherMovesNorCancelsBattleAgainstGarSaxon() {
+        var scn = battleAtNorthRidgeAgainst("saxon");
+        var trooper = scn.GetLSFiller(1);
+
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("fallback")));
+        scn.LSPlayCard(scn.GetLSCard("fallback"));
+        scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        scn.PassAllResponses();
+
+        assertAtLocation(scn.GetDSCard("hothsite3"), trooper);
+        assertTrue(scn.IsActiveBattle());
+        assertTrue(scn.IsParticipatingInBattle(trooper));
+    }
+
+    @Test
+    public void FallBackIsTheCharactersRegularMove() {
+        var scn = battleAtNorthRidgeAgainst();
+        var trooper = scn.GetLSFiller(1);
+        assertTrue(Filters.hasNotPerformedRegularMove.accepts(scn.game(), trooper));
+
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(scn.GetLSCard("fallback"));
+        scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+
+        assertAtLocation(scn.GetDSCard("hothsite4"), trooper);
+        assertEquals(force - 1, scn.GetLSForcePileCount()); //only Fall Back! itself costs Force
+        assertFalse(Filters.hasNotPerformedRegularMove.accepts(scn.game(), trooper));
+    }
+
+    @Test
+    public void FallBackDoesNotMoveCharacterExcludedFromBattle() {
+        var scn = GetScenario();
+
+        var fallback = scn.GetLSCard("fallback");
+        var excluded = scn.GetLSFiller(1);
+        var trooper = scn.GetLSFiller(2);
+        var jquille = scn.GetDSCard("jquille");
+        var ridge = scn.GetDSCard("hothsite3");
+        var perimeter = scn.GetDSCard("hothsite4");
+
+        scn.StartGame();
+        scn.MoveCardsToHand(fallback);
+        scn.MoveLocationToTable(ridge);
+        scn.MoveLocationToTable(perimeter);
+        scn.MoveCardsToLocation(ridge, excluded, trooper, jquille, scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.LSActivateForceCheat(1);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(ridge);
+        scn.LSPass(); //Battle just initiated
+        scn.DSUseCardAction(jquille, "Exclude");
+        scn.DSChooseCard(excluded);
+        scn.PassResponses("ABOUT_TO_BE_EXCLUDED");
+        scn.PassResponses("EXCLUDED_FROM_BATTLE");
+        assertFalse(scn.IsParticipatingInBattle(excluded));
+        scn.LSPlayCard(fallback);
+        scn.LSChooseCard(perimeter);
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+
+        assertAtLocation(perimeter, trooper);
+        assertAtLocation(ridge, excluded);
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void FallBackLeavesCharacterAboardOpenVehicleWhenItsMoveIsCanceled() {
+        //test1: the character whose move away is canceled does not disembark
+        //test2: the other character still moves, and the battle is still canceled
+        var scn = GetScenario();
+
+        var fallback = scn.GetLSCard("fallback");
+        var landspeeder = scn.GetLSCard("landspeeder");
+        var driver = scn.GetLSFiller(1);
+        var trooper = scn.GetLSFiller(2);
+        var blockade = scn.GetDSCard("blockade");
+        var ridge = scn.GetDSCard("hothsite3");
+        var perimeter = scn.GetDSCard("hothsite4");
+
+        scn.StartGame();
+        scn.MoveCardsToHand(fallback);
+        scn.MoveCardsToDSSideOfTable(blockade);
+        scn.StackCardsOn(blockade, scn.GetDSCard("dod"));
+        scn.MoveLocationToTable(ridge);
+        scn.MoveLocationToTable(perimeter);
+        scn.MoveCardsToLocation(ridge, landspeeder, trooper, scn.GetDSFiller(1), scn.GetDSFiller(2),
+                scn.GetDSFiller(3), scn.GetDSFiller(4), scn.GetDSFiller(5), scn.GetDSCard("keed"));
+        scn.BoardAsPilot(landspeeder, driver);
+        scn.LSActivateForceCheat(1);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(ridge);
+        scn.LSPlayCard(fallback);
+        scn.LSChooseCard(perimeter);
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Choose next card to move away");
+        scn.LSChooseCard(driver);
+        scn.PassResponses("DISEMBARKING");
+        scn.PassResponses("DISEMBARKED");
+        scn.DSUseCardAction(blockade, "Cancel attempt to move away");
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsAboard(landspeeder, driver)); //test1
+        assertAtLocation(ridge, landspeeder);
+        assertAtLocation(perimeter, trooper); //test2
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void FallBackMovesAllToAdjacentSiteWithYourOwnCharacters() {
+        var scn = GetScenario();
+
+        var fallback = scn.GetLSCard("fallback");
+        var trooper = scn.GetLSFiller(1);
+        var trooper2 = scn.GetLSFiller(3);
+        var other = scn.GetLSFiller(2);
+        var ridge = scn.GetDSCard("hothsite3");
+        var perimeter = scn.GetDSCard("hothsite4");
+
+        scn.StartGame();
+        scn.MoveCardsToHand(fallback);
+        scn.MoveLocationToTable(ridge);
+        scn.MoveLocationToTable(perimeter);
+        scn.MoveCardsToLocation(perimeter, other);
+        scn.MoveCardsToLocation(ridge, trooper, trooper2, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3),
+                scn.GetDSFiller(4), scn.GetDSFiller(5));
+        scn.LSActivateForceCheat(1);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(ridge);
+        scn.LSPlayCard(fallback);
+        assertTrue(scn.LSHasCardChoiceAvailable(perimeter));
+        scn.LSChooseCard(perimeter);
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Choose next card to move away");
+        assertEquals(1, scn.LSGetChoiceMin()); //all must move
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
+        assertAtLocation(perimeter, trooper, trooper2, other);
+    }
 }

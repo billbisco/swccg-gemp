@@ -14,8 +14,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.modifiers.DeployCostForSimultaneouslyDeployingPilotModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToTargetModifier;
-import com.gempukku.swccgo.logic.modifiers.MayDeployAsReactToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployWithPilotOrDriverAsReactToTargetModifier;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -42,7 +42,7 @@ public class Card9_159 extends AbstractStarfighter {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsReactToLocationModifier(self, Filters.or(Filters.asteroid_sector, Filters.cloud_sector)));
+        modifiers.add(new MayDeployWithPilotOrDriverAsReactToTargetModifier(self, Filters.pilot, Filters.or(Filters.asteroid_sector, Filters.cloud_sector)));
         modifiers.add(new DeployCostForSimultaneouslyDeployingPilotModifier(self, Filters.OS_72_10, -2));
         return modifiers;
     }

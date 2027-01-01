@@ -75,7 +75,7 @@ public class Achievement_too_late_Tests {
         assertEquals("Too Late!", row.name());
         assertEquals("An opponent's Executor (any version) is lost.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

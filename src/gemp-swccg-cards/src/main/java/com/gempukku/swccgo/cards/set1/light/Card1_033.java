@@ -50,22 +50,21 @@ public class Card1_033 extends AbstractAlien {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.opponents(playerId), Filters.or(Filters.transport_vehicle, Filters.droid), Filters.present(self));
+        Filter targetFilter = Filters.and(Filters.opponents(playerId), getPurchasableFilter(), Filters.present(self));
         TargetingReason targetingReason = TargetingReason.TO_BE_PURCHASED;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
+        if (isControlPhaseUseAvailable(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
-            action.setText("'Purchase' transport vehicle or droid");
+            action.setText("'Purchase' " + getPurchasableText());
             // Update usage limit(s)
-            action.appendUsage(
-                    new OncePerPhaseEffect(action));
+            appendControlPhaseUsageLimit(action);
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Target transport vehicle or droid to 'purchase'", targetingReason, targetFilter) {
+                    new TargetCardOnTableEffect(action, playerId, "Target " + getPurchasableText() + " to 'purchase'", targetingReason, targetFilter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, final PhysicalCard cardTargeted) {
                             action.addAnimationGroup(cardTargeted);
@@ -125,5 +124,23 @@ public class Card1_033 extends AbstractAlien {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getPurchasableFilter() {
+        return Filters.or(Filters.transport_vehicle, Filters.droid);
+    }
+
+    protected String getPurchasableText() {
+        return "transport vehicle or droid";
+    }
+
+    protected boolean isControlPhaseUseAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL);
+    }
+
+    protected void appendControlPhaseUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
     }
 }

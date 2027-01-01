@@ -27,6 +27,11 @@ public class StackRandomCardsFromHandEffect extends AbstractStandardEffect {
     }
 
     @Override
+    public Type getType() {
+        return Type.BEFORE_RANDOMLY_PLACING_CARDS_FROM_OPPONENTS_HAND_ON_USED_PILE;
+    }
+
+    @Override
     public String getText(SwccgGame game) {
         return null;
     }

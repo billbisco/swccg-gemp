@@ -2,7 +2,9 @@ package com.gempukku.swccgo.cards.set200.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.OpponentsForce;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
+import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.InPlayDataAsFloatEvaluator;
@@ -19,6 +21,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
+import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -76,7 +80,8 @@ public class Card200_089 extends AbstractAlien {
         String playerId = self.getOwner();
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayUseOpponentsForceModifier(self, new PresentAtCondition(self, Filters.and(Filters.Tatooine_location, Filters.battleground)),
+        modifiers.add(new MayUseOpponentsForceModifier(self, new AndCondition(new UnlessCondition(new PlayersTurnCondition(playerId)),
+                        new PresentAtCondition(self, Filters.and(Filters.Tatooine_location, Filters.battleground))),
                 new SubtractEvaluator(1, new InPlayDataAsFloatEvaluator(self)), playerId, 2));
         return modifiers;
     }
@@ -90,6 +95,10 @@ public class Card200_089 extends AbstractAlien {
                 && GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isPresentAt(game, self, Filters.and(Filters.Tatooine_location, Filters.battleground)))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
             if (maxForceToUseViaCard > 0) {
                 final int maxForceToUse = Math.min(1, Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse()));
@@ -106,7 +115,7 @@ public class Card200_089 extends AbstractAlien {
                             new PassthruEffect(action) {
                                 @Override
                                 protected void doPlayEffect(SwccgGame game) {
-                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1);
+                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1, opponent);
                                     self.setWhileInPlayData(new WhileInPlayData(1f));
                                 }
                             }

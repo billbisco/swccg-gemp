@@ -33,7 +33,7 @@ import java.util.List;
 public class Card5_090 extends AbstractCharacterWeapon {
     public Card5_090() {
         super(Side.LIGHT, 3, "Luke's Blaster Pistol", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
-        setLore("Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as a backup for his father's lightsaber.");
+        setLore("Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as backup for his father's lightsaber.");
         setGameText("Use 1 Force to deploy on Luke, 3 on your other warrior. May target a character, creature or vehicle using 2 Force (if targeted by Luke, target loses immunity to attrition for remainder of turn.) Draw destiny. Add 1 if targeting a character or creature. Target hit if total destiny > defense value.");
         addIcons(Icon.CLOUD_CITY);
         addKeywords(Keyword.BLASTER);

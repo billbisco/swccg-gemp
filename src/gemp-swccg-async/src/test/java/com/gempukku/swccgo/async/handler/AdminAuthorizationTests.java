@@ -21,12 +21,13 @@ import static org.mockito.Mockito.when;
 
 /**
  * Every action behind /play/admin.html refuses callers without the right role, before it does anything
- * (swccg-guild/work#1262). Signed out: 401. Signed-in member, or a role that does not cover the action: 403.
+ * (ticket 1262). Signed out: 401. Signed-in member, or a role that does not cover the action: 403.
  */
 class AdminAuthorizationTests {
     /** Every route in AdminRequestHandler.handleRequest, with the roles allowed past its check. */
     private static final String[][] ROUTES = {
             {"POST", "/clearcache", "a"}, {"POST", "/shutdown", "a"}, {"GET", "/motd/get", "a"}, {"POST", "/motd/update", "a"},
+            {"GET", "/announcement", "a"}, {"POST", "/announcement/preview", "a"}, {"POST", "/announcement/post", "a"}, {"POST", "/announcement/end", "a"},
             {"POST", "/league/sealed/preview", "al"}, {"POST", "/league/sealed/create", "al"},
             {"POST", "/league/constructed/preview", "al"}, {"POST", "/league/constructed/create", "al"},
             {"POST", "/league/solodraft/preview", "al"}, {"POST", "/league/solodraft/create", "al"},
@@ -38,7 +39,7 @@ class AdminAuthorizationTests {
             {"POST", "/user/passwordreset", "a"}, {"POST", "/users/deactivate", "a"},
             {"POST", "/user/ban/permanent", "a"}, {"POST", "/users/ban/permanent", "a"}, {"POST", "/user/ban/temporary", "a"},
             {"POST", "/user/ban/acquit", "a"}, {"POST", "/users/detailedsearch", "a"},
-            {"POST", "/settings/privategames", "a"}, {"POST", "/settings/aitables", "a"}, {"POST", "/settings/bonusabilities", "a"},
+            {"POST", "/settings/aitables", "a"}, {"POST", "/settings/bonusabilities", "a"},
             {"POST", "/settings/stattracking", "a"}, {"POST", "/settings/newaccounts", "a"}, {"POST", "/settings/purgestattrackers", "a"},
             {"POST", "/league/deckcheck", "a"},
     };

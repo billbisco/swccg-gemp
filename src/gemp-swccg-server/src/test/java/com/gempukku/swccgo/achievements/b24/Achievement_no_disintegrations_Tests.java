@@ -33,7 +33,7 @@ public class Achievement_no_disintegrations_Tests {
         assertEquals("No Disintegrations", row.name());
         assertEquals("Your weapon captures an opponent's character or returns it to their hand.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -67,7 +67,7 @@ public class Achievement_new_order_Tests {
         assertEquals("New Order", row.name());
         assertEquals("You change the order of the sites on the table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

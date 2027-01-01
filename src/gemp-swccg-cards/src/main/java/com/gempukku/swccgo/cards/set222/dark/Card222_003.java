@@ -38,7 +38,7 @@ public class Card222_003 extends AbstractVehicleWeapon {
     public Card222_003() {
         super(Side.DARK, 3, Title.AT_AT_Cannon, Uniqueness.UNRESTRICTED, ExpansionSet.SET_22, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Laser cannons mounted on the head of an Imperial walker provide devastating coordinated firepower. Effective against a wide variety of targets.");
+        setLore("Laser cannons mounted on the head of an Imperial walker provide devastating, coordinated firepower. Effective against a wide variety of targets.");
         setGameText("Deploy on your non-[Maintenance] AT-AT. May target a character or vehicle at same or adjacent site using 2 Force. " +
                 "Draw destiny. Add 1 if targeting a vehicle. " +
                 "Target hit if total destiny +1 > defense value. " +

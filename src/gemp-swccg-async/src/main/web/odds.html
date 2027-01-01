@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Never Tell Me The Odds</title>
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/odds.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/gameTab.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidCoach.js"></script>
+    <script type="text/javascript" src="js/gemp-016/oddsLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/oddsCoach.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateMusic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/oddsTable.js"></script>
+</head>
+<body>
+<div id="odds" class="od-loading">
+    <header class="od-head">
+        <h1>Never Tell Me The Odds</h1>
+        <div class="od-phase" aria-live="polite"></div>
+        <nav class="od-tools" aria-label="Game menu">
+            <button type="button" class="od-tool od-tool-help" aria-label="How the game works" title="How the game works">?</button>
+            <button type="button" class="od-tool od-tool-chat" aria-label="Chat and log" title="Chat and log" aria-expanded="false"></button>
+            <button type="button" class="od-tool od-tool-sound" aria-label="Turn the music off" title="Music"></button>
+            <button type="button" class="od-tool od-tool-menu" aria-label="Game menu" title="Menu" aria-expanded="false"></button>
+        </nav>
+    </header>
+
+    <section class="od-setup" hidden>
+        <h2>Choose your side</h2>
+        <div class="od-setup-sides"></div>
+        <div class="od-setup-row">
+            <label><input type="radio" name="od-stakes" value="credits" checked> For credits</label>
+            <label><input type="radio" name="od-stakes" value="fun"> For fun</label>
+            <label><input type="checkbox" class="od-private"> Private: nobody watches</label>
+        </div>
+        <p class="od-setup-credits"></p>
+        <div class="od-setup-row">
+            <button type="button" class="od-btn od-btn-main od-start">Play</button>
+            <button type="button" class="od-btn od-start-tutorial">Play the tutorial</button>
+            <a class="od-btn" href="hall.html">Back to the Hall</a>
+        </div>
+        <p class="od-setup-error" role="alert"></p>
+        <div class="od-setup-deck"></div>
+    </section>
+
+    <section class="od-board" hidden>
+        <div class="od-score od-score-1"></div>
+        <div class="od-odds" role="status" aria-live="polite"></div>
+        <main class="od-sites"></main>
+        <div class="od-score od-score-0"></div>
+        <div class="od-show" aria-hidden="true"></div>
+        <div class="od-call" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="od-prompt" hidden></section>
+    <section class="od-desk" hidden>
+        <div class="od-status" role="status"></div>
+        <div class="od-actions" aria-label="Your choices"></div>
+        <div class="od-hand" aria-label="Your hand"></div>
+    </section>
+    <section class="od-bet" aria-label="Your bet" hidden></section>
+
+    <aside class="od-panel od-chat" hidden>
+        <div class="od-tabs" role="tablist">
+            <button type="button" role="tab" class="od-tab" data-tab="chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" class="od-tab" data-tab="log" aria-selected="false">Log</button>
+            <button type="button" role="tab" class="od-tab" data-tab="players" aria-selected="false">Players</button>
+            <button type="button" class="od-close" aria-label="Close the chat">&#215;</button>
+        </div>
+        <div class="od-pane od-pane-chat" id="chatBox"></div>
+        <ol class="od-pane od-pane-log" hidden></ol>
+        <div class="od-pane od-pane-players" hidden></div>
+    </aside>
+    <aside class="od-panel od-menu" hidden>
+        <label>Music volume <input type="range" class="od-volume" min="0" max="100" step="5"></label>
+        <label>Card size when you point at one <input type="range" class="od-size" min="0" max="100" step="10"></label>
+        <p class="od-credit">Music: &#8220;<a href="https://opengameart.org/content/intrigue" target="_blank" rel="noopener">Intrigue</a>&#8221; by Alexandr Zhelanov (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
+        <button type="button" class="od-btn od-leave">Leave the game</button>
+    </aside>
+    <aside class="od-panel od-help" hidden>
+        <h2>How the game works</h2>
+        <ol>
+            <li><b>An insert is hidden in each Reserve Deck.</b> When it reaches the top, up to the three lowest destiny numbers of each player's characters are totaled. The lower total loses the difference in Force.</li>
+            <li><b>Droids have the high numbers, but no ability.</b> They can't Force drain and can't stop a drain, and a weapon always hits them.</li>
+            <li><b>Characters with ability Force drain</b> where the other player has none: the other player loses Force for each of their Force icons there.</li>
+            <li><b>Every card off the top of your deck brings the insert nearer:</b> activating, drawing destiny, losing Force from the deck.</li>
+            <li><b>Your turn, in order:</b> activate; control (fire, Force drain); deploy; move; draw.</li>
+            <li><b>You win</b> when the other player has no Life Force left: Reserve Deck, Force Pile and Used Pile. After 10 turns each, the player with more Life Force wins.</li>
+        </ol>
+        <h3>Different from the full game</h3>
+        <ul>
+            <li>No battles. A weapon fires only with Sniper or Sorry About The Mess.</li>
+            <li>The sites, two characters of each side and one insert in each deck are there from the start.</li>
+            <li>Ready-made decks; one of your inserts in their deck at a time.</li>
+            <li>Missing characters stay missing.</li>
+            <li>The game ends after 10 turns each, as a timed tournament game does: more Life Force wins.</li>
+            <li>The page shows both totals and warns you when the insert is close. In the full game you keep count yourself.</li>
+        </ul>
+        <button type="button" class="od-btn od-btn-main od-help-ok">Got it</button>
+    </aside>
+
+    <svg class="od-dim" aria-hidden="true" hidden></svg>
+    <i class="od-arrow" aria-hidden="true" hidden></i>
+    <section class="od-coach" role="status" aria-live="polite" hidden>
+        <h2></h2>
+        <p></p>
+        <button type="button" class="od-btn od-btn-main od-coach-next">Next</button>
+    </section>
+    <button type="button" class="od-skip" hidden>Skip tutorial</button>
+    <div class="od-zoom" aria-hidden="true" hidden></div>
+    <div class="od-dialog" role="dialog" aria-modal="true" hidden></div>
+    <section class="od-finish" aria-label="Result" hidden></section>
+</div>
+</body>
+</html>

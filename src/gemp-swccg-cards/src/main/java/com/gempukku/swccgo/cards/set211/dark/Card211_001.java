@@ -50,7 +50,7 @@ public class Card211_001 extends AbstractAlienImperial {
         super(Side.DARK, 2, 3, 3, 3, 6, "Mitth'raw'nuruodo", Uniqueness.UNIQUE, ExpansionSet.SET_11, Rarity.V);
         setLore("Thrawn. Chiss commander. Leader.");
         setGameText("[Pilot] 3. Once per turn, may target a related location; opponent loses 1 Force the next time they move to that location this turn. May lose 1 Force to cancel a just drawn weapon destiny targeting a starship he is piloting. Thrawn's game text may not be canceled.");
-        addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_11);
+        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_11);
         addPersona(Persona.THRAWN);
         addKeywords(Keyword.LEADER, Keyword.COMMANDER);
         setSpecies(Species.CHISS);
@@ -102,8 +102,9 @@ public class Card211_001 extends AbstractAlienImperial {
                                                                     && GameConditions.cardHasWhileInPlayDataSet(location)) {
 
                                                                 final RequiredGameTextTriggerAction action2 = new RequiredGameTextTriggerAction(self, self.getCardId());
-                                                                action2.setText("Make opponent lose 1 force.");
-                                                                action2.setActionMsg("Make opponent lose 1 force.");
+                                                                action2.setOpponentMeant(game.getOpponent(playerId));
+                                                                action2.setText("Make opponent lose 1 Force");
+                                                                action2.setActionMsg("Make opponent lose 1 Force");
                                                                 // Actually retrieve the force
                                                                 action2.appendEffect(new SetWhileInPlayDataEffect(action, location, null));
                                                                 action2.appendEffect(new LoseForceEffect(action2, game.getOpponent(playerId), 1));

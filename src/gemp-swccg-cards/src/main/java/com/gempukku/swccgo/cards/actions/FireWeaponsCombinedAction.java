@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.actions;
 
+import java.util.Collections;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.UseDeviceEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -243,6 +244,10 @@ public class FireWeaponsCombinedAction extends AbstractSubActionEffect {
         List<CombinedAttackFiringState.WeaponRecord> records =
                 new ArrayList<CombinedAttackFiringState.WeaponRecord>(ca.getCompletedWeaponRecordsInOrder());
         ca.markResolved();
+        if (game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(game.getGameState(), Collections.singletonList(target), grandTotal)) {
+            game.getGameState().sendMessage(GameUtils.getCardLink(target) + " is immune to a total weapon destiny of " + GuiUtils.formatAsString(grandTotal));
+            return;
+        }
         promptApplyOrder(action, game, records, grandTotal, target);
     }
 

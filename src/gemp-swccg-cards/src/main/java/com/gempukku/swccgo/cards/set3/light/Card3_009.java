@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.CalculationVariableModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.AboutToForfeitCardFromTableResult;
@@ -44,12 +45,18 @@ public class Card3_009 extends AbstractDroid {
         addModelType(ModelType.MEDICAL);
     }
 
+    /** "... when forfeited": a 'hit' character that is lost in another way goes to the Lost Pile. */
+    protected boolean appliesWhenLostWithoutBeingForfeited() {
+        return false;
+    }
+
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         Filter filter = Filters.and(Filters.your(self), Filters.hit, Filters.non_droid_character, Filters.atSameOrAdjacentSite(self));
 
         // Check condition(s)
-        if (TriggerConditions.isAboutToBeLost(game, effectResult, filter)
+        if (appliesWhenLostWithoutBeingForfeited()
+                && TriggerConditions.isAboutToBeLost(game, effectResult, filter)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
             final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
             final PhysicalCard cardToBeLost = result.getCardToBeLost();
@@ -68,6 +75,10 @@ public class Card3_009 extends AbstractDroid {
                             result.getPreventableCardEffect().preventEffectOnCard(cardToBeLost);
                             action.appendEffect(
                                     new PlaceCardInUsedPileFromTableEffect(action, result.getCardToBeLost()));
+                            // Report only (achievements): this medical droid sent the character to the Used Pile.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, self.getOwner(), "medical-droid", self);
                         }
                     });
             return Collections.singletonList(action);
@@ -90,6 +101,10 @@ public class Card3_009 extends AbstractDroid {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
                             result.getForfeitCardEffect().setForfeitToUsedPile();
+                            // Report only (achievements): this medical droid sent the character to the Used Pile.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, self.getOwner(), "medical-droid", self);
                         }
                     });
             return Collections.singletonList(action);

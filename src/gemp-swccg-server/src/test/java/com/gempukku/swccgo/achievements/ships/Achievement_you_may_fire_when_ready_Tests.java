@@ -21,7 +21,7 @@ public class Achievement_you_may_fire_when_ready_Tests {
         assertEquals("You May Fire When Ready", row.name());
         assertEquals("You blow away Yavin 4 with Commence Primary Ignition.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

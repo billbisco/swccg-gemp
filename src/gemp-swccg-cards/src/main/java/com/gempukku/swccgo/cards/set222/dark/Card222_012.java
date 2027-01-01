@@ -36,7 +36,7 @@ import java.util.List;
 public class Card222_012 extends AbstractDarkJediMasterImperial {
     public Card222_012() {
         super(Side.DARK, 6, 5, 4, 7, 9, "Palpatine, Galactic Emperor", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
-        setLore("Leader.");
+        setLore("Since the debacle at Yavin, the Emperor places a premium on the security of his costly war machine. Leader.");
         setGameText("Never deploys or moves (even if carried) to a site opponent occupies. Once per turn, may [upload] The Empire's Back. " +
                 "Opponent may not limit your Force generation at your mobile sites. Immune to attrition.");
         addPersona(Persona.SIDIOUS);

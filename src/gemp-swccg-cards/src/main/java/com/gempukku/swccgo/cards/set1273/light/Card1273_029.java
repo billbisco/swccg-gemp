@@ -37,7 +37,7 @@ public class Card1273_029 extends AbstractRebel {
         setLore("Spy fighting for the memory of his homeworld of Alderaan. Rogue Squadron pilot. Volunteered to fly an A-wing at the Battle of Endor. Former TIE fighter pilot.");
         setGameText("Adds 3 to the power of anything he pilots. Tycho is a matching pilot for any starfighter. While piloting a starship, draws one battle destiny if unable to otherwise and it is immune to attrition < 4 (< 7 if stolen).");
         addPersona(Persona.TYCHO);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SPY, Keyword.ROGUE_SQUADRON, Keyword.GREEN_SQUADRON);
         setSpecies(Species.ALDERAANIAN);
         setMatchingStarshipFilter(Filters.starfighter);

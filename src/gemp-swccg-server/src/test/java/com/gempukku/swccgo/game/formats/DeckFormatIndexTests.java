@@ -97,17 +97,17 @@ public class DeckFormatIndexTests {
     }
 
     @Test
-    public void AnythingGoesAcceptsFortyThroughSixty() {
+    public void AnythingGoesAcceptsTenThroughSixty() {
         SwccgFormat ag = formats.getFormat("anything_goes");
         try {
-            ag.validateDeck(nLightPremiere(40));
+            ag.validateDeck(nLightPremiere(10));
             ag.validateDeck(nLightPremiere(60));
         } catch (DeckInvalidException e) {
             fail(e.getMessage());
         }
         try {
-            ag.validateDeck(nLightPremiere(39));
-            fail("39-card list must fail Anything Goes");
+            ag.validateDeck(nLightPremiere(9));
+            fail("9-card list must fail Anything Goes");
         } catch (DeckInvalidException ignored) {
         }
         try {

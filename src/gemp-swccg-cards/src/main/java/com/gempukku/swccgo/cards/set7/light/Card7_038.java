@@ -39,7 +39,7 @@ public class Card7_038 extends AbstractAlien {
         setLore("After Ralltiir's fall to the Empire, many former members of its defense force became smugglers and scouts. Hoping to liberate their planet.");
         setGameText("Power +2 at a Ralltiir site. Adds 2 to power and 1 to maneuver of anything he pilots. When piloting a starship and Ralltiir on table, may draw one battle destiny if not able to otherwise. When making a Kessel Run from Ralltiir, doubles X.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT);
-        addKeywords(Keyword.SMUGGLER, Keyword.SCOUT);
+        addKeywords(Keyword.SMUGGLER, Keyword.SCOUT, Keyword.CAPTAIN);
     }
 
     @Override

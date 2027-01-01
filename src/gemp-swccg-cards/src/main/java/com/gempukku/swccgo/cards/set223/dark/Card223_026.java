@@ -115,7 +115,7 @@ public class Card223_026 extends AbstractDefensiveShield {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.and(Filters.opponents(playerId), Filters.titleContains("sabacc")))
+        if (TriggerConditions.isPlayingCard(game, effect, Filters.titleContains("sabacc"))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
@@ -129,14 +129,14 @@ public class Card223_026 extends AbstractDefensiveShield {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter filter = Filters.and(Filters.opponents(playerId), Filters.titleContains("sabacc"));
+        Filter filter = Filters.titleContains("sabacc");
 
         // Check condition(s)
         if (GameConditions.canTargetToCancel(game, self, filter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             // Build action using common utility
-            CancelCardActionBuilder.buildCancelCardAction(action, filter, "opponent's card with 'sabacc' in title");
+            CancelCardActionBuilder.buildCancelCardAction(action, filter, "card with 'sabacc' in title");
             action.appendCost(new LoseForceEffect(action, playerId, 1, true));
             return Collections.singletonList(action);
         }

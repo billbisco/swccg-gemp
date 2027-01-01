@@ -11,7 +11,6 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
-import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
@@ -19,8 +18,7 @@ import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult
 /**
  * An effect to modify the power of a card without a specified duration.
  */
-public class ModifyPowerEffect extends AbstractSuccessfulEffect {
-    private PhysicalCard _cardToModify;
+public class ModifyPowerEffect extends AbstractModifyPowerEffect {
     private float _modifierAmount;
 
     /**
@@ -30,8 +28,7 @@ public class ModifyPowerEffect extends AbstractSuccessfulEffect {
      * @param modifierAmount the amount of the modifier
      */
     public ModifyPowerEffect(Action action, PhysicalCard cardToModify, float modifierAmount) {
-        super(action);
-        _cardToModify = cardToModify;
+        super(action, cardToModify);
         _modifierAmount = modifierAmount;
     }
 
@@ -43,7 +40,7 @@ public class ModifyPowerEffect extends AbstractSuccessfulEffect {
         PhysicalCard actionSourceCard = _action.getActionSource();
 
         // Check if card's power may not be reduced
-        if (_modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReduced(gameState, _cardToModify, performingPlayerId)) {
+        if (_modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReducedByModifier(gameState, _cardToModify, performingPlayerId)) {
             gameState.sendMessage(GameUtils.getCardLink(_cardToModify) + "'s power is prevented from being reduced");
             return;
         }
@@ -85,6 +82,7 @@ public class ModifyPowerEffect extends AbstractSuccessfulEffect {
             modifiersEnvironment.addUntilEndOfGameModifier(modifier);
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify));
+        ResetOrModifyCardAttributeResult result = new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify);
+        actionsEnvironment.emitEffectResult(_modifierAmount < 0 ? result.ofReducedPower() : result);
     }
 }

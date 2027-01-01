@@ -40,7 +40,7 @@ public class Achievement_we_are_brave_your_highness_Tests {
         assertEquals("We Are Brave, Your Highness", row.name());
         assertEquals("You have 3 or more Royal Naboo Security characters on Naboo.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 

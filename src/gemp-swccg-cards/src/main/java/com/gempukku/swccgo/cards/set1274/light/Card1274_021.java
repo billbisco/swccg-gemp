@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1274.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
@@ -49,6 +50,7 @@ public class Card1274_021 extends AbstractUsedInterrupt {
         setVirtualSuffix(true);
         setLore("AT-ATs are nearly impervious to infantry fire, but occasionally a blaster bolt hits between the plating. It's one shot in a million, but such odds are a familiar to the Rebellion.");
         setGameText("If opponent's Effect of any kind was just lost or canceled due to its own game text, place it out of play. OR Until end of turn, Do They Have A Code Clearance? may not modify forfeit. OR Cancel Close Call. OR Cancel Outflank (you may activate 1 Force).");
+        addIcon(Icon.HOTH);
     }
 
     /**

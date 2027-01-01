@@ -1,0 +1,111 @@
+{
+  "racers": [
+    {
+      "id": "anakin",
+      "name": "Anakin Skywalker",
+      "side": "LIGHT",
+      "podracer": "11_47",
+      "bonusText": "Draws 2 race destinies; when behind, draws 3 and keeps 2",
+      "blurb": "Small steps, but two of them every leg, and steady hands when the race turns rough.",
+      "cards": ["11_30", "11_30", "11_37", "11_37", "11_38", "11_38", "11_39", "11_39", "11_40", "11_40", "11_45", "221_57", "221_57", "11_24", "11_24", "11_24", "11_24", "11_10", "11_11", "11_6", "11_7", "11_49", "1_11", "1_4", "1_4", "1_19", "7_156", "7_156", "7_156", "7_156", "11_12", "11_12", "11_4", "11_1", "11_2", "11_3", "11_5", "11_15", "1_22", "1_23", "1_3", "1_150", "1_150", "7_152", "1_9", "6_22", "12_24", "14_60", "11_8", "11_9", "11_13", "11_16", "1_12", "1_149", "12_6", "2_75", "11_34", "7_151", "1_151", "11_31"]
+    },
+    {
+      "id": "sebulba",
+      "name": "Sebulba",
+      "side": "DARK",
+      "podracer": "11_97",
+      "bonusText": "+3 to each race destiny",
+      "blurb": "Low cards, the biggest engines and every dirty trick on the track.",
+      "cards": ["11_60", "11_60", "11_60", "11_60", "11_81", "11_81", "11_84", "11_85", "11_85", "11_87", "12_124", "12_124", "12_124", "11_79", "11_79", "11_79", "1_188", "11_51", "11_52", "6_109", "6_101", "6_102", "5_91", "7_167", "4_92", "4_101", "4_107", "7_180", "1_171", "12_107", "7_211", "6_139", "5_177", "7_301", "11_54", "11_62", "11_63", "11_56", "11_58", "11_59", "12_106", "2_89", "1_196", "1_196", "11_65", "13_71", "11_91", "11_73", "11_90", "11_69", "11_75", "11_66", "1_232", "7_207", "7_207", "1_270", "1_270", "2_157", "2_157", "7_314"]
+    },
+    {
+      "id": "teemto",
+      "name": "Teemto Pagalies",
+      "side": "DARK",
+      "podracer": "11_98",
+      "bonusText": "+2 to each race destiny; use 1 Force to redraw one at random",
+      "blurb": "A solid racer who can swap a bad race destiny for a new one.",
+      "cards": ["11_60", "11_60", "11_60", "11_81", "11_81", "11_84", "11_84", "11_85", "11_87", "11_87", "12_124", "12_124", "12_124", "12_124", "11_79", "11_56", "11_58", "11_59", "12_106", "1_309", "7_318", "6_135", "6_110", "11_53", "11_57", "11_61", "11_65", "11_66", "7_207", "1_307", "1_307", "1_232", "2_122", "1_198", "11_69", "11_69", "11_75", "1_270", "1_270", "1_270", "2_157", "2_157", "11_90", "7_314", "7_314", "7_314", "7_316", "7_316", "7_312", "7_312", "7_221", "7_221", "11_73", "11_91", "11_91", "1_276", "1_276", "8_169", "8_169", "8_169"]
+    },
+    {
+      "id": "dud",
+      "name": "Dud Bolt",
+      "side": "DARK",
+      "podracer": "11_96",
+      "bonusText": "+1 to each race destiny",
+      "blurb": "Steady 4s and 5s, leg after leg, with few surprises.",
+      "cards": ["11_60", "11_81", "11_81", "11_84", "11_84", "11_85", "11_85", "11_87", "11_87", "12_124", "12_124", "12_124", "11_69", "11_69", "11_70", "11_73", "11_75", "11_75", "11_91", "11_91", "1_270", "1_270", "1_270", "2_157", "2_157", "2_157", "1_276", "1_276", "6_148", "6_148", "7_221", "7_221", "1_315", "2_101", "1_257", "7_265", "8_169", "8_169", "8_169", "6_142", "11_90", "11_90", "11_76", "7_314", "7_314", "7_314", "7_314", "7_316", "7_316", "7_316", "7_312", "7_312", "7_255", "6_145", "1_275", "11_65", "11_66", "8_134", "8_134", "8_134"]
+    },
+    {
+      "id": "ben",
+      "name": "Ben Quadinaros",
+      "side": "DARK",
+      "podracer": "11_95",
+      "bonusText": "+1 to each race destiny; lose 2 Force to exchange the two top race destinies",
+      "blurb": "Four engines: he either flies or stalls, and nobody knows which.",
+      "cards": ["11_60", "11_60", "11_81", "11_81", "11_84", "11_84", "11_85", "11_85", "11_87", "12_124", "12_124", "12_124", "11_79", "11_79", "11_79", "11_79", "1_188", "1_188", "1_188", "1_188", "7_211", "6_139", "6_102", "12_107", "1_171", "6_101", "11_51", "11_52", "8_134", "8_134", "8_134", "8_134", "1_241", "1_241", "1_241", "1_278", "1_278", "1_278", "1_205", "1_245", "1_245", "1_252", "1_261", "1_308", "1_308", "7_256", "7_256", "6_176", "6_176", "7_252", "7_252", "13_53", "7_180", "4_107", "5_91", "7_167", "4_92", "4_101", "10_48", "7_168"]
+    }
+  ],
+  "course": [
+    {
+      "card": "11_94",
+      "title": "Tatooine: Podrace Arena",
+      "image": "images/podrace/course-11_94.webp"
+    },
+    {
+      "card": "11_42",
+      "title": "Tatooine: City Outskirts",
+      "image": "images/podrace/course-11_42.webp"
+    },
+    {
+      "card": "7_130",
+      "title": "Tatooine: Beggar's Canyon",
+      "image": "images/podrace/course-7_130.webp"
+    },
+    {
+      "card": "6_169",
+      "title": "Tatooine: Desert",
+      "image": "images/podrace/course-6_169.webp"
+    },
+    {
+      "card": "7_294",
+      "title": "Tatooine: Krayt Dragon Pass",
+      "image": "images/podrace/course-7_294.webp"
+    },
+    {
+      "card": "1_130",
+      "title": "Tatooine: Dune Sea",
+      "image": "images/podrace/course-1_130.webp"
+    },
+    {
+      "card": "2_150",
+      "title": "Tatooine: Bluffs",
+      "image": "images/podrace/course-2_150.webp"
+    },
+    {
+      "card": "6_86",
+      "title": "Tatooine: Hutt Canyon",
+      "image": "images/podrace/course-6_86.webp"
+    },
+    {
+      "card": "1_293",
+      "title": "Tatooine: Jundland Wastes",
+      "image": "images/podrace/course-1_293.webp"
+    },
+    {
+      "card": "7_132",
+      "title": "Tatooine: Jawa Canyon",
+      "image": "images/podrace/course-7_132.webp"
+    },
+    {
+      "card": "7_293",
+      "title": "Tatooine: Jawa Canyon",
+      "image": "images/podrace/course-7_293.webp"
+    },
+    {
+      "card": "11_44",
+      "title": "Tatooine: Podrace Arena",
+      "image": "images/podrace/course-11_44.webp"
+    }
+  ]
+}

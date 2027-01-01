@@ -1,69 +1,111 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
-import com.gempukku.swccgo.cards.AbstractLostInterrupt;
+import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfCardPlayedModifierEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
-import com.gempukku.swccgo.logic.effects.choose.DeployStackedCardsEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployStackedCardToTargetEffect;
+import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardFromLostPileEffect;
+import com.gempukku.swccgo.logic.modifiers.MayDeployAsIfFromHandModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Set: Virtual Set 16: Revenge Of The Sith
  * Type: Interrupt
- * Subtype: Lost
+ * Subtype: Used
  * Title: Wookiee Guide (V)
  */
-public class Card1116_019 extends AbstractLostInterrupt {
+public class Card1116_019 extends AbstractUsedInterrupt {
     public Card1116_019() {
         super(Side.LIGHT, 4, "Wookiee Guide", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setVirtualSuffix(true);
+        setLore("Chewie felt right at home in the forests of Endor, which closely resemble the environment on his homeworld of Kashyyyk.");
         setGameText("Stack a Wookiee from your Lost Pile on Grrrghrrrgh!. OR Deploy a Wookiee stacked on Grrrghrrrgh! to Kashyyyk (as if from hand). OR Once per game, draw X cards from top of Reserve Deck, where X = number of cards stacked on Grrrghrrrgh!.");
         addIcons(Icon.ENDOR, Icon.EPISODE_I);
     }
 
     @Override
-    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        if (GameConditions.canSpot(game, self, Filters.title("Grrrghrrrgh!"))) {
-            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+    protected List<PlayInterruptAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self) {
+        PhysicalCard roar = Filters.findFirstActive(game, self, Filters.and(Filters.your(playerId), Filters.title("Grrrghrrrgh!")));
+        if (roar == null) return null;
+
+        List<PlayInterruptAction> actions = new ArrayList<>(3);
+        if (game.getGameState().getLostPile(playerId).stream().anyMatch(card -> Filters.Wookiee.accepts(game, card))) {
+            PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Stack a Wookiee on Grrrghrrrgh!");
             action.allowResponses(new RespondablePlayCardEffect(action) {
                 @Override
                 protected void performActionResults(Action targetingAction) {
-                    PhysicalCard roar = Filters.findFirstActive(game, self, Filters.title("Grrrghrrrgh!"));
-                    if (roar != null) {
+                    if (GameConditions.canSpot(game, self, roar)) {
                         action.appendEffect(new StackCardFromLostPileEffect(action, roar, Filters.Wookiee, false));
                     }
                 }
             });
             actions.add(action);
+        }
 
-            final PlayInterruptAction deploy = new PlayInterruptAction(game, self);
-            deploy.setText("Deploy a stacked Wookiee");
-            deploy.allowResponses(new RespondablePlayCardEffect(deploy) {
+        Filter target = Filters.locationAndCardsAtLocation(Filters.Kashyyyk_location);
+        Filter eligible = Filters.and(Filters.your(playerId), Filters.Wookiee,
+                Filters.deployableToTarget(self, target, false, 0));
+        if (GameConditions.hasStackedCards(game, roar, eligible)) {
+            actions.add(deployStackedWookiee(game, self, roar, target, eligible));
+        }
+
+        GameTextActionId id = GameTextActionId.LEGACY__WOOKIEE_GUIDE_V__DRAW_FOR_STACK;
+        if (GameConditions.hasStackedCards(game, roar) && GameConditions.hasReserveDeck(game, playerId)
+                && GameConditions.isOncePerGame(game, self, id)) {
+            PlayInterruptAction action = new PlayInterruptAction(game, self, id);
+            action.setText("Draw cards for the Grrrghrrrgh! stack");
+            action.appendUsage(new OncePerGameEffect(action));
+            action.allowResponses(new RespondablePlayCardEffect(action) {
                 @Override
                 protected void performActionResults(Action targetingAction) {
-                    PhysicalCard roar = Filters.findFirstActive(game, self, Filters.title("Grrrghrrrgh!"));
-                    if (roar != null) {
-                        deploy.appendEffect(new DeployStackedCardsEffect(deploy, roar, Filters.Wookiee, 1, 1, true));
+                    int count = game.getGameState().getStackedCards(roar).size();
+                    if (count > 0) {
+                        action.appendEffect(new DrawCardsIntoHandFromReserveDeckEffect(action, playerId, count));
                     }
                 }
             });
-            actions.add(deploy);
+            actions.add(action);
         }
         return actions;
+    }
+
+    private PlayInterruptAction deployStackedWookiee(SwccgGame game, PhysicalCard self, PhysicalCard roar,
+            Filter target, Filter eligible) {
+        PlayInterruptAction action = new PlayInterruptAction(game, self);
+        action.setText("Deploy a stacked Wookiee to Kashyyyk");
+        action.allowResponses(new RespondablePlayCardEffect(action) {
+            @Override
+            protected void performActionResults(Action targetingAction) {
+                if (!GameConditions.canSpot(game, self, roar)) return;
+                action.appendEffect(new ChooseStackedCardEffect(action, action.getPerformingPlayer(), roar, eligible) {
+                    @Override
+                    protected void cardSelected(PhysicalCard chosen) {
+                        action.appendEffect(new AddUntilEndOfCardPlayedModifierEffect(action, self,
+                                new MayDeployAsIfFromHandModifier(self, Filters.sameCardId(chosen)), null));
+                        action.appendEffect(new DeployStackedCardToTargetEffect(action, chosen, target));
+                    }
+                });
+            }
+        });
+        return action;
     }
 }

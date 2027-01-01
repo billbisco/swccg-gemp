@@ -36,7 +36,7 @@ public class Card202_003 extends AbstractRebel {
     public Card202_003() {
         super(Side.LIGHT, 4, 2, 2, 2, 6, "Wedge Antilles", Uniqueness.UNIQUE, ExpansionSet.SET_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Highly decorated Corellian. Piloted Red 2 at the Battle of Yavin. A wealthy orphan, he bought a freighter with his inheritance. First joined the Alliance as a weapons smuggler.");
+        setLore("Highly decorated Corellian. Piloted Red 2 at the Battle of Yavin. A wealthy orphan, he bought a freighter with his inheritance. First joined the Alliance as weapons smuggler.");
         setGameText("[Pilot] 3. While piloting an [Independent] starfighter, it is maneuver +1 (+2 if Pulsar Skate) and Wedge draws one battle destiny if unable to otherwise. While with Booster or Mirax, your total battle destiny here is +1.");
         addPersona(Persona.WEDGE);
         addIcons(Icon.A_NEW_HOPE, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_2);

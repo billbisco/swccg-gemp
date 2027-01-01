@@ -59,11 +59,11 @@ public class Card601_092 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ONE_BEAUTIFUL_THING__PULL_JUNO;
         String juno = junoName();
 
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take " + juno + " into hand from Reserve Deck");
             action.setActionMsg("Take " + juno + " into hand from Reserve Deck");
-            action.appendCost(new LoseForceEffect(action, playerId, 1));
+            action.appendCost(new LoseForceEffect(action, playerId, 1, true));
             action.allowResponses("Take " + juno + " into hand from Reserve Deck",
                     new RespondablePlayCardEffect(action) {
                         @Override
@@ -78,7 +78,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Retrieve " + juno);
             action.setActionMsg("Retrieve " + juno);
-            action.appendCost(new LoseForceEffect(action, playerId, 1));
+            action.appendCost(new LoseForceEffect(action, playerId, 1, true));
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {
                         @Override
@@ -94,7 +94,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
         Filter where = countsOnlyParticipatingCards() ? Filters.participatingInBattle : Filters.at(Filters.battleLocation);
         if (GameConditions.isDuringBattle(game)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), where, Filters.or(Filters.Dark_Jedi, Filters.droid)))) {
-            Collection<PhysicalCard> cardsWithAbility = Filters.filterActive(game, self, Filters.and(Filters.your(self), where, Filters.hasAbility));
+            Collection<PhysicalCard> cardsWithAbility = Filters.filterActive(game, self, Filters.and(Filters.your(self), where, Filters.hasAbilityOrHasPermanentPilotWithAbility));
             if (cardsWithAbility.size() == 2
                     && !Filters.filter(cardsWithAbility, game, Filters.male).isEmpty()
                     && !Filters.filter(cardsWithAbility, game, Filters.female).isEmpty()) {

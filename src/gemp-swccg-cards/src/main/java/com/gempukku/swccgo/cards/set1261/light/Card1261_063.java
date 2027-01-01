@@ -7,11 +7,15 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromHandOnBottomOfReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
+import java.util.LinkedList;
 import java.util.List;
 
 /** Daughter Of Skywalker (V), final Light master page 7. */
@@ -41,11 +45,24 @@ public class Card1261_063 extends AbstractRebel {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self,
             int gameTextSourceCardId) {
-        if (!GameConditions.canDeployCardFromReserveDeck(game, playerId, self, REFLECTION, Title.Reflection, true)) return null;
-        TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, REFLECTION);
-        action.setText("Deploy Reflection from Reserve Deck");
-        action.appendEffect(new DeployCardFromReserveDeckEffect(action, Filters.title(Title.Reflection), true));
-        return List.of(action);
+        List<TopLevelGameTextAction> actions = new LinkedList<>();
+        ModifyGameTextType targetsLeia = ModifyGameTextType.MIND_WHAT_YOU_HAVE_LEARNED_SAVE_YOU_IT_CAN__TARGETS_LEIA_INSTEAD_OF_LUKE;
+        if (GameConditions.canSpot(game, self, Filters.and(Filters.Mind_What_You_Have_Learned, Filters.not(Filters.hasGameTextModification(targetsLeia))))) {
+            TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setText("Make Mind What You Have Learned target Leia");
+            action.setActionMsg("Make Mind What You Have Learned / Save You It Can target Leia instead of Luke for remainder of game");
+            action.appendEffect(new AddUntilEndOfGameModifierEffect(action, new ModifyGameTextModifier(self,
+                    Filters.or(Filters.Mind_What_You_Have_Learned, Filters.Save_You_It_Can), targetsLeia),
+                    "Makes Mind What You Have Learned / Save You It Can target Leia instead of Luke for remainder of game"));
+            actions.add(action);
+        }
+        if (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, REFLECTION, Title.Reflection, true)) {
+            TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, REFLECTION);
+            action.setText("Deploy Reflection from Reserve Deck");
+            action.appendEffect(new DeployCardFromReserveDeckEffect(action, Filters.title(Title.Reflection), true));
+            actions.add(action);
+        }
+        return actions;
     }
 
     @Override

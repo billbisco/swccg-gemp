@@ -32,6 +32,7 @@ public class Card_8_086_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("chewie", "8_2");
+                    put("wookiee", "7_050");
                     put("bowcaster", "8_86");
                 }},
                 new HashMap<>() {{
@@ -472,5 +473,55 @@ public class Card_8_086_Tests {
             }
         }
         throw new RuntimeException("Did not reach Draw / recirculate. Stuck on: " + decisionContext(scn));
+    }
+
+    @Test
+    public void ChewbaccasBowcasterMayNotBeFiredByOtherWookieeWithLessThanThreeForce() {
+        var scn = GetScenario();
+
+        var wookiee = scn.GetLSCard("wookiee");
+        var bowcaster = scn.GetLSCard("bowcaster");
+        var trooper = scn.GetDSCard("trooper");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToLocation(site, wookiee, trooper);
+        scn.AttachCardsTo(wookiee, bowcaster);
+        scn.LSActivateForceCheat(4);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseForceCheat(scn.GetLSForcePileCount() - 3); //1 Force to initiate battle
+        scn.LSInitiateBattle(site);
+        assertEquals(2, scn.GetLSForcePileCount());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardActionAvailable(bowcaster, "Fire"));
+    }
+
+    @Test
+    public void ChewbaccasBowcasterUsesThreeForceWhenFiredByOtherWookiee() {
+        var scn = GetScenario();
+
+        var wookiee = scn.GetLSCard("wookiee");
+        var bowcaster = scn.GetLSCard("bowcaster");
+        var trooper = scn.GetDSCard("trooper");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToLocation(site, wookiee, trooper);
+        scn.AttachCardsTo(wookiee, bowcaster);
+        scn.LSActivateForceCheat(4);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseForceCheat(scn.GetLSForcePileCount() - 4); //1 Force to initiate battle
+        scn.LSInitiateBattle(site);
+        assertEquals(3, scn.GetLSForcePileCount());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertTrue(scn.LSCardActionAvailable(bowcaster, "Fire"));
+        scn.LSUseCardAction(bowcaster, "Fire");
+        scn.LSChooseCard(trooper);
+        scn.PassForceUseResponses();
+        assertEquals(0, scn.GetLSForcePileCount());
     }
 }

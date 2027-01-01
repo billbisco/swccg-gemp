@@ -43,18 +43,17 @@ public class Card3_026 extends AbstractRebel {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
+        if (isPeekAvailable(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.hasHand(game, opponent)
                 && GameConditions.isAtLocation(game, self, Filters.site)) {
-            int forceIcons = GameConditions.getNumForceIconsHere(game, self, true, false);
-            if (forceIcons > 0
-                    && GameConditions.numCardsInHand(game, opponent) >= forceIcons) {
+            // With fewer than X cards in hand, all of them
+            int forceIcons = Math.min(GameConditions.getNumForceIconsHere(game, self, true, false), GameConditions.numCardsInHand(game, opponent));
+            if (forceIcons > 0) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
                 action.setText("Peek at " + forceIcons + " random cards in opponents hand");
                 // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerPhaseEffect(action));
+                appendPeekUsageLimit(action);
                 // Perform result(s)
                 action.appendEffect(
                         new PeekAtRandomCardsInOpponentsHandEffect(action, playerId, forceIcons));
@@ -69,5 +68,15 @@ public class Card3_026 extends AbstractRebel {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, Filters.and(Filters.your(self), Filters.titleContains("scan")), 2));
         return modifiers;
+    }
+
+    /** Once during each of your control phases (overridden by the printed text state). */
+    protected boolean isPeekAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL);
+    }
+
+    protected void appendPeekUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
     }
 }

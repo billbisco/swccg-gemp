@@ -23,7 +23,7 @@ public class Achievement_revolution_Tests {
         assertEquals("Revolution", row.name());
         assertEquals("You rotate a location with Revolution.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

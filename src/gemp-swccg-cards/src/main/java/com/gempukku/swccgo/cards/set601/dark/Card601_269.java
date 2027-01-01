@@ -67,7 +67,9 @@ public class Card601_269 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.INSIGNIFICANT_REBELLION__LOST_PILE_SWAP;
         final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
         // Check condition(s)
-        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, game.getDarkPlayer())) {
+        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)
+                && GameConditions.hasHand(game, playerId)
+                && GameConditions.hasLostPile(game, playerId)) {
             action.setText("Exchange a card in hand with a card in Lost Pile");
             action.appendEffect(
                     new ChooseCardFromHandEffect(action, playerId) {

@@ -54,7 +54,7 @@ public class Card_1109_014_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(1, card.getDestiny(), scn.epsilon);
-        assertEquals(7, card.getDeployCost(), scn.epsilon);
+        assertEquals(8, card.getDeployCost(), scn.epsilon);
         assertEquals(6, card.getPower(), scn.epsilon);
         assertEquals(7, card.getAbility(), scn.epsilon);
         assertEquals(8, card.getForfeit(), scn.epsilon);

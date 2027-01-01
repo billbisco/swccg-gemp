@@ -97,6 +97,9 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void startAffectingGame(SwccgGame game);
     void stopAffectingGame();
 
+    /** Whether modifiers of this card are in effect. */
+    boolean isAffectingGame();
+
     /**
      * Attaches the card to the specified card in a specified way.
      * @param physicalCard the card to attach this card to
@@ -194,6 +197,8 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void setHit(boolean hit);
     boolean isHit();
     boolean wasPreviouslyHit();
+    /** True if this starship or vehicle was piloted just before it last left play. */
+    boolean wasPreviouslyPiloted();
     boolean wasPreviouslyArmedWithLightsaber();
 
     float getLatestInPlayForfeitValue();
@@ -237,8 +242,16 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void setMouthClosed(boolean mouthClosed);
     boolean isMouthClosed();
 
-    void setDestinyValueToUse(float value);
+    void setDestinyValueToUse(Float value);
     Float getDestinyValueToUse();
+
+    /**
+     * Gets the destiny value to use as a number. A card with no printed number (EG-4, EG-6: "*") counts as 0.
+     */
+    default float getDestinyNumberToUse() {
+        Float value = getDestinyValueToUse();
+        return value != null ? value : 0;
+    }
 
     void setWhileInPlayData(WhileInPlayData data);
     WhileInPlayData getWhileInPlayData();

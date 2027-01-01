@@ -32,7 +32,7 @@ public class Card8_101 extends AbstractImperial {
     public Card8_101() {
         super(Side.DARK, 2, 2, 2, 2, 3, Title.Arnet, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.U);
         setLore("Veteran AT-ST pilot assigned to coordinate the surprise counterattack in the Battle of Endor. Commanded a prototype AT-ST in General Veers' assault upon Hoth.");
-        setGameText("Deploys free aboard Blizzard Scout 1. Adds 2 to power of any combat vehicle he pilots (or 3 if an AT-ST). When piloting Tempest Scout 1, draws one battle destiny if not able to otherwise. Opponent may not 'react' to or from same site.");
+        setGameText("Deploys for free aboard Blizzard Scout 1. Adds 2 to power of any combat vehicle he pilots (or 3 if an AT-ST). When piloting Tempest Scout 1, draws one battle destiny if not able to otherwise. Opponent may not 'react' to or from same site.");
         addIcons(Icon.ENDOR, Icon.PILOT);
         setMatchingVehicleFilter(Filters.or(Filters.Blizzard_Scout_1, Filters.Tempest_Scout_1));
     }

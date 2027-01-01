@@ -33,7 +33,7 @@ public class Card7_153 extends AbstractTransportVehicle {
     public Card7_153() {
         super(Side.LIGHT, 4, 1, 1, null, 3, 3, 3, Title.Patrol_Craft, Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.C);
         setLore("Small, lightly armed, enclosed vehicle widely used throughout the galaxy. Sometimes used as a pleasure craft by wealthy eccentrics.");
-        setGameText("Power +1 or Coruscant of Bespin. May add 1 driver and 1 passenger. May deploy or move as a 'react.' At cloud sectors, may move and be targeted by weapons like a starfighter.");
+        setGameText("Power +1 at Coruscant or Bespin. May add 1 driver and 1 passenger. May deploy or move as a 'react.' At cloud sectors, may move and be targeted by weapons like a starfighter.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.ENCLOSED);
         setDriverCapacity(1);

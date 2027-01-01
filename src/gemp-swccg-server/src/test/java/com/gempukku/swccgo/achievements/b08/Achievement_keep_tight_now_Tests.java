@@ -28,7 +28,7 @@ public class Achievement_keep_tight_now_Tests {
         assertEquals("Keep Tight Now", row.name());
         assertEquals("You have 4 or more T-47s on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

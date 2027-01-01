@@ -22,7 +22,7 @@ public class Achievement_amidala_captured_Tests {
         assertEquals("Amidala Captured", row.name());
         assertEquals("Your Amidala is captured by Maul.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

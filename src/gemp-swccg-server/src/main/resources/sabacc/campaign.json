@@ -1,0 +1,1308 @@
+{
+ "about": "The Sabacc Campaign (the Sabacc Campaign epic): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see the campaign contract. Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins. Chapters 2-5 reshaped 25 Dec 2026 (the 25 Dec chapter reshape): Jabba sells you the Sentinel that dumped you on Tatooine; a Star Destroyer impounds it and the Death Star's bribe frees it; Gold Squadron escorts you to Yavin 4 (which replaces Hoth, with the Hoth tables' banks, bets and odds: the Yavin 4 decks are the same Light trooper deck with cards of the same destiny swapped in); Lando can be called on his cheats, so his odds come down by the call's worth.",
+ "startPurse": 50,
+ "bankRefills": false,
+ "pity": {
+  "below": 5,
+  "grant": 25,
+  "from": "lando-light",
+  "pages": [
+   {
+    "id": "pity-1",
+    "title": "A chit from the sky",
+    "text": "A credit chit drops into your lap with a note: Down on your luck, old buddy? This should cover a hand or two. No need to thank me. L."
+   },
+   {
+    "id": "pity-2",
+    "title": "Generous to a fault",
+    "text": "More credits from Lando, with a holo of him laughing. You hate how much you need it."
+   },
+   {
+    "id": "pity-3",
+    "title": "Charity",
+    "text": "Another chit, and a note: Call it a loan. I'll win it back. L."
+   }
+  ],
+  "bets": 10
+ },
+ "prologue": [
+  {
+   "id": "prologue-1",
+   "title": "One bad night on Cloud City",
+   "text": "You held the best hand of your life. Lando Calrissian smiled, laid down a pure sabacc, and took your ship, your savings and your boots.",
+   "art": "lando-light.png"
+  },
+  {
+   "id": "prologue-2",
+   "title": "The cargo hold",
+   "text": "You woke up in a cargo hold bound for the Outer Rim. Then the hatch opened over the Tatooine desert, and somebody pushed."
+  },
+  {
+   "id": "prologue-3",
+   "title": "Pity money",
+   "text": "A credit chit fluttered down after you, with a note: No hard feelings, old buddy. L. Fifty credits. Somewhere a Jawa is already staring at it."
+  }
+ ],
+ "chapters": [
+  {
+   "id": "tatooine",
+   "title": "Stranded",
+   "location": "Tatooine: Dune Sea",
+   "variant": "Dune Sea",
+   "art": "bg-dune-ls.png",
+   "intro": [
+    {
+     "id": "tatooine-intro-1",
+     "title": "The Dune Sea",
+     "text": "The sandcrawler waits on the horizon. The Jawas will play anyone who can cover a bet.",
+     "beats": [
+      {
+       "bg": "images/sabacc/bg-dune-ls.png",
+       "transition": "fade",
+       "hold": 1600
+      },
+      {
+       "bg": "images/sabacc/campaign/sandcrawler.jpg",
+       "transition": "fade",
+       "text": "A sandcrawler crawls the Dune Sea, slow as a walking stone."
+      },
+      {
+       "speaker": "You",
+       "text": "Jawas. Sabacc. Credits. Then a way off this rock."
+      }
+     ]
+    }
+   ],
+   "arrival": [
+    {
+     "id": "tatooine-arrival-1",
+     "title": "The Jawa camp",
+     "text": "The farmer points you to the Jawa camp. That is the first table.",
+     "beats": [
+      {
+       "bg": "images/sabacc/prologue/lars-moisture-farm.jpg",
+       "transition": "fade",
+       "speaker": "Moisture Farmer",
+       "portrait": "images/sabacc/people/farmer.jpg",
+       "text": "The Jawas over at their camp will play sabacc with anyone. Start there."
+      },
+      {
+       "bg": "images/sabacc/prologue/jawa-camp.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "I'll play sabacc with the Jawas here and win enough credits to get into Jabba's Palace."
+      }
+     ]
+    }
+   ],
+   "outro": [
+    {
+     "id": "tatooine-outro-1",
+     "title": "Hero no more",
+     "text": "R'kik bargains, the sandcrawler crosses the Dune Sea, and the palace gate opens.",
+     "beats": [
+      {
+       "bg": "images/sabacc/bg-dune-ls.png",
+       "transition": "fade",
+       "speaker": "R'kik D'nec",
+       "portrait": "images/sabacc/rkik.png",
+       "effect": "shake",
+       "text": "Eee! R'kik m'bah! Ka-tee oo-nah? (Eee! R'kik is beaten! What will it take for you to leave us and not come back?)"
+      },
+      {
+       "speaker": "You",
+       "text": "Swift passage to Jabba's palace, please."
+      },
+      {
+       "speaker": "R'kik D'nec",
+       "portrait": "images/sabacc/rkik.png",
+       "text": "Jik. Jabba. Utinni! (Done. Jabba. Go!)"
+      },
+      {
+       "flight": "dune-crossing"
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-exterior.jpg",
+       "transition": "fade",
+       "hold": 1800
+      },
+      {
+       "speaker": "Ke Chu Ke Kukuta",
+       "portrait": "images/sabacc/people/kukuta.png",
+       "text": "Chuba! Haku yo kudu? (Hey! Who are you, and what do you want?)",
+       "bg": "images/sabacc/campaign/palace-exterior.jpg"
+      },
+      {
+       "speaker": "You",
+       "text": "I have come to see Jabba. I have plenty of credits."
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade",
+       "hold": 900
+      },
+      {
+       "speaker": "Bib Fortuna",
+       "portrait": "images/sabacc/people/bib.png",
+       "text": "Koona t'chuta? (A tip, then.) Wait. When Jabba is ready, you will be called.",
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade"
+      }
+     ],
+     "flights": {
+      "dune-crossing": {
+       "bright": true,
+       "craft": {
+        "image": "images/sabacc/campaign/sandcrawler-cut.webp",
+        "size": 46,
+        "ratio": 0.684,
+        "start": {
+         "x": -34,
+         "y": 16,
+         "scale": 0.62,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "dune-sea",
+         "ms": 5600,
+         "still": 2800,
+         "craft": {
+          "x": 18,
+          "y": 18,
+          "scale": 0.78
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/bg-dune-ls.png",
+           "path": [
+            {
+             "at": 0,
+             "x": 10,
+             "scale": 1.2
+            },
+            {
+             "at": 5600,
+             "x": -12,
+             "scale": 1.25
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "palace",
+         "ms": 3200,
+         "still": 2000,
+         "craft": {
+          "x": -6,
+          "y": 24,
+          "scale": 0.7
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/palace-exterior.jpg",
+           "in": 700,
+           "path": [
+            {
+             "at": 0,
+             "scale": 1.05
+            },
+            {
+             "at": 3200,
+             "scale": 1.12
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "prize": {
+    "title": "A ride to Jabba's palace",
+    "text": "The sandcrawler leaves you at Jabba's gate. They say the Hutt bets ships."
+   },
+   "opponents": [
+    {
+     "dealerId": "kitwik",
+     "role": "regular",
+     "bank": 40,
+     "minBet": 2,
+     "maxBet": 20,
+     "pays": 1.81,
+     "blurb": "A friendly Light Side Jawa who trades droid parts and gossip. Easy pickings, if you can stand the smell."
+    },
+    {
+     "dealerId": "ootoo",
+     "role": "regular",
+     "bank": 40,
+     "minBet": 2,
+     "maxBet": 25,
+     "pays": 1.81,
+     "blurb": "A Dark Side Jawa who sells droids with previous owners. Counts every credit twice."
+    },
+    {
+     "dealerId": "rkik",
+     "role": "boss",
+     "bank": 150,
+     "minBet": 5,
+     "maxBet": 20,
+     "pays": 1.71,
+     "blurb": "R'kik D'nec, Hero of the Dune Sea. Wins double on a perfect sabacc and never lets you forget it. Beat him and the Jawas will take you to Jabba.",
+     "requires": {
+      "any": 2,
+      "purse": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": "palace",
+   "title": "The Hutt's table",
+   "location": "Jabba's Palace: Audience Chamber",
+   "variant": "Jabba's Palace",
+   "art": "campaign/palace-exterior.jpg",
+   "intro": [
+    {
+     "id": "palace-intro-1",
+     "title": "Jabba's palace",
+     "text": "Bib takes a tip at the door. The palace is loud, and every gambler here owes Jabba something.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade",
+       "speaker": "Bib Fortuna",
+       "portrait": "images/sabacc/people/bib.png",
+       "text": "Achuta. (Wait here.) Jabba sees no one yet."
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-antechamber.jpg",
+       "transition": "fade",
+       "hold": 1200
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-workshop.jpg",
+       "transition": "fade",
+       "hold": 1100
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-passages.jpg",
+       "transition": "fade",
+       "text": "Every gambler in these rooms owes Jabba something. Win from any two, and the Hutt may call you."
+      }
+     ]
+    }
+   ],
+   "outro": [
+    {
+     "id": "palace-outro-1",
+     "title": "The Hutt's fury",
+     "text": "Jabba roars, honors the bet, and the landing craft leaves Docking Bay 94.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/palace-audience.jpg",
+       "transition": "fade",
+       "speaker": "Jabba the Hutt",
+       "portrait": "images/sabacc/campaign/jabba.png",
+       "effect": "shake",
+       "text": "Koong ah Jabba! (Jabba roars.) Kapa tonka! (A bet is a bet!) Take the ship."
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-audience.jpg",
+       "transition": "fade",
+       "speaker": "Bom Vimdin, Advosze",
+       "portrait": "images/sabacc/people/bom.jpg",
+       "text": "That is my ship. Jabba took it. Now you are taking it."
+      },
+      {
+       "bg": "images/sabacc/campaign/docking-bay-94.jpg",
+       "transition": "fade",
+       "hold": 1000
+      },
+      {
+       "flight": "bay-liftoff"
+      },
+      {
+       "bg": "images/sabacc/campaign/star-destroyer.jpg",
+       "transition": "fade",
+       "text": "A Star Destroyer waits above Tatooine."
+      },
+      {
+       "flight": "tractor"
+      }
+     ],
+     "flights": {
+      "bay-liftoff": {
+       "bright": true,
+       "craft": {
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
+        "size": 38,
+        "ratio": 0.965,
+        "start": {
+         "x": 0,
+         "y": 18,
+         "scale": 0.7,
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0,
+         "lift": 0
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
+       },
+       "stages": [
+        {
+         "name": "bay",
+         "ms": 1800,
+         "still": 900,
+         "craft": {
+          "y": 10,
+          "scale": 0.62,
+          "gear": 1,
+          "wing": 0,
+          "lift": 1,
+          "glow": 0.5
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/docking-bay-94.jpg"
+          }
+         ]
+        },
+        {
+         "name": "climb",
+         "ms": 2800,
+         "still": 1600,
+         "craft": {
+          "y": -16,
+          "scale": 0.28,
+          "gear": 0,
+          "wing": 1,
+          "lift": 0,
+          "glow": 0.85
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/bg-dune-ds.png",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      },
+      "tractor": {
+       "craft": {
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
+        "size": 28,
+        "ratio": 0.965,
+        "start": {
+         "x": -18,
+         "y": 10,
+         "scale": 0.55,
+         "tilt": -4,
+         "wing": 1,
+         "gear": 0,
+         "glow": 0.7
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
+       },
+       "stages": [
+        {
+         "name": "caught",
+         "ms": 3600,
+         "still": 1800,
+         "craft": {
+          "x": 8,
+          "y": 2,
+          "scale": 0.32,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.4
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/star-destroyer.jpg"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "prize": {
+    "title": "A Sentinel-class landing craft",
+    "text": "Bom Vimdin's landing craft, the one that dumped you on Tatooine, bought from Jabba with his own credits, and his promise of safe passage."
+   },
+   "opponents": [
+    {
+     "dealerId": "doallyn",
+     "role": "regular",
+     "bank": 100,
+     "minBet": 5,
+     "maxBet": 50,
+     "pays": 2.75,
+     "blurb": "A masked mercenary, blackmailed into Jabba's service. Plays to forget."
+    },
+    {
+     "dealerId": "max-rebo",
+     "role": "regular",
+     "bank": 100,
+     "minBet": 5,
+     "maxBet": 60,
+     "pays": 1.89,
+     "blurb": "Jabba's keyboard player. Signed a lifetime contract for unlimited food, and gambles for snacks."
+    },
+    {
+     "dealerId": "vedain",
+     "role": "regular",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 75,
+     "pays": 1.67,
+     "blurb": "A Nikto scout sold to Jabba as a slave. Plays sabacc with the other Nikto, fast and in Huttese."
+    },
+    {
+     "dealerId": "thul-fain",
+     "role": "regular",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 80,
+     "pays": 1.47,
+     "blurb": "A smuggler who bets on how long the rancor's victims last. He is taking bets on you."
+    },
+    {
+     "dealerId": "malakili",
+     "role": "regular",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 80,
+     "pays": 1.55,
+     "blurb": "Malakili, the rancor keeper. While he sits with you, the beast stays behind the gate. Beat him and he tells you to run."
+    },
+    {
+     "dealerId": "jabba",
+     "role": "boss",
+     "bank": 600,
+     "minBet": 20,
+     "maxBet": 110,
+     "pays": 1.39,
+     "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
+     "requires": {
+      "any": 2,
+      "purse": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "deathstar",
+   "hidden": true,
+   "title": "Impounded",
+   "location": "Death Star: Docking Bay 327",
+   "variant": "Trooper",
+   "art": "bg-trooper-ds.png",
+   "intro": [
+    {
+     "id": "deathstar-intro-1",
+     "title": "So much for safe passage",
+     "text": "The Star Destroyer carries the ship to the Death Star, and Docking Bay 327.",
+     "beats": [
+      {
+       "flight": "to-death-star"
+      },
+      {
+       "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "transition": "fade",
+       "hold": 1000
+      },
+      {
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "Your ship stays here until the release is signed."
+      },
+      {
+       "speaker": "You",
+       "text": "Then show me the officer who can sign it."
+      }
+     ],
+     "flights": {
+      "to-death-star": {
+       "craft": {
+        "image": "images/sabacc/campaign/star-destroyer-cut.webp",
+        "size": 34,
+        "ratio": 0.507,
+        "start": {
+         "x": -30,
+         "y": 6,
+         "scale": 0.45,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "approach",
+         "ms": 4200,
+         "still": 2200,
+         "craft": {
+          "x": -8,
+          "scale": 0.7
+         },
+         "layers": [
+          {
+           "fill": "#02040a"
+          },
+          {
+           "image": "images/sabacc/campaign/death-star.jpg",
+           "size": 40,
+           "path": [
+            {
+             "at": 0,
+             "x": 28,
+             "scale": 0.25
+            },
+            {
+             "at": 4200,
+             "x": 16,
+             "scale": 1.35
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "arrival",
+         "ms": 2600,
+         "still": 1500,
+         "craft": {
+          "x": -16,
+          "scale": 0.4
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/death-star.jpg",
+           "in": 400
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "deathstar-intro-2",
+     "title": "Docking Bay 327",
+     "text": "The hangar troopers will play. The gantry officer holds the release.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "The fee is not small. The troopers here will play you for it."
+      }
+     ]
+    }
+   ],
+   "outro": [
+    {
+     "id": "deathstar-outro-1",
+     "title": "Released",
+     "text": "Treidum signs the release, and the landing craft leaves Docking Bay 327.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "transition": "fade",
+       "speaker": "Lt. Pol Treidum",
+       "portrait": "images/sabacc/campaign/treidum.png",
+       "text": "Release signed. Go, before someone asks why my hand is shaking."
+      },
+      {
+       "speaker": "You",
+       "text": "The hold stays shut. We leave now."
+      },
+      {
+       "flight": "leave-bay"
+      }
+     ],
+     "flights": {
+      "leave-bay": {
+       "craft": {
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
+        "size": 32,
+        "ratio": 0.965,
+        "start": {
+         "x": 0,
+         "y": 16,
+         "scale": 0.62,
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0.2
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
+       },
+       "stages": [
+        {
+         "name": "bay",
+         "ms": 1600,
+         "still": 800,
+         "craft": {
+          "y": 8,
+          "scale": 0.5,
+          "gear": 1,
+          "wing": 0,
+          "lift": 1,
+          "glow": 0.5
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/docking-bay-327.jpg"
+          }
+         ]
+        },
+        {
+         "name": "clear",
+         "ms": 2600,
+         "still": 1400,
+         "craft": {
+          "x": 20,
+          "y": -8,
+          "scale": 0.28,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.85
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/death-star.jpg",
+           "in": 400
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "deathstar-outro-2",
+     "title": "Gold Squadron",
+     "text": "Gold Squadron stops the ship. Tiree is sorry about the engines. The escort still takes you to Yavin 4.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/page-gold2.png",
+       "transition": "fade",
+       "hold": 1100
+      },
+      {
+       "speaker": "Gold Leader",
+       "text": "Cut your engines. Nobody leaves that battle station without answering a few questions."
+      },
+      {
+       "speaker": "Tiree",
+       "portrait": "images/sabacc/campaign/tiree.png",
+       "text": "I stopped you. Sorry about the engines. They will forgive me. Eventually."
+      },
+      {
+       "speaker": "You",
+       "text": "Look at the ship. We just left the Death Star. That is not a recommendation."
+      },
+      {
+       "speaker": "Gold Leader",
+       "text": "Then you can explain it on Yavin. Stay with us."
+      },
+      {
+       "flight": "to-yavin"
+      },
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "text": "The escort forces the ship down at the docking bay."
+      }
+     ],
+     "flights": {
+      "to-yavin": {
+       "craft": {
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
+        "size": 32,
+        "ratio": 0.965,
+        "start": {
+         "x": -24,
+         "y": 8,
+         "scale": 0.5,
+         "tilt": 0,
+         "wing": 1,
+         "gear": 0,
+         "glow": 0.7
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
+       },
+       "stages": [
+        {
+         "name": "escort",
+         "ms": 3600,
+         "still": 1800,
+         "craft": {
+          "x": 16,
+          "scale": 0.62,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.7
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/page-gold2.png",
+           "path": [
+            {
+             "at": 0,
+             "x": 6
+            },
+            {
+             "at": 3600,
+             "x": -8
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "yavin",
+         "ms": 2800,
+         "still": 1500,
+         "craft": {
+          "x": 0,
+          "y": 10,
+          "scale": 0.4,
+          "gear": 1,
+          "wing": 0,
+          "glow": 0.3,
+          "lift": 0.4
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/yavin-docking-bay.jpg",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "prize": {
+    "title": "Your ship, released",
+    "text": "A signed release from the Death Star, and a cargo hold nobody checked."
+   },
+   "opponents": [
+    {
+     "dealerId": "grenwick",
+     "role": "regular",
+     "bank": 300,
+     "minBet": 15,
+     "maxBet": 150,
+     "pays": 1.97,
+     "blurb": "A Death Star trooper who witnessed a princess's interrogation. Plays by the regulations, mostly."
+    },
+    {
+     "dealerId": "prescott",
+     "role": "regular",
+     "bank": 300,
+     "minBet": 15,
+     "maxBet": 170,
+     "pays": 2.06,
+     "blurb": "A detention block guard who volunteered for prison detail. Enjoys Imperial justice a little too much."
+    },
+    {
+     "dealerId": "ds-trooper",
+     "role": "regular",
+     "bank": 400,
+     "minBet": 20,
+     "maxBet": 200,
+     "pays": 2.0,
+     "blurb": "A Death Star trooper off duty in Docking Bay 327. He plays for credits he is not supposed to have."
+    },
+    {
+     "dealerId": "treidum",
+     "role": "boss",
+     "bank": 1200,
+     "minBet": 40,
+     "maxBet": 100,
+     "pays": 3.0,
+     "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your freighter.",
+     "requires": {
+      "any": 2,
+      "purse": 320
+     }
+    }
+   ]
+  },
+  {
+   "id": "echobase",
+   "hidden": true,
+   "title": "The Massassi outpost",
+   "location": "Yavin 4: Docking Bay",
+   "variant": "Trooper",
+   "art": "campaign/yavin-docking-bay.jpg",
+   "intro": [
+    {
+     "id": "yavin-intro-1",
+     "title": "Under suspicion",
+     "text": "The ship is forced down at the Yavin 4 docking bay. The Rebels hold it until they are sure you are not a spy.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "hold": 1100
+      },
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Your ship stays on the pad until we know you are not a spy."
+      },
+      {
+       "speaker": "Rebel Guard",
+       "portrait": "images/sabacc/campaign/rebel-guard.png",
+       "text": "That landing craft still smells like a hangar on the Death Star."
+      },
+      {
+       "speaker": "You",
+       "text": "Then I will wait at your tables. Fuel costs credits."
+      },
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "hold": 1000
+      }
+     ]
+    }
+   ],
+   "outro": [
+    {
+     "id": "yavin-outro-1",
+     "title": "The tip",
+     "text": "Willard names Cloud City. Two years have passed, Imperial patrols slow the way, and you rebuild the purse before Bespin.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Lando Calrissian is Baron Administrator of Cloud City. That news is not new. Two years have gone since the battle here."
+      },
+      {
+       "speaker": "You",
+       "text": "Then I need a quiet way there, and credits for the trip."
+      },
+      {
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Imperial patrols closed the fast lanes. Take the long way. Play where they are not looking."
+      },
+      {
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
+       "transition": "fade",
+       "text": "Months pass in quiet ports. Odd jobs, back-room sabacc, and a purse built up one careful hand at a time."
+      },
+      {
+       "speaker": "You",
+       "text": "Enough for fuel. Enough for Bespin."
+      },
+      {
+       "flight": "to-bespin"
+      },
+      {
+       "bg": "images/sabacc/prologue/bespin-system.jpg",
+       "transition": "fade",
+       "hold": 1200
+      },
+      {
+       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
+       "transition": "fade",
+       "hold": 1400
+      }
+     ],
+     "flights": {
+      "to-bespin": {
+       "craft": {
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
+        "size": 32,
+        "ratio": 0.965,
+        "start": {
+         "x": -24,
+         "y": 8,
+         "scale": 0.5,
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0.2
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
+       },
+       "stages": [
+        {
+         "name": "leave",
+         "ms": 2800,
+         "still": 1400,
+         "craft": {
+          "x": 18,
+          "y": -6,
+          "scale": 0.35,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.85
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/yavin-docking-bay.jpg"
+          }
+         ]
+        },
+        {
+         "name": "bespin",
+         "ms": 3200,
+         "still": 1700,
+         "craft": {
+          "x": 0,
+          "y": 8,
+          "scale": 0.55,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.7
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/prologue/bespin-system.jpg",
+           "in": 400
+          }
+         ]
+        },
+        {
+         "name": "cloud-city",
+         "ms": 2800,
+         "still": 1500,
+         "craft": {
+          "x": 0,
+          "y": 10,
+          "scale": 0.5,
+          "gear": 1,
+          "wing": 0,
+          "glow": 0.3,
+          "lift": 0.3
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "prize": {
+    "title": "The tip",
+    "text": "Lando runs Cloud City now. And he still keeps a card up his sleeve."
+   },
+   "opponents": [
+    {
+     "dealerId": "yavin-trooper",
+     "role": "regular",
+     "bank": 600,
+     "minBet": 30,
+     "maxBet": 300,
+     "pays": 1.56,
+     "blurb": "A Massassi base trooper on perimeter watch. Plays by the book, and the book is soggy."
+    },
+    {
+     "dealerId": "rebel-guard",
+     "role": "regular",
+     "bank": 800,
+     "minBet": 40,
+     "maxBet": 400,
+     "pays": 1.69,
+     "blurb": "A Rebel Guard posted at the docking bay. Bored, quiet, and better at sabacc than he looks."
+    },
+    {
+     "dealerId": "tiree",
+     "role": "regular",
+     "bank": 1000,
+     "minBet": 50,
+     "maxBet": 500,
+     "pays": 1.47,
+     "blurb": "Tiree, Gold Two, the Y-wing pilot who stopped you. He feels a little bad about it."
+    },
+    {
+     "dealerId": "willard",
+     "role": "boss",
+     "bank": 2400,
+     "minBet": 80,
+     "maxBet": 390,
+     "pays": 1.73,
+     "blurb": "Commander Vanden Willard, who runs the Massassi base. He knows where Lando went, and he'll tell you if you beat him.",
+     "requires": {
+      "any": 2,
+      "purse": 640
+     }
+    }
+   ]
+  },
+  {
+   "id": "cloudcity",
+   "hidden": true,
+   "title": "Revenge",
+   "location": "Cloud City: Casino",
+   "variant": "Cloud City",
+   "art": "bg-cloud-ls.png",
+   "intro": [
+    {
+     "id": "cloudcity-intro-1",
+     "title": "Cloud City",
+     "text": "The casino glitters above the clouds. Lando does not sit with nobodies.",
+     "beats": [
+      {
+       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
+       "transition": "fade",
+       "hold": 1400
+      },
+      {
+       "bg": "images/sabacc/bg-cloud-ls.png",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "Two years on, he is Baron. I still want the ship back."
+      },
+      {
+       "text": "Lando does not sit with nobodies. The casino tables come first."
+      }
+     ]
+    },
+    {
+     "id": "cloudcity-intro-2",
+     "title": "You know his tell",
+     "text": "When Lando's hands move too quickly, he may be cheating. This time you can call it.",
+     "beats": [
+      {
+       "bg": "images/sabacc/bg-cloud-ls.png",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "Watch his hands. A true call wins the hand. A false call costs double."
+      }
+     ]
+    }
+   ],
+   "outro": [
+    {
+     "id": "cloudcity-outro-1",
+     "title": "Caught",
+     "text": "The casino sees the catch. Shocked faces, then Lobot, then Lando names the new administrator.",
+     "beats": [
+      {
+       "bg": "images/sabacc/prologue/casino-light.jpg",
+       "transition": "fade",
+       "cut": "images/sabacc/people/miner.jpg",
+       "caption": "The miner stares.",
+       "focus": 36,
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/wiorkettle.jpg",
+       "caption": "Wiorkettle stares.",
+       "focus": 42,
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/ugnaught.jpg",
+       "caption": "The Ugnaught cries out.",
+       "focus": 78,
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/lobot-light.jpg",
+       "caption": "Lobot does not stare.",
+       "focus": 50,
+       "sound": "audio/sabacc/campaign/lobot.mp3",
+       "hold": 1600
+      },
+      {
+       "bg": "images/sabacc/prologue/casino-light.jpg",
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "Ladies and gentlemen. I have found the right person to take over administration of the Cloud City Casino.",
+       "effect": "shake"
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "Someone with a thorough understanding of the games, an honest reputation, and a keen eye able to catch all forms of malfeasance and cheating that would sully our name and turn away patrons."
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "You have passed all the tests. Everyone, please congratulate our new casino administrator!"
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "He glances at you and winks."
+      },
+      {
+       "sound": "audio/sabacc/campaign/cheer.mp3",
+       "text": "The patrons who were shocked a moment ago cheer in relief."
+      },
+      {
+       "cut": "images/sabacc/people/lobot-light.jpg",
+       "caption": "Lobot is still not impressed.",
+       "focus": 50,
+       "sound": "audio/sabacc/campaign/lobot.mp3",
+       "hold": 1600
+      },
+      {
+       "speaker": "You",
+       "text": "The marker is done. The ship too."
+      }
+     ]
+    },
+    {
+     "id": "cloudcity-outro-2",
+     "title": "The Lucky Break",
+     "text": "Lando slides the keys and a deed across the table.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/page-yt1300.png",
+       "transition": "fade",
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "The Lucky Break. And a share of the house. Try not to lose them back to me."
+      }
+     ],
+     "art": "campaign/page-yt1300.png"
+    }
+   ],
+   "prize": {
+    "title": "The Lucky Break, and a share of the Cloud City Casino",
+    "text": "Your YT-1300 back, and a third of the Cloud City Casino. The house always wins, and now you are the house."
+   },
+   "opponents": [
+    {
+     "dealerId": "stoo-vees",
+     "role": "regular",
+     "bank": 1200,
+     "minBet": 60,
+     "maxBet": 600,
+     "pays": 1.46,
+     "blurb": "Lieutenant s'Too Vees, a dock mechanic who installs cannons on the platforms and gambles away his wages. He knows Lando's tricks."
+    },
+    {
+     "dealerId": "brangus",
+     "role": "regular",
+     "bank": 1600,
+     "minBet": 80,
+     "maxBet": 800,
+     "pays": 2.47,
+     "blurb": "Brangus Glee, who has lost money in every casino in the galaxy and means to lose more."
+    },
+    {
+     "dealerId": "lando-light",
+     "role": "boss",
+     "bank": 4500,
+     "minBet": 150,
+     "maxBet": 460,
+     "pays": 1.48,
+     "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Call him on it, and win his whole bank.",
+     "requires": {
+      "any": 2,
+      "purse": 1200
+     }
+    }
+   ]
+  }
+ ],
+ "finale": {
+  "landoDealers": [
+   "lando-light",
+   "lando-dark"
+  ],
+  "landoPays": {
+   "lando-light": 1.48,
+   "lando-dark": 2.14
+  },
+  "epilogue": [
+   {
+    "id": "epilogue-1",
+    "title": "The house",
+    "text": "Your name goes up over the casino tables. The Lucky Break is yours again. Lando buys the first round.",
+    "beats": [
+     {
+      "bg": "images/sabacc/campaign/page-yt1300.png",
+      "transition": "fade",
+      "text": "The Lucky Break sits ready, yours again."
+     },
+     {
+      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "transition": "fade",
+      "speaker": "Lando Calrissian",
+      "portrait": "images/sabacc/people/lando-light.jpg",
+      "text": "Your name is over the tables. The whole thing was a misunderstanding. First round is mine."
+     },
+     {
+      "bg": "images/sabacc/bg-cloud-ls.png",
+      "transition": "fade",
+      "text": "Cloud City is quiet. You have the ship, a share of the house, and a chair that is finally yours."
+     }
+    ]
+   },
+   {
+    "id": "epilogue-2",
+    "title": "Old buddy",
+    "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it.",
+    "beats": [
+     {
+      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "transition": "fade",
+      "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it."
+     }
+    ]
+   }
+  ]
+ }
+}

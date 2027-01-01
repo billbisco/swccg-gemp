@@ -33,7 +33,7 @@ public class Achievement_scout_walkers_Tests {
         assertEquals("Scout Walkers", row.name());
         assertEquals("Your AT-ST reacts to a battle or Force drain.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

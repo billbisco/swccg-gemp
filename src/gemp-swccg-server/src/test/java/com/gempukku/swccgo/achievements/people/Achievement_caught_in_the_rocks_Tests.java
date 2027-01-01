@@ -26,7 +26,7 @@ public class Achievement_caught_in_the_rocks_Tests {
         assertEquals("Caught In The Rocks", row.name());
         assertEquals("Your character is lost to Gravel Storm.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

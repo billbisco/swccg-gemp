@@ -40,7 +40,7 @@ import java.util.List;
  */
 public class Card215_010 extends AbstractUsedOrLostInterrupt {
     public Card215_010() {
-        super(Side.LIGHT, 5, "For the Republic!", Uniqueness.UNIQUE, ExpansionSet.SET_15, Rarity.V);
+        super(Side.LIGHT, 5, "For The Republic!", Uniqueness.UNIQUE, ExpansionSet.SET_15, Rarity.V);
         setLore("");
         setGameText("USED: Deploy Cloning Cylinders for free from hand (or Reserve Deck; reshuffle). " +
                 "LOST: If a battle was just initiated at a site, each of your clones present is power +1 (+2 and immune to attrition if a Jedi there) for remainder of turn.");

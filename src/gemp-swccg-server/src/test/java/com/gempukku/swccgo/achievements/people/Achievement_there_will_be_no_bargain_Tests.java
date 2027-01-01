@@ -24,7 +24,7 @@ public class Achievement_there_will_be_no_bargain_Tests {
         assertEquals("There Will Be No Bargain", row.name());
         assertEquals("Your character is eaten by an opponent's Rancor.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

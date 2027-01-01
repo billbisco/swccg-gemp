@@ -23,14 +23,12 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.evaluators.ConstantEvaluator;
-import com.gempukku.swccgo.logic.modifiers.DestinyIncreaseLimitModifier;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
-import com.gempukku.swccgo.logic.modifiers.ForfeitIncreaseLimitModifier;
+import com.gempukku.swccgo.logic.modifiers.IncreasesByYourCardsLimitModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotHavePowerReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.PowerIncreaseLimitModifier;
 import com.gempukku.swccgo.logic.modifiers.ResetForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.UseCalculationForDeployCostModifier;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -74,11 +72,7 @@ public class Card1271_025 extends AbstractMission {
         modifiers.add(new MayDeployToLocationModifier(self, tieAssault, flagshipOpsOnExecutor, Filters.system));
         modifiers.add(new UseCalculationForDeployCostModifier(self, tieAssault, flagshipOpsOnExecutor, new ConstantEvaluator(3)));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, tieWithCapital, flagshipOpsOnExecutor, 1));
-        // Caps all sources, not only "your cards".
-        Filter yourSquadrons = Filters.and(Filters.your(self), Filters.squadron);
-        modifiers.add(new DestinyIncreaseLimitModifier(self, yourSquadrons, 2));
-        modifiers.add(new PowerIncreaseLimitModifier(self, yourSquadrons, 2));
-        modifiers.add(new ForfeitIncreaseLimitModifier(self, yourSquadrons, 2));
+        modifiers.add(new IncreasesByYourCardsLimitModifier(self, Filters.and(Filters.your(self), Filters.squadron), 2));
         return modifiers;
     }
 

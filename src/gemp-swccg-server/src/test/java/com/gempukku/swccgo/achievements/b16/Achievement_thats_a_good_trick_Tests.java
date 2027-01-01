@@ -63,7 +63,7 @@ public class Achievement_thats_a_good_trick_Tests {
         assertEquals("That's A Good Trick", row.name());
         assertEquals("Your I'll Try Spinning or The Deflector Shield Is Too Strong makes an opponent's starfighter lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

@@ -6,17 +6,6 @@ package com.gempukku.swccgo.db;
 public interface GempSettingDAO {
 
     /**
-     * Gets whether the privateGamesEnabled setting is on or off
-     * @return true if on, false if off
-     */
-    boolean privateGamesEnabled();
-
-    /**
-     * Sets the privateGamesEnabled setting to a given value
-     */
-    void setPrivateGamesEnabled(boolean enabled);
-
-    /**
      * Gets whether the inGameStatisticsEnabled setting is on or off
      * @return true if on, false if off
      */

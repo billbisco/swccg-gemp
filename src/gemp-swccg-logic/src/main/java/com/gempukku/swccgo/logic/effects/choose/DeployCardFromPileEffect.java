@@ -303,6 +303,9 @@ public class DeployCardFromPileEffect extends AbstractSubActionEffect {
 
         final SubAction subAction = new SubAction(_action, _playerId);
         if (_cardFilter != null) {
+            if (!LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _cardPile, _cardPileOwner))
+                return subAction;
+
             subAction.appendEffect(
                     new ChooseCardFromPileEffect(subAction, subAction.getPerformingPlayer(), _cardPile, _cardPileOwner, _cardFilter) {
                         @Override
@@ -364,6 +367,7 @@ public class DeployCardFromPileEffect extends AbstractSubActionEffect {
                                         new ShufflePileEffect(subAction, subAction.getActionSource(), subAction.getPerformingPlayer(), _cardPileOwner, _cardPile, true));
                             }
                             if (!_cardSelected) LegacySearchNotFound.deployedNothing(subAction, _playerId, _cardPile, _cardPileOwner, legacySearchRetry);
+                            LegacySearchNotFound.searchFinished(game, subAction, _playerId, _cardPile, _cardPileOwner);
                         }
                     }
             );

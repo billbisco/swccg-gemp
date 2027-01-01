@@ -15,6 +15,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -113,6 +114,7 @@ public class Card217_050 extends AbstractEpicEventDeployable {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Retrieve 1 Force");
+            action.setAskHint(AskHint.GAIN);
             // Perform result(s)
             action.appendEffect(
                     new RetrieveForceEffect(action, playerId, 1) {

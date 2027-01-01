@@ -32,13 +32,12 @@ import java.util.List;
 public class Card1115_027 extends AbstractRepublic {
     public Card1115_027() {
         super(Side.LIGHT, 3, 3, 2, 2, 4, "Republic Trooper with Blaster Rifle", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setGameText("Deploys -1 to same site as your Republic leader. Permanent weapon is blaster rifle (may target a character or creature for free; draw destiny; target hit, and forfeit -2, if destiny +1 > defense value).");
         addIcons(Icon.EPISODE_I, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+    protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostToLocationModifier(self, -1,
                 Filters.sameSiteAs(self, Filters.and(Filters.your(self), Filters.Republic, Keyword.LEADER))));

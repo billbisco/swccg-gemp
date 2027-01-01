@@ -40,11 +40,11 @@ public class AboutToDrawDestinyCardResult extends EffectResult {
     }
 
     /**
-     * Determines if the drawn destiny is substituted.
-     * @return true if substituted, otherwise false
+     * Determines if the destiny draw is already replaced, by a substituted value or by a card used instead of drawing.
+     * @return true if replaced, otherwise false
      */
     public boolean isSubstituteDestiny() {
-        return _drawDestinyEffect.getSubstituteDestiny() != null;
+        return _drawDestinyEffect.getSubstituteDestiny() != null || _drawDestinyEffect.isCardUsedInsteadOfDraw();
     }
 
     /**

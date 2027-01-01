@@ -121,7 +121,11 @@ public interface Battle extends BaseQuery, Ability, Attributes, CardTraits, Flag
         CardCategory cardCategory = card.getBlueprint().getCardCategory();
         if (cardCategory == CardCategory.CHARACTER || cardCategory==CardCategory.DEVICE || cardCategory == CardCategory.VEHICLE
                 || cardCategory == CardCategory.STARSHIP || cardCategory == CardCategory.WEAPON) {
-            return (getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_EXCLUDED_FROM_BATTLE, card).isEmpty() && !getModifiersAffectingCard(gameState, ModifierType.EXCLUDED_FROM_BATTLE, card).isEmpty());
+            // "May not be excluded from battle" keeps a card in its player's battle; it does not bring in a player who is not in it
+            if (!getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_EXCLUDED_FROM_BATTLE, card).isEmpty())
+                return gameState.isBystanderOfBattle(card.getOwner())
+                        && Filters.at(gameState.getBattleLocation()).accepts(gameState, query(), card);
+            return !getModifiersAffectingCard(gameState, ModifierType.EXCLUDED_FROM_BATTLE, card).isEmpty();
         }
         return false;
     }
@@ -333,22 +337,20 @@ public interface Battle extends BaseQuery, Ability, Attributes, CardTraits, Flag
         if (!gameState.isDuringBattle())
             return null;
 
-        String playerInitiatedBattle = gameState.getBattleState().getPlayerInitiatedBattle();
-        String lastPlayerToTakeFirst = null;
-        for (Modifier modifier : getModifiers(gameState, ModifierType.SPECIAL_FLAG)) {
-            String forPlayer = modifier.getForPlayer();
-            if (forPlayer == null) {
-                continue;
-            }
-            if (modifier.hasFlagActive(gameState, query(), ModifierFlag.TAKES_FIRST_BATTLE_WEAPONS_SEGMENT_ACTION, forPlayer)
-                    || modifier.hasFlagActive(gameState, query(), ModifierFlag.TAKES_FIRST_TWO_BATTLE_WEAPONS_SEGMENT_ACTIONS, forPlayer)) {
-                lastPlayerToTakeFirst = forPlayer;
-            }
-        }
-        if (lastPlayerToTakeFirst != null) {
-            return lastPlayerToTakeFirst;
+        String playerToTakeFirst = gameState.getBattleState().getPlayerToTakeFirstWeaponsSegmentActions();
+        if (playerToTakeFirst != null) {
+            return playerToTakeFirst;
         }
 
-        return playerInitiatedBattle;
+        // A card on table (e.g. Entrenchment) that lets a player go first applies unless a card played since says otherwise
+        for (Modifier modifier : getModifiers(gameState, ModifierType.SPECIAL_FLAG)) {
+            String forPlayer = modifier.getForPlayer();
+            if (forPlayer != null
+                    && modifier.hasFlagActive(gameState, query(), ModifierFlag.TAKES_FIRST_BATTLE_WEAPONS_SEGMENT_ACTION, forPlayer)) {
+                return forPlayer;
+            }
+        }
+
+        return gameState.getBattleState().getPlayerInitiatedBattle();
     }
 }

@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.conditions.AboardCondition;
 import com.gempukku.swccgo.cards.effects.CancelCardResultEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -32,8 +33,9 @@ public class Card1104_020 extends AbstractRebel {
     public Card1104_020() {
         super(Side.LIGHT, 2, 2, 1, 1, 3, "Tauntaun Handler", Uniqueness.RESTRICTED_3, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Corman Quien is a typical Scout at Echo Base. Captured, tanned and trained the native tauntauns.");
+        setLore("Corman Quien is a typical Scout at Echo Base. Captured, tamed and trained the native tauntauns.");
         setGameText("Creature vehicles he 'rides' are power +2. While 'riding' a Tauntaun, adds one battle destiny. May cancel any result of Tauntaun Bones.");
+        addKeyword(Keyword.SCOUT);
         addIcons(Icon.WARRIOR, Icon.HOTH);
     }
 

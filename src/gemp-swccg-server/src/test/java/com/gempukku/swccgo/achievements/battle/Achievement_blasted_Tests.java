@@ -45,7 +45,7 @@ public class Achievement_blasted_Tests {
         assertEquals("Blasted", row.name());
         assertEquals("Your character is hit by a weapon.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -59,7 +59,7 @@ public class Card4_001 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
+        modifiers.add(getPilotBonusModifier(self));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;
     }
@@ -75,15 +75,36 @@ public class Card4_001 extends AbstractRebel {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy lightsaber from Reserve Deck");
-            action.setActionMsg("Deploy a lightsaber on " + GameUtils.getCardLink(self) + " from Reserve Deck");
+            action.setActionMsg(getLightsaberActionMsg(self));
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerGameEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardToTargetFromReserveDeckEffect(action, Filters.lightsaber, Filters.sameCardId(self), true, true));
+                    new DeployCardToTargetFromReserveDeckEffect(action, Filters.lightsaber, getLightsaberTargetFilter(self), true, true));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the power added to what he pilots.
+     */
+    protected Modifier getPilotBonusModifier(PhysicalCard self) {
+        return new AddsPowerToPilotedBySelfModifier(self, 2);
+    }
+
+    /**
+     * Gets the filter for where the lightsaber may deploy.
+     */
+    protected Filter getLightsaberTargetFilter(PhysicalCard self) {
+        return Filters.sameCardId(self);
+    }
+
+    /**
+     * Gets the message for deploying the lightsaber.
+     */
+    protected String getLightsaberActionMsg(PhysicalCard self) {
+        return "Deploy a lightsaber on " + GameUtils.getCardLink(self) + " from Reserve Deck";
     }
 }

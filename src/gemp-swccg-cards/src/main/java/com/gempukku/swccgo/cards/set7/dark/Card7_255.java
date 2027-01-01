@@ -34,7 +34,7 @@ public class Card7_255 extends AbstractUsedInterrupt {
     public Card7_255() {
         super(Side.DARK, 5, "Jabba's Through With You", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("'Klees ka tlanko ya oska.'");
-        setGameText("If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy one character weapon on your bounty hunter from Reserve Deck; reshuffle.");
+        setGameText("If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy on your bounty hunter one character weapon from Reserve Deck; reshuffle.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

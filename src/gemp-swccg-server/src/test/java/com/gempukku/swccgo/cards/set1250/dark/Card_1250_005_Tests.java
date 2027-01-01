@@ -30,7 +30,7 @@ public class Card_1250_005_Tests {
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_5, bp.getExpansionSet()); assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.REPUBLIC); }});
         scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.REPUBLIC); add(Icon.PILOT); add(Icon.CORUSCANT); add(Icon.EPISODE_I); add(Icon.LEGACY_BLOCK_5); }});
-        scn.BlueprintKeywordCheck(bp, new ArrayList<>());
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{ add(Keyword.CAPTAIN); }});
     }
     private VirtualTableScenario ships(boolean pilot, boolean order) {
         var scn = scenario(); scn.StartGame(); scn.MoveLocationToTable(scn.GetDSCard("system"));

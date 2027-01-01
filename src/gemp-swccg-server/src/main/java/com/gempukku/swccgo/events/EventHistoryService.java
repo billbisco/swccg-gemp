@@ -2,6 +2,10 @@ package com.gempukku.swccgo.events;
 
 import com.gempukku.swccgo.cache.Cached;
 import com.gempukku.swccgo.db.LeagueDAO;
+import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.db.PlayerTournamentDAO;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.tournament.MadeEventResult;
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.draft2.SoloDraftDefinitions;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -80,6 +84,29 @@ public class EventHistoryService implements Cached {
         _soloDraftDefinitions = soloDraftDefinitions;
     }
 
+    private PlayerTournamentDAO _made;
+    private PlayerDAO _players;
+
+    /** With the results of tournaments that players have made (never of private ones: those are not kept). */
+    public void setPlayerTournamentDAO(PlayerTournamentDAO made, PlayerDAO players) {
+        _made = made;
+        _players = players;
+    }
+
+    private List<MadeEventResult> made(long from, long to) {
+        List<MadeEventResult> results = new ArrayList<>();
+        if (_made != null)
+            for (String json : _made.resultsBetween(from, to)) {
+                MadeEventResult result = MadeEventResult.fromJson(json, id -> {
+                    Player player = _players.getPlayer(id);
+                    return player == null ? null : player.getName();
+                });
+                if (result != null)
+                    results.add(result);
+            }
+        return results;
+    }
+
     @Override
     public void clearCache() {
         _months.clear();
@@ -150,6 +177,10 @@ public class EventHistoryService implements Cached {
                     months.add(month);
             }
         }
+
+        if (KIND_TOURNAMENT.equals(kind) && _made != null)
+            for (long day : _made.resultDays())
+                months.add(EventDates.monthKeyOfEpochDay(day));
 
         List<String> result = List.copyOf(months);
         _availableMonths.put(kind, result);
@@ -254,6 +285,8 @@ public class EventHistoryService implements Cached {
             playerCounts = Map.of();
             complete = false;
         }
+        for (MadeEventResult made : made(from, to))
+            events.add(new EventSummary(KIND_TOURNAMENT, made.id, made.name, EventDates.isoDateOfMillis(made.finished), null, formatName(made.format, null), made.standings.size(), made.round));
         if (rows == null)
             return complete;
         if (playerCounts == null)

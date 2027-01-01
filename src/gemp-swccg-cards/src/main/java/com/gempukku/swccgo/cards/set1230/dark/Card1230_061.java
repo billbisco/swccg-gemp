@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_061 extends AbstractCharacterWeapon {
     public Card1230_061() {
-        super(Side.DARK, 2, Title.Feltipern_Trevaggs_Stun_Rifle, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_061(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, Title.Feltipern_Trevaggs_Stun_Rifle, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Assault rifle modified by Feltipern. Used by the Gotal bounty hunter before he became a tax collector. Occasionally brought along to 'ease' Feltipern's collection duties.");
         setGameText("Use 1 Force to deploy on your bounty hunter (free on Feltipern Trevagg). May target a character for free. Draw destiny. Target captured (and may take one Interrupt from Lost Pile into hand) if destiny +2 > defense value.");
@@ -84,7 +89,7 @@ public class Card1230_061 extends AbstractCharacterWeapon {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take Interrupt into hand from Lost Pile");
             action.appendEffect(
-                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.Interrupt, true));
+                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.Interrupt, false));
             return Collections.singletonList(action);
         }
         return null;

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
+import com.gempukku.swccgo.game.DeployAsCaptiveOption;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -57,5 +59,36 @@ public abstract class AbstractDevice extends AbstractDeployable {
     @Override
     protected Filter getValidPlaceCardTargetFilterForCardType(final SwccgGame game, final PhysicalCard self) {
         return getValidToUseDeviceFilter(self.getOwner(), game, self);
+    }
+
+    /**
+     * Determines if the game text specifically allows this device to deploy on opponent's cards (e.g. "Deploy on
+     * opponent's starship").
+     */
+    protected boolean canBeDeployedOnOpponentsCard() {
+        return false;
+    }
+
+    /**
+     * Gets the valid deploy target filter based on the game rules for this type, subtype, etc. of card.
+     * "You may not deploy weapons or devices on your opponent's character, vehicle, or starship (unless specifically
+     * allowed to by the card itself)" (Advanced Rulebook, "Weapons - Deploying And Carrying"). "Any" starship is not such
+     * a permission, just as "any warrior" is not on a weapon.
+     *
+     * @param playerId the player
+     * @param game the game
+     * @param self the card
+     * @param isSimDeployAttached true if during simultaneous deployment of pilot/weapon, otherwise false
+     * @param ignorePresenceOrForceIcons true if this deployment ignores presence or Force icons requirement
+     * @param deploymentRestrictionsOption specifies which deployment restrictions are to be ignored, or null
+     * @param deployAsCaptiveOption specifies the way to deploy the card as a captive, or null
+     * @return the deploy to target filter based on the card type, subtype, etc.
+     */
+    @Override
+    protected Filter getValidDeployTargetFilterForCardType(String playerId, final SwccgGame game, final PhysicalCard self, boolean isSimDeployAttached, boolean ignorePresenceOrForceIcons, DeploymentRestrictionsOption deploymentRestrictionsOption, DeployAsCaptiveOption deployAsCaptiveOption) {
+        if (canBeDeployedOnOpponentsCard())
+            return Filters.any;
+        else
+            return Filters.or(Filters.your(self), Filters.not(Filters.or(Filters.character, Filters.vehicle, Filters.starship)));
     }
 }

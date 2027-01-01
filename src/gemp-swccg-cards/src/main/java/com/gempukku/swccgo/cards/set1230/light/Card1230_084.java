@@ -55,8 +55,8 @@ public class Card1230_084 extends AbstractNormalEffect {
         };
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForfeitModifier(self, uniqueAliens, 1));
-        modifiers.add(new ForfeitModifier(self, Filters.and(uniqueAliens, printedDeployAtLeastForfeit), 1));
+        modifiers.add(new ForfeitModifier(self, Filters.and(uniqueAliens, Filters.not(printedDeployAtLeastForfeit)), 1));
+        modifiers.add(new ForfeitModifier(self, Filters.and(uniqueAliens, printedDeployAtLeastForfeit), 2));
         return modifiers;
     }
 
@@ -69,11 +69,11 @@ public class Card1230_084 extends AbstractNormalEffect {
 
             Filter aliens = Filters.or(
                     Filters.title(Title.Attark),
-                    Filters.titleContains("Crell"),
-                    Filters.titleContains("Loje"),
+                    Filters.and(Filters.alien, Filters.titleContains("Crell")),
+                    Filters.and(Filters.alien, Filters.titleContains("Loje")),
                     Filters.Momaw_Nadon,
                     Filters.Tzizvvt,
-                    Filters.titleContains("Vul"));
+                    Filters.and(Filters.alien, Filters.titleContains("Vul")));
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy alien from Reserve Deck");

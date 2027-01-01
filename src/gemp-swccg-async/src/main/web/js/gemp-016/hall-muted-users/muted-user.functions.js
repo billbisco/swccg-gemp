@@ -21,9 +21,14 @@ function setMutedUsers(userNames) {
     window.localStorage.setItem(MUTED_USERS, JSON.stringify(userNames));
 }
 
+// No two accounts differ only in capitals, and a name can be typed.
+function sameUser(one, other) {
+    return String(one).toLowerCase() === String(other).toLowerCase();
+}
+
 function isUserMuted(userName) {
     const mutedUsers = getMutedUsers();
-    return mutedUsers.find(user => user.name === userName);
+    return mutedUsers.find(user => sameUser(user.name, userName));
 }
 
 function addMutedUser({name, reason = ''}) {
@@ -37,7 +42,7 @@ function addMutedUser({name, reason = ''}) {
 
 function removeMutedUser(userName) {
     const mutedUsers = getMutedUsers();
-    setMutedUsers(mutedUsers.filter(user => user.name !== userName));
+    setMutedUsers(mutedUsers.filter(user => !sameUser(user.name, userName)));
 }
 
 

@@ -8,6 +8,9 @@ class CardInfoDialog {
 	hasDetails = false;
 	footerDiv = null;
 	hasFooter = false;
+	stacked = false;
+	// Where the dialog has to stay, {left, top, width, height}; null: anywhere in the window
+	area = null;
 
 	cardDisplay = null;
 
@@ -17,6 +20,7 @@ class CardInfoDialog {
 	card = null;
 
 	sliding = false;
+	zoomedForLarge = false;
 	currentLongSetting = CardDisplay.MinTarget;
 	curretnShortSetting = CardDisplay.MinTarget * CardDisplay.TargetVertRatio;
 
@@ -67,6 +71,7 @@ class CardInfoDialog {
 			disabled:false,
 			slide:function (event, ui) {
 				that.updateCurrentZoom(ui.value, true);
+				$(ui.handle).attr("aria-valuenow", Math.round(ui.value * 100));
 			},
 			start:function(event, ui) {
 				that.sliding = true;
@@ -78,6 +83,7 @@ class CardInfoDialog {
 				
 			}
 		}).appendTo(this.outerDiv);
+		this.zoomSlider.find(".ui-slider-handle").attr({role: "slider", "aria-label": "Card size", "aria-valuemin": 40, "aria-valuemax": 100, "aria-valuenow": Math.round(sliderCookie * 100)});
 
 		if(onTouchDevice()) {
 			this.zoomSlider.css({
@@ -113,11 +119,7 @@ class CardInfoDialog {
 
 		this.footerDiv = $("<div>", {
 			class: "card-info-footer"
-		}).css({
-			"flex-grow": "0",
-			padding: 5,
-			"text-align": "center"
-		}).appendTo(this.outerDiv);
+		}).css(Card.WikiFooterCss).appendTo(this.outerDiv);
 
 		var swipeOptions = {
 			threshold: 20,
@@ -142,7 +144,8 @@ class CardInfoDialog {
 		}
 		// long should be a value between 0.1 and 1.0
 		//console.log(long);
-		saveToCookie(CardInfoDialog.SliderCookieName, "" + long);
+		if(!this.zoomedForLarge)
+			saveToCookie(CardInfoDialog.SliderCookieName, "" + long);
 		this.currentLongSetting = long * CardDisplay.MaxTarget;
 		this.currentShortSetting = this.currentLongSetting * CardDisplay.TargetVertRatio;
 		if(triggerResize) {
@@ -150,10 +153,18 @@ class CardInfoDialog {
 		}
 	}
 
-	updateMaxBoundaries(width, height) {
-		this.maxWidth = width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding; 
+	/** On a phone the details stand under the card: beside it there is no room for both. Only the new table asks for this. */
+	stack(on) {
+		this.stacked = on;
+		this.infoDialog.toggleClass("card-info-stacked", on);
+		this.updateMaxBoundaries(window.innerWidth, window.innerHeight);
+	}
 
-		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3);
+	updateMaxBoundaries(width, height) {
+		this.maxWidth = this.stacked ? width - CardInfoDialog.DialogPadding * 2 : width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding;
+
+		// Title bar, slider and the line under the card
+		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3) - CardInfoDialog.FooterHeight;
 
 		this.resize();
 	}
@@ -174,6 +185,17 @@ class CardInfoDialog {
 		}
 		else {
 			this.cardDisplay.resize(horizontal, maxLong, maxLong);
+		}
+
+		if(this.area) {
+			this.resizeInArea();
+			return;
+		}
+
+		if(this.stacked) {
+			// newTable.css gives it the width of the screen and its place
+			this.infoDialog.dialog({ width: this.maxWidth, height: "auto" });
+			return;
 		}
 
 		let width = this.cardDisplay.width() + CardInfoDialog.DialogPadding + (this.hasDetails ? CardInfoDialog.DetailsWidth : 0)
@@ -201,6 +223,23 @@ class CardInfoDialog {
 		}
 	}
 
+	/** As resize, in a part of the window: in its middle, and never outside it. */
+	resizeInArea() {
+		const area = this.area, widget = this.infoDialog.dialog("widget");
+		const wanted = this.cardDisplay.width() + CardInfoDialog.DialogPadding * 2 + (this.hasDetails ? CardInfoDialog.DetailsWidth : 0);
+		const room = area.width - (widget.outerWidth() - widget.width());
+		const width = this.stacked ? room : Math.min(room, Math.max(wanted, CardInfoDialog.MinWidth));
+		const height = this.cardDisplay.height() + CardInfoDialog.DialogPadding * 2 + CardInfoDialog.FooterHeight;
+		this.infoDialog.dialog({ width: width, height: this.stacked ? "auto" : height });
+		if(this.stacked)
+			this.infoDialog.css("max-height", area.height - (widget.outerHeight() - this.infoDialog.height()));
+		widget.css({
+			position: "fixed",
+			left: area.left + Math.max(0, (area.width - widget.outerWidth()) / 2),
+			top: area.top + Math.max(0, (area.height - widget.outerHeight()) / 2)
+		});
+	}
+
 	setDetails(html) {
 		this.detailsDiv.html(html);
 		this.detailsDiv.css({
@@ -210,8 +249,9 @@ class CardInfoDialog {
 	}
 
 	setFooter() {
-		if (this.card && this.card.hasWikiInfo()) {
-			this.footerDiv.html("<div><a href='" + this.card.getWikiLink() + "' target='_blank'>Go to Wiki Page</a></div>");
+		const wiki = this.card ? this.card.createWikiFooter() : null;
+		if (wiki) {
+			this.footerDiv.empty().append(wiki);
 			this.footerDiv.show();
 			this.hasFooter = true;
 		} else {
@@ -227,6 +267,8 @@ class CardInfoDialog {
 
 	open() {
 		this.infoDialog.dialog("open");
+		if(this.area && this.card)
+			this.resizeInArea();
 	}
 
 	mouseUp() {
@@ -253,8 +295,21 @@ class CardInfoDialog {
 		this.hasDetails = false;
 	}
 
+	/** A large card opens as large as the window allows; the slider still makes it smaller. Other cards keep the chosen size. */
+	zoomFor(card) {
+		const large = card.large === true;
+		if(large === this.zoomedForLarge)
+			return;
+		this.zoomedForLarge = large;
+		const long = large ? 1 : loadFromCookie(CardInfoDialog.SliderCookieName, 0.5);
+		this.zoomSlider.slider("value", long);
+		this.currentLongSetting = long * CardDisplay.MaxTarget;
+		this.currentShortSetting = this.currentLongSetting * CardDisplay.TargetVertRatio;
+	}
+
 	setCard(card) {
 		this.card = card;
+		this.zoomFor(card);
 		this.setFooter();
 
 		this.cardDisplay.reloadFromCard(card, this.maxWidth, this.maxHeight);

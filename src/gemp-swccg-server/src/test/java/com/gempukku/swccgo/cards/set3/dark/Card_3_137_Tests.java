@@ -33,6 +33,9 @@ public class Card_3_137_Tests {
                     //put("zimh","110_12"); //starfighter
                     put("devastator","1_302"); //capital
                     put("tie","1_304"); //no hyperspeed
+                    put("walker","104_005");
+                    put("bomber","4_173");
+                    put("bombing_run","4_117");
                     put("probedroid1","3_90");
                     put("probedroid2","3_90");
                     put("probedroid3","3_90");
@@ -520,6 +523,67 @@ public class Card_3_137_Tests {
         assertEquals(2,scn.GetDSUsedPileCount()); //1 force to move + thatsit placed on used pile
         assertTrue(scn.AwaitingLSControlPhaseActions());
     }
+
+    @Test
+    public void ThatsItCountsProbeDroidAboardVehicleAndStarshipMovesAgainNextTurn() {
+        //test1: probe droid inside a vehicle at the related site is enough
+        //test2: starship cannot move for the rest of this turn
+        //test3: starship may move again on your next turn
+        var scn = GetScenario();
+
+        var thatsit = scn.GetDSCard("thatsit");
+        var probedroid = scn.GetDSCard("probedroid1");
+        var walker = scn.GetDSCard("walker");
+        var devastator = scn.GetDSCard("devastator");
+        var hoth = scn.GetDSCard("hoth_par5");
+        var hoth_db = scn.GetDSCard("hoth_db");
+        var kessel = scn.GetDSCard("kess_par8");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(thatsit);
+        scn.MoveLocationToTable(hoth);
+        scn.MoveLocationToTable(hoth_db);
+        scn.MoveLocationToTable(kessel);
+        scn.MoveCardsToLocation(kessel, devastator);
+        scn.MoveCardsToLocation(hoth_db, walker);
+        scn.BoardAsPassenger(walker, probedroid);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPlayCard(thatsit); //test1
+        scn.DSChooseCard(devastator);
+        scn.DSChooseCard(hoth);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(hoth, devastator));
+
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.DSCardPlayAvailable(devastator)); //test2
+
+        scn.SkipToLSTurn();
+        scn.SkipToDSTurn(Phase.MOVE);
+        assertTrue(scn.DSCardPlayAvailable(devastator)); //test3
+    }
+
+    @Test
+    public void ThatsItNotPlayableForBomberThatCouldOnlyStartABombingRun() {
+        var scn = GetScenario();
+
+        var thatsit = scn.GetDSCard("thatsit");
+        var tatooine = scn.GetDSCard("tat_par7");
+        var tat_db = scn.GetDSCard("tat_db");
+        var hoth = scn.GetDSCard("hoth_par5");
+        var hoth_db = scn.GetDSCard("hoth_db");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(thatsit);
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveLocationToTable(tat_db);
+        scn.MoveLocationToTable(hoth);
+        scn.MoveLocationToTable(hoth_db);
+        scn.MoveCardsToLocation(tatooine, scn.GetDSCard("bomber")); //no hyperspeed
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetDSCard("bombing_run"));
+        scn.MoveCardsToLocation(hoth_db, scn.GetDSCard("probedroid1"));
+
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardPlayAvailable(thatsit));
+    }
 }
-
-

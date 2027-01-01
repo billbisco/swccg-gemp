@@ -128,7 +128,7 @@ public class Card_1261_030_Tests {
     }
     @Test public void WellLetFateADecideHuhDoesNotCancelAnOrdinaryCharacterDeployment() {
         var s=ready(true);var trooper=s.GetDSCard("trooper");s.MoveCardsToDSHand(trooper);
-        s.SkipToPhase(Phase.DEPLOY);s.EnsureDSForcePile(5);s.DSDeployCard(trooper);s.DSChooseCard(s.GetDSStartingLocation());s.PassAllResponses();
+        s.SkipToPhase(Phase.DEPLOY);s.EnsureDSForcePile(5);s.DrainDSForcePileTo(5);s.DSDeployCard(trooper);s.DSChooseCard(s.GetDSStartingLocation());s.PassAllResponses();
         assertEquals(s.GetDSStartingLocation(),trooper.getAtLocation());assertEquals(4,s.GetDSForcePileCount());
     }
 }

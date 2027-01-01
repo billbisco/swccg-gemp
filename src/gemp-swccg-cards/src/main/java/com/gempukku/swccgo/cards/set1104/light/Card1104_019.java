@@ -73,7 +73,7 @@ public class Card1104_019 extends AbstractNormalEffect {
         PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
         if (GameConditions.isTwicePerGame(game, self, deployId)
                 && startingEffect != null
-                && GameConditions.hasStackedCards(game, startingEffect, tauntaunOrFerociousCreature)) {
+                && GameConditions.canDeployStackedCard(game, self, startingEffect, tauntaunOrFerociousCreature, false, false)) {
             final PhysicalCard stackedOn = startingEffect;
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, deployId);
             action.setText("Deploy card from under Starting Effect");

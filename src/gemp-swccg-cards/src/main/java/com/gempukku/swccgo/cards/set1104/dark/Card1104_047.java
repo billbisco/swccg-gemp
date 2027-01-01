@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1104.dark;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -34,9 +35,10 @@ public class Card1104_047 extends AbstractImperial {
     public Card1104_047() {
         super(Side.DARK, 3, 2, 3, 2, 3, "Sergeant Major Bursk", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Leader of most brutal snowtrooper plotoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.");
+        setLore("Leader of most brutal snowtrooper platoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.");
         setGameText("[Maintenance] cards may not participate in battle the turn they are deployed and are placed out of play when they leave the table.");
         addIcons(Icon.WARRIOR, Icon.SPECIAL_EDITION);
+        addKeywords(Keyword.LEADER, Keyword.SNOWTROOPER);
     }
 
     @Override

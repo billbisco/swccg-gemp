@@ -22,7 +22,7 @@ public class Achievement_no_match_for_a_sith_Tests {
         assertEquals("No Match For A Sith", row.name());
         assertEquals("Your character loses a duel or lightsaber combat to Maul.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

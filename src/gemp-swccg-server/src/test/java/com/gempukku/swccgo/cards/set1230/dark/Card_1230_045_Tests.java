@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -26,12 +28,18 @@ public class Card_1230_045_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
+                    put("bothan", "7_5");
+                    put("han", "1_11");
                 }},
                 new HashMap<>() {{
                     put("tyranny", "1230_45");
+                    put("vader", "1_168");
+                    put("order", "8_123");
+                    put("saber", "1_324");
+                    put("trooper", "1_194");
+                    put("fett", "5_91");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -43,7 +51,7 @@ public class Card_1230_045_Tests {
     }
 
     @Test
-    public void StatsIconsAndKeywordsAreCorrect() {
+    public void ImperialTyrannyStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("tyranny").getBlueprint();
         assertEquals("Imperial Tyranny", card.getTitle());
@@ -64,7 +72,7 @@ public class Card_1230_045_Tests {
     }
 
     @Test
-    public void CardStaysInHandUntilPlayed() {
+    public void ImperialTyrannyStaysInHandUntilPlayed() {
         var scn = GetScenario();
         var card = scn.GetDSCard("tyranny");
         scn.StartGame();
@@ -72,5 +80,104 @@ public class Card_1230_045_Tests {
         scn.SkipToDSTurn();
         assertEquals(Zone.HAND, card.getZone());
         assertEquals(4, scn.GetDestiny(card), scn.epsilon);
+    }
+
+    @Test
+    public void ImperialTyrannyUsedDeploysEmpiresNewOrder() {
+        var scn = GetScenario();
+        var tyranny = scn.GetDSCard("tyranny");
+        var order = scn.GetDSCard("order");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(tyranny);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(order);
+        scn.DSPlayCard(tyranny, "New Order");
+        scn.PassAllResponses();
+        scn.DSChooseCard(order);
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, order);
+        assertTrue(scn.GetDSUsedPile().contains(tyranny));
+    }
+
+    /** This Dark Side character wins a battle against a Bothan Spy at Marketplace. */
+    private boolean outOfPlayOffered(VirtualTableScenario scn, String winnerKey) {
+        var site = scn.GetDSStartingLocation();
+        var tyranny = scn.GetDSCard("tyranny");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetDSCard(winnerKey), scn.GetLSCard("bothan"));
+        scn.MoveCardsToDSHand(tyranny);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.EnsureDSForcePile(1);
+        scn.DSInitiateBattle(site);
+        scn.SkipToEndOfPowerSegment(false);
+        return offered(scn, scn.DS, tyranny, "out of play");
+    }
+
+    @Test
+    public void ImperialTyrannyUsedPlacesAnAlienOutOfPlayWhenVaderJustWonABattleThere() {
+        var scn = GetScenario();
+        var tyranny = scn.GetDSCard("tyranny");
+        var bothan = scn.GetLSCard("bothan");
+        assertTrue(outOfPlayOffered(scn, "vader"));
+        scn.DSPlayCard(tyranny, "out of play");
+        scn.DSChooseCard(bothan);
+        scn.PassAllResponses();
+        assertInZone(Zone.OUT_OF_PLAY, bothan);
+        assertTrue(scn.GetDSUsedPile().contains(tyranny));
+    }
+
+    @Test
+    public void ImperialTyrannyNeedsVaderToWinTheBattle() {
+        var scn = GetScenario();
+        assertFalse(outOfPlayOffered(scn, "fett"));
+    }
+
+    private boolean lostOffered(VirtualTableScenario scn, boolean armed) {
+        var site = scn.GetDSStartingLocation();
+        var tyranny = scn.GetDSCard("tyranny");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("han"));
+        if (armed) {
+            scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        }
+        scn.MoveCardsToDSHand(tyranny);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(1);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSCard("trooper"));
+        scn.LSUseCardAction(site, "Initiate battle");
+        return offered(scn, scn.DS, tyranny, "Lost Pile");
+    }
+
+    @Test
+    public void ImperialTyrannyLostPlacesTopCardOfYourLostPileOnReserveDeckWithACharacterWeaponThere() {
+        var scn = GetScenario();
+        var tyranny = scn.GetDSCard("tyranny");
+        assertTrue(lostOffered(scn, true));
+        var top = scn.GetTopOfDSLostPile();
+        scn.DSPlayCard(tyranny, "Lost Pile");
+        scn.PassAllResponses();
+        assertEquals(top, scn.GetTopOfDSReserveDeck());
+        assertInZone(Zone.TOP_OF_LOST_PILE, tyranny);
+    }
+
+    @Test
+    public void ImperialTyrannyLostNeedsACharacterWeaponThere() {
+        var scn = GetScenario();
+        assertFalse(lostOffered(scn, false));
+    }
+
+    /** Passes optional responses until this response is offered to this player; false if there are none left. */
+    private boolean offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 80; i++) {
+            var decision = scn.GetCurrentDecision();
+            if (decision == null || !decision.getText().contains("ptional response")) {
+                return false;
+            }
+            if (player.equals(scn.GetDecidingPlayer()) && scn.ActionAvailable(player, card, text)) {
+                return true;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
     }
 }

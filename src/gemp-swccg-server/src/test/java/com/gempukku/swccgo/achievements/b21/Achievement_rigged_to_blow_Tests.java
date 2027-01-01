@@ -24,7 +24,7 @@ public class Achievement_rigged_to_blow_Tests {
         assertEquals("Rigged To Blow", row.name());
         assertEquals("Your Program Trap explodes and makes an opponent's character lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

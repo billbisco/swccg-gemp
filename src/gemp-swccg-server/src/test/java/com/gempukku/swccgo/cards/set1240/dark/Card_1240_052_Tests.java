@@ -15,6 +15,8 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
@@ -59,11 +61,10 @@ public class Card_1240_052_Tests {
         assertEquals(Side.DARK, card.getSide());
         assertEquals(CardCategory.LOCATION, card.getCardCategory());
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
-        assertTrue(card.hasIcon(Icon.EXTERIOR_SITE));
-        assertTrue(card.hasIcon(Icon.PLANET));
-        assertTrue(card.hasIcon(Icon.EPISODE_I));
-        assertTrue(card.hasIcon(Icon.TATOOINE));
-        assertTrue(card.hasIcon(Icon.LEGACY_BLOCK_4));
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.EPISODE_I, Icon.TATOOINE,
+                Icon.LEGACY_BLOCK_4, Icon.DARK_FORCE, Icon.LIGHT_FORCE)));
         assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_4, card.getExpansionSet());
@@ -85,8 +86,7 @@ public class Card_1240_052_Tests {
         assertTrue(scn.DSCardActionAvailable(arena, "Deploy Dark Waters here from Reserve Deck"));
         scn.DSUseCardAction(arena, "Deploy Dark Waters here from Reserve Deck");
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.DSHasCardChoiceAvailable(waters), 10);
-        if (scn.DSHasCardChoiceAvailable(waters)) scn.DSChooseCard(waters);
-        if (scn.DSHasCardChoiceAvailable(arena)) scn.DSChooseCard(arena);
+        scn.DSChooseCard(waters);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(arena, waters));
     }
@@ -246,7 +246,8 @@ public class Card_1240_052_Tests {
         scn.PassAllResponses();
         assertEquals(lifeBefore - 1, scn.GetLSLifeForceRemaining());
 
-        if (scn.LSDecisionAvailable("Control action")) scn.LSPass();
+        scn.LSExpectDecision("Control action");
+        scn.LSPass();
         assertFalse(dsHasAction(scn, "lose 1 Force"));
         // Already done this phase: no second loss at the end of the phase.
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.AwaitingLSForceLossPayment()

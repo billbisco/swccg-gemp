@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1111.dark;
 import com.gempukku.swccgo.cards.AbstractDefensiveShield;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
+import com.gempukku.swccgo.cards.effects.CancelForceRetrievalEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -11,21 +12,22 @@ import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.conditions.AndCondition;
-import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
-import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotForceDrainAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.modifiers.UniqueModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -41,32 +43,33 @@ import java.util.List;
  */
 public class Card1111_022 extends AbstractDefensiveShield {
     public Card1111_022() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Frozen Dinner", ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
+        super(Side.DARK, 6, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Frozen Dinner", ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
         setLore("Freeze dried and ready to serve, a tasty, wholesome Rebel makes a nutritious meal for the whole wampa clan. They're Gr-r-reat!");
-        setGameText("Plays on table. Colo Claw Fish is canceled. Tawss Khaa affects Force drains only at her site. Once per game, may ▲ Pinned Down. While Ellorrs Madak (V) on table: limit one copy on table, each \"2\" in its game text is treated as \"1\", and opponent may retrieve Force only once per turn.");
+        setGameText("Plays on table. Colo Claw Fish is canceled. Tawss Khaa affects Force drains only at her site. Once per game, may ▲ Pinned Down. While [Virtual Set 8] Ellorrs Madak on table: limit one copy on table, each \"2\" in its game text is treated as \"1\", and opponent may retrieve Force only once per turn.");
         addIcons(Icon.HOTH);
     }
 
+    /** The slip prints no uniqueness dot. */
+    @Override
+    public Uniqueness getUniqueness() {
+        return Uniqueness.UNRESTRICTED;
+    }
+
+    /** [Virtual Set 8] Ellorrs Madak. */
+    private static final Filter VIRTUAL_SET_8_ELLORRS_MADAK = Filters.and(Filters.title(Title.Ellorrs_Madak), new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_8;
+        }
+    });
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotForceDrainAtLocationModifier(self, Filters.not(Filters.sameSiteAs(self, Filters.title(Title.Tawss_Khaa))),
-                new OnTableCondition(self, Filters.title(Title.Tawss_Khaa)), opponent));
-
-        Condition ellorrsOnTable = new OnTableCondition(self, Filters.and(Filters.title(Title.Ellorrs_Madak), Filters.Effect));
-        Condition fiveSpeciesOnOpponent = new Condition() {
-            @Override
-            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return GameConditions.countSpeciesOnTable(game, opponent) >= 5;
-            }
-        };
-        Condition ellorrsFive = new AndCondition(ellorrsOnTable, fiveSpeciesOnOpponent);
-        modifiers.add(new ForceDrainModifier(self, Filters.any, ellorrsFive, -1, opponent));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, ellorrsFive, -1, opponent, true));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, ellorrsFive, 1, playerId, true));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.title(Title.Tawss_Khaa), ModifyGameTextType.LEGACY__TAWSS_KHAA_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HER_SITE));
+        modifiers.add(new UniqueModifier(self, VIRTUAL_SET_8_ELLORRS_MADAK, new OnTableCondition(self, VIRTUAL_SET_8_ELLORRS_MADAK)));
+        modifiers.add(new ModifyGameTextModifier(self, VIRTUAL_SET_8_ELLORRS_MADAK, ModifyGameTextType.LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1));
         return modifiers;
     }
 
@@ -104,6 +107,24 @@ public class Card1111_022 extends AbstractDefensiveShield {
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Colo_Claw_Fish, Title.Colo_Claw_Fish);
             actions.add(action);
         }
+        String opponent = game.getOpponent(self.getOwner());
+        // Remember the turn in which opponent retrieved Force
+        String thisTurn = game.getGameState().getCurrentPlayerId() + game.getGameState().getPlayersLatestTurnNumber(game.getGameState().getCurrentPlayerId());
+        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
+            self.setWhileInPlayData(new WhileInPlayData(thisTurn));
+        }
+        else if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
+                && self.getWhileInPlayData() != null
+                && thisTurn.equals(self.getWhileInPlayData().getTextValue())
+                && GameConditions.canSpot(game, self, VIRTUAL_SET_8_ELLORRS_MADAK)) {
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            action.setText("Cancel retrieval");
+            action.setActionMsg("Cancel Force retrieval (" + opponent + " already retrieved Force this turn)");
+            action.appendEffect(
+                    new CancelForceRetrievalEffect(action));
+            actions.add(action);
+        }
+
         return actions;
     }
 }

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set11.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -58,6 +60,16 @@ public class Card11_045 extends AbstractSite {
                             return true;
                         }
                     });
+            // Achievements (report only): this player exchanged a race destiny with Podracer Bay.
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerOnDarkSideOfLocation, "podracer-bay-exchange", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;
@@ -84,6 +96,16 @@ public class Card11_045 extends AbstractSite {
                         @Override
                         protected boolean getUseShortcut() {
                             return true;
+                        }
+                    });
+            // Achievements (report only): this player exchanged a race destiny with Podracer Bay.
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerOnLightSideOfLocation, "podracer-bay-exchange", self);
                         }
                     });
             return Collections.singletonList(action);

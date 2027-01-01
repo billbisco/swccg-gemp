@@ -103,15 +103,6 @@ public class Card_1102_037_Tests {
             if (chooseIfSelectable(scn, true, trooper)) {
                 continue;
             }
-            if (scn.DSDecisionAvailable("destiny")) {
-                var results = scn.DSGetMultipleChoices();
-                if (results != null && !results.isEmpty()) {
-                    scn.DSChooseYes();
-                    continue;
-                }
-                scn.PassDestinyDrawResponses();
-                continue;
-            }
             if (payForce(scn, true) || payForce(scn, false)) {
                 continue;
             }
@@ -175,10 +166,6 @@ public class Card_1102_037_Tests {
             }
             if (scn.DSHasCardChoiceAvailable(trooper)) {
                 scn.DSChooseCard(trooper);
-                continue;
-            }
-            if (scn.DSDecisionAvailable("take into hand") || scn.DSDecisionAvailable("Choose a retrieved")) {
-                scn.DSDecided("");
                 continue;
             }
             if (scn.LSGetDecision() != null) {

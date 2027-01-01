@@ -272,8 +272,6 @@ public class Card_1272_022_Tests {
                     && scn.LSCardActionAvailable(gunrunner, "Deploy")); i++)
                 scn.PlayerPass(scn.GetDecidingPlayer());
             scn.LSUseCardAction(gunrunner, "Deploy");
-            if (scn.LSHasCardChoiceAvailable(luke))
-                scn.LSChooseCard(luke);
             for (int i = 0; i < 20 && blaster.getAttachedTo() != luke; i++)
                 scn.PlayerPass(scn.GetDecidingPlayer());
         }
@@ -284,10 +282,8 @@ public class Card_1272_022_Tests {
         var levitation = scn.GetDSCard("levitation");
         ReachDarkInterrupt(scn, levitation, "Steal");
         scn.DSPlayCard(levitation, "Steal");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("blaster")))
-            scn.DSChooseCard(scn.GetLSCard("blaster"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader")))
-            scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetLSCard("blaster"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();
     }
 
@@ -324,8 +320,7 @@ public class Card_1272_022_Tests {
         assertTrue(scn.DSCardPlayAvailable(dontMove));
         scn.PrepareDSDestiny(6);
         scn.DSPlayCard(dontMove);
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")))
-            scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 30 && scn.GetLSCard("luke").getZone().isInPlay() && !scn.GetLSCard("luke").isCaptive(); i++) {
             var decider = scn.GetDecidingPlayer();
             if (decider == null) break;

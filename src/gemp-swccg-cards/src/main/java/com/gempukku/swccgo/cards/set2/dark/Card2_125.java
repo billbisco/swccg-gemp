@@ -132,7 +132,8 @@ public class Card2_125 extends AbstractUtinniEffect {
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
 
         // Check condition(s)
-        if (TriggerConditions.justLost(game, effectResult, trooper)
+        if (isCaptiveReleasedIfTrooperLost()
+                && TriggerConditions.justLost(game, effectResult, trooper)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(captive, Filters.captive))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -145,5 +146,12 @@ public class Card2_125 extends AbstractUtinniEffect {
         }
 
         return actions;
+    }
+
+    /**
+     * Determines if the captive is released when the targeted trooper is lost.
+     */
+    protected boolean isCaptiveReleasedIfTrooperLost() {
+        return true;
     }
 }

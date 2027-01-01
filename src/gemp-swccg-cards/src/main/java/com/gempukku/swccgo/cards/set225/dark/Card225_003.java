@@ -36,7 +36,7 @@ public class Card225_003 extends AbstractDefensiveShield {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, ExpansionSet.SET_25, Rarity.V);
         setLore("'Chewie! Come here!'");
         setGameText("Plays on table. Sectors are not battlegrounds. While you occupy a battleground and opponent occupies less than two battlegrounds, cancels: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.");
-        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_SET_25);
+        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setVirtualSuffix(true);
         setBasePrintingDisplayTitle("Come Here You Big Coward (Reflections III)");
     }
@@ -51,13 +51,12 @@ public class Card225_003 extends AbstractDefensiveShield {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.Asteroid_Sanctuary)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -78,7 +77,7 @@ public class Card225_003 extends AbstractDefensiveShield {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canTargetToCancel(game, self, Filters.Asteroid_Sanctuary)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -89,7 +88,7 @@ public class Card225_003 extends AbstractDefensiveShield {
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)
                 && GameConditions.canCancelForceDrain(game, self)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force drain");
@@ -101,7 +100,7 @@ public class Card225_003 extends AbstractDefensiveShield {
         // Check condition(s)
         if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force retrieval");

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.cards.set1220.dark.Card1220_072;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -29,8 +30,8 @@ import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.MovesForFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.NoForceLossFromCardModifier;
-import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.LinkedList;
@@ -46,10 +47,11 @@ public class Card1104_040 extends AbstractObjective {
         super(Side.DARK, 0, Title.Imperial_Occupation, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setFrontOfDoubleSidedCard(true);
         setVirtualSuffix(true);
-        setGameText("Deploy Hoth system, Ice Plains, and Main Power Generators (Light Side). May deploy Imperial Decree. For remainder of game, AT-ATs deploy -1. May not deploy Colo Claw Fish. Revolution canceled. While this side up, AT-ATs may move for free. Rebels deploy -1 to Hoth sites. Opponent loses no Force to You May Start Your Landing. During control phase, may take one AT-AT Cannon, Electro-Rangefinder, Death Squadron, a [Virtual] AT-AT, or a [Virtual] Epic Event from Reserve Deck; reshuffle. Flip if Main Power Generators 'blown away.'");
-        addIcons(Icon.HOTH);
+        setGameText("Deploy Hoth system, Ice Plains, and Main Power Generators (Light Side). May deploy Imperial Decree. For remainder of game, AT-ATs are deploy -1. You may not deploy Colo Claw Fish. Revolution is canceled. While this side up, AT-ATs may move for free. Rebels are deploy -1 to Hoth sites. Opponent loses no Force to You May Start Your Landing. During your control phase, may take one AT-AT Cannon, Electro-Rangefinder, Death Squadron, a [Hoth] AT-AT, or a [Hoth] Epic Event into hand from Reserve Deck; reshuffle. Flip this card if Main Power Generators 'blown away.'");
+        addIcons(Icon.SPECIAL_EDITION);
     }
 
+    // "Main Power Generators (Light Side)": a deck holds only its own side's cards, so any Main Power Generators is deployed
     @Override
     protected ObjectiveDeployedTriggerAction getGameTextWhenDeployedAction(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         ObjectiveDeployedTriggerAction action = new ObjectiveDeployedTriggerAction(self);
@@ -92,7 +94,6 @@ public class Card1104_040 extends AbstractObjective {
         modifiers.add(new DeployCostModifier(self, Filters.AT_AT, -1));
         modifiers.add(new MayNotPlayModifier(self, Filters.title(Title.Colo_Claw_Fish), playerId));
         modifiers.add(new CancelEffectsOfRevolutionModifier(self, null));
-        modifiers.add(new SuspendsCardModifier(self, Filters.Revolution));
         modifiers.add(new MovesForFreeModifier(self, Filters.AT_AT));
         modifiers.add(new DeployCostToLocationModifier(self, Filters.Rebel, -1, Filters.Hoth_site));
         modifiers.add(new NoForceLossFromCardModifier(self, Filters.title(Title.You_May_Start_Your_Landing), opponent));
@@ -103,26 +104,18 @@ public class Card1104_040 extends AbstractObjective {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
-        Filter virtualATATOrEpicEvent = new Filter() {
-            @Override
-            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return physicalCard.getBlueprint() != null
-                        && physicalCard.getBlueprint().hasVirtualSuffix()
-                        && Filters.or(Filters.AT_AT, Filters.Epic_Event).accepts(gameState, modifiersQuerying, physicalCard);
-            }
-        };
         Filter takeFilter = Filters.or(
                 Filters.title(Title.AT_AT_Cannon),
                 Filters.title("Electro-Rangefinder"),
                 Filters.title(Title.Death_Squadron),
-                virtualATATOrEpicEvent);
+                Filters.and(Icon.HOTH, Filters.or(Filters.AT_AT, Filters.Epic_Event)));
 
         GameTextActionId takeActionId = GameTextActionId.OVS__IMPERIAL_OCCUPATION__TAKE_CARD;
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, takeActionId, Phase.CONTROL)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, takeActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, takeActionId);
             action.setText("Take card into hand from Reserve Deck");
-            action.setActionMsg("Take an AT-AT Cannon, Electro-Rangefinder, Death Squadron, a [Virtual] AT-AT, or a [Virtual] Epic Event into hand from Reserve Deck");
+            action.setActionMsg("Take an AT-AT Cannon, Electro-Rangefinder, Death Squadron, a [Hoth] AT-AT, or a [Hoth] Epic Event into hand from Reserve Deck");
             action.appendUsage(
                     new OncePerPhaseEffect(action));
             action.appendEffect(
@@ -131,6 +124,11 @@ public class Card1104_040 extends AbstractObjective {
         }
 
         return actions;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        return Card1220_072.cancelAsPlayed(game, effect, self, gameTextSourceCardId, Filters.Revolution);
     }
 
     @Override
@@ -144,6 +142,6 @@ public class Card1104_040 extends AbstractObjective {
                     new FlipCardEffect(action, self));
             return java.util.Collections.singletonList(action);
         }
-        return null;
+        return Card1220_072.cancelOnTable(game, effectResult, self, gameTextSourceCardId, Filters.Revolution, Title.Revolution);
     }
 }

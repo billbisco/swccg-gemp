@@ -8,6 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier for immunity to specified card titles owned by a specified player.
  */
@@ -70,5 +72,10 @@ public class ImmuneToCardTitleWithOwnerModifier extends AbstractModifier {
         return _cardOwner.equals(card.getOwner())
                 && (Filters.title(_immuneToTitle).accepts(gameState, modifiersQuerying, card)
                 || (permanentWeapon != null && Filters.title(_immuneToTitle).accepts(gameState, modifiersQuerying, permanentWeapon)));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _cardOwner);
     }
 }

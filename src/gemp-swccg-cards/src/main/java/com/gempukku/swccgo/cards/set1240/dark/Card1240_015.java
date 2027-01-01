@@ -1,8 +1,10 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PilotingCondition;
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -38,7 +40,6 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.TargetingEffect;
 
-
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -51,7 +52,12 @@ import java.util.List;
  */
 public class Card1240_015 extends AbstractAlien {
     public Card1240_015() {
-        super(Side.DARK, 3, 2, 2, 2, 3, "Scout Mercenary", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1115_59). */
+    protected Card1240_015(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, 2, 2, 2, 3, "Scout Mercenary", Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setLore("Opportunists work with corrupt governments and Raithal casino operators. Keep the Empire informed of local Alliance activity, for a price.");
         setGameText("Adds 2 to power of anything she pilots, (3 if piloting a speeder bike). During battle, unless Gall on table, may use 1 Force to fire a DH-17 blaster twice (for free), separately or combined. While piloting a vehicle, she may use its defense value and may not go missing (except from your card).");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR);
@@ -61,8 +67,7 @@ public class Card1240_015 extends AbstractAlien {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         final Condition pilotingVehicle = new PilotingCondition(self, Filters.vehicle);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 1, Filters.speeder_bike));
+        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, new CardMatchesEvaluator(2, 3, Filters.speeder_bike)));
         // "May use its defense value": her defense value becomes the higher of her own (ability) and the vehicle's.
         modifiers.add(new DefenseValueModifier(self, self, pilotingVehicle, new Evaluator() {
             @Override

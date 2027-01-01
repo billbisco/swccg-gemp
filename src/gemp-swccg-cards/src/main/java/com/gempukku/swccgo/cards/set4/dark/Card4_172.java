@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -37,7 +38,7 @@ public class Card4_172 extends AbstractStarfighter {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostToLocationModifier(self, -1, Filters.sameSystemAs(self, Filters.and(Filters.Imperial_starship, Filters.capital_starship))));
+        modifiers.add(new DeployCostToLocationModifier(self, -1, getReducedDeployCostLocationFilter(self)));
         return modifiers;
     }
 
@@ -46,5 +47,12 @@ public class Card4_172 extends AbstractStarfighter {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayDeployToTargetModifier(self, Filters.and(Filters.your(self), Filters.Boosted_TIE_Cannon), self));
         return modifiers;
+    }
+
+    /**
+     * Gets the filter for the locations that this starship deploys to for 1 less Force.
+     */
+    protected Filter getReducedDeployCostLocationFilter(PhysicalCard self) {
+        return Filters.sameSystemAs(self, Filters.and(Filters.Imperial_starship, Filters.capital_starship));
     }
 }

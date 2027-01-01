@@ -527,6 +527,62 @@ public class Card_11_084_Tests {
     }
 
     //additional tests to add: verify unable to play action1 and action2 if insufficient force available
+
+    @Test
+    public void PitCrewsRequiresEnoughForceForEachOption() {
+        //test1: with 2 Force the hand reveal (3 Force) is not offered, the repair (1 Force) is
+        //test2: with no Force only the 'damage' option is left
+        var scn = GetScenario();
+
+        var pitcrews = scn.GetDSCard("pitcrews");
+        var arena = scn.GetDSCard("arena");
+        var podracer1 = scn.GetDSCard("podracer1");
+        var boonta = scn.GetDSCard("boonta");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(arena);
+        scn.MoveCardsToDSHand(pitcrews);
+        scn.MoveCardsToLSHand(scn.GetLSCard("jawa1"));
+        scn.MoveCardsToLocation(arena, podracer1, boonta);
+        podracer1.setDamaged(true);
+
+        scn.DSActivateMaxForceAndPass();
+        scn.DSUseCardAction(boonta); //start podrace
+        scn.PassAllResponses();
+        scn.LSPass();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DrainDSForcePileTo(2);
+        scn.DSPass();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardPlayAvailable(pitcrews, action1)); //test1
+        assertTrue(scn.DSCardPlayAvailable(pitcrews, action2));
+
+        scn.DrainDSForcePileTo(0);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.DSCardPlayAvailable(pitcrews, action1)); //test2
+        assertFalse(scn.DSCardPlayAvailable(pitcrews, action2));
+        assertTrue(scn.DSCardPlayAvailable(pitcrews, action3));
+    }
+
+    @Test
+    public void PitCrewsLosesNothingWhenOpponentHasOnlyPairsInHand() {
+        var scn = GetScenario();
+
+        var pitcrews = scn.GetDSCard("pitcrews");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(pitcrews);
+        scn.MoveCardsToLSHand(scn.GetLSCard("jawa1"), scn.GetLSCard("jawa2"), scn.GetLSCard("ywing1"), scn.GetLSCard("ywing2"));
+        scn.DSActivateMaxForceAndPass();
+
+        scn.DSPlayCard(pitcrews, action1);
+        scn.PassAllResponses();
+        scn.DSDismissRevealedCards();
+        scn.PassAllResponses();
+
+        assertEquals(4, scn.GetLSHandCount());
+        assertEquals(0, scn.GetLSLostPileCount());
+        assertEquals(1, scn.GetDSLostPileCount());
+    }
 }
-
-

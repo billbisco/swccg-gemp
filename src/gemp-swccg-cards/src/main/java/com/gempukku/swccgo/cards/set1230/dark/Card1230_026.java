@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1230.dark;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
+import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -14,8 +15,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.DrawDestinyState;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
@@ -23,6 +29,7 @@ import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwise
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotCancelBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -65,9 +72,7 @@ public class Card1230_026 extends AbstractNormalEffect {
                     new UseForceEffect(search, playerId, 3));
             search.appendEffect(
                     new TakeCardIntoHandFromReserveDeckEffect(search, playerId,
-                            Filters.and(Filters.Effect, Filters.not(Filters.title(Title.Expand_The_Empire)),
-                                    Filters.or(Filters.gameTextContains("Deploy on a"), Filters.gameTextContains("Deploy on your"),
-                                            Filters.gameTextContains("Deploy on opponent"))), true));
+                            Filters.and(Filters.Effect, Filters.deploys_on_location, Filters.not(Filters.title(Title.Expand_The_Empire))), true));
             actions.add(search);
         }
 
@@ -81,13 +86,38 @@ public class Card1230_026 extends AbstractNormalEffect {
                     new AddUntilEndOfBattleModifierEffect(destiny,
                             new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, Filters.and(Filters.your(self), Filters.participatingInBattle), 1),
                             "Draws battle destiny if unable to otherwise"));
+            final int drawnBefore = game.getGameState().getBattleState().getNumBattleDestinyDrawn(playerId);
             destiny.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(destiny,
-                            new MayNotCancelBattleDestinyModifier(self, playerId),
+                            new MayNotCancelBattleDestinyModifier(self, playerId, new NextBattleDestinyCondition(playerId, drawnBefore)),
                             "Next battle destiny may not be canceled"));
             actions.add(destiny);
         }
 
         return actions;
+    }
+
+    /** Fulfilled while the player's next battle destiny (the one after the given number of draws) is being drawn. */
+    private static class NextBattleDestinyCondition implements Condition {
+        private final String _playerId;
+        private final int _drawnBefore;
+
+        private NextBattleDestinyCondition(String playerId, int drawnBefore) {
+            _playerId = playerId;
+            _drawnBefore = drawnBefore;
+        }
+
+        @Override
+        public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+            BattleState battleState = gameState.getBattleState();
+            DrawDestinyState drawDestinyState = gameState.getTopDrawDestinyState();
+            if (battleState == null || drawDestinyState == null) {
+                return false;
+            }
+            DrawDestinyEffect effect = drawDestinyState.getDrawDestinyEffect();
+            return effect.getDestinyType() == DestinyType.BATTLE_DESTINY
+                    && _playerId.equals(effect.getPlayerDrawingDestiny())
+                    && battleState.getNumBattleDestinyDrawn(_playerId) + effect.getNumDestinyDrawnSoFar() <= _drawnBefore + 1;
+        }
     }
 }

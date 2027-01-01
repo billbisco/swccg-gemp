@@ -39,7 +39,7 @@ public class Achievement_tosche_station_Tests {
         assertEquals("Tosche Station", row.name());
         assertEquals("You generate 6 or more Force at Tatooine: Tosche Station.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

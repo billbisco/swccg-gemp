@@ -29,7 +29,7 @@ public class Achievement_im_a_person_and_my_name_is_anakin_Tests {
         assertEquals("I'm A Person, And My Name Is Anakin", row.name());
         assertEquals("Your I Did It! places Boonta Eve Podrace out of play to retrieve 4 Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Light Side", row.side());
     }
 

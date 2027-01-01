@@ -24,7 +24,7 @@ public class Achievement_exactly_as_planned_Tests {
         assertEquals("Exactly As Planned", row.name());
         assertEquals("You play an Utinni Effect.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

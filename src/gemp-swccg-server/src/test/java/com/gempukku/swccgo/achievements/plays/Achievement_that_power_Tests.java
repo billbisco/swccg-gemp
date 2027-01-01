@@ -28,7 +28,7 @@ public class Achievement_that_power_Tests {
         assertEquals("That Power", row.name());
         assertEquals("An opponent's Rennek's power is 6 or more.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

@@ -155,7 +155,7 @@ public class Card1291_028 extends AbstractMission {
                                                         for (Modifier modifier : game.getModifiersQuerying().getModifiersAffectingCard(gameState, ModifierType.ALIGN_ATTEMPT, system)) {
                                                             attemptBonus += modifier.getValue(gameState, game.getModifiersQuerying(), system);
                                                         }
-                                                        if (draw + x + y + attemptBonus <= 7) {
+                                                        if (totalDestiny == null || draw + x + y + attemptBonus <= 7) {
                                                             gameState.sendMessage("Result: Failed");
                                                             return;
                                                         }

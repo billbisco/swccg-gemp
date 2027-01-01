@@ -35,7 +35,7 @@ public class Card7_073 extends AbstractNormalEffect {
     public Card7_073() {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Rebel Fleet", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("To avoid unnecessary Imperial entanglements, the Rebel fleet is continuously on the move.");
-        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique starfighter. Starfighters may deploy here as if from hand (if Effect canceled by opponent, any starfighters here may immediately deploy for free.)");
+        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique starfighter. Starfighters may deploy here as if from hand (if Effect canceled by opponent, any starfighters here may immediately deploy for free).");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
@@ -70,7 +70,7 @@ public class Card7_073 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.isAboutToBeCanceledFromTableBy(game, effectResult, opponent, self)
-                && GameConditions.hasStackedCards(game, self, Filters.starfighter)) {
+                && GameConditions.canDeployStackedCard(game, self, self, Filters.starfighter, false, true)) {
 
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy stacked starfighters for free");

@@ -23,7 +23,7 @@ public class Achievement_he_made_a_fair_move_Tests {
         assertEquals("He Made A Fair Move", row.name());
         assertEquals("Your card makes an opponent lose 2 or more cards from hand at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -1,6 +1,6 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
-import com.gempukku.swccgo.cards.AbstractLostInterrupt;
+import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -32,10 +32,10 @@ import java.util.List;
 /**
  * Set: Virtual Set 6: City In The Clouds
  * Type: Interrupt
- * Subtype: Lost
+ * Subtype: Used
  * Title: Wookiee Strangle
  */
-public class Card1106_025 extends AbstractLostInterrupt {
+public class Card1106_025 extends AbstractUsedInterrupt {
     public Card1106_025() {
         super(Side.LIGHT, 3, Title.Wookiee_Strangle, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);

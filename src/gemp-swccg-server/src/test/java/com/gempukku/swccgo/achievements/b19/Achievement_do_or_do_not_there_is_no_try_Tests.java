@@ -41,7 +41,7 @@ public class Achievement_do_or_do_not_there_is_no_try_Tests {
         assertEquals("Do. Or Do Not. There Is No Try.", row.name());
         assertEquals("You take a card into hand from your Used Pile or your Force Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

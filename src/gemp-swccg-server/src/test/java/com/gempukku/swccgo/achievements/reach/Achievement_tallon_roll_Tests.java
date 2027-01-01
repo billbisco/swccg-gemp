@@ -22,7 +22,7 @@ public class Achievement_tallon_roll_Tests {
         assertEquals("Tallon Roll", row.name());
         assertEquals("Your Tallon Roll is successful.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

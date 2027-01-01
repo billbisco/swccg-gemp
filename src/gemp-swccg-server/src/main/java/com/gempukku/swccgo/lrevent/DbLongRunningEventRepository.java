@@ -12,8 +12,8 @@ import java.util.List;
 
 /**
  * JDBC store for a long-running event. Tables are created on first use.
- * Rollback is DROP TABLE lr_token, lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
- * swccg-guild/work#1428.
+ * Rollback is DROP TABLE lr_notice_seen, lr_token, lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
+ * ticket 1428.
  */
 public class DbLongRunningEventRepository implements LongRunningEventRepository {
     /** Existing Play and Test tables were created before seats could be placeholders. */
@@ -21,7 +21,8 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
             "ALTER TABLE lr_participant MODIFY player_id INT(11) NULL",
             "ALTER TABLE lr_participant ADD COLUMN label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL",
             "ALTER TABLE lr_audit ADD COLUMN seat_id INT(11) NULL",
-            "ALTER TABLE lr_audit ADD COLUMN note VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL"
+            "ALTER TABLE lr_audit ADD COLUMN note VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL",
+            "ALTER TABLE lr_audit ADD COLUMN pairing_id INT(11) NULL"
     };
 
     private static final String[] CREATE = {
@@ -104,6 +105,11 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     + "actor VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
                     + "PRIMARY KEY (id),"
                     + "INDEX lr_token_event (event_id)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
+            "CREATE TABLE IF NOT EXISTS lr_notice_seen ("
+                    + "player_id INT(11) NOT NULL,"
+                    + "seen_at DECIMAL(20,0) NOT NULL,"
+                    + "PRIMARY KEY (player_id)"
                     + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin"
     };
 
@@ -124,6 +130,23 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     statement.setString(4, event.scoringConfig());
                     statement.setString(5, event.tdList());
                 });
+    }
+
+    @Override
+    public void updateEvent(LongRunningEvent event) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE lr_event SET name=?, description=?, status=?, scoring_config=?, td_list=? WHERE id=?")) {
+                statement.setString(1, event.name());
+                statement.setString(2, event.description());
+                statement.setString(3, event.status().name());
+                statement.setString(4, event.scoringConfig());
+                statement.setString(5, event.tdList());
+                statement.setInt(6, event.id());
+                statement.executeUpdate();
+                return null;
+            }
+        });
     }
 
     @Override
@@ -160,6 +183,23 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                         results.getInt("id"), results.getInt("event_id"), results.getInt("leg_order"),
                         results.getString("format_code"), results.getString("game_setup"),
                         results.getLong("window_start"), results.getLong("window_end")));
+    }
+
+    @Override
+    public void updateLeg(EventLeg leg) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE lr_leg SET leg_order=?, format_code=?, game_setup=?, window_start=?, window_end=? WHERE id=?")) {
+                statement.setInt(1, leg.order());
+                statement.setString(2, leg.formatCode());
+                statement.setString(3, leg.gameSetup());
+                statement.setLong(4, leg.windowStart());
+                statement.setLong(5, leg.windowEnd());
+                statement.setInt(6, leg.id());
+                statement.executeUpdate();
+            }
+            return null;
+        });
     }
 
     @Override
@@ -284,7 +324,7 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
 
     @Override
     public int insertAudit(EventAudit audit) {
-        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json, seat_id, note) VALUES (?,?,?,?,?,?,?,?)",
+        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json, seat_id, note, pairing_id) VALUES (?,?,?,?,?,?,?,?,?)",
                 statement -> {
                     statement.setInt(1, audit.eventId());
                     statement.setString(2, audit.actor());
@@ -297,21 +337,27 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     else
                         statement.setInt(7, audit.seatId());
                     statement.setString(8, audit.note());
+                    if (audit.pairingId() == null)
+                        statement.setNull(9, java.sql.Types.INTEGER);
+                    else
+                        statement.setInt(9, audit.pairingId());
                 });
     }
 
     @Override
     public List<EventAudit> listAudit(int eventId) {
-        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json, seat_id, note FROM lr_audit WHERE event_id=? ORDER BY id",
+        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json, seat_id, note, pairing_id FROM lr_audit WHERE event_id=? ORDER BY id",
                 statement -> statement.setInt(1, eventId),
                 results -> {
                     int seat = results.getInt("seat_id");
                     Integer seatId = results.wasNull() ? null : seat;
+                    int pairing = results.getInt("pairing_id");
+                    Integer pairingId = results.wasNull() ? null : pairing;
                     return new EventAudit(
                             results.getInt("id"), results.getInt("event_id"), results.getString("actor"),
                             results.getLong("at_time"), results.getString("action"),
                             results.getString("before_json"), results.getString("after_json"),
-                            seatId, results.getString("note"));
+                            seatId, results.getString("note"), pairingId);
                 });
     }
 
@@ -334,6 +380,26 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                 results -> new ExtensionToken(
                         results.getInt("id"), results.getInt("event_id"), results.getInt("seat_id"),
                         results.getInt("pairing_id"), results.getLong("at_time"), results.getString("actor")));
+    }
+
+    @Override
+    public long noticesSeen(int accountId) {
+        List<Long> rows = query("SELECT seen_at FROM lr_notice_seen WHERE player_id=?",
+                statement -> statement.setInt(1, accountId), results -> results.getLong("seen_at"));
+        return rows.isEmpty() ? 0L : rows.get(0);
+    }
+
+    @Override
+    public void markNoticesSeen(int accountId, long at) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO lr_notice_seen (player_id, seen_at) VALUES (?,?) ON DUPLICATE KEY UPDATE seen_at=VALUES(seen_at)")) {
+                statement.setInt(1, accountId);
+                statement.setLong(2, at);
+                statement.executeUpdate();
+                return null;
+            }
+        });
     }
 
     private EventPairing readPairing(ResultSet results) throws SQLException {

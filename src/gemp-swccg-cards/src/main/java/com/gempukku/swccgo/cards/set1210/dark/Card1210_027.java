@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1210.dark;
 
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -69,11 +70,15 @@ public class Card1210_027 extends AbstractImperial {
         if ((TriggerConditions.isAboutToDrawBattleDestiny(game, effectResult, playerId)
                 || TriggerConditions.isAboutToDrawWeaponDestiny(game, effectResult, playerId))
                 && GameConditions.isInBattle(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSubstituteDestiny(game)
                 && GameConditions.hasInHand(game, playerId, interruptFromHand)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Substitute destiny");
+            // "During battle, ... may instead use an Interrupt": once per battle (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendTargeting(
                     new ChooseCardFromHandEffect(action, playerId, interruptFromHand) {
                         @Override

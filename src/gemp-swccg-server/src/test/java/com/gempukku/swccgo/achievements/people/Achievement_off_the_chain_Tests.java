@@ -22,7 +22,7 @@ public class Achievement_off_the_chain_Tests {
         assertEquals("Off the Chain", row.name());
         assertEquals("Your captive Leia is released.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -49,7 +49,7 @@ public class Card205_020 extends AbstractUsedOrLostInterrupt {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.leader)))) {
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.leader)))) {
             Filter trooperFilter = Filters.and(Filters.your(self), Filters.trooper, Filters.canMoveAsReactAsActionFromOtherCard(self, false, 0, false));
             if (GameConditions.canTarget(game, self, trooperFilter)) {
 

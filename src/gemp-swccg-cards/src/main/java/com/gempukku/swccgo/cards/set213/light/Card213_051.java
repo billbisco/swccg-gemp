@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.PutStackedCardInLostPileEffect;
@@ -111,6 +112,7 @@ public class Card213_051 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.hasLostPile(game, playerId)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Randomly retrieve 1 force");
+            action.setAskHint(AskHint.GAIN);
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

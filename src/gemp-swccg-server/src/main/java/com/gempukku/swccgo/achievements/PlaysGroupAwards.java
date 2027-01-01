@@ -9,6 +9,8 @@ public final class PlaysGroupAwards {
     public static final String I_SENSE_SOMETHING = "i-sense-something";
     public static final String STRONG_INFLUENCE = "strong-influence";
     public static final String THE_WEAK_MINDED = "the-weak-minded";
+    /** A Presence I've Not Felt Since (a-presence-ive-not-felt-since) was combined into I Am Altering The Deal
+     *  (Bill, 27 Dec 2026). The catalog keeps it retired so awards stored before then still show. */
     public static final String A_PRESENCE = "a-presence-ive-not-felt-since";
     public static final String I_AM_ALTERING = "i-am-altering-the-deal";
     public static final String LOYAL_BEAST = "loyal-beast";
@@ -23,6 +25,21 @@ public final class PlaysGroupAwards {
     public static final String CHEATER = "cheater";
     public static final String BAD_LUCK = "bad-luck";
     public static final String GAMBLERS_FOLLY = "gamblers-folly";
+    /** The sabacc achievements: the only ones a sabacc table (ticket 89, #1670) can give. */
+    public static final java.util.Set<String> SABACC = java.util.Set.of(LUCKY, GAMBLERS_LUCK, WILD_CARD, CHEATER, BAD_LUCK, GAMBLERS_FOLLY);
+
+    /** May this player earn this achievement here? Anywhere but a sabacc table, yes; at a table only the punter, and
+     *  only the sabacc achievements (ticket 1670) and the campaign's (#1660). */
+    public static boolean atSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable table, String playerId, String achievementId) {
+        if (table == null)
+            return true;
+        if (table.getDealerPlayerId().equals(playerId) && !table.isBetweenPlayers())
+            return false;
+        // A scripted table (the campaign's prologue) has rigged hands: only the campaign's own awards, such as Fleeced
+        if (table.isScripted())
+            return SabaccCampaignAwards.ALL.contains(achievementId);
+        return SABACC.contains(achievementId) || SabaccCampaignAwards.ALL.contains(achievementId);
+    }
     public static final String THE_WAGER = "the-wager";
     public static final String THE_HOUSE = "the-house";
     public static final String INCOMING = "incoming";
@@ -77,9 +94,8 @@ public final class PlaysGroupAwards {
         if (!interrupt && !effect)
             return awards;
         if (sameOwner) {
-            if (sense && interrupt)
-                add(awards, actor, A_PRESENCE);
-            if (alter && effect)
+            // I Am Altering The Deal: your own Sense cancels your own Interrupt, or your own Alter cancels your own Effect.
+            if ((sense && interrupt) || (alter && effect))
                 add(awards, actor, I_AM_ALTERING);
             return awards;
         }
@@ -206,7 +222,7 @@ public final class PlaysGroupAwards {
     public static List<EarnedAchievement> vulTazaene(String player, int added, int destinyWas, boolean kiffexOnTable) {
         List<EarnedAchievement> awards = new ArrayList<>();
         // Vul Tazaene: add 2 to a destiny of 2. Superstar: Kiffex doubles him, so he adds 4 to a destiny of 4
-        // while Kiffex is on table (Bill, 13 Dec 2026, swccg-guild/work#1637).
+        // while Kiffex is on table (Bill, 13 Dec 2026, ticket 1637).
         if (added == 2 && destinyWas == 2)
             add(awards, player, VUL_TAZAENE);
         else if (added == 4 && destinyWas == 4 && kiffexOnTable)

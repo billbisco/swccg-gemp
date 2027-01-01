@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set12.dark;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
@@ -60,6 +62,7 @@ public class Card12_117 extends AbstractRepublic {
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Choose a number");
             // Update usage limit(s)
             action.appendUsage(
@@ -98,12 +101,22 @@ public class Card12_117 extends AbstractRepublic {
                                                                 DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
                                                                 PhysicalCard drawnCard = destinyDrawnResult.getCard();
                                                                 if (drawnCard != null
-                                                                        && drawnCard.getDestinyValueToUse().equals(chosenDestiny)) {
+                                                                        && Float.valueOf(chosenDestiny).equals(drawnCard.getDestinyValueToUse())) {
                                                                     final RequiredGameTextTriggerAction action2 = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId2);
                                                                      action2.setText("Reset destiny to 0");
                                                                      // Perform result(s)
                                                                      action2.appendEffect(
                                                                              new ResetDestinyEffect(action2, 0));
+                                                     action2.appendEffect(
+                                                             new PassthruEffect(action2) {
+                                                                 @Override
+                                                                 protected void doPlayEffect(SwccgGame game) {
+                                                                     // Achievements only: Rune Haako's chosen number matched; the opponent's destiny is reset to 0.
+                                                                     AchievementListener listener = game.getAchievementListener();
+                                                                     if (listener != null)
+                                                                         listener.onCardFact(game, playerId, "rune-haako-reset", drawnCard);
+                                                                 }
+                                                             });
                                                                     actions.add(action2);
                                                                 }
                                                                 self.setForRemainderOfGameData(self.getCardId(), new ForRemainderOfGameData());

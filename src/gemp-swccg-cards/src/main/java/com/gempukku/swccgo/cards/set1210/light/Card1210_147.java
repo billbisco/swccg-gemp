@@ -46,7 +46,7 @@ public class Card1210_147 extends AbstractUsedOrLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        Filter lars = Filters.or(Filters.Beru, Filters.Owen);
+        Filter lars = Filters.or(Filters.Beru, Filters.Owen, Filters.title("Cliegg Lars"));
 
         if (GameConditions.canActivateForce(game, playerId)) {
             final int amount = GameConditions.canSpot(game, self, lars) ? 2 : 1;

@@ -31,10 +31,10 @@ public class Card211_021 extends AbstractUniqueStarshipSite {
     public Card211_021() {
         super(Side.DARK, Title.Invisible_Hand_Docking_Bay, Persona.INVISIBLE_HAND, ExpansionSet.SET_11, Rarity.V);
         setLocationDarkSideGameText("Your docking bay transit from here requires 1 Force (free if your [Presence] droid present).");
-        setLocationLightSideGameText("Your docking bay transit from here requires 3 force (free if Palpatine present).");
+        setLocationLightSideGameText("Your docking bay transit from here requires 3 Force (free if Palpatine present).");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
-        addIcons(Icon.SCOMP_LINK, Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.EXTERIOR_SITE, Icon.STARSHIP_SITE, Icon.MOBILE, Icon.VIRTUAL_SET_11, Icon.SCOMP_LINK);
+        addIcons(Icon.SCOMP_LINK, Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.EXTERIOR_SITE, Icon.STARSHIP_SITE, Icon.MOBILE, Icon.VIRTUAL_SET_11);
         addKeywords(Keyword.DOCKING_BAY);
     }
 

@@ -90,6 +90,7 @@ public class Card8_065 extends AbstractUsedInterrupt {
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setAboutSideOfBattle();
                 action.setText("Reduce opponent's attrition");
                 // Allow response(s)
                 action.allowResponses(

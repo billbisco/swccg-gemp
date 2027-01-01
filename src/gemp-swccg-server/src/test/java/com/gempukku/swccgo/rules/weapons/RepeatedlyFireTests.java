@@ -12,10 +12,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Real-path coverage for may-fire-repeatedly sequencing (#935).
- * Generator Core diverting about-to-be-hit to Used Pile must not break the repeat prompt.
- */
 public class RepeatedlyFireTests {
     protected VirtualTableScenario GetGeneratorCoreScenario() {
         return new VirtualTableScenario(
@@ -43,8 +39,7 @@ public class RepeatedlyFireTests {
     }
 
     @Test
-    public void DrEvazanSawedOffBlasterMayFireRepeatedlyAfterGeneratorCoreUsedPileDivert() {
-        // Issue #935: first hit diverted to Used Pile must still offer repeatedly fire.
+    public void DrEvazanSawedOffBlasterMayFireRepeatedlyAfterHitCharacterIsPlacedInUsedPile() {
         var scn = GetGeneratorCoreScenario();
 
         var trooper1 = scn.GetLSCard("trooper1");
@@ -61,7 +56,6 @@ public class RepeatedlyFireTests {
 
         scn.DSActivateForceCheat(10);
         scn.PrepareDSDestiny(7);
-        scn.PrepareDSDestiny(7);
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.DSInitiateBattle(generatorCore);
         scn.PassAllResponses();
@@ -71,33 +65,15 @@ public class RepeatedlyFireTests {
         scn.DSChooseCard(trooper1);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        // Required Generator Core place-in-Used may remain; clear it.
-        if (scn.GetCurrentDecision().getText().toLowerCase().contains("required")) {
-            scn.PassResponses("required");
-        }
-        scn.PassAllResponses();
 
         assertEquals(Zone.TOP_OF_USED_PILE, trooper1.getZone());
-        assertTrue("Expected repeatedly-fire prompt after Generator Core Used Pile divert; decision="
-                        + scn.GetCurrentDecision().getText(),
-                scn.DSDecisionAvailable("repeatedly fire"));
-        scn.DSChooseYes();
-
-        if (scn.DSDecisionAvailable("Choose target")) {
-            assertTrue(scn.DSHasCardChoiceAvailable(trooper2));
-            scn.DSChooseCard(trooper2);
-        }
+        assertTrue(scn.DSDecisionAvailable("repeatedly fire"));
+        scn.PrepareDSDestiny(7);
+        scn.DSChooseYes(); //only trooper2 is left to target
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        if (scn.GetCurrentDecision().getText().toLowerCase().contains("required")) {
-            scn.PassResponses("required");
-        }
 
-        assertTrue(trooper2.getZone() == Zone.TOP_OF_USED_PILE
-                || trooper2.isHit()
-                || scn.DSDecisionAvailable("repeatedly fire")
-                || scn.AwaitingDSWeaponsSegmentActions()
-                || scn.AwaitingLSWeaponsSegmentActions());
+        assertEquals(Zone.TOP_OF_USED_PILE, trooper2.getZone());
     }
 
     @Test
@@ -133,21 +109,15 @@ public class RepeatedlyFireTests {
         scn.PrepareDSDestiny(7);
         scn.DSChooseYes();
 
-        if (scn.DSDecisionAvailable("Choose target")) {
-            scn.DSChooseCard(trooper1);
-        }
+        scn.DSChooseCard(trooper1);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        if (scn.GetCurrentDecision().getText().toLowerCase().contains("required")) {
-            scn.PassResponses("required");
-        }
 
         assertEquals(Zone.TOP_OF_USED_PILE, trooper1.getZone());
     }
 
     @Test
     public void BlasterDeflectionCancelDoesNotOfferRepeatedlyFire() {
-        // Cancel of the respondable weapon firing must not prompt to fire repeatedly.
         var scn = GetGeneratorCoreScenario();
 
         var luke = scn.GetLSCard("luke");
@@ -179,8 +149,6 @@ public class RepeatedlyFireTests {
         scn.LSPlayUsedInterrupt(blasterDeflection);
         scn.PassAllResponses();
 
-        assertFalse("Canceled fire must not offer repeatedly fire; decision="
-                        + scn.GetCurrentDecision().getText(),
-                scn.DSDecisionAvailable("repeatedly fire"));
+        assertFalse(scn.DSDecisionAvailable("repeatedly fire"));
     }
 }

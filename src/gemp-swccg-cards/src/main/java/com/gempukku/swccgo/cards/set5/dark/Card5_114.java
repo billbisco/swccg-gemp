@@ -70,6 +70,7 @@ public class Card5_114 extends AbstractNormalEffect {
                 && GameConditions.canTarget(game, self, SpotOverride.INCLUDE_CAPTIVE, filter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Perform Carbon-Freezing");
             // Update usage limit(s)
             action.appendUsage(

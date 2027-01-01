@@ -35,7 +35,7 @@ public class Card7_203 extends AbstractImperial {
     public Card7_203() {
         super(Side.DARK, 2, 3, 3, 2, 3, "Sergeant Major Enfield", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Commander of a platoon of Death Star troopers. Maintains security around the detention block area. Often serves as Lt. Shann Childsen's attache.");
-        setGameText("When in a battle with another Death Star trooper, adds one battle destiny. Your Death Star troopers are deploy -1 to same Death Star site. Trooper Charge targeting at same or related site is a Used Interrupt. Power -1 when not on Death Star.");
+        setGameText("When in battle with another Death Star trooper, adds one battle destiny. Your Death Star troopers are deploy -1 to same Death Star site. Trooper Charge targeting at same or related site is a Used Interrupt. Power -1 when not on Death Star.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.COMMANDER, Keyword.DEATH_STAR_TROOPER);
     }

@@ -89,8 +89,8 @@ public class Card1112_019 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.admiral, Filters.at(Filters.system)))
-                || GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.and(Filters.not(Icon.EPISODE_I), Filters.general), Filters.at(Filters.site)))) {
+        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self),
+                Filters.or(Filters.admiral, Filters.and(Filters.not(Icon.EPISODE_I), Filters.general))))) {
             final String opponent = game.getOpponent(playerId);
             if (GameConditions.canAddBattleDestinyDraws(game, self)) {
 

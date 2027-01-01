@@ -18,7 +18,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
+import com.gempukku.swccgo.logic.effects.MoveCardToFollowEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -70,7 +70,7 @@ public class Card221_028 extends AbstractNormalEffect {
                 final List<PhysicalCard> fromLocations = (effectResult.getType()==EffectResult.Type.MOVED_USING_LANDSPEED? ((MovedUsingLandspeedResult) movedResult).getLocationsAlongPath() : Collections.singletonList(movedResult.getMovedFrom()));
                 final Filter toLocation = Filters.sameLocation(movedResult.getMovedTo());
                 Filter movableFilter = Filters.and(speederBikeFilter, Filters.at(Filters.in(fromLocations)),
-                        Filters.movableAsRegularMove(playerId, false, 0, false, toLocation));
+                        Filters.movableToFollow(playerId, false, toLocation));
                 if (GameConditions.canTarget(game, self, movableFilter)) {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -87,7 +87,7 @@ public class Card221_028 extends AbstractNormalEffect {
                                     action.setActionMsg("Have " + GameUtils.getCardLink(speederBike) + " move to follow character");
                                     // Perform result(s)
                                     action.appendEffect(
-                                            new MoveCardAsRegularMoveEffect(action, playerId, speederBike, false, false, toLocation));
+                                            new MoveCardToFollowEffect(action, playerId, speederBike, false, toLocation));
                                 }
                             }
                     );

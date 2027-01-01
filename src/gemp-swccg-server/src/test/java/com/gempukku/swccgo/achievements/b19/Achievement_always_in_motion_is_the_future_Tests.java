@@ -43,7 +43,7 @@ public class Achievement_always_in_motion_is_the_future_Tests {
         assertEquals("Always In Motion Is The Future", row.name());
         assertEquals("You use your Electrobinoculars, Maul's Electrobinoculars or Droid Sensorscope 3 times in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

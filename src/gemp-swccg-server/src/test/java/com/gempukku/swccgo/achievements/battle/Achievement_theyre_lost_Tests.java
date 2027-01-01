@@ -49,7 +49,7 @@ public class Achievement_theyre_lost_Tests {
         assertEquals("They're Lost", row.name());
         assertEquals("Your Sniper or Sorry About The Mess hits an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -1,11 +1,11 @@
 package com.gempukku.swccgo.cards.set2220.light;
 
-import java.time.LocalDate;
-import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.evaluators.OccupiesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.modifiers.DeploysFreeToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalForceGenerationModifier;
 
+import java.time.LocalDate;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -35,6 +36,7 @@ public class Card2220_093 extends AbstractAlien {
         setGameText("Deploys free to Cloud City. You generate +1 Force for every Cloud City site you occupy. Your aliens are deploy -1 here. Opponent's aliens are deploy +1 here.");
         setLegacyVersion(new LegacyVersion("1220_93", "",
                 "Virtual Block 2 release sheet (2009-12-07), card #93; superseded by the PC card list errata (by 2012-07-21)", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21)));
+        addKeywords(Keyword.ACCOUNTANT, Keyword.FEMALE);
         addIcons(Icon.CLOUD_CITY);
     }
 

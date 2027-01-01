@@ -2,6 +2,8 @@ package com.gempukku.swccgo.logic.effects;
 
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.modifiers.MayNotHideFromBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotReactFromLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotReactToLocationModifier;
@@ -25,29 +27,33 @@ public class UnusualBattleInitOptions {
     private final boolean _forFree;
     private final boolean _clearPriorParticipationForLocation;
     private final Collection<Modifier> _extraUntilEndOfBattleModifiers;
+    private final BattleSides _endedSides;
 
     public UnusualBattleInitOptions(String playerId, PhysicalCard location, PhysicalCard sourceCard, boolean forFree,
-                                    boolean clearPriorParticipationForLocation, Collection<Modifier> extraUntilEndOfBattleModifiers) {
+                                    boolean clearPriorParticipationForLocation, Collection<Modifier> extraUntilEndOfBattleModifiers,
+                                    BattleSides endedSides) {
         _playerId = playerId;
         _location = location;
         _sourceCard = sourceCard;
         _forFree = forFree;
         _clearPriorParticipationForLocation = clearPriorParticipationForLocation;
         _extraUntilEndOfBattleModifiers = extraUntilEndOfBattleModifiers != null ? extraUntilEndOfBattleModifiers : Collections.emptyList();
+        _endedSides = endedSides;
     }
 
     /**
      * Shared Here We Go Again / Counterattack package: interrupt player is initiator, participation at the
      * re-battle location is cleared, initiate cost is paid, and printed react/hide/loser-BD restrictions apply.
+     * @param endedSides the sides of the battle that just ended, or null in a game for two players
      */
-    public static UnusualBattleInitOptions reinitiateBattle(String playerId, PhysicalCard location, PhysicalCard sourceCard,
-                                                            String opponent, Collection<Modifier> additionalModifiers) {
+    public static UnusualBattleInitOptions reinitiateBattle(SwccgGame game, String playerId, PhysicalCard location, PhysicalCard sourceCard,
+                                                            BattleSides endedSides, Collection<Modifier> additionalModifiers) {
         List<Modifier> extras = new LinkedList<Modifier>();
-        extras.addAll(restrictionModifiers(sourceCard, location, playerId, opponent));
+        extras.addAll(restrictionModifiers(game, sourceCard, location, playerId));
         if (additionalModifiers != null) {
             extras.addAll(additionalModifiers);
         }
-        return new UnusualBattleInitOptions(playerId, location, sourceCard, false, true, extras);
+        return new UnusualBattleInitOptions(playerId, location, sourceCard, false, true, extras, endedSides);
     }
 
     /**
@@ -55,14 +61,15 @@ public class UnusualBattleInitOptions {
      * Reacts allowed only for opponent of the interrupt player; neither side may react away or hide;
      * loser of this battle ignores battle damage.
      */
-    public static List<Modifier> restrictionModifiers(PhysicalCard source, PhysicalCard location, String interruptPlayer, String opponent) {
+    public static List<Modifier> restrictionModifiers(SwccgGame game, PhysicalCard source, PhysicalCard location, String interruptPlayer) {
         List<Modifier> modifiers = new ArrayList<Modifier>();
-        modifiers.add(new MayNotReactToLocationModifier(source, Filters.sameCardId(location), interruptPlayer));
-        modifiers.add(new MayNotReactFromLocationModifier(source, Filters.sameCardId(location), interruptPlayer));
-        modifiers.add(new MayNotReactFromLocationModifier(source, Filters.sameCardId(location), opponent));
         modifiers.add(new MayNotHideFromBattleModifier(source, Filters.sameCardId(location)));
-        modifiers.add(new NoBattleDamageModifier(source, Filters.sameCardId(location), interruptPlayer));
-        modifiers.add(new NoBattleDamageModifier(source, Filters.sameCardId(location), opponent));
+        for (String player : game.getGameState().getPlayerOrder().getAllPlayers()) {
+            if (!game.getGameState().areOpponents(interruptPlayer, player))
+                modifiers.add(new MayNotReactToLocationModifier(source, Filters.sameCardId(location), player));
+            modifiers.add(new MayNotReactFromLocationModifier(source, Filters.sameCardId(location), player));
+            modifiers.add(new NoBattleDamageModifier(source, Filters.sameCardId(location), player));
+        }
         return modifiers;
     }
 
@@ -84,6 +91,11 @@ public class UnusualBattleInitOptions {
 
     public boolean isClearPriorParticipationForLocation() {
         return _clearPriorParticipationForLocation;
+    }
+
+    /** The sides of the battle that just ended, or null in a game for two players. */
+    public BattleSides getEndedSides() {
+        return _endedSides;
     }
 
     public Collection<Modifier> getExtraUntilEndOfBattleModifiers() {

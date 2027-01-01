@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set207.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -44,7 +44,7 @@ public class Card207_024 extends AbstractAlien {
         super(Side.DARK, 4, 3, 3, 3, 5, Title.Sidon, Uniqueness.UNIQUE, ExpansionSet.SET_7, Rarity.V);
         setLore("Delphidian pirate. Leader.");
         setGameText("[Pilot] 2, 3: Meson Martinet. Once per turn, may place opponent's character just lost from here out of play unless opponent loses 1 Force (2 if your Rep is a pirate or you did not deploy an Objective).");
-        addIcons(Icon.JABBAS_PALACE, Icon.PILOT, Icon.WARRIOR, Icon.EPISODE_VII, Icon.VIRTUAL_SET_7);
+        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.EPISODE_VII, Icon.VIRTUAL_SET_7);
         addKeywords(Keyword.PIRATE, Keyword.LEADER);
         setSpecies(Species.DELPHIDIAN);
         setMatchingStarshipFilter(Filters.Meson_Martinet);
@@ -63,7 +63,7 @@ public class Card207_024 extends AbstractAlien {
 
         // Check condition(s)
         if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.here(self))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId)) {
             final GameState gameState = game.getGameState();
             final PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
             final int numForceToLose = (GameConditions.hasRep(game, playerId, Filters.pirate) || GameConditions.didNotDeployAnObjective(game, playerId)) ? 2 : 1;
@@ -74,7 +74,7 @@ public class Card207_024 extends AbstractAlien {
                 action.setActionMsg("Place " + GameUtils.getCardLink(lostCard) + " out of play");
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new PlayoutDecisionEffect(action, opponent,
@@ -88,7 +88,7 @@ public class Card207_024 extends AbstractAlien {
                                     protected void no() {
                                         gameState.sendMessage(opponent + " chooses to not lose " + numForceToLose + " Force instead of having " + GameUtils.getCardLink(lostCard) + " placed out of play");
                                         action.appendEffect(
-                                                new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard));
+                                                new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard, true));
                                     }
                                 }
                         ));

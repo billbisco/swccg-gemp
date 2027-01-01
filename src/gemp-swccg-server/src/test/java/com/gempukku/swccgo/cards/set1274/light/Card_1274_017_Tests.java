@@ -60,7 +60,9 @@ public class Card_1274_017_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEVICE);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.DEVICE);
             add(Icon.LEGACY_BLOCK_7);
@@ -110,7 +112,7 @@ public class Card_1274_017_Tests {
 
     @Test
     public void MotivatorDroidHasPresenceAndControlsASiteAlone() {
-        // swccg-guild/work#348: the Legacy [Presence Droid] icon Motivator grants is Icon.PRESENCE.
+        // ticket 348: the Legacy [Presence Droid] icon Motivator grants is Icon.PRESENCE.
         var scn = GetScenario();
         var motivator = scn.GetLSCard("motivator");
         var r2x2 = scn.GetLSCard("r2x2");
@@ -165,8 +167,8 @@ public class Card_1274_017_Tests {
         assertTrue(scn.LSCardActionAvailable(motivator, "Place in Lost Pile to take card into hand"));
         scn.LSUseCardAction(motivator, "Place in Lost Pile to take card into hand");
         scn.PassAllResponses();
-        // What're You Tryin' To Push On Us? and R2-D2 are selectable; Luke is not
-        assertEquals(2, scn.LSGetSelectableCount());
+        // What're You Tryin' To Push On Us?, R2-D2 and Artoo & Threepio are selectable; Luke is not
+        assertEquals(3, scn.LSGetSelectableCount());
         scn.LSChooseCard(push);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, motivator);

@@ -39,7 +39,7 @@ public class Achievement_this_is_my_decoy_Tests {
         assertEquals("This Is My Decoy", row.name());
         assertEquals("You have Amidala at the same site as 2 or more of your handmaidens.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

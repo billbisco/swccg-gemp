@@ -23,7 +23,7 @@ public class Achievement_i_sense_something_Tests {
         assertEquals("I Sense Something", row.name());
         assertEquals("Your Sense cancels an opponent's Interrupt.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

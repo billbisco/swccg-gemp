@@ -32,7 +32,7 @@ import java.util.List;
 public class Card2_129 extends AbstractNormalEffect {
     public Card2_129() {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U2);
-        setLore("The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or misinform their operatives.");
+        setLore("The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or disinform their operatives.");
         setGameText("Deploy on your spy at a site and cross spy to opponent's side. Spy is now Undercover. During your deploy phase, may voluntarily 'break cover' (lose Effect) if at a site. (Immune to Alter.)");
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addIcons(Icon.A_NEW_HOPE);

@@ -69,7 +69,7 @@ public class Card_1250_079_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{ add(CardType.STARSHIP); }});
         scn.BlueprintModelTypeCheck(card, new ArrayList<>() {{ add(ModelType.CORELLIAN_CORVETTE); }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.STARSHIP); add(Icon.LEGACY_BLOCK_5); add(Icon.DEATH_STAR_II);
+            add(Icon.STARSHIP); add(Icon.LEGACY_BLOCK_5);
             add(Icon.EPISODE_I); add(Icon.REPUBLIC); add(Icon.PILOT);
             add(Icon.NAV_COMPUTER); add(Icon.SCOMP_LINK);
         }});

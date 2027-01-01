@@ -305,6 +305,11 @@ public class Card1_212 extends AbstractNormalEffect {
                 new AddUntilEndOfPlayersNextTurnModifierEffect(action, owner,
                         new CancelsGameTextModifier(self, character), "makes " + GameUtils.getCardLink(character) + "'s gametext canceled"));
 
+        if (self.getBlueprint() instanceof Card1_212 && !((Card1_212) self.getBlueprint()).stopsMovingPilotingAndDriving()) {
+            appendDarkHoursResult(self, action);
+            return;
+        }
+
         // May not move
         action.appendEffect(
                 new AddUntilEndOfPlayersNextTurnModifierEffect(action, owner,
@@ -316,6 +321,10 @@ public class Card1_212 extends AbstractNormalEffect {
                         new CantDriveOrPilotModifier(self, character), "prevents " + GameUtils.getCardLink(character) + " from piloting or driving"));
 
 
+        appendDarkHoursResult(self, action);
+    }
+
+    private static void appendDarkHoursResult(final PhysicalCard self, final RequiredGameTextTriggerAction action) {
         // Emit the Dark Hours result so that the CancelsGameTextModifier "Rule" kicks in (only kicks in after results)
         action.appendEffect(
                 new PassthruEffect(action) {
@@ -328,4 +337,8 @@ public class Card1_212 extends AbstractNormalEffect {
 
     }
 
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean stopsMovingPilotingAndDriving() {
+        return true;
+    }
 }

@@ -108,6 +108,8 @@ public class Card8_090 extends AbstractAutomatedWeapon {
                                             GameState gameState = game.getGameState();
                                             if (totalDestiny == null) {
                                                 gameState.sendMessage("Result: Failed due to failed weapon destiny draw");
+                                                action.appendEffect(
+                                                        new LoseCardFromTableEffect(action, self, true));
                                                 return;
                                             }
 

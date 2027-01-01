@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1100.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractDefensiveShield;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -13,7 +14,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class Card1100_005 extends AbstractDefensiveShield {
     public Card1100_005() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Don't Do That Again", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Don't Do That Again", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Jedi won't tolerate silly behavior for very long.");
         setGameText("Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Mobilization Points is suspended.");
@@ -59,10 +59,9 @@ public class Card1100_005 extends AbstractDefensiveShield {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String opponent = game.getOpponent(self.getOwner());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new SuspendsCardModifier(self, Filters.Mobilization_Points, new NotCondition(new OccupiesCondition(opponent, Filters.battleground_system))));
+        modifiers.add(new SuspendsCardModifier(self, Filters.Mobilization_Points, new NoOpponentCondition(game, self.getOwner(), each -> new OccupiesCondition(each, Filters.battleground_system))));
         return modifiers;
     }
 }

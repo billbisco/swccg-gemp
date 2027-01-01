@@ -32,7 +32,7 @@ public class Card1240_061 extends AbstractStarfighter {
         setLore("Modified light freighter. Length 20 meters. Heavily armored for a landing craft. Has ion cannon mounts. Often carries speeder bikes for reconnaissance purposes.");
         setGameText("May add 2 alien pilots, 4 passengers, and 1 vehicle. Any Mistryl or smuggler is a matching pilot (while aboard, adds at least 1 to maneuver and draws one battle destiny if not able to otherwise).");
         addIcons(Icon.SPECIAL_EDITION, Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
-        addModelType(ModelType.SENTINEL_CLASS_LANDING_CRAFT);
+        addModelTypes(ModelType.SENTINEL_CLASS_LANDING_CRAFT, ModelType.MODIFIED_LIGHT_FREIGHTER);
         setPilotCapacity(2);
         setPassengerCapacity(4);
         setVehicleCapacity(1);

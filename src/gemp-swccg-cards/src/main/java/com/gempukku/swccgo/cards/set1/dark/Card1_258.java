@@ -26,7 +26,7 @@ import java.util.List;
 public class Card1_258 extends AbstractLostInterrupt {
     public Card1_258() {
         super(Side.DARK, 4, "Lone Warrior", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
-        setLore("Though generally deployed in squads, all Imperial warriors are trained in the close combat techniques and have a reputation for ferocity when cornered.");
+        setLore("Though generally deployed in squads, all Imperial warriors are trained in close combat techniques and have a reputation for ferocity when cornered.");
         setGameText("If your warrior is defending a battle alone at a site, add one battle destiny. OR If Tagge is defending a battle alone at a site, add two battle destiny.");
     }
 

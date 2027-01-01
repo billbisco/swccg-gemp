@@ -4,14 +4,16 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
-import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -179,5 +181,31 @@ public class Card_1112_025_Tests {
         scn.LSPass();
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(blown, "Subtract influence from a starship"));
+    }
+
+    @Test
+    public void BlownClearWearsOffAtEndOfTurnAndMayBeUsedInOpponentsTurn() {
+        var scn = GetScenario();
+        var blown = scn.GetDSCard("blown");
+        var room = scn.GetDSCard("room");
+        var ywing = scn.GetLSCard("ywing");
+        scn.StartGame();
+        scn.MoveLocationToTable(room);
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToDSSideOfTable(blown);
+        scn.MoveCardsToLocation(room, scn.GetDSCard("aloo"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), ywing);
+        scn.StackCardsOn(blown, scn.GetDSCard("evax"));
+        scn.ApplyAdHocModifier(new ForfeitModifier(ywing, 10));
+        float forfeit = scn.GetForfeit(ywing);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(blown, "Subtract influence from a starship");
+        scn.DSChooseCard(ywing);
+        scn.PassAllResponses();
+        assertEquals(forfeit - 3, scn.GetForfeit(ywing), scn.epsilon);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(forfeit, scn.GetForfeit(ywing), scn.epsilon);
+        scn.LSPass();
+        assertTrue(scn.DSCardActionAvailable(blown, "Subtract influence from a starship"));
     }
 }

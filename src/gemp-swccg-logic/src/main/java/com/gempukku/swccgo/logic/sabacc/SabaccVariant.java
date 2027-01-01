@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * The four kinds of sabacc in the card game, each played by a Light Side and a Dark Side Interrupt with the same
- * rules. The Interrupt cards and the sabacc table mode (swccg-guild/work#89) both build their sabacc game here, so
+ * rules. The Interrupt cards and the sabacc table mode (ticket 89) both build their sabacc game here, so
  * the wild cards, clone cards and their perks are written once, as the card text says.
  */
 public enum SabaccVariant {
@@ -172,7 +172,68 @@ public enum SabaccVariant {
                 clone = "locations and droids";
                 break;
         }
-        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone + ".";
+        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone
+                + (clone.endsWith("!") ? "" : ".");
+    }
+
+    /** The wild cards in a few words, for the table's rules panel: "Wild 0\u20137: sandcrawler sites, ...". */
+    public String shortWild() {
+        int[] range = wildRange();
+        String wild;
+        switch (this) {
+            case CLOUD_CITY: wild = "Lando, Weather Vane"; break;
+            case DUNE_SEA: wild = "sandcrawler sites, Magnetic Suction Tube, Jawa Siesta, Jawa Pack"; break;
+            case JABBAS_PALACE: wild = "Passenger Deck, deserts"; break;
+            case TROOPER:
+            default: wild = "Imperial and Rebel leaders, weapons"; break;
+        }
+        return "Wild " + range[0] + "\u2013" + range[1] + ": " + wild;
+    }
+
+    /** The clone cards in a few words, for the table's rules panel: "Clone: locations, droids". */
+    public String shortClone() {
+        switch (this) {
+            case CLOUD_CITY: return "Clone: locations, Ugnaughts";
+            case DUNE_SEA: return "Clone: Tatooine locations, sandcrawlers, Jawa weapons, Utinni!";
+            case JABBAS_PALACE: return "Clone: aliens, Jabba's Palace sites";
+            case TROOPER:
+            default: return "Clone: locations, droids";
+        }
+    }
+
+    /** {@link #describeTablePerks} in one short line: "You're a gambler: you may clone 0". */
+    public String shortTablePerk(boolean wildAndCloneCards) {
+        if (!wildAndCloneCards)
+            return "No wild or clone cards: every card counts its destiny";
+        switch (this) {
+            case CLOUD_CITY: return "You're a gambler: you may clone 0";
+            case JABBAS_PALACE: return "You're a gambler: you may clone 4";
+            case TROOPER: return "You're a trooper: weapons are wild for you";
+            case DUNE_SEA:
+            default: return "You're a gambler (no extra perk here)";
+        }
+    }
+
+    /**
+     * At a sabacc table (ticket 89) the player and the dealer both count as gamblers (and, at Trooper
+     * Sabacc, as troopers), so each card's "a gambler may ..." perk is theirs. This says so in plain words, with the
+     * perk it gives in this variant; {@code wildAndCloneCards} false (no wild or clone cards) has no perks.
+     */
+    public String describeTablePerks(boolean wildAndCloneCards) {
+        String who = "At this table you count as a gambler, and so does the dealer";
+        if (!wildAndCloneCards)
+            return who + ". With no wild or clone cards there are no perks.";
+        switch (this) {
+            case CLOUD_CITY:
+                return who + ", so \u201cA gambler may clone 0\u201d applies to you: either of you may give a clone card the value 0.";
+            case JABBAS_PALACE:
+                return who + ", so \u201cA gambler may clone 4\u201d applies to you: either of you may give a clone card the value 4.";
+            case TROOPER:
+                return who + ", and both of you count as troopers, so weapons are wild cards for both of you.";
+            case DUNE_SEA:
+            default:
+                return who + ". Dune Sea Sabacc gives gamblers no extra perk.";
+        }
     }
 
     /** The values a wild card may take in this variant, as {lowest, highest}. */

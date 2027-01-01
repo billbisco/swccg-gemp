@@ -8,6 +8,7 @@ import com.gempukku.util.MultipleComparator;
 
 import java.text.Normalizer;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 public class SortAndFilterCards {
@@ -32,6 +33,7 @@ public class SortAndFilterCards {
         List<String> gametextWords = getGametextWords(filterParams);
         Set<Icon> icons = getEnumFilter(Icon.values(), Icon.class, "icon", Collections.<Icon>emptySet(), filterParams);
         Set<Persona> personas = getEnumFilter(Persona.values(), Persona.class, "persona", Collections.<Persona>emptySet(), filterParams);
+        CardAttributeFilter attributes = new CardAttributeFilter(filterParams);
 
         List<T> result = new ArrayList<T>();
 
@@ -39,7 +41,7 @@ public class SortAndFilterCards {
             String blueprintId = item.getBlueprintId();
 
             // Determine if the item matches the filters
-            if (acceptsFilters(cardLibrary, formatLibrary, rarities, blueprintId, side, product, rarity, formatFilter, sets, cardCategory, cardType, cardSubtype, titleWords, loreWords, gametextWords, icons, personas, filterParams))
+            if (acceptsFilters(cardLibrary, formatLibrary, rarities, blueprintId, side, product, rarity, formatFilter, sets, cardCategory, cardType, cardSubtype, titleWords, loreWords, gametextWords, icons, personas, attributes, filterParams))
                 result.add(item);
         }
 
@@ -60,6 +62,14 @@ public class SortAndFilterCards {
                 comparators.addComparator(new PacksFirstComparator(new CardTypeComparator(cardLibrary)));
             if ("cardCategory".equals(oneSort))
                 comparators.addComparator(new PacksFirstComparator(new CardCategoryComparator(cardLibrary)));
+            if ("destiny".equals(oneSort))
+                comparators.addComparator(new PacksFirstComparator(highestFirst(cardLibrary, SwccgCardBlueprint::getDestiny)));
+            if ("power".equals(oneSort))
+                comparators.addComparator(new PacksFirstComparator(highestFirst(cardLibrary, b -> b.hasPowerAttribute() ? b.getPower() : null)));
+            if ("ability".equals(oneSort))
+                comparators.addComparator(new PacksFirstComparator(highestFirst(cardLibrary, b -> b.hasAbilityAttribute() ? b.getAbility() : null)));
+            if ("deploy".equals(oneSort))
+                comparators.addComparator(new PacksFirstComparator(lowestFirst(cardLibrary, b -> b.isCardTypeDeployed() ? b.getDeployCost() : null)));
         }
 
         Collections.sort(result, comparators);
@@ -70,7 +80,7 @@ public class SortAndFilterCards {
     private boolean acceptsFilters(
             SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formatLibrary, Map<String, SetRarity> rarities, String blueprintId, Side side, String product, Set<Rarity> rarity, String format,
             String[] sets, CardCategory cardCategory, CardType cardType, CardSubtype cardSubtype, List<String> titleWords, List<String> loreWords, List<String> gametextWords, Set<Icon> icons,
-            Set<Persona> personas, String[] filterParams) {
+            Set<Persona> personas, CardAttributeFilter attributes, String[] filterParams) {
         if (isPack(blueprintId)) {
             if (product == null || "all".equals(product) || "pack".equals(product))
                 return true;
@@ -84,6 +94,10 @@ public class SortAndFilterCards {
                 try {
                     String blueprintIdToCheck = blueprintId;
 
+                    SwccgCardBlueprint front = library.getSwccgoCardBlueprint(blueprintId);
+                    if (front != null && !attributes.acceptsCard(blueprintId, front, library))
+                        return false;
+
                     while (blueprintIdToCheck != null) {
                         SwccgCardBlueprint blueprint = library.getSwccgoCardBlueprint(blueprintIdToCheck);
                         if (blueprint != null && !isAlwaysExcluded(blueprintId, library))
@@ -94,11 +108,11 @@ public class SortAndFilterCards {
                                             if (cardCategory == null || blueprint.getCardCategory() == cardCategory)
                                                 if (cardType == null || blueprint.isCardType(cardType))
                                                     if (cardSubtype == null || blueprint.getCardSubtype() == cardSubtype)
-                                                        if (containsAllWordsInTitle(blueprint, titleWords))
+                                                        if (containsAllWordsInTitle(blueprint, titleWords) || isNamedById(blueprintId, titleWords))
                                                             if (containsAllWordsInLore(blueprint, loreWords))
                                                                 if (containsAllWordsInGameText(blueprint, gametextWords))
                                                                     if (containsAllIcons(blueprint, icons))
-                                                                        if (containsAllPersonas(blueprint, personas))
+                                                                        if (containsAllPersonas(blueprint, personas) && attributes.acceptsFace(blueprint))
                                                                             if (acceptedByDestinyFilters(blueprint, filterParams))
                                                                                 if (acceptedByPowerFilters(blueprint, filterParams))
                                                                                     if (acceptedByAbilityFilters(blueprint, filterParams))
@@ -432,9 +446,22 @@ public class SortAndFilterCards {
         List<String> result = new LinkedList<String>();
         for (String filterParam : filterParams) {
             if (filterParam.startsWith("name:"))
-                result.add(filterParam.substring("name:".length()));
+                result.add(getTextToFind(filterParam.substring("name:".length())));
         }
         return result;
+    }
+
+    /** A card id typed in place of a title, with or without markers: 7_297, 7_297*~. */
+    private static boolean isCardId(String word) {
+        return word.matches("\\d+_\\d+[a-zA-Z0-9]*[*^~]*");
+    }
+
+    /**
+     * Gets the text to find for one word param. An exact phrase is sent as one param with "_" for each space, since the
+     * params are separated by spaces.
+     */
+    private static String getTextToFind(String word) {
+        return isCardId(word) ? word : word.replace('_', ' ');
     }
 
     /**
@@ -446,7 +473,7 @@ public class SortAndFilterCards {
         List<String> result = new LinkedList<String>();
         for (String filterParam : filterParams) {
             if (filterParam.startsWith("lore:"))
-                result.add(filterParam.substring("lore:".length()));
+                result.add(getTextToFind(filterParam.substring("lore:".length())));
         }
         return result;
     }
@@ -460,7 +487,7 @@ public class SortAndFilterCards {
         List<String> result = new LinkedList<String>();
         for (String filterParam : filterParams) {
             if (filterParam.startsWith("gametext:"))
-                result.add(filterParam.substring("gametext:".length()));
+                result.add(getTextToFind(filterParam.substring("gametext:".length())));
         }
         return result;
     }
@@ -572,7 +599,8 @@ public class SortAndFilterCards {
     /** Set-filter value that selects every older text state of a printing (2_45o, 2_45d). */
     public static final String TEXT_STATES_SET_FILTER = "text_states";
 
-    private boolean isInSets(String blueprintId, String[] sets, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formatLibrary) {
+    /** Whether the set filter with these values finds the card; also for the counts of {@link SetCatalog}. */
+    boolean isInSets(String blueprintId, String[] sets, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formatLibrary) {
         for (String set : sets) {
             if ("601".equals(set) && LegacyIds.isLegacyBlueprint(blueprintId))
                 return true;
@@ -599,7 +627,9 @@ public class SortAndFilterCards {
                     return false;
                 }
             } else {
-                if (blueprintId.startsWith(set + "_") || library.hasAlternateInSet(blueprintId, Integer.parseInt(set)))
+                // A white-border reprint with its own text (53_44) is listed with the set it reprints
+                String reprinted = com.gempukku.swccgo.common.TextState.currentIdOf(blueprintId);
+                if (blueprintId.startsWith(set + "_") || (reprinted != null && reprinted.startsWith(set + "_")) || library.hasAlternateInSet(library.stripBlueprintModifiers(blueprintId), Integer.parseInt(set)))
                     return true;
             }
         }
@@ -688,6 +718,15 @@ public class SortAndFilterCards {
      * @param words the words
      * @return true or false
      */
+    private boolean isNamedById(String blueprintId, List<String> words) {
+        if (words.size() != 1 || !isCardId(words.get(0)))
+            return false;
+        String wanted = words.get(0).toLowerCase(java.util.Locale.ROOT);
+        return BlueprintModifiers.isModified(wanted)
+                ? BlueprintModifiers.normalize(wanted).equals(BlueprintModifiers.normalize(blueprintId))
+                : wanted.equals(BlueprintModifiers.strip(blueprintId));
+    }
+
     private boolean containsAllWordsInTitle(SwccgCardBlueprint blueprint, List<String> words) {
         if (blueprint == null)
             return false;
@@ -1164,7 +1203,7 @@ public class SortAndFilterCards {
      * @param blueprintValue the card blueprint value
      * @return true or false
      */
-    private static boolean isAttributeValueAccepted(String compareType, Float filterValue, Float blueprintValue) {
+    static boolean isAttributeValueAccepted(String compareType, Float filterValue, Float blueprintValue) {
         if (blueprintValue == null)
             return false;
 
@@ -1216,7 +1255,7 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private static boolean isFoil(String blueprintId) {
-        return blueprintId.endsWith("*");
+        return BlueprintModifiers.isFoil(blueprintId);
     }
 
     /**
@@ -1225,7 +1264,17 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private static boolean isVirtualAI(String blueprintId) {
-        return blueprintId.endsWith("^");
+        return BlueprintModifiers.isAlternateImage(blueprintId);
+    }
+
+    private static Comparator<CardItem> highestFirst(SwccgCardBlueprintLibrary library, Function<SwccgCardBlueprint, Float> attribute) {
+        return Comparator.comparing(item -> attribute.apply(library.getSwccgoCardBlueprint(item.getBlueprintId())),
+                Comparator.nullsLast(Comparator.reverseOrder()));
+    }
+
+    private static Comparator<CardItem> lowestFirst(SwccgCardBlueprintLibrary library, Function<SwccgCardBlueprint, Float> attribute) {
+        return Comparator.comparing(item -> attribute.apply(library.getSwccgoCardBlueprint(item.getBlueprintId())),
+                Comparator.nullsLast(Comparator.naturalOrder()));
     }
 
     private static class PacksFirstComparator implements Comparator<CardItem> {

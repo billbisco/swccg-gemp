@@ -31,13 +31,14 @@ import java.util.List;
  * table (random selection) goes to the opponent's Used Pile, whatever character it is on. The Players Committee's
  * errata ([[Dark Rage (PC Errata)]], SWCCG 2023 Advanced Rulebook Appendix A) made it "target a Jedi", which is the
  * current card (Card13_064). The other two options play as the current card.
+ * Superseded by the Players Committee rules post 1036946 (31 May 2016).
  */
 public class Card13_064o extends Card13_064 {
     public Card13_064o() {
         super();
         setGameText("If opponent just initiated a duel, use 3 Force to cancel it. OR Take Deep Hatred into hand from Reserve Deck; reshuffle. OR If Maul has no combat cards, place an opponent's combat card (random selection) in opponent's Used Pile. (Immune to Sense.)");
         setTextState(new TextState("13_64", "Printed", "Reflections III printing (Decipher, 31 October 2001)",
-                LocalDate.of(2001, 10, 31), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(2001, 10, 31), LocalDate.of(2016, 5, 31)));
     }
 
     @Override

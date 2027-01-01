@@ -31,7 +31,12 @@ import java.util.List;
  */
 public class Card1230_105 extends AbstractUsedInterrupt {
     public Card1230_105() {
-        super(Side.LIGHT, 5, "Ke Chu Ke Kukuta?", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_105(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 5, "Ke Chu Ke Kukuta?", Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Balka. Hachu ma blinki?'");
         setGameText("If you have an information broker on table, draw destiny. If destiny > the number of opponent's characters on table, may use 1 Force to [upload] any one card.");

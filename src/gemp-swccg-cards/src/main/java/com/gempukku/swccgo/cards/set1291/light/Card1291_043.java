@@ -86,6 +86,7 @@ public class Card1291_043 extends AbstractNewRepublic {
                 && GameConditions.canStealCardsFromLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal a Dreadnaught from opponent's Lost Pile");
             action.setActionMsg("Steal a Dreadnaught into hand from opponent's Lost Pile");
             // Update usage limit(s)

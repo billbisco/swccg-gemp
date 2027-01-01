@@ -84,6 +84,7 @@ public class Card_1274_008_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.DAGOBAH);
+            add(Icon.SETUP);
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_7);
         }});

@@ -114,7 +114,7 @@ public class Card208_043 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if ((TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && GameConditions.canTarget(game, self, bountyHunterFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);

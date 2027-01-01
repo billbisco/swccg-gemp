@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyIKnowThatLaugh;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -43,6 +44,7 @@ public class Card1282_026 extends AbstractUsedInterrupt {
     public Card1282_026() {
         super(Side.LIGHT, 4, "Under Jabba's Protection", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setGameText("When you play this Interrupt, may place a Rep on your Objective in Used Pile. Lose X cards stacked on I Know That Laugh to reduce a weapon or battle destiny total by X. OR Use 1 Force to take a card stacked on I Know That Laugh into hand (or stack top card of Lost Pile on it).");
+        addIcon(Icon.JABBAS_PALACE);
     }
 
     @Override
@@ -120,6 +122,7 @@ public class Card1282_026 extends AbstractUsedInterrupt {
 
         if (weaponDestiny || battleDestiny) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText(weaponDestiny ? "Reduce weapon destiny total" : "Reduce battle destiny total");
             action.allowResponses("Lose X cards stacked on I Know That Laugh to reduce " + (weaponDestiny ? "weapon" : "battle") + " destiny total by X",
                     new RespondablePlayCardEffect(action) {

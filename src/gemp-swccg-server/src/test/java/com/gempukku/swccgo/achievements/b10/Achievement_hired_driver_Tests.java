@@ -43,7 +43,7 @@ public class Achievement_hired_driver_Tests {
         assertEquals("Hired Driver", row.name());
         assertEquals("Your Palace Raider or Mercenary Pilot drives a transport vehicle in a battle you win.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

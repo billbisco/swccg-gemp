@@ -11,17 +11,21 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.conditions.PhaseCondition;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.modifiers.CancelsGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.LimitForceLossFromCardModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeFiredModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployModifier;
@@ -47,7 +51,7 @@ public class Card222_014 extends AbstractObjective {
                 "While this side up, once per turn, may [download] a Hoth location. " +
                 "Opponent loses no more than 1 Force to You May Start Your Landing. " +
                 "Flip this card if Main Power Generators 'blown away.'");
-        addIcons(Icon.HOTH, Icon.VIRTUAL_SET_22);
+        addIcons(Icon.SPECIAL_EDITION, Icon.HOTH, Icon.VIRTUAL_SET_22);
     }
 
     @Override
@@ -95,9 +99,29 @@ public class Card222_014 extends AbstractObjective {
         action.appendEffect(
                 new AddUntilEndOfGameModifierEffect(action,
                         new MayNotDeployModifier(self, Filters.or(Filters.Rebel_Base_Occupation, Filters.Sunsdown, Filters.and(Filters.Dark_Jedi, Filters.not(Filters.Vader))), playerId), null));
+        final int permCardId = self.getPermanentCardId();
         action.appendEffect(
-                new AddUntilEndOfGameModifierEffect(action,
-                        new CancelsGameTextModifier(self, Filters.title("Echo Base Sensors")), null));
+                new AddUntilEndOfGameActionProxyEffect(action,
+                        new AbstractActionProxy() {
+                            @Override
+                            public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
+                                List<TriggerAction> actions = new LinkedList<TriggerAction>();
+                                PhysicalCard self = game.findCardByPermanentId(permCardId);
+                                Filter echoBaseSensors = Filters.title("Echo Base Sensors");
+
+                                // Check condition(s)
+                                if (TriggerConditions.isTableChanged(game, effectResult)
+                                        && GameConditions.canTargetToCancel(game, self, echoBaseSensors)) {
+
+                                    final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                                    // Build action using common utility
+                                    CancelCardActionBuilder.buildCancelCardAction(action, echoBaseSensors, "Echo Base Sensors");
+                                    actions.add(action);
+                                }
+                                return actions;
+                            }
+                        }
+                ));
         return action;
     }
 

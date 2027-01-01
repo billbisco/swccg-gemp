@@ -31,7 +31,7 @@ public class Achievement_glider_attack_Tests {
         assertEquals("Glider Attack", row.name());
         assertEquals("Your Ewok Glider hits a character or creature.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

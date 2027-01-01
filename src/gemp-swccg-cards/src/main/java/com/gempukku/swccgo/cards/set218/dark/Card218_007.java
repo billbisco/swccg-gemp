@@ -112,7 +112,7 @@ public class Card218_007 extends AbstractUsedInterrupt {
 
 
         if (GameConditions.canTargetToCancel(game, self, Filters.title(Title.Projection_Of_A_Skywalker))
-                && (!GameConditions.occupies(game, opponent, Filters.battleground_site)
+                && (GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, Filters.battleground_site))
                 || GameConditions.canSpot(game, self, Filters.title(Title.Menace_Fades)))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

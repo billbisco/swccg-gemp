@@ -31,6 +31,9 @@ public class Card_4_056_Tests {
                     put("kessel","1_126"); //rebel guard
                     put("asteroid","4_081"); //asteroid sector
                     put("asteroid2","4_081"); //asteroid sector
+                    put("xwing", "1_146");
+                    put("bespin", "5_076");
+                    put("clouds", "5_085");
                 }},
                 new HashMap<>()
                 {{
@@ -559,4 +562,127 @@ public class Card_4_056_Tests {
         assertEquals(1, scn.GetDSLostPileCount()); //test1:
     }
 
+    @Test
+    public void LostRelayWorksWithYourStarfighterAndGoesToUsedPile() {
+        //test1: your starfighter (not only a capital starship) is enough
+        //test2: your own starfighter may not be targeted
+        //test3: Used Interrupt
+        var scn = GetScenario();
+
+        var relay = scn.GetLSCard("relay");
+        var xwing = scn.GetLSCard("xwing");
+        var asteroid = scn.GetLSCard("asteroid");
+        var tie = scn.GetDSCard("tie");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(relay);
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        scn.MoveCardsToLocation(asteroid, xwing, tie);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        scn.LSPlayCard(relay);
+        assertTrue(scn.LSHasCardChoiceAvailable(tie)); //test1
+        assertFalse(scn.LSHasCardChoiceAvailable(xwing)); //test2
+        scn.LSChooseCard(tie);
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_USED_PILE, relay.getZone()); //test3
+    }
+
+    @Test
+    public void LostRelayNotPlayableAtCloudSector() {
+        var scn = GetScenario();
+
+        var relay = scn.GetLSCard("relay");
+        var clouds = scn.GetLSCard("clouds");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(relay);
+        scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+        scn.MoveLocationToTable(clouds);
+        scn.MoveCardsToLocation(clouds, scn.GetLSCard("xwing"), scn.GetDSCard("tie"));
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardPlayAvailable(relay));
+    }
+
+    @Test
+    public void LostRelayOnlyMattersForTheTargetedStarfighter() {
+        //test1: another starfighter lost to asteroid destiny costs no Force
+        //test2: the target lost afterwards does
+        var scn = GetScenario();
+
+        var relay = scn.GetLSCard("relay");
+        var asteroid = scn.GetLSCard("asteroid");
+        var tie = scn.GetDSCard("tie");
+        var tie_scout = scn.GetDSCard("tie_scout");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(relay);
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        scn.MoveCardsToLocation(asteroid, scn.GetLSCard("corvette"), tie, tie_scout);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        scn.LSPlayCard(relay);
+        scn.LSChooseCard(tie);
+        scn.PassAllResponses();
+        scn.DSPass();
+
+        scn.PrepareLSDestiny(7);
+        scn.LSUseCardAction(tie_scout, "asteroid");
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertEquals(1, scn.GetDSLostPileCount()); //test1
+        scn.DSPass();
+
+        scn.PrepareLSDestiny(7);
+        scn.LSUseCardAction(tie, "asteroid");
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSForceLossPayment());
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        assertEquals(4, scn.GetDSLostPileCount()); //test2
+    }
+
+    @Test
+    public void LostRelayTargetSurvivingAsteroidsThenLostInBattleCostsNoForce() {
+        var scn = GetScenario();
+
+        var relay = scn.GetLSCard("relay");
+        var asteroid = scn.GetLSCard("asteroid");
+        var tie = scn.GetDSCard("tie");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(relay);
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        scn.MoveCardsToLocation(asteroid, scn.GetLSCard("corvette"), tie);
+        scn.EnsureDSForcePile(3);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        scn.LSPlayCard(relay);
+        scn.LSChooseCard(tie);
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.PrepareLSDestiny(0);
+        scn.LSUseCardAction(tie, "asteroid");
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(asteroid, tie));
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(asteroid);
+        scn.SkipToDamageSegment(false);
+        assertEquals(4, scn.GetUnpaidDSBattleDamage()); //corvette 5 - tie 1
+        scn.DSChooseCard(tie); //forfeit 2
+        scn.PassAllResponses();
+        scn.DSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSBattlePhaseActions());
+        assertEquals(3, scn.GetDSLostPileCount()); //tie and 2 battle damage, nothing for Lost Relay
+    }
 }

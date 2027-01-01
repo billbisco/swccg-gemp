@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set225.dark;
 
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -9,6 +11,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AttachedCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -25,7 +28,6 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
-import com.gempukku.swccgo.logic.conditions.PhaseCondition;
 import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotCancelBattleDestinyModifier;
@@ -44,6 +46,7 @@ public class Card225_006 extends AbstractNormalEffect {
         setLore("Imperial troopers use tactics to strand and cut off fugitives. Only daring and unpredictable actions gave Luke and Leia a chance to escape.");
         setGameText("Deploy on a character. Character may not be targeted by Clash Of Sabers and, if character is Luke or Leia, may not move except during opponent's move phase. Opponent may not cancel battle destiny draws here. Nabrun Leids is canceled. [Immune to Alter.]");
         addIcons(Icon.VIRTUAL_SET_25);
+        addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -77,7 +80,12 @@ public class Card225_006 extends AbstractNormalEffect {
         Filter characterFilter = Filters.hasAttached(self);
         Filter hereFilter = Filters.here(self);
         Condition onLukeOrLeia = new AttachedCondition(self, Filters.or(Filters.Luke, Filters.Leia));
-        Condition unlessOpponentsMovePhase = new UnlessCondition(new PhaseCondition(Phase.MOVE, opponent));
+        Condition unlessOpponentsMovePhase = new UnlessCondition(new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return gameState.getCurrentPhase() == Phase.MOVE && gameState.isOpponentsTurn(self);
+            }
+        });
 
         modifiers.add(new MayNotBeTargetedByModifier(self, characterFilter, Filters.Clash_Of_Sabers));
         modifiers.add(new MayNotMoveModifier(self, characterFilter, new AndCondition(onLukeOrLeia, unlessOpponentsMovePhase)));

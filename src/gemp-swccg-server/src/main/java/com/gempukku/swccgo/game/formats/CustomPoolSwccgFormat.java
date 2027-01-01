@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A format with a tournament's custom card pool (swccg-guild/work#222): the inner format (a library format, at a chosen
+ * A format with a tournament's custom card pool (ticket 222): the inner format (a library format, at a chosen
  * deck size and with a table's deck rules if any) with the event's sets in place of the format's, plus card-by-card
  * allows and bans. Only the pool differs: deck size, copy limits, side, Objective and Starting Effect rules and the
  * table's game options are the inner format's, and an allow never lifts them. Its code is the inner format's, so the
@@ -218,6 +218,7 @@ public class CustomPoolSwccgFormat implements SwccgFormat {
     @Override public boolean allowsMultipleObjectives() { return _inner.allowsMultipleObjectives(); }
     @Override public boolean hasDownloadBattlegroundRule() { return _inner.hasDownloadBattlegroundRule(); }
     @Override public boolean hasLoreHeroicRule() { return _inner.hasLoreHeroicRule(); }
+    @Override public boolean hasPackRule() { return _inner.hasPackRule(); }
     @Override public boolean hasJpSealedRule() { return _inner.hasJpSealedRule(); }
     @Override public boolean isPlaytesting() { return _inner.isPlaytesting(); }
     @Override public String getName() { return _inner.getName(); }
@@ -235,5 +236,6 @@ public class CustomPoolSwccgFormat implements SwccgFormat {
     @Override public int getDefaultStartingCredits() { return _inner.getDefaultStartingCredits(); }
     @Override public String getBaseCode() { return _inner.getBaseCode(); }
     @Override public boolean isDeckSizeChosen() { return _inner.isDeckSizeChosen(); }
+    @Override public int getMinDeckSizeOption() { return _inner.getMinDeckSizeOption(); }
     @Override public int getMaxDeckSizeOption() { return _inner.getMaxDeckSizeOption(); }
 }

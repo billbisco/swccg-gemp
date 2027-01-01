@@ -3,9 +3,10 @@
  * Standings are wins, then losses. Play opens a private table for that pairing.
  */
 var ChampionshipUI = Class.extend({
-    init: function (server, container) {
+    init: function (server, container, league) {
         this.server = server;
         this.container = container;
+        this.league = league || "";
         this.eventId = null;
         this.deckName = "";
         this.refresh();
@@ -27,7 +28,10 @@ var ChampionshipUI = Class.extend({
         var that = this;
         var root = $("<div class='championship-leagues'></div>");
         var events = (body && body.events) || [];
-        root.append(this.seasonForm());
+        if (this.league)
+            events = $.grep(events, function (event) { return event.league === that.league; });
+        if (this.league !== "Challenger League")
+            root.append(this.seasonForm());
         if (!events.length)
             root.append("<p>No Championship or Challenger League is open.</p>");
         $.each(events, function (i, event) {
@@ -62,11 +66,10 @@ var ChampionshipUI = Class.extend({
         var that = this;
         var form = $("<div class='championship-season'></div>");
         form.append($("<h3></h3>").text("Open a season"));
-        var directors = $("<textarea rows='2' cols='40'></textarea>");
-        var championship = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
-        var challenger = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
-        var championshipStart = $("<input type='text' size='12' value='2027-02-01'>");
-        var challengerStart = $("<input type='text' size='12' value='2027-01-25'>");
+        var directors = $("<textarea rows='2' cols='40' aria-label='Directors'></textarea>");
+        var championship = $("<textarea rows='6' cols='40' aria-label='Championship players' placeholder='One name per line'></textarea>");
+        var challenger = $("<textarea rows='6' cols='40' aria-label='Challenger League players' placeholder='One name per line'></textarea>");
+        var championshipStart = $("<input type='text' size='12' value='2027-02-01' aria-label='Season starts Monday'>");
         var note = $("<p class='championship-note'></p>");
         var open = $("<button type='button'>Open the season</button>");
         open.bind("click", function () {
@@ -77,14 +80,15 @@ var ChampionshipUI = Class.extend({
                 championship: championship.val(),
                 challenger: challenger.val(),
                 championshipStart: championshipStart.val(),
-                challengerStart: challengerStart.val()
+                challengerStart: championshipStart.val()
             }, note);
         });
         form.append($("<p></p>").text("Directors, one name per line. Include yourself.").append("<br>").append(directors));
-        form.append($("<p></p>").text("Championship players, one name per line. At most 20, and an even number. A name can be a placeholder until that person has an account.").append("<br>").append(championship));
+        form.append($("<p></p>").text("Championship players, one name per line. From 2 to 20 players. With an odd number, each week one player has a bye and there is no final standings week. A name can be a placeholder until that person has an account.").append("<br>").append(championship));
         form.append($("<p></p>").text("Challenger League, one name per line. Placeholders are fine.").append("<br>").append(challenger));
-        form.append($("<p></p>").text("Championship Monday ").append(championshipStart)
-            .append(" Challenger Monday ").append(challengerStart).append(" ").append(open));
+        form.append($("<p></p>").text("Season starts Monday ").append(championshipStart).append(" ").append(open));
+        form.append($("<p></p>").css({fontSize: "85%", color: "#8d8d96"})
+            .text("The Challenger League plays the same formats in the same weeks as the Championship's Series."));
         form.append(note);
         return form;
     },
@@ -95,19 +99,27 @@ var ChampionshipUI = Class.extend({
 
     showEvent: function (body) {
         var that = this;
+        if (typeof LeaguePages !== "undefined")
+            LeaguePages.learnFormats(body);
         var box = $("<div></div>");
         box.append($("<h2></h2>").text(body.name));
         box.append($("<p></p>").text(body.league));
 
-        var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Extensions left</th></tr></table>");
+        var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Differential</th><th>Lost pile</th><th>Extensions left</th><th>Conceded</th></tr></table>");
         $.each(body.standings || [], function (i, row) {
             standings.append($("<tr></tr>")
-                .append($("<td></td>").text(row.player + (row.withdrawn ? " (withdrawn)" : "")))
+                .append($("<td></td>").text(row.player + (row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
                 .append($("<td></td>").text(row.wins))
                 .append($("<td></td>").text(row.losses))
-                .append($("<td></td>").text(row.extensions)));
+                .append($("<td></td>").text(row.differential || 0))
+                .append($("<td></td>").text((row.lostPile > 0 ? "+" : "") + (row.lostPile || 0)))
+                .append($("<td></td>").text(row.extensions))
+                .append($("<td></td>").text(row.concedes || 0)));
         });
-        box.append($("<h3></h3>").text("Standings")).append(standings);
+        box.append($("<h3></h3>").text("Standings"));
+        if (typeof LeaguePages !== "undefined")
+            box.append(LeaguePages.scoringBox(body));
+        box.append(LeaguePages.labelCells(standings));
         if (body.director) {
             box.append(LeagueRoster.panel(this.server, this.eventId, body, function () { that.open(that.eventId); }));
             box.append(this.directorPanel(body));
@@ -115,7 +127,7 @@ var ChampionshipUI = Class.extend({
         if (body.league === "Challenger League")
             box.append(this.formatPanel(body));
 
-        var deck = $("<input type='text' class='championship-deck' size='24'>").val(this.deckName);
+        var deck = $("<input type='text' class='championship-deck' size='24' aria-label='Deck name'>").val(this.deckName);
         box.append($("<p></p>").text("Deck name ").append(deck));
         var note = $("<p class='championship-note'></p>");
         box.append(note);
@@ -130,6 +142,8 @@ var ChampionshipUI = Class.extend({
             var result = game.winner ? game.winner + " won" : (game.state === "PUBLISHED" ? "Not yet played" : game.state);
             if (game.week20)
                 result = "Week 20. " + result;
+            if (game.playoff)
+                result = "Playoff. " + result;
             var row = $("<tr></tr>")
                 .append($("<td></td>").text(that.weekLabel(game.windowStart)))
                 .append($("<td></td>").text(that.formatName(game.format)))
@@ -148,12 +162,27 @@ var ChampionshipUI = Class.extend({
             }
             if (game.tableOpen)
                 cell.append("Table open ");
+            if (yours && game.state === "PUBLISHED" && !game.seatOpen && game.tokenWeek
+                    && body.yourTokens > 0 && new Date().getTime() <= game.closes) {
+                var token = $("<button type='button'></button>").text("Use a token (+1 week, " + body.yourTokens + " left)");
+                token.bind("click", function () {
+                    if (window.confirm("Use one of your " + body.yourTokens + " tokens to move this game's deadline a week?"))
+                        that.direct({action: "token", pairingId: game.id}, note);
+                });
+                cell.append(token).append(" ");
+            }
+            cell.append(LeaguePages.gameNotes(game));
+            if (game.overdue && game.state === "PUBLISHED")
+                cell.append(LeaguePages.overdueBadge()).append(" ");
+            var change = LeaguePages.changeNote(game);
+            if (change)
+                cell.append(change);
             if (body.director && game.state !== "VOID")
                 cell.append(that.directorGame(game));
             row.append(cell);
             games.append(row);
         });
-        box.append($("<h3></h3>").text("Schedule")).append(games);
+        box.append($("<h3></h3>").text("Schedule")).append(LeaguePages.labelCells(games));
         this.detail().empty().append(box);
     },
 
@@ -173,6 +202,8 @@ var ChampionshipUI = Class.extend({
         var week20 = $("<button type='button'>Fill week 20</button>");
         week20.bind("click", function () { that.direct({action: "week20"}, note); });
         panel.append(week20).append(" ");
+        if (typeof LeaguePages !== "undefined")
+            panel.append(LeaguePages.playoffControls(body, function (fields, n) { that.direct(fields, n); }, note));
         var outgoing = $("<input type='text' size='12' placeholder='Leaving'>");
         var incoming = $("<input type='text' size='12' placeholder='Taking the seat'>");
         var challenger = $("<input type='text' size='4' placeholder='League 2 id'>");
@@ -181,10 +212,7 @@ var ChampionshipUI = Class.extend({
             that.direct({action: "seat", outgoing: outgoing.val(), incoming: incoming.val(), challengerId: challenger.val()}, note);
         });
         panel.append(outgoing).append(incoming).append(challenger).append(give).append(" ");
-        var dropName = $("<input type='text' size='12' placeholder='Drop player'>");
-        var drop = $("<button type='button'>Drop</button>");
-        drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
-        panel.append(dropName).append(drop);
+        panel.append(LeaguePages.dropControls(function (fields, n) { that.direct(fields, n); }, note));
         if (body.league === "Challenger League") {
             var addName = $("<input type='text' size='16' placeholder='Add a player'>");
             var add = $("<button type='button'>Add to Challenger</button>");
@@ -212,17 +240,22 @@ var ChampionshipUI = Class.extend({
             control.bind("click", function () { that.direct(fields, null); });
             box.append(control).append(" ");
         }
+        if (game.state === "VOID") {
+            button("Replay", {action: "replay", pairingId: game.id});
+            return box;
+        }
+        if (game.state !== "PUBLISHED")
+            button("Replay", {action: "replay", pairingId: game.id});
         if (game.state === "PUBLISHED") {
             button("Swap sides", {action: "swap", pairingId: game.id});
-            button("Extend " + game.playerA, {action: "extend", pairingId: game.id, player: game.playerA});
-            button("Extend " + game.playerB, {action: "extend", pairingId: game.id, player: game.playerB});
+            LeaguePages.extendButtons(game, function (fields) { that.direct(fields, null); }, box);
             if (game.tableOpen)
                 button("Release table", {action: "release", pairingId: game.id});
         }
         button("Win " + game.playerA, {action: "result", pairingId: game.id, winner: game.playerA});
         button("Win " + game.playerB, {action: "result", pairingId: game.id, winner: game.playerB});
         button("Forfeit " + game.playerA, {action: "forfeit", pairingId: game.id, winner: game.playerB});
-        button("Void", {action: "void", pairingId: game.id, reason: "director"});
+        button("Void", {action: "void", pairingId: game.id});
         return box;
     },
 
@@ -252,6 +285,8 @@ var ChampionshipUI = Class.extend({
 
     direct: function (fields, note) {
         var that = this;
+        if (!LeaguePages.askReason(fields))
+            return;
         fields.participantId = getUrlParam("participantId");
         if (fields.eventId == null)
             fields.eventId = this.eventId;
@@ -312,12 +347,15 @@ var ChampionshipUI = Class.extend({
     },
 
     formatName: function (code) {
+        if (typeof LeaguePages !== "undefined")
+            return LeaguePages.formatName(code);
         var names = {
             premiere_cc_m: "Cloud City (Modified)",
             premiere_ejp: "Enhanced Jabba's Palace",
             premiere_ds2: "Death Star II",
             classic_no_virtual: "Classic (no v-cards)",
-            premiere_reflections_gold: "Reflections Gold"
+            premiere_reflections_gold: "Reflections Gold",
+            reflections_gold_original: "Reflections Gold Original (2001 playtest)"
         };
         return names[code] || code || "";
     }

@@ -22,7 +22,7 @@ public class Card2_080 extends AbstractSeeker {
     public Card2_080() {
         super(Side.LIGHT, 3, "Motti Seeker", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.R2);
         setLore("Military version of a 'remote.' Programmed to stalk specific targets or secondary targets. Heat and light sensors track with fatal accuracy. Can stow away on starships.");
-        setGameText("Deploys for 1 Force to an unoccupied site. Deploys and moves like an undercover spy. When present with Motti (or pilot) of ability < 3, choose one to be immediately lost (treat as an 'all cards' situation). Seeker also lost.");
+        setGameText("Deploys for 1 Force to an unoccupied site. Deploys and moves like an undercover spy. When present with Motti (or pilot) of ability < 3, choose one to be immediately lost (treat as an 'all cards' situation). Seeker is also lost.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set5.light;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.CancelCardResultEffect;
+import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
@@ -43,7 +44,7 @@ public class Card5_052 extends AbstractLostInterrupt {
     public Card5_052() {
         super(Side.LIGHT, 6, Title.Impressive_Most_Impressive, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("'Obi-Wan has taught you well.'");
-        setGameText("If opponent just attempted to 'freeze' a character using Carbon-Freezing or All Too Easy, draw destiny. Add character's ability. If total destiny > 7, effect canceled. Character released (if captive) and 'hides' (may not participate in battle) for remainder of turn.");
+        setGameText("If opponent just attempted to 'freeze' a character using Carbon-Freezing or All Too Easy, draw destiny. Add character's ability. If total destiny > 7, Effect canceled. Character released (if captive) and 'hides' (may not participate in battle) for remainder of turn.");
         addIcons(Icon.CLOUD_CITY);
     }
 
@@ -164,6 +165,12 @@ public class Card5_052 extends AbstractLostInterrupt {
             else {
                 action.appendEffect(
                         new CancelCardResultEffect(action, effectToCancel));
+                // "Effect canceled": Carbon-Freezing itself, not only this attempt
+                final PhysicalCard carbonFreezing = effectToCancel.getAction().getActionSource();
+                if (GameConditions.canBeCanceled(game, carbonFreezing)) {
+                    action.appendEffect(
+                            new CancelCardOnTableEffect(action, carbonFreezing));
+                }
             }
             // Release if captive (include inactive/captive spotting for CF targets)
             if (character.isCaptive()) {

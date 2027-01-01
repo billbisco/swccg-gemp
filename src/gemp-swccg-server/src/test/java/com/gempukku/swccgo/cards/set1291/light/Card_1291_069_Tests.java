@@ -113,6 +113,7 @@ public class Card_1291_069_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.OBJECTIVE);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.THEED_PALACE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -135,6 +136,7 @@ public class Card_1291_069_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.OBJECTIVE);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.THEED_PALACE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -636,12 +638,14 @@ public class Card_1291_069_Tests {
 
         assertInHand(clonePilot);
         assertEquals(forceBefore - 2, scn.GetLSForcePileCount());
-        // No "once" limit on the printed card
+        // "During your control phase, may ... a [Clone Army] character": once in each control phase
         assertTrue(scn.AwaitingDSControlPhaseActions() || scn.AwaitingLSControlPhaseActions());
         if (scn.AwaitingDSControlPhaseActions()) {
             scn.DSPass();
         }
-        assertTrue(scn.LSCardActionAvailable(raw, "Take [Clone Army] card into hand from Reserve Deck"));
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertTrue(scn.GetLSForcePileCount() >= 2);
+        assertFalse(scn.LSCardActionAvailable(raw, "Take [Clone Army] card into hand from Reserve Deck"));
     }
 
     @Test

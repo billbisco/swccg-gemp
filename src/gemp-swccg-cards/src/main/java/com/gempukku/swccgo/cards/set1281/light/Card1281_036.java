@@ -44,7 +44,7 @@ public class Card1281_036 extends AbstractNormalEffect {
         super(Side.LIGHT, 0, PlayCardZoneOption.ATTACHED, "Scoundrel's Ingenuity", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setLore("");
         setGameText("Deploy from under Scoundrel's Luck on a scoundrel. Scoundrel is power +2 and his total weapon destiny is +1. During your control phase, may draw destiny. If destiny > 3, your Force drains at same and related locations are +1 for remainder of turn.");
-        addIcons(Icon.SCOUNDREL);
+        addIcons(Icon.A_NEW_HOPE, Icon.SCOUNDREL);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
     }
 

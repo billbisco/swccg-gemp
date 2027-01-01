@@ -35,7 +35,7 @@ import java.util.List;
 public class Card1_080 extends AbstractLostInterrupt {
     public Card1_080() {
         super(Side.LIGHT, 4, Title.Friendly_Fire, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Overcrowding in heavy fire zones increases chances of accidentally shooting one's own comrades. Stormtroopers never let accuracy get in the way of victory.");
+        setLore("Overcrowding in heavy fire zones increases chances of accidently shooting one's own comrades. Stormtroopers never let accuracy get in the way of victory.");
         setGameText("An accident occurs at the beginning of a battle at any site where opponent has at least two characters and one weapon. Draw destiny. If destiny < number of opponent's characters at that site, one is lost. (Opponent's choice.)");
     }
 
@@ -50,6 +50,7 @@ public class Card1_080 extends AbstractLostInterrupt {
                 && GameConditions.canSpot(game, self, 2, characterFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Make opponent's character lost");
             action.setActionMsg("Cause an accident");
             // Count-set is specified at initiation but is not targeted to be lost.
             action.allowResponses(

@@ -61,7 +61,7 @@ public class Card221_019 extends AbstractCapitalStarship {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new TotalBattleDestinyModifier(self, new OnTableEvaluator(self, Filters.and(Filters.gangster, Filters.aboard(self))), self.getOwner()));
+        modifiers.add(new TotalBattleDestinyModifier(self, Filters.here(self), new OnTableEvaluator(self, Filters.and(Filters.gangster, Filters.aboard(self))), self.getOwner()));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 5));
         return modifiers;
     }

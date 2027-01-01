@@ -35,6 +35,7 @@ import java.util.List;
 public class Card223_045 extends AbstractUsedInterrupt {
     public Card223_045() {
         super(Side.LIGHT, 3, "Rebel Assault", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
+        setLore("'Lock S-foils in attack position.'");
         setGameText("When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force pile. OR During battle, add 2 to your total power.");
         addIcons(Icon.VIRTUAL_SET_23);
     }

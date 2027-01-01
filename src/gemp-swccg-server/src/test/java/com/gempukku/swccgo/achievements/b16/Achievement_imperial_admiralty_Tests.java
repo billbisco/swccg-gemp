@@ -59,7 +59,7 @@ public class Achievement_imperial_admiralty_Tests {
         assertEquals("Imperial Admiralty", row.name());
         assertEquals("You have 3 or more admirals on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -189,7 +189,8 @@ public class Card_1271_020_Tests {
         var s = scenario(card, false, null, false);
         s.StartGame();
         var locationOrShip = card.equals("deathStar") ? s.GetDSStartingLocation() : s.GetDSCard(card);
-        assertTrue(card, locationOrShip.getZone().isInPlay());
+        // two copies of Death Star are in the deck, and either may be the one that was chosen
+        assertTrue(card, locationOrShip.getZone().isInPlay() || s.GetDSCard(card).getZone().isInPlay());
         assertFalse(s.GetDSCard("emperor").getZone().isInPlay());
         assertFalse(s.GetDSLostPile().contains(s.GetDSCard("design")));
     }

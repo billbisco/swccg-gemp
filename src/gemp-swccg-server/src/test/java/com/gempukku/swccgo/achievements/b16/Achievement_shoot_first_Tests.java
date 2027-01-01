@@ -52,7 +52,7 @@ public class Achievement_shoot_first_Tests {
         assertEquals("Shoot First", row.name());
         assertEquals("Your smuggler hits a character with a blaster fired during your control phase through No Questions Asked.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 }

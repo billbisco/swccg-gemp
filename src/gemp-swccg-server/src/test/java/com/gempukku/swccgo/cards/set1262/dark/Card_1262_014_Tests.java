@@ -45,8 +45,7 @@ public class Card_1262_014_Tests {
         var why=scn.GetDSCard("why"); var cost=scn.GetDSCard("cost"); var card=scn.GetDSCard(target);
         assertTrue(scn.DSCardPlayAvailable(why,TAKE)); scn.DSPlayCard(why,TAKE);
         for(int i=0;i<20 && card.getZone()!=Zone.HAND;i++) {
-            if(scn.DSHasCardChoiceAvailable(cost)) scn.DSChooseCard(cost);
-            else if(scn.DSHasCardChoiceAvailable(card)) scn.DSChooseCard(card);
+            if(scn.DSHasCardChoiceAvailable(card)) scn.DSChooseCard(card);
             else scn.PassAllResponses();
         }
         scn.PassAllResponses(); assertEquals(Zone.HAND,card.getZone());
@@ -127,9 +126,7 @@ public class Card_1262_014_Tests {
                     && state.getDrawDestinyEffect().getDrawnDestinyCard()!=null
                     && (scn.DSDecisionAvailable("DESTINY_DRAWN") || scn.DSDecisionAvailable("Just drew")))
                 return state.getDrawDestinyEffect();
-            if(scn.DSDecisionAvailable("battle destiny?"))scn.DSChooseYes();
-            else if(scn.LSDecisionAvailable("battle destiny?"))scn.LSChooseYes();
-            else if(scn.DSDecisionAvailable("Do you want to draw"))scn.DSChooseYes();
+            if(scn.LSDecisionAvailable("battle destiny?"))scn.LSChooseYes();
             else if(scn.LSDecisionAvailable("Do you want to draw"))scn.LSChooseYes();
             else if(scn.DSGetDecision()!=null)scn.DSPass();
             else if(scn.LSGetDecision()!=null)scn.LSPass();

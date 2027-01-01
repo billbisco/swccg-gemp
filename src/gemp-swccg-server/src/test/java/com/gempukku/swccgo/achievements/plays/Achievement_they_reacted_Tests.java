@@ -22,7 +22,7 @@ public class Achievement_they_reacted_Tests {
         assertEquals("They Reacted", row.name());
         assertEquals("An opponent reacts to a battle with you, or away from a battle with you.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 

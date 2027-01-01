@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.timing.rules;
 
 import com.gempukku.swccgo.common.CaptureOption;
 import com.gempukku.swccgo.common.CardState;
+import com.gempukku.swccgo.common.ReleaseOption;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
@@ -71,7 +72,7 @@ public class LeavesTableCardRule implements Rule {
 
                         if (cardThatLeftTable != null && !cardThatLeftTable.wasPreviouslyCanceledGameText()
                                 && (cardThatLeftTable.getPreviousCardState() == CardState.ACTIVE || cardThatLeftTable.getPreviousCardState() == CardState.INACTIVE)
-                                && cardThatLeftTable.getOwner().equals(game.getOpponent(playerId))) {
+                                && game.getGameState().areOpponents(playerId, cardThatLeftTable.getOwner())) {
                             List<TriggerAction> triggers = cardThatLeftTable.getBlueprint().getOpponentsCardLeavesTableOptionalTriggers(playerId, game, effectResult, cardThatLeftTable);
                             if (triggers != null) {
                                 // If card is in hand, stacked face up, or top of a card pile and card pile is face up,
@@ -121,6 +122,12 @@ public class LeavesTableCardRule implements Rule {
              if (captureCharacterResult.getOption()== CaptureOption.ESCAPE) {
                  return captureCharacterResult.getCapturedCard();
              }
+        }
+        else if (effectResult.getType() == EffectResult.Type.RELEASED) {
+            ReleaseCaptiveResult releaseCaptiveResult = (ReleaseCaptiveResult) effectResult;
+            if (releaseCaptiveResult.getOption() == ReleaseOption.ESCAPE) {
+                return releaseCaptiveResult.getCaptiveReleased();
+            }
         }
         return null;
     }

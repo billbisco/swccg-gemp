@@ -26,8 +26,8 @@ import java.util.List;
 public class Card7_121 extends AbstractSite {
     public Card7_121() {
         super(Side.LIGHT, "Forest", Uniqueness.DIAMOND_1, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLocationDarkSideGameText("May not be deployed to Bespin, Coruscant, Hoth, Kessel or Tatooine.");
-        setLocationLightSideGameText("May not be deployed to Bespin, Coruscant, Hoth, Kessel or Tatooine. Your characters present here are immune to attrition.");
+        setLocationDarkSideGameText("May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine.");
+        setLocationLightSideGameText("May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine. Your characters present here are immune to attrition.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.SPECIAL_EDITION, Icon.EXTERIOR_SITE, Icon.PLANET);

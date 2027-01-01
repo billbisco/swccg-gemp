@@ -23,7 +23,7 @@ public class Achievement_a_traitor_Tests {
         assertEquals("A Traitor", row.name());
         assertEquals("Your character is captured.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

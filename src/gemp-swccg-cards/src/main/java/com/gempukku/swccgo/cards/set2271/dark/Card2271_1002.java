@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set2271.dark;
 
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.time.LocalDate;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
@@ -36,12 +38,22 @@ public class Card2271_1002 extends AbstractImperial {
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
-        return List.of(new MayNotDeployModifier(self, (state, modifiers) -> riseMissing(game, self)));
+        return List.of(new MayNotDeployModifier(self, new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return riseMissing(game, self);
+            }
+        }));
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        Condition noRise = (state, modifiers) -> riseMissing(game, self);
+        Condition noRise = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return riseMissing(game, self);
+            }
+        };
         return List.of(new AddsPowerToPilotedBySelfModifier(self, 3),
             new MayNotDeployModifier(self, Icon.VADER, noRise, self.getOwner()),
             new ImmuneToAttritionLessThanModifier(self, 5),

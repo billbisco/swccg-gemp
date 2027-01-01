@@ -13,7 +13,7 @@ import java.util.Set;
  * Who takes the first turn. The Dark Side seat goes first unless a card says the Light Side goes first (Death Star or
  * Massassi Throne Room as a starting location, According To My Design, ...).
  * <p>
- * swccg-guild/work#176 (Bill 2026-11-05): those cards read seat-neutrally, so they also work when both decks are the
+ * ticket 176 (Bill 2026-11-05): those cards read seat-neutrally, so they also work when both decks are the
  * same side. A Light Side card that makes "Light Side go first" makes its owner go first (Massassi Throne Room: you go
  * first); a Dark Side card makes its owner's opponent go first (Death Star: your opponent goes first). In a Light vs Dark
  * game both always name the Light Side seat, as before. When two cards name different players (both players started at
@@ -28,6 +28,9 @@ public final class FirstTurn {
      */
     public static String firstPlayer(SwccgGame game) {
         GameState gameState = game.getGameState();
+        // With more than two players the seats decide (docs/multiplayer.md)
+        if (gameState.getSeatsInPlay() != null)
+            return gameState.getSeatsInPlay().getPlayersIn().get(0);
         Set<String> claims = claims(game);
         if (claims.size() == 1)
             return claims.iterator().next();

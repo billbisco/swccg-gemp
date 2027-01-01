@@ -74,6 +74,7 @@ public class Card_1273_030_Tests {
             add(Icon.PILOT);
             add(Icon.WARRIOR);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.HOTH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -99,9 +100,6 @@ public class Card_1273_030_Tests {
         for (int i = 0; i < 6 && !scn.IsAttachedTo(wes, pistol); ++i) {
             if (scn.LSHasCardChoiceAvailable(pistol)) {
                 scn.LSChooseCard(pistol);
-            }
-            else if (scn.LSHasCardChoiceAvailable(wes)) {
-                scn.LSChooseCard(wes);
             }
             else {
                 scn.PlayerPass(scn.GetDecidingPlayer());

@@ -89,10 +89,30 @@ final class EraseRewriter {
         }
         if (!seated)
             return null;
+        if (h.passing != null) {
+            Map<String, String> passing = new java.util.TreeMap<>();
+            // whose turn it was when somebody passed in advance is the last part of the fourth field
+            h.passing.forEach((player, text) -> passing.put(player.equals(oldName) ? placeholder : player,
+                    (text + "|").replace("," + oldName + "|", "," + placeholder + "|").replaceAll("\\|$", "")));
+            h.passing = passing;
+        }
+        // a game for more than two players
+        if (h.clocks != null && h.clocks.containsKey(oldName))
+            h.clocks.put(placeholder, h.clocks.remove(oldName));
+        if (h.out != null)
+            h.out.replaceAll(p -> p.equals(oldName) ? placeholder : p);
+        if (h.tableDesc != null) {
+            String[] names = h.tableDesc.split(", ");
+            for (int i = 0; i < names.length; i++)
+                names[i] = names[i].equals(oldName) ? placeholder : names[i];
+            h.tableDesc = String.join(", ", names);
+        }
         DecisionLog in = DecisionLog.fromBytes(log);
         DecisionLog out = new DecisionLog();
         for (DecisionLog.Entry e : in.getEntries()) {
-            out.add(oldName.equals(e.player()) ? placeholder : e.player(),
+            DecisionLog.Mark mark = DecisionLog.Mark.in(e.player());
+            boolean marked = mark != null && oldName.equals(mark.playerIn(e.player()));
+            out.add(marked ? mark.of(placeholder) : oldName.equals(e.player()) ? placeholder : e.player(),
                     oldName.equals(e.answer()) ? placeholder : e.answer(), null);
         }
         return new Save(h.toJson(), out.toBytes());

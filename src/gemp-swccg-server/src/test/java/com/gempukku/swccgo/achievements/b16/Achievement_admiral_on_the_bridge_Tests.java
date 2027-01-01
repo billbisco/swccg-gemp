@@ -105,7 +105,7 @@ public class Achievement_admiral_on_the_bridge_Tests {
         assertEquals("Admiral On The Bridge", row.name());
         assertEquals("Your admiral deploys aboard your capital starship for 2 less with Capital Support or We're In Attack Position Now.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

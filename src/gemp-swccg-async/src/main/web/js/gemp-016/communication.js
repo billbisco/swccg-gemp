@@ -94,6 +94,22 @@ var GempSwccgCommunication = Class.extend({
     },
 
     // -> {formats: [...], events: [...]}
+    // the player's games for more than two players: {playerId, total, games: [...]} (GameHistoryRequestHandler)
+    getBigGames:function (start, count, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/gameHistory/big",
+            cache:false,
+            data:{
+                start:start,
+                count:count,
+                participantId:getUrlParam("participantId") },
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     getGameHistoryFilters:function (callback, errorMap) {
         $.ajax({
             type:"GET",
@@ -280,10 +296,26 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
-    getReplay:function (replayId, callback, errorMap) {
+    /** One view of a game link, without reading the address. */
+    getReplayView:function (replayId, view, callback, errorMap) {
         $.ajax({
             type:"GET",
-            url:this.url + "/replay/" + replayId,
+            url:this.url + "/replay/" + replayId + (view && view != "~public" ? "?view=" + encodeURIComponent(view) : ""),
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    getReplay:function (replayId, callback, errorMap) {
+        // A game link (~game$<game id>) opens the view the page names; without one, the public view
+        var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + replayId + (view ? "?view=" + encodeURIComponent(view) : ""),
             cache:false,
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
@@ -328,6 +360,20 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** The game text of a card by its id (inspector); a replay has no game to ask, and needs no sign-in. */
+    getInspectedCard:function (blueprintId, inGame, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/replay/cardDetails"),
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     gameDecisionMade:function (decisionId, response, channelNumber, callback, errorMap) {
         $.ajax({
             type:"POST",
@@ -344,7 +390,30 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    concede:function (errorMap) {
+    /** Whether the question on the page is still open: <status question="id or empty" in="true|false" again="true|false"/>. Takes no events. */
+    getQuestionStatus:function (callback) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/game/" + getUrlParam("gameId") + "/question",
+            cache:false,
+            data:{ participantId:getUrlParam("participantId") },
+            timeout:10000,
+            success:this.deliveryCheck(callback),
+            dataType:"xml" // no error handling: it is asked again later
+        });
+    },
+    /** The status the server answers for this game, 0 without an answer; no error is shown (serverBack.js). */
+    askIfGameIsThere:function (done) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/game/" + getUrlParam("gameId") + "/question",
+            cache:false,
+            data:{ participantId:getUrlParam("participantId") },
+            timeout:10000,
+            complete:function (xhr) { done(xhr.status); }
+        });
+    },
+    concede:function (errorMap, done) {
         $.ajax({
             type:"POST",
             url:this.url + "/game/" + getUrlParam("gameId") + "/concede",
@@ -352,7 +421,21 @@ var GempSwccgCommunication = Class.extend({
             data:{
                 participantId:getUrlParam("participantId")},
             error:this.errorCheck(errorMap),
+            // not "success": the answer is empty, which is no xml
+            complete:function (xhr) { if (xhr.status >= 200 && xhr.status < 300 && done) done(); },
             dataType:"xml"
+        });
+    },
+    /** Passing in advance (docs/passing.md). done gets the answer, or null: an old server, or not a player of this game. */
+    passing:function (method, data, done) {
+        $.ajax({
+            type:method,
+            url:this.url + "/game/" + getUrlParam("gameId") + "/passing",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, data),
+            success:function (answer) { done(answer); },
+            error:function () { done(null); },
+            dataType:"json"
         });
     },
     cancel:function (errorMap) {
@@ -389,7 +472,8 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    getDecks:function (callback, errorMap, format, collection, anySize, setupContext) {
+    /** withIllegal: also the decks that can't be played there, each with its reason (deckPicker.js). */
+    getDecks:function (callback, errorMap, format, collection, anySize, setupContext, withIllegal) {
         var data = {
             participantId:getUrlParam("participantId")
         };
@@ -399,6 +483,8 @@ var GempSwccgCommunication = Class.extend({
             data.collection = collection;
         if (anySize)
             data.anySize = "true";
+        if (withIllegal)
+            data.withIllegal = "true";
         if (setupContext) {
             if (setupContext.gameOptions) data.gameOptions = JSON.stringify(setupContext.gameOptions);
             if (setupContext.tableId) data.tableId = setupContext.tableId;
@@ -414,18 +500,55 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** Tags of a saved deck, separated by commas; answers {"tags": "as,stored"}. */
+    setDeckTags:function (deckName, tags, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/deck/tags",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, tags:tags},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     getPrettyDeckLink: function(deckName) {
         var cacheBreaker = Math.round(Math.random()*1000000);
         return this.url + "/deck?deckName="+deckName+"&cacheBreaker=" + cacheBreaker + "&pretty=true";
     },
-    getDeck:function (deckName, callback, errorMap) {
+    /** What my deck was before each of the last saves: {"available", "versions": [{"id", "saved", "replaced", "contents"}]}. */
+    getDeckVersions:function (deckName, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/versions",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    getDeckVersion:function (deckName, id, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/version",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, id:id},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** withExtras: also the Maybe pile and the notes (deckExtras.js). */
+    getDeck:function (deckName, callback, errorMap, withExtras) {
+        var data = {participantId:getUrlParam("participantId"), deckName:deckName};
+        if (withExtras)
+            data.extras = "true";
         $.ajax({
             type:"GET",
             url:this.url + "/deck",
             cache:false,
-            data:{
-                participantId:getUrlParam("participantId"),
-                deckName:deckName },
+            data:data,
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -463,6 +586,43 @@ var GempSwccgCommunication = Class.extend({
             cache:false,
             data:{
                 deckName:deckName },
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** One of the decks that deckFinder.js finds, to be opened here; it is not one of the player's decks and is not saved. */
+    getFoundDeck:function (id, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/found",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), id:id, open:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** What the public decks with this Objective have in them, all or those around a year: {"decks", "from", "to", "cards": [{"title", "id", "decks", "horizontal"}]}. */
+    getPlayedCards:function (start, year, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/played",
+            data:year ? {start:start, year:year} : {start:start},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    /** A deck file from the wiki, by its file name; it is not one of the player's decks and is not saved. */
+    getWikiDeck:function (fileName, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/wiki",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                file:fileName },
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -606,6 +766,10 @@ var GempSwccgCommunication = Class.extend({
             data.createOnly = "true";
         if (options != null && options.expectedRevision)
             data.expectedRevision = options.expectedRevision;
+        if (options != null && options.maybe != null)
+            data.maybe = options.maybe;
+        if (options != null && options.notes != null)
+            data.notes = options.notes;
         $.ajax({
             type:"POST",
             url:this.url + "/deck",
@@ -655,6 +819,21 @@ var GempSwccgCommunication = Class.extend({
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"html"
+        });
+    },
+    /** The text GEMP plays for a card, where it is legal and its other versions; format may be null. */
+    getCardDetails:function (blueprintId, format, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/cardDetails",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId,
+                format:format || ""},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
         });
     },
     // Charlie Code
@@ -707,7 +886,7 @@ var GempSwccgCommunication = Class.extend({
                 participantId:getUrlParam("participantId"),
                 latestMsgIdRcvd:latestMsgId},
             success:callback,
-            timeout: 5000,
+            timeout: 40000,
             error:this.chatErrorCheckWithRetry(room, latestMsgId, callback, errorMap, tryNum, maxTries),
             dataType:"xml"
         });
@@ -747,7 +926,7 @@ var GempSwccgCommunication = Class.extend({
                 channelNumber:channelNumber,
                 participantId:getUrlParam("participantId") },
             success:this.deliveryCheck(callback),
-            timeout: 20000,
+            timeout: 40000,
             error:this.errorCheck(errorMap),
             dataType:"xml"
         });
@@ -844,6 +1023,44 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     /** #222: the public rules summary of a player-made event, <rules><rule text="..."/></rules>. */
+    /** All the rules of a table or an event (HallRequestHandler). where: {tableId} or {eventId}; callback(rules) */
+    getRules:function (where, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/rules",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, where),
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    /** The views a game link can open: callback({views: [seat names and ~public], public: "~public"}). */
+    getReplayViews:function (replayId, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/views",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    /** The rules a recorded game was played with; callback(null) when its recording has none (ReplayRequestHandler). */
+    getReplayRules:function (replayId, callback, errorMap) {
+        var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/rules" + (view ? "?view=" + encodeURIComponent(view) : ""),
+            cache:false,
+            success:this.deliveryCheck(function (json) { callback(json && json.format ? json : null); }),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     getEventRules:function (eventId, callback, errorMap) {
         $.ajax({
             type:"GET",
@@ -914,14 +1131,72 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap) {
+    /** seat: the seat to take at a table for more than two players, from 1; leave it out at a table for two. offeredDeck: true to play the deck that the table has for whoever joins. */
+    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap, seat, offeredDeck) {
+        var data = {
+            deckName:deckName,
+            sampleDeck:sampleDeck,
+            participantId:getUrlParam("participantId")};
+        if (seat != null)
+            data.seat = seat;
+        if (offeredDeck)
+            data.offeredDeck = "true";
         $.ajax({
             type:"POST",
             url:this.url + "/hall/" + tableId,
             cache:false,
+            data:data,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    addSeatBot:function (tableId, seat, aiSkill, deckName, sampleDeck, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/bot",
+            cache:false,
             data:{
+                aiSkill:aiSkill,
                 deckName:deckName,
                 sampleDeck:sampleDeck,
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** what: "removeBot" or "removePerson" */
+    emptySeat:function (tableId, seat, what, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/" + what,
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    playAgain:function (gameId, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + gameId + "/again",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    startTable:function (tableId, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/start",
+            cache:false,
+            data:{
                 participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
@@ -939,7 +1214,7 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions) {
+    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions, access) {
         $.ajax({
             type:"POST",
             url:this.url + "/hall",
@@ -959,7 +1234,23 @@ var GempSwccgCommunication = Class.extend({
                 // #116: {optionId: value} of the options that differ from the format's defaults
                 gameOptions:(gameOptions && !$.isEmptyObject(gameOptions)) ? JSON.stringify(gameOptions) : "",
                 isInviteOnly:isInviteOnly,
+                // who may join and watch (tableAccess.js): names separated by commas
+                invited:access ? access.invited : "",
+                watch:access ? access.watch : "anyone",
+                watchers:access ? access.watchers : "",
                 participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** The host invites more players to a waiting table that only invited players can join. */
+    invitePlayers:function (tableId, names, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/invite",
+            cache:false,
+            data:{invited:names, participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -1004,19 +1295,6 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     
-    setPrivateMode:function (enabled, callback, errorMap) {
-        $.ajax({
-            type:"POST",
-            url:this.url + "/admin/settings/privategames",
-            cache:false,
-            data:{
-                enabled:enabled
-            },
-            success:this.deliveryCheck(callback),
-            error:this.errorCheck(errorMap),
-            dataType:"html"
-        });
-    },
 
     setAiTablesEnabled:function (enabled, callback, errorMap) {
         $.ajax({
@@ -1096,6 +1374,22 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     
+    /** The announcement this player should see now; without one an empty object. Trouble is not shown: the hall asks again. */
+    getAnnouncement:function (callback, failed) {
+        $.ajax({type:"GET", url:this.url + "/announcement", cache:false, success:callback, error:failed, dataType:"json"});
+    },
+
+    /** answer: read or later. */
+    answerAnnouncement:function (answer, id) {
+        $.ajax({type:"POST", url:this.url + "/announcement/" + answer, cache:false, data:{id:id}, dataType:"json"});
+    },
+
+    /** action: "" for the current announcement, /preview, /post or /end. */
+    adminAnnouncement:function (action, data, callback, failed) {
+        $.ajax({type:data ? "POST" : "GET", url:this.url + "/admin/announcement" + action, cache:false, data:data,
+            success:callback, error:failed || this.errorCheck(), dataType:"json"});
+    },
+
     setMOTD:function (motd, callback, errorMap) {
         $.ajax({
             type:"POST",
@@ -1708,6 +2002,71 @@ var GempSwccgCommunication = Class.extend({
         });
     },
 
+    /** What the format picker shows: [{code, name, family, description, wiki}, ...]. */
+    getFormatCatalog:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The choices of the Set filter: {all: cards in the format, sets: [{era, value, label, name, words, wiki, whole, count}, ...]}. */
+    getSetCatalog:function (format, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/sets/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), format:format},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The whole definitions: {formats: [...], cards: {id: {name, side, set, ...}}}. */
+    getFormatDefinitions:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), details:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The card names that have the typed words. */
+    getFormatCardNames:function (typed, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), q:typed},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What every format says about the card with this whole name. */
+    getFormatsOfCard:function (name, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), name:name},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     /** Saves one form's settings for one format on the account (#135); empty options remove them. */
     saveGameSettings:function (form, format, options, callback, errorMap) {
         $.ajax({
@@ -1715,6 +2074,31 @@ var GempSwccgCommunication = Class.extend({
             url:this.url + "/playerStats/gameSettings",
             cache:false,
             data:{participantId:getUrlParam("participantId"), form:form, format:format, options:JSON.stringify(options || {})},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** When games ask the player, as kept with the account (docs/passing.md): {kept, two, more, cards: [{card, title, value}]}. */
+    getKeptPassing:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** what: "two" or "more" with a preset, or "card" with the card's blueprint id and ALWAYS, NEVER or NONE. Answers as getKeptPassing. */
+    saveKeptPassing:function (what, value, card, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            data:{"do":what, value:value, card:card || ""},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"
@@ -1905,7 +2289,9 @@ function swccgSilentSignIn() {
             }
         }
         window.sessionStorage.setItem(key, "" + Date.now());
-        window.location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" +
+        // A page someone was sent to on purpose (a wiki deck) asks for the sign-in instead of trying quietly first;
+        // someone who is signed in at swccg.com passes straight through either way.
+        window.location.href = GEMP_SERVER + "/oidc/start?" + (window.swccgAskToSignIn === true ? "" : "prompt=none&") + "return=" +
             encodeURIComponent(window.location.pathname + window.location.search);
         return true;
     } catch (e) {

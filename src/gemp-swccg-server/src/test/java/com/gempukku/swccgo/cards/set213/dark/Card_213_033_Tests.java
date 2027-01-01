@@ -71,7 +71,7 @@ public class Card_213_033_Tests {
          * Type: Weapon
          * Subtype: Character
          * Destiny: 4
-         * Icons: Special Edition, Set 13
+         * Icons: Set 13
          * Keyword: Blaster
          * Game Text: Use 1 Force to deploy on your alien warrior (free if your Black Sun agent leader on table).
          *         May target a character or vehicle for free. Draw destiny. If destiny +1 > defense value, target hit
@@ -97,14 +97,12 @@ public class Card_213_033_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.WEAPON);
-            add(Icon.SPECIAL_EDITION);
             add(Icon.VIRTUAL_SET_13);
         }});
         assertEquals(ExpansionSet.SET_13, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    // associated issue: https://github.com/PlayersCommittee/gemp-swccg-public/issues/827
     @Test
     public void BlackSunBlasterMayActivateForceAfterObjectiveRecirculates() {
         var scn = GetScenario();

@@ -69,6 +69,7 @@ public class Card1104_028 extends AbstractCombatVehicle {
 
             final int maxCards = GameConditions.numCardsInHand(game, playerId);
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Lose cards from hand to add attrition");
             action.setActionMsg("Lose X cards from hand to cause +X attrition against opponent");
             action.appendUsage(

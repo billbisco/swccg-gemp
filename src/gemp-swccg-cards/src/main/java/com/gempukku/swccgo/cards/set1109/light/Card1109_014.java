@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class Card1109_014 extends AbstractJediMaster {
     public Card1109_014() {
-        super(Side.LIGHT, 1, 7, 6, 7, 8, "Mace Windu", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
+        super(Side.LIGHT, 1, 8, 6, 7, 8, "Mace Windu", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
         setLore("Senior Jedi Council member who maintains rigorous adherence to the Code. Sent Qui-Gon to Naboo to accompany the Queen and learn more about the mysterious 'dark warrior'.");
         setGameText("Deploys -2 to same site as a Jedi. Mace's game text may not be canceled and he may fire one weapon twice per battle. Boba Fett may not add battle destiny draws here. Once per game, may take Blaster Deflection into hand from Reserve Deck; reshuffle. Immune to attrition.");

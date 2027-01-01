@@ -40,6 +40,7 @@ public class Card227_023 extends AbstractNormalEffect {
     public Card227_023() {
         super(Side.LIGHT, 0, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Sacrifice_For_Something_Bigger, Uniqueness.UNIQUE, ExpansionSet.SET_27, Rarity.V);
         setFrontOfDoubleSidedCard(true);
+        setLore("When a Jedi dies, the spirit spreads through the Force and touches the living.");
         setGameText("If Zero Hour on table, deploy on table. Once per game, may [DOWNLOAD] Kanan. If Kanan just lost, place him out of play, relocate this Effect to a Lothal site, and flip this card. [Immune to Alter.]");
         addIcons(Icon.VIRTUAL_SET_27);
         addImmuneToCardTitle(Title.Alter);

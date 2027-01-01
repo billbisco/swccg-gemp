@@ -30,7 +30,7 @@ public class Card226_002 extends AbstractSystem {
     public Card226_002() {
         super(Side.DARK, Title.Coruscant, 0, ExpansionSet.SET_26, Rarity.V);
         setLocationDarkSideGameText("Invisible Hand is hyperspeed +3 when moving to or from here. Your [Episode I] pilots deploy -1 here.");
-        setLocationLightSideGameText("If Invisible Hand controls this system, Menace Fades is suspended.");
+        setLocationLightSideGameText("While Invisible Hand controls this system, Menace Fades is suspended.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.PLANET, Icon.EPISODE_I, Icon.VIRTUAL_SET_26);

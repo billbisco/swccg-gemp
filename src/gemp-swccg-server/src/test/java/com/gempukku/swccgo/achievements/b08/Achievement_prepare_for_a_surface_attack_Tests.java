@@ -30,7 +30,7 @@ public class Achievement_prepare_for_a_surface_attack_Tests {
         assertEquals("Prepare For A Surface Attack", row.name());
         assertEquals("Your Prepare For A Surface Attack deploys a Star Destroyer to the Hoth system or an AT-AT to a Hoth site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

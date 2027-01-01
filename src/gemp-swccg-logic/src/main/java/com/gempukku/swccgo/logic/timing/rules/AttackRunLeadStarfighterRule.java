@@ -48,7 +48,7 @@ public class AttackRunLeadStarfighterRule implements Rule {
                         EpicEventState epicEventState = gameState.getEpicEventState();
 
                         // Check condition(s)
-                        if (!game.getLightPlayer().equals(playerId)) {
+                        if (!gameState.isAttackingInAttackRun(playerId)) {
                             return null;
                         }
                         if (epicEventState == null || epicEventState.getEpicEventType() != EpicEventState.Type.ATTACK_RUN) {

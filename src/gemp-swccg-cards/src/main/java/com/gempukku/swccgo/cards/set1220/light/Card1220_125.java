@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set1220.light;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.AtCondition;
+import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -37,7 +37,12 @@ import java.util.List;
  */
 public class Card1220_125 extends AbstractNormalEffect {
     public Card1220_125() {
-        super(Side.LIGHT, 6, PlayCardZoneOption.ATTACHED, Title.Hopping_Mad, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_125(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 6, PlayCardZoneOption.ATTACHED, Title.Hopping_Mad, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'I'm standing here in pieces and you're having delusions of grandeur!'");
         setGameText("Deploy on non-[Episode I] C-3PO. Once per turn, you may take How Did We Get Into This Mess?, Mantellian Savrip, Thank The Maker, or We're Doomed into hand from Reserve Deck; reshuffle. If C-3PO present at a battleground, Savrip is immune to Alter. Thank The Maker is a Used Interrupt and treat '5' in its game text as '3'.");
@@ -58,7 +63,7 @@ public class Card1220_125 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.Mantellian_Savrip, new AtCondition(self, Filters.battleground), Title.Alter));
+        modifiers.add(new ImmuneToTitleModifier(self, Filters.Mantellian_Savrip, new PresentAtCondition(Filters.and(Filters.C3PO, Filters.hasAttached(self)), Filters.battleground), Title.Alter));
         modifiers.add(new UsedInterruptModifier(self, Filters.Thank_The_Maker));
         modifiers.add(new ModifyGameTextModifier(self, Filters.Thank_The_Maker, ModifyGameTextType.LEGACY__THANK_THE_MAKER__TREAT_5_AS_3));
         return modifiers;

@@ -51,7 +51,7 @@ public class Achievement_galactic_dance_Tests {
         assertEquals("Galactic Dance", row.name());
         assertEquals("Your Max Rebo's The Bith Shuffle or your Sy Snootles' Ommni Box cancels a Force drain.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

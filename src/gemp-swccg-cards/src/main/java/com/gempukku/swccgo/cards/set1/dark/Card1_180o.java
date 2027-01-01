@@ -18,18 +18,16 @@ import java.util.List;
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
  * Printed Premiere (1995) text, from wiki.swccg.com [[Imperial Pilot]]. As printed, the pilot bonus applies only to a
- * starship
- * he pilots ("any starship he pilots"); the errata ([[Imperial Pilot (PC Errata)]], Players Committee errata (AR 2023
- * Appendix A; date is an upper bound, the first PC errata date is not known)) made it "anything he pilots", so vehicles
- * get it
- * too, which is how the current card (Card1_180) plays. Everything else plays as Card1_180.
+ * starship he pilots ("any starship he pilots"); the errata ([[Imperial Pilot (PC Errata)]], printed text superseded
+ * by the Decipher Glossary Version 2.0 (November 1998)) made it "anything he pilots", so vehicles get it too, which
+ * is how the current card (Card1_180) plays. Everything else plays as Card1_180.
  */
 public class Card1_180o extends Card1_180 {
     public Card1_180o() {
         super();
         setGameText("* Power = 0 when at any site, but adds 2 to power of any starship he pilots.");
         setTextState(new TextState("1_180", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

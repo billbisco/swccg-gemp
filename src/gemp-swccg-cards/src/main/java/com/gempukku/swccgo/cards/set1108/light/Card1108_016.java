@@ -58,7 +58,7 @@ public class Card1108_016 extends AbstractDroid {
 
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && !GameConditions.canSpot(game, self, Filters.Jabba)
-                && GameConditions.isPresentWith(game, self, Filters.R2D2)
+                && GameConditions.isWith(game, self, Filters.R2D2)
                 && GameConditions.isAtLocation(game, self, Filters.Jabbas_Palace_site)
                 && GameConditions.hasHand(game, playerId)
                 && GameConditions.hasReserveDeck(game, playerId)) {

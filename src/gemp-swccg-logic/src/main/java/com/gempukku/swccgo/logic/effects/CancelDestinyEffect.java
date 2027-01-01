@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
@@ -32,9 +33,14 @@ public class CancelDestinyEffect extends AbstractSuccessfulEffect {
                     && drawDestinyEffect.getDrawnDestinyCard() != null
                     && !drawDestinyEffect.mayNotBeCanceledByPlayer(_action.getPerformingPlayer())) {
 
+                // This effect has no type (so no response windows), but required triggers may still react to the cancel
+                for (TriggerAction requiredTrigger : game.getActionsEnvironment().getRequiredBeforeTriggers(this)) {
+                    game.getActionsEnvironment().addActionToStack(requiredTrigger);
+                }
+
                 gameState.sendMessage(_action.getPerformingPlayer() + " cancels " + drawDestinyEffect.getPlayerDrawingDestiny() + "'s "
                         + drawDestinyEffect.getDestinyType().getHumanReadable() + " draw of " + GameUtils.getCardLink(drawDestinyEffect.getDrawnDestinyCard()));
-                drawDestinyEffect.cancelDestiny(false);
+                drawDestinyEffect.cancelDestiny(_action.getPerformingPlayer(), false);
                 // Just-drawn battle destinies never enter the recorded draw list; still count
                 // them toward draw-number checks. Attrition gates use uncanceled remaining draws.
                 if (drawDestinyEffect.getDestinyType() == DestinyType.BATTLE_DESTINY) {

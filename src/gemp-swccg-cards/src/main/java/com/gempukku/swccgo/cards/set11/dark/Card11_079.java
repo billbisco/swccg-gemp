@@ -19,6 +19,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -45,6 +46,7 @@ public class Card11_079 extends AbstractEpicEventDeployable {
     public Card11_079() {
         super(Side.DARK, PlayCardZoneOption.ATTACHED, Title.Boonta_Eve_Podrace, Uniqueness.UNRESTRICTED, ExpansionSet.TATOOINE, Rarity.R);
         setGameText("Deploy on Podrace Arena. Once per game, either player may initiate a Podrace: During your control phase, each player may draw one race destiny. Each player may place any drawn race destiny on their Podracer (or on Podrace Arena if they have none) or in their Used Pile. During any move phase, winner is any player with a race total > 24 and greater than opponent's highest race total. Winner retrieves 6 Force and loser loses 6 Force. Place all race destiny cards in owner's Used Piles and all Podracers are lost.");
+        setForEveryPlayer();
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
     }
 
@@ -77,12 +79,15 @@ public class Card11_079 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                : GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)
                 && !GameConditions.cardHasWhileInPlayDataSet(self)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw race destiny");
+            action.setAskHint(AskHint.MOMENT);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));
@@ -122,11 +127,15 @@ public class Card11_079 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                : game.getGameState().getCurrentPlayerId().equals(self.getOwner())
+                        && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw race destiny");
+            action.setAskHint(AskHint.MOMENT);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));
@@ -142,7 +151,6 @@ public class Card11_079 extends AbstractEpicEventDeployable {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         if(TriggerConditions.isStartOfYourTurn(game, effectResult, self)){
             self.setWhileInPlayData(null);
@@ -155,26 +163,16 @@ public class Card11_079 extends AbstractEpicEventDeployable {
                 && GameConditions.isDuringEitherPlayersPhase(game, Phase.MOVE)) {
             GameState gameState = game.getGameState();
             ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-            float playersRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, playerId);
-            float opponentsRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, opponent);
-            String winner = null;
-            String loser = null;
-            if (playersRaceTotal > 24 && playersRaceTotal > opponentsRaceTotal) {
-                winner = playerId;
-                loser = opponent;
-            }
-            else if (opponentsRaceTotal > 24 && opponentsRaceTotal > playersRaceTotal) {
-                winner = opponent;
-                loser = playerId;
-            }
-            if (winner != null && loser != null) {
+            String winner = modifiersQuerying.getPlayerLeadingPodrace(gameState);
+            if (winner != null && modifiersQuerying.getHighestRaceTotal(gameState, winner) > 24) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setSingletonTrigger(true);
                 action.setText("Finish Podrace");
                 action.setActionMsg(null);
                 // Perform result(s)
-                boolean retrieveForceIntoHand = GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (winner.equals(playerId));
+                boolean retrieveForceIntoHand = gameState.getSeatsInPlay() != null ? GameConditions.isPodraceForceTakenIntoHand(game, self, winner)
+                        : GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (winner.equals(playerId));
                 action.appendEffect(
                         new FinishPodraceEffect(action, 6, 6, retrieveForceIntoHand));
                 return Collections.singletonList(action);

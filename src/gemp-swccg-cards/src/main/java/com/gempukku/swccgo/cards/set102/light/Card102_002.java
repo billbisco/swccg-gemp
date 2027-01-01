@@ -20,7 +20,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card102_002 extends AbstractAlien {
     public Card102_002() {
         super(Side.LIGHT, 1, 4, 2, 2, 3, "Han", Uniqueness.UNIQUE, ExpansionSet.JEDI_PACK, Rarity.PM);
-        setLore("Corellian. Graduated with honors from the Imperial Academy. Dishonorably discharged. Wanders the galaxy building a reputation as a gambler and a hot-shot pilot.");
+        setLore("Corellian. Graduated with honors from the Imperial Academy. Dishonorably discharged. Wanders the galaxy building a reputation as a gambler and hot-shot pilot.");
         addPersona(Persona.HAN);
         addIcons(Icon.PREMIUM, Icon.PILOT);
         addKeywords(Keyword.GAMBLER);

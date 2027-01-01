@@ -1,5 +1,10 @@
 package com.gempukku.swccgo.cards.set1108.dark;
 
+import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromUsedPileEffect;
+import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -26,13 +31,11 @@ import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.RestoreCardToNormalEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.effects.RetrieveCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.UsedInterruptModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToForfeitCardFromTableResult;
-import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -115,17 +118,35 @@ public class Card1108_026 extends AbstractNormalEffect {
             actions.add(capture);
         }
 
-        if (effectResult instanceof DeliveredCaptiveToPrisonResult
-                && playerId.equals(effectResult.getPerformingPlayerId())) {
-            final OptionalGameTextTriggerAction collect = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            collect.setText("Place out of play to take retrieved card into hand");
-            collect.appendCost(
-                    new PlaceCardOutOfPlayFromTableEffect(collect, self));
-            collect.appendEffect(
-                    new RetrieveCardIntoHandEffect(collect, playerId));
+        OptionalGameTextTriggerAction collect = getCollectedBountyAction(playerId, game, effectResult, self, gameTextSourceCardId);
+        if (collect != null) {
             actions.add(collect);
         }
 
         return actions.isEmpty() ? null : actions;
+    }
+
+    /**
+     * "Whenever you collect a bounty, may place that Effect out of play to take a retrieved card into hand": offered
+     * for each card retrieved with an Effect that is a bounty.
+     */
+    public static OptionalGameTextTriggerAction getCollectedBountyAction(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        if (!TriggerConditions.justRetrievedForceUsingCard(game, effectResult, playerId, Keyword.BOUNTY)) {
+            return null;
+        }
+        PhysicalCard bounty = ((RetrieveForceResult) effectResult).getSourceCard();
+        PhysicalCard retrieved = ((RetrieveForceResult) effectResult).getMostRecentCardRetrieved();
+        if (bounty.getBlueprint().getCardCategory() != CardCategory.EFFECT || !bounty.getZone().isInPlay()
+                || retrieved == null || (retrieved.getZone() != Zone.USED_PILE && retrieved.getZone() != Zone.TOP_OF_USED_PILE)) {
+            return null;
+        }
+        OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
+        action.setText("Take " + GameUtils.getFullName(retrieved) + " into hand");
+        action.setActionMsg("Place " + GameUtils.getCardLink(bounty) + " out of play to take " + GameUtils.getCardLink(retrieved) + " into hand");
+        action.appendCost(
+                new PlaceCardOutOfPlayFromTableEffect(action, bounty));
+        action.appendEffect(
+                new TakeCardIntoHandFromUsedPileEffect(action, playerId, retrieved, false));
+        return action;
     }
 }

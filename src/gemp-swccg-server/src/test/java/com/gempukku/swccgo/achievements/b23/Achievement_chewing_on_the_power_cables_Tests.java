@@ -24,7 +24,7 @@ public class Achievement_chewing_on_the_power_cables_Tests {
         assertEquals("Chewing On The Power Cables", row.name());
         assertEquals("Your Mynock attaches to an opponent's starfighter.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

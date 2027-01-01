@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set219.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.MoveAsReactEffect;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -47,6 +48,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
                     "OR If a battle was just initiated where you have three Jawas, choose: " +
                     "Use a magnetic suction tube. " +
                     "OR Each of your Jawas and sandcrawlers there are power and forfeit +1 and immune to attrition for remainder of turn.");
+        addIcon(Icon.VIRTUAL_SET_19);
     }
 
     @Override
@@ -57,11 +59,12 @@ public class Card219_046 extends AbstractUsedInterrupt {
 
         GameTextActionId gameTextActionId = GameTextActionId.UTINNI__DOWNLOAD_OR_MOVE_JAWA;
 
-        final ReactActionOption reactActionOption = new ReactActionOption(self, false, -1, false, null, null, Filters.battleLocation, null, false);
-        final Filter filter = Filters.and(Filters.Jawa, Filters.deployableToTarget(self, Filters.battleLocation, true, false, -1, Filters.Jawa, null, null, null, reactActionOption));
+        final Filter reactLocation = Filters.or(Filters.forceDrainLocation, Filters.battleLocation);
+        final ReactActionOption reactActionOption = new ReactActionOption(self, false, -1, false, null, null, reactLocation, null, false);
+        final Filter filter = Filters.and(Filters.Jawa, Filters.deployableToTarget(self, reactLocation, true, false, -1, Filters.Jawa, null, null, null, reactActionOption));
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if ((TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent))
                 && GameConditions.hasInHandOrDeployableAsIfFromHand(game, playerId, filter)) {
 
@@ -75,7 +78,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new DeployCardToTargetFromHandEffect(action, playerId, filter, Filters.or(Filters.forceDrainLocation, Filters.battleLocation), false, true, -1));
+                                    new DeployCardToTargetFromHandEffect(action, playerId, filter, reactLocation, false, true, -1));
                     }
                     }
             );
@@ -85,7 +88,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
         final Filter yourJawa = Filters.and(Filters.your(playerId), Filters.Jawa);
 
         if ((TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && GameConditions.canTarget(game, self, Filters.and(yourJawa, Filters.canMoveAsReactAsActionFromOtherCard(self, false, -1, false)))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

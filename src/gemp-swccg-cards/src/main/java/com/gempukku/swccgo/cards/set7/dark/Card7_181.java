@@ -40,10 +40,10 @@ import java.util.List;
  */
 public class Card7_181 extends AbstractDroid {
     public Card7_181() {
-        super(Side.DARK, 4, 1, 0, 3, "IM4-099 (Eyeemmfour)", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.F);
+        super(Side.DARK, 4, 1, 0, 3, "IM4-099 (Eyeemmfour)", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.F);
         setManeuver(4);
         setLore("Imperial Mark IV Patrol Droid. Identifies criminal activity and transmits information to local authorities. Monitors random comm signals for illegal activity.");
-        setGameText("Whenever opponent Force drains at same or adjacent site, may deploy up to four troopers there as a 'react'. When IM4 is present with your trooper, Rebels are deploy +2 to same site and opponent may not 'react' to or from same site.");
+        setGameText("Whenever opponent Force drains at same or adjacent site, may deploy up to four troopers there as a 'react.' When IM4 is present with your trooper, Rebels are deploy +2 to same site and opponent may not 'react' to or from same site.");
         addIcons(Icon.SPECIAL_EDITION);
         addModelType(ModelType.PATROL);
     }
@@ -67,7 +67,7 @@ public class Card7_181 extends AbstractDroid {
     }
 
     /**
-     * Caps the Force-drain trooper react at four deployments per Force drain.
+     * Each trooper is a separate 'react' (up to four). Once the Force drain is canceled, no further 'react' to it is possible.
      */
     @Override
     protected List<TriggerAction> getDeployOtherCardsAsReactAction(final String playerId, SwccgGame game, PhysicalCard self) {

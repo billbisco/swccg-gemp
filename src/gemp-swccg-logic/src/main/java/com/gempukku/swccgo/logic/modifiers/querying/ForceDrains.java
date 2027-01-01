@@ -9,6 +9,14 @@ import com.gempukku.swccgo.logic.modifiers.*;
 
 public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Piloting, Prohibited {
 
+    private static boolean isForAnOpponentOf(GameState gameState, Modifier modifier, String playerId) {
+        for (String opponent : gameState.getOpponents(playerId)) {
+            if (modifier.isForPlayer(opponent))
+                return true;
+        }
+        return false;
+    }
+
     default boolean mayForceDrain(GameState gameState, PhysicalCard card) {
         return !getModifiersAffectingCard(gameState, ModifierType.MAY_FORCE_DRAIN, card).isEmpty();
     }
@@ -38,6 +46,9 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
     }
 
     default boolean cantCancelForceDrainAtLocation(GameState gameState, PhysicalCard location, PhysicalCard cardCanceling, String playerCanceling, String playerDraining) {
+        if (hasFlagActive(gameState, ModifierFlag.LEGACY__MAY_CANCEL_FORCE_DRAINS_REGARDLESS_OF_GAME_TEXT, playerCanceling))
+            return false;
+
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_CANCEL_FORCE_DRAIN_AT_LOCATION, location)) {
             if (modifier.cantCancelForceDrain(gameState, query(), playerCanceling, playerDraining))
                 return true;
@@ -124,7 +135,7 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
      * @return the amount of the Force drain
      */
     default float getForceDrainAmount(GameState gameState, PhysicalCard location, String performingPlayerId, ModifierCollector modifierCollector) {
-        Icon icon = (gameState.getSide(performingPlayerId) == Side.DARK) ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
+        Icon icon = (gameState.getSideOfLocation(performingPlayerId, location) == Side.DARK) ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
 
         int result = getIconCount(gameState, location, icon);
         LimitForceDrainBonusesModifier limit = null;
@@ -206,7 +217,7 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
         // Check if opponent's Force drain modifiers are canceled
         if (playerModifying.equals(playerDraining)) {
             for (Modifier modifier : getModifiers(gameState, ModifierType.CANCEL_OPPONENTS_FORCE_DRAIN_MODIFIERS)) {
-                if (modifier.isForPlayer(gameState.getOpponent(playerDraining))) {
+                if (isForAnOpponentOf(gameState, modifier, playerDraining)) {
                     if (modifier.isAffectedTarget(gameState, query(), location)) {
                         return true;
                     }
@@ -220,10 +231,11 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
                 return true;
             }
 
-            // Check if opponent's Force drain bonuses are canceled
+            // Check if opponent's Force drain bonuses are canceled: only bonuses from opponent's cards (Advanced Rulebook,
+            // "Opponent's Force Drain Modifiers"), so a bonus printed on your own location stays
             if (playerModifying.equals(playerDraining)) {
                 for (Modifier modifier : getModifiers(gameState, ModifierType.CANCEL_OPPONENTS_FORCE_DRAIN_BONUSES)) {
-                    if (modifier.isForPlayer(gameState.getOpponent(playerDraining))) {
+                    if (isForAnOpponentOf(gameState, modifier, playerDraining)) {
                         if (modifier.isAffectedTarget(gameState, query(), location)) {
                             return true;
                         }

@@ -31,7 +31,7 @@ public class Achievement_imperial_walkers_on_the_north_ridge_Tests {
         assertEquals("Imperial Walkers On The North Ridge", row.name());
         assertEquals("Your Jedi is Trampled by an opponent.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -21,13 +21,12 @@ import com.gempukku.swccgo.game.PlayCardOption;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.LoseInsertCardEffect;
 import com.gempukku.swccgo.logic.effects.ShuffleReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.MoveCostFromLocationToLocationModifier;
+import com.gempukku.swccgo.logic.modifiers.PassCostModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -45,19 +44,18 @@ import java.util.List;
  */
 public class Card5_122 extends AbstractNormalEffect {
     public Card5_122() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Restricted_Access, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.C);
+        super(Side.DARK, 4, null, Title.Restricted_Access, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.C);
         setLore("In an effort to direct Luke toward Vader, Captain Bewil used his control of hatchways and lift tubes to cut off Luke's support, limiting his options and resources.");
         setGameText("Insert face up in your Reserve Deck. When Effect reaches top it is lost, along with all opponent's 'insert' cards there. Reshuffle. (Immune to Alter.) OR Deploy between two mobile sites. Opponent's characters may pass only if aboard a Lift Tube or opponent uses +1 Force each.");
         addIcons(Icon.CLOUD_CITY);
         addKeywords(Keyword.DEPLOYS_ON_SITE);
-        // Bill ruling: insert mode Immune to Alter; between-sites Effect NOT Immune (see AlwaysOn).
     }
 
     @Override
     protected List<PlayCardOption> getGameTextPlayCardOptions() {
         List<PlayCardOption> playCardOptions = new ArrayList<PlayCardOption>();
         playCardOptions.add(new PlayCardOption(PlayCardOptionId.PLAY_AS_INSERT_CARD, PlayCardZoneOption.YOUR_RESERVE_DECK, "Insert face up in your Reserve Deck"));
-        playCardOptions.add(new PlayCardOption(PlayCardOptionId.PLAY_CARD_OPTION_1, PlayCardZoneOption.ATTACHED, "Deploy between two mobile sites"));
+        playCardOptions.add(new PlayCardOption(PlayCardOptionId.PLAY_CARD_OPTION_1, PlayCardZoneOption.BETWEEN_SITES, "Deploy between two mobile sites"));
         return playCardOptions;
     }
 
@@ -88,11 +86,6 @@ public class Card5_122 extends AbstractNormalEffect {
     }
 
     @Override
-    protected Filter getGameTextValidTargetFilterToRemainAttachedTo(final SwccgGame game, final PhysicalCard self) {
-        return eligibleMobileSite();
-    }
-
-    @Override
     protected List<TargetingEffect> getGameTextTargetCardsWhenDeployedEffects(final Action action, String playerId, SwccgGame game, final PhysicalCard self, PhysicalCard target, PlayCardOption playCardOption) {
         if (playCardOption == null || playCardOption.getId() != PlayCardOptionId.PLAY_CARD_OPTION_1) {
             return null;
@@ -116,44 +109,40 @@ public class Card5_122 extends AbstractNormalEffect {
         final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Reveal 'insert' card");
         action.setActionMsg(null);
-        // Lose this insert card
-        action.appendEffect(new LoseInsertCardEffect(action, self));
-        // Lose all opponent's insert cards still in this Reserve Deck, then reshuffle
+        // Opponent's 'insert' cards are lost along with this one, so none of them is revealed on its own as cards above it leave
+        final List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
+        toLose.add(self);
+        for (PhysicalCard card : game.getGameState().getReserveDeck(playerId, false)) {
+            if (card.isInserted() && opponent.equals(card.getOwner())) {
+                toLose.add(card);
+            }
+        }
         action.appendEffect(
                 new PassthruEffect(action) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        GameState gameState = game.getGameState();
-                        List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
-                        for (PhysicalCard card : gameState.getReserveDeck(playerId, false)) {
-                            if (card.isInserted() && opponent.equals(card.getOwner())) {
-                                toLose.add(card);
-                            }
-                        }
                         for (PhysicalCard card : toLose) {
-                            action.appendEffect(new LoseInsertCardEffect(action, card));
+                            card.setInsertCardRevealed(true);
                         }
-                        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
                     }
                 }
         );
+        for (PhysicalCard card : toLose) {
+            action.appendEffect(new LoseInsertCardEffect(action, card));
+        }
+        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
         return action;
     }
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        // Insert function only — same pattern as Projection Of A Skywalker dual-option Alter immunity.
         modifiers.add(new ImmuneToTitleModifier(self, new PlayCardOptionIdCondition(self, PlayCardOptionId.PLAY_AS_INSERT_CARD), Title.Alter));
         return modifiers;
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        Condition deployedBetweenSites = new PlayCardOptionIdCondition(self, PlayCardOptionId.PLAY_CARD_OPTION_1);
-        Filter siteA = Filters.hasAttached(self);
-        Filter siteB = Filters.targetedByCardOnTableAsTargetId(self, TargetId.EFFECT_TARGET_1);
-        // Opponent's characters not aboard a Lift Tube pay +1 Force to pass between the bounding sites.
         Filter opponentCharactersNotAboardLiftTube = Filters.and(
                 Filters.opponents(self),
                 Filters.character,
@@ -161,9 +150,7 @@ public class Card5_122 extends AbstractNormalEffect {
         );
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MoveCostFromLocationToLocationModifier(self, opponentCharactersNotAboardLiftTube, deployedBetweenSites, 1, siteA, siteB));
-        modifiers.add(new MoveCostFromLocationToLocationModifier(self, opponentCharactersNotAboardLiftTube, deployedBetweenSites, 1, siteB, siteA));
+        modifiers.add(new PassCostModifier(self, opponentCharactersNotAboardLiftTube, 1));
         return modifiers;
     }
-
 }

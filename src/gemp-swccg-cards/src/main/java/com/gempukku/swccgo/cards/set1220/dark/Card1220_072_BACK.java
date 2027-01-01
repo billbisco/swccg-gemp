@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.cards.set1220.dark;
 
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.OnTableEvaluator;
 import com.gempukku.swccgo.common.*;
@@ -45,7 +47,7 @@ public class Card1220_072_BACK extends AbstractObjective {
                         new OnTableEvaluator(self, Filters.and(Filters.Imperial, Filters.at(Filters.Hoth_system))),
                         owner, true),
                 new ForceDrainBonusesMayNotBeCanceledModifier(self,
-                        new UnlessCondition(new ControlsCondition(game.getOpponent(owner), Filters.Hoth_location)),
+                        new NoOpponentCondition(game, owner, each -> new ControlsCondition(each, Filters.Hoth_location)),
                         Filters.your(owner)));
     }
 
@@ -88,11 +90,14 @@ public class Card1220_072_BACK extends AbstractObjective {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game,
             PhysicalCard self, int sourceId) {
         var id = GameTextActionId.LEGACY__IMPERIAL_CONTROL_V__DEPLOY_MARKER;
-        if (!GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (!GameConditions.isOnceDuringYourPhase(game, self, playerId, sourceId, id, Phase.DEPLOY)
                 || !GameConditions.canDeployCardFromReserveDeck(game, playerId, self, id))
             return null;
         var action = new TopLevelGameTextAction(self, playerId, sourceId, id);
         action.setText("Deploy a marker site from Reserve Deck");
+        // Update usage limit(s)
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
         action.appendEffect(new DeployCardFromReserveDeckEffect(action, Filters.marker_site, true));
         return List.of(action);
     }

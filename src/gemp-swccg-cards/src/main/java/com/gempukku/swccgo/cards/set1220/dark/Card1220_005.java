@@ -34,7 +34,7 @@ public class Card1220_005 extends AbstractImperial {
         setLore("Captain of the Imperial Star Destroyer Tyrant. An able leader. Unlike most Imperial officers, he is dedicated to his ship and crew. Finds political maneuvering distasteful.");
         setGameText("Adds 3 to power of any Star Destroyer he pilots. Deploys free aboard Tyrant, and, while aboard, draws one battle destiny if not able to otherwise and your total power here is +1 for each of opponent's starfighters here.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.HOTH);
-        addKeywords(Keyword.CAPTAIN);
+        addKeywords(Keyword.CAPTAIN, Keyword.LEADER);
         setMatchingStarshipFilter(Filters.Tyrant);
     }
 

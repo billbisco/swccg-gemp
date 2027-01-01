@@ -83,7 +83,7 @@ public class Card_1240_050_Tests {
         assertEquals("If your spy here, you may play non-[Virtual Block 3] Interrupts with 'advisor' in title for 1 Force.",
                 card.getLocationDarkSideGameText());
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.DARK_FORCE, Icon.INTERIOR_SITE,
-                Icon.PLANET, Icon.EPISODE_I, Icon.LEGACY_BLOCK_4)));
+                Icon.PLANET, Icon.EPISODE_I, Icon.LEGACY_BLOCK_4, Icon.THEED_PALACE)));
     }
 
     @Test

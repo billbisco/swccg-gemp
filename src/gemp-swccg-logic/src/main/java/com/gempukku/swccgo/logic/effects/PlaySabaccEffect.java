@@ -46,8 +46,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     private Map<Filterable, Integer> _cloneCardPerks;
     private Filterable _stakes;
     private boolean _sabaccInitiated;
-    // Sabacc table mode (swccg-guild/work#89): no stakes cards change hands; the table settles the bet instead.
+    // Sabacc table mode (ticket 89): no stakes cards change hands; the table settles the bet instead.
     private Consumer<SabaccHandResult> _tableHandListener;
+    private com.gempukku.swccgo.logic.sabacc.SabaccHandHook _tableHandHook;
     private String _handWinner;
     private List<SabaccShownCard> _shownPlayers;
     private List<SabaccShownCard> _shownOpponents;
@@ -139,7 +140,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
      * @return this effect
      */
     public PlaySabaccEffect atSabaccTable(Consumer<SabaccHandResult> handListener) {
+        return atSabaccTable(handListener, null);
+    }
+
+    /**
+     * As {@link #atSabaccTable(Consumer)}, with something the house does once both players have finished drawing.
+     * @param handHook called after drawing and before values are chosen and hands revealed, or null
+     * @return this effect
+     */
+    public PlaySabaccEffect atSabaccTable(Consumer<SabaccHandResult> handListener, com.gempukku.swccgo.logic.sabacc.SabaccHandHook handHook) {
         _tableHandListener = handListener;
+        _tableHandHook = handHook;
         return this;
     }
 
@@ -164,6 +175,16 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                     new SendMessageEffect(subAction, "Unable to initiate sabacc since both players cannot draw two cards from Reserve Deck"));
             return subAction;
         }
+
+        // 2a) At a sabacc table the house may stack the shoe before the deal (a scripted table)
+        if (_tableHandListener != null && _tableHandHook != null)
+            subAction.appendEffect(
+                    new PassthruEffect(subAction) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            _tableHandHook.beforeDeal(game, _playerId, _opponent);
+                        }
+                    });
 
         // 2) Start sabacc and each player draws sabacc hand
         subAction.appendEffect(
@@ -375,6 +396,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         if (sabaccState.isSkipToEnd())
                             return;
 
+                        // At a sabacc table the house may act now that drawing is over (Lando's sleight of hand)
+                        if (_tableHandListener != null && _tableHandHook != null)
+                            _tableHandHook.afterDrawing(game, _playerId, _opponent);
+
                         final SubAction chooseCardValuesAction = new SubAction(subAction);
                         chooseCardValuesAction.appendEffect(
                                 new PassthruEffect(chooseCardValuesAction) {
@@ -383,8 +408,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                         final Collection<PhysicalCard> playersSabaccHand = gameState.getSabaccHand(_playerId);
                                         gameState.sendMessage(_playerId + " examines sabacc hand to determine sabacc card values");
 
-                                        // Check if all cards are clone cards (if so, then all cards are 0)
-                                        if (!Filters.canSpot(playersSabaccHand, game, Filters.not(Filters.and(_cloneCards)))) {
+                                        // Check if all cards are clone cards (if so, then all cards are 0, unless they may be used as another value)
+                                        if (!Filters.canSpot(playersSabaccHand, game, Filters.not(Filters.and(_cloneCards)))
+                                                && !mayUseCloneCardsAsNonZeroValue(game, _playerId)) {
                                             for (PhysicalCard sabaccCard : playersSabaccHand) {
                                                 sabaccCard.setSabaccValue(0);
                                             }
@@ -398,7 +424,8 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
 
                                             final SubAction playerChooseCardValuesAction = new SubAction(chooseCardValuesAction);
                                             playerChooseCardValuesAction.appendEffect(
-                                                    new ChooseSabaccValuesEffect(playerChooseCardValuesAction, _playerId, playersCardsWithVariableValue));
+                                                    new ChooseSabaccValuesEffect(playerChooseCardValuesAction, _playerId, playersCardsWithVariableValue,
+                                                            cloneOnlyCards(game, _playerId, playersCardsWithVariableValue)));
                                             chooseCardValuesAction.stackSubAction(playerChooseCardValuesAction);
                                         }
                                     }
@@ -411,8 +438,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                         final Collection<PhysicalCard> opponentsSabaccHand = gameState.getSabaccHand(_opponent);
                                         gameState.sendMessage(_opponent + " examines sabacc hand to determine sabacc card values");
 
-                                        // Check if all cards are clone cards (if so, then all cards are 0)
-                                        if (!Filters.canSpot(opponentsSabaccHand, game, Filters.not(Filters.and(_cloneCards)))) {
+                                        // Check if all cards are clone cards (if so, then all cards are 0, unless they may be used as another value)
+                                        if (!Filters.canSpot(opponentsSabaccHand, game, Filters.not(Filters.and(_cloneCards)))
+                                                && !mayUseCloneCardsAsNonZeroValue(game, _opponent)) {
                                             for (PhysicalCard sabaccCard : opponentsSabaccHand) {
                                                 sabaccCard.setSabaccValue(0);
                                             }
@@ -426,7 +454,8 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
 
                                             final SubAction opponentChooseCardValuesAction = new SubAction(chooseCardValuesAction);
                                             opponentChooseCardValuesAction.appendEffect(
-                                                    new ChooseSabaccValuesEffect(opponentChooseCardValuesAction, _opponent, opponentsCardsWithVariableValue));
+                                                    new ChooseSabaccValuesEffect(opponentChooseCardValuesAction, _opponent, opponentsCardsWithVariableValue,
+                                                            cloneOnlyCards(game, _opponent, opponentsCardsWithVariableValue)));
                                             chooseCardValuesAction.stackSubAction(opponentChooseCardValuesAction);
                                         }
                                     }
@@ -445,6 +474,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         final SabaccState sabaccState = gameState.getSabaccState();
                         if (sabaccState.isSkipToEnd())
                             return;
+
+                        // At a sabacc table the house's last chance to change a card before the reveal (a scripted cheat)
+                        if (_tableHandListener != null && _tableHandHook != null)
+                            _tableHandHook.beforeReveal(game, _playerId, _opponent);
 
                         // Reveal sabacc hands
                         gameState.revealSabaccHands();
@@ -685,6 +718,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
         private SubAction _subAction;
         private String _currentPlayerId;
         private Collection<PhysicalCard> _cardsWithVariableValue;
+        private Collection<PhysicalCard> _cloneOnlyCards;
 
         /**
          * Creates an effect that causes the player to choose the values of each sabacc card that does not have a fixed value.
@@ -692,14 +726,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
          * @param subAction the action
          * @param playerId the sabacc hand owner
          * @param cardsWithVariableValue the sabacc cards with variable values
+         * @param cloneOnlyCards those of them that can only be clone cards (offered last, see {@link #cardsToOfferNow})
          */
-        public ChooseSabaccValuesEffect(SubAction subAction, String playerId, Collection<PhysicalCard> cardsWithVariableValue) {
+        public ChooseSabaccValuesEffect(SubAction subAction, String playerId, Collection<PhysicalCard> cardsWithVariableValue,
+                                        Collection<PhysicalCard> cloneOnlyCards) {
             // Only prompt for cards that still need a value. Once a value is set, do not re-offer that card
-            // (avoids Done-button confusion and bot infinite reassignment loops).
-            super(subAction, playerId, playerId, 1, 1, false, Filters.in(cardsStillNeedingSabaccValue(cardsWithVariableValue)));
+            // (avoids Done-button confusion and bot infinite reassignment loops). Wild cards come before clone cards.
+            super(subAction, playerId, playerId, 1, 1, false, Filters.in(cardsToOfferNow(cardsWithVariableValue, cloneOnlyCards)));
             _subAction = subAction;
             _currentPlayerId = playerId;
             _cardsWithVariableValue = cardsWithVariableValue;
+            _cloneOnlyCards = cloneOnlyCards;
         }
 
         @Override
@@ -734,7 +771,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                                     selectedCard.setSabaccValue(result);
 
                                                                     // Choose next card
-                                                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
                                                                 }
                                                             }
                                                     ));
@@ -749,7 +786,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                             selectedCard.setSabaccValue(game.getModifiersQuerying().getDestiny(game.getGameState(), selectedCard));
 
                                                             // Choose next card
-                                                            appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                                            appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
 
                                                         }
                                                     }
@@ -770,7 +807,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             selectedCard.setSabaccValue(result);
 
                                             // Choose next card
-                                            appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                            appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
                                         }
                                     }
                             ));
@@ -788,10 +825,16 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                 selectedCard.setSabaccValue(optionalCloneValue);
 
                                                 // Choose next card
-                                                appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                                appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
                                             }
                                             @Override
                                             protected void no() {
+                                                // With only clone cards in hand there is no value to clone, so the card is 0
+                                                if (!Filters.canSpot(game.getGameState().getSabaccHand(_currentPlayerId), game, Filters.not(Filters.and(_cloneCards)))) {
+                                                    selectedCard.setSabaccValue(0);
+                                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
+                                                    return;
+                                                }
                                                 // Ask player to choose another card to clone its value
                                                 chooseValueSubAction.appendEffect(
                                                         new ChooseCardsFromSabaccHandOrFromTableEffect(chooseValueSubAction, _currentPlayerId, _currentPlayerId, 1, 1, false,
@@ -800,10 +843,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                             @Override
                                                             protected void cardsSelected(final SwccgGame game, Collection<PhysicalCard> nonCloneSelectedCards) {
                                                                 PhysicalCard selectedNonClone = nonCloneSelectedCards.iterator().next();
-                                                                selectedCard.setSabaccCardCloned(selectedNonClone);
+                                                                cloneSabaccValue(game, selectedCard, selectedNonClone);
 
                                                                 // Choose next card
-                                                                appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                                                appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
                                                             }
                                                             @Override
                                                             public String getChoiceText(int numCardsToChoose) {
@@ -824,10 +867,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                     @Override
                                     protected void cardsSelected(final SwccgGame game, Collection<PhysicalCard> nonCloneSelectedCards) {
                                         PhysicalCard selectedNonClone = nonCloneSelectedCards.iterator().next();
-                                        selectedCard.setSabaccCardCloned(selectedNonClone);
+                                        cloneSabaccValue(game, selectedCard, selectedNonClone);
 
                                         // Choose next card
-                                        appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                        appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
                                     }
                                     @Override
                                     public String getChoiceText(int numCardsToChoose) {
@@ -846,7 +889,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                     selectedCard.setSabaccValue(game.getModifiersQuerying().getDestiny(game.getGameState(), selectedCard));
 
                                     // Choose next card
-                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue, _cloneOnlyCards);
 
                                 }
                             }
@@ -857,21 +900,47 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
         }
 
         /**
+         * Makes the clone card take on the value of the other card. A card on table (e.g. Devaronian) is not in a
+         * sabacc hand, so its value is its destiny number.
+         */
+        private void cloneSabaccValue(SwccgGame game, PhysicalCard cloneCard, PhysicalCard clonedCard) {
+            if (!Filters.inSabaccHand(_currentPlayerId).accepts(game, clonedCard)) {
+                clonedCard.setSabaccValue(game.getModifiersQuerying().getDestiny(game.getGameState(), clonedCard));
+            }
+            cloneCard.setSabaccCardCloned(clonedCard);
+        }
+
+        /**
          * Continues prompting only while clone/wild (variable) cards still need a sabacc value.
          * When every card has a value, play continues automatically — no Done click required.
          */
-        private void appendChooseNextSabaccValueIfNeeded(SubAction subAction, String playerId, Collection<PhysicalCard> cardsWithVariableValue) {
+        private void appendChooseNextSabaccValueIfNeeded(SubAction subAction, String playerId, Collection<PhysicalCard> cardsWithVariableValue,
+                                                         Collection<PhysicalCard> cloneOnlyCards) {
             if (!cardsStillNeedingSabaccValue(cardsWithVariableValue).isEmpty()) {
                 subAction.appendEffect(
-                        new ChooseSabaccValuesEffect(subAction, playerId, cardsWithVariableValue));
+                        new ChooseSabaccValuesEffect(subAction, playerId, cardsWithVariableValue, cloneOnlyCards));
             }
+        }
+
+        /**
+         * The cards to offer now: wild cards (and other cards still needing a value) first, clone cards only once those
+         * all have a value. A clone copies its card's value as it stands, so cloning a wild card that has no value yet
+         * would leave the clone without one too (ticket 89).
+         */
+        static List<PhysicalCard> cardsToOfferNow(Collection<PhysicalCard> cardsWithVariableValue, Collection<PhysicalCard> cloneOnlyCards) {
+            List<PhysicalCard> unset = cardsStillNeedingSabaccValue(cardsWithVariableValue);
+            List<PhysicalCard> first = new ArrayList<PhysicalCard>();
+            for (PhysicalCard card : unset)
+                if (cloneOnlyCards == null || !cloneOnlyCards.contains(card))
+                    first.add(card);
+            return first.isEmpty() ? unset : first;
         }
 
         /**
          * Cards among the variable sabacc cards that still need a value assigned.
          */
-        private static java.util.List<PhysicalCard> cardsStillNeedingSabaccValue(Collection<PhysicalCard> cardsWithVariableValue) {
-            java.util.List<PhysicalCard> unset = new java.util.ArrayList<PhysicalCard>();
+        private static List<PhysicalCard> cardsStillNeedingSabaccValue(Collection<PhysicalCard> cardsWithVariableValue) {
+            List<PhysicalCard> unset = new ArrayList<PhysicalCard>();
             for (PhysicalCard card : cardsWithVariableValue) {
                 if (card.getSabaccValue() == -1) {
                     unset.add(card);
@@ -1025,6 +1094,16 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
      * @param playerId the player
      * @return additional wild card filter
      */
+    /**
+     * The variable cards in a hand that can only be clone cards: clone cards that are not also wild (or wild by a
+     * perk) for this player, as the value step treats them (wild comes first there).
+     */
+    private Collection<PhysicalCard> cloneOnlyCards(SwccgGame game, String playerId, Collection<PhysicalCard> cardsWithVariableValue) {
+        Filterable wild = playerId.equals(_playerId) ? _wildCardsForPlayer : _wildCardsForOpponent;
+        return Filters.filter(cardsWithVariableValue, game,
+                Filters.and(_cloneCards, Filters.not(Filters.or(wild, getWildCardsFilterAsPerk(game, playerId)))));
+    }
+
     private Filterable getWildCardsFilterAsPerk(SwccgGame game, String playerId) {
         if (!game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, playerId)) {
             // At a sabacc table both players play by the Interrupt's rules, perks included, whoever is seated
@@ -1039,6 +1118,14 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
             }
         }
         return Filters.none;
+    }
+
+    /**
+     * Determines if the player's sabacc character may use clone cards as a value above 0 (a gambler or Jabba, as 4's).
+     */
+    private boolean mayUseCloneCardsAsNonZeroValue(SwccgGame game, String playerId) {
+        Integer cloneValue = getCloneCardValueAsPerk(game, playerId);
+        return cloneValue != null && cloneValue > 0;
     }
 
     /**

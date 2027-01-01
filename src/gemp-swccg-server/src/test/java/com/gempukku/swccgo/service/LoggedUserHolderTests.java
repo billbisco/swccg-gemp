@@ -30,6 +30,11 @@ public class LoggedUserHolderTests {
         String c = holder.logUser("Carol");
         holder.setLastAccessForTest(a, now - 11 * 60 * 1000);
         holder.setLastAccessForTest(b, now - 11 * 60 * 1000);
+        assertEquals(0, holder.expireSessions(now), "eleven minutes is still signed in");
+
+        long dayAgo = now - 25L * 60 * 60 * 1000;
+        holder.setLastAccessForTest(a, dayAgo);
+        holder.setLastAccessForTest(b, dayAgo);
 
         assertEquals(2, holder.expireSessions(now));
         assertNull(holder.getLoggedUser(a));
@@ -80,6 +85,8 @@ public class LoggedUserHolderTests {
         long now = System.currentTimeMillis();
         String s = holder.logUser("Finn", "tok", "sid-C");
         holder.setLastAccessForTest(s, now - 11 * 60 * 1000);
+        assertEquals(0, holder.expireSessions(now), "eleven minutes keeps the token");
+        holder.setLastAccessForTest(s, now - 25L * 60 * 60 * 1000);
         assertEquals(1, holder.expireSessions(now));
         assertNull(holder.getIdToken(s));
         assertEquals(0, holder.forceLogoutSid("sid-C"));

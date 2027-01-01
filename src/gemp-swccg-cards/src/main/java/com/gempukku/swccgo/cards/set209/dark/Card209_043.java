@@ -73,6 +73,7 @@ public class Card209_043 extends AbstractNormalEffect {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Emperor, Filters.on(Title.Coruscant)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw top card of Force Pile");
             action.setActionMsg("Draw top card of Force Pile");
 

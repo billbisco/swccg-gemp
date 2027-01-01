@@ -7,6 +7,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier to prohibit a specified card pile from being searched using a previously failed search function.
  */
@@ -41,5 +43,10 @@ public class CantSearchCardPileModifier extends AbstractModifier {
                                                      Zone cardPile, String cardPileOwner, GameTextActionId gameTextActionId) {
         return playerId.equals(_playerId) && cardPile == _cardPile && cardPileOwner.equals(_cardPileOwner)
                 && gameTextActionId == _gameTextActionId;
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _cardPileOwner);
     }
 }

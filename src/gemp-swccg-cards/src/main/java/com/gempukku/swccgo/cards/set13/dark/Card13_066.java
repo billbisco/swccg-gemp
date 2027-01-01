@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -61,6 +62,7 @@ public class Card13_066 extends AbstractDefensiveShield {
 
                 OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Stack " + GameUtils.getFullName(sourceCard) + " here");
+                action.setAskHint(AskHint.GAIN);
                 action.setActionMsg("Stack " + GameUtils.getCardLink(sourceCard) + " on " + GameUtils.getCardLink(self));
                 // Perform result(s)
                 action.appendEffect(

@@ -137,4 +137,19 @@ public class Card_1250_019_Tests {
         var scn = onSenator("bossk", false, Phase.CONTROL);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "Make opponent lose 1 Force"));
     }
+
+    @Test
+    public void NuteGunraysBountyForceLossIsNotOptionalWhenOwnerPassesTheControlPhase() {
+        var scn = onSenator("bossk", false, Phase.MOVE);
+        capture(scn);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int life = scn.GetLSLifeForceRemaining();
+        scn.DSPass();
+        scn.LSPass();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSForceLossPayment());
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(life - 1, scn.GetLSLifeForceRemaining());
+    }
 }

@@ -23,7 +23,7 @@ public class Achievement_im_getting_good_at_this_Tests {
         assertEquals("I'm Getting Good At This", row.name());
         assertEquals("You play 5 different Interrupts in one turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

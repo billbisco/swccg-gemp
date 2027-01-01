@@ -54,7 +54,7 @@ public class Card3_124 extends AbstractLostInterrupt {
                     && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, numCharacters)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
-                action.setText("Make " + numCharacters + "characters lost");
+                action.setText("Make " + numCharacters + " characters lost");
                 action.addAnimationGroup(characters);
                 // Pay cost(s)
                 action.appendCost(

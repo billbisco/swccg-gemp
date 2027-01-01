@@ -29,7 +29,7 @@ import java.util.List;
 public class Card3_092 extends AbstractImperial {
     public Card3_092() {
         super(Side.DARK, 2, 3, 2, 2, 3, "Snowtrooper Officer", Uniqueness.RESTRICTED_3, ExpansionSet.HOTH, Rarity.C1);
-        setLore("Elite snowtrooper offers, like all Imperial Army officers, are well versed in Rebel tactics. They serve as infantry liaisons to AT-ATs.");
+        setLore("Elite snowtrooper officers, like all Imperial Army officers, are well versed in Rebel tactics. They serve as infantry liaisons to AT-ATs.");
         setGameText("Deploy only on Hoth, but may move elsewhere. Snowtroopers are deploy -1 to same site. Your troopers may move to same Hoth site as a 'react.'");
         addIcons(Icon.HOTH, Icon.WARRIOR);
         addKeywords(Keyword.SNOWTROOPER);

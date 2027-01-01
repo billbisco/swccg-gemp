@@ -2,9 +2,12 @@ package com.gempukku.swccgo.game.state;
 
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.modifiers.ExcludedFromBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -29,15 +32,28 @@ import java.util.Set;
 public class BattleState implements Snapshotable<BattleState> {
     private SwccgGame _game;
     private String _playerInitiatedBattle;
+    private String _darkPlayer;
+    private String _lightPlayer;
+    private BattleSides _sides;
+    /** For the page: who is asked for their side now, and who of the side has acted or passed before. */
+    private String _asked;
+    private final Set<String> _acted = new HashSet<String>();
+    private final Set<String> _passed = new HashSet<String>();
     private PhysicalCard _location;
     private boolean _isLocalTrouble;
     private boolean _isBesieged;
+    // The captured starship, if a Besieged battle is fought aboard a starship and not at a site; otherwise null
+    private PhysicalCard _besiegedAboard;
+    // Only set while isBattleAt evaluates a location filter; never part of a snapshot
+    private boolean _locationCountsAsSite;
     private Set<PhysicalCard> _localTroubleParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _besiegedParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _darkCardsParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _lightCardsParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _darkCardsParticipantsWhenResultDetermined = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _lightCardsParticipantsWhenResultDetermined = new HashSet<PhysicalCard>();
+    private String _playerToTakeFirstWeaponsSegmentActions;
+    private boolean _takingFirstTwoWeaponsSegmentActions;
     private boolean _battleStarted;
     private boolean _reachedPowerSegment;
     private boolean _baseAttritionCalculated;
@@ -46,7 +62,7 @@ public class BattleState implements Snapshotable<BattleState> {
     private boolean _endDuringPowerSegment;
     private String _winner;
     private String _loser;
-    /** Total ability of each player's participating characters when the winner was set. swccg-guild/work#1578. */
+    /** Total ability of each player's participating characters when the winner was set. ticket 1578. */
     private Map<String, Float> _abilityWhenResultDetermined = new HashMap<String, Float>();
     /** Identity set. Leaving the table assigns a new card id before the forfeit result is emitted. */
     private Set<PhysicalCard> _forfeitedToAttrition = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
@@ -73,6 +89,11 @@ public class BattleState implements Snapshotable<BattleState> {
     private Map<String, Boolean> _allBattleDamageSatisfied = new HashMap<String, Boolean>();
     private Map<String, Float> _baseAttrition = new HashMap<String, Float>();
     private Map<String, Float> _totalAttrition = new HashMap<String, Float>();
+    /** Who drew battle destiny for the ability of their side. */
+    private Set<String> _drewForAbility = new HashSet<String>();
+    /** Who drew "if unable to otherwise" in place of all other battle destiny of their side. */
+    private Set<String> _drewInstead = new HashSet<String>();
+    private Map<String, Integer> _battleDestinyDrawnBy = new HashMap<String, Integer>();
     private Map<String, Float> _attritionSatisfied = new HashMap<String, Float>();
     private Map<String, Boolean> _allAttritionSatisfied = new HashMap<String, Boolean>();
     private BattleDamageSegmentAction.ChooseCardToLoseOrForfeitEffect _currentLostOrForfeitEffect;
@@ -82,12 +103,12 @@ public class BattleState implements Snapshotable<BattleState> {
      * This does not inspect forfeit eligibility, which may itself depend on this result.
      */
     public boolean isAttritionIgnorable(SwccgGame game, String player) {
-        if (getAttritionRemaining(game, player) <= 0) {
-            return false;
-        }
+        return getAttritionRemaining(game, player) > 0 && areAllCardsImmune(game, player, getAttritionTotal(game, player));
+    }
+
+    private boolean areAllCardsImmune(SwccgGame game, String player, float totalAttrition) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        float totalAttrition = getAttritionTotal(game, player);
         Collection<PhysicalCard> cardsInBattle = Filters.filterActive(game, null,
                 Filters.and(Filters.owner(player), Filters.participatingInBattle));
         for (PhysicalCard card : cardsInBattle) {
@@ -124,9 +145,16 @@ public class BattleState implements Snapshotable<BattleState> {
         // Set each field
         snapshot._game = _game;
         snapshot._playerInitiatedBattle = _playerInitiatedBattle;
+        snapshot._darkPlayer = _darkPlayer;
+        snapshot._lightPlayer = _lightPlayer;
+        snapshot._sides = snapshotData.getDataForSnapshot(_sides);
+        snapshot._asked = _asked;
+        snapshot._acted.addAll(_acted);
+        snapshot._passed.addAll(_passed);
         snapshot._location = snapshotData.getDataForSnapshot(_location);
         snapshot._isLocalTrouble = _isLocalTrouble;
         snapshot._isBesieged = _isBesieged;
+        snapshot._besiegedAboard = snapshotData.getDataForSnapshot(_besiegedAboard);
         for (PhysicalCard card : _localTroubleParticipants) {
             snapshot._localTroubleParticipants.add(snapshotData.getDataForSnapshot(card));
         }
@@ -145,6 +173,8 @@ public class BattleState implements Snapshotable<BattleState> {
         for (PhysicalCard card : _lightCardsParticipantsWhenResultDetermined) {
             snapshot._lightCardsParticipantsWhenResultDetermined.add(snapshotData.getDataForSnapshot(card));
         }
+        snapshot._playerToTakeFirstWeaponsSegmentActions = _playerToTakeFirstWeaponsSegmentActions;
+        snapshot._takingFirstTwoWeaponsSegmentActions = _takingFirstTwoWeaponsSegmentActions;
         snapshot._battleStarted = _battleStarted;
         snapshot._reachedPowerSegment = _reachedPowerSegment;
         if (_reachedPowerSegment) {
@@ -187,6 +217,9 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._destinyDrawsToAttritionMade.putAll(_destinyDrawsToAttritionMade);
         snapshot._takesNoBattleDamage.putAll(_takesNoBattleDamage);
         snapshot._baseBattleDamage.putAll(_baseBattleDamage);
+        snapshot._drewForAbility.addAll(_drewForAbility);
+        snapshot._drewInstead.addAll(_drewInstead);
+        snapshot._battleDestinyDrawnBy.putAll(_battleDestinyDrawnBy);
         snapshot._battleDamageSatisfied.putAll(_battleDamageSatisfied);
         snapshot._forceLostToBattleDamage.putAll(_forceLostToBattleDamage);
         snapshot._allBattleDamageSatisfied.putAll(_allBattleDamageSatisfied);
@@ -206,13 +239,140 @@ public class BattleState implements Snapshotable<BattleState> {
     public BattleState(SwccgGame game, String playerId, PhysicalCard location, boolean isLocalTrouble, boolean isBesieged) {
         _game = game;
         _playerInitiatedBattle = playerId;
+        _darkPlayer = game.getDarkPlayer();
+        _lightPlayer = game.getLightPlayer();
         _location = location;
         _isLocalTrouble = isLocalTrouble;
         _isBesieged = isBesieged;
+        if (game.getGameState().getSeatsInPlay() != null)
+            setSides(new BattleSides(playerId, Collections.singletonList(game.getOpponent(playerId))));
+    }
+
+    /** Who fights whom when the game has more than two players; null in a game for two. */
+    public BattleSides getSides() {
+        return _sides;
+    }
+
+    /**
+     * Notes who is asked for their side: in the weapons segment, for battle destiny, or to forfeit. Only shown, never used
+     * by the rules.
+     * @param playerId the player, or null when that part of the battle is over
+     */
+    public void setAsked(String playerId, Collection<String> acted, Collection<String> passed) {
+        _asked = playerId;
+        _acted.clear();
+        _acted.addAll(acted);
+        _passed.clear();
+        _passed.addAll(passed);
+    }
+
+    public String getAsked() {
+        return _asked;
+    }
+
+    public boolean hasActed(String playerId) {
+        return _acted.contains(playerId);
+    }
+
+    public boolean hasPassed(String playerId) {
+        return _passed.contains(playerId);
+    }
+
+    /** Before the first card is added. */
+    public void setSides(BattleSides sides) {
+        _sides = sides;
+        boolean darkAttacks = _game.getGameState().getSide(sides.getAttacker()) == Side.DARK;
+        _darkPlayer = darkAttacks ? sides.getAttacker() : sides.getDefenders().get(0);
+        _lightPlayer = darkAttacks ? sides.getDefenders().get(0) : sides.getAttacker();
+    }
+
+    /**
+     * Total power, destiny, attrition and the result belong to a side. They are kept under the name of the player who came
+     * in first on it; with two players that is the player.
+     */
+    private String side(String playerId) {
+        return _sides == null ? playerId : _sides.getSideKey(playerId);
+    }
+
+    private String otherSide(SwccgGame game, String playerId) {
+        return _sides == null || !_sides.isIn(playerId) ? game.getOpponent(playerId) : side(_sides.enemiesOf(playerId).get(0));
+    }
+
+    /** Nobody else on this player's side: every value of the side is this player's. */
+    private boolean isAlone(String playerId) {
+        return _sides == null || _sides.alliesOf(playerId).isEmpty();
+    }
+
+    private Collection<PhysicalCard> onSideOf(String playerId, Collection<PhysicalCard> darkCards, Collection<PhysicalCard> lightCards) {
+        if (_sides != null && !_sides.isIn(playerId))
+            return Collections.emptyList();
+        return side(_darkPlayer).equals(side(playerId)) ? darkCards : lightCards;
+    }
+
+    private Collection<PhysicalCard> of(String playerId, Collection<PhysicalCard> cardsOfSide) {
+        if (isAlone(playerId))
+            return cardsOfSide;
+        List<PhysicalCard> own = new ArrayList<PhysicalCard>(cardsOfSide);
+        own.removeIf(card -> !card.getOwner().equals(playerId));
+        return own;
+    }
+
+    /** The cards of everybody on this player's side. */
+    public Collection<PhysicalCard> getCardsParticipatingOnSide(String playerId) {
+        return onSideOf(playerId, _darkCardsParticipants, _lightCardsParticipants);
+    }
+
+    public Collection<PhysicalCard> getCardsParticipatingOnSideWhenResultDetermined(String playerId) {
+        return onSideOf(playerId, _darkCardsParticipantsWhenResultDetermined, _lightCardsParticipantsWhenResultDetermined);
+    }
+
+    /** Who draws for this player's side, one after the other: whoever still has a card in the battle and is not leaving the game. */
+    public List<String> getAskingOrder(String playerId) {
+        if (isAlone(playerId))
+            return Collections.singletonList(playerId);
+        List<String> players = new ArrayList<String>(_sides.getAskingOrder(playerId));
+        players.removeIf(player -> !_game.getGameState().getSeatsInPlay().isIn(player) || getCardsParticipating(player).isEmpty());
+        return players.isEmpty() ? _sides.getAskingOrder(playerId) : players;
     }
 
     public String getPlayerInitiatedBattle() {
         return _playerInitiatedBattle;
+    }
+
+    /**
+     * Sets the player to take the first (or first two) weapons segment actions. Replaces any earlier player set, so the
+     * most recent card to resolve determines who goes first.
+     * @param playerId the player
+     * @param firstTwo true if the player takes the first two actions, otherwise false
+     */
+    public void setPlayerToTakeFirstWeaponsSegmentActions(String playerId, boolean firstTwo) {
+        _playerToTakeFirstWeaponsSegmentActions = playerId;
+        _takingFirstTwoWeaponsSegmentActions = firstTwo;
+    }
+
+    /**
+     * Gets the player a card caused to take the first weapons segment action.
+     * @return the player, or null if no card did so
+     */
+    public String getPlayerToTakeFirstWeaponsSegmentActions() {
+        return _playerToTakeFirstWeaponsSegmentActions;
+    }
+
+    /**
+     * Determines if a card caused the player to take the first two weapons segment actions.
+     * @param playerId the player
+     * @return true or false
+     */
+    public boolean isTakingFirstTwoWeaponsSegmentActions(String playerId) {
+        return _takingFirstTwoWeaponsSegmentActions && playerId.equals(_playerToTakeFirstWeaponsSegmentActions);
+    }
+
+    public String getDarkPlayer() {
+        return _darkPlayer;
+    }
+
+    public String getLightPlayer() {
+        return _lightPlayer;
     }
 
     public PhysicalCard getBattleLocation() {
@@ -228,10 +388,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public Collection<PhysicalCard> getCardsParticipating(String playerId) {
-        if (_game.getDarkPlayer().equals(playerId))
-            return _darkCardsParticipants;
-        else
-            return _lightCardsParticipants;
+        return of(playerId, getCardsParticipatingOnSide(playerId));
     }
 
     public Collection<PhysicalCard> getAllCardsParticipating() {
@@ -242,10 +399,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public Collection<PhysicalCard> getCardsParticipatingWhenResultDetermined(String playerId) {
-        if (_game.getDarkPlayer().equals(playerId))
-            return _darkCardsParticipantsWhenResultDetermined;
-        else
-            return _lightCardsParticipantsWhenResultDetermined;
+        return of(playerId, getCardsParticipatingOnSideWhenResultDetermined(playerId));
     }
 
     public Collection<PhysicalCard> getAllCardsParticipatingWhenResultDetermined() {
@@ -297,24 +451,53 @@ public class BattleState implements Snapshotable<BattleState> {
         return true;
     }
 
+    public void setBesiegedAboard(PhysicalCard capturedStarship) {
+        _besiegedAboard = capturedStarship;
+    }
+
+    public PhysicalCard getBesiegedAboard() {
+        return _besiegedAboard;
+    }
+
+    /**
+     * Determines if the battle is at a location accepted by the filter. A Besieged battle fought aboard a starship is
+     * recorded at the system the starship is at, but is fought "as if present together at a site": for this question
+     * its location is a site and not a system.
+     */
+    public boolean isBattleAt(SwccgGame game, PhysicalCard location, Filter locationFilter) {
+        if (_besiegedAboard == null)
+            return locationFilter.accepts(game, location);
+
+        _locationCountsAsSite = true;
+        try {
+            return locationFilter.accepts(game, location);
+        } finally {
+            _locationCountsAsSite = false;
+        }
+    }
+
+    public boolean countsAsSite(PhysicalCard location) {
+        return _locationCountsAsSite && location.getCardId() == _location.getCardId();
+    }
+
+    public Collection<PhysicalCard> getBesiegedParticipants() {
+        return Collections.unmodifiableCollection(_besiegedParticipants);
+    }
+
     public void setBesiegedParticipants(Collection<PhysicalCard> cards) {
         _besiegedParticipants.addAll(cards);
     }
 
     public void addParticipant(GameState gameState, PhysicalCard card) {
-        if (card.getOwner().equals(gameState.getDarkPlayer()))
-            _darkCardsParticipants.add(card);
-        else
-            _lightCardsParticipants.add(card);
+        // With more than two players others may have cards here
+        if (_sides == null ? !card.getOwner().equals(_darkPlayer) && !card.getOwner().equals(_lightPlayer) : !_sides.isIn(card.getOwner()))
+            return;
+        getCardsParticipatingOnSide(card.getOwner()).add(card);
     }
 
     public void addParticipants(GameState gameState, Collection<PhysicalCard> cards) {
-        for (PhysicalCard card : cards) {
-            if (card.getOwner().equals(gameState.getDarkPlayer()))
-                _darkCardsParticipants.add(card);
-            else
-                _lightCardsParticipants.add(card);
-        }
+        for (PhysicalCard card : cards)
+            addParticipant(gameState, card);
     }
 
     public void removeParticipant(GameState gameState, PhysicalCard card) {
@@ -363,10 +546,12 @@ public class BattleState implements Snapshotable<BattleState> {
 
         for (PhysicalCard currentParticipant : currentParticipants) {
             if (!previousParticipants.contains(currentParticipant)) {
-                // Only add participants if not reached power segment and card has not already participated in a battle,
+                // Only add participants if not reached power segment and card has not already participated in a battle
+                // (except a device or weapon that returns to this battle, e.g. on another character),
                 // otherwise set card as excluded from battle
                 if (!_reachedPowerSegment &&
-                        !modifiersQuerying.hasParticipatedInBattle(currentParticipant)) {
+                        (!modifiersQuerying.hasParticipatedInBattle(currentParticipant)
+                                || Filters.or(Filters.device, Filters.weapon).accepts(game, currentParticipant))) {
 
                     modifiersQuerying.participatedInBattle(currentParticipant, _location);
                     gameState.addCardToBattleGroup(currentParticipant);
@@ -385,8 +570,12 @@ public class BattleState implements Snapshotable<BattleState> {
         // via a react) never enter currentParticipants, so the exclude modifier above never applied.
         // Apply ExcludedFromBattleModifier so getCardState returns INACTIVE for the rest of the battle.
         // Do not mark them inactive before they arrive — react itself must still be legal.
+        // In a Besieged battle the cards at the site that are not in it (e.g. a tractor beam holding the starship) stay active.
         Collection<PhysicalCard> presentButIneligible;
-        if (_isLocalTrouble) {
+        if (_isBesieged) {
+            presentButIneligible = Collections.emptyList();
+        }
+        else if (_isLocalTrouble) {
             presentButIneligible = Filters.filterActive(game, null, Filters.and(
                     Filters.initiallyParticipatesInBattle(_location),
                     Filters.in(_localTroubleParticipants),
@@ -475,11 +664,20 @@ public class BattleState implements Snapshotable<BattleState> {
             return dsHasCharacter && lsHasCharacter;
         }
 
+        if (_sides != null)
+            return _sides.getAttackers().stream().anyMatch(player -> canFight(game, player, Filters.mayInitiateBattle))
+                    && _sides.getDefenders().stream().anyMatch(player -> canFight(game, player, Filters.mayBeBattled));
+
         boolean foundMayInitiateBattle = Filters.canSpot(game, null, Filters.and(Filters.owner(_playerInitiatedBattle), Filters.mayInitiateBattle, Filters.canParticipateInBattleAt(_location, _playerInitiatedBattle)));
         boolean foundMayBeBattled = Filters.canSpot(game, null, Filters.and(Filters.owner(game.getOpponent(_playerInitiatedBattle)), Filters.mayBeBattled, Filters.canParticipateInBattleAt(_location, _playerInitiatedBattle)));
 
         return (foundMayInitiateBattle || game.getModifiersQuerying().hasPresenceAt(game.getGameState(), _playerInitiatedBattle, _location, true, _playerInitiatedBattle, null))
                 && (foundMayBeBattled || game.getModifiersQuerying().hasPresenceAt(game.getGameState(), game.getOpponent(_playerInitiatedBattle), _location, true, _playerInitiatedBattle, null));
+    }
+
+    private boolean canFight(SwccgGame game, String playerId, Filter withoutPresence) {
+        return Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), withoutPresence, Filters.canParticipateInBattleAt(_location, _playerInitiatedBattle)))
+                || game.getModifiersQuerying().hasPresenceAt(game.getGameState(), playerId, _location, true, _playerInitiatedBattle, null);
     }
 
     public void endDuringPowerSegment() {
@@ -515,20 +713,20 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void setWinner(String winner) {
-        _winner = winner;
+        _winner = side(winner);
     }
 
     public void setLoser(String loser) {
-        _loser = loser;
+        _loser = side(loser);
     }
 
     public void setAbilityWhenResultDetermined(String playerId, float ability) {
-        _abilityWhenResultDetermined.put(playerId, ability);
+        _abilityWhenResultDetermined.put(side(playerId), ability);
     }
 
     /** Null when the winner was never determined. */
     public Float getAbilityWhenResultDetermined(String playerId) {
-        return _abilityWhenResultDetermined.get(playerId);
+        return _abilityWhenResultDetermined.get(side(playerId));
     }
 
     public void noteForfeitedToAttrition(PhysicalCard card) {
@@ -541,14 +739,15 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public boolean isWinner(String playerId) {
-        return (_winner != null && _winner.equals(playerId));
+        return (_winner != null && _winner.equals(side(playerId)));
     }
 
     public boolean isLoser(String playerId) {
-        return (_loser != null && _loser.equals(playerId));
+        return (_loser != null && _loser.equals(side(playerId)));
     }
 
     public void increaseTotalDestinyToPowerOnly(String player, float destiny, int numDraws) {
+        player = side(player);
         final Float previousValue = _totalDestinyToPowerOnly.get(player);
         if (previousValue==null)
             _totalDestinyToPowerOnly.put(player, destiny);
@@ -563,6 +762,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public float getTotalDestinyToPowerOnly(String player) {
+        player = side(player);
         final Float value = _totalDestinyToPowerOnly.get(player);
         if (value==null)
             return 0;
@@ -571,6 +771,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public int getNumDestinyToTotalPowerDrawn(String player) {
+        player = side(player);
         final Integer value = _destinyDrawsToPowerMade.get(player);
         if (value==null)
             return 0;
@@ -591,6 +792,8 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseTotalBattleDestinyFromDraws(String player, List<PhysicalCard> destinyCardDraws, List<Boolean> destinyDrawCancelableByOpponent, List<Float> destinyDrawValues, Float totalDestiny) {
+        _battleDestinyDrawnBy.merge(player, destinyCardDraws.size(), Integer::sum);
+        player = side(player);
         List<PhysicalCard> previousDraws = _battleDestinyDraws.get(player);
         if (previousDraws == null) {
             previousDraws = new ArrayList<PhysicalCard>();
@@ -631,7 +834,8 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public float getTotalBattleDestinyFromDrawsOnly(SwccgGame game, String player) {
-        String playerToUse = _battleDestinyFromDrawsSwitched ? game.getOpponent(player) : player;
+        player = side(player);
+        String playerToUse = _battleDestinyFromDrawsSwitched ? otherSide(game, player) : player;
         final Float value = _totalBattleDestinyFromDraws.get(playerToUse);
         if (value == null)
             return 0;
@@ -640,13 +844,15 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void setTotalBattleDestiny(SwccgGame game, String player, float destiny) {
-        String playerToUse = _battleDestinyFromDrawsSwitched ? game.getOpponent(player) : player;
+        player = side(player);
+        String playerToUse = _battleDestinyFromDrawsSwitched ? otherSide(game, player) : player;
         _totalBattleDestiny.put(playerToUse, destiny);
         _totalBattleDestinyOverridden.put(playerToUse, true);
     }
 
     public float getTotalBattleDestiny(SwccgGame game, String player) {
-        String playerToUse = _battleDestinyFromDrawsSwitched ? game.getOpponent(player) : player;
+        player = side(player);
+        String playerToUse = _battleDestinyFromDrawsSwitched ? otherSide(game, player) : player;
         Float value;
         if (_totalBattleDestinyOverridden.get(player) != null && _totalBattleDestinyOverridden.get(player)) {
             value = _totalBattleDestiny.get(player);
@@ -673,6 +879,7 @@ public class BattleState implements Snapshotable<BattleState> {
      * (just-drawn CancelDestinyEffect and cancel-previous).
      */
     public int getNumBattleDestinyDrawn(String player) {
+        player = side(player);
         Integer drawn = _numBattleDestinyDrawn.get(player);
         return drawn != null ? drawn : 0;
     }
@@ -682,7 +889,36 @@ public class BattleState implements Snapshotable<BattleState> {
      * attrition existence.
      */
     public int getNumUncanceledBattleDestinyDrawn(String player) {
+        player = side(player);
         return _battleDestinyDraws.get(player) != null ? _battleDestinyDraws.get(player).size() : 0;
+    }
+
+    /** How many battle destinies the others of this player's side drew; "may not draw more than X" counts them. */
+    public int getNumBattleDestinyDrawnByAllies(String player) {
+        int drawn = 0;
+        if (_sides != null) {
+            for (String ally : _sides.alliesOf(player))
+                drawn += _battleDestinyDrawnBy.getOrDefault(ally, 0);
+        }
+        return drawn;
+    }
+
+    /** Somebody of the side draws the one battle destiny that its ability gives. */
+    public void drawsForAbility(String player) {
+        _drewForAbility.add(side(player));
+    }
+
+    /** Somebody of the side draws "if unable to otherwise": the side draws nothing else. */
+    public void drawsInstead(String player) {
+        _drewInstead.add(side(player));
+    }
+
+    public boolean isDrawnInstead(String player) {
+        return _drewInstead.contains(side(player));
+    }
+
+    public boolean isDrawnForAbility(String player) {
+        return _drewForAbility.contains(side(player));
     }
 
     public void incrementNumBattleDestinyDrawn(String player) {
@@ -690,6 +926,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void incrementNumBattleDestinyDrawn(String player, int amount) {
+        player = side(player);
         if (amount <= 0) {
             return;
         }
@@ -698,6 +935,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public int getNumBattleDestinyDrawnCancelableByOpponent(String player) {
+        player = side(player);
         int numCancelable = 0;
         List<Boolean> list = _battleDestinyDrawsCancelableByOpponent.get(player);
         if (list != null) {
@@ -711,18 +949,22 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public List<PhysicalCard> getBattleDestinyDraws(String player) {
+        player = side(player);
         return _battleDestinyDraws.get(player);
     }
 
     public List<Float> getBattleDestinyDrawsValues(String player) {
+        player = side(player);
         return _battleDestinyDrawValues.get(player);
     }
 
     public List<Boolean> getBattleDestinyDrawsCancelableByOpponent(String player) {
+        player = side(player);
         return _battleDestinyDrawsCancelableByOpponent.get(player);
     }
 
     public void cancelPreviousBattleDestinyDraws(String player, Set<Integer> drawsToCancel) {
+        player = side(player);
         List<Integer> orderedDrawsToCancel = new LinkedList<Integer>(drawsToCancel);
         Collections.sort(orderedDrawsToCancel);
         Collections.reverse(orderedDrawsToCancel);
@@ -746,7 +988,8 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseAttritionFromDestinyToAttritionDrawn(String player, float destiny, int numDraws) {
-        increaseBaseAttrition(_game.getOpponent(player), destiny);
+        player = side(player);
+        increaseBaseAttrition(otherSide(_game, player), destiny);
         final Integer previousNumDraws = _destinyDrawsToAttritionMade.get(player);
         if (previousNumDraws==null)
             _destinyDrawsToAttritionMade.put(player, numDraws);
@@ -755,6 +998,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public boolean isDrewDestinyToAttrition(String player) {
+        player = side(player);
         final Boolean value = _drewDestinyToAttrition.get(player);
         if (value==null)
             return false;
@@ -763,10 +1007,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void setDrewDestinyToAttrition(String player, boolean drew) {
+        player = side(player);
         _drewDestinyToAttrition.put(player, drew);
     }
 
     public int getNumDestinyToAttritionDrawn(String player) {
+        player = side(player);
         final Integer value = _destinyDrawsToAttritionMade.get(player);
         if (value==null)
             return 0;
@@ -775,10 +1021,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void setBaseBattleDamage(String player, float damage) {
+        player = side(player);
         _baseBattleDamage.put(player, damage);
     }
 
     public float getBaseBattleDamage(String player) {
+        player = side(player);
         final Float baseDamage = _baseBattleDamage.get(player);
         if (baseDamage==null)
             return 0;
@@ -786,14 +1034,14 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public float getBattleDamageTotal(SwccgGame game, String player) {
-        final Float baseDamage = _baseBattleDamage.get(player);
-        if (baseDamage==null)
+        if (_baseBattleDamage.get(side(player)) == null)
             return 0;
 
         return game.getModifiersQuerying().getTotalBattleDamage(game.getGameState(), player);
     }
 
     public float getBattleDamageRemaining(SwccgGame game, String player) {
+        player = side(player);
         if (_allBattleDamageSatisfied.get(player) != null)
             return 0;
 
@@ -801,6 +1049,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseForceLostToBattleDamage(String player, int increaseBy) {
+        player = side(player);
         final Integer previousValue = _forceLostToBattleDamage.get(player);
         if (previousValue==null)
             _forceLostToBattleDamage.put(player, increaseBy);
@@ -809,6 +1058,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public int getForceLostToBattleDamage(String player) {
+        player = side(player);
         final Integer forceLost = _forceLostToBattleDamage.get(player);
         if (forceLost==null)
             return 0;
@@ -816,6 +1066,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseBattleDamageSatisfied(String player, float increaseBy) {
+        player = side(player);
         final Float previousValue = _battleDamageSatisfied.get(player);
         if (previousValue==null)
             _battleDamageSatisfied.put(player, increaseBy);
@@ -824,10 +1075,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void satisfyAllBattleDamage(String player) {
+        player = side(player);
         _allBattleDamageSatisfied.put(player, true);
     }
 
     public float getBattleDamageSatisfied(String player) {
+        player = side(player);
         final Float satisfied = _battleDamageSatisfied.get(player);
         if (satisfied == null)
             return 0;
@@ -835,10 +1088,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public float getTotalPower(SwccgGame game, String playerId) {
-        if (isReachedDamageSegment())
-            return 0;
+        return isReachedDamageSegment() ? 0 : getPowerOfSide(game, playerId);
+    }
 
-        String preBattleDestinyPlayerIdToUse = isPreBattleDestinyTotalPowerSwitched() ? game.getOpponent(playerId) : playerId;
+    /** The total power of this player's side, destinies included; the only place where it is added up. */
+    public float getPowerOfSide(SwccgGame game, String playerId) {
+        String preBattleDestinyPlayerIdToUse = isPreBattleDestinyTotalPowerSwitched() ? otherSide(game, playerId) : playerId;
 
         float totalPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), _location, preBattleDestinyPlayerIdToUse, true, false);
 
@@ -855,10 +1110,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseBaseAttrition(String player, float increaseBy) {
+        player = side(player);
         _baseAttrition.put(player, getBaseAttrition(player) + increaseBy);
     }
 
     public float getBaseAttrition(String player) {
+        player = side(player);
         final Float baseAttrition = _baseAttrition.get(player);
         if (baseAttrition==null)
             return 0;
@@ -866,6 +1123,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void setAttritionTotal(String player, float attrition) {
+        player = side(player);
         Float currentAttrition = _totalAttrition.get(player);
         if (currentAttrition == null || currentAttrition > attrition) {
             _totalAttrition.put(player, attrition);
@@ -873,10 +1131,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public boolean hasAttritionTotal(String player) {
+        player = side(player);
         return _totalBattleDestiny.get(player)!=null;
     }
 
     public float getAttritionTotal(SwccgGame game, String player) {
+        player = side(player);
         if (_reachedDamageSegment) {
             // Null-safe: end-of-battle forfeit effects can run after totals are cleared
             Float attrition = _totalAttrition.get(player);
@@ -890,6 +1150,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public float getAttritionRemaining(SwccgGame game, String player) {
+        player = side(player);
         if (_allAttritionSatisfied.get(player) != null)
             return 0;
 
@@ -897,6 +1158,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void increaseAttritionSatisfied(String player, float increaseBy) {
+        player = side(player);
         final Float previousValue = _attritionSatisfied.get(player);
         if (previousValue==null)
             _attritionSatisfied.put(player, increaseBy);
@@ -905,10 +1167,12 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void satisfyAllAttrition(String player) {
+        player = side(player);
         _allAttritionSatisfied.put(player, true);
     }
 
     public float getAttritionSatisfied(String player) {
+        player = side(player);
         final Float satisfied = _attritionSatisfied.get(player);
         if (satisfied==null)
             return 0;

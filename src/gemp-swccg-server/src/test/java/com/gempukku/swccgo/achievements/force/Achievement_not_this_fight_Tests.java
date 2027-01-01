@@ -48,7 +48,7 @@ public class Achievement_not_this_fight_Tests {
         assertEquals("Not This Fight", row.name());
         assertEquals("You cancel a battle, or you hide from a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Battle", row.group());
     }
 
     @Test

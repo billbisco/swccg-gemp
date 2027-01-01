@@ -56,10 +56,8 @@ public class Card2_041 extends AbstractImmediateEffect {
 
     @Override
     protected List<PlayCardAction> getGameTextOptionalBeforeActions(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
-
         // Check condition(s)
-        if (TriggerConditions.isPlayingCard(game, effect, opponent, Filters.Interrupt)) {
+        if (TriggerConditions.isPlayingCard(game, effect, Filters.Interrupt)) {
             PhysicalCard cardBeingPlayed = ((RespondablePlayingCardEffect) effect).getCard();
             if (GameConditions.canBeGrabbed(game, self, cardBeingPlayed)) {
 
@@ -118,7 +116,7 @@ public class Card2_041 extends AbstractImmediateEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ExtraForceCostToPlayInterruptModifier(self, Filters.and(Filters.Interrupt, Filters.sameTitleAsStackedOn(self)),
+        modifiers.add(new ExtraForceCostToPlayInterruptModifier(self, Filters.and(Filters.Interrupt, Filters.not(Filters.partners(self)), Filters.sameTitleAsStackedOn(self)),
                 new AddEvaluator(new StackedEvaluator(self), 1)));
         return modifiers;
     }

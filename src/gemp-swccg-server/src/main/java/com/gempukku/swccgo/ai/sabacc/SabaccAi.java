@@ -12,7 +12,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import java.util.*;
 
 /**
- * The AI for a sabacc table (swccg-guild/work#89): the dealer, or a punter in bot-against-bot simulations.
+ * The AI for a sabacc table (ticket 89): the dealer, or a punter in bot-against-bot simulations.
  *
  * <p>What it knows is what a player at the table knows: its own sabacc hand, the cards in its own Reserve Deck (as
  * a player knows their own decklist, not the order), and how many cards the opponent holds. It never reads the
@@ -103,6 +103,9 @@ public class SabaccAi implements SwccgAiController {
     private boolean multipleChoice(String playerId, String text) {
         if (text.startsWith("Do you want to draw another sabacc card"))
             return shouldDraw(playerId);
+        // A tell and a loss at a campaign table: about two calls in three are right, so the AI always calls
+        if (text.startsWith("Call the cheat?"))
+            return true;
         if (text.startsWith("Do you want use") && text.contains("as a wild card")) {
             SabaccHand.Plan plan = hand(playerId, myHand(playerId)).best();
             return _valuing != null && plan != null && plan.usesAsWild(_valuing);

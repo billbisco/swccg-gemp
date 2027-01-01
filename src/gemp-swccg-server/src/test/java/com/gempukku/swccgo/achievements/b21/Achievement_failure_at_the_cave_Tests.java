@@ -26,7 +26,7 @@ public class Achievement_failure_at_the_cave_Tests {
         assertEquals("Failure At The Cave", row.name());
         assertEquals("Your Failure At The Cave suspends an opponent's Jedi Test, or an opponent fails a Jedi Test while your Broken Concentration is on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Objectives", row.group());
         assertEquals("Dark Side", row.side());
     }
 

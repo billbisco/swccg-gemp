@@ -38,7 +38,7 @@ public class Card110_001 extends AbstractRebel {
         super(Side.LIGHT, 1, 6, 3, 4, 7, Title.Boushh, Uniqueness.UNIQUE, ExpansionSet.ENHANCED_JABBAS_PALACE, Rarity.PM);
         setArmor(4);
         setLore("Leia obtained the armor of a notorious mercenary to sneak onto Coruscant. She later assumed the same role to spy on Jabba. Fearless and inventive. Jabba's kind of scum.");
-        setGameText("Deploys only to a site (-2 on Tatooine or Coruscant) as an Undercover Spy. While undercover at an opponents site, prevents opponent from modifying or cancelling your Force Drains at opponent's related sites. Immune to Attrition < 3.");
+        setGameText("Deploys only to a site (-2 on Tatooine or Coruscant) as an Undercover spy. While Undercover at an opponent's site, prevents opponent from modifying or canceling your Force drains at opponent's related sites. Immune to attrition < 3.");
         addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SPY, Keyword.FEMALE);
         addPersona(Persona.LEIA);

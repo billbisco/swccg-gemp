@@ -3,7 +3,7 @@ package com.gempukku.swccgo.achievements;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Rows that needed a fact recorded before they could be awarded. swccg-guild/work#1578. */
+/** Rows that needed a fact recorded before they could be awarded. ticket 1578. */
 public final class RecordedFactAwards {
     public static final String NO_ABILITY = "no-ability";
     public static final String THEY_HAD_NONE = "they-had-none";

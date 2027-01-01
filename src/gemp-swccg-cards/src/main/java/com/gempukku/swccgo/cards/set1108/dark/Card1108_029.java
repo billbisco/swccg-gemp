@@ -32,7 +32,7 @@ import java.util.List;
  */
 public class Card1108_029 extends AbstractImmediateEffect {
     public Card1108_029() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Cane_Adiss, Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_ORIGINAL_SET_8, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Cane_Adiss, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_8, Rarity.V);
         setVirtualSuffix(true);
         setLore("Adventurous pilot. Boasts to Jabba that he has traveled to every uncharted planet in the galaxy. Has been hired by the Empire to keep an eye out for Rebel activity.");
         setGameText("If opponent just Force drained at a non-battleground location (or at any location for more than 3 Force), deploy on that location. To initiate a Force drain at same or related location, opponent must first place a card from hand in Lost Pile. (Immune to Control.)");

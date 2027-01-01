@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.state;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -28,7 +29,13 @@ public class GameEvent {
         GS,
         CAC, IP, DD, CA, D,
         // Achievement
-        ACH
+        ACH,
+        // Whom the table waits for, more than two players only
+        WF,
+        // The player's own passes in advance (docs/passing.md); only to that player's page
+        PS,
+        // What everybody may know about a card now (its card info). Only in recordings, for the inspector of a replay
+        CI
     }
 
     private String _message;
@@ -40,6 +47,8 @@ public class GameEvent {
     private Integer _locationIndex;
     private String _systemName;
     private List<String> _allParticipantIds;
+    private SeatPlan _seatPlan;
+    private java.util.Map<String, String> _tableRules;
     private Integer _index;
     private String _blueprintId;
     private String _testingText;
@@ -55,6 +64,9 @@ public class GameEvent {
     private Boolean _collapsed;
     private Integer _count;
     private String _destinyText;
+    private String _cardInfo;
+    private Collection<Integer> _seconds;
+    private java.util.Map<String, String> _passing;
     private int[] _otherCardIds;
     private int[] _otherCardIds2;
     private String _playerAttacking;
@@ -64,6 +76,7 @@ public class GameEvent {
     private AwaitingDecision _awaitingDecision;
     private String _achievementId;
     private String _achievementName;
+    private String _achievementDescription;
     private Integer _points;
     private String _metal;
 
@@ -180,6 +193,25 @@ public class GameEvent {
 
     public GameEvent allParticipantIds(List<String> allParticipantIds) {
         _allParticipantIds = allParticipantIds;
+        return this;
+    }
+
+    /** Who sits where; only with more than two players. */
+    public SeatPlan getSeatPlan() {
+        return _seatPlan;
+    }
+
+    public java.util.Map<String, String> getTableRules() {
+        return _tableRules;
+    }
+
+    public GameEvent tableRules(java.util.Map<String, String> tableRules) {
+        _tableRules = tableRules;
+        return this;
+    }
+
+    public GameEvent seatPlan(SeatPlan seatPlan) {
+        _seatPlan = seatPlan;
         return this;
     }
 
@@ -383,6 +415,36 @@ public class GameEvent {
         return this;
     }
 
+    /** PS: the settings as the page reads them, by attribute. */
+    public java.util.Map<String, String> getPassing() {
+        return _passing;
+    }
+
+    public GameEvent passing(java.util.Map<String, String> passing) {
+        _passing = passing;
+        return this;
+    }
+
+    /** WF: how long each of the players named has been asked. */
+    public Collection<Integer> getSeconds() {
+        return _seconds;
+    }
+
+    public GameEvent seconds(Collection<Integer> seconds) {
+        _seconds = seconds;
+        return this;
+    }
+
+    public String getCardInfo() {
+        return _cardInfo;
+    }
+
+    public GameEvent cardInfo(int cardId, String cardInfo) {
+        _cardId = cardId;
+        _cardInfo = cardInfo;
+        return this;
+    }
+
     public String getDestinyText() {
         return _destinyText;
     }
@@ -407,6 +469,15 @@ public class GameEvent {
 
     public GameEvent achievementName(String achievementName) {
         _achievementName = achievementName;
+        return this;
+    }
+
+    public String getAchievementDescription() {
+        return _achievementDescription;
+    }
+
+    public GameEvent achievementDescription(String achievementDescription) {
+        _achievementDescription = achievementDescription;
         return this;
     }
 

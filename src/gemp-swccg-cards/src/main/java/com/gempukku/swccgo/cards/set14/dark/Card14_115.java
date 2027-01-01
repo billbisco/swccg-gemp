@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set14.dark;
 
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
 import com.gempukku.swccgo.cards.AbstractStarfighter;
@@ -60,11 +62,17 @@ public class Card14_115 extends AbstractStarfighter {
         GameTextActionId gameTextActionId = GameTextActionId.DFS_SQUADRON_STARFIGHTER__DOWNLOAD_DROID_STARFIGHTER_LASER_CANNONS;
 
         // Check condition(s)
-        if (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)
+        if ((!isLimitedToOncePerDeployPhase() || GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY))
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)
                 && GameConditions.isAtLocation(game, self, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.battleship)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy card from Reserve Deck");
+            // Update usage limit(s)
+            if (isLimitedToOncePerDeployPhase()) {
+                action.appendUsage(
+                        new OncePerPhaseEffect(action));
+            }
             action.setActionMsg("Deploy Droid Starfighter Laser Cannons aboard " + GameUtils.getCardLink(self) + " from Reserve Deck");
             // Perform result(s)
             action.appendEffect(
@@ -72,5 +80,10 @@ public class Card14_115 extends AbstractStarfighter {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** The errata text deploys "one" during your deploy phase; the printed text has no such limit. */
+    protected boolean isLimitedToOncePerDeployPhase() {
+        return true;
     }
 }

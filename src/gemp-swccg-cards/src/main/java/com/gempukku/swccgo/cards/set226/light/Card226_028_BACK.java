@@ -110,6 +110,7 @@ public class Card226_028_BACK extends AbstractObjective {
                 && GameConditions.occupiesWith(game, self, playerId, 2, Filters.battleground_site, Filters.Jedi)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
 
             // Perform result(s)
             action.setText("Make opponent lose 1 Force");

@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1.light;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
+import com.gempukku.swccgo.cards.OpponentsForce;
 import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Keyword;
@@ -14,6 +15,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -24,10 +26,12 @@ import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.evaluators.BaseEvaluator;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayUseOpponentsForceModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -63,10 +67,18 @@ public class Card1_044 extends AbstractNormalEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String playerId = self.getOwner();
+        final String playerId = self.getOwner();
+        final int permCardId = self.getPermanentCardId();
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayUseOpponentsForceModifier(self, new PlayersTurnCondition(playerId), playerId));
+        modifiers.add(new MayUseOpponentsForceModifier(self, new PlayersTurnCondition(playerId), new BaseEvaluator() {
+            @Override
+            public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
+                // With more than two players: only the Force of the opponent chosen the first time
+                String chosen = OpponentsForce.getChosen(gameState, gameState.findCardByPermanentId(permCardId));
+                return chosen == null || chosen.equals(gameState.getOpponent(playerId)) ? Integer.MAX_VALUE : 0;
+            }
+        }, playerId));
         return modifiers;
     }
 
@@ -75,6 +87,10 @@ public class Card1_044 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.isUsingForceNotLimitedToOwnForcePile(game, effect, playerId))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
             if (maxForceToUseViaCard > 0) {
                 final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse() - useForceEffect.getAmountForOpponentToUse());
@@ -89,13 +105,13 @@ public class Card1_044 extends AbstractNormalEffect {
                                         @Override
                                         public void decisionMade(int result) throws DecisionResultInvalidException {
                                             final int validatedResult = Math.min(maxForceToUse, result);
-                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult);
+                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult, opponent);
                                             Float forceUsed = self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : null;
                                             if (forceUsed == null)
                                                 forceUsed = (float) validatedResult;
                                             else
                                                 forceUsed += validatedResult;
-                                            self.setWhileInPlayData(new WhileInPlayData(forceUsed));
+                                            self.setWhileInPlayData(new WhileInPlayData(forceUsed, game.getGameState().getSeatsInPlay() == null ? null : opponent));
                                         }
                                     }
                             )
@@ -114,6 +130,10 @@ public class Card1_044 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.isUsingForceNotLimitedToOwnForcePile(game, effect, playerId)) {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             // Force that another card may stand in for ("instead of using X Force") need not come from opponent's Force Pile
             int minOpponentForceToUse = Math.max(0, useForceEffect.getTotalAmountOfForceToUse() - game.getGameState().getForcePile(playerId).size()
                     - useForceEffect.getSubstitutesStillAvailable(game));
@@ -133,13 +153,13 @@ public class Card1_044 extends AbstractNormalEffect {
                                         @Override
                                         public void decisionMade(int result) throws DecisionResultInvalidException {
                                             final int validatedResult = Math.min(maxForceToUse, result);
-                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult);
+                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult, opponent);
                                             Float forceUsed = self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : null;
                                             if (forceUsed == null)
                                                 forceUsed = (float) validatedResult;
                                             else
                                                 forceUsed += validatedResult;
-                                            self.setWhileInPlayData(new WhileInPlayData(forceUsed));
+                                            self.setWhileInPlayData(new WhileInPlayData(forceUsed, game.getGameState().getSeatsInPlay() == null ? null : opponent));
                                         }
                                     }
                             )
@@ -169,7 +189,8 @@ public class Card1_044 extends AbstractNormalEffect {
         }
         // Check condition(s)
         if (TriggerConditions.isStartOfEachTurn(game, effectResult)) {
-            self.setWhileInPlayData(null);
+            String chosen = OpponentsForce.getChosen(game.getGameState(), self);
+            self.setWhileInPlayData(chosen == null ? null : new WhileInPlayData((Float) null, chosen));
         }
         return null;
     }

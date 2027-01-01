@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
@@ -31,7 +32,7 @@ import java.util.List;
 public class Card1_254 extends AbstractLostInterrupt {
     public Card1_254() {
         super(Side.DARK, 3, "Kintan Strider", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C1);
-        setLore("A dejarik of a ferocious creature with incredible healing abilities. Extinct on the homeworld of Kintan, but used as a guard beasts by many Hutt gangsters.");
+        setLore("A dejarik of a ferocious creature with incredible healing abilities. Extinct on their homeworld of Kintan, but used as guard beasts by many Hutt gangsters.");
         setGameText("If opponent just forfeited or lost a character, use 1 Force to regenerate one of your own characters. Retrieve the character closest to the top of your Lost Pile into your hand.");
         addKeywords(Keyword.DEJARIK);
     }
@@ -47,6 +48,7 @@ public class Card1_254 extends AbstractLostInterrupt {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Regenerate top-most character");
+            action.setAskHint(AskHint.GAIN);
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));

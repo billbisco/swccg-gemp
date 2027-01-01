@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
@@ -36,13 +37,14 @@ public class Card2220_1010 extends AbstractAlien {
     public Card2220_1010() {
         super(Side.DARK, 1, 3, 2, 2, 6, "Dengar", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Corellian bounty hunter. Assassin trained by the Empire. Has reflexenhancing cyber implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.");
+        setLore("Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.");
         setGameText("Adds 2 to power of anything he pilots. Deploys free aboard Punishing One, and while piloting it, draws one battle destiny if unable to otherwise. At same site, Han's game text is canceled. Immune to Fallen Portal.");
         setLegacyVersion(new LegacyVersion("1220_10", "PC-E1",
                 "PC website card list (by 2012-07-21)", LocalDate.of(2012, 7, 21), LocalDate.of(2013, 2, 25)));
         addPersona(Persona.DENGAR);
+        setSpecies(Species.CORELLIAN);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.DAGOBAH);
-        addKeywords(Keyword.BOUNTY_HUNTER);
+        addKeywords(Keyword.BOUNTY_HUNTER, Keyword.ASSASSIN);
         setMatchingStarshipFilter(Filters.Punishing_One);
     }
 

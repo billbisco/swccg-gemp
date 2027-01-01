@@ -58,7 +58,7 @@ public class ResetLandspeedAndModifyPowerUntilEndOfTurnEffect extends AbstractSu
 
         // Check if card's power may not be reduced
         boolean modifyPower = true;
-        if (_powerModifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReduced(gameState, _card, performingPlayerId)) {
+        if (_powerModifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReducedByModifier(gameState, _card, performingPlayerId)) {
             modifyPower = false;
             gameState.sendMessage(GameUtils.getCardLink(_card) + "'s power is prevented from being reduced");
         }
@@ -98,6 +98,7 @@ public class ResetLandspeedAndModifyPowerUntilEndOfTurnEffect extends AbstractSu
                     new PowerModifier(source, cardFilter, _powerModifierAmount));
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _card));
+        ResetOrModifyCardAttributeResult result = new ResetOrModifyCardAttributeResult(performingPlayerId, _card);
+        actionsEnvironment.emitEffectResult(_powerModifierAmount < 0 ? result.ofReducedPower() : result);
     }
 }

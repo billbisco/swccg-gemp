@@ -35,11 +35,11 @@ import java.util.List;
 public class Card223_039 extends AbstractNormalEffect {
     public Card223_039() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Jabba's Last Chance", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
-        setLore("Jabba! This is your last chance. Free us or die.");
+        setLore("'Jabba! This is your last chance. Free us or die.'");
         setGameText("If Han is frozen, deploy on table. " +
                 "Chewie, Lando, and Leia are immune to attrition < 4. " +
-                "Once per turn, may deploy a unique character weapon from Reserve Deck; reshuffle. " +
-                "Once per game, if R2-D2 in battle, may exchange a card from hand with any card from Reserve Deck; reshuffle. [Immune to Alter.]");
+                "Once per turn, may [download] a unique (•) character weapon. " +
+                "Once per game, if R2-D2 in battle, may exchange a card in hand with a card in Reserve Deck; reshuffle. [Immune to Alter.]");
         addIcon(Icon.VIRTUAL_SET_23);
         addImmuneToCardTitle(Title.Alter);
     }

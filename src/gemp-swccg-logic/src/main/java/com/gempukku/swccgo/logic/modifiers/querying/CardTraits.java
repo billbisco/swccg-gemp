@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.*;
@@ -28,13 +29,15 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
     default boolean isPlayingCardTitleTurnLimitReached(GameState gameState, PhysicalCard card) {
         if (gameState.getCurrentPhase()== Phase.PLAY_STARTING_CARDS)
             return false;
+        if (gameState.getSeatsInPlay() != null && getUniqueCardsFor(gameState, card) == SeatsInPlay.UniqueCards.UNLIMITED)
+            return false;
 
         boolean constrained = false;
         for (TitleComponent component : card.getTitleComponents()) {
             Uniqueness uniqueness = getComponentUniqueness(gameState, card, component);
             if (uniqueness == null || uniqueness == Uniqueness.UNRESTRICTED || uniqueness.isPerSystem()) continue;
             constrained = true;
-            if (uniqueness.getValue() <= getTitleComponentPlayedTurnLimitCounter(component).getUsedLimit()) return true;
+            if (uniqueness.getValue() <= getTitleComponentPlayedTurnLimitCounter(card, component).getUsedLimit()) return true;
         }
         if (!constrained) return false;
 
@@ -43,7 +46,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         Set<Persona> personas = new HashSet<Persona>(card.getBlueprint().getPersonas());
         personas.addAll(getPersonas(gameState, card));
         for (Persona persona : personas) {
-            if (isPersonaPlayedThisTurn(persona)) {
+            if (isPersonaPlayedThisTurn(card, persona)) {
                 return true;
             }
         }
@@ -61,6 +64,8 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
     default boolean isUniquenessOnTableLimitReached(GameState gameState, PhysicalCard card) {
         SwccgCardBlueprint blueprint = card.getBlueprint();
         SwccgBuiltInCardBlueprint permanentWeapon = null;
+        Filter countedWithSeats = gameState.getSeatsInPlay() == null ? null
+                : Filters.and(Filters.not(card), getCardsCountedForUniqueness(gameState, card.getOwner()));
 
         // Get any personas (including any permanents aboard).
         Set<Persona> personas = new HashSet<Persona>(getPersonas(gameState, card));
@@ -69,13 +74,10 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             personas.addAll(permanentAboard.getPersonas(game()));
         }
 
-        // Only check "out of play" for characters, starships, and vehicles owned by the same player
+        // Only check "out of play" for characters, starships, and vehicles
         if (blueprint.getCardCategory() == CardCategory.CHARACTER || blueprint.getCardCategory() == CardCategory.STARSHIP || blueprint.getCardCategory() == CardCategory.VEHICLE) {
             for (Persona persona : personas) {
-                if (!Filters.filterCount(gameState.getOutOfPlayPile(card.getOwner()), gameState.getGame(), 1, Filters.and(Filters.persona(persona), Filters.your(card))).isEmpty()) {
-                    return true;
-                }
-                if (!Filters.filterCount(getCardsConsideredOutOfPlay(gameState), gameState.getGame(), 1, Filters.and(Filters.persona(persona), Filters.your(card))).isEmpty()) {
+                if (!Filters.filterCount(getCardsOutOfPlayFor(gameState, card.getOwner()), gameState.getGame(), 1, Filters.persona(persona)).isEmpty()) {
                     return true;
                 }
             }
@@ -88,6 +90,12 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
         // Check uniqueness of any personas (within the card) on table
         for (Persona persona : personas) {
+            if (countedWithSeats != null) {
+                if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(countedWithSeats, isOrHasPermanent(Filters.persona(persona)))))
+                    return true;
+                continue;
+            }
+
             // cards owned by the same player
             if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.your(card), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
@@ -98,9 +106,13 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
                 return true;
             }
 
+            // anybody's cards, with the original persona rule
+            if (gameState.isOnePersonaForAll() && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.not(card), isOrHasPermanent(Filters.persona(persona))))) {
+                return true;
+            }
+
             // any captives (check for the light side player only)
-            if (game().getLightPlayer().equals(card.getOwner())
-                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.captive, Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
+            if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(gameState.getCaptivesCountedForUniqueness(card.getOwner()), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
             }
         }
@@ -113,11 +125,13 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             Filter filterForUniqueness = Filters.and(Filters.not(card), identity);
             if (blueprint.getCardCategory() == CardCategory.LOCATION) {
                 filterForUniqueness = Filters.and(filterForUniqueness, Filters.owner(card.getOwner()), Filters.not(Filters.collapsed), Filters.not(Filters.perSystemUniqueness));
+            } else if (countedWithSeats != null) {
+                filterForUniqueness = Filters.and(countedWithSeats, isOrHasPermanent(identity));
             } else {
                 // #176 (Bill 2026-11-05): in a same-side game uniqueness is per player: the player's own cards, plus
                 // opponent's cards the player has stolen (as for personas above). In a Light vs Dark game the opponent's
                 // cards still count, which is what lets a card convert its opposite-side version.
-                if (gameState.isSameSideGame())
+                if (gameState.isSameSideGame() && !gameState.isOnePersonaForAll())
                     filterForUniqueness = Filters.and(filterForUniqueness, Filters.or(Filters.your(card), Filters.and(Filters.opponents(card), Filters.stolen)));
                 filterForUniqueness = Filters.or(filterForUniqueness,
                         Filters.and(Filters.your(card), Filters.not(card), Filters.hasPermanentAboard(identity)),
@@ -127,7 +141,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             if (uniqueness == Uniqueness.UNIQUE
                     && (blueprint.getCardCategory() == CardCategory.CHARACTER || blueprint.getCardCategory() == CardCategory.STARSHIP || blueprint.getCardCategory() == CardCategory.VEHICLE)
                     && !Filters.Jabbas_Prize.accepts(gameState, query(), card)
-                    && !Filters.filterCount(gameState.getAllOutOfPlayCards(), gameState.getGame(), 1, Filters.and(Filters.your(card), identity)).isEmpty()) return true;
+                    && !Filters.filterCount(gameState.getAllOutOfPlayCards(), gameState.getGame(), 1, isTrueOutOfPlay(gameState) ? identity : Filters.and(Filters.your(card), identity)).isEmpty()) return true;
         }
 
         // Check its permanent weapon by title (if any)
@@ -137,7 +151,8 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
             if (weaponUniqueness != null) {
 
-                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(Filters.not(card), Filters.or(Filters.title(weaponTitle), Filters.hasPermanentAboard(Filters.title(weaponTitle)), Filters.hasPermanentWeapon(Filters.title(weaponTitle)))));
+                Filter counted = countedWithSeats == null ? Filters.not(card) : countedWithSeats;
+                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(counted, isOrHasPermanent(Filters.title(weaponTitle))));
 
                 if (weaponUniqueness == Uniqueness.UNIQUE
                         && count > 0) {
@@ -151,6 +166,61 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         }
 
         return false;
+    }
+
+    private static Filter isOrHasPermanent(Filter identity) {
+        return Filters.or(identity, Filters.hasPermanentAboard(identity), Filters.hasPermanentWeapon(identity));
+    }
+
+    /**
+     * With more than two players: whose copies count against each other when this card is played, the table option for
+     * unique cards. It is about cards that deploy; everything else stays one for each player.
+     */
+    default SeatsInPlay.UniqueCards getUniqueCardsFor(GameState gameState, PhysicalCard card) {
+        CardCategory category = card.getBlueprint().getCardCategory();
+        if (category == CardCategory.LOCATION || category == CardCategory.INTERRUPT || Filters.or(Filters.Objective, Filters.Defensive_Shield).accepts(gameState, query(), card))
+            return SeatsInPlay.UniqueCards.PER_PLAYER;
+        return getUniqueCardsNow(gameState);
+    }
+
+    /** Nobody may be kept from starting by somebody else's starting cards. */
+    private static SeatsInPlay.UniqueCards getUniqueCardsNow(GameState gameState) {
+        SeatsInPlay.UniqueCards option = gameState.getSeatsInPlay().getUniqueCards();
+        return gameState.getCurrentPhase() == Phase.PLAY_STARTING_CARDS && option != SeatsInPlay.UniqueCards.UNLIMITED
+                ? SeatsInPlay.UniqueCards.PER_PLAYER : option;
+    }
+
+    /**
+     * With more than two players: the cards on table, locations aside, that count against the uniqueness of a card of
+     * this player.
+     */
+    default Filter getCardsCountedForUniqueness(GameState gameState, String playerId) {
+        Filter ofPlayer = Filters.or(Filters.your(playerId), Filters.and(Filters.opponents(playerId), Filters.stolen));
+        Filter others = switch (getUniqueCardsNow(gameState)) {
+            case PER_PLAYER -> ofPlayer;
+            case PER_TEAM -> Filters.or(ofPlayer, Filters.not(Filters.opponents(playerId)));
+            case ONE_FOR_ALL -> Filters.any;
+            case UNLIMITED -> Filters.none;
+        };
+        Filter onePerPlayer = Filters.or(Filters.Objective, Filters.Defensive_Shield);
+        return Filters.or(Filters.and(onePerPlayer, ofPlayer), Filters.and(Filters.not(onePerPlayer), others));
+    }
+
+    /**
+     * The cards out of play that stop this player from playing the same unique character, starship or vehicle again: the
+     * player's own, or everybody's with the table option "True out of play". What a card text calls "out of play" is always
+     * everybody's (GameState.getAllOutOfPlayCards).
+     */
+    default Collection<PhysicalCard> getCardsOutOfPlayFor(GameState gameState, String playerId) {
+        if (isTrueOutOfPlay(gameState))
+            return gameState.getAllOutOfPlayCards();
+        Collection<PhysicalCard> cards = new LinkedList<>(gameState.getOutOfPlayPile(playerId));
+        cards.addAll(getCardsConsideredOutOfPlay(gameState));
+        return Filters.filter(cards, gameState.getGame(), Filters.your(playerId));
+    }
+
+    private boolean isTrueOutOfPlay(GameState gameState) {
+        return gameState.getSeatsInPlay() != null && gameState.getSeatsInPlay().isTrueOutOfPlay();
     }
 
     default Collection<PhysicalCard> getCardsConsideredOutOfPlay(GameState gameState) {
@@ -169,8 +239,9 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
     default Collection<PhysicalCard> getCardsForPersonaChecking(String playerId) {
         Collection<PhysicalCard> cards = new LinkedList<>();
+        boolean withSeats = game().getGameState().getSeatsInPlay() != null;
         //my cards on table
-        cards.addAll(Filters.filterAllOnTable(game(), Filters.your(playerId)));
+        cards.addAll(Filters.filterAllOnTable(game(), withSeats ? getCardsCountedForUniqueness(game().getGameState(), playerId) : Filters.your(playerId)));
 
         //cards in my out of play pile
         cards.addAll(game().getGameState().getOutOfPlayPile(playerId));
@@ -178,13 +249,18 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         //my cards that are considered out of play
         cards.addAll(Filters.filter(game().getModifiersQuerying().getCardsConsideredOutOfPlay(game().getGameState()), game(), Filters.your(playerId)));
 
+        //anybody's cards out of play, with the option for that
+        if (isTrueOutOfPlay(game().getGameState()))
+            cards.addAll(game().getGameState().getAllOutOfPlayCards());
+
+        if (withSeats)
+            return cards;
+
         //opponent's cards on table that are stolen
         cards.addAll(Filters.filterAllOnTable(game(), Filters.and(Filters.opponents(playerId), Filters.stolen)));
 
         //captives on table (only for the light side player)
-        if (game().getLightPlayer().equals(playerId)) {
-            cards.addAll(Filters.filterAllOnTable(game(), Filters.captive));
-        }
+        cards.addAll(Filters.filterAllOnTable(game(), game().getGameState().getCaptivesCountedForUniqueness(playerId)));
 
         return cards;
     }
@@ -487,9 +563,9 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         if (!getModifiersAffectingCard(gameState, ModifierType.UNIQUE, card).isEmpty()) return Uniqueness.UNIQUE;
         // A text state printed with another uniqueness than its errata (e.g. 4_21o, non-unique; docs/legacy-versions.md
         // "Printed readings ruled by Bill"): its title component is the bare card's, its uniqueness is the printed one.
-        if (card.getBlueprint().getTextState() != null && card.getBlueprint().getTitleComponents().size() == 1
-                && card.getBlueprint().getUniqueness() != null && card.getBlueprint().getUniqueness() != component.uniqueness()) {
-            return card.getBlueprint().getUniqueness();
+        Uniqueness printed = card.getBlueprint().getPrintedComponentUniqueness(component);
+        if (printed != component.uniqueness()) {
+            return printed;
         }
         // Null and UNRESTRICTED have the same printed symbol, but legacy predicates distinguish them.
         return component.uniqueness() == Uniqueness.UNRESTRICTED && card.getBlueprint().getUniqueness() == null

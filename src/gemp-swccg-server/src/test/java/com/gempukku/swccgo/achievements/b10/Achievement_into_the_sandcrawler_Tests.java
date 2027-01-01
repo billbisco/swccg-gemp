@@ -24,7 +24,7 @@ public class Achievement_into_the_sandcrawler_Tests {
         assertEquals("Into The Sandcrawler", row.name());
         assertEquals("Your Magnetic Suction Tube sucks up an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

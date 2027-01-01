@@ -50,7 +50,7 @@ public class Achievement_wingmen_Tests {
         assertEquals("Wingmen", row.name());
         assertEquals("Your Antilles Maneuver excludes an opponent's starfighter or combat vehicle from a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -26,7 +26,7 @@ public class Achievement_who_needs_a_podracer_Tests {
         assertEquals("Who Needs A Podracer?", row.name());
         assertEquals("You win a Podrace without a Podracer of your own.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

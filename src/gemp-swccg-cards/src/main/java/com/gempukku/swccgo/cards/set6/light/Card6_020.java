@@ -30,7 +30,7 @@ import java.util.List;
 public class Card6_020 extends AbstractAlien {
     public Card6_020() {
         super(Side.LIGHT, 2, 2, 1, 2, 2, "Ithorian", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Good natured, optimistic herders from Ithor. Plant trees and reforest areas. Sided with Rebellion at great risk to their home planet.");
+        setLore("Good natured, optimistic herders from Ithor. Plant trees and reforest areas. Sided with the Rebellion at great risk to their home planet.");
         setGameText("Power and forfeit +2 while Momaw Nadon at Audience Chamber. While at any jungle, swamp, forest or exterior Endor site, adds one [Dark Side Force] icon and one [Light Side Force] icon. Prevents [Selective Creature] creatures from attacking where present.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.ITHORIAN);

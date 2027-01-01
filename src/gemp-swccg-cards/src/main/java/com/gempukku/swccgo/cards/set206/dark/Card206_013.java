@@ -37,7 +37,7 @@ import java.util.List;
 public class Card206_013 extends AbstractUsedInterrupt {
     public Card206_013() {
         super(Side.DARK, 4, Title.Any_Methods_Necessary, Uniqueness.UNIQUE, ExpansionSet.SET_6, Rarity.V);
-        setLore("Darth Vader authorized the bounty hunters to use any means at their disposal to find and capture the Millennium Falcon - not that they need any encouragement.");
+        setLore("Darth Vader authorized the bounty hunters to use any means at their disposal to find and capture the Millennium Falcon - not that they needed any encouragement.");
         setGameText("If Jodo Kast or your Fett was just targeted by a weapon, cancel the targeting and place weapon (unless a [Permanent Weapon]) in owner's Used Pile. OR [Upload] (or [download] as a 'react'): Binders, Jet Pack, Mandalorian Armor, or a blaster rifle.");
         addIcons(Icon.PREMIUM, Icon.VIRTUAL_SET_6);
         setVirtualSuffix(true);
@@ -105,7 +105,7 @@ public class Card206_013 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.ANY_METHODS_NECESSARY__UPLOAD_OR_DOWNLOAD_CARD;
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if ((TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

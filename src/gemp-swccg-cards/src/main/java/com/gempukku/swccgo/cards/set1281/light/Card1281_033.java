@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1281.light;
 
+import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
+import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -20,13 +22,10 @@ import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceTargetingCardEffect;
 import com.gempukku.swccgo.logic.effects.ReduceForceLossEffect;
-import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToLoseForceNotFromBattleDamageResult;
 
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -43,6 +42,7 @@ public class Card1281_033 extends AbstractImmediateEffect {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Redeemed Apprentice", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setLore("'I know there is good in you. The Emperor hasn't driven it from you fully.'");
         setGameText("If you just forfeited a character (or opponent just drew destiny for Elis Helrot) deploy on table. Whenever you must lose Force from a [Virtual Block 4] objective targeting your non-Jedi character, reduce loss by 1. Elis Helrot and Nabrun Leids are canceled. (Immune to Control.)");
+        addIcon(Icon.DEATH_STAR_II);
         addImmuneToCardTitle(Title.Control);
     }
 
@@ -61,10 +61,14 @@ public class Card1281_033 extends AbstractImmediateEffect {
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotPlayModifier(self, Filters.or(Filters.Elis_Helrot, Filters.Nabrun_Leids)));
-        return modifiers;
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        if (TriggerConditions.isPlayingCard(game, effect, Filters.or(Filters.Elis_Helrot, Filters.Nabrun_Leids))
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 
     @Override

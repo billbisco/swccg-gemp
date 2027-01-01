@@ -59,6 +59,7 @@ public class Card216_018 extends AbstractLocationDevice {
                 || TriggerConditions.forceDrainCompleted(game, effectResult, playerId, Filters.hasAttached(self))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Attempt to blow away " + GameUtils.getCardLink(self));
             action.setActionMsg("Attempt to blow away " + GameUtils.getCardLink(self));
             // Perform result(s)

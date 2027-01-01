@@ -358,6 +358,14 @@ public class FireWeaponActionBuilder {
             // Heroic search is weapon-wide: a Heroic matching only line A still blocks line B.
             final Filterable weaponWideTargets = Heroic.orFilters(unrestrictedLineFilters);
 
+            // An artillery weapon that may fire by itself is also checked without a character firing it (null)
+            boolean mayFireByItself = _permanentWeapon == null && _artilleryWeaponMayFireWithoutWarriorPresent
+                    && modifiersQuerying.artilleryWeaponMayFireByItself(gameState, _weaponOrCardWithPermanentWeapon);
+            List<PhysicalCard> weaponUsersToCheck = new ArrayList<PhysicalCard>(_possibleWeaponUsers);
+            if (mayFireByItself) {
+                weaponUsersToCheck.add(null);
+            }
+
             for (int i = 0; i < _targetFilterList.size(); ++i) {
                 boolean isValid = false;
                 Filterable newTargetFilterable = Heroic.restrictWeaponTargets(_game, _weaponOrCardWithPermanentWeapon, unrestrictedLineFilters.get(i), weaponWideTargets);
@@ -380,12 +388,14 @@ public class FireWeaponActionBuilder {
                 else if (_forFree || _targetsForFree.get(i) || (mayFireForFreeUnused && _extraForceRequired <= forceAvailableToUse)) {
 
                     if (_extraForceRequired <= forceAvailableToUse) {
-                        for (PhysicalCard possibleWeaponUser : _possibleWeaponUsers) {
+                        for (PhysicalCard possibleWeaponUser : weaponUsersToCheck) {
                             // Check if valid target can be found
-                            if (Filters.canSpot(_game, _sourceCard, _numTargets, null, targetingReasons, Filters.and(newTargetFilterable, Filters.canBeTargetedByWeaponUser(possibleWeaponUser)))
-                                    || Filters.canSpotFromStacked(_game, _numTargets, Filters.and(newTargetFilterable, Filters.canBeTargetedByWeaponUser(possibleWeaponUser)))) {
+                            if (Filters.canSpot(_game, _sourceCard, _numTargets, null, targetingReasons, Filters.and(newTargetFilterable, canBeTargetedByWeaponUser(possibleWeaponUser)))
+                                    || Filters.canSpotFromStacked(_game, _numTargets, Filters.and(newTargetFilterable, canBeTargetedByWeaponUser(possibleWeaponUser)))) {
                                 isValid = true;
-                                _validWeaponUsers.add(possibleWeaponUser);
+                                if (possibleWeaponUser != null) {
+                                    _validWeaponUsers.add(possibleWeaponUser);
+                                }
                             }
                         }
                     }
@@ -399,8 +409,8 @@ public class FireWeaponActionBuilder {
                     possibleTargets.addAll(Filters.filter(Filters.filterStacked(_game, newTargetFilterable), _game, Filters.canBeTargetedByWeaponAsIfPresent));
 
                     for (PhysicalCard possibleTarget : possibleTargets) {
-                        for (PhysicalCard possibleWeaponUser : _possibleWeaponUsers) {
-                            if (Filters.canBeTargetedByWeaponUser(possibleWeaponUser).accepts(gameState, modifiersQuerying, possibleTarget)) {
+                        for (PhysicalCard possibleWeaponUser : weaponUsersToCheck) {
+                            if (canBeTargetedByWeaponUser(possibleWeaponUser).accepts(gameState, modifiersQuerying, possibleTarget)) {
                                 float firingCost;
                                 if (_permanentWeapon != null)
                                     firingCost = modifiersQuerying.getFireWeaponCost(gameState, _permanentWeapon, possibleWeaponUser, possibleTarget, _targetingUseForceCostMin.get(i));
@@ -409,7 +419,9 @@ public class FireWeaponActionBuilder {
 
                                 if ((firingCost + _extraForceRequired) <= forceAvailableToUse) {
                                     validTargets.add(possibleTarget);
-                                    _validWeaponUsers.add(possibleWeaponUser);
+                                    if (possibleWeaponUser != null) {
+                                        _validWeaponUsers.add(possibleWeaponUser);
+                                    }
                                 }
                             }
                         }
@@ -442,7 +454,7 @@ public class FireWeaponActionBuilder {
                 if (_targetFilterValid.get(i)) {
                     Filterable newTargetFilterable = Filters.and(inBattleFilter, _targetFilterList.get(i), _proximityFilterList.get(i), _fireAtTargetFilter);
 
-                    Filterable validForUserToTargetFilter = Filters.none;
+                    Filterable validForUserToTargetFilter = mayFireByItself ? Filters.any : Filters.none;
                     for (PhysicalCard validWeaponUser : _validWeaponUsers) {
                         validForUserToTargetFilter = Filters.or(validForUserToTargetFilter, Filters.canBeTargetedByWeaponUser(validWeaponUser));
                     }
@@ -635,6 +647,16 @@ public class FireWeaponActionBuilder {
      * Gets the value a weapon destiny is compared to for the card fired at: its defense value, or its ability if
      * {@link #characterDefenseValueIsAbility()} was set and the card is a character.
      */
+    /**
+     * Report only (achievements): tells the game's achievement listener, if any, that a weapon moment happened. It never
+     * changes the game.
+     */
+    private static void reportWeaponFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, playerId, factId, card);
+    }
+
     private float targetDefenseValue(SwccgGame game, PhysicalCard cardFiredAt) {
         if (_characterDefenseValueIsAbility && Filters.character.accepts(game, cardFiredAt)) {
             return game.getModifiersQuerying().getAbility(game.getGameState(), cardFiredAt);
@@ -726,19 +748,33 @@ public class FireWeaponActionBuilder {
 
 
     /**
+     * Cards that may be targeted by the weapon user, or any card if no character fires the weapon (null).
+     */
+    private static Filter canBeTargetedByWeaponUser(PhysicalCard weaponUser) {
+        return weaponUser != null ? Filters.canBeTargetedByWeaponUser(weaponUser) : Filters.any;
+    }
+
+    /**
      * Proximity for weapons that fire at the same site: present cards, stacked "as if present" cards,
      * and between-sites cards (Laser Gate) that may be targeted as if present from either bounding site.
      */
     private Filter getSameSiteWeaponProximityFilter() {
         Filter presentAt = Filters.presentAt(Filters.wherePresent(_weaponOrCardWithPermanentWeapon));
-        Filter betweenSitesAsIfPresent = Filters.and(
+        return Filters.or(presentAt,
+                Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent),
+                getBetweenSitesAsIfPresentFilter());
+    }
+
+    /**
+     * Between-sites cards (Laser Gate) that may be targeted as if present, from their two bounding sites only,
+     * whatever the range of the weapon.
+     */
+    private Filter getBetweenSitesAsIfPresentFilter() {
+        return Filters.and(
                 Filters.canBeTargetedByWeaponAsIfPresent,
                 Filters.or(
                         Filters.betweenSitesNextToWherePresent(_weaponOrCardWithPermanentWeapon),
                         Filters.deployedBetweenSitesIncluding(Filters.wherePresent(_weaponOrCardWithPermanentWeapon))));
-        return Filters.or(presentAt,
-                Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent),
-                betweenSitesAsIfPresent);
     }
 
     /**
@@ -845,7 +881,7 @@ public class FireWeaponActionBuilder {
      */
     public FireWeaponActionBuilder targetAtSameOrAdjacentSiteForFree(Filter targetFilter, TargetingReason targetingReason) {
         Filter presentAt = Filters.presentAt(Filters.sameOrAdjacentSite(_weaponOrCardWithPermanentWeapon));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(true);
@@ -864,7 +900,7 @@ public class FireWeaponActionBuilder {
     public FireWeaponActionBuilder targetAtSameSiteOrUpToTwoExteriorSitesAwayForFree(Filter targetFilter, TargetingReason targetingReason) {
         Filter presentAt = Filters.presentAt(Filters.or(Filters.sameSite(_weaponOrCardWithPermanentWeapon),
                 Filters.and(Filters.exterior_site, Filters.siteWithinDistance(_weaponOrCardWithPermanentWeapon, 2))));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(true);
@@ -897,7 +933,7 @@ public class FireWeaponActionBuilder {
     public FireWeaponActionBuilder targetAtSameOrAdjacentSiteUsingForce(int numTargets, Filter targetFilter, int useForceCost, TargetingReason targetingReason) {
         _numTargets = numTargets;
         Filter presentAt = Filters.presentAt(Filters.sameOrAdjacentSite(_weaponOrCardWithPermanentWeapon));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(false);
@@ -3045,6 +3081,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             if (resetLandspeedToZero) {
                                                                 action.appendEffect(
                                                                         new ResetLandspeedAndModifyPowerUntilEndOfTurnEffect(action, cardFiredAt, 0, powerModifierAmount));
@@ -3204,6 +3242,8 @@ public class FireWeaponActionBuilder {
                                                                 || (_targetedAsCharacter != null && _targetedAsCharacter.accepts(game, cardFiredAt))) {
                                                             if (totalDestiny > valueToCompare) {
                                                                 gameState.sendMessage("Result: Succeeded");
+                                                                // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                 action.appendEffect(
                                                                         new ResetPowerAndForfeitEffect(action, cardFiredAt, 0));
                                                             }
@@ -3386,6 +3426,20 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic) {
+        return buildFireWeaponDrawXChooseYWithHitAction(drawX, chooseY, plusOrMinus, statistic, false);
+    }
+
+    /**
+     * Builds a fire weapon action that targets a card present with the weapon, draws X destiny and choose Y, and if successful target is hit
+     * (and, if specified, its forfeit is reset to 0).
+     * @param drawX the number of weapon destiny to draw
+     * @param chooseY the number of weapon destiny to choose
+     * @param plusOrMinus the amount to add to or subtract from total destiny during the calculation
+     * @param statistic the statistic to compare total weapon destiny against
+     * @param forfeitBecomesZero true if the forfeit of the target is reset to 0 when hit
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic, final boolean forfeitBecomesZero) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -3454,8 +3508,15 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
-                                                            action.appendEffect(
-                                                                    new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            if (forfeitBecomesZero) {
+                                                                float resetValue = PermanentWeaponForfeitReset.adjustResetValue(game, gameState, _permanentWeapon, _weaponOrCardWithPermanentWeapon, 0, cardFiredAt);
+                                                                action.appendEffect(
+                                                                        new HitCardAndResetForfeitEffect(action, cardFiredAt, resetValue, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon(), _repeatedFiring));
+                                                            }
+                                                            else {
+                                                                action.appendEffect(
+                                                                        new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            }
                                                         }
                                                         else {
                                                             gameState.sendMessage("Result: Failed");
@@ -3668,6 +3729,8 @@ public class FireWeaponActionBuilder {
                                         final PhysicalCard cardFiringWeapon = gameState.getWeaponFiringState().getCardFiringWeapon();
                                         if (totalDestiny == null) {
                                             gameState.sendMessage("Result: Gun explodes due to failed weapon destiny draw");
+                                            // Report only (achievements): this weapon just backfired on its own side.
+                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                             action.appendEffect(
                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                             return;
@@ -3677,13 +3740,15 @@ public class FireWeaponActionBuilder {
 
                                         if (totalDestiny == 0) {
                                             gameState.sendMessage("Result: Gun explodes");
+                                            // Report only (achievements): this weapon just backfired on its own side.
+                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                             action.appendEffect(
                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                             return;
                                         }
 
                                         final Collection<PhysicalCard> cards = Filters.filterActive(game, _weaponOrCardWithPermanentWeapon,
-                                                Filters.and(Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
+                                                Filters.and(Filters.opponents(_playerId), Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
                                         if (!cards.isEmpty()) {
                                             action.appendEffect(
                                                     new RefreshPrintedDestinyValuesEffect(action, cards) {
@@ -4187,6 +4252,8 @@ public class FireWeaponActionBuilder {
                                                                         }
                                                                         else if (opponentsTotalDestiny == null) {
                                                                             gameState.sendMessage("Result: Successful due to failed opponent's destiny draw");
+                                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                             if (Filters.creature.accepts(game, cardFiredAt)) {
                                                                                 action.appendEffect(
                                                                                         new ResetFerocityUntilEndOfTurnEffect(action, cardFiredAt, 0));
@@ -4205,6 +4272,8 @@ public class FireWeaponActionBuilder {
 
                                                                         if ((playersTotalDestiny + ewoksPower) > opponentsTotalDestiny) {
                                                                             gameState.sendMessage("Result: Succeeded");
+                                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                             if (Filters.creature.accepts(game, cardFiredAt)) {
                                                                                 action.appendEffect(
                                                                                         new ResetFerocityUntilEndOfTurnEffect(action, cardFiredAt, 0));
@@ -4397,6 +4466,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             action.appendEffect(
                                                                     new ModifyForfeitUntilEndOfTurnEffect(action, cardFiredAt, forfeitModifyAmount));
                                                         }
@@ -4915,6 +4986,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + 1) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             action.appendEffect(
                                                                     new ResetPowerForfeitAndLandspeedUntilEndOfYourNextTurnEffect(action, _playerId, cardFiredAt, 0));
                                                         }
@@ -4992,8 +5065,25 @@ public class FireWeaponActionBuilder {
             return;
         }
 
-        final PhysicalCard cardFiredAt = remainingTargets.get(0);
-        final List<PhysicalCard> rest = new ArrayList<PhysicalCard>(remainingTargets.subList(1, remainingTargets.size()));
+        if (remainingTargets.size() == 1) {
+            IG88sPulseCannonDrawDestinyForTarget(action, remainingTargets.get(0), new ArrayList<PhysicalCard>());
+            return;
+        }
+
+        // The player firing chooses which target each destiny is drawn for
+        action.appendEffect(
+                new ChooseCardOnTableEffect(action, _playerId, "Choose target to draw weapon destiny for", Filters.in(remainingTargets)) {
+                    @Override
+                    protected void cardSelected(PhysicalCard selectedCard) {
+                        List<PhysicalCard> rest = new ArrayList<PhysicalCard>(remainingTargets);
+                        rest.remove(selectedCard);
+                        IG88sPulseCannonDrawDestinyForTarget(action, selectedCard, rest);
+                    }
+                }
+        );
+    }
+
+    private void IG88sPulseCannonDrawDestinyForTarget(final FireSingleWeaponAction action, final PhysicalCard cardFiredAt, final List<PhysicalCard> rest) {
         _game.getGameState().getWeaponFiringState().setTarget(cardFiredAt);
 
         action.appendEffect(
@@ -5015,7 +5105,7 @@ public class FireWeaponActionBuilder {
 
                         // If destiny = 0, character is power -1 and forfeit -1 until end of turn
                         if (totalDestiny == 0 && Filters.character.accepts(game, cardFiredAt)) {
-                            gameState.sendMessage("Result: Destiny 0 — " + GameUtils.getCardLink(cardFiredAt) + " is power -1 and forfeit -1 until end of turn");
+                            gameState.sendMessage("Result: Destiny 0 - " + GameUtils.getCardLink(cardFiredAt) + " is power -1 and forfeit -1 until end of turn");
                             action.appendEffect(
                                     new ModifyPowerUntilEndOfTurnEffect(action, cardFiredAt, -1));
                             action.appendEffect(
@@ -5220,6 +5310,8 @@ public class FireWeaponActionBuilder {
 
                                                         if (totalDestiny == 0) {
                                                             gameState.sendMessage("Result: Failed");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
@@ -5425,6 +5517,8 @@ public class FireWeaponActionBuilder {
                                                         if (totalDestiny == 0) {
                                                             action.appendEffect(
                                                                     new CrashVehicleEffect(action, cardFiringWeapon, _weaponOrCardWithPermanentWeapon));
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                         }
                                                     }
                                                 }
@@ -5701,6 +5795,8 @@ public class FireWeaponActionBuilder {
                                                         final PhysicalCard cardFiringWeapon = gameState.getWeaponFiringState().getCardFiringWeapon();
                                                         if (totalDestiny == null) {
                                                             gameState.sendMessage("Result: Jawa Blaster 'explodes' due to failed weapon destiny draw");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
@@ -5710,6 +5806,8 @@ public class FireWeaponActionBuilder {
 
                                                         if (totalDestiny == 0) {
                                                             gameState.sendMessage("Result: Jawa Blaster 'explodes'");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
@@ -5866,7 +5964,7 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponByCharacterPresentWithHitAction(final int numDestiny, final int plusOrMinus) {
-        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, 0, Statistic.DEFENSE_VALUE, Filters.none, 0);
+        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, plusOrMinus, Statistic.DEFENSE_VALUE, Filters.none, 0);
     }
 
     /**
@@ -6488,6 +6586,16 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction() {
+        return buildFireWeaponF11DBlasterRifleAction(0);
+    }
+
+    /**
+     * Builds a fire weapon action for F-11D Blaster Rifle.
+     *
+     * @param plusToDestiny amount added to the destiny whoever fires it (1 in the texts before December 2019)
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction(final int plusToDestiny) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -6547,7 +6655,7 @@ public class FireWeaponActionBuilder {
                                                         }
                                                         gameState.sendMessage("Defense value: " + GuiUtils.formatAsString(valueToCompare));
 
-                                                        if ((totalDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
+                                                        if ((totalDestiny + plusToDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
                                                             action.appendEffect(
                                                                     new HitCardAndMayNotBeUsedToSatisfyAttritionEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));

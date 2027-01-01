@@ -51,7 +51,7 @@ public class Achievement_hiding_in_the_asteroids_Tests {
         assertEquals("Hiding In The Asteroids", row.name());
         assertEquals("You lose 2 or more Force at once to an opponent's Asteroid Sanctuary.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

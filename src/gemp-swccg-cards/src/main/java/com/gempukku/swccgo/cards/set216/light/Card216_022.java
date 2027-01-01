@@ -35,7 +35,7 @@ public class Card216_022 extends AbstractCharacterWeapon {
     public Card216_022() {
         super(Side.LIGHT, 2, "Bowcaster", Uniqueness.UNRESTRICTED, ExpansionSet.SET_16, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Hand-crafted weapon of choice among Wookiees. Fires explosive 'quarrels' (which look like blaster bolts). Requires great strength to use. Extra ammo carried on bandoleers.");
+        setLore("Hand-crafted weapon of choice among Wookiees. Fires explosive 'quarrels' (which look like blaster bolts). Requires great strength to use. Extra ammo carried on bandoliers.");
         setGameText("Deploy on your Wookiee. If Wookiee is non-unique, adds 1 to power. May target a character or vehicle for free. Draw destiny. Add 1 for each Kashyyyk location you control. Target hit and is power -3 if total destiny > defense value.");
         addIcons(Icon.A_NEW_HOPE, Icon.VIRTUAL_SET_16);
         addKeyword(Keyword.BOWCASTER);

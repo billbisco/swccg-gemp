@@ -38,8 +38,8 @@ import java.util.List;
 public class Card601_016 extends AbstractSite {
     public Card601_016() {
         super(Side.DARK, "Kashyyyk: Wookiee Slaving Camp", Title.Kashyyyk, Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
-        setLocationDarkSideGameText("Jabba's Sail Barge may deploy here.  If your Trandoshan present, Force Drain +1 here.");
-        setLocationLightSideGameText("While a Trandoshan present and you have no Wookiees on Kashyyyk, you may not modify or cancel opponent's force drains here.");
+        setLocationDarkSideGameText("Jabba's Sail Barge may deploy here. If your Trandoshan present, Force drain +1 here.");
+        setLocationLightSideGameText("While a Trandoshan present and you have no Wookiees on Kashyyyk, you may not modify or cancel opponent's Force drains here.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.ENDOR, Icon.EXTERIOR_SITE, Icon.PLANET, Icon.LEGACY_BLOCK_6);
@@ -55,8 +55,8 @@ public class Card601_016 extends AbstractSite {
             }
         };
 
-        Condition trandoshanPresent = new OrCondition(new PresentAtCondition(Filters.species(Species.TRANDOSHAN), self),
-                new AndCondition(treatTrandoshanAsSlaver, new PresentAtCondition(Filters.slaver, self)));
+        Condition trandoshanPresent = new OrCondition(new PresentAtCondition(Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.species(Species.TRANDOSHAN)), self),
+                new AndCondition(treatTrandoshanAsSlaver, new PresentAtCondition(Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.slaver), self)));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new JabbasSailBargeMayDeployHereModifier(self, self));

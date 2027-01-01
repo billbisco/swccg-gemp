@@ -37,7 +37,7 @@ public class Card210_015 extends AbstractSite {
         setLocationDarkSideGameText("Your movement to or from here requires +1 Force. If \"blown away,\" Light Side loses 8 Force.");
         setLocationLightSideGameText("'Hoth Energy Shield Rules' in effect. Your artillery weapons on Hoth are powered.");
         addIcon(Icon.LIGHT_FORCE, 2);
-        addIcons(Icon.VIRTUAL_SET_10, Icon.EXTERIOR_SITE, Icon.PLANET);
+        addIcons(Icon.HOTH, Icon.VIRTUAL_SET_10, Icon.EXTERIOR_SITE, Icon.PLANET);
         addKeywords(Keyword.MARKER_1);
         setVirtualSuffix(true);
     }
@@ -45,12 +45,13 @@ public class Card210_015 extends AbstractSite {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)) {
+        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)
+                && game.getGameState().isFirstOnTheirSide(playerOnDarkSideOfLocation)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.skipInitialMessageAndAnimation();
             // Perform result(s)
             action.appendEffect(
-                    new AddToBlownAwayForceLossEffect(action, game.getLightPlayer(), 8));
+                    new AddToBlownAwayForceLossEffect(action, game.getGameState().getPlayerWhoLoses(Side.LIGHT, self), 8));
             return Collections.singletonList(action);
         }
         return null;

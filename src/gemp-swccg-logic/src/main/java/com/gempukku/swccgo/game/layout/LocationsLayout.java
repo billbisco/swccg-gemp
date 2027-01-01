@@ -787,6 +787,7 @@ public class LocationsLayout implements Snapshotable<LocationsLayout> {
         }
         involved.get(0).replaceStacks(newStacks, oldTops, oldGaps);
         involved.get(0).setFilters(Filters.or(mergedFilters));
+        involved.get(0).setMerged();
         return true;
     }
 

@@ -51,7 +51,7 @@ public class Card1273_013 extends AbstractEpicEventDeployable {
     public Card1273_013() {
         super(Side.DARK, PlayCardZoneOption.ATTACHED, Title.Insidious_Prisoner, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_3, Rarity.V);
         setGameText("If A Stunning Move on table, deploy on Palpatine's Quarters (if [Virtual Block 5] We Have A Plan on table, this card always relocates to Palpatine if possible (even if a captive)); before drawing a starting hand opponent may deploy a Jedi and/or a lightsaber here from Reserve Deck; reshuffle. Evil Is Everywhere: Opponent may not Force drain here. Adds one [Dark Side] at same site. If just lost, relocate to Blockade Flagship: Prison. Once per turn, if a player controls this site, they may have this card (unless on Palpatine) follow their first character to move from here using landspeed or docking bay transit to a non-shielded site.");
-        addIcons(Icon.EPISODE_I, Icon.CORUSCANT);
+        addIcons(Icon.EPISODE_I, Icon.DEATH_STAR_II);
     }
 
     @Override

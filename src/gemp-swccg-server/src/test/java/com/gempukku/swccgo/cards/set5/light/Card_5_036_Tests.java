@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.GoMissingEffect;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
@@ -86,7 +87,10 @@ public class Card_5_036_Tests {
         assertTrue(card.isCardType(CardType.INTERRUPT));
         assertEquals(CardSubtype.USED_OR_LOST, card.getCardSubtype());
         assertEquals(4, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.CLOUD_CITY));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.INTERRUPT);
+            add(Icon.CLOUD_CITY);
+        }});
     }
 
     @Test
@@ -119,6 +123,8 @@ public class Card_5_036_Tests {
 
         assertAtLocation(site, chewie);
         assertFalse(scn.IsAttachedTo(chewie, boba));
+        // "temporarily placed on the Light Side of the site" (Advanced Rulebook)
+        assertEquals(VirtualTableScenario.LS, chewie.getZoneOwner());
         assertTrue(scn.IsActiveBattle());
         assertTrue(scn.IsParticipatingInBattle(chewie));
         assertTrue(scn.IsParticipatingInBattle(boba));
@@ -276,11 +282,10 @@ public class Card_5_036_Tests {
         assertTrue(scn.DSWonBattle());
         assertEquals(1, scn.GetUnpaidLSAttrition());
         assertFalse(chewie.isHit());
-        assertTrue("Non-hit captive must be forfeitable when only way to pay attrition",
-                scn.LSHasCardChoiceAvailable(chewie));
+        assertTrue(scn.LSHasCardChoiceAvailable(chewie));
         scn.LSChooseCard(chewie);
         scn.PassAllResponses();
-        assertTrue(chewie.getZone() == Zone.LOST_PILE || chewie.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertInZone(Zone.LOST_PILE, chewie);
     }
 
     @Test
@@ -312,8 +317,7 @@ public class Card_5_036_Tests {
         assertTrue(scn.DSWonBattle());
         assertFalse(luke.isHit());
         assertEquals(1, scn.GetUnpaidLSAttrition());
-        assertTrue(scn.LSGetDecision() != null);
-        assertFalse("Immune remaining attrition is not a must-forfeit", scn.LSHasCardChoiceAvailable(luke));
+        assertFalse(scn.LSHasCardChoiceAvailable(luke));
     }
 
     @Test
@@ -346,8 +350,7 @@ public class Card_5_036_Tests {
         assertTrue(scn.DSWonBattle());
         assertFalse(luke.isHit());
         assertEquals(1, scn.GetUnpaidLSAttrition());
-        assertTrue(scn.LSGetDecision() != null);
-        assertFalse("Immune remaining attrition is not a must-forfeit", scn.LSHasCardChoiceAvailable(luke));
+        assertFalse(scn.LSHasCardChoiceAvailable(luke));
     }
 
     @Test
@@ -379,7 +382,6 @@ public class Card_5_036_Tests {
         assertTrue(scn.DSWonBattle());
         assertFalse(luke.isHit());
         assertEquals(3, scn.GetUnpaidLSAttrition());
-        assertTrue(scn.LSGetDecision() != null);
         assertTrue(scn.LSHasCardChoiceAvailable(luke));
         scn.LSChooseCard(luke);
         scn.PassAllResponses();
@@ -416,11 +418,9 @@ public class Card_5_036_Tests {
         scn.SkipToDamageSegment(true);
 
         assertFalse(chewie.isHit());
-        if (scn.GetUnpaidLSAttrition() > 0) {
-            assertFalse("Non-hit captive may not be forfeited while another card can pay attrition",
-                    scn.LSHasCardChoiceAvailable(chewie));
-            assertTrue(scn.LSHasCardChoiceAvailable(trooper));
-        }
+        assertEquals(1, scn.GetUnpaidLSAttrition());
+        assertTrue(scn.LSHasCardChoiceAvailable(trooper));
+        assertFalse(scn.LSHasCardChoiceAvailable(chewie));
     }
 
     @Test
@@ -1509,4 +1509,79 @@ public class Card_5_036_Tests {
         scn.LSDismissRevealedCards();
     }
 
+    @Test
+    public void CaptiveFuryBattleMayStillBeInitiatedWhileITOIsOnTable() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var ito = scn.GetDSCard("it-o");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+        var elsewhere = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.MoveCardsToLocation(elsewhere, ito);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+
+        assertTrue(scn.LSPlayUsedInterruptAvailable(fury));
+        assertTrue(scn.LSPlayLostInterruptAvailable(fury));
+        scn.LSPlayLostInterrupt(fury);
+        scn.LSChooseCard(site);
+        scn.LSChooseCard(chewie);
+        scn.PassCardAndForceUseResponses();
+        scn.PassBattleStartResponses();
+
+        assertTrue(scn.IsParticipatingInBattle(chewie));
+        assertTrue(scn.IsParticipatingInBattle(boba));
+    }
+
+    @Test
+    public void CaptiveFuryUsedOptionRequiresITO() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardPlayAvailable(fury)); //neither option outside your battle phase
+
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.LSPlayUsedInterruptAvailable(fury));
+        assertTrue(scn.LSPlayLostInterruptAvailable(fury));
+    }
+
+    @Test
+    public void CaptiveFuryLostOptionNotPlayableDuringOpponentsBattlePhase() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSBattlePhaseActions());
+        assertFalse(scn.LSCardPlayAvailable(fury));
+    }
 }

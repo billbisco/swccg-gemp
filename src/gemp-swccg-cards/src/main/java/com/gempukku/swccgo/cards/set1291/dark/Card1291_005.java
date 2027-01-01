@@ -42,7 +42,7 @@ public class Card1291_005 extends AbstractRepublic {
         setVirtualSuffix(true);
         setLore("Commanding Viceroy of the Trade Federation forces assigned to the blockade of Naboo. Takes responsibility for his own actions. Neimoidian leader.");
         setGameText("Deploys -1 to Council Room. Adds 1 to any attempt to 'align' a system. If an 'aligned' system on table, once per turn during any battle, may lose 1 Force to add 1 to your total power for each unique (•) [Separatist] character on table.");
-        addIcons(Icon.SEPARATIST, Icon.EPISODE_I);
+        addIcons(Icon.CORUSCANT, Icon.SEPARATIST, Icon.EPISODE_I);
         addPersona(Persona.GUNRAY);
         addKeywords(Keyword.LEADER);
         setSpecies(Species.NEIMOIDIAN);

@@ -25,7 +25,7 @@ public class Achievement_fear_is_my_ally_Tests {
         assertEquals("Fear Is My Ally", row.name());
         assertEquals("Your Dark Jedi wins lightsaber combat or a duel after using a combat card from Deep Hatred.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

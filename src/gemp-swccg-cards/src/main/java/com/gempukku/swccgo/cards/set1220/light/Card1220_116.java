@@ -37,7 +37,12 @@ import java.util.List;
  */
 public class Card1220_116 extends AbstractNormalEffect {
     public Card1220_116() {
-        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Civil_Disorder, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_116(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Civil_Disorder, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Attention. This is Lando Calrissian. The Empire has taken control of the city. I advise everyone to leave before more Imperial troops arrive.'");
         setGameText("Deploy on table. You may not play Rebel Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");

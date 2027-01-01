@@ -48,7 +48,8 @@ public class Card211_037 extends AbstractSystem {
 
         // Check condition(s)
         if (TriggerConditions.justDeployed(game, effectResult, playerOnLightSideOfLocation, Filters.Mazs_Castle_Location)
-                && GameConditions.isOnceDuringYourPhase(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY))
+                && GameConditions.isOnceDuringYourPhase(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+                && GameConditions.hasReserveDeck(game, playerOnLightSideOfLocation))
         {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw top card of Reserve Deck");
@@ -56,7 +57,7 @@ public class Card211_037 extends AbstractSystem {
             action.appendUsage(new OncePerPhaseEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DrawCardIntoHandFromReserveDeckEffect(action, self.getOwner()));
+                    new DrawCardIntoHandFromReserveDeckEffect(action, playerOnLightSideOfLocation));
             return Collections.singletonList(action);
         }
         return null;

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.PeekAtAndReorderTopCardsOfReserveDeckEffect;
@@ -245,7 +246,7 @@ public class Card225_047 extends AbstractEpicEventDeployable {
         Filter taxationAgendaFilter = Filters.and(Filters.your(playerId), Filters.taxation_agenda, Filters.here(self));
 
         // Check condition(s)
-        if (GameConditions.isNumTimesPerTurn(game, self, playerId, 2, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isNumTimesPerTurnForForce(game, self, playerId, 2, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canTarget(game, self, taxationAgendaFilter)
                 && GameConditions.hasInHand(game, playerId, Filters.character_with_politics)
                 && GameConditions.canActivateForce(game, playerId)) {
@@ -256,7 +257,7 @@ public class Card225_047 extends AbstractEpicEventDeployable {
 
             // Update usage limit(s)
             action.appendUsage(
-                    new NumTimesPerTurnEffect(action, 2));
+                    new ForcePerTurnEffect(action, 2));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Target taxation agenda", taxationAgendaFilter) {

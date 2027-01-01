@@ -8,10 +8,15 @@ import java.util.ArrayList;
 import java.util.List;
 import static org.junit.Assert.*;
 
-final class LegacyVaderScenario {
+public final class LegacyVaderScenario {
     private LegacyVaderScenario() {}
 
-    static VirtualTableScenario scenario() {
+    public static VirtualTableScenario scenario() {
+        return scenario("1271_2");
+    }
+
+    /** The fixture with another version of Darth Vader, More Machine Than Man. */
+    public static VirtualTableScenario scenario(String vaderId) {
         var light = new HashMap<String, String>();
         light.put("luke", "1_19");
         light.put("obi", "1_21");
@@ -22,7 +27,7 @@ final class LegacyVaderScenario {
         light.put("journal", "10_15");
         light.put("fury", "5_29");
         var dark = new HashMap<String, String>();
-        dark.put("vader", "1271_2");
+        dark.put("vader", vaderId);
         dark.put("rise", "1271_19");
         dark.put("limbs", "1271_13");
         dark.put("cape", "1271_14");
@@ -44,8 +49,12 @@ final class LegacyVaderScenario {
             StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
-    static VirtualTableScenario board(String equipment) {
-        var s = scenario();
+    public static VirtualTableScenario board(String equipment) {
+        return board("1271_2", equipment);
+    }
+
+    public static VirtualTableScenario board(String vaderId, String equipment) {
+        var s = scenario(vaderId);
         s.StartGame();
         s.MoveCardsToDSSideOfTable(s.GetDSCard("rise"));
         s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("vader"));
@@ -54,7 +63,7 @@ final class LegacyVaderScenario {
         return s;
     }
 
-    static void equipmentStats(String key, String title, int destiny, boolean virtual, Icon... additionalIcons) {
+    public static void equipmentStats(String key, String title, int destiny, boolean virtual, Icon... additionalIcons) {
         var s = scenario();
         var b = s.GetDSCard(key).getBlueprint();
         assertEquals(title, b.getTitle());
@@ -72,7 +81,7 @@ final class LegacyVaderScenario {
         s.BlueprintKeywordCheck(b, List.of());
     }
 
-    static VirtualTableScenario prepareBoomaBattle(String equipment) {
+    public static VirtualTableScenario prepareBoomaBattle(String equipment) {
         var s = board(equipment);
         var fambaa = s.GetLSCard("fambaa");
         s.MoveCardsToLocation(s.GetDSStartingLocation(), fambaa, s.GetLSCard("luke"));
@@ -85,7 +94,7 @@ final class LegacyVaderScenario {
         return s;
     }
 
-    static void fireBooma(VirtualTableScenario s) {
+    public static void fireBooma(VirtualTableScenario s) {
         var weapon = s.GetLSCard("booma");
         s.LSUseCardAction(weapon, "Fire");
         for (int i = 0; i < 20; i++) {

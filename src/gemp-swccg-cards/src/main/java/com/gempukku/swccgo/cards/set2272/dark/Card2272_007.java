@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2272.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.LegacyVersion;
 import java.time.LocalDate;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
@@ -56,10 +57,11 @@ public class Card2272_007 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__WHERE_ARE_YOU_TAKING_THEM__PLACE_INTERRUPT_IN_LOST_PILE;
 
+        // "During your control phase, may ... place a just-resolved Interrupt": once per control phase (Advanced Rulebook, the One Rule).
         // Check condition(s)
         if (effectResult.getType() == EffectResult.Type.PUT_IN_CARD_PILE_FROM_OFF_TABLE
                 && playerId.equals(self.getOwner())
-                && GameConditions.isDuringYourPhase(game, self, Phase.CONTROL)) {
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
             PutCardInCardPileFromOffTableResult result = (PutCardInCardPileFromOffTableResult) effectResult;
             final PhysicalCard interrupt = result.getCard();
             if (result.isPlayedInterrupt()
@@ -70,6 +72,9 @@ public class Card2272_007 extends AbstractNormalEffect {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Say 'Coruscant?' to place " + GameUtils.getFullName(interrupt) + " in Lost Pile");
                 action.setActionMsg("Say 'Coruscant?' and place " + GameUtils.getCardLink(interrupt) + " in owner's Lost Pile");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerPhaseEffect(action));
                 // Pay cost(s)
                 action.appendCost(
                         new LoseForceEffect(action, playerId, 1, true));

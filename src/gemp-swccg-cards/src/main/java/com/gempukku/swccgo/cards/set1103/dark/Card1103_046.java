@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.conditions.HereCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -41,6 +43,7 @@ public class Card1103_046 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Captives sent to the Kessel spice mines spend the rest of their lives digging for glitterstim, a spice sold throughout the galaxy by smugglers and crime lords.");
         setGameText("Deploy on Kessel. While your Star Destroyer here, opponent may not play Interrupts from their Lost Pile. If opponent just forfeited a character here, may place this Effect in Lost Pile to retrieve Force equal to that character's forfeit. (Immune to Alter.)");
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         addIcons(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -80,6 +83,7 @@ public class Card1103_046 extends AbstractNormalEffect {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SPICE_MINES_OF_KESSEL_V__RETRIEVE_FORCE);
             action.setText("Retrieve " + forfeit + " Force");
+            action.setAskHint(AskHint.GAIN);
             action.setActionMsg("Place " + GameUtils.getCardLink(self) + " in Lost Pile to retrieve " + forfeit + " Force");
             action.appendCost(
                     new PlaceCardInLostPileFromTableEffect(action, self));

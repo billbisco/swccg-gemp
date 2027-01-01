@@ -23,7 +23,7 @@ public class Achievement_disabled_Tests {
         assertEquals("Disabled", row.name());
         assertEquals("Your starship is hit by an Ion Cannon.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.actions;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.cards.effects.PayMoveUsingLandspeedCostEffect;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -25,6 +27,10 @@ public class MoveUsingLandspeedAction extends AbstractTopLevelRuleAction {
     private boolean _asMoveAway;
     private boolean _disembarkedIfNeeded;
     private StandardEffect _disembarkEffect;
+    private PhysicalCard _disembarkedFrom;
+    private boolean _disembarkedAsPilot;
+    private PhysicalCard _siteToMoveFrom;
+    private boolean _returnedAboardIfNeeded;
     private PhysicalCard _siteToMoveTo;
     private boolean _useForceCostApplied;
     private MovingAsReactEffect _moveCardEffect;
@@ -59,6 +65,9 @@ public class MoveUsingLandspeedAction extends AbstractTopLevelRuleAction {
                         PhysicalCard siteToMoveFrom = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), _cardToMove);
 
                         if (_asMoveAway && _cardToMove.getAttachedTo() != null) {
+                            _disembarkedFrom = _cardToMove.getAttachedTo();
+                            _disembarkedAsPilot = _cardToMove.isPilotOf();
+                            _siteToMoveFrom = siteToMoveFrom;
                             _disembarkEffect = new DisembarkEffect(_that, card, siteToMoveFrom, false, false);
                         }
                         _moveCardEffect = new MoveUsingLandspeedEffect(_that, card, siteToMoveFrom, _siteToMoveTo, _asReact, _asMoveAway);
@@ -106,6 +115,29 @@ public class MoveUsingLandspeedAction extends AbstractTopLevelRuleAction {
                 }
 
                 return _moveCardEffect;
+            }
+
+            // A character disembarks only if successfully moving away, so return it aboard if it did not move
+            if (!_returnedAboardIfNeeded) {
+                _returnedAboardIfNeeded = true;
+                if (_disembarkedFrom != null) {
+                    return new PassthruEffect(_that) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            GameState gameState = game.getGameState();
+                            if (_siteToMoveFrom.equals(_cardToMove.getAtLocation())
+                                    && _siteToMoveFrom.equals(game.getModifiersQuerying().getLocationThatCardIsAt(gameState, _disembarkedFrom))) {
+                                gameState.sendMessage(GameUtils.getCardLink(_cardToMove) + " did not move away and remains aboard " + GameUtils.getCardLink(_disembarkedFrom));
+                                if (_disembarkedAsPilot) {
+                                    gameState.moveCardToAttachedInPilotCapacitySlot(_cardToMove, _disembarkedFrom);
+                                }
+                                else {
+                                    gameState.moveCardToAttachedInPassengerCapacitySlot(_cardToMove, _disembarkedFrom);
+                                }
+                            }
+                        }
+                    };
+                }
             }
 
             Effect effect = getNextEffect();

@@ -110,7 +110,7 @@ public class Card5_127 extends AbstractNormalEffect {
                         Filters.or(Filters.hasAvailablePilotCapacity(attachedCharacter), Filters.hasAvailablePassengerCapacity(attachedCharacter)));
                 if (GameConditions.canSpot(game, self, starshipOrVehicleFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Rescue " + GameUtils.getFullName(attachedCharacter));
                     // Choose target(s)
                     action.appendTargeting(
@@ -174,14 +174,14 @@ public class Card5_127 extends AbstractNormalEffect {
                 }
             }
             // Check condition(s)
-            if (playerId.equals(game.getDarkPlayer())
+            if (game.getGameState().getDeckSide(playerId) == Side.DARK
                     && GameConditions.hasStackedCards(game, self, Filters.and(Filters.opponents(playerId), Filters.character))) {
                 final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
                 Filter starshipOrVehicleFilter = Filters.and(Filters.your(playerId), Filters.or(Filters.starship, Filters.vehicle),
                         Filters.piloted, Filters.at(Filters.and(Filters.Bespin_Cloud_City, Filters.controls(playerId))));
                 if (GameConditions.canSpot(game, self, starshipOrVehicleFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Capture " + GameUtils.getFullName(attachedCharacter));
                     action.addAnimationGroup(attachedCharacter);
                     // Allow response(s)

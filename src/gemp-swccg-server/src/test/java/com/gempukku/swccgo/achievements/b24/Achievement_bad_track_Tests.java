@@ -26,7 +26,7 @@ public class Achievement_bad_track_Tests {
         assertEquals("Bad Track", row.name());
         assertEquals("Your Podracer is damaged by an opponent's card.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

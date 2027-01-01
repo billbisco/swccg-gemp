@@ -114,18 +114,13 @@ public class Card_1291_051_Tests {
         assertTrue(scn.IsStackedOn(cylinders, trooper));
         assertEquals(forceBefore - 2, scn.GetLSForcePileCount());
 
-        // No once-per-turn limit: may do it again in the same control phase
+        // One clone each control phase
         if (scn.AwaitingDSControlPhaseActions()) {
             scn.DSPass();
         }
         assertTrue(scn.AwaitingLSControlPhaseActions());
-        assertTrue(scn.LSCardActionAvailable(cylinders, "Stack a clone from Lost Pile"));
-        scn.LSUseCardAction(cylinders, "Stack a clone from Lost Pile");
-        scn.PassResponses("Use 2 Force");
-        scn.LSChooseCard(clonePilot);
-        scn.PassAllResponses();
-        assertInZone(Zone.STACKED_FACE_DOWN, clonePilot);
-        assertEquals(forceBefore - 4, scn.GetLSForcePileCount());
+        assertFalse(scn.LSCardActionAvailable(cylinders, "Stack a clone from Lost Pile"));
+        assertInZone(Zone.LOST_PILE, clonePilot);
         assertInZone(Zone.LOST_PILE, luke);
     }
 

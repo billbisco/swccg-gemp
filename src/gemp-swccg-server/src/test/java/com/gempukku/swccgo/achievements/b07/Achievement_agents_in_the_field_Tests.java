@@ -46,7 +46,7 @@ public class Achievement_agents_in_the_field_Tests {
         assertEquals("Agents In The Field", row.name());
         assertEquals("You have 3 or more operatives, each at a site of the planet named in its title.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -117,7 +117,7 @@ public class Achievement_combined_attack_Tests {
         assertEquals("Combined Attack", row.name());
         assertEquals("Your Combined Attack hits an opponent's starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

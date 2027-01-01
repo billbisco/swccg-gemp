@@ -26,7 +26,7 @@ public class Achievement_angle_the_deflector_shield_Tests {
         assertEquals("Angle The Deflector Shield", row.name());
         assertEquals("You have 6 Defensive Shields on table at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

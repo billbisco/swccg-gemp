@@ -80,7 +80,7 @@ public class Achievement_witness_the_firepower_Tests {
         assertEquals("Witness The Firepower", row.name());
         assertEquals("Your total power in a battle at a system or sector is 30 or more.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

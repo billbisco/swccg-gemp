@@ -38,7 +38,7 @@ import java.util.List;
 public class Card8_137 extends AbstractUsedInterrupt {
     public Card8_137() {
         super(Side.DARK, 4, "Compact Firepower", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
-        setLore("The small blasters used by biker scouts can be fired when piloting a vehicle at high speed.");
+        setLore("The small blasters used by biker scouts can be fired while piloting a vehicle at high speed.");
         setGameText("If your warrior just fired a DH-17 blaster or scout blaster during a battle, draw destiny: (0) no effect, (1-3) target may not use weapons this turn, (4+) target is power and forfeit = 0 this battle.");
         addIcons(Icon.ENDOR);
     }

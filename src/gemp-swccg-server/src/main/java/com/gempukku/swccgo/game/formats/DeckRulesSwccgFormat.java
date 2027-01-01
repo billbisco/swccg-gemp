@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A format with the deck rules a table's game options add (swccg-guild/work#142/#144), e.g. "Shields: none". Everything
+ * A format with the deck rules a table's game options add (ticket 142/144), e.g. "Shields: none". Everything
  * is the inner format's (the base format, or the base at a chosen deck size), including its code, so storing and
  * showing the game is unchanged; the options themselves are shown as chips. Only deck validation differs.
  * Built only by {@link SwccgoFormatLibrary#effectiveFormat}.
@@ -96,6 +96,7 @@ public class DeckRulesSwccgFormat implements SwccgFormat {
 
     @Override public boolean hasDownloadBattlegroundRule() { return _inner.hasDownloadBattlegroundRule(); }
     @Override public boolean hasLoreHeroicRule() { return _inner.hasLoreHeroicRule(); }
+    @Override public boolean hasPackRule() { return _inner.hasPackRule(); }
     @Override public boolean hasJpSealedRule() { return _inner.hasJpSealedRule(); }
     @Override public boolean isPlaytesting() { return _inner.isPlaytesting(); }
     @Override public String getName() { return _inner.getName(); }
@@ -116,6 +117,7 @@ public class DeckRulesSwccgFormat implements SwccgFormat {
     @Override public int getDefaultStartingCredits() { return _inner.getDefaultStartingCredits(); }
     @Override public String getBaseCode() { return _inner.getBaseCode(); }
     @Override public boolean isDeckSizeChosen() { return _inner.isDeckSizeChosen(); }
+    @Override public int getMinDeckSizeOption() { return _inner.getMinDeckSizeOption(); }
     @Override public int getMaxDeckSizeOption() { return _inner.getMaxDeckSizeOption(); }
     @Override public List<SwccgCardBlueprint> getAllCardBlueprintsValidInFormat() { return _inner.getAllCardBlueprintsValidInFormat(); }
 }

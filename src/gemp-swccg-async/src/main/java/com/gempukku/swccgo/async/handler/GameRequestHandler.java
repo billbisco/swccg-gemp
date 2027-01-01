@@ -8,10 +8,13 @@ import com.gempukku.swccgo.SubscriptionExpiredException;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.game.CardDetails;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.state.EventSerializer;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
@@ -34,13 +37,20 @@ import java.util.Set;
 public class GameRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(GameRequestHandler.class);
     private final SwccgoServer _swccgoServer;
+    private final PassingRequests _passing;
     private final Set<Phase> _autoPassDefault = new HashSet<>();
     private final LongPollingSystem _longPollingSystem;
+    private final SwccgCardBlueprintLibrary _library;
+    private final SwccgoFormatLibrary _formatLibrary;
 
     public GameRequestHandler(Map<Type, Object> context, LongPollingSystem longPollingSystem) {
         super(context);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _longPollingSystem = longPollingSystem;
+        _library = (SwccgCardBlueprintLibrary) context.get(SwccgCardBlueprintLibrary.class);
+        _formatLibrary = (SwccgoFormatLibrary) context.get(SwccgoFormatLibrary.class);
+        _passing = new PassingRequests(extractObject(context, com.gempukku.swccgo.game.asking.KeptAsking.class),
+                extractObject(context, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary.class));
 
         _autoPassDefault.add(Phase.ACTIVATE);
         _autoPassDefault.add(Phase.CONTROL);
@@ -55,6 +65,12 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (uri.startsWith("/") && uri.endsWith("/cardInfo") && request.method() == HttpMethod.GET) {
             getCardInfo(request, uri.substring(1, uri.length() - 9), responseWriter);
         }
+        else if (uri.startsWith("/") && uri.endsWith("/cardDetails") && request.method() == HttpMethod.GET) {
+            getCardDetails(request, uri.substring(1, uri.length() - 12), responseWriter);
+        }
+        else if (uri.startsWith("/") && uri.endsWith("/question") && request.method() == HttpMethod.GET) {
+            getQuestionStatus(request, uri.substring(1, uri.length() - 9), responseWriter);
+        }
         else if (uri.startsWith("/") && uri.endsWith("/concede") && request.method() == HttpMethod.POST) {
             concede(request, uri.substring(1, uri.length() - 8), responseWriter);
         }
@@ -66,6 +82,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
         else if (uri.startsWith("/") && uri.endsWith("/disableActionTimer") && request.method() == HttpMethod.POST) {
             disableActionTimer(request, uri.substring(1, uri.length() - 19), responseWriter);
+        }
+        else if (uri.startsWith("/") && uri.endsWith("/passing") && (request.method() == HttpMethod.GET || request.method() == HttpMethod.POST)) {
+            passing(request, uri.substring(1, uri.length() - 8), responseWriter);
         }
         else if (uri.startsWith("/") && request.method() == HttpMethod.GET) {
             getGameState(request, uri.substring(1), responseWriter);
@@ -193,6 +212,61 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /**
+     * Which question the server waits for from this player, and whether the player is still in the game. A page with an open
+     * question does not poll, so this tells it when the question ended without its answer. It takes no events and never waits
+     * for the engine: while a game is busy the answer says so, and the page asks again later.
+     */
+    private void getQuestionStatus(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        Player resourceOwner = resolveGameParticipant(request, getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId"), gameId);
+        SwccgGameMediator gameMediator = _swccgoServer.getGameById(gameId);
+        if (gameMediator == null)
+            throw new HttpProcessingException(404);
+
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        Element element = doc.createElement("status");
+        doc.appendChild(element);
+        SwccgGameMediator.QuestionStatus status = gameMediator.getQuestionStatus(resourceOwner.getName());
+        if (status == null) {
+            element.setAttribute("busy", "true");
+        } else {
+            element.setAttribute("question", status.question() == null ? "" : status.question().toString());
+            element.setAttribute("in", String.valueOf(status.in()));
+            element.setAttribute("again", String.valueOf(status.mayEndWithoutThem()));
+        }
+        responseWriter.writeXmlResponse(doc);
+    }
+
+    /**
+     * GET and POST /game/(game id)/passing: the player's own passes in advance (docs/passing.md), read or changed; both
+     * answer with all of them as JSON. Only for the player's own seat, also when an administrator asks. It never waits for
+     * an answer being worked out.
+     */
+    private void passing(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        boolean change = request.method() == HttpMethod.POST;
+        HttpPostRequestDecoder form = change ? new HttpPostRequestDecoder(request) : null;
+        try {
+            String participantId = !isTest() ? null : change ? getFormParameterSafely(form, "participantId")
+                    : getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId");
+            Player player = resolveGameParticipant(request, participantId, gameId);
+            SwccgGameMediator game = _swccgoServer.getGameById(gameId);
+            if (game == null)
+                throw new HttpProcessingException(404);
+            String seat = player.getName();
+            if (game.getPassing(seat) == null)
+                throw new HttpProcessingException(403);
+            Integer account = player instanceof com.gempukku.swccgo.guest.GuestSeatPlayer guest
+                    ? guest.getAccount() == null ? null : Integer.valueOf(_playerDao.getPlayer(guest.getAccount()).getId()) : Integer.valueOf(player.getId());
+            if (change)
+                _passing.change(game, seat, account, getFormParameterSafely(form, "do"), getFormParameterSafely(form, "card"),
+                        getFormParameterSafely(form, "value"), "true".equals(getFormParameterSafely(form, "keep")));
+            responseWriter.writeJsonResponse(_passing.state(game, seat, account));
+        } finally {
+            if (form != null)
+                form.destroy();
+        }
+    }
+
     private void concede(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
         try {
@@ -272,6 +346,24 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /**
+     * The game text of a card id, for the inspector. It is asked by the id that the page was sent, never by the card's
+     * number in the game, so it cannot tell which card a face-down card is.
+     */
+    private void getCardDetails(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = resolveGameParticipant(request, getQueryParameterSafely(queryDecoder, "participantId"), gameId);
+        if (_swccgoServer.getGameById(gameId) == null)
+            throw new HttpProcessingException(404);
+        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
+                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        if (details == null || CardDetails.isCampaignCard(details.id())
+                && !CardDetails.allows(_swccgoServer.getGameById(gameId).getFormat(), details.id()))
+            throw new HttpProcessingException(404);
+        responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
+    }
+
     private void getGameState(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
         String participantId = getQueryParameterSafely(queryDecoder, "participantId");
@@ -298,9 +390,27 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
 
         if (gameMediator.getGameRulesSummary() != null)
             gameState.setAttribute("rules", gameMediator.getGameRulesSummary());
-        // swccg-guild/work#89: a sabacc table's dealer and art
+        // ticket 89: a sabacc table's dealer and art
         if (gameMediator.getSabaccTableInfo() != null)
             gameState.setAttribute("sabacc", gameMediator.getSabaccTableInfo());
+        // a Podrace has its own page
+        if (gameMediator.getPodraceInfo() != null)
+            gameState.setAttribute("podrace", gameMediator.getPodraceInfo());
+        // and so has a lightsaber match
+        if (gameMediator.getLightsaberInfo() != null)
+            gameState.setAttribute("lightsaber", gameMediator.getLightsaberInfo());
+        // and a Senate debate
+        if (gameMediator.getSenateInfo() != null)
+            gameState.setAttribute("senate", gameMediator.getSenateInfo());
+        // and a Senate battle
+        if (gameMediator.getSenateBattleInfo() != null)
+            gameState.setAttribute("senatebattle", gameMediator.getSenateBattleInfo());
+        // and an asteroid dogfight
+        if (gameMediator.getAsteroidInfo() != null)
+            gameState.setAttribute("asteroids", gameMediator.getAsteroidInfo());
+        // and Never Tell Me The Odds
+        if (gameMediator.getOddsInfo() != null)
+            gameState.setAttribute("odds", gameMediator.getOddsInfo());
         doc.appendChild(gameState);
 
         responseWriter.writeXmlResponse(doc);

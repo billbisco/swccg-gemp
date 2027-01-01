@@ -169,6 +169,61 @@ public interface Podracing extends BaseQuery {
         return Math.max(0, result);
     }
 
+    default float getHighestRaceTotalOfAnyPlayer(GameState gameState) {
+        float highest = 0;
+        for (String player : gameState.getSeatedPlayers())
+            highest = Math.max(highest, getHighestRaceTotal(gameState, player));
+        return highest;
+    }
+
+    /**
+     * Gets the player whose highest race total is greater than that of every opponent.
+     * @param gameState the game state
+     * @return the player, or null if nobody is ahead
+     */
+    default String getPlayerLeadingPodrace(GameState gameState) {
+        String leader = null;
+        for (String player : gameState.getSeatedPlayers()) {
+            if (gameState.isOut(player))
+                continue;
+            float raceTotal = getHighestRaceTotal(gameState, player);
+            if (gameState.getOpponents(player).stream().allMatch(opponent -> raceTotal > getHighestRaceTotal(gameState, opponent))
+                    && (leader == null || raceTotal > getHighestRaceTotal(gameState, leader)))
+                leader = player;
+        }
+        return leader;
+    }
+
+    /**
+     * Gets the opponent of the winner who came last: the lowest highest race total, the next in turn order if equal.
+     * @param gameState the game state
+     * @param winner the winner of the Podrace
+     * @return the player
+     */
+    default String getPlayerLastInPodrace(GameState gameState, String winner) {
+        String last = null;
+        for (String opponent : gameState.getOpponents(winner)) {
+            if (last == null || getHighestRaceTotal(gameState, opponent) < getHighestRaceTotal(gameState, last))
+                last = opponent;
+        }
+        return last;
+    }
+
+    /**
+     * Gets the opponents of the winner who came last: more than one if they have the same lowest race total.
+     * @param gameState the game state
+     * @param winner the winner of the Podrace
+     * @return the players, the next in turn order first
+     */
+    default List<String> getPlayersLastInPodrace(GameState gameState, String winner) {
+        List<String> last = new ArrayList<>(gameState.getOpponents(winner));
+        if (last.isEmpty())
+            return last;
+        float lowest = getHighestRaceTotal(gameState, getPlayerLastInPodrace(gameState, winner));
+        last.removeIf(player -> getHighestRaceTotal(gameState, player) > lowest);
+        return last;
+    }
+
     /**
      * Gets the Podracer cards that are leading the Podrace.
      * @param gameState the game state
@@ -178,7 +233,7 @@ public interface Podracing extends BaseQuery {
         SwccgGame game = gameState.getGame();
         List<PhysicalCard> leadingPodracers = new ArrayList<>();
 
-        float leadingRaceTotal = Math.max(getHighestRaceTotal(gameState, gameState.getDarkPlayer()), getHighestRaceTotal(gameState, gameState.getLightPlayer()));
+        float leadingRaceTotal = getHighestRaceTotalOfAnyPlayer(gameState);
 
         Collection<PhysicalCard> podracers = Filters.filterActive(game, null, Filters.Podracer);
         for (PhysicalCard podracer : podracers) {
@@ -199,7 +254,7 @@ public interface Podracing extends BaseQuery {
         SwccgGame game = gameState.getGame();
         List<PhysicalCard> podracersBehind = new ArrayList<>();
 
-        float leadingRaceTotal = Math.max(getHighestRaceTotal(gameState, gameState.getDarkPlayer()), getHighestRaceTotal(gameState, gameState.getLightPlayer()));
+        float leadingRaceTotal = getHighestRaceTotalOfAnyPlayer(gameState);
 
         Collection<PhysicalCard> podracers = Filters.filterActive(game, null, Filters.Podracer);
         for (PhysicalCard podracer : podracers) {

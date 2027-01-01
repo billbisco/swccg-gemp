@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set1210.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -97,7 +97,7 @@ public class Card1210_127 extends AbstractImmediateEffect {
         }
 
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canActivateForce(game, playerId)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.Luke, Filters.captive))) {
 
@@ -105,7 +105,7 @@ public class Card1210_127 extends AbstractImmediateEffect {
             action.setText("Activate 1 Force");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

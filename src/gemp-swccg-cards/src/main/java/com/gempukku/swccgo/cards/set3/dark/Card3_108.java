@@ -8,12 +8,14 @@ import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
@@ -76,7 +78,11 @@ public class Card3_108 extends AbstractImmediateEffect {
         String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
-        if (TriggerConditions.isEndOfEachTurn(game, effectResult)) {
+        // With more than two players: "every player" are this player and the opponent, unless the table counts every turn
+        String currentPlayer = game.getGameState().getCurrentPlayerId();
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (TriggerConditions.isEndOfEachTurn(game, effectResult)
+                && (seats == null || seats.isEveryTurnCounted() || currentPlayer.equals(self.getOwner()) || currentPlayer.equals(opponent))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose 1 Force");
@@ -86,8 +92,7 @@ public class Card3_108 extends AbstractImmediateEffect {
             return Collections.singletonList(action);
         }
         // Check condition(s)
-        if ((TriggerConditions.justDeployed(game, effectResult, Filters.Han)
-                || TriggerConditions.missingCharacterFound(game, effectResult, Filters.Han))
+        if (isHanBack(game, effectResult, self)
                 && GameConditions.canBeCanceled(game, self)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -99,5 +104,11 @@ public class Card3_108 extends AbstractImmediateEffect {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** "If Han on table": however he got there (but not while missing). The printed text state overrides it. */
+    protected boolean isHanBack(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return TriggerConditions.isTableChanged(game, effectResult)
+                && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_ALL, Filters.and(Filters.Han, Filters.not(Filters.missing)));
     }
 }

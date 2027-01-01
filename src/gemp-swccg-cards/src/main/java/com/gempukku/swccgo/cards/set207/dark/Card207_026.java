@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set207.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -7,6 +8,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -20,7 +22,6 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.RestoreCardToNormalEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
@@ -47,6 +48,7 @@ public class Card207_026 extends AbstractNormalEffect {
         setLore("'I think I got it.'");
         setGameText("Deploy on a location. Your Force generation is +1 here. Once per game, you may restore a just 'hit' starship to normal. Unless opponent occupies a battleground site, Corellian Engineering Corporation is suspended. [Immune to Alter.]");
         addIcons(Icon.ENDOR, Icon.VIRTUAL_SET_7);
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -58,11 +60,10 @@ public class Card207_026 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceGenerationModifier(self, Filters.here(self), 1, playerId));
-        modifiers.add(new SuspendsCardModifier(self, Filters.Corellian_Engineering_Corporation, new UnlessCondition(new OccupiesCondition(opponent, Filters.battleground_site))));
+        modifiers.add(new SuspendsCardModifier(self, Filters.Corellian_Engineering_Corporation, new NoOpponentCondition(game, playerId, each -> new OccupiesCondition(each, Filters.battleground_site))));
         return modifiers;
     }
 

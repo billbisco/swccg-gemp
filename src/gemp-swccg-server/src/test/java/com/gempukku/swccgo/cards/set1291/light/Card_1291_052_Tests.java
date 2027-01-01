@@ -54,7 +54,7 @@ public class Card_1291_052_Tests {
 
         assertEquals("Much to Learn, You Still Have", card.getTitle());
         assertFalse(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(2, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
@@ -65,6 +65,7 @@ public class Card_1291_052_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.CORUSCANT);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

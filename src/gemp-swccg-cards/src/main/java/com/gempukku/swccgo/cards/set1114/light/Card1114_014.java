@@ -19,7 +19,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
-import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromLostPileEffect;
+import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 import com.gempukku.swccgo.logic.evaluators.Evaluator;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
@@ -39,8 +39,9 @@ public class Card1114_014 extends AbstractNormalEffect {
     public Card1114_014() {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, "Wesa Ready To Do Our-sa Part", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
-        setGameText("Deploy on Endor system or Naboo system. Your total power here is +1 for each Ewok or Gungan at related sites. Once per turn, may place your just lost Ewok or Gungan in Used Pile. Immune to Alter.");
-        addIcons(Icon.THEED_PALACE);
+        setLore("Every Gungan that died on the battle plains gave Amidala and her troops that much more time to capture the Viceroy.");
+        setGameText("Deploy on Endor system or Naboo system. Your total power here is +1 for each Ewok or Gungan at related sites. Once per turn, may place your just lost Ewok or Gungan in Used Pile. (Immune to Alter.)");
+        addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -61,7 +62,7 @@ public class Card1114_014 extends AbstractNormalEffect {
                 return count(gameState);
             }
             private float count(GameState gameState) {
-                return Filters.countActive(gameState.getGame(), self, Filters.and(Filters.your(self), Filters.or(Filters.Ewok, Filters.Gungan), Filters.at(Filters.relatedSite(self))));
+                return Filters.countActive(gameState.getGame(), self, Filters.and(Filters.or(Filters.Ewok, Filters.Gungan), Filters.at(Filters.relatedSite(self))));
             }
         };
         List<Modifier> modifiers = new LinkedList<Modifier>();
@@ -73,15 +74,11 @@ public class Card1114_014 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.justLost(game, effectResult, Filters.and(Filters.your(self), Filters.or(Filters.Ewok, Filters.Gungan)))
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, com.gempukku.swccgo.common.GameTextActionId.OTHER_CARD_ACTION_1)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId);
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, com.gempukku.swccgo.common.GameTextActionId.OTHER_CARD_ACTION_1);
             action.setText("Place lost Ewok or Gungan in Used Pile");
             action.appendUsage(new OncePerTurnEffect(action));
-            action.appendEffect(new ChooseCardFromLostPileEffect(action, playerId, Filters.and(Filters.your(self), Filters.or(Filters.Ewok, Filters.Gungan))) {
-                @Override
-                protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
-                    action.appendEffect(new PutCardFromLostPileInUsedPileEffect(action, playerId, selectedCard, true));
-                }
-            });
+            PhysicalCard justLost = ((LostFromTableResult) effectResult).getCard();
+            action.appendEffect(new PutCardFromLostPileInUsedPileEffect(action, playerId, justLost, true));
             return Collections.singletonList(action);
         }
         return null;

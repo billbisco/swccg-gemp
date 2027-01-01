@@ -28,7 +28,7 @@ public class Achievement_wall_of_fire_Tests {
         assertEquals("Wall Of Fire", row.name());
         assertEquals("Your Wall Of Fire makes an opponent's trooper lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Dark Side", row.side());
     }
 

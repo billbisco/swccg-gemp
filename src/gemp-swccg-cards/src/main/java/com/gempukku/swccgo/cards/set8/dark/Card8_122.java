@@ -52,7 +52,8 @@ public class Card8_122 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.EARLY_WARNING_NETWORK__DOWNLOAD_IMPERIAL_STARSHIP_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.relatedSystem(self))
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.relatedSystem(self))
+                && GameConditions.occupies(game, playerId, Filters.sameLocation(self))
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

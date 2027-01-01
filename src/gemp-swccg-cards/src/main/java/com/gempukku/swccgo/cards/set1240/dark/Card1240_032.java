@@ -43,7 +43,12 @@ import java.util.List;
  */
 public class Card1240_032 extends AbstractNormalEffect {
     public Card1240_032() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Quietly_Observing, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1113_23). */
+    protected Card1240_032(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Quietly_Observing, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setLore("On her assignment to kill Sharad Hett, Aurra used her patience and cunning to help track down the Jedi Master.");
         setGameText("Deploy on table. Once per game, may deploy Bluffs from Reserve Deck; reshuffle. Bluffs gains one [Light Side] and one [Dark Side]. Once per battle, may deploy a bluff card (if it is a character or vehicle) as a 'react.' To reveal a bluff card, opponent must first use X Force, where X = 4 - number of bluff cards. (Immune to Alter.)");
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
@@ -92,7 +97,7 @@ public class Card1240_032 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__QUIETLY_OBSERVING_V__DEPLOY_BLUFF_CARD_AS_REACT;
         String opponent = game.getOpponent(playerId);
-        if (!TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (!TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || !GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId))
             return null;
         final PhysicalCard battleLocation = game.getGameState().getBattleLocation();

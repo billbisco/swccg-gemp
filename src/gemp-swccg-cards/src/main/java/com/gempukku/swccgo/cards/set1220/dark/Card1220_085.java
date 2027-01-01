@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1220_085 extends AbstractCharacterWeapon {
     public Card1220_085() {
-        super(Side.DARK, 1, Title.IG_88s_Neural_Inhibitor, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_085(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, Title.IG_88s_Neural_Inhibitor, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Menotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.");
         setGameText("Use 1 Force to deploy on a bounty hunter (free on IG-88). May target a character for free. Draw destiny. Target captured (and opponent loses 2 Force if target is a [Maintenance] or [Permanent Weapon] character) if destiny +1 > defense value.");

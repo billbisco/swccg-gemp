@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.modifiers.DuelTotalModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -42,10 +43,9 @@ public class Card7_004o extends Card7_004 {
     public Card7_004o() {
         super();
         setGameText("Deploys only on Tatooine. When in a duel, adds 2 to your total. Once per turn, if a battle just ended, may 'revive' (place here from Lost Pile) one character forfeited from same site this turn. Immune to attrition < 5.");
-        // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_4", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override
@@ -64,9 +64,20 @@ public class Card7_004o extends Card7_004 {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             // Perform result(s)
+            // Achievements (report only): remember the Lost Pile before the revive, to name the character it brings back.
+            final List<PhysicalCard> lostPileBefore = new LinkedList<>();
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            lostPileBefore.clear();
+                            lostPileBefore.addAll(game.getGameState().getLostPile(playerId));
+                        }
+                    });
             action.appendEffect(
                     new PlaceAtLocationFromLostPileEffect(action, playerId, Filters.and(Filters.character,
                             Filters.forfeitedFromLocationThisTurn(Filters.sameSite(self))), Filters.sameSite(self), false, false));
+            action.appendEffect(reportRevive(action, playerId, lostPileBefore));
             return Collections.singletonList(action);
         }
         return null;

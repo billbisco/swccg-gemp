@@ -32,8 +32,9 @@ import java.util.List;
  * Title: Lando Calrissian (Dark)
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Lando Calrissian (Dark)]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A); supersededOn is an upper bound, the exact PC errata date is not on the wiki.
+ * Printed text from wiki.swccg.com [[Lando Calrissian (Dark)]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A)
  * As printed, the pilot bonus is "any starship"; the errata (current card, Card5_099) made it "anything", so this state adds power only to starships it pilots and otherwise plays as the current card.
+ * The errata: Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card5_099o extends Card5_099 {
     public Card5_099o() {
@@ -41,7 +42,7 @@ public class Card5_099o extends Card5_099 {
         setGameText("Deploys only on Cloud City, but may move elsewhere. Adds 2 to power of any starship he pilots. When playing Sabacc, may subtract 1 from or add 1 to your total. If present at a site, can be replaced by opponent with any Light Side Lando.");
         setTextState(new TextState("5_99", "Printed",
                 "Cloud City printing (Decipher, November 1997)",
-                LocalDate.of(1997, 11, 1), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1997, 11, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

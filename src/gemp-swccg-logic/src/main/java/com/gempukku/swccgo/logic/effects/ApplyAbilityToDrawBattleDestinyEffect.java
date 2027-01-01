@@ -66,8 +66,10 @@ public class ApplyAbilityToDrawBattleDestinyEffect extends AbstractSuccessfulEff
                 gameState.sendMessage(_playerId + " applies " + GuiUtils.formatAsString(_amountToApply) + " of " + GameUtils.getCardLink(_card) + "'s ability to draw battle destiny");
                 modifiersEnvironment.addUntilEndOfBattleModifier(
                                 new TotalAbilityForBattleDestinyModifier(source, Filters.battleLocation, _amountToApply, _playerId));
-                modifiersEnvironment.addUntilEndOfTurnModifier(
-                                new AbilityForBattleDestinyModifier(source, _card, -_amountToApply));
+                // Ability used by each copy of a card stays used
+                AbilityForBattleDestinyModifier abilityUsed = new AbilityForBattleDestinyModifier(source, _card, -_amountToApply);
+                abilityUsed.setCumulative(true);
+                modifiersEnvironment.addUntilEndOfTurnModifier(abilityUsed);
             }
         }
     }

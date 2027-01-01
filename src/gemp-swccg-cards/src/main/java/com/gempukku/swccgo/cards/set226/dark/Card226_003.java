@@ -38,7 +38,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
     public Card226_003() {
         super(Side.DARK, 4, "Endless Legions", Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("");
-        setGameText("If your stormtroopers occupy three battleground and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.");
+        setGameText("If your stormtroopers occupy three battlegrounds and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.");
         addIcons(Icon.VIRTUAL_SET_26);
     }
 
@@ -49,7 +49,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.occupiesWith(game, self, playerId, 3, Filters.battleground, Filters.stormtrooper)
+        if (GameConditions.occupiesWith(game, self, playerId, 3, Filters.or(Filters.battleground, Filters.Rebel_Base_location), Filters.stormtrooper)
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.hasHand(game, playerId)) {
 
@@ -88,7 +88,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.justLost(game, effectResult, Filters.and(Filters.your(self), Filters.not(Icon.MAINTENANCE), Filters.stormtrooper))
-                && GameConditions.occupiesWith(game, self, playerId, 3, Filters.battleground, Filters.stormtrooper)
+                && GameConditions.occupiesWith(game, self, playerId, 3, Filters.or(Filters.battleground, Filters.Rebel_Base_location), Filters.stormtrooper)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
 
             final PhysicalCard justLostCard = ((LostFromTableResult) effectResult).getCard();

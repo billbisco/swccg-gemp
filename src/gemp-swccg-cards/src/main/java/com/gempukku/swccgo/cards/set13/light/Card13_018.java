@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set13.light;
 
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.InPlayDataSetCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -18,6 +19,7 @@ import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotMoveFromLocationModifier;
@@ -57,9 +59,10 @@ public class Card13_018 extends AbstractImmediateEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter character = Filters.character;
         Filter here = Filters.here(self);
+        Condition condition = new InPlayDataSetCondition(self);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotDeployToLocationModifier(self, character, here));
+        modifiers.add(new MayNotDeployToLocationModifier(self, character, condition, here));
         modifiers.add(new MayNotMoveFromLocationModifier(self, character, here));
         modifiers.add(new MayNotMoveToLocationModifier(self, character, here));
         return modifiers;

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -29,7 +30,7 @@ public class AbilityRequiredToControlLocationModifier extends AbstractModifier {
 
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
-        if (_playerId.equals(gameState.getDarkPlayer()))
+        if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark side requires total ability of " + GuiUtils.formatAsString(_value) + " or more to control location";
         else
             return "Light side requires total ability of " + GuiUtils.formatAsString(_value) + " or more to control location";

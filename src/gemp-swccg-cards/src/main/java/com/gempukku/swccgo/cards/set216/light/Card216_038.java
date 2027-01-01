@@ -59,7 +59,7 @@ public class Card216_038 extends AbstractJediMaster {
                 action.setText("Deploy battleground from Reserve Deck");
                 action.setActionMsg("Deploy a battleground with two [Dark Side] from Reserve Deck ");
                 action.appendUsage(new OncePerTurnEffect(action));
-                action.appendEffect(new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.battleground, Filters.iconCount(Icon.DARK_FORCE, 2)), true));
+                action.appendEffect(new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.battleground, Filters.forceIconCount(self, Icon.DARK_FORCE, 2)), true));
 
                 actions.add(action);
             }

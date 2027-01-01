@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1106_049_Tests {
@@ -31,8 +33,10 @@ public class Card_1106_049_Tests {
                 new HashMap<>() {{
                     put("vane", "1106_49");
                     put("cloudcity", "5_165");
-                    put("chasm", "5_167");
+                    put("corridor", "5_173");
                     put("vader", "1_168");
+                    put("boba", "5_91");
+                    put("slip", "1106_44");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -102,28 +106,80 @@ public class Card_1106_049_Tests {
         var scn = GetScenario();
         var vane = scn.GetDSCard("vane");
         var vader = scn.GetDSCard("vader");
-        var chasm = scn.GetDSCard("chasm");
+        var corridor = scn.GetDSCard("corridor");
 
         scn.StartGame();
-        scn.MoveLocationToTable(chasm);
+        scn.MoveLocationToTable(corridor);
         scn.MoveCardsToDSSideOfTable(vane);
         scn.StackCardsOn(vane, vader);
-        scn.SkipToDSTurn(Phase.ACTIVATE);
+        assertEquals(Phase.ACTIVATE, scn.GetCurrentPhase());
         scn.SkipToPhase(Phase.CONTROL);
-        int safety = 0;
-        while (safety++ < 16 && scn.DSGetDecision() != null
-                && !scn.DSHasCardChoiceAvailable(chasm)
-                && !String.valueOf(scn.DSGetDecision().getText()).toLowerCase().contains("cloud city")) {
-            scn.DSPass();
-        }
-        if (scn.DSHasCardChoiceAvailable(chasm)) {
-            scn.DSChooseCard(chasm);
-            scn.PassAllResponses();
-            assertEquals(chasm, vader.getAtLocation());
-        }
-        else {
-            assertTrue("Weather Vane control-phase relocate missing. decision=" + scn.DSGetDecision(),
-                    vader.getAtLocation() == chasm || vader.getZone() == Zone.STACKED);
-        }
+        scn.DSChooseCard(corridor);
+        scn.PassAllResponses();
+        assertEquals(corridor, vader.getAtLocation());
+    }
+
+    @Test
+    public void WeatherVaneLetsTheOwnerOfTheCharacterRelocateItInThatPlayersControlPhase() {
+        var scn = GetScenario();
+        var vane = scn.GetDSCard("vane");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("corridor"));
+        scn.MoveCardsToDSSideOfTable(vane);
+        scn.MoveCardsToLocation(site, luke);
+        scn.StackCardsOn(vane, luke);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.IsStackedOn(vane, luke));
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.LSHasCardChoiceAvailable(site));
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetDSCard("corridor")));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
+        scn.LSChooseCard(site);
+        scn.PassAllResponses();
+        assertEquals(site, luke.getAtLocation());
+    }
+
+    @Test
+    public void WeatherVaneHasOpponentsCharacterCapturedIfABountyHunterIsOnCloudCity() {
+        var scn = GetScenario();
+        var vane = scn.GetDSCard("vane");
+        var luke = scn.GetLSCard("luke");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("corridor"));
+        scn.MoveCardsToDSSideOfTable(vane);
+        scn.MoveCardsToLocation(site, boba);
+        scn.StackCardsOn(vane, luke);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.DSDecisionAvailable("Choose option for capturing"));
+        scn.DSChoose("Seize");
+        scn.PassAllResponses();
+        assertTrue(luke.isCaptive());
+        assertEquals(boba, luke.getAttachedTo());
+    }
+
+    @Test
+    public void WeatherVaneLosesTheEarlierCharacterWhenANewOneArrives() {
+        var scn = GetScenario();
+        var vane = scn.GetDSCard("vane");
+        var luke = scn.GetLSCard("luke");
+        var vader = scn.GetDSCard("vader");
+        var slip = scn.GetDSCard("slip");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(vane);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), vader);
+        scn.StackCardsOn(vane, luke);
+        scn.MoveCardsToDSHand(slip);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSPlayCard(slip, "Relocate your character to Weather Vane");
+        scn.DSChooseCard(vader);
+        scn.PassAllResponses();
+        assertTrue(scn.IsStackedOn(vane, vader));
+        assertTrue(scn.GetLSLostPile().contains(luke));
     }
 }

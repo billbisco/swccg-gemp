@@ -56,6 +56,7 @@ public class Card211_043 extends AbstractSystem {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+                && GameConditions.canUseForce(game, playerOnLightSideOfLocation, 1)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
 
@@ -63,7 +64,7 @@ public class Card211_043 extends AbstractSystem {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));
-            action.appendCost(new UseForceEffect(action, self.getOwner(), 1));
+            action.appendCost(new UseForceEffect(action, playerOnLightSideOfLocation, 1));
             // Perform result(s)
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Kamino_location, Filters.site), true));

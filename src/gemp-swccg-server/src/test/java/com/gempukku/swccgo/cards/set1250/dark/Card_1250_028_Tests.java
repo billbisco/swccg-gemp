@@ -134,7 +134,8 @@ public class Card_1250_028_Tests {
         scn.DSPlayCard(tactics);
         scn.PassAllResponses();
         scn.DSChooseCard(sil);
-        if (scn.DSDecisionAvailable("Choose where to deploy") || scn.DSDecisionAvailable("Choose location where to deploy")) scn.DSChooseCard(scn.GetDSStartingLocation());
+        assertTrue(scn.DSDecisionAvailable("Choose where to deploy") || scn.DSDecisionAvailable("Choose location where to deploy"));
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, sil.getZone());
     }

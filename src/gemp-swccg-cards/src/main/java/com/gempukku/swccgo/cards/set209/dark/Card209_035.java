@@ -42,7 +42,7 @@ public class Card209_035 extends AbstractAlien {
     public Card209_035() {
         super(Side.DARK, 3, 3, 3, 3, 3, "Dr. Chelli Lona Aphra", Uniqueness.UNIQUE, ExpansionSet.SET_9, Rarity.V);
         setLore("Female information broker, spy, and thief. Trade Federation.");
-        setGameText("[Pilot]1. Deploys free to an unoccupied site. Your droids are deploy -1 here. When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand).");
+        setGameText("[Pilot] 1. Deploys free to an unoccupied site. Your droids are deploy -1 here. When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand).");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_9);
         addKeywords(Keyword.FEMALE, Keyword.INFORMATION_BROKER, Keyword.SPY, Keyword.THIEF);
         addPersona(Persona.APHRA);
@@ -91,7 +91,7 @@ public class Card209_035 extends AbstractAlien {
                                 if (Filters.droid.accepts(game, selectedCard)) {
                                     action.appendEffect(
                                             new PlayoutDecisionEffect(action, playerId,
-                                                    new YesNoDecision("Do you want retrieve " + GameUtils.getCardLink(selectedCard) + " into hand?") {
+                                                    new YesNoDecision("Do you want to retrieve " + GameUtils.getCardLink(selectedCard) + " into hand?") {
                                                         @Override
                                                         protected void yes() {
                                                             action.setActionMsg("Retrieve " + GameUtils.getCardLink(selectedCard) + " into hand");
@@ -100,7 +100,7 @@ public class Card209_035 extends AbstractAlien {
                                                         }
                                                         @Override
                                                         protected void no() {
-                                                            game.getGameState().sendMessage(playerId + " chooses to not to retrieve " + GameUtils.getCardLink(selectedCard) + " into hand");
+                                                            game.getGameState().sendMessage(playerId + " chooses not to retrieve " + GameUtils.getCardLink(selectedCard) + " into hand");
                                                         }
                                                     }
                                             )

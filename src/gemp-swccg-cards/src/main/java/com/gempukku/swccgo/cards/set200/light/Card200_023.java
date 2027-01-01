@@ -17,6 +17,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
@@ -62,7 +63,8 @@ public class Card200_023 extends AbstractRepublic {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DefinedByGameTextLandspeedModifier(self, new OnCondition(self, Title.Tatooine), 2));
-        modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self, opponentWattosJunkyard, new AtCondition(self, opponentWattosJunkyard), game.getLightPlayer()));
+        for (String each : game.getGameState().getPlayersCalled(Side.LIGHT, self))
+            modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self, opponentWattosJunkyard, new AtCondition(self, opponentWattosJunkyard), each));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;
     }
@@ -77,6 +79,7 @@ public class Card200_023 extends AbstractRepublic {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take card into hand from Reserve Deck");
+            action.setAskHint(AskHint.GAIN);
             action.setActionMsg("Take a non-character card into hand from Reserve Deck");
             // Perform result(s)
             action.appendEffect(

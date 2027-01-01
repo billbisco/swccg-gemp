@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -25,6 +26,7 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.LinkedList;
@@ -40,6 +42,13 @@ import java.util.List;
  * (PC-E1) is 2261_1096. Same play.
  */
 public class Card601_169 extends AbstractLostInterrupt {
+    private static final Filter NON_VIRTUAL = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
+            return card.getBlueprint().getRarity() != Rarity.V;
+        }
+    };
+
     public Card601_169() {
         super(Side.LIGHT, 4, "I've Decided To Go Back", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
@@ -53,9 +62,8 @@ public class Card601_169 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<>();
 
-        Filter nonVirtual = Filters.not(Filters.or(Icon.LEGACY_BLOCK_1, Icon.LEGACY_BLOCK_2, Icon.LEGACY_BLOCK_3, Icon.LEGACY_BLOCK_4, Icon.LEGACY_BLOCK_5, Icon.LEGACY_BLOCK_6, Icon.LEGACY_BLOCK_7, Icon.LEGACY_BLOCK_8, Icon.LEGACY_BLOCK_9, Icon.LEGACY_BLOCK_D));
-
-        final Filter filter = Filters.and(nonVirtual, Filters.or(Filters.Amidala, Filters.Panaka, Filters.Ric));
+        // Only Amidala must be non-[Virtual]
+        final Filter filter = Filters.or(Filters.Panaka, Filters.Ric, Filters.and(NON_VIRTUAL, Filters.Amidala));
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__IVE_DECIDED_TO_GO_BACK_V__DEPLOY_OR_RETRIEVE_CARD;
 
@@ -68,12 +76,12 @@ public class Card601_169 extends AbstractLostInterrupt {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setImmuneTo(Title.Sense);
             action.setText("Deploy a card");
-            action.setActionMsg("Deploy non-[Virtual] Amidala, Panaka, or Ric Olie from Reserve Deck");
+            action.setActionMsg("Deploy Panaka, Ric Olie, or non-[Virtual] Amidala from Reserve Deck");
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             // Allow response(s)
-            action.allowResponses("Deploy non-[Virtual] Amidala, Panaka, or Ric Olie from Reserve Deck" ,
+            action.allowResponses("Deploy Panaka, Ric Olie, or non-[Virtual] Amidala from Reserve Deck" ,
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
@@ -93,12 +101,12 @@ public class Card601_169 extends AbstractLostInterrupt {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setImmuneTo(Title.Sense);
             action.setText("Retrieve a card");
-            action.setActionMsg("Retrieve non-[Virtual] Amidala, Panaka, or Ric Olie");
+            action.setActionMsg("Retrieve Panaka, Ric Olie, or non-[Virtual] Amidala");
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             // Allow response(s)
-            action.allowResponses("Deploy non-[Virtual] Amidala, Panaka, or Ric Olie" ,
+            action.allowResponses("Retrieve Panaka, Ric Olie, or non-[Virtual] Amidala",
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {

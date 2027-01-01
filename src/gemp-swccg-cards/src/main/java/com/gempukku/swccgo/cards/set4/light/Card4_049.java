@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.effects.RetrieveCardIntoHandEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
+import com.gempukku.swccgo.logic.timing.StandardEffect;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -71,23 +72,44 @@ public class Card4_049 extends AbstractUsedOrLostInterrupt {
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 3)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
-            action.setText("Retrieve Effect into hand");
+            action.setText(getTakeEffectText());
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 3));
             // Allow response(s)
-            action.allowResponses("Retrieve an Effect of any kind into hand",
+            action.allowResponses(getTakeEffectMsg(),
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new RetrieveCardIntoHandEffect(action, playerId, Filters.Effect_of_any_Kind));
+                                    getTakeEffectIntoHandEffect(action, playerId));
                         }
                     }
             );
             actions.add(action);
         }
         return actions;
+    }
+
+    /**
+     * Gets the text of the LOST action.
+     */
+    protected String getTakeEffectText() {
+        return "Retrieve Effect into hand";
+    }
+
+    /**
+     * Gets the message of the LOST action.
+     */
+    protected String getTakeEffectMsg() {
+        return "Retrieve an Effect of any kind into hand";
+    }
+
+    /**
+     * Gets the effect of the LOST action.
+     */
+    protected StandardEffect getTakeEffectIntoHandEffect(Action action, String playerId) {
+        return new RetrieveCardIntoHandEffect(action, playerId, Filters.Effect_of_any_Kind);
     }
 }

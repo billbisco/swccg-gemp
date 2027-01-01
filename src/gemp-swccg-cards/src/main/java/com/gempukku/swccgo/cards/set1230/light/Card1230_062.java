@@ -34,9 +34,15 @@ import java.util.List;
  */
 public class Card1230_062 extends AbstractAdmiralsOrder {
     public Card1230_062() {
-        super(Side.LIGHT, Title.Taking_Them_With_Us, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_062(ExpansionSet expansionSet) {
+        super(Side.LIGHT, Title.Taking_Them_With_Us, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setGameText("Each player may, once per battle at a system, lose 1 Force to target two participating unique (•) piloted starships with immunity to attrition (one from each player); both starships lose all immunity to attrition this turn. When deploying to capital starships, your Mon Calamari pilots are deploy = 1.");
+        setForEveryPlayer();
         addIcons(Icon.DEATH_STAR_II);
     }
 
@@ -55,7 +61,6 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
 
         if (GameConditions.isDuringBattleAt(game, Filters.system)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
-                && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, yourStarship)
                 && GameConditions.canTarget(game, self, opponentsStarship)) {
 
@@ -63,8 +68,6 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
             action.setText("Cancel immunity to attrition");
             action.appendUsage(
                     new OncePerBattleEffect(action));
-            action.appendCost(
-                    new LoseForceEffect(action, playerId, 1, true));
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose your unique piloted starship", yourStarship) {
                         @Override
@@ -74,6 +77,8 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
                                         @Override
                                         protected void cardTargeted(final int oppGroupId, final PhysicalCard oppCard) {
                                             action.addAnimationGroup(yourCard, oppCard);
+                                            action.appendCost(
+                                                    new LoseForceEffect(action, playerId, 1, true));
                                             action.allowResponses("Cancel immunity to attrition of " + GameUtils.getCardLink(yourCard) + " and " + GameUtils.getCardLink(oppCard),
                                                     new UnrespondableEffect(action) {
                                                         @Override

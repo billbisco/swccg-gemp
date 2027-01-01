@@ -86,13 +86,10 @@ public class Card_1283_026_Tests {
         var han = scn.GetLSCard("han");
         assertTrue(scn.LSCardActionAvailable(run, "Target"));
         scn.LSUseCardAction(run, "Target");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(han)) {
-            scn.LSChooseCard(han);
-        }
+        assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(han));
+        scn.LSChooseCard(han);
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
     }
 
     /**
@@ -155,9 +152,8 @@ public class Card_1283_026_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(run));
         scn.LSPlayCard(run);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(infiltration)) {
-            scn.LSChooseCard(infiltration);
-        }
+        assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(infiltration));
+        scn.LSChooseCard(infiltration);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(infiltration, run));
     }
@@ -197,10 +193,9 @@ public class Card_1283_026_Tests {
         assertTrue(scn.LSCardActionAvailable(run, "Deploy Kessel"));
         scn.LSUseCardAction(run, "Deploy Kessel");
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(kessel)) {
-            scn.LSChooseCard(kessel);
-            scn.PassAllResponses();
-        }
+        assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(kessel));
+        scn.LSChooseCard(kessel);
+        scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, kessel.getZone());
     }
 
@@ -278,14 +273,12 @@ public class Card_1283_026_Tests {
         for (int i = 0; i < 20 && scn.GetStackedCards(run).size() > 0; i++) {
             if (scn.LSDecisionAvailable("Choose card to put on Used Pile")) {
                 for (var card : stacked) {
-                    if (scn.LSHasCardChoiceAvailable(card)) {
-                        scn.LSChooseCard(card);
-                        break;
-                    }
+                    scn.LSChooseCard(card);
+                    break;
                 }
             } else if (scn.DSAnyDecisionsAvailable()) {
                 scn.DSPass();
-            } else if (scn.LSAnyDecisionsAvailable()) {
+            } else {
                 scn.LSPass();
             }
         }
@@ -313,7 +306,7 @@ public class Card_1283_026_Tests {
         for (int i = 0; i < 60 && !scn.LSDecisionAvailable("Reserve Deck?"); i++) {
             if (scn.LSAnyDecisionsAvailable()) {
                 scn.LSPass();
-            } else if (scn.DSAnyDecisionsAvailable()) {
+            } else {
                 scn.DSPass();
             }
         }
@@ -341,7 +334,7 @@ public class Card_1283_026_Tests {
         for (int i = 0; i < 60 && !scn.LSDecisionAvailable("Reserve Deck?"); i++) {
             if (scn.LSAnyDecisionsAvailable()) {
                 scn.LSPass();
-            } else if (scn.DSAnyDecisionsAvailable()) {
+            } else {
                 scn.DSPass();
             }
         }
@@ -366,7 +359,7 @@ public class Card_1283_026_Tests {
         for (int i = 0; i < 60 && !scn.LSDecisionAvailable("Reserve Deck?"); i++) {
             if (scn.LSAnyDecisionsAvailable()) {
                 scn.LSPass();
-            } else if (scn.DSAnyDecisionsAvailable()) {
+            } else {
                 scn.DSPass();
             }
         }
@@ -399,10 +392,8 @@ public class Card_1283_026_Tests {
             }
             if (scn.DSAnyDecisionsAvailable()) {
                 scn.DSPass();
-            } else if (scn.LSAnyDecisionsAvailable()) {
-                scn.LSPass();
             } else {
-                break;
+                scn.LSPass();
             }
         }
         assertTrue(offered);
@@ -449,7 +440,7 @@ public class Card_1283_026_Tests {
         for (int i = 0; i < 12 && boshek.getZone() != Zone.HAND; i++) {
             if (scn.LSAnyDecisionsAvailable()) {
                 scn.LSPass();
-            } else if (scn.DSAnyDecisionsAvailable()) {
+            } else {
                 scn.DSPass();
             }
         }

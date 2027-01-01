@@ -204,9 +204,9 @@ public class Card_1115_018_Tests {
         scn.MoveCardsToLSSideOfTable(learn);
         scn.MoveCardsToLocation(site, luke, vader);
         scn.AttachCardsTo(luke, ellorrs);
+        scn.SkipToLSTurn(Phase.BATTLE);
         scn.PrepareLSDestiny(4);
         scn.PrepareDSDestiny(0);
-        scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(site);
         scn.PassAllResponses();
         scn.SkipToEndOfPowerSegment(true);

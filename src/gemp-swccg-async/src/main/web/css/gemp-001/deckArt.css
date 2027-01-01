@@ -1,0 +1,160 @@
+/* The layout "Art" of the deck builder (js/gemp-016/deckArt.js). Everything is below .deckArt: the other layouts stay as they are. */
+.artBar[hidden], .artBar [hidden], body:not(.deckArt) .artOnly { display: none !important; }
+.deckArt, .deckArt .ui-layout-pane { background: #0b0d12 !important; }
+.deckArt #deckDiv { background: radial-gradient(120% 70% at 20% 0, #1b2437, #0b0d12 70%) !important; }
+.deckArt .ui-layout-resizer { width: 12px !important; background: #2b3040; border: 0; }
+.deckArt .ui-layout-resizer::before { content: ""; position: absolute; left: 4px; top: calc(50% + 40px); width: 4px; height: 44px; border-radius: 2px; background: repeating-linear-gradient(#ffcc66 0 4px, transparent 4px 9px); }
+.deckArt .ui-layout-resizer:hover { background: #454d66; }
+
+/* the buttons: all of them, with their words */
+.deckArt #manageDecks { flex-wrap: wrap; gap: 4px; overflow: visible; box-sizing: border-box; padding: 2px 4px; font-size: 14px; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button { display: inline-flex; align-items: center; gap: 4px; width: auto; height: 30px; margin: 0; text-indent: 0; overflow: visible; padding: 0 9px 0 5px; box-sizing: border-box; font: 13px Arial, Helvetica, sans-serif; color: #f0f0f0; background: #232838; border: 1px solid #4a5168; border-radius: 5px; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button::after { content: attr(data-word); white-space: nowrap; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button:not(:disabled):hover { border-color: #ffcc66; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button .ui-icon { position: static; margin: 0; text-indent: -9999px; }
+.deckArt #manageDecks > .ui-button:disabled { opacity: .4; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button[title="Save deck"] { font-weight: bold; color: #17130a; background: #ffcc66; border-color: #ffcc66; }
+.deckArt:not(.deckTouch) #manageDecks > .ui-button[title="Save deck"] .ui-icon, .deckArt:not(.deckTouch) #manageDecks > .deckChosen .ui-icon { filter: invert(1); }
+.deckArt:not(.deckTouch) #manageDecks > .deckChosen { color: #17130a; background: #ffcc66; }
+.deckArt:not(.deckTouch) #auto-zoom-toggle { float: none; margin: 0; font-size: 0; } .deckArt:not(.deckTouch) #auto-zoom-toggle::after { font-size: 13px; }
+.deckArt #editingDeck { order: -2; flex: 1 0 calc(100% - 320px); font: bold 20px/1.3 Arial, Helvetica, sans-serif; color: #ffcc66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deckArt:not(.deckTouch) #manageDecks > :is(#collectionSelect, #deckLayout) { order: -1; height: 28px; margin: 0; }
+.deckArt #wikiDeckNotice { padding-block: 5px; max-height: 64px; font-size: 13px; }
+
+/* adding by name, and how the deck is shown */
+.artBar { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font: 14px/1.3 Arial, Helvetica, sans-serif; color: #f0f0f0; }
+.artAdd { position: relative; flex: 1 1 230px; }
+.artAdd input { box-sizing: border-box; width: 100%; height: 36px; padding: 4px 11px; font: 15px Arial, Helvetica, sans-serif; color: #fff; background: #05070b; border: 2px solid #ffcc66; border-radius: 6px; }
+.artAdd input::placeholder { color: #a7adbd; }
+.artAdd input:focus { outline: 2px solid #e88104; outline-offset: 1px; }
+#artFound { position: absolute; left: 0; top: 40px; width: max(100%, 380px); max-width: calc(100vw - 30px); overflow: hidden; background: #181c28; border: 1px solid #ffcc66; border-radius: 6px; box-shadow: 0 12px 34px #000; }
+#artFound > div { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 3px 10px; cursor: pointer; }
+#artFound > div:hover { background: #262c3d; } #artFound > .artAt { background: #4a3714; }
+#artFound img { flex: none; width: 46px; height: 32px; object-fit: cover; object-position: 50% 32%; border-radius: 3px; }
+#artFound span { flex: 1; } #artFound small { font-size: 12px; color: #c2c7d4; text-align: right; } #artFound p { margin: 0; padding: 10px; }
+.artSaid.onlySaid { width: auto; height: auto; margin: 0; clip: auto; left: 0; top: 40px; padding: 6px 11px; background: #3a2c10; border: 1px solid #ffcc66; border-radius: 6px; }
+.artChoice { display: flex; }
+.artChoice button, .artNumbers, .artStart button { height: 34px; padding: 0 11px; font: inherit; color: #f0f0f0; background: #232838; border: 1px solid #4a5168; cursor: pointer; }
+.artChoice button + button { margin-left: -1px; } .artChoice button:first-child { border-radius: 5px 0 0 5px; } .artChoice button:last-child { border-radius: 0 5px 5px 0; } .artNumbers, .artStart button { border-radius: 5px; }
+.artBar button:hover, .artStart button:hover { border-color: #ffcc66; }
+.artBar button[aria-pressed=true] { color: #17130a; background: #ffcc66; border-color: #ffcc66; }
+.artBar button:focus-visible, .artStart button:focus-visible, .artCard button:focus-visible { outline: 3px solid #e88104; outline-offset: 1px; }
+
+/* how many of a card there are says nothing where all cards can be had */
+.artAll .cardInCollection .tokenOverlay { display: none; }
+
+/* the deck */
+.deckArt #deckList { font-size: 14px; }
+.deckArt #deckList h3 { margin: 0 0 5px; } .deckArt #deckList h3 span { color: #c2c7d4; font-weight: normal; }
+.artStacks { columns: 148px; column-gap: 12px; }
+.artStacks section { break-inside: avoid; padding-bottom: 14px; }
+.artPictures .artCards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; padding-bottom: 14px; }
+.artPictures .artCard { width: 132px; } .artPictures .artWide { width: 184px; }
+.deckRow.artCard { display: block; min-height: 0; padding: 0; background: none; }
+.artStacks .artCard + .artCard { margin-top: -115%; } .artStacks .artCard + .artUnderWide { margin-top: -47%; }
+.deckRow.artCard button { position: relative; display: block; width: 100%; height: auto; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: #10131b; box-shadow: 0 -1px 5px #000a; -webkit-touch-callout: none; user-select: none; }
+.artCard button > * { pointer-events: none; }
+.artCard img { display: block; width: 100%; aspect-ratio: 350 / 490; border-radius: 8px; } .artWide img { aspect-ratio: 490 / 350; }
+.artCard button:hover { box-shadow: 0 0 0 2px #ffcc66; }
+.artCard button b { position: absolute; right: 5px; top: 5px; width: auto; padding: 1px 9px; font: bold 15px/20px Arial, sans-serif; color: #17130a; background: #ffcc66; border-radius: 11px; box-shadow: 0 1px 4px #000; }
+.deckRow.artCard.deckHit { outline: 0; } .artCard.deckHit button { box-shadow: 0 0 0 3px #ffd24a; } .deckFinding .artCard:not(.deckHit) { opacity: .4; }
+.artStart { padding: 24px 6px; font-size: 16px; } .artStart h3 { font-size: 20px !important; } .artStart button { margin: 0 8px 8px 0; min-height: 40px; }
+/* as a list: a coloured line for each card */
+.deckArt .artList .deckRow { min-height: 32px; margin-bottom: 3px; padding: 0 6px 0 0; background: #1d2231; border-radius: 4px; }
+.deckArt .artList .deckRow > b { align-self: stretch; display: grid; place-items: center; width: 28px; color: #ffcc66; background: #0008; border-radius: 4px 0 0 4px; }
+.deckArt .artList .deckRow button { width: 28px; height: 26px; background: #323a52; border-color: #566; }
+.deckArt .artList .deckButtons { display: none; }
+
+/* finding cards: all filters, two of their rows beside each other where there is room */
+.deckArt #collectionDiv { font-family: Arial, Helvetica, sans-serif; }
+.deckArt #collectionDiv > div:has(> #filterTable) { container-type: inline-size; }
+.deckArt #filterTable { width: 100%; font: 13px Arial, Helvetica, sans-serif; }
+.deckArt #filterTable .filterLabel { font: 13px Arial, Helvetica, sans-serif; color: #d5d9e4; }
+.deckArt:not(.deckTouch) #filterTable :is(select, input, .sp-button) { box-sizing: border-box; max-width: 100%; height: 26px; font-size: 13px; color: #f4f4f4; background: #1d2231; border: 1px solid #566080; border-radius: 4px; }
+.deckArt:not(.deckTouch) #filterTable :is(select, input):focus-visible { outline: 2px solid #e88104; }
+.deckArt:not(.deckTouch) #filterTable .sp-clear { background: #323a52; border-radius: 0 4px 4px 0; }
+.deckArt .buttonHolder button { padding: 5px 12px; color: #f0f0f0; background: #232838; border: 1px solid #4a5168; border-radius: 5px; }
+@container (min-width: 600px) {
+    .deckArt:not(.deckTouch) #filterTable, .deckArt:not(.deckTouch) #filterTable tbody { display: grid; grid-template-columns: repeat(2, 80px minmax(0, 1fr) 76px minmax(0, 1fr)); gap: 4px 5px; align-items: center; }
+    .deckArt:not(.deckTouch) #filterTable tbody { grid-column: 1 / -1; }
+    .deckArt:not(.deckTouch) #filterTable tr:not([hidden]) { display: contents; } .deckArt:not(.deckTouch) #filterTable td { padding: 0; }
+    .deckArt:not(.deckTouch) #filterTable tr:has(.cardFilterText) { display: none; }
+    .deckArt:not(.deckTouch) #filterTable td[colspan="3"] { grid-column: span 3; } .deckArt:not(.deckTouch) #filterTable td[colspan="4"] { grid-column: 1 / -1; } .deckArt:not(.deckTouch) #filterTable td[colspan="2"] { grid-column: span 2; }
+    .deckArt:not(.deckTouch) #filterTable td > :is(select, input):only-of-type { width: 100%; }
+}
+@container (max-width: 759.9px) {
+    .deckArt:not(.deckTouch) #filterTable .filterLabel { font-size: 11.5px; letter-spacing: -.1px; } .deckArt:not(.deckTouch) #filterTable .filterLabel[for=gametextInput] { font-size: 10px; letter-spacing: -.4px; }
+    .deckArt:not(.deckTouch) #filterTable :is(select, input) { padding-inline: 2px; font-size: 12.5px; }
+}
+@container (min-width: 760px) { .deckArt:not(.deckTouch) #filterTable, .deckArt:not(.deckTouch) #filterTable tbody { grid-template-columns: repeat(2, 112px minmax(0, 1fr) 92px minmax(0, 1fr)); } }
+.deckTouch.deckArt .artBar :is(button, input) { height: 42px; font-size: 16px; } .deckTouch.deckArt #artFound { top: 46px; }
+.deckPhone.deckArt .artAdd { flex-basis: 100%; } .deckPhone.deckArt .artChoice { flex: 1; } .deckPhone.deckArt .artChoice button { flex: 1; padding: 0 6px; font-size: 15px; }
+.deckPhone.deckArt .artPictures .artCard { width: calc(33.3% - 5px); } .deckPhone.deckArt .artPictures .artWide { width: calc(50% - 4px); }
+
+
+/* finding cards (js/gemp-016/deckArtFind.js): the title, the types, and the cards found in one list */
+body:not(.deckArt) :is(.artFind, .artResults, .artDone) { display: none; }
+.deckArt:not(.artPacks) #collectionDiv > :has(> .cardInCollection), .deckArt:not(.artPacks) #collectionDiv > :has(> #cardsNone), .deckArt #collectionDiv > :has(> #previousPage), .deckArt #cardsScope, .artPacks .artResults, .deckArt #filterTable tr:has(#nameInput) { display: none !important; }
+.artFind { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; padding: 6px 8px; font: 14px/1.3 Arial, Helvetica, sans-serif; color: #f0f0f0; }
+.artFindLine { display: flex; gap: 8px; align-items: center; }
+#artTitle { flex: 1; min-width: 0; box-sizing: border-box; height: 38px; padding: 4px 11px; font: 16px Arial, Helvetica, sans-serif; color: #fff; background: #05070b; border: 2px solid #ffcc66; border-radius: 6px; color-scheme: dark; }
+#artTitle::placeholder { color: #a7adbd; } #artTitle:focus { outline: 2px solid #e88104; outline-offset: 0; }
+.artCount { color: #ffcc66; white-space: nowrap; }
+.artFind button, .artDone { height: 34px; padding: 0 11px; font: inherit; color: #f0f0f0; background: #232838; border: 1px solid #4a5168; border-radius: 17px; white-space: nowrap; cursor: pointer; }
+.artFind :is(.artMore, .artSize) { height: 38px; border-radius: 6px; } .artFind .artSize { font-size: 19px; }
+.artFind .artChoice button:first-child { border-radius: 17px 0 0 17px; } .artFind .artChoice button:last-child { border-radius: 0 17px 17px 0; }
+.artFind button:hover { border-color: #ffcc66; } .artFind :is([aria-pressed=true], .artOn) { color: #17130a; background: #ffcc66; border-color: #ffcc66; }
+.artFind button:focus-visible, .artDone:focus-visible, .artResults button:focus-visible { outline: 3px solid #e88104; outline-offset: 1px; }
+.artChips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.artResults { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 4px 8px 12px; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 7px; scrollbar-width: thin; scrollbar-color: #666 #0000; outline: 0; }
+.artFoundCard { position: relative; width: var(--size, 132px); } .artFoundCard.artWide { width: calc(var(--size, 132px) * 1.4); }
+.artFoundCard .cardHint { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 7px; background: #181c28; cursor: pointer; -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
+.artFoundCard .cardHint > * { pointer-events: none; }
+.artFoundCard img { display: block; width: 100%; aspect-ratio: 350 / 490; border-radius: 7px; } .artFoundCard.artWide img { aspect-ratio: 490 / 350; }
+.artFoundCard .cardHint:hover { box-shadow: 0 0 0 2px #ffcc66; } .artFoundCard:has(b) .cardHint { box-shadow: 0 0 0 3px #ffcc66; }
+.artFoundCard b { position: absolute; right: 4px; top: 4px; padding: 1px 10px; font: bold 17px/24px Arial, sans-serif; color: #17130a; background: #ffcc66; border-radius: 13px; box-shadow: 0 1px 4px #000; }
+.artLess { position: absolute; left: 4px; bottom: 4px; width: 30px; height: 30px; padding: 0; font: bold 20px/1 Arial, sans-serif; color: #fff; background: #0b0d12e6; border: 2px solid #ffcc66; border-radius: 50%; cursor: pointer; touch-action: manipulation; }
+.artNone { margin: 20px auto; color: #fff; font: 16px/1.4 Arial, sans-serif; }
+
+/* on a phone: the search is where it begins, the deck is a strip below it, the buttons are behind "Menu" */
+.deckPhone.deckArt { background: #0b0d12; }
+.deckPhone.deckArt #collectionDiv { background: #0b0d12 !important; }
+.deckPhone.deckArt .artAdd { display: none; }
+.deckPhone.deckArt .artFind button { height: 40px; font-size: 15px; } .deckPhone.deckArt .artFind :is(#artTitle, .artMore, .artSize) { height: 44px; }
+.deckPhone.deckArt .artCount { display: none; }
+.deckPhone.deckArt .artChips { flex-wrap: nowrap; margin: 7px -8px 0; padding: 0 8px 2px; overflow: auto hidden; scrollbar-width: none; } .deckPhone.deckArt .artChips > * { flex: none; }
+.deckPhone.deckArt .artFormat { max-width: 200px; overflow: hidden; text-overflow: ellipsis; color: #ffcc66; }
+.deckPhone.deckArt .artResults { gap: 2%; row-gap: 7px; }
+.deckPhone.deckArt .artFoundCard.artWide { width: calc(var(--size) * 1.51); }
+.deckPhone.deckArt .artLess { width: 40px; height: 40px; }
+.deckPhone.deckArt #collectionDiv > :has(> #filterTable) { display: none; }
+.deckPhone.deckArt.artFilters #collectionDiv { z-index: 5; bottom: 0 !important; }
+.deckPhone.deckArt.artFilters #collectionDiv > :has(> #filterTable) { display: block; z-index: 3; box-sizing: border-box; padding: 10px 8px 80px; bottom: 0; background: #0b0d12; }
+.deckPhone.deckArt .artDone { display: none; }
+.deckPhone.deckArt.artFilters .artDone { display: block; position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 8px; height: 50px; font-size: 17px; font-weight: bold; color: #17130a; background: #ffcc66; border-radius: 8px; }
+.deckPhone.deckArt #deckTabs [data-tab=cards] { order: -1; } .deckPhone.deckArt #deckTabs [data-tab=numbers] { display: none; }
+.deckPhone.deckArt #deckTabs .artOnly { flex: .7; color: #fff; background: #222; }
+.artStrip { display: none; }
+.deckPhone.deckArt.artHasStrip:not(.artBoth)[data-part=cards] #collectionDiv { bottom: 112px; }
+.deckPhone.deckArt.artHasStrip:not(.artBoth)[data-part=cards] .artStrip { position: fixed; left: 0; right: 0; bottom: 54px; height: 58px; display: flex; gap: 4px; align-items: center; padding: 0 6px; overflow: auto hidden; background: #181c28; border: 0; border-top: 1px solid #4a5168; scrollbar-width: none; }
+.artStrip span { position: relative; flex: none; width: 58px; height: 46px; } .artStrip img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; border-radius: 4px; }
+.artStrip b { position: absolute; right: 2px; bottom: 2px; padding: 0 6px; font: bold 13px/17px Arial, sans-serif; color: #17130a; background: #ffcc66; border-radius: 9px; }
+.deckPhone.deckArt.artTyping :is(#deckTabs, .artStrip, .artChips) { display: none !important; }
+.deckPhone.deckArt.artTyping #collectionDiv { z-index: 5; }
+.artName { flex-basis: 100%; margin: 0; font: bold 19px/1.3 Arial, Helvetica, sans-serif; color: #ffcc66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deckPhone.deckArt .artNumbers { flex: 1 1 100%; }
+.deckPhone.deckArt #manageDecks { display: none; }
+.deckPhone.deckArt.artMenu #deckDiv { z-index: 6; }
+.deckPhone.deckArt.artMenu #manageDecks { display: grid; visibility: visible; position: fixed !important; top: auto !important; height: auto !important; bottom: 54px; max-height: calc(100% - 70px); overflow: hidden auto; padding: 10px 8px; background: #181c28; border-top: 2px solid #ffcc66; box-shadow: 0 0 0 100vmax #000a; }
+.deckPhone.deckArt.artMenu #deckTabs { z-index: 7; }
+.deckPhone.deckArt.artBoth #collectionDiv { right: 42%; } .deckPhone.deckArt.artBoth #deckDiv { left: 58%; }
+.deckPhone.deckArt.artBoth #deckTabs { height: 42px; } .deckPhone.deckArt.artBoth :is(#deckDiv, #collectionDiv) { bottom: 42px; } .deckPhone.deckArt.artBoth #manageDecks { bottom: 42px; }
+.deckPhone.deckArt.artBoth #deckTabs [data-tab=cards] { display: none; }
+.deckPhone.deckArt.artBoth .artName { display: none; }
+.deckPhone.deckArt #deckDiv > :has(> #cards-in-deck), .deckPhone.deckArt #deckDiv > #cards-in-deck { display: none !important; }
+.artFind [hidden] { display: none; } .artFind .artClear { color: #17130a; background: #fff; }
+.deckArt:not(.deckTouch) .artChips button { height: 28px; font-size: 13px; }
+.deckPhone.deckArt #deckTabs button { padding: 0 4px; font-size: 15px; white-space: nowrap; }
+.deckPhone.deckArt.artBoth .artBar :is(button, input) { height: 34px; font-size: 14px; } .deckPhone.deckArt.artBoth .artBar { gap: 4px; }
+.deckArt:not(.deckTouch) #manageDecks > #auto-zoom-toggle { font-size: 0; }
+.deckPhone.deckArt .artChoice button { white-space: nowrap; padding: 0 3px; }

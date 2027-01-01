@@ -49,7 +49,7 @@ public class Achievement_not_on_the_guest_list_Tests {
         assertEquals("Not On The Guest List", row.name());
         assertEquals("Your Nizuc Bek or Neb Dulo makes an opponent's character move away or be lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -25,7 +25,7 @@ public class Achievement_collapsed_Tests {
         assertEquals("Collapsed", row.name());
         assertEquals("You collapse a site.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

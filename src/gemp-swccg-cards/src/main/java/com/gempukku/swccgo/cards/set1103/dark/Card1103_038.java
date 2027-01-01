@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -35,9 +36,9 @@ import java.util.List;
  */
 public class Card1103_038 extends AbstractNormalEffect {
     public Card1103_038() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Ket_Maliss, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Ket_Maliss, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Assassins are highly valued by Jabba the Hutt and other gangsters. Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.");
+        setLore("Assassins are highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.");
         setGameText("Deploy on table. Unless Emperor Palpatine on table, Black Sun agents are defense value +1 and forfeit +2. Once per turn, may take Beedo, Dannik Jerriko, Greedo, Hem Dazon, or Reegesk into hand from Reserve Deck; reshuffle. During your deploy phase, may deploy a docking bay from Reserve Deck; reshuffle. (Immune to Alter.)");
         addImmuneToCardTitle(Title.Alter);
     }
@@ -70,11 +71,14 @@ public class Card1103_038 extends AbstractNormalEffect {
         }
 
         GameTextActionId bayId = GameTextActionId.OVS__KET_MALISS__DEPLOY_DOCKING_BAY;
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, bayId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, bayId)) {
 
             final TopLevelGameTextAction deploy = new TopLevelGameTextAction(self, gameTextSourceCardId, bayId);
             deploy.setText("Deploy docking bay from Reserve Deck");
+            // Update usage limit(s)
+            deploy.appendUsage(
+                    new OncePerPhaseEffect(deploy));
             deploy.setActionMsg("Deploy a docking bay from Reserve Deck");
             deploy.appendEffect(
                     new DeployCardFromReserveDeckEffect(deploy, Filters.docking_bay, true));

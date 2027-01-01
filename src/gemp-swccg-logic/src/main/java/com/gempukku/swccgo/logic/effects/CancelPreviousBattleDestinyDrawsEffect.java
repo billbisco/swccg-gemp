@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -55,9 +56,20 @@ public class CancelPreviousBattleDestinyDrawsEffect extends AbstractSubActionEff
                         final List<Float> cancelableDestinyDrawValues = new LinkedList<Float>();
                         final List<Integer> originalIndexValue = new LinkedList<Integer>();
 
-                        List<PhysicalCard> battleDestinyDraws = battleState.getBattleDestinyDraws(_battleDestinyOwner);
-                        List<Float> battleDestinyDrawValues = battleState.getBattleDestinyDrawsValues(_battleDestinyOwner);
-                        List<Boolean> battleDestinyDrawnCancelableByOpponent = battleState.getBattleDestinyDrawsCancelableByOpponent(_battleDestinyOwner);
+                        List<PhysicalCard> battleDestinyDraws = new ArrayList<PhysicalCard>(orEmpty(battleState.getBattleDestinyDraws(_battleDestinyOwner)));
+                        List<Float> battleDestinyDrawValues = new ArrayList<Float>(orEmpty(battleState.getBattleDestinyDrawsValues(_battleDestinyOwner)));
+                        List<Boolean> battleDestinyDrawnCancelableByOpponent = new ArrayList<Boolean>(orEmpty(battleState.getBattleDestinyDrawsCancelableByOpponent(_battleDestinyOwner)));
+                        final int numRecordedDraws = battleDestinyDraws.size();
+
+                        // While the player is still drawing, the draws made so far are only known to the drawing of destiny
+                        final DrawDestinyEffect drawing = getDrawingInProgress(game, _battleDestinyOwner);
+                        if (drawing != null) {
+                            for (PhysicalCard card : drawing.getCompletedDestinyCards()) {
+                                battleDestinyDraws.add(card);
+                                battleDestinyDrawnCancelableByOpponent.add(card != null && mayCancelDrawInProgress(game, drawing, card, performingPlayerId));
+                            }
+                            battleDestinyDrawValues.addAll(drawing.getCompletedDestinyValues());
+                        }
 
                         for (int i=0; i<battleDestinyDrawnCancelableByOpponent.size(); ++i) {
                             if (battleDestinyDrawnCancelableByOpponent.get(i)) {
@@ -93,6 +105,19 @@ public class CancelPreviousBattleDestinyDrawsEffect extends AbstractSubActionEff
                                                     msgText.setLength(msgText.length() - 2);
                                                     msgText.append(" to be canceled");
                                                     gameState.sendMessage(msgText.toString());
+                                                    if (drawing != null) {
+                                                        Set<Integer> indexesInProgress = new HashSet<Integer>();
+                                                        for (Integer index : originalIndexesToCancel) {
+                                                            if (index >= numRecordedDraws)
+                                                                indexesInProgress.add(index - numRecordedDraws);
+                                                        }
+                                                        originalIndexesToCancel.removeIf(index -> index >= numRecordedDraws);
+                                                        drawing.cancelCompletedDraws(performingPlayerId, indexesInProgress);
+                                                        battleState.incrementNumBattleDestinyDrawn(_battleDestinyOwner, indexesInProgress.size());
+                                                        if (!originalIndexesToCancel.isEmpty())
+                                                            battleState.cancelPreviousBattleDestinyDraws(_battleDestinyOwner, originalIndexesToCancel);
+                                                        return;
+                                                    }
                                                     battleState.cancelPreviousBattleDestinyDraws(_battleDestinyOwner, originalIndexesToCancel);
 
                                                     game.getGameState().sendMessage(_battleDestinyOwner + "'s total " + DestinyType.BATTLE_DESTINY.getHumanReadable() + " is " + GuiUtils.formatAsString(battleState.getTotalBattleDestiny(game, _battleDestinyOwner)));
@@ -105,6 +130,36 @@ public class CancelPreviousBattleDestinyDrawsEffect extends AbstractSubActionEff
                 }
         );
         return subAction;
+    }
+
+    private static <T> List<T> orEmpty(List<T> list) {
+        return list != null ? list : Collections.<T>emptyList();
+    }
+
+    /** The battle destiny drawing of the player that is not finished yet, or null. */
+    private static DrawDestinyEffect getDrawingInProgress(SwccgGame game, String battleDestinyOwner) {
+        DrawDestinyState state = game.getGameState().getTopDrawDestinyState();
+        DrawDestinyEffect drawing = state != null ? state.getDrawDestinyEffect() : null;
+        return drawing != null && drawing.getDestinyType() == DestinyType.BATTLE_DESTINY
+                && battleDestinyOwner.equals(drawing.getPlayerDrawingDestiny()) ? drawing : null;
+    }
+
+    private static boolean mayCancelDrawInProgress(SwccgGame game, DrawDestinyEffect drawing, PhysicalCard card, String playerId) {
+        return !game.getModifiersQuerying().mayNotCancelBattleDestinyDraws(game.getGameState(), drawing.getPlayerDrawingDestiny(), playerId, false)
+                && !(card == drawing.getDrawnDestinyCard() && drawing.mayNotBeCanceledByPlayer(playerId));
+    }
+
+    /** The number of draws of the player's battle destiny drawing in progress that the other player may cancel. */
+    public static int getNumCancelableDrawsInProgress(SwccgGame game, String battleDestinyOwner, String playerId) {
+        DrawDestinyEffect drawing = getDrawingInProgress(game, battleDestinyOwner);
+        int number = 0;
+        if (drawing != null) {
+            for (PhysicalCard card : drawing.getCompletedDestinyCards()) {
+                if (card != null && mayCancelDrawInProgress(game, drawing, card, playerId))
+                    number++;
+            }
+        }
+        return number;
     }
 
     @Override

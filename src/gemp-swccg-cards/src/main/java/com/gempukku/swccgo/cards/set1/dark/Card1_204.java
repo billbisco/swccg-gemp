@@ -26,6 +26,8 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 /**
  * Set: Premiere
@@ -56,7 +58,7 @@ public class Card1_204 extends AbstractLocationDevice {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.isOncePerBattle(game, self, gameTextSourceCardId)
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattle(game, self)) {
             final Filter filter = Filters.and(Filters.your(playerId), Filters.character, Filters.canUseDevice(self), Filters.at(Filters.and(Filters.adjacentSite(self), Filters.controls(playerId))));
             if (GameConditions.canSpot(game, self, filter)) {
@@ -81,6 +83,16 @@ public class Card1_204 extends AbstractLocationDevice {
                                 action.appendEffect(
                                         new ModifyTotalPowerUntilEndOfBattleEffect(action, power, playerId,
                                                 "Adds " + GameUtils.getCardLink(character) + "'s power of " + GuiUtils.formatAsString(power) + " to total power"));
+                                // Report only (achievements): the Holocam added this character's power to the total.
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "observation-holocam-power", character);
+                                            }
+                                        });
                             }
                         }
                 );

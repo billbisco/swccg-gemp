@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1106_050_Tests {
@@ -26,9 +29,15 @@ public class Card_1106_050_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("trap", "5_55");
+                    put("dodonna", "1_10");
                 }},
                 new HashMap<>() {{
                     put("bait", "1106_50");
+                    put("vane", "5_127");
+                    put("rack", "1_211");
+                    put("trooper", "1_194");
+                    put("trooper2", "1_194");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -39,6 +48,21 @@ public class Card_1106_050_Tests {
                 StartingSetup.NoDSShields,
                 VirtualTableScenario.Open
         );
+    }
+
+    /** Whether the player may choose the card in the current decision; a searched pile also displays cards that may not be chosen. */
+    private boolean selectable(VirtualTableScenario scn, String playerId, PhysicalCardImpl card) {
+        String[] displayed = scn.GetADParam(playerId, "blueprintId");
+        String[] selectable = scn.GetADParam(playerId, "selectable");
+        if (displayed == null || selectable == null) {
+            return scn.HasCardChoiceAvailable(playerId, card);
+        }
+        for (int i = 0; i < displayed.length; i++) {
+            if (displayed[i].equals(card.getBlueprintId(true)) && Boolean.parseBoolean(selectable[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Test
@@ -75,5 +99,105 @@ public class Card_1106_050_Tests {
         scn.DSPlayCard(bait);
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, bait);
+    }
+
+    private static final String DEPLOY = "Deploy Effect from Reserve Deck";
+
+    private VirtualTableScenario withBait(int force) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bait"));
+        scn.MoveCardsToBottomOfDSReserveDeck(scn.GetDSCard("vane"), scn.GetDSCard("rack"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(force);
+        scn.DrainDSForcePileTo(force);
+        scn.SkipToPhase(Phase.DEPLOY);
+        return scn;
+    }
+
+    @Test
+    public void WereTheBaitDeploysABespinOrCloudCityEffectForOneForceOncePerGame() {
+        var scn = withBait(3);
+        var bait = scn.GetDSCard("bait");
+        scn.DSUseCardAction(bait, DEPLOY);
+        scn.PassForceUseResponses();
+        assertTrue(selectable(scn, scn.DS, scn.GetDSCard("vane")));
+        assertFalse(selectable(scn, scn.DS, scn.GetDSCard("rack")));
+        scn.DSChooseCard(scn.GetDSCard("vane"));
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("vane"));
+        assertEquals(2, scn.GetDSForcePileCount());
+        scn.LSPass();
+        assertFalse(scn.DSCardActionAvailable(bait, DEPLOY));
+    }
+
+    @Test
+    public void WereTheBaitNeedsOneForceToDeployAnEffect() {
+        var scn = withBait(0);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bait"), DEPLOY));
+    }
+
+    /** Dark side initiates a battle at Chasm Walkway; Light side holds It's A Trap! and 3 Force. */
+    private boolean opponentMayPlayItsATrap(boolean withBait) {
+        var scn = GetScenario();
+        scn.StartGame();
+        if (withBait) {
+            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bait"));
+        }
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("trooper"), scn.GetDSCard("trooper2"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("trap"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(1);
+        scn.EnsureLSForcePile(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSUseCardAction(scn.GetLSStartingLocation(), "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.DSPass();
+        return scn.LSCardPlayAvailable(scn.GetLSCard("trap"));
+    }
+
+    @Test
+    public void WereTheBaitStopsItsATrap() {
+        assertTrue(opponentMayPlayItsATrap(false));
+        assertFalse(opponentMayPlayItsATrap(true));
+    }
+
+    /** Your trooper loses a battle against the named Rebel at Cloud City or at Marketplace. */
+    private VirtualTableScenario afterBattleWonBy(String rebel, boolean onCloudCity) {
+        var scn = GetScenario();
+        var site = onCloudCity ? scn.GetLSStartingLocation() : scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bait"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard(rebel), scn.GetDSCard("trooper"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(1);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PassForceUseResponses();
+        scn.PassAllResponses();
+        scn.SkipToDamageSegment(false);
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void WereTheBaitGoesToUsedPileWhenLukeWinsABattleOnCloudCity() {
+        var scn = afterBattleWonBy("luke", true);
+        assertTrue(scn.LSWonBattle());
+        assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("bait")));
+    }
+
+    @Test
+    public void WereTheBaitStaysWhenLukeWinsElsewhere() {
+        var scn = afterBattleWonBy("luke", false);
+        assertTrue(scn.LSWonBattle());
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("bait"));
+    }
+
+    @Test
+    public void WereTheBaitStaysWhenAnotherRebelWinsOnCloudCity() {
+        var scn = afterBattleWonBy("dodonna", true);
+        assertTrue(scn.LSWonBattle());
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("bait"));
     }
 }

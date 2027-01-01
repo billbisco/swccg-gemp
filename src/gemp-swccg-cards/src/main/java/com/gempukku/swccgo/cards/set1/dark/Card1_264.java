@@ -39,7 +39,7 @@ import java.util.List;
 public class Card1_264 extends AbstractLostInterrupt {
     public Card1_264() {
         super(Side.DARK, 3, Title.Physical_Choke, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("Darth Vader often used physical means of 'persuasion' to get information. Captain Antilles of Tantive IV chose to die rather than reveal the location of the stolen Death Star plans.");
+        setLore("Darth Vader often used physical means of 'persuasion' to gain information. Captain Antilles of Tantive IV chose to die rather than reveal the location of the stolen Death Star plans.");
         setGameText("Cause one Rebel Trooper to be immediately lost. OR If a Dark Jedi is present at a battle you have just won, use 1 Force to attempt to choke any opposing character present. Draw destiny. If destiny > target's ability, target is lost.");
     }
 

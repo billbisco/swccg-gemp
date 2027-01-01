@@ -47,7 +47,7 @@ public class Card2_013 extends AbstractAlien {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter musicianFilter = Filters.and(Filters.musician, Filters.atSameSite(self));
+        Filter musicianFilter = Filters.and(Filters.other(self), Filters.musician, Filters.atSameSite(self));
 
         // Check condition(s)
         if (TriggerConditions.cardPileJustShuffledBy(game, effectResult, Filters.and(Filters.your(self), Filters.Bith_Shuffle))

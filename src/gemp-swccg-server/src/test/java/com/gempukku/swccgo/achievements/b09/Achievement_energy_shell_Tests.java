@@ -42,7 +42,7 @@ public class Achievement_energy_shell_Tests {
         assertEquals("Energy Shell", row.name());
         assertEquals("Your Energy Shell Launchers hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

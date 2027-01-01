@@ -58,7 +58,7 @@ public class Card5_040 extends AbstractUsedOrLostInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         if (GameConditions.canTargetToCancel(game, self, Filters.Limited_Resources)) {
-            final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Limited_Resources, Title.Limited_Resources);
             actions.add(action);
@@ -74,17 +74,19 @@ public class Card5_040 extends AbstractUsedOrLostInterrupt {
         if (GameConditions.hasReserveDeck(game, playerId)
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.hasUsedPile(game, playerId)
-                && GameConditions.canUseForce(game, playerId, forceToUse)){
+                && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, forceToUse)){
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
             action.setText("Peek at top card of each pile");
+            // Pay cost(s)
+            if (forceToUse > 0) {
+                action.appendCost(
+                        new UseForceEffect(action, playerId, forceToUse));
+            }
             //Allow Responses
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            // Update usage limit(s)
-                            action.appendEffect(
-                                        new UseForceEffect(action, playerId, forceToUse));
 
                             // Perform result(s)
                             action.appendEffect(

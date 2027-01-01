@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class Card1100_006 extends AbstractDefensiveShield {
     public Card1100_006() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Ounee_Ta, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Ounee_Ta, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Jabba's decadent behavior makes him susceptible to deception. Leia and Lando exploited this weakness, posing as Jabba's kind of scum.");
         setGameText("Plays on table. At each opponent's ◇ site, your Rebels are each deploy -2 and your Force generation is +1.");

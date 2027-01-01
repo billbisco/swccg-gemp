@@ -41,7 +41,7 @@ public class Card217_006 extends AbstractImperial {
         super(Side.DARK, 1, 3, 3, 3, 5, "Captain Needa", Uniqueness.UNIQUE, ExpansionSet.SET_17, Rarity.V);
         setVirtualSuffix(true);
         setLore("Able leader and captain of the Avenger. Was given his command by Admiral Ozzel. Treated with suspicion by Darth Vader and the Emperor, who distrust Ozzel's close advisors.");
-        setGameText("Adds 2 to power of anything he pilots (3 if Avenger). Once per game, may take Apology Accepted into hand from Reserve Deck; reshuffle. While out of play, your total battle destiny is +1 where you have an Imperial captain. If just lost, place him out of play.");
+        setGameText("[Pilot] 2, 3: Avenger. Once per game, may [upload] Apology Accepted. While out of play, your total battle destiny is +1 where you have an Imperial captain. If just lost, place him out of play.");
         addKeywords(Keyword.LEADER, Keyword.CAPTAIN);
         addIcons(Icon.DAGOBAH, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_17);
         setMatchingStarshipFilter(Filters.Avenger);

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.filters.Filters;
@@ -56,7 +57,7 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
      * @return the amount of Force generation
      */
     default float getForceGenerationFromLocation(GameState gameState, PhysicalCard physicalCard, String playerId, ModifierCollector modifierCollector) {
-        float result = getIconCount(gameState, physicalCard, gameState.getDarkPlayer().equals(playerId) ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
+        float result = getIconCount(gameState, physicalCard, gameState.getSideOfLocation(playerId, physicalCard) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
 
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FORCE_GENERATION_AT_LOCATION, physicalCard)) {
             if (modifier.isForPlayer(playerId)) {
@@ -111,6 +112,15 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
         return getForceActivatedThisTurn(playerId, true) >= Math.floor(gameState.getPlayersTotalForceGeneration(playerId));
     }
 
+    private int countJediMasterIconCharacters(GameState gameState, String playerId) {
+        // Same-side game: the icon gives Force to the character's own player
+        if (gameState.isSameSideGame())
+            return Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, Filters.owner(playerId),
+                    Filters.or(Icon.DARK_JEDI_MASTER, Icon.JEDI_MASTER)));
+        Icon icon = gameState.getSide(playerId) == Side.DARK ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
+        return Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+    }
+
     /**
      * Gets the total Force generation for the specified player.
      * @param gameState the game state
@@ -150,8 +160,7 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
         }
 
         // Add 1 for each character with matching Force icon
-        Icon icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
-        total += Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+        total += countJediMasterIconCharacters(gameState, playerId);
 
         return Math.max(0, total);
     }
@@ -165,16 +174,14 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
      */
     default float getTotalForceIconCount(GameState gameState, String playerId) {
         float total = 0;
-        Icon icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
         // Add Force generation from locations
         List<PhysicalCard> locations = gameState.getTopLocations();
         for (PhysicalCard location : locations) {
-            total += getIconCount(gameState, location, icon);
+            total += getIconCount(gameState, location, gameState.getSideOfLocation(playerId, location) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
         }
 
         // Add 1 for each character with matching Force icon
-        icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
-        total += Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+        total += countJediMasterIconCharacters(gameState, playerId);
 
         return Math.max(0, total);
     }
@@ -217,6 +224,40 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
      * @return the amount of Force
      */
     default int getOpponentsForceAvailableToUse(GameState gameState, String playerId) {
+        if (gameState.getSeatsInPlay() == null)
+            return getOpponentsForceAvailable(gameState, playerId);
+        // A payment uses the Force of one opponent only
+        int most = 0;
+        for (String opponent : gameState.getOpponents(playerId))
+            most = Math.max(most, getOpponentsForceAvailableToUse(gameState, playerId, opponent));
+        return most;
+    }
+
+    /** The same for the Force of this opponent, in a game with more than two players. */
+    default int getOpponentsForceAvailableToUse(GameState gameState, String playerId, String opponent) {
+        return gameState.getSeatsInPlay().facing(playerId, opponent, () -> getOpponentsForceAvailable(gameState, playerId));
+    }
+
+    /**
+     * "Requires Force from each player's Force Pile": the others who can use that much. With more than two players one of
+     * them does, whom the player chooses, and the player must still be able to pay the rest.
+     * @param amount the Force the other player uses
+     * @param amountForPlayer the Force the player uses
+     */
+    default List<String> getOthersWhoCanUseForce(GameState gameState, String playerId, float amount, float amountForPlayer) {
+        List<String> others = gameState.getOtherPlayers(playerId);
+        others.removeIf(other -> amount > getForceAvailableToUse(gameState, other));
+        if (gameState.getSeatsInPlay() == null)
+            return others;
+        float fromOpponents = amountForPlayer - gameState.getForcePile(playerId).size() - getForceUseSubstitutesAvailable(gameState, playerId);
+        // Who pays is not able to give the same Force again, for example to Beggar
+        if (fromOpponents > 0)
+            others.removeIf(other -> gameState.getOpponents(playerId).stream().noneMatch(opponent ->
+                    getOpponentsForceAvailableToUse(gameState, playerId, opponent) - (opponent.equals(other) ? amount : 0) >= fromOpponents));
+        return others;
+    }
+
+    private int getOpponentsForceAvailable(GameState gameState, String playerId) {
         int opponentsForcePileSize = gameState.getForcePile(gameState.getOpponent(playerId)).size();
 
         // Determine the maximum number of opponent's Force that can be used

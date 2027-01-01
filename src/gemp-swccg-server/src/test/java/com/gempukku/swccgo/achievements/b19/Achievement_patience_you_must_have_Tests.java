@@ -30,7 +30,7 @@ public class Achievement_patience_you_must_have_Tests {
         assertEquals("Patience You Must Have", row.name());
         assertEquals("You have 16 or more cards in hand at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -209,7 +209,7 @@ public class DeploySingleCardEffect extends AbstractSubActionEffect implements P
                                     protected void doPlayEffect(final SwccgGame game) {
                                         // Increment count of times card title was deployed (per game)
                                         for (String title : _cardToPlay.getTitles()) {
-                                            modifiersQuerying.getUntilEndOfGameLimitCounter(title, GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
+                                            modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(_cardToPlay, title), GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
                                         }
 
                                         // If the card being played is being played as a 'react', or the card is a card type that can be canceled
@@ -450,7 +450,7 @@ public class DeploySingleCardEffect extends AbstractSubActionEffect implements P
                                                             gameState.shufflePile(playedToZoneOwner, _playedToZone);
                                                             playCardText.append(GameUtils.getCardLink(_cardToPlay)).append(" from ").append(fromText).append(" into ").append(playedToZoneOwner).append("'s ").append(_playedToZone.getHumanReadable()).append(" and shuffles ").append(playedToZoneOwner).append("'s ").append(_playedToZone.getHumanReadable());
                                                         }
-                                                        // Frozen Assets (VHD): freeze Force into FROZEN_PILE; FA sits Active at TOP of
+                                                        // Frozen Assets: freeze Force into FROZEN_PILE; FA sits Active at TOP of
                                                         // FROZEN_PILE so it stays out of Force Pile shuffle/draw/use paths.
                                                         else if (_playedToZone == Zone.FORCE_PILE
                                                                 && Filters.Frozen_Assets.accepts(game, _cardToPlay)) {

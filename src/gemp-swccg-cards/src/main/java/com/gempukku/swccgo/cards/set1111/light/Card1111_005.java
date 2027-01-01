@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -19,7 +20,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
-import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -44,6 +45,11 @@ public class Card1111_005 extends AbstractStarfighter {
         addKeywords(Keyword.GREEN_SQUADRON);
         setPilotCapacity(1);
         setMatchingPilotFilter(Filters.Green_Leader);
+    }
+
+    @Override
+    protected Filter getGameTextValidPilotFilter(String playerId, SwccgGame game, PhysicalCard self) {
+        return Filters.Green_Leader;
     }
 
     @Override
@@ -76,8 +82,7 @@ public class Card1111_005 extends AbstractStarfighter {
                         @Override
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                             if (totalDestiny != null && totalDestiny > 5) {
-                                action.appendEffect(new LoseCardFromTableEffect(action, self));
-                                action.appendEffect(new LoseCardFromTableEffect(action, executor));
+                                action.appendEffect(new LoseCardsFromTableEffect(action, List.of(executor, self)));
                             }
                         }
                     });

@@ -23,7 +23,7 @@ public class Achievement_cheater_Tests {
         assertEquals("Cheater", row.name());
         assertEquals("You win sabacc after your Lando adds 1 to or subtracts 1 from your total.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

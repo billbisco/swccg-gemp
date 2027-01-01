@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -78,7 +79,7 @@ public class Card208_057 extends AbstractObjective {
                 });
         action.appendOptionalEffect(
                 new ChooseCardsFromReserveDeckEffect(action, opponent, 0, 1,
-                        Filters.or(Filters.and(Filters.unique, Filters.hasAbility, Filters.character, Filters.except(Filters.or(Filters.Luke, Filters.Jedi))), Filters.mayBeRevealedAsResistanceAgent)) {
+                        Filters.or(resistanceAgentFilter(), Filters.mayBeRevealedAsResistanceAgent)) {
                     @Override
                     protected void cardsSelected(SwccgGame game, Collection<PhysicalCard> selectedCards) {
                         GameState gameState = game.getGameState();
@@ -189,5 +190,10 @@ public class Card208_057 extends AbstractObjective {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Cards opponent may reveal as the Resistance Agent (text state 208_57o names other cards). */
+    protected Filter resistanceAgentFilter() {
+        return Filters.and(Filters.unique, Filters.hasAbility, Filters.character, Filters.except(Filters.or(Filters.Luke, Filters.Jedi)));
     }
 }

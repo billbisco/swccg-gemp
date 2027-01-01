@@ -104,8 +104,10 @@ public class Card_1250_061_Tests {
         if (scn.AwaitingLSControlPhaseActions()) scn.LSPass();
         assertTrue(scn.AwaitingDSControlPhaseActions());
         scn.PrepareDSDestiny(3); scn.DSPlayCard(scn.GetDSCard(interrupt), "Make target lost");
-        if (scn.DSDecisionAvailable("Choose Emperor")) scn.DSChooseCard(scn.GetDSCard("emperor"));
-        if (scn.DSDecisionAvailable("Choose character")) scn.DSChooseCard(scn.GetLSCard(victim));
+        scn.DSExpectDecision("Choose Emperor");
+        scn.DSChooseCard(scn.GetDSCard("emperor"));
+        scn.DSExpectDecision("Choose character");
+        scn.DSChooseCard(scn.GetLSCard(victim));
         scn.PassDestinyDrawResponses();
     }
     private boolean offer(VirtualTableScenario scn) {
@@ -157,12 +159,7 @@ public class Card_1250_061_Tests {
         forfeitSecondNative(scn); assertFalse(offer(scn)); scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("gungan2")));
         // Complete any remaining damage decision before advancing the turn.
-        if (scn.LSDecisionAvailable("card from battle to forfeit")) {
-            if (scn.LSGetChoiceMin() == 0) scn.LSChooseCards();
-            else { assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("trooper"))); scn.LSChooseCard(scn.GetLSCard("trooper")); }
-            scn.PassAllResponses();
-        }
-        assertFalse("Unfinished battle: " + scn.GetCurrentDecision().getText(), scn.IsActiveBattle());
+        assertFalse(scn.IsActiveBattle());
     }
     @Test
     public void WesaReadySaveAllowanceResetsOnNextTurn() {
@@ -177,8 +174,7 @@ public class Card_1250_061_Tests {
             if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
                 if (scn.DSDecisionAvailable(prompt)) scn.DSChooseYes(); else scn.LSChooseYes();
             } else {
-                assertTrue("Unexpected turn-advance decision: " + prompt,
-                        prompt.contains("action or Pass") || prompt.contains("Optional responses")
+                assertTrue(prompt.contains("action or Pass") || prompt.contains("Optional responses")
                                 || prompt.contains("RECIRCULATED"));
                 if (scn.DSDecisionAvailable(prompt)) scn.DSPass(); else scn.LSPass();
             }
@@ -203,10 +199,10 @@ public class Card_1250_061_Tests {
         scn.MoveCardsToHand(scn.GetDSCard("alter")); scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(3);
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("alter")));
         scn.DSPlayCard(scn.GetDSCard("alter"), "Draw destiny to cancel Effect");
-        if (scn.DSDecisionAvailable("Choose Effect")) {
-            assertFalse(scn.DSHasCardChoicesAvailable(wesa)); assertTrue(scn.DSHasCardChoicesAvailable(planners)); scn.DSChooseCard(planners);
-        }
-        if (scn.DSDecisionAvailable("Choose a highest-ability character")) scn.DSChooseCard(scn.GetDSCard("emperor"));
+        scn.DSExpectDecision("Choose Effect");
+        assertFalse(scn.DSHasCardChoicesAvailable(wesa)); assertTrue(scn.DSHasCardChoicesAvailable(planners)); scn.DSChooseCard(planners);
+        scn.DSExpectDecision("Choose a highest-ability character");
+        scn.DSChooseCard(scn.GetDSCard("emperor"));
         scn.PassDestinyDrawResponses(); scn.PassAllResponses();
         assertEquals(system, wesa.getAttachedTo()); assertTrue(scn.GetLSLostPile().contains(planners));
     }

@@ -8,11 +8,13 @@ import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.ReactActionOption;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.effects.ShufflePileEffect;
 import com.gempukku.swccgo.logic.effects.StackActionEffect;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -153,6 +155,10 @@ class DeployCardFromPileSimultaneouslyWithCardEffect extends AbstractSubActionEf
         return true;
     }
 
+    private PlayCardAction getPlayCardAction(SwccgGame game, PhysicalCard card) {
+        return card.getBlueprint().getPlayCardAction(_action.getPerformingPlayer(), game, card, _action.getActionSource(), _forFree, _changeInCost, _deploymentOption, _deploymentRestrictionsOption, null, reactActionOption(), _cardToDeployWith, _forFree, _changeInCost, _targetFilter, null);
+    }
+
     @Override
     protected SubAction getSubAction(SwccgGame game) {
         // Set the filters
@@ -210,8 +216,21 @@ class DeployCardFromPileSimultaneouslyWithCardEffect extends AbstractSubActionEf
             _cardToDeploy = (_cardToDeploy != null && Filters.deployableSimultaneouslyWith(_action.getActionSource(), _cardToDeployWith, _forFree, _changeInCost, _forFree, _changeInCost, _deploymentOption, _deploymentRestrictionsOption).accepts(game, _cardToDeploy)) ? _cardToDeploy : null;
         }
 
+        if (_cardFilter != null && _asReact) {
+            // The filters above are for an ordinary deployment; as a 'react' fewer cards may be deployed
+            _cardFilter = Filters.and(_cardFilter, new Filter() {
+                @Override
+                public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                    return getPlayCardAction(gameState.getGame(), physicalCard) != null;
+                }
+            });
+        }
+
         final SubAction subAction = new SubAction(_action);
         if (_cardFilter != null) {
+            if (!LegacyFreeSearchCost.beginSearch(game, subAction, subAction.getPerformingPlayer(), _cardPile, _cardPileOwner))
+                return subAction;
+
             subAction.appendEffect(
                     new ChooseCardFromPileEffect(subAction, subAction.getPerformingPlayer(), _cardPile, _cardPileOwner, _cardFilter) {
                         @Override
@@ -223,7 +242,7 @@ class DeployCardFromPileSimultaneouslyWithCardEffect extends AbstractSubActionEf
                                 }
                             }
 
-                            PlayCardAction playCardAction = selectedCard.getBlueprint().getPlayCardAction(_action.getPerformingPlayer(), game, selectedCard, _action.getActionSource(), _forFree, _changeInCost, _deploymentOption, _deploymentRestrictionsOption, null, reactActionOption(), _cardToDeployWith, _forFree, _changeInCost, _targetFilter, null);
+                            PlayCardAction playCardAction = getPlayCardAction(game, selectedCard);
                             playCardAction.setReshuffle(_reshuffle);
                             subAction.insertEffect(
                                     new StackActionEffect(subAction, playCardAction));

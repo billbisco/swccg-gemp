@@ -25,7 +25,7 @@ public class Card2_074 extends AbstractSquadron {
     public Card2_074() {
         super(Side.LIGHT, 3, null, 6, null, 3, 4, 6, "Y-wing Assault Squadron", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("The Rebel Alliance deploys starfighters in triangular formations to minimize exposure to enemy fire. Two function as wingmen to cover one leader.");
-        setGameText("* Replaces 3 Y-wings at one location (Y-wings go to Used Pile). May add 3 pilots or passengers. Permanent pilots provide total ability of 3.");
+        setGameText("*Replaces 3 Y-wings at one location (Y-wings go to Used Pile). May add 3 pilots or passengers. Permanent pilots aboard provide total ability of 3.");
         addIcons(Icon.A_NEW_HOPE);
         addIcon(Icon.PILOT, 3);
         addIcon(Icon.NAV_COMPUTER, 3);

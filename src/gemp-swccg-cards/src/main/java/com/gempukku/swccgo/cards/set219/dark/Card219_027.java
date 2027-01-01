@@ -45,6 +45,7 @@ public class Card219_027 extends AbstractCharacterWeapon {
         addPersona(Persona.VADERS_LIGHTSABER);
         addKeywords(Keyword.LIGHTSABER);
         addIcon(Icon.EPISODE_I);
+        addIcon(Icon.VIRTUAL_SET_19);
         setMatchingCharacterFilter(Filters.Vader);
     }
 
@@ -55,7 +56,7 @@ public class Card219_027 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.Vader;
+        return Filters.and(Icon.EPISODE_I, Filters.Vader);
     }
 
     @Override

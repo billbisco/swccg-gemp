@@ -45,7 +45,7 @@ public class Card8_052 extends AbstractUsedInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         String opponent = game.getOpponent(playerId);
 
-        Filter targetFilter = Filters.and(Filters.or(Filters.speeder_bike, Filters.AT_ST, Filters.skiff), Filters.at(Filters.controls(playerId)));
+        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.speeder_bike, Filters.AT_ST, Filters.skiff), Filters.at(Filters.controls(playerId)));
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN_EVEN_IF_CARDS_ABOARD;
 
         // Check condition(s)

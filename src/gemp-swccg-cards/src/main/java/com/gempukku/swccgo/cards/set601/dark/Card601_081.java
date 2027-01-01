@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -34,6 +35,9 @@ import java.util.List;
  * Title: Galen Marek, Starkiller
  */
 public class Card601_081 extends AbstractSith {
+    // The first printings call her Fallen Jedi
+    private static final Filter MARIS_BROOD = Filters.or(Filters.title("Maris Brood, Fallen Jedi"), Filters.title("Fallen Jedi"));
+
     public Card601_081() {
         super(Side.DARK, 1, 5, 6, 5, 7, "Galen Marek, Starkiller", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setLore("");
@@ -47,8 +51,8 @@ public class Card601_081 extends AbstractSith {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotHaveForfeitValueReducedModifier(self, Filters.Galen));
-        modifiers.add(new PowerModifier(self, new WithCondition(self, Filters.title("Maris Brood, Fallen Jedi")), 2));
-        modifiers.add(new DefenseValueModifier(self, new WithCondition(self, Filters.title("Maris Brood, Fallen Jedi")), 2));
+        modifiers.add(new PowerModifier(self, new WithCondition(self, MARIS_BROOD), 2));
+        modifiers.add(new DefenseValueModifier(self, new WithCondition(self, MARIS_BROOD), 2));
         modifiers.add(new MayBeTargetedByModifier(self, self,
                 new AndCondition(new DefendingBattleCondition(self), new OrCondition(new AloneCondition(self), new WithCondition(self, Filters.Juno))),
                 Title.Force_Lightning));

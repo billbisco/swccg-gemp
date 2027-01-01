@@ -94,7 +94,7 @@ public class Card6_070 extends AbstractLostInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.LIFE_DEBT__DOWNLOAD_CHEWIE_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Han, Filters.defendingBattle, Filters.alone))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, Persona.CHEWIE)) {
 

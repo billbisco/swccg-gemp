@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -72,6 +73,13 @@ public class OccupancyRewriter {
         return apply(id, date, VIRTUAL_MODERN);
     }
 
+    /** The id GEMP has the card under now, when {@code id} is one the Players Committee retired or gave to another card; else null. */
+    public static String currentIdOf(String id) {
+        String base = baseId(id);
+        Row row = base == null ? null : VIRTUAL_MODERN.get(base);
+        return row == null ? null : row.newId + id.substring(base.length());
+    }
+
     static String apply(String id, LocalDate date, Map<String, Row> table) {
         if (id == null || date == null || table == null || table.isEmpty())
             return id;
@@ -109,7 +117,7 @@ public class OccupancyRewriter {
         int slash = id.indexOf('/');
         if (slash >= 0)
             id = id.substring(0, slash);
-        return id.replace("*", "").replace("^", "");
+        return BlueprintModifiers.strip(id);
     }
 
     private static Map<String, Row> load(String resource) {

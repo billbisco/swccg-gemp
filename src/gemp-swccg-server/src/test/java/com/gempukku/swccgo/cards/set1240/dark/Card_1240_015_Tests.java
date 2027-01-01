@@ -30,7 +30,6 @@ public class Card_1240_015_Tests {
                 new HashMap<>() {{
                     put("merc", "1240_15");
                     put("bike", "8_169");
-                    put("dewback", "7_312");
                     put("blaster", "1_317"); // Imperial Blaster (DH-17 blaster)
                     put("gall", "9_148");
                     put("trooper", "1_194");
@@ -84,9 +83,9 @@ public class Card_1240_015_Tests {
 
         scn.StartGame();
         scn.MoveCardsToLocation(site, bike);
-        int base = scn.GetPower(bike);
         scn.BoardAsPilot(bike, merc);
-        assertEquals(base + 3, scn.GetPower(bike));
+        // printed power 1
+        assertEquals(4, scn.GetPower(bike));
     }
 
     @Test
@@ -155,15 +154,6 @@ public class Card_1240_015_Tests {
         assertTrue(merc.isMissing());
     }
 
-    private void startBattleToWeapons(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl site) {
-        scn.SkipToPhase(Phase.BATTLE);
-        scn.EnsureDSForcePile(4);
-        scn.DSInitiateBattle(site);
-        for (int i = 0; i < 6 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass(); else scn.DSPass();
-        }
-    }
-
     @Test
     public void ScoutMercenaryMayUseOneForceToFireDH17TwiceDuringBattle() {
         var scn = GetScenario();
@@ -177,7 +167,8 @@ public class Card_1240_015_Tests {
         scn.MoveCardsToLocation(site, merc, luke, leia);
         scn.AttachCardsTo(merc, blaster);
 
-        startBattleToWeapons(scn, site);
+        scn.EnsureDSForcePile(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertTrue(scn.DSCardActionAvailable(merc, "Fire a DH-17 blaster twice"));
 
@@ -187,15 +178,12 @@ public class Card_1240_015_Tests {
         assertTrue(scn.DSChoiceAvailable("Combined"));
         scn.DSChoose("Separately");
         // Only the 1 Force from Scout Mercenary is used; both firings are free.
-        for (int i = 0; i < 40; i++) {
-            if (scn.DSHasCardChoiceAvailable(luke)) {
-                scn.DSChooseCard(luke);
-                continue;
-            }
-            if (scn.AwaitingDSWeaponsSegmentActions() && i > 2) break;
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
-            else if (scn.DSAnyDecisionsAvailable()) scn.DSPass();
-        }
+        scn.PassAllResponses();
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertEquals(forceBefore - 1, scn.GetDSForcePileCount());
     }
 
@@ -213,7 +201,8 @@ public class Card_1240_015_Tests {
         scn.MoveCardsToLocation(site, merc, luke);
         scn.AttachCardsTo(merc, blaster);
 
-        startBattleToWeapons(scn, site);
+        scn.EnsureDSForcePile(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertFalse(scn.DSCardActionAvailable(merc, "Fire a DH-17 blaster twice"));
         assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));

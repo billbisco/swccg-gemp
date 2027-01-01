@@ -68,7 +68,6 @@ public class Card10_035 extends AbstractUsedInterrupt {
             }
         }
 
-        final String opponent = game.getOpponent(playerId);
         Filter opponentsStarfighterFilter = Filters.and(Filters.opponents(self), Filters.Rebel_starfighter, Filters.presentAt(Filters.system_or_sector), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
         final Filter yourStarfighterFilter = Filters.and(Filters.your(self), CardSubtype.STARFIGHTER, Filters.piloted, Filters.TIE_ln, Filters.presentWith(self, opponentsStarfighterFilter));
 
@@ -97,6 +96,7 @@ public class Card10_035 extends AbstractUsedInterrupt {
                                                             // This needs to be done in case the target(s) were changed during the responses.
                                                             final PhysicalCard yourFinalTarget = targetingAction.getPrimaryTargetCard(targetGroupId1);
                                                             final PhysicalCard opponentsFinalTarget = targetingAction.getPrimaryTargetCard(targetGroupId2);
+                                                            final String opponent = opponentsFinalTarget.getOwner();
 
                                                             // Perform result(s)
                                                             action.appendEffect(

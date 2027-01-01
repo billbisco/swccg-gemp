@@ -62,7 +62,7 @@ public class Achievement_oops_Tests {
         assertEquals("Oops!", row.name());
         assertEquals("Your I'll Try Spinning or The Deflector Shield Is Too Strong makes your own starfighter lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

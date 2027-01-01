@@ -23,7 +23,7 @@ public class Achievement_majority_Tests {
         assertEquals("Majority", row.name());
         assertEquals("You are in a senate majority.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -33,6 +33,7 @@ public class Card1115_026 extends AbstractCapitalStarship {
     public Card1115_026() {
         super(Side.LIGHT, 1, 5, 5, 4, null, 3, 8, "Republic Corvette", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
+        setLore("");
         setGameText("May add 3 Republic pilots and 4 passengers. Quad Laser Cannons may not deploy aboard. Permanent pilot provides ability of 2. While with an Imperial-class Star Destroyer, power +1. Has ship-docking capability.");
         addIcons(Icon.EPISODE_I, Icon.REPUBLIC, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.CORELLIAN_CORVETTE);

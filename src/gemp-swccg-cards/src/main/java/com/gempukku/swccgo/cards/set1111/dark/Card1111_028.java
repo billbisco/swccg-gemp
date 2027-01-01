@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1111.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
+import com.gempukku.swccgo.cards.evaluators.OneIfDeploysForZeroForceEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -14,6 +15,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.evaluators.BaseEvaluator;
 import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier;
+import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -42,8 +44,21 @@ public class Card1111_028 extends AbstractNormalEffect {
         modifiers.add(new MayNotPlayModifier(self, Filters.Id_Just_As_Soon_Kiss_A_Wookiee));
         modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
                 Filters.and(Filters.opponents(self), Filters.character),
-                new HalfPrintedDeployCostRoundedUpEvaluator()));
+                new HalfPrintedDeployCostRoundedUpEvaluator()).alsoWhenFreeByOwnGameText());
+        modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self,
+                Filters.and(Filters.opponents(self), Filters.character),
+                new HalfPrintedCostIfDeploysForZeroForceEvaluator()));
         return modifiers;
+    }
+
+    private static class HalfPrintedCostIfDeploysForZeroForceEvaluator extends OneIfDeploysForZeroForceEvaluator {
+        @Override
+        public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected, PhysicalCard target) {
+            if (super.evaluateExpression(gameState, modifiersQuerying, cardAffected, target) == 0) {
+                return 0;
+            }
+            return new HalfPrintedDeployCostRoundedUpEvaluator().evaluateExpression(gameState, modifiersQuerying, cardAffected);
+        }
     }
 
     private static class HalfPrintedDeployCostRoundedUpEvaluator extends BaseEvaluator {

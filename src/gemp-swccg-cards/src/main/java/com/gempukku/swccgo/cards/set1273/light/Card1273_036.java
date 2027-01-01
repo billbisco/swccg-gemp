@@ -42,6 +42,7 @@ public class Card1273_036 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Lando's confidence in the Rebel strike team on the forest moon was rewarded, and proved to be a decisive factor at the Battle of Endor.");
         setGameText("If [Virtual Block 7] Rebel Strike Team on table, deploy on table. Your [Endor] Epic Event total is +1 for each of your non-Jedi scouts at Bunker. For each of your non-Jedi scouts in battle, attrition against opponent is +1. While opponent's [Endor] objective on table, Bunker may not be converted. Once per turn may take Bunker into hand from Reserve Deck; reshuffle. (Immune to Alter.)");
+        addIcon(Icon.TATOOINE);
         addImmuneToCardTitle(Title.Alter);
     }
 

@@ -62,10 +62,11 @@ public class Card1112_002 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         if (TriggerConditions.attackInitiatedAt(game, effectResult, Filters.any)
+                && !Filters.canSpot(game.getGameState().getAttackState().getCardsAttacking(), game, Filters.immuneToCardTitle(self.getTitle()))
                 && GameConditions.numCardsInForcePile(game, playerId) >= 2) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel an attack");
-            action.appendCost(new LoseForceEffect(action, playerId, 2));
+            action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             action.appendEffect(new CancelAttackEffect(action));
             actions.add(action);
         }
@@ -87,7 +88,7 @@ public class Card1112_002 extends AbstractNormalEffect {
         PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
         if (startingEffect != null
                 && GameConditions.canUseForce(game, playerId, 1)
-                && GameConditions.hasStackedCards(game, startingEffect, Filters.Jedi_Test)) {
+                && GameConditions.canDeployStackedCard(game, self, startingEffect, Filters.Jedi_Test, false, true)) {
             final PhysicalCard stackedOn = startingEffect;
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Deploy a Jedi Test");

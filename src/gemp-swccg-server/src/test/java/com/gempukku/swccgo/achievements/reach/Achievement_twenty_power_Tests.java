@@ -28,7 +28,7 @@ public class Achievement_twenty_power_Tests {
         assertEquals("Twenty Power", row.name());
         assertEquals("You have a character with power 20 or more.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

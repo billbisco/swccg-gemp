@@ -48,7 +48,7 @@ public class Card5_117 extends AbstractUtinniEffect {
 
     @Override
     protected Filter getGameTextValidUtinniEffectTargetFilter(String playerId, SwccgGame game, PhysicalCard self, PhysicalCard deployTarget, TargetId targetId) {
-        return Filters.and(Filters.opponents(self), Filters.starfighter, Filters.at(Filters.or(Filters.relatedSystemTo(self, Filters.hasAttached(self)), Filters.relatedCloudSectorTo(self, Filters.hasAttached(self)))));
+        return Filters.and(Filters.opponents(self), Filters.starfighter, Filters.at(Filters.or(Filters.relatedSystemTo(self, Filters.sameCardId(deployTarget)), Filters.relatedCloudSectorTo(self, Filters.sameCardId(deployTarget)))));
     }
 
     @Override

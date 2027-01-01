@@ -50,7 +50,7 @@ public class Card1273_026 extends AbstractRebel {
         setLore("Rogue Squadron pilot.");
         setGameText("Adds 3 to the power of anything he pilots. When deployed, may deploy from Reserve Deck (or lose 1 Force to deploy from Lost Pile) a blaster on Luke; reshuffle. While armed with a blaster, it may not be stolen and characters hit by Luke may not be used to satisfy attrition. Immune to attrition < 4.");
         addPersona(Persona.LUKE);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.ROGUE_SQUADRON);
     }
 

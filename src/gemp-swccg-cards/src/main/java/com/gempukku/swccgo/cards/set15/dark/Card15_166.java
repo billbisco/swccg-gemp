@@ -10,6 +10,7 @@ public class Card15_166 extends AbstractDroid {
         setGameText("");
         addIcons(Icon.REFLECTIONS_GOLD, Icon.EPISODE_I);
         addModelTypes(ModelType.BATTLE);
+        addKeywords(Keyword.GUARD);
         setArmor(3);
     }
 }

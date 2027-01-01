@@ -37,7 +37,7 @@ public class Achievement_i_have_the_death_sentence_on_twelve_systems_Tests {
         assertEquals("I Have The Death Sentence On Twelve Systems", row.name());
         assertEquals("You win a battle in which your Ponda Baba and your Dr. Evazan both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

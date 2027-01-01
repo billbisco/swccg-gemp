@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.RevealRandomCardInOpponentsHandEffect;
@@ -68,6 +70,16 @@ public class Card1_016 extends AbstractAlien {
                                                     if (game.getModifiersQuerying().getCardTypes(game.getGameState(), revealedCard).contains(cardType)) {
                                                         action.appendEffect(
                                                                 new LoseCardFromHandEffect(action, revealedCard));
+                                                        action.appendEffect(
+                                                                new PassthruEffect(action) {
+                                                                    @Override
+                                                                    protected void doPlayEffect(SwccgGame game) {
+                                                                        // Achievements only: Leesub Sirln guessed the card type; the card is lost.
+                                                                        AchievementListener listener = game.getAchievementListener();
+                                                                        if (listener != null)
+                                                                            listener.onCardFact(game, playerId, "leesub-correct", revealedCard);
+                                                                    }
+                                                                });
                                                     }
                                                 }
                                             });

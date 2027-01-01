@@ -40,7 +40,7 @@ import java.util.List;
 public class Card223_041 extends AbstractUsedInterrupt {
     public Card223_041() {
         super(Side.LIGHT, 5, Title.Out_Of_Commission, Uniqueness.UNRESTRICTED, ExpansionSet.SET_23, Rarity.V);
-        setLore("I hope that old man got that tractor beam out of commission or this is gonna be a real short trip.");
+        setLore("\"I hope that old man got that tractor beam out of commission or this is gonna be a real short trip.\"");
         setGameText("Choose an artwork card to be lost. OR For remainder of turn, forfeit values may not be increased and opponent may not target your 'hit' cards to be lost. OR During your control phase, use 1 Force to relocate [Set 1] Obi-Wan to an adjacent site.");
         addIcons(Icon.A_NEW_HOPE, Icon.VIRTUAL_SET_23);
         setVirtualSuffix(true);
@@ -85,7 +85,7 @@ public class Card223_041 extends AbstractUsedInterrupt {
                             new MayNotHaveForfeitValueIncreasedModifier(self, Filters.any), playerId));
                     action1.appendEffect(
                         new AddUntilEndOfTurnModifierEffect(action1,
-                        new MayNotTargetToBeLostModifier(self, Filters.and(Filters.your(self), Filters.hit, Filters.any)), playerId));
+                        new MayNotTargetToBeLostModifier(self, Filters.and(Filters.your(self), Filters.hit), Filters.opponents(self)), playerId));
                 }
             }
         );

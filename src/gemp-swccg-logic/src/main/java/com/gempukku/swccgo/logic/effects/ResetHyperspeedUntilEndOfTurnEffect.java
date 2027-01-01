@@ -8,7 +8,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
-import com.gempukku.swccgo.logic.modifiers.ResetLandspeedModifier;
+import com.gempukku.swccgo.logic.modifiers.ResetHyperspeedModifier;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -47,7 +47,7 @@ public class ResetHyperspeedUntilEndOfTurnEffect extends AbstractSuccessfulEffec
         // Filter for same card while it is in play
         Filter cardFilter = Filters.and(Filters.sameCardId(_card), Filters.in_play);
         modifiersEnvironment.addUntilEndOfTurnModifier(
-                new ResetLandspeedModifier(source, cardFilter, _resetValue));
+                new ResetHyperspeedModifier(source, cardFilter, _resetValue));
 
         actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _card));
     }

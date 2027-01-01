@@ -11,12 +11,17 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.cards.conditions.OnTableCondition;
-import com.gempukku.swccgo.logic.modifiers.MayNotForceDrainAtLocationModifier;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -31,7 +36,7 @@ import java.util.List;
  */
 public class Card1111_003 extends AbstractDefensiveShield {
     public Card1111_003() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Disarming_Creature, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
+        super(Side.LIGHT, 6, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Disarming_Creature, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
         setLore("Luke's defensive maneuver put him out of arm's way.");
         setGameText("Plays on table. Colo Claw Fish is canceled. Bane Malar affects Force drains only at his site. During an attack (except at a pit), your characters at that site may fire character weapons at participating creatures.");
@@ -41,8 +46,14 @@ public class Card1111_003 extends AbstractDefensiveShield {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotForceDrainAtLocationModifier(self, Filters.not(Filters.sameSiteAs(self, Filters.title(Title.Bane_Malar))),
-                new OnTableCondition(self, Filters.title(Title.Bane_Malar)), game.getOpponent(self.getOwner())));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.title(Title.Bane_Malar), ModifyGameTextType.LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE));
+        modifiers.add(new SpecialFlagModifier(self, new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                PhysicalCard attackLocation = gameState.getAttackLocation();
+                return attackLocation != null && !Filters.pit.accepts(gameState, modifiersQuerying, attackLocation);
+            }
+        }, ModifierFlag.CHARACTERS_MAY_FIRE_CHARACTER_WEAPONS_DURING_ATTACK_AT_SAME_SITE, self.getOwner()));
         return modifiers;
     }
 

@@ -20,8 +20,9 @@ import java.util.List;
  * <p>
  * Printed Dagobah (Decipher, April 1997) card from wiki.swccg.com [[Do, Or Do Not]] and its Decipher archive scan
  * (Dagobah-L-doordonot-decipher-archive.gif): the same game text, printed without the uniqueness dot. The Players
- * Committee errata (SWCCG 2023 Advanced Rulebook Appendix A, p. 110: "This Effect is now unique (•)"; upper bound
- * 30 July 2023) made it unique, which the bare card has.
+ * Committee errata (SWCCG 2023 Advanced Rulebook Appendix A, p. 110: "This Effect is now unique (•)"; first in the
+ * Players Committee Advanced Rulebook 3.0, Appendix A (released 18 January 2016; not in version 2.0 of 2012)) made it
+ * unique, which the bare card has.
  * <p>
  * Bill 2026-11-12 (ai-team-skills RULINGS.md "printed-text readings" 6): the printed card is non-unique, and the
  * cumulative rule still applies: two copies of Do, Or Do Not do not make a player lose 2 Force twice for one successful
@@ -35,7 +36,7 @@ public class Card4_021o extends Card4_021 {
         setUniqueness(Uniqueness.UNRESTRICTED);
         setTextState(new TextState("4_21", "Printed",
                 "Dagobah printing (Decipher, April 1997)",
-                LocalDate.of(1997, 4, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1997, 4, 1), LocalDate.of(2016, 1, 18)));
     }
 
     @Override

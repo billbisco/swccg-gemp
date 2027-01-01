@@ -1,55 +1,69 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
     <title>Gemp-Swccg</title>
+    <script type="text/javascript">
+        // a phone or a tablet has the page at its own width, with the filters behind a button (merchantUi.js)
+        window.merchantTouch = window.matchMedia("(pointer: coarse)").matches;
+        if (window.merchantTouch)
+            document.write('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    </script>
 
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/merchant.css?v=20261005f">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/merchant.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css">
 
-    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
 
-    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/filtersTouch.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.spinnercontrol.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery.layout.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.touchSwipe.js"></script>
     <script type="text/javascript" src="js/jquery/jQueryRotate.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
     <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
-    <script type="text/javascript" src="js/gemp-016/common.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
     <script type="text/javascript" src="js/gemp-016/logging.js"></script>
-    <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
-    <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/chat.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261115-518"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="js/gemp-016/searchPicker.js"></script>
+    <script type="text/javascript" src="js/gemp-016/pickerSettings.js"></script>
+    <script type="text/javascript" src="js/gemp-016/formatPicker.js"></script>
+    <script type="text/javascript" src="js/gemp-016/setPicker.js"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
-    <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
+    <script type="text/javascript" src="js/gemp-016/deliveryService.js"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261006c"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261219-thumbs"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261209-play"></script>
-    <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js?v=20261111-nf"></script>
-    <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js?v=20261111-nf"></script>
+    <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js"></script>
+    <script type="text/javascript" src="js/gemp-016/bigGames.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hallUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/playerStatsUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261111-pid"></script>
+    <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261209-toast"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js"></script>
-    <script type="text/javascript" src="js/gemp-016/merchantUi.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
 
     <script type="text/javascript">
 
@@ -61,6 +75,9 @@
 
         $(document).ready(
                 function () {
+                    dialogManners();
+                    if (window.merchantTouch)
+                        $("body").addClass("touchFilters merchantTouch");
                     var ui = new GempSwccgMerchantUI($("#cardList"), $("#cardFilter"));
 
                     $(window).resize(function () {
@@ -71,6 +88,10 @@
                 });
 
         function layoutUi(ui) {
+            if (window.merchantTouch) {
+                ui.layoutTouch($(window).width(), $(window).height());
+                return;
+            }
             var width = $(window).width();
             var height = $(window).height();
             if (width < 800)
@@ -89,6 +110,10 @@
     </script>
     
 
+    <style type="text/css">
+        /* The card list starts 450px from the left, so the filter lists stay narrow here */
+        body:not(.touchFilters) .filterChoice { width: 84px; }
+    </style>
 </head>
 <body>
 <div id="main"

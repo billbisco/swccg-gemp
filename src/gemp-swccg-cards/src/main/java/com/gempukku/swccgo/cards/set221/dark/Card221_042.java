@@ -35,7 +35,7 @@ public class Card221_042 extends AbstractStarfighter {
         super(Side.DARK, 2, 5, 5, null, 5, 5, 7, "Zuckuss And 4-LOM In Mist Hunter", Uniqueness.UNIQUE, ExpansionSet.SET_21, Rarity.V);
         setComboCard(true);
         setLore("Commissioned by a group of Gand venture capitalists headed by Zuckuss. Manufactured by Byblos Drive Yards. Uses repulsorlift technology developed for combat cloud cars.");
-        setGameText("May 1 pilot. Permanent pilots are •Zuckuss, who provides ability of 4, and •4-LOM. Players may not add power destinies or draw more than one battle destiny here. Immune to attrition < 5.");
+        setGameText("May add 1 pilot. Permanent pilots are •Zuckuss, who provides ability of 4, and •4-LOM. Players may not add power destinies or draw more than one battle destiny here. Immune to attrition < 5.");
         addPersonas(Persona.MIST_HUNTER);
         addIcons(Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_21);
         addIcon(Icon.PILOT, 2);

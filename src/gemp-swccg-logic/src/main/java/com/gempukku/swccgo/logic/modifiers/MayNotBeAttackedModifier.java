@@ -4,7 +4,9 @@ import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 public class MayNotBeAttackedModifier extends AbstractModifier {
     private Filter _attackedByFilter;
@@ -20,5 +22,11 @@ public class MayNotBeAttackedModifier extends AbstractModifier {
     protected MayNotBeAttackedModifier(PhysicalCard source, Condition condition, Filterable affectFilter, Filterable attackedByFilter) {
         super(source, "May not be attacked", affectFilter, condition, ModifierType.MAY_NOT_BE_ATTACKED);
         _attackedByFilter = Filters.and(attackedByFilter);
+    }
+
+    /** Determines if the modifier stops the specified attacker. */
+    @Override
+    public boolean isAffectedTarget(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard attacker) {
+        return _attackedByFilter.accepts(gameState, modifiersQuerying, attacker);
     }
 }

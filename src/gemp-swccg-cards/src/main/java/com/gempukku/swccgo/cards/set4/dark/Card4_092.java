@@ -50,7 +50,7 @@ public class Card4_092 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
+        modifiers.add(getPilotBonusModifier(self));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, new PilotingCondition(self, Filters.Hounds_Tooth), 1));
         modifiers.add(new AttritionModifier(self, new InBattleAtCondition(self, Filters.site), 1, game.getOpponent(self.getOwner())));
         return modifiers;
@@ -74,5 +74,12 @@ public class Card4_092 extends AbstractAlien {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the power added to what he pilots.
+     */
+    protected Modifier getPilotBonusModifier(PhysicalCard self) {
+        return new AddsPowerToPilotedBySelfModifier(self, 2);
     }
 }

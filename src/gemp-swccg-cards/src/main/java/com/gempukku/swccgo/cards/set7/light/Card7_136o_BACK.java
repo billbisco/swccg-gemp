@@ -59,8 +59,8 @@ public class Card7_136o_BACK extends Card7_136_BACK {
         super();
         setGameText("While this side up, to draw a card from Force Pile, opponent must first use 1 Force. For each battleground system you control, you may cancel one opponent's Force drain (limit twice per turn). You may not deploy any systems. At each system opponent occupies during any draw phase, opponent may 'probe' there by placing one card from hand face down beneath that system. Place out of play if \"Hidden Base\" system is 'probed;' Dark Side places 'probe' cards in Used Pile (and may retrieve 1 Force for each Probe Droid used to 'probe').");
         setTextState(new TextState("7_136_BACK", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2002, 1, 29)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

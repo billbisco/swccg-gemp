@@ -10,8 +10,11 @@ import com.gempukku.swccgo.logic.modifiers.ModifierCollector;
 import com.gempukku.swccgo.logic.modifiers.ModifierCollectorImpl;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politics {
@@ -70,10 +73,14 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
             result *= 2;
         }
 
+        Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.POWER, physicalCard)) {
-            result *= modifier.getPowerMultiplierModifier(gameState, query(), physicalCard);
             PhysicalCard sourceCard = modifier.getSource(gameState);
             String playerId = sourceCard != null ? sourceCard.getOwner() : null;
+            if (isProhibitedFromHavingPowerModified(gameState, physicalCard, playerId, modifierCollector)) {
+                continue;
+            }
+            result *= modifier.getPowerMultiplierModifier(gameState, query(), physicalCard);
             float modifierAmount = modifier.getPowerModifier(gameState, query(), physicalCard);
             // 'Power -1' in the card's own game text may be ignored
             if (modifierAmount == -1 && sourceCard != null && sourceCard.getCardId() == physicalCard.getCardId()
@@ -83,10 +90,12 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
             if (modifierAmount <= 0 || !isProhibitedFromHavingPowerIncreasedByCard(gameState, physicalCard, playerId, sourceCard, modifierCollector)) {
                 if (modifierAmount >= 0 || !isProhibitedFromHavingPowerReduced(gameState, physicalCard, playerId, modifierCollector)) {
                     result += modifierAmount;
+                    addIncreaseByPlayer(gameState, increasesByPlayer, modifier, modifierAmount);
                     modifierCollector.addModifier(modifier);
                 }
             }
         }
+        result -= getIncreaseAboveLimitByPlayer(gameState, physicalCard, increasesByPlayer, modifierCollector);
 
         // Check if value was reset to an "unmodifiable value", and use lowest found
         Float lowestResetValue = null;
@@ -180,6 +189,38 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
     }
 
     /**
+     * Determines if a card's power may not be modified (increased, reduced or multiplied) by the specified player.
+     * @param gameState the game state
+     * @param card a card
+     * @param playerId the player
+     * @param modifierCollector collector of affecting modifiers
+     * @return true if card's power may not be modified, otherwise false
+     */
+    default boolean isProhibitedFromHavingPowerModified(GameState gameState, PhysicalCard card, String playerId, ModifierCollector modifierCollector) {
+        boolean retVal = false;
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_POWER_MODIFIED, card)) {
+            if (playerId != null && modifier.isForPlayer(playerId)) {
+                retVal = true;
+                modifierCollector.addModifier(modifier);
+            }
+        }
+        return retVal;
+    }
+
+    /**
+     * Determines if a modifier of the specified player may not reduce a card's power. (A reset may still do so if only
+     * modifying is prohibited.)
+     * @param gameState the game state
+     * @param card a card
+     * @param playerId the player
+     * @return true if card's power may not be reduced by modifying it, otherwise false
+     */
+    default boolean isProhibitedFromHavingPowerReducedByModifier(GameState gameState, PhysicalCard card, String playerId) {
+        return isProhibitedFromHavingPowerReduced(gameState, card, playerId)
+                || isProhibitedFromHavingPowerModified(gameState, card, playerId, new ModifierCollectorImpl());
+    }
+
+    /**
      * Determines if a card's power may not be increased by certain cards.
      * @param gameState the game state
      * @param card a card
@@ -201,7 +242,7 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
      * @return true if card's power may not be increased by certain cards, otherwise false
      */
     default boolean isProhibitedFromHavingPowerIncreasedByCard(GameState gameState, PhysicalCard card, String playerId, PhysicalCard increasedByCard, ModifierCollector modifierCollector) {
-        boolean retVal = false;
+        boolean retVal = isProhibitedFromHavingPowerModified(gameState, card, playerId, modifierCollector);
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_POWER_INCREASED_BY_CARD, card)) {
             if (modifier.isForPlayer(playerId)) {
                 Filter restrictedCardsFilter = modifier.getCardsRestrictedFromIncreasingPowerFilter();
@@ -240,7 +281,9 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
             participantFilter = Filters.participatingInBattle;
 
         // Figure out cards present at the location
-        Collection<PhysicalCard> presentCards = Filters.filterActive(gameState.getGame(), null, Filters.and(Filters.owner(playerId), Filters.present(location), participantFilter));
+        List<String> players = inBattle ? getSideInBattle(gameState, playerId) : Collections.singletonList(playerId);
+        Filter ownerFilter = players.size() == 1 ? Filters.owner(playerId) : Filters.or(players.stream().map(player -> Filters.owner(player)).toArray(Filter[]::new));
+        Collection<PhysicalCard> presentCards = Filters.filterActive(gameState.getGame(), null, Filters.and(ownerFilter, Filters.present(location), participantFilter));
         for (PhysicalCard presentCard : presentCards) {
             // If card is a character, vehicle, or starship, add power of these cards
             CardCategory cardCategory = presentCard.getBlueprint().getCardCategory();
@@ -251,9 +294,11 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
         Map<PhysicalCard, Float> modifierSourceMap = new HashMap<>(); // for cumulative rule
         if (!onlyPresent) {
             // Apply modifiers to total power at location
-            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.TOTAL_POWER_AT_LOCATION, location)) {
+            for (SideModifier forSide : players.size() == 1 ? getTotalPowerModifiers(gameState, location, playerId)
+                    : getModifiersForSide(gameState, ModifierType.TOTAL_POWER_AT_LOCATION, location, players)) {
+                Modifier modifier = forSide.modifier();
                 PhysicalCard source = modifier.getSource(gameState);
-                float modifierAmount = modifier.getTotalPowerModifier(playerId, gameState, query(), location);
+                float modifierAmount = modifier.getTotalPowerModifier(forSide.player(), gameState, query(), location);
                 if (!modifierSourceMap.containsKey(source))  {
                     modifierSourceMap.put(source, modifierAmount);
                     result += modifierAmount;
@@ -269,12 +314,17 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
         return result;
     }
 
+    /** Those for the other player too: they count as 0, which the Cumulative Rule above looks at. */
+    private List<SideModifier> getTotalPowerModifiers(GameState gameState, PhysicalCard location, String playerId) {
+        List<SideModifier> modifiers = new ArrayList<>();
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.TOTAL_POWER_AT_LOCATION, location))
+            modifiers.add(new SideModifier(modifier, playerId));
+        return modifiers;
+    }
+
     default float getTotalPowerDuringBattle(GameState gameState, String playerId, PhysicalCard battleLocation) {
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.TOTAL_POWER_DURING_BATTLE, battleLocation)) {
-            if (modifier.isForPlayer(playerId)) {
-                return modifier.getTotalPowerDuringBattleModifier(playerId, gameState, query(), battleLocation);
-            }
-        }
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.TOTAL_POWER_DURING_BATTLE, battleLocation, getSideInBattle(gameState, playerId)))
+            return forSide.modifier().getTotalPowerDuringBattleModifier(forSide.player(), gameState, query(), battleLocation);
 
         return 0;
     }

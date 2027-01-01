@@ -27,15 +27,31 @@ var CardGroup = Class.extend({
     },
 
     getCardElems:function () {
-        var cardsToLayout = new Array();
-        var that = this;
-        $(".card", this.container).each(function (index) {
-            var card = $(this).data("card");
-            if (that.belongTestFunc(card)) {
-                cardsToLayout.push($(this));
+        // Runs for every group at every layout, over every card: without jQuery's search it is several times faster
+        var cards = CardGroup.cardsIn(this.container), cardsToLayout = new Array();
+        for (var i = 0; i < cards.length; i++) {
+            if (this.belongTestFunc(cards[i].data, cards[i].elem)) {
+                cardsToLayout.push(cards[i].elem);
             }
-        });
+        }
         return cardsToLayout;
+    },
+
+    /** Within one pass over the whole table a group is laid out once for each place it gets (see CardGroup.inOnePass). */
+    isPlacedAlready:function () {
+        if (CardGroup.pass == null)
+            return false;
+        var place = [this.x, this.y, this.width, this.height].join();
+        if (this.placedIn === CardGroup.pass.number && this.placedAt === place)
+            return true;
+        this.placedIn = CardGroup.pass.number;
+        this.placedAt = place;
+        return false;
+    },
+
+    /** While the new table shows a game for more than two players, this table's cards are not placed, dialogs' cards are. */
+    isNeverSeen:function () {
+        return window.gameViews != null && window.gameViews.hidesTable() && this.container.attr("id") == "main";
     },
 
     cardBelongs:function (cardData) {
@@ -111,6 +127,40 @@ var CardGroup = Class.extend({
     }
 });
 
+CardGroup.pass = null;
+CardGroup.passes = 0;
+
+/** The cards in a container (jQuery), in the page's order: [{elem (jQuery), data}]. */
+CardGroup.cardsIn = function (container) {
+    var known = CardGroup.pass != null && container.length === 1 ? CardGroup.pass.cards : null;
+    if (known != null && known.has(container[0]))
+        return known.get(container[0]);
+    var cards = [];
+    for (var c = 0; c < container.length; c++) {
+        var elements = container[c].querySelectorAll(".card");
+        for (var i = 0; i < elements.length; i++)
+            cards.push({elem: $(elements[i]), data: $.data(elements[i], "card")});
+    }
+    if (known != null)
+        known.set(container[0], cards);
+    return cards;
+};
+
+/**
+ * Lays out the whole table: some forty groups, which all look through the same cards. In here the cards are looked up
+ * once, and a group that is asked again for the same place has nothing to do. No card may come or go in here.
+ */
+CardGroup.inOnePass = function (layout) {
+    if (CardGroup.pass != null)
+        return layout();
+    CardGroup.pass = {number: ++CardGroup.passes, cards: new Map()};
+    try {
+        return layout();
+    } finally {
+        CardGroup.pass = null;
+    }
+};
+
 
 var NormalCardGroup = CardGroup.extend({
 
@@ -119,8 +169,19 @@ var NormalCardGroup = CardGroup.extend({
     },
 
     layoutCards:function () {
+        if (this.isNeverSeen() || this.isPlacedAlready()) {
+            return;
+        }
         var cardsToLayout = this.getCardElems();
         if (cardsToLayout.length == 0) {
+            return;
+        }
+        if (this.width <= 0 || this.height <= 0) {
+            this.layoutWithoutRoom(cardsToLayout);
+            return;
+        }
+        if (cardsToLayout.some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); })) {
+            this.layoutWithLargeCards(cardsToLayout);
             return;
         }
 
@@ -132,6 +193,81 @@ var NormalCardGroup = CardGroup.extend({
             rows++;
             result = this.layoutInRowsIfPossible(cardsToLayout, proportionsArray, rows);
         } while (!result);
+    },
+
+    /**
+     * A window too narrow for this group, as the hand beside the chat on a phone. Its cards get no size: left alone they
+     * would lie behind the table as wide as the window, and move the page whenever one comes or goes.
+     */
+    layoutWithoutRoom:function (cards) {
+        for (var i = 0; i < cards.length; i++) {
+            var cardData = cards[i].data("card");
+            this.layoutWithoutRoom(cardData.attachedCards);
+            this.layoutCard(cards[i], this.x, this.y, 0, 0, 10, cardData);
+        }
+    },
+
+    /**
+     * With a large card (~) in the group: rows of regular cards, and the large card at exactly twice their size over two
+     * of the rows. The regular cards are as large as lets everything fit, so nothing lies on or outside anything else.
+     */
+    layoutWithLargeCards:function (cardsToLayout) {
+        var that = this;
+        var cards = cardsToLayout.map(function (elem) { return {elem: elem, data: elem.data("card")}; });
+        var best = 0, places = null, bestRows = 0;
+        for (var rows = 2; rows <= 2 * cards.length; rows++) {
+            var most = Math.floor((this.height - this.padding * (rows - 1)) / rows);
+            if (this.maxCardHeight != null)
+                most = Math.min(most, this.maxCardHeight);
+            if (most <= best)
+                break;
+            var low = best, high = most + 1;
+            while (high - low > 1) {
+                var size = (low + high) >> 1;
+                var found = NormalCardGroup.placeInRows(cards.map(function (card) { return that.getSpace(card.data, size); }), rows, this.width, this.padding);
+                if (found) { low = best = size; places = found; bestRows = rows; }
+                else high = size;
+            }
+        }
+        if (places == null) { // no room even for the smallest cards: one below the other, as small as it gets
+            best = Math.max(1, best);
+            bestRows = 2 * cards.length;
+            places = cards.map(function (card, i) { return {row: 2 * i, x: 0}; });
+        }
+        var used = 0;
+        places.forEach(function (place, i) { used = Math.max(used, place.row + that.getSpace(cards[i].data, best).rows); });
+        var yBias = Math.max(0, Math.floor((this.height - used * best - (used - 1) * this.padding) / 2));
+        cards.forEach(function (card, i) {
+            var layoutVars = {x: places[i].x, index: 10}, y = yBias + places[i].row * (best + that.padding);
+            that.layoutWithAttached(card.elem, card.data, y, best, layoutVars);
+        });
+    },
+
+    /** Lays out the cards under this one, each showing a strip at the left, and then the card itself. */
+    layoutWithAttached:function (cardElem, cardData, y, size, layoutVars) {
+        for (var i = 0; i < cardData.attachedCards.length; i++) {
+            var attachedData = cardData.attachedCards[i].data("card");
+            this.layoutWithAttached(cardData.attachedCards[i], attachedData, y, size, layoutVars);
+            layoutVars.x += Math.floor(NormalCardGroup.sizeOf(attachedData, size).width * 0.2);
+            layoutVars.index++;
+        }
+        var own = NormalCardGroup.sizeOf(cardData, size);
+        this.layoutCard(cardElem, this.x + layoutVars.x, this.y + y, own.width, own.height, layoutVars.index, cardData);
+    },
+
+    /** The width a card takes with the cards under it, and over how many rows. */
+    getSpace:function (cardData, size) {
+        var width = NormalCardGroup.sizeOf(cardData, size).width, under = 0, right = 0;
+        (function walk(card) {
+            card.attachedCards.forEach(function (elem) {
+                var attached = elem.data("card");
+                walk(attached);
+                var attachedWidth = NormalCardGroup.sizeOf(attached, size).width;
+                right = Math.max(right, under + attachedWidth);
+                under += Math.floor(attachedWidth * 0.2);
+            });
+        })(cardData);
+        return {width: Math.max(right, under + width), rows: NormalCardGroup.isLarge(cardData) ? 2 : 1};
     },
 
     getAttachedCardsWidth:function (maxDimension, cardData) {
@@ -275,6 +411,45 @@ var NormalCardGroup = CardGroup.extend({
     }
 });
 
+/** A large card, or one with a large card under it. */
+NormalCardGroup.isLarge = function (cardData) {
+    return cardData.large === true || cardData.attachedCards.some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); });
+};
+
+/** A card where the longer side of a regular one is `size`: a large card is exactly twice the regular card. */
+NormalCardGroup.sizeOf = function (cardData, size) {
+    var width = cardData.getWidthForMaxDimension(size), scale = cardData.large === true ? 2 : 1;
+    return {width: scale * width, height: scale * cardData.getHeightForWidth(width)};
+};
+
+/**
+ * Puts spaces ({width, rows}) into `rowCount` rows, each in the first row, and there at the first x, where it lies on no
+ * other. Returns [{row, x}], or null when something finds no place.
+ */
+NormalCardGroup.placeInRows = function (spaces, rowCount, width, padding) {
+    var taken = []; // for each row [from, to], in order of from
+    for (var r = 0; r < rowCount; r++)
+        taken.push([]);
+    var places = [];
+    for (var i = 0; i < spaces.length; i++) {
+        var space = spaces[i], place = null;
+        for (var row = 0; row + space.rows <= rowCount && place == null; row++) {
+            var there = [].concat.apply([], taken.slice(row, row + space.rows)).sort(function (a, b) { return a[0] - b[0]; });
+            var x = 0;
+            for (var t = 0; t < there.length && there[t][0] < x + space.width + padding; t++)
+                x = Math.max(x, there[t][1] + padding);
+            if (x + space.width <= width)
+                place = {row: row, x: x};
+        }
+        if (place == null)
+            return null;
+        for (var own = place.row; own < place.row + space.rows; own++)
+            taken[own].push([place.x, place.x + space.width]);
+        places.push(place);
+    }
+    return places;
+};
+
 var CardPileGroup = NormalCardGroup.extend({
 
     init:function (container, belongTest, createDiv, locationIndex, bottomPlayerId) {
@@ -310,6 +485,9 @@ var TableCardGroup = CardGroup.extend({
     * Performs laying out the cards in the group.
     */
     layoutCards:function () {
+        if (this.isNeverSeen() || this.isPlacedAlready()) {
+            return;
+        }
         // Get the cards to layout
         var cardsToLayout = this.getCardElems();
         if (cardsToLayout.length == 0) {
@@ -319,6 +497,22 @@ var TableCardGroup = CardGroup.extend({
         var columnCount = 0;
         if (((this.width / this.height) / 1) > (this.maxCardWidth / this.maxCardHeight)) {
             columns = Math.floor(cardsToLayout.length / 3);
+        }
+
+        // Many cards: as many columns as make them largest, or they would stand small in a few columns with room beside them
+        if (cardsToLayout.length > TableCardGroup.CROWDED) {
+            var best = 1, widest = 0;
+            for (var count = 1; count <= cardsToLayout.length; count++) {
+                var columnWidth = this.getWidthForLayoutInColumns(cardsToLayout, count);
+                if (columnWidth > widest) {
+                    widest = columnWidth;
+                    best = count;
+                }
+            }
+            if (best > 1) {
+                this.layoutInColumns(cardsToLayout, widest, best);
+                return;
+            }
         }
 
         // Attempt to layout the cards in as few columns as possible, until enough columns to layout cards nicely
@@ -338,8 +532,9 @@ var TableCardGroup = CardGroup.extend({
     */
     getAttachedCardsHeight:function (cardData, columnWidth, totalHeightNotAboveSoFar) {
         var result = 0;
-        for (var i = 0; i < cardData.attachedCards.length; i++) {
-            var attachedCardData = cardData.attachedCards[i].data("card");
+        var attachedCards = cardData.getCardsDrawnWithThis();
+        for (var i = 0; i < attachedCards.length; i++) {
+            var attachedCardData = attachedCards[i].data("card");
             var attachedCardHeight = attachedCardData.getHeightForColumnWidth(columnWidth);
             var attachedCardHeightAbove = Math.min(attachedCardHeight, (columnWidth * this.columnWidthToAttachedHeightAboveRatio));
             result += attachedCardHeightAbove;
@@ -487,8 +682,9 @@ var TableCardGroup = CardGroup.extend({
     * @param {Object} the layout variables
     */
     layoutAttached:function (cardData, columnWidth, layoutVars) {
-        for (var i = 0; i < cardData.attachedCards.length; i++) {
-            var attachedCardData = cardData.attachedCards[i].data("card");
+        var attachedCards = cardData.getCardsDrawnWithThis();
+        for (var i = 0; i < attachedCards.length; i++) {
+            var attachedCardData = attachedCards[i].data("card");
             var attachedCardHeight = attachedCardData.getHeightForColumnWidth(columnWidth);
             var attachedCardWidth = attachedCardData.getWidthForHeight(attachedCardHeight);
 
@@ -496,7 +692,7 @@ var TableCardGroup = CardGroup.extend({
             this.layoutAttached(attachedCardData, columnWidth, layoutVars);
 
             // Layout the card
-            this.layoutCard(cardData.attachedCards[i], this.x + layoutVars.x, this.y + layoutVars.y, attachedCardWidth, attachedCardHeight, layoutVars.index, attachedCardData);
+            this.layoutCard(attachedCards[i], this.x + layoutVars.x, this.y + layoutVars.y, attachedCardWidth, attachedCardHeight, layoutVars.index, attachedCardData);
 
             // Update layout variables
             layoutVars.index++;
@@ -543,58 +739,87 @@ var TableCardGroup = CardGroup.extend({
     }
 });
 
+/** More cards than this in one group make it crowded; the page then gives the location more width too. */
+TableCardGroup.CROWDED = 5;
+
+/** Sets inline styles that are not so already: writing the same again costs, and wakes up everything that watches the page. */
+function setStyles(element, styles) {
+    for (var name in styles)
+        if (element.style[name] !== styles[name])
+            element.style[name] = styles[name];
+}
+
+function setOverlay(element, left, top, width, height) {
+    setStyles(element, {position: "absolute", left: left + "px", top: top + "px", width: width + "px", height: height + "px"});
+}
+
+/** Runs for every card at every layout, so without jQuery and without asking the browser for computed styles. */
 function layoutCardElem(cardElem, x, y, width, height, index) {
     var cardData = cardElem.data("card");
     x = Math.floor(x);
     y = Math.floor(y);
-    width = Math.floor(width);
-    height = Math.floor(height);
+    width = Math.max(0, Math.floor(width));
+    height = Math.max(0, Math.floor(height));
 
-    if (cardData != null && cardData.frozen)
-        $(".frozenOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:width, height:height});
-    else
-        $(".frozenOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:0, height:0});
+    var card = cardElem[0], overlays = {};
+    for (var part = card.firstElementChild; part != null; part = part.nextElementSibling)
+        for (var i = 0; i < part.classList.length; i++)
+            overlays[part.classList[i]] = part;
 
-    if (cardData != null && cardData.suspended)
-        $(".suspendedOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:width, height:height});
-    else
-        $(".suspendedOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:0, height:0});
+    var cover = function (name, shown) {
+        if (overlays[name] == null)
+            return;
+        var picture = shown ? overlays[name].querySelector("img[data-src]") : null;
+        if (picture != null) {
+            picture.src = picture.getAttribute("data-src");
+            picture.removeAttribute("data-src");
+        }
+        setOverlay(overlays[name], 0, 0, shown ? width : 0, shown ? height : 0);
+    };
+    cover("frozenOverlay", cardData != null && cardData.frozen);
+    cover("suspendedOverlay", cardData != null && cardData.suspended);
+    cover("collapsedOverlay", cardData != null && cardData.collapsed);
 
-    if (cardData != null && cardData.collapsed)
-        $(".collapsedOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:width, height:height});
-    else
-        $(".collapsedOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:0, height:0});
+    if (overlays.testingTextOverlay != null) {
+        if (cardData != null && cardData.testingText != null)
+            setOverlay(overlays.testingTextOverlay, width * 0.1, height * 0.3, width * 0.8, height * 0.4);
+        else
+            setOverlay(overlays.testingTextOverlay, 0, 0, 0, 0);
+    }
 
-    if (cardData != null && cardData.testingText != null)
-        $(".testingTextOverlay", cardElem).css({position:"absolute", left:(width * 0.1) + "px", top:(height * 0.3) + "px", width:(width * 0.8), height:(height * 0.4)});
-    else
-        $(".testingTextOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:0, height:0});
+    // Under the new table nobody sees this one: no larger pictures for it
+    if (Card.fitsPictures && !(window.gameViews && window.gameViews.covers(card)))
+        Card.fitPicture(card.querySelector("img"), Math.min(width, height));
 
-    if (cardElem.css("left") == (x + "px") && cardElem.css("top") == (y + "px")
-        && cardElem.css("width") == (width + "px") && cardElem.css("height") == (height + "px")
-        && cardElem.css("zIndex") == index)
+    var style = card.style;
+    if (style.position == "absolute" && style.left == (x + "px") && style.top == (y + "px")
+        && style.width == (width + "px") && style.height == (height + "px")
+        && style.zIndex == index)
         return;
 
     cardElem.css({position:"absolute", left:x + "px", top:y + "px", width:width, height:height, zIndex:index });
 
-    $(".incompleteOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:width, height:height});
-    $(".foilOverlay", cardElem).css({position:"absolute", left:0 + "px", top:0 + "px", width:width, height:height});
+    cover("incompleteOverlay", true);
+    cover("foilOverlay", true);
 
     var maxDimension = Math.max(width, height);
     var borderWidth = Math.floor(maxDimension / 30);
 
-    var borderOverlay = $(".borderOverlay", cardElem);
-    if (borderOverlay.hasClass("noBorder"))
-        borderWidth = 0;
-    borderOverlay.css({position:"absolute", left:0 + "px", top:0 + "px", width:width - 2 * borderWidth, height:height - 2 * borderWidth, "border-width":borderWidth + "px"});
+    var borderOverlay = overlays.borderOverlay;
+    if (borderOverlay != null) {
+        if (borderOverlay.classList.contains("noBorder"))
+            borderWidth = 0;
+        borderOverlay.style.borderWidth = borderWidth + "px";
+        setOverlay(borderOverlay, 0, 0, Math.max(0, width - 2 * borderWidth), Math.max(0, height - 2 * borderWidth));
+    }
 
     var sizeListeners = cardElem.data("sizeListeners");
     if (sizeListeners != null)
-        for (var i = 0; i < sizeListeners.length; i++)
+        for (i = 0; i < sizeListeners.length; i++)
             sizeListeners[i].sizeChanged(cardElem, width, height);
 
     // Handle rotation for horizontal cards on top of lost pile
-    var img = $(cardElem).find("img")[0];
+    var img = card.querySelector("img");
     if ((cardData.zone === "LOST_PILE" || cardData.zone === "TOP_OF_LOST_PILE") && cardData.blueprintHorizontal) {
         img.style.transform = "rotate(90deg) translateX(7px) translateY(6px)";
         img.style.height = "" + width + "px";
@@ -608,57 +833,41 @@ function layoutCardElem(cardElem, x, y, width, height, index) {
     }
 }
 
+/** The number of cards on a card, the only token there is a picture of. */
 function layoutTokens(cardElem) {
-    var tokenOverlay = $(".tokenOverlay", cardElem);
+    var tokenOverlay = cardElem.children(".tokenOverlay");
+    var cardData = cardElem.data("card");
+    var count = cardData != null && cardData.tokens != null ? cardData.tokens.count : null;
 
-    if (tokenOverlay.length > 0) {
-        var width = cardElem.width();
-        var height = cardElem.height();
-        var maxDimension = Math.max(width, height);
+    // Mostly there is none, and nothing to measure or change
+    if (tokenOverlay.length == 0 || (count == null && tokenOverlay[0].firstElementChild == null))
+        return;
 
-        var tokenSize = Math.floor(maxDimension / 13) * 2;
+    tokenOverlay.children(".token").remove();
+    if (count == null)
+        return;
 
-        // Remove all existing tokens
-        $(".token", tokenOverlay).remove();
+    var countValue = parseInt(count, 10);
+    var deliveryBadge = cardData.deliveryCountBadge;
+    if (deliveryBadge && (isNaN(countValue) || countValue <= 1))
+        return;
 
-        var tokens = cardElem.data("card").tokens;
-        if (tokens != null) {
-            var tokenInColumnMax = 10;
-            var tokenColumns = 0;
-
-            for (var token in tokens)
-                if (tokens.hasOwnProperty(token) && tokens[token] > 0) {
-                    tokenColumns += (1 + Math.floor((tokens[token] - 1) / tokenInColumnMax));
-                }
-
-            var tokenIndex = 1;
-            for (var token in tokens)
-                if (tokens.hasOwnProperty(token)) {
-                    if (token == "count") {
-                        var countValue = parseInt(tokens[token], 10);
-                        var cardData = cardElem.data("card");
-                        var deliveryBadge = cardData != null && cardData.deliveryCountBadge;
-                        if (deliveryBadge && (isNaN(countValue) || countValue <= 1))
-                            continue;
-                        var label = isNaN(countValue) ? String(tokens[token]) : String(countValue);
-                        var boxWidth = Math.max(20, 8 * label.length + 6);
-                        var left;
-                        var top;
-                        if (deliveryBadge) {
-                            left = Math.max(0, width - boxWidth - 2);
-                            top = Math.max(0, height - 20);
-                        } else {
-                            left = (width - boxWidth) / 2;
-                            top = (height - 18) / 2;
-                        }
-                        var tokenElem = $("<div class='cardCount token'>" + label + "</div>");
-                        if (deliveryBadge)
-                            tokenElem.addClass("deliveryCorner");
-                        tokenElem.css({position:"absolute", left:left + "px", top:top + "px", width:boxWidth + "px"});
-                        tokenOverlay.append(tokenElem);
-                    }
-                }
-        }
+    var width = cardElem.width();
+    var height = cardElem.height();
+    var label = isNaN(countValue) ? String(count) : String(countValue);
+    var boxWidth = Math.max(20, 8 * label.length + 6);
+    var left;
+    var top;
+    if (deliveryBadge) {
+        left = Math.max(0, width - boxWidth - 2);
+        top = Math.max(0, height - 20);
+    } else {
+        left = (width - boxWidth) / 2;
+        top = (height - 18) / 2;
     }
+    var tokenElem = $("<div class='cardCount token'>" + label + "</div>");
+    if (deliveryBadge)
+        tokenElem.addClass("deliveryCorner");
+    tokenElem.css({position:"absolute", left:left + "px", top:top + "px", width:boxWidth + "px"});
+    tokenOverlay.append(tokenElem);
 }
-

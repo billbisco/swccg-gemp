@@ -54,7 +54,7 @@ public class Card1240_079 extends AbstractNormalEffect {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new TotalBattleDestinyModifier(self, new ControlsCondition(playerId, Filters.Corellia_system),
-                new ControlsWithEvaluator(self, playerId, Filters.spaceport_site, Filters.Corellian), playerId, true));
+                new ControlsWithEvaluator(self, playerId, Filters.and(Filters.your(self), Filters.spaceport_site), Filters.Corellian), playerId, true));
         return modifiers;
     }
 
@@ -68,7 +68,7 @@ public class Card1240_079 extends AbstractNormalEffect {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.controls(game, playerId, Filters.Corellia_system)) {
 
-            int x = Filters.countTopLocationsOnTable(game, Filters.and(Filters.spaceport_site, Filters.controlsWith(playerId, self, Filters.Corellian)));
+            int x = Filters.countTopLocationsOnTable(game, Filters.and(Filters.your(self), Filters.spaceport_site, Filters.controlsWith(playerId, self, Filters.Corellian)));
             if (x > 0) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Reduce Force loss by " + x);

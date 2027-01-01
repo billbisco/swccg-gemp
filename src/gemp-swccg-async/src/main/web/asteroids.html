@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Asteroid Dogfight</title>
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/asteroids.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/gameTab.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidCoach.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidSpace.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateMusic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/asteroidTable.js"></script>
+</head>
+<body>
+<div id="asteroids" class="as-loading">
+    <canvas class="as-space" aria-hidden="true"></canvas>
+    <canvas class="as-fx" aria-hidden="true"></canvas>
+    <header class="as-head">
+        <h1>Asteroid Dogfight</h1>
+        <div class="as-field" aria-live="polite"></div>
+        <nav class="as-tools" aria-label="Game menu">
+            <button type="button" class="as-tool as-tool-help" aria-label="How a dogfight works" title="How a dogfight works">?</button>
+            <button type="button" class="as-tool as-tool-chat" aria-label="Chat and log" title="Chat and log" aria-expanded="false"></button>
+            <button type="button" class="as-tool as-tool-sound" aria-label="Turn the music off" title="Music"></button>
+            <button type="button" class="as-tool as-tool-menu" aria-label="Game menu" title="Menu" aria-expanded="false"></button>
+        </nav>
+    </header>
+
+    <main class="as-stage">
+        <section class="as-side as-side-0"></section>
+        <section class="as-middle">
+            <div class="as-draw-card" aria-hidden="true"></div>
+            <div class="as-call" role="status" aria-live="polite"></div>
+        </section>
+        <section class="as-side as-side-1"></section>
+    </main>
+
+    <section class="as-prompt" hidden></section>
+    <section class="as-desk">
+        <ol class="as-phases" hidden></ol>
+        <div class="as-status" role="status"></div>
+        <div class="as-actions" aria-label="Your choices"></div>
+        <div class="as-hand" aria-label="Your hand"></div>
+    </section>
+    <section class="as-bet" aria-label="Your bet" hidden></section>
+
+    <aside class="as-panel as-chat" hidden>
+        <div class="as-tabs" role="tablist">
+            <button type="button" role="tab" class="as-tab" data-tab="chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" class="as-tab" data-tab="log" aria-selected="false">Log</button>
+            <button type="button" role="tab" class="as-tab" data-tab="players" aria-selected="false">Players</button>
+            <button type="button" class="as-close" aria-label="Close the chat">&#215;</button>
+        </div>
+        <div class="as-pane as-pane-chat" id="chatBox"></div>
+        <ol class="as-pane as-pane-log" hidden></ol>
+        <div class="as-pane as-pane-players" hidden></div>
+    </aside>
+    <aside class="as-panel as-menu" hidden>
+        <label>Music volume <input type="range" class="as-volume" min="0" max="100" step="5"></label>
+        <label>Card size when you point at one <input type="range" class="as-size" min="0" max="100" step="10"></label>
+        <p class="as-credit">Music: &#8220;<a href="https://opengameart.org/content/determined-pursuit-epic-orchestra-loop" target="_blank" rel="noopener">Determined Pursuit</a>&#8221; by Emma_MA (CC0)</p>
+        <button type="button" class="as-btn as-leave">Leave the game</button>
+    </aside>
+    <aside class="as-panel as-help" hidden>
+        <h2>How a dogfight works</h2>
+        <ol>
+            <li><b>Asteroid destiny.</b> In each of your control phases the other player draws a card. Each further asteroid sector adds 1. More than your maneuver is a hit.</li>
+            <li><b>Asteroid Field drawn for it: your ship is destroyed at once.</b></li>
+            <li><b>Fire in your battle phase.</b> Draw a card and add what your weapon adds. More than their maneuver is a hit.</li>
+            <li><b>Three hits destroy a ship.</b></li>
+            <li><b>Keep count.</b> In your control phase, Traffic Control or Reactor Terminal lets you return cards to your Used Pile. They come round again. Your deck is never shuffled, and the page shows every card you know.</li>
+            <li><b>Activating Force takes cards off the top of your deck.</b> So you choose what you draw next.</li>
+        </ol>
+        <h3>Different from the full game</h3>
+        <ul>
+            <li>Every ship has 3 hull. In the full game, one total over its maneuver destroys it.</li>
+            <li>Nobody leaves the asteroids.</li>
+            <li>One shot a turn takes the place of a battle.</li>
+            <li>Weapons, and Traffic Control or Reactor Terminal, start on table.</li>
+            <li>Pulsar Skate, Slave I and IG-2000 fire Concussion Missiles; no printed weapon fits them.</li>
+        </ul>
+        <button type="button" class="as-btn as-btn-main as-help-ok">Got it</button>
+    </aside>
+
+    <svg class="as-dim" aria-hidden="true" hidden></svg>
+    <i class="as-arrow" aria-hidden="true" hidden></i>
+    <section class="as-coach" role="status" aria-live="polite" hidden>
+        <h2></h2>
+        <p></p>
+        <button type="button" class="as-btn as-btn-main as-coach-next">Next</button>
+    </section>
+    <button type="button" class="as-skip" hidden>Skip tutorial</button>
+    <div class="as-zoom" aria-hidden="true" hidden></div>
+    <div class="as-dialog" role="dialog" aria-modal="true" hidden></div>
+    <section class="as-finish" aria-label="Result" hidden></section>
+</div>
+</body>
+</html>

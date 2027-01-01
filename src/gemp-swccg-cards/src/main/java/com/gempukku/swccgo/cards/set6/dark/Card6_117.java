@@ -30,7 +30,7 @@ import java.util.List;
 public class Card6_117 extends AbstractAlien {
     public Card6_117() {
         super(Side.DARK, 3, 3, 2, 1, 2, "Nysad", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Kajain'sa'Nikto. Fiercely loyal to Jabba. Stands guard over the sail barge during the Hutt's many trips to Mos Eisley.");
+        setLore("Kajain'sa'Nikto. Fiercely loyal to Jabba. Stands guard over the sail barge during the Hutt's many trips into Mos Eisley.");
         setGameText("Deploys only on Tatooine. May deploy as a 'react' to a Jabba's Palace site or aboard a vehicle at a Tatooine site. Power +3 when defending a battle at a Jabba's Palace site.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.NIKTO);

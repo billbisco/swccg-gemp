@@ -19,6 +19,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTopOfReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromReserveDeckOnTopOfCardPileEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +60,10 @@ public class Card1_184 extends AbstractAlien {
                                         new LoseCardFromTopOfReserveDeckEffect(action, playerId, revealedCard));
                             }
                             else {
+                                // Achievements only: the revealed card is not a vehicle or starship, so Labria's text succeeds.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "labria-reveal-kept", self);
                                 action.appendEffect(
                                         new ChoosePileEffect(action, playerId, "Choose card pile to put revealed card on top of",
                                                 playerId, new Zone[]{Zone.RESERVE_DECK, Zone.FORCE_PILE, Zone.USED_PILE}) {

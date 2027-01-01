@@ -179,6 +179,8 @@ class DeployCardsFromPileEffect extends AbstractSubActionEffect {
             _reshuffle = false;
         }
         final SubAction subAction = new SubAction(_action, _playerId);
+        if (!LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _cardPile, _playerId))
+            return subAction;
 
         subAction.appendEffect(getChooseOneCardToDeployEffect(subAction));
         subAction.appendEffect(
@@ -190,6 +192,7 @@ class DeployCardsFromPileEffect extends AbstractSubActionEffect {
                             subAction.appendEffect(
                                     new ShufflePileEffect(subAction, subAction.getActionSource(), subAction.getPerformingPlayer(), subAction.getPerformingPlayer(), _cardPile, true));
                         }
+                        LegacySearchNotFound.searchFinished(game, subAction, _playerId, _cardPile, _playerId);
                     }
                 }
         );

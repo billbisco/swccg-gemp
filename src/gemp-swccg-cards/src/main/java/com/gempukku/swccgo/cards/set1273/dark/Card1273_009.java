@@ -8,6 +8,7 @@ import com.gempukku.swccgo.cards.effects.usage.NumTimesPerTurnEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
@@ -41,6 +42,7 @@ public class Card1273_009 extends AbstractAlien {
     public Card1273_009() {
         super(Side.DARK, 3, 3, 3, 2, 3, "Moruth Doole, Kessel Administrator", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_3, Rarity.V);
         setGameText("Deploys -1 to Kessel. While at a Kessel battleground site, your Force drains are +1 at X related locations, where X = number of 'spice' cards on Spice Mine Operations, and once per turn, may use 3 Force to take a 'spice' card you own into hand.");
+        addIcon(Icon.PREMIUM);
     }
 
     private static boolean atKesselBattlegroundSite(SwccgGame game, PhysicalCard self) {

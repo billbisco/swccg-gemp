@@ -84,7 +84,7 @@ public class Card3_126 extends AbstractLostInterrupt {
                                                             gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                             gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
 
-                                                            if (((totalDestiny != null ? totalDestiny : 0) + 3) > ability) {
+                                                            if (totalDestiny != null && (totalDestiny + 3) > ability) {
                                                                 gameState.sendMessage("Result: Succeeded");
                                                                 action.appendEffect(
                                                                         new GoMissingEffect(action, finalTarget));

@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -52,6 +53,10 @@ public class GameStats {
     private Map<String, Map<Zone, Integer>> _zoneSizes = new HashMap<String, Map<Zone, Integer>>();
     private Map<Integer, Float> _darkPowerAtLocations = new HashMap<Integer, Float>();
     private Map<Integer, Float> _lightPowerAtLocations = new HashMap<Integer, Float>();
+    private Map<Integer, String> _cardStates = Collections.emptyMap();
+    private Map<String, SeatStats> _seats = Collections.emptyMap(); // only with more than two players
+    private PodraceStats _podrace; // only with more than two players
+    private List<BattleSideStats> _battleSides = Collections.emptyList(); // only in a battle with several players on a side
 
     /**
      * Updates game stats.
@@ -72,13 +77,31 @@ public class GameStats {
 
         boolean changed = false;
 
-        float newLightForceGenerationTotal = GuiUtils.calculateForceGeneration(game, lightPlayer);
+        Map<String, SeatStats> newSeats = SeatStats.ofEverySeat(game);
+        if (!newSeats.equals(_seats)) {
+            changed = true;
+            _seats = newSeats;
+        }
+
+        PodraceStats newPodrace = PodraceStats.of(game);
+        if (!java.util.Objects.equals(newPodrace, _podrace)) {
+            changed = true;
+            _podrace = newPodrace;
+        }
+
+        List<BattleSideStats> newBattleSides = BattleSideStats.ofBattle(game);
+        if (!newBattleSides.equals(_battleSides)) {
+            changed = true;
+            _battleSides = newBattleSides;
+        }
+
+        float newLightForceGenerationTotal = calculateForceGeneration(game, lightPlayer);
         if (newLightForceGenerationTotal != _lightForceGeneration) {
             changed = true;
             _lightForceGeneration = newLightForceGenerationTotal;
         }
 
-        float newDarkForceGenerationTotal = GuiUtils.calculateForceGeneration(game, darkPlayer);
+        float newDarkForceGenerationTotal = calculateForceGeneration(game, darkPlayer);
         if (newDarkForceGenerationTotal != _darkForceGeneration) {
             changed = true;
             _darkForceGeneration = newDarkForceGenerationTotal;
@@ -255,7 +278,8 @@ public class GameStats {
         Map<String, Map<Zone, Integer>> newZoneSizes = new HashMap<String, Map<Zone, Integer>>();
         PlayerOrder playerOrder = game.getGameState().getPlayerOrder();
         if (playerOrder != null) {
-            for (String player : playerOrder.getAllPlayers()) {
+            // With more than two players, players who are out keep their place on the page
+            for (String player : _seats.isEmpty() ? playerOrder.getAllPlayers() : _seats.keySet()) {
                 final HashMap<Zone, Integer> playerZoneSizes = new HashMap<Zone, Integer>();
                 playerZoneSizes.put(Zone.HAND, game.getGameState().getHand(player).size());
                 playerZoneSizes.put(Zone.SABACC_HAND, game.getGameState().getSabaccHand(player).size());
@@ -275,6 +299,7 @@ public class GameStats {
         }
 
         // #136: in the checks below the location test comes before the card-type test (types go through modifiers)
+        // With more than two players every seat's power is known already.
         List<PhysicalCard> locations = _game.getGameState().getTopLocations();
         Map<Integer, Float> newDarkPowerAtLocations = new HashMap<Integer, Float>();
         Map<Integer, Float> newLightPowerAtLocations = new HashMap<Integer, Float>();
@@ -282,7 +307,10 @@ public class GameStats {
             int locationIndex = location.getLocationZoneIndex();
             // If no cards at location, then -1 so User Interface doesn't show any power indicator
             float darkPowerAtLocation = -1;
-            if (Filters.canSpot(game, null, Filters.and(Filters.owner(darkPlayer), Filters.at(location), Filters.or(Filters.character, Filters.starship, Filters.vehicle)))) {
+            if (!_seats.isEmpty()) {
+                darkPowerAtLocation = _seats.get(darkPlayer).powerAtLocations().getOrDefault(locationIndex, -1f);
+            }
+            else if (Filters.canSpot(game, null, Filters.and(Filters.owner(darkPlayer), Filters.at(location), Filters.or(Filters.character, Filters.starship, Filters.vehicle)))) {
                 darkPowerAtLocation = modifiersQuerying.getTotalPowerAtLocation(gameState, location, darkPlayer, false, false);
             }
             if (!_darkPowerAtLocations.containsKey(locationIndex) || _darkPowerAtLocations.get(locationIndex) != darkPowerAtLocation) {
@@ -292,7 +320,10 @@ public class GameStats {
 
             float lightPowerAtLocation = -1;
             // If no cards at location, then -1 so User Interface doesn't show any power indicator
-            if (Filters.canSpot(game, null, Filters.and(Filters.owner(lightPlayer), Filters.at(location), Filters.or(Filters.character, Filters.starship, Filters.vehicle)))) {
+            if (!_seats.isEmpty()) {
+                lightPowerAtLocation = _seats.get(lightPlayer).powerAtLocations().getOrDefault(locationIndex, -1f);
+            }
+            else if (Filters.canSpot(game, null, Filters.and(Filters.owner(lightPlayer), Filters.at(location), Filters.or(Filters.character, Filters.starship, Filters.vehicle)))) {
                 lightPowerAtLocation = modifiersQuerying.getTotalPowerAtLocation(gameState, location, lightPlayer, false, false);
             }
             if (!_lightPowerAtLocations.containsKey(locationIndex) || _lightPowerAtLocations.get(locationIndex) != lightPowerAtLocation) {
@@ -306,7 +337,32 @@ public class GameStats {
         _darkPowerAtLocations = newDarkPowerAtLocations;
         _lightPowerAtLocations = newLightPowerAtLocations;
 
+        Map<Integer, String> newCardStates = CardStates.ofCardsInPlay(gameState);
+        if (!newCardStates.equals(_cardStates)) {
+            changed = true;
+            _cardStates = newCardStates;
+        }
+
         return changed;
+    }
+
+    private float calculateForceGeneration(SwccgGame game, String player) {
+        return _seats.isEmpty() ? GuiUtils.calculateForceGeneration(game, player) : _seats.get(player).forceGeneration();
+    }
+
+    /** Every player's numbers by player, in turn order; empty in a game for two players. */
+    public Map<String, SeatStats> getSeats() {
+        return Collections.unmodifiableMap(_seats);
+    }
+
+    /** The Podrace that is going on in a game with more than two players, or null. */
+    public PodraceStats getPodrace() {
+        return _podrace;
+    }
+
+    /** The attackers and the defenders of a battle with several players on a side; empty otherwise. */
+    public List<BattleSideStats> getBattleSides() {
+        return _battleSides;
     }
 
     public Float getLightForceGeneration() {
@@ -441,6 +497,11 @@ public class GameStats {
         return Collections.unmodifiableMap(_lightPowerAtLocations);
     }
 
+    /** By card id: what happened to a card in play that is not to be seen on the card ({@link CardStates}). */
+    public Map<Integer, String> getCardStates() {
+        return _cardStates;
+    }
+
     /**
      * Makes a copy of this game stats object
      * @return a copy of this game stats object
@@ -492,6 +553,16 @@ public class GameStats {
             }
         }
 
+        if (!_seats.isEmpty()) {
+            boolean revealed = _game.getGameState().getSabaccState() != null && _game.getGameState().getSabaccState().isHandsRevealed();
+            copy._seats = new LinkedHashMap<String, SeatStats>();
+            for (Map.Entry<String, SeatStats> seat : _seats.entrySet())
+                copy._seats.put(seat.getKey(), revealed || seat.getKey().equals(playerToSendTo) ? seat.getValue() : seat.getValue().withoutSabaccTotal());
+        }
+
+        copy._cardStates = _cardStates;
+        copy._battleSides = _battleSides;
+        copy._podrace = _podrace;
         copy._zoneSizes = _zoneSizes;
         copy._darkPowerAtLocations = _darkPowerAtLocations;
         copy._lightPowerAtLocations = _lightPowerAtLocations;

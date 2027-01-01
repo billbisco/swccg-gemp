@@ -39,7 +39,7 @@ public class Card209_005 extends AbstractRebel {
         setLore("Skilled tactician and natural leader. Planned attack on Death Star after analyzing technical readouts provided by Princess Leia. Star Destroyer captain during Old Republic.");
         setGameText("Once per game, if at a war room, may [upload] a related battleground (or a Y-wing). While present at a war room, opponent's spies may not deploy here and your Epic Event destiny draws are +1.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_9);
-        addKeywords(Keyword.GENERAL, Keyword.LEADER);
+        addKeywords(Keyword.GENERAL, Keyword.LEADER, Keyword.CAPTAIN);
     }
 
     @Override

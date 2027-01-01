@@ -102,9 +102,7 @@ public class Card_1283_022_Tests {
         scn.PassAllResponses();
         assertEquals(force - 2, scn.GetLSForcePileCount());
         assertInZone(Zone.LOST_PILE, oon);
-        if (scn.DSAnyDecisionsAvailable()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
         scn.LSDeployCard(han);
         assertTrue(scn.LSHasCardChoiceAvailable(bluffs));
@@ -128,9 +126,6 @@ public class Card_1283_022_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(oon);
         scn.LSChooseCard(bluffs);
-        if (scn.LSAnyDecisionsAvailable() && !scn.DSAnyDecisionsAvailable()) {
-            scn.LSPass();
-        }
         assertTrue(scn.DSAnyDecisionsAvailable());
         assertFalse(scn.DSCardPlayAvailable(sense));
     }
@@ -190,10 +185,8 @@ public class Card_1283_022_Tests {
                     return false;
                 }
                 scn.LSPass();
-            } else if (scn.DSAnyDecisionsAvailable()) {
-                scn.DSPass();
             } else {
-                return false;
+                scn.DSPass();
             }
         }
         return false;

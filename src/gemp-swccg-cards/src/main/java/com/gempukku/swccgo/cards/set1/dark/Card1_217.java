@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class Card1_217 extends AbstractNormalEffect {
     public Card1_217() {
-        super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "I Find Your Lack Of Faith Disturbing", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
+        super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "I Find Your Lack Of Faith Disturbing", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R1);
         setLore("Darth Vader ruthlessly used the Force to strike down enemies and soldiers who displeased him. He could choke victims from afar without touching them.");
         setGameText("Use 1 Force to deploy on one of your Dark Jedi. While present at a site, unless a Jedi is also present, opponent's total ability at same location is reduced by 2.");
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);

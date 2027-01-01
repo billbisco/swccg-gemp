@@ -26,7 +26,7 @@ import java.util.List;
 public class Card3_016 extends AbstractRebel {
     public Card3_016() {
         super(Side.LIGHT, 2, 2, 2, 1, 3, "Rebel Scout", Uniqueness.RESTRICTED_3, ExpansionSet.HOTH, Rarity.C1);
-        setLore("A Rebel Scout such as Vidar Blin is usually assigned to recon missions. Trained in first-response tactics, many come to the Alliance with prior special forces experience.");
+        setLore("A Rebel scout such as Vildar Blin is usually assigned to recon missions. Trained in first-response tactics, many come to the Alliance with prior special forces experience.");
         setGameText("May move as a 'react' (for free) to a battle where you have a Rebel of ability > 2 or a leader.");
         addIcons(Icon.HOTH, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);

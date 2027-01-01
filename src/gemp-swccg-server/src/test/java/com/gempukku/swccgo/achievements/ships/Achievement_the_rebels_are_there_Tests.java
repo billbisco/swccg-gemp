@@ -21,7 +21,7 @@ public class Achievement_the_rebels_are_there_Tests {
         assertEquals("The Rebels Are There", row.name());
         assertEquals("You blow away the Hoth system with Commence Primary Ignition.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

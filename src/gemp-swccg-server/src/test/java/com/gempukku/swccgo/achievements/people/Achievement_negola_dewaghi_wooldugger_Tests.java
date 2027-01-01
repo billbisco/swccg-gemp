@@ -27,7 +27,7 @@ public class Achievement_negola_dewaghi_wooldugger_Tests {
         assertEquals("Negola Dewaghi Wooldugger", row.name());
         assertEquals("Your character is Disarmed.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

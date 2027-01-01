@@ -13,6 +13,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ public class Card_1200_003_Tests {
                     put("luke", "1_19");
                     put("kal", "1_15");
                     put("biggs", "1_3");
+                    put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
                     put("detention", "1200_3");
@@ -204,5 +206,24 @@ public class Card_1200_003_Tests {
 
         // Deploying for free: half of printed cost 2 (rounded up) = 1, and the "for 0 Force" clause does not stack
         lightDeploysBiggsUsing(scn, 1);
+    }
+
+    @Test
+    public void ImperialDetentionChargesHalfPrintedCostWhenACharacterDeploysFreeByItsOwnGameText() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var trooper = scn.GetLSCard("rebel");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("detention"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.MoveCardsToLSHand(trooper);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(trooper);
+        scn.LSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, trooper);
+        //deploys free with a character of ability > 2; half of printed cost 1, rounded up, is 1
+        assertEquals(force - 1, scn.GetLSForcePileCount());
     }
 }

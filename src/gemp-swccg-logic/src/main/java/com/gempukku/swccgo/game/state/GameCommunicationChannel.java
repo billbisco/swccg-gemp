@@ -4,6 +4,7 @@ import com.gempukku.polling.LongPollableResource;
 import com.gempukku.polling.WaitingRequest;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -18,10 +19,23 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     private long _lastConsumed = System.currentTimeMillis();
     private int _channelNumber;
     private volatile WaitingRequest _waitingRequest;
+    /** Sees every card face up, whoever owns it: the all-hands view of a replay. */
+    private boolean _allCards;
 
     public GameCommunicationChannel(String self, int channelNumber) {
         _self = self;
         _channelNumber = channelNumber;
+    }
+
+    /** This channel sees every card face up, as its owner would. Only for a recording, never for a player or a watcher. */
+    public GameCommunicationChannel showingAllCards() {
+        _allCards = true;
+        return this;
+    }
+
+    /** Whether this channel is sent a card in this zone: a public zone, or one its owner sees (every such zone, for all cards). */
+    private boolean sees(PhysicalCard card) {
+        return card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && (_allCards || card.getOwner().equals(_self)));
     }
 
     @Override
@@ -40,6 +54,16 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     }
 
     @Override
+    public void setSeats(SeatPlan seatPlan) {
+        setSeats(seatPlan, null);
+    }
+
+    @Override
+    public void setSeats(SeatPlan seatPlan, Map<String, String> tableRules) {
+        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan).tableRules(tableRules));
+    }
+
+    @Override
     public synchronized void unregisterRequest(WaitingRequest waitingRequest) {
         _waitingRequest = null;
     }
@@ -53,7 +77,7 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
         return false;
     }
 
-    private synchronized void appendEvent(GameEvent event) {
+    protected synchronized void appendEvent(GameEvent event) {
         _events.add(event);
         if (_waitingRequest != null) {
             _waitingRequest.processRequest();
@@ -62,8 +86,29 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     }
 
 
+    /**
+     * Whom the table waits for, and for how many seconds already; empty when nobody. Not part of the game: a saved
+     * game or a recording has none of it. Never says what is asked.
+     */
+    public void waitsFor(Map<String, Integer> secondsAsked) {
+        appendEvent(new GameEvent(WF).allParticipantIds(new ArrayList<>(secondsAsked.keySet())).seconds(new ArrayList<>(secondsAsked.values())));
+    }
+
+    /**
+     * What this player has passed in advance, and how often it passed. Only the latest one waits for the page, and it
+     * comes with whatever comes next: a pass must not wake a waiting page on its own. Never in a recording.
+     */
+    public synchronized void passing(Map<String, String> settings) {
+        List<GameEvent> events = _events;
+        synchronized (events) {
+            events.removeIf(event -> event.getType() == PS);
+            events.add(new GameEvent(PS).passing(settings));
+        }
+    }
+
     private boolean alwaysShowCardFront(PhysicalCard card, GameState gameState) {
-        return GameUtils.canExamineFaceDownStackedCard(gameState, _self, card);
+        // All cards: a face-down stacked card as its owner may examine it. Face-down piles stay face down for everyone.
+        return GameUtils.canExamineFaceDownStackedCard(gameState, _allCards ? card.getOwner() : _self, card);
     }
 
     private int[] getCardIds(Collection<PhysicalCard> cards) {
@@ -83,13 +128,13 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
 
     @Override
     public void cardCreated(PhysicalCard card, GameState gameState, boolean restoreSnapshot) {
-        if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+        if (!card.isNotShownOnUserInterface() && sees(card))
             appendEvent(new GameEvent(restoreSnapshot ? PCIPAR : PCIP).card(card, gameState, alwaysShowCardFront(card, gameState)));
     }
 
     @Override
     public void cardReplaced(PhysicalCard card, GameState gameState) {
-        if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+        if (!card.isNotShownOnUserInterface() && sees(card))
             appendEvent(new GameEvent(RCIP).card(card, gameState, alwaysShowCardFront(card, gameState)));
     }
 
@@ -122,7 +167,7 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     public void cardsRemoved(String zoneOwner, Collection<PhysicalCard> cards) {
         Set<PhysicalCard> removedCardsVisibleByPlayer = new HashSet<PhysicalCard>();
         for (PhysicalCard card : cards) {
-            if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+            if (!card.isNotShownOnUserInterface() && sees(card))
                 removedCardsVisibleByPlayer.add(card);
         }
         if (!removedCardsVisibleByPlayer.isEmpty())
@@ -244,6 +289,13 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     public void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
         if (playerId.equals(_self))
             appendEvent(new GameEvent(ACH).achievementId(achievementId).achievementName(achievementName).points(points).metal(metal));
+    }
+
+    @Override
+    public void achievementEarned(String playerId, String achievementId, String achievementName, String description, int points, String metal) {
+        if (playerId.equals(_self))
+            appendEvent(new GameEvent(ACH).achievementId(achievementId).achievementName(achievementName)
+                    .achievementDescription(description).points(points).metal(metal));
     }
 
     // synchronized: a poll and a decision POST must not consume one channel's events at the same time (PC #3427)

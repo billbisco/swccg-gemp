@@ -65,6 +65,7 @@ public class Card7_084 extends AbstractUsedInterrupt {
                 final int amountToAdd = snubFighterClasses + (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Falcon, Filters.presentInBattle)) ? 2 : 0);
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setAboutSideOfBattle();
                 action.setText("Add " + amountToAdd + " to attrition");
                 // Allow response(s)
                 action.allowResponses(

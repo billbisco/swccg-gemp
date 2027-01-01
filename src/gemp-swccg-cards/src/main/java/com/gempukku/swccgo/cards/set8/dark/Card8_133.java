@@ -64,7 +64,7 @@ public class Card8_133 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.WELL_EARNED_COMMAND__UPLOAD_IMPERIAL_PROPAGANDA;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

@@ -74,7 +74,7 @@ public class Achievement_fleet_orders_Tests {
         assertEquals("Fleet Orders", row.name());
         assertEquals("You deploy an Admiral's Order.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 }

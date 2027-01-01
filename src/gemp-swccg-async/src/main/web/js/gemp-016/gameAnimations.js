@@ -43,10 +43,14 @@ var GameAnimations = Class.extend({
             var cellWidth = Math.max(16, Math.round((forceGroup.x + forceGroup.width / 2) - (faLeft + faWidth / 2)));
             $forceCount.text("");
             $faCount.html(
-                "<div class='faPileCounts'><span>" + c.frozen + "</span><span>" + c.force + "</span></div>" +
-                "<div class='faPileTotal'>(" + (c.force + c.frozen) + ")</div>");
+                "<div class='faPileCounts'><span>" + c.frozen + "</span><span>" + c.force + "</span>" +
+                "<span class='faPileTotal'>(" + (c.force + c.frozen) + ")</span></div>");
             $faCount.css({width: 2 * cellWidth, marginLeft: Math.round(faWidth / 2 - cellWidth / 2)});
-            $faCount.find(".faPileCounts > span").css({width: cellWidth});
+            $faCount.find(".faPileCounts > span").not(".faPileTotal").css({width: cellWidth});
+            // The total stands right after the Force count: a second line would run into the question box below
+            $faCount.find(".faPileCounts").css({position: "relative"});
+            $faCount.find(".faPileTotal").css({position: "absolute", top: 0, whiteSpace: "nowrap",
+                left: Math.round(1.5 * cellWidth) + 3 + 3 * String(c.force).length});
         }
     },
     game:null,
@@ -67,7 +71,47 @@ var GameAnimations = Class.extend({
     },
 
     getAnimationLength:function (origValue) {
-        return origValue * this.replaySpeed;
+        var length = origValue * this.replaySpeed;
+        return this.hurryUntil == null ? length : Math.max(1, Math.min(length, this.hurryUntil - Date.now())) /* 0 would be the usual length */;
+    },
+
+    /** How long the events that have an animation take, in milliseconds. */
+    LASTING: {PCIP: 700, RCFP: 750, CAC: 1000, IP: 1000, DD: 1000, CA: 1100},
+    /** What may still be played when it is somebody else's move, and when there is a question for this player. */
+    MOST_ANIMATED: 2000,
+    MOST_ANIMATED_BEFORE_QUESTION: 1500,
+
+    /**
+     * More than two players: only the last events of what just came are played, the ones before are put on the table at
+     * once; the log has all of them. What takes longer than planned is cut short.
+     * @return the index of the first event to animate
+     */
+    hurry:function (gameEvents) {
+        var that = this, asked = false, count = gameEvents.length;
+        for (var i = 0; i < count; i++)
+            asked = asked || gameEvents[i].getAttribute("type") == "D";
+        var left = asked && !this.game.outOfGame ? this.MOST_ANIMATED_BEFORE_QUESTION : this.MOST_ANIMATED, first = count;
+        var lasts = function (event) {
+            return event.getAttribute("type") == "PCIP" && /PILE|DECK|HAND/.test(event.getAttribute("zone")) ? 0 : that.LASTING[event.getAttribute("type")] || 0;
+        };
+        while (first > 0 && left >= lasts(gameEvents[first - 1]))
+            left -= lasts(gameEvents[--first]);
+        // The time runs from the first one that is played, not from the work before it
+        this.hurryUntil = null;
+        this.hurryFor = (asked && !this.game.outOfGame ? this.MOST_ANIMATED_BEFORE_QUESTION : this.MOST_ANIMATED) + 300;
+        if (first == 0)
+            $("#main").queue(function (next) { that.hurryUntil = Date.now() + that.hurryFor; next(); });
+        return first;
+    },
+
+    /** Between the events that were put on the table at once and those that are played. */
+    layoutNow:function () {
+        var that = this;
+        $("#main").queue(function (next) {
+            that.game.layoutUI(false);
+            that.hurryUntil = Date.now() + that.hurryFor;
+            next();
+        });
     },
 
     cardActivated:function (element, animate) {
@@ -127,6 +171,7 @@ var GameAnimations = Class.extend({
                     var cardHeight = (gameHeight / 2);
                     var cardWidth = card.getWidthForHeight(cardHeight);
                     that.handleCardAnimatedStart(cardDiv);
+                    Card.fitPicture(cardDiv.children("img")[0], Math.min(cardWidth, cardHeight));
                     $(cardDiv).css(
                         {
                             position:"absolute",
@@ -185,6 +230,7 @@ var GameAnimations = Class.extend({
                     var cardHeight = (gameHeight / 2);
                     var cardWidth = card.getWidthForHeight(cardHeight);
                     that.handleCardAnimatedStart(cardDiv);
+                    Card.fitPicture(cardDiv.children("img")[0], Math.min(cardWidth, cardHeight));
                     $(cardDiv).css(
                         {
                             position:"absolute",
@@ -255,8 +301,9 @@ var GameAnimations = Class.extend({
                             $("#main").append(cardDiv);
 
                             targetCard = targetCard[0];
-                            var targetCardWidth = $(targetCard).width();
-                            var targetCardHeight = $(targetCard).height();
+                            var shown = that.game.shownBox(targetCard);
+                            var targetCardWidth = shown.width;
+                            var targetCardHeight = shown.height;
 
                             var shadowStartPosX;
                             var shadowStartPosY;
@@ -265,13 +312,13 @@ var GameAnimations = Class.extend({
                             if (card.horizontal != $(targetCard).data("card").horizontal) {
                                 shadowWidth = targetCardHeight;
                                 shadowHeight = targetCardWidth;
-                                shadowStartPosX = $(targetCard).position().left - (shadowWidth - targetCardWidth) / 2;
-                                shadowStartPosY = $(targetCard).position().top - (shadowHeight - targetCardHeight) / 2;
+                                shadowStartPosX = shown.left - (shadowWidth - targetCardWidth) / 2;
+                                shadowStartPosY = shown.top - (shadowHeight - targetCardHeight) / 2;
                             } else {
                                 shadowWidth = targetCardWidth;
                                 shadowHeight = targetCardHeight;
-                                shadowStartPosX = $(targetCard).position().left;
-                                shadowStartPosY = $(targetCard).position().top;
+                                shadowStartPosX = shown.left;
+                                shadowStartPosY = shown.top;
                             }
                             that.handleCardAnimatedStart(cardDiv);
                             $(cardDiv).css(
@@ -478,7 +525,7 @@ var GameAnimations = Class.extend({
                             duration:that.getAnimationLength(putCardIntoPlayDuration / 4),
                             easing:"linear",
                             step:function (now, fx) {
-                                var state = fx.state;
+                                var state = fx.pos;
                                 layoutCardElem(cardDiv,
                                     startLeft + (oldValues["left"] - startLeft) * state,
                                     startTop + (oldValues["top"] - startTop) * state,
@@ -845,6 +892,9 @@ var GameAnimations = Class.extend({
                         $(this).removeClass("current");
                 });
 
+                if (that.game.classicSeats)
+                    that.game.classicSeats.update();
+
                 next();
             });
     },
@@ -860,7 +910,7 @@ var GameAnimations = Class.extend({
 
                 if (cardIds != null && cardIds != "")
                     $(".card:cardId(" + cardIds + ")").each(function () {
-                        $(this).data("card").inBattle = true;
+                        that.setInBattle($(this).data("card"), true);
                     });
 
                 that.game.darkBattlePowerDiv = $("<div class='battlePowerDiv'></div>");
@@ -919,6 +969,28 @@ var GameAnimations = Class.extend({
         }
     },
 
+    /** A card in the battle whose starship is itself attached to a site (a captured one) is drawn with the others in the battle. */
+    setInBattle:function (cardData, inBattle) {
+        cardData.inBattle = inBattle;
+        cardData.battlesFromAboard = false;
+        if (!inBattle || cardData.zone != "ATTACHED")
+            return;
+        var ship = this.cardDataCarrying(cardData);
+        var site = ship == null || ship.zone != "ATTACHED" ? null : this.cardDataCarrying(ship);
+        cardData.battlesFromAboard = site != null && site.zone == "LOCATIONS";
+    },
+
+    cardDataCarrying:function (cardData) {
+        var carrier = null;
+        $(".card").each(function () {
+            var other = $(this).data("card");
+            for (var i = 0; i < other.attachedCards.length; i++)
+                if (other.attachedCards[i].data("card").cardId == cardData.cardId)
+                    carrier = other;
+        });
+        return carrier;
+    },
+
     addToBattle:function (element, animate) {
         var that = this;
         $("#main").queue(
@@ -926,7 +998,7 @@ var GameAnimations = Class.extend({
                 var cardId = element.getAttribute("cardId");
 
                 $(".card:cardId(" + cardId + ")").each(function () {
-                    $(this).data("card").inBattle = true;
+                    that.setInBattle($(this).data("card"), true);
                 });
 
                 next();
@@ -947,7 +1019,7 @@ var GameAnimations = Class.extend({
                 var cardId = element.getAttribute("cardId");
 
                 $(".card:cardId(" + cardId + ")").each(function () {
-                    $(this).data("card").inBattle = false;
+                    that.setInBattle($(this).data("card"), false);
                 });
 
                 next();
@@ -961,6 +1033,16 @@ var GameAnimations = Class.extend({
         }
     },
 
+    /** The power numbers are hidden while the battle or attack there shows its own. They may not be sent again when it ends. */
+    showPowerAtLocation:function (locationIndex) {
+        var divs = [this.game.darkPowerAtLocationDivs[locationIndex], this.game.lightPowerAtLocationDivs[locationIndex]];
+        for (var i = 0; i < divs.length; i++) {
+            var power = divs[i] == null ? null : divs[i].data("power");
+            if (power != null && power != -1)
+                divs[i].text(power).css({visibility:"visible"});
+        }
+    },
+
     endBattle:function (animate) {
         var that = this;
         $("#main").queue(
@@ -969,10 +1051,11 @@ var GameAnimations = Class.extend({
                     that.game.battleGroupDiv.remove();
                     that.game.battleGroupDiv = null;
                 }
+                that.showPowerAtLocation(that.game.battleLocationIndex);
                 that.game.battleLocationIndex = null;
 
                 $(".card").each(function () {
-                    $(this).data("card").inBattle = false;
+                    that.setInBattle($(this).data("card"), false);
                 });
 
                 next();
@@ -1044,6 +1127,7 @@ var GameAnimations = Class.extend({
             function (next) {
                 that.game.attackGroupDiv.remove();
                 that.game.attackGroupDiv = null;
+                that.showPowerAtLocation(that.game.attackLocationIndex);
                 that.game.attackLocationIndex = null;
                 that.game.playerIdAttacking = null;
                 that.game.playerIdDefending = null;
@@ -1200,6 +1284,10 @@ var GameAnimations = Class.extend({
         var that = this;
         $("#main").queue(
             function (next) {
+                // This page has places for two players' numbers; the new table reads every seat's from here (ticket 25)
+                that.game.lastGameStats = element;
+                if (window.gameViews && that.game.allPlayerIds.length > 2)
+                    window.gameViews.changed();
 
                 var darkForceGeneration = element.getAttribute("darkForceGeneration");
                 var lightForceGeneration = element.getAttribute("lightForceGeneration");
@@ -1282,6 +1370,7 @@ var GameAnimations = Class.extend({
                     darkPowerAtLocations = darkPowerAtLocationsElem[0];
                     for (var i = 0; i < that.game.darkPowerAtLocationDivs.length; i++) {
                         var darkPowerAtLocation = darkPowerAtLocations.getAttribute("locationIndex" + i);
+                        that.game.darkPowerAtLocationDivs[i].data("power", darkPowerAtLocation);
                         if (darkPowerAtLocation == null || darkPowerAtLocation == -1 || that.game.battleLocationIndex == i || that.game.attackLocationIndex == i) {
                             that.game.darkPowerAtLocationDivs[i].css({visibility:"hidden"});
                         }
@@ -1297,6 +1386,7 @@ var GameAnimations = Class.extend({
                     lightPowerAtLocations = lightPowerAtLocationsElem[0];
                     for (var i = 0; i < that.game.lightPowerAtLocationDivs.length; i++) {
                         var lightPowerAtLocation = lightPowerAtLocations.getAttribute("locationIndex" + i);
+                        that.game.lightPowerAtLocationDivs[i].data("power", lightPowerAtLocation);
                         if (lightPowerAtLocation == null || lightPowerAtLocation == -1 || that.game.battleLocationIndex == i || that.game.attackLocationIndex == i) {
                             that.game.lightPowerAtLocationDivs[i].css({visibility:"hidden"});
                         }
@@ -1589,6 +1679,9 @@ var GameAnimations = Class.extend({
                     }
                 }
 
+                if (that.game.classicSeats)
+                    that.game.classicSeats.update();
+
                 next();
             });
     },
@@ -1599,7 +1692,7 @@ var GameAnimations = Class.extend({
             function (next) {
                 var message = element.getAttribute("message");
                 if (that.game.chatBox != null)
-                    that.game.chatBox.appendMessage(message, "gameMessage");
+                    that.game.logMessage(message);
 
                 next();
             });
@@ -1623,9 +1716,12 @@ var GameAnimations = Class.extend({
             function (next) {
                 if (!that.game.replayMode && that.game.startTimerTick)
                     that.game.startTimerTick();
-                // The decision now on screen: only an answer for this id is sent (swccg-guild/work#1485).
+                // The decision now on screen: only an answer for this id is sent (ticket 1485).
                 that.game.pendingDecisionId = decision.getAttribute("id");
+                that.game.pendingDecisionAt = Date.now(); // hotkeyActions.js: a key pressed for the question before does not answer this one
                 var decisionType = decision.getAttribute("decisionType");
+                if (that.game.tellQuestion && !that.game.replayMode)
+                    that.game.tellQuestion(decision.getAttribute("text"));
                 if (decisionType == "EMPTY") {
                     that.game.emptyDecision(decision);
                 } else if (decisionType == "INTEGER") {
@@ -1688,3 +1784,25 @@ var GameAnimations = Class.extend({
         cardDiv && cardDiv[0] && $(cardDiv[0]).removeClass('card-animating')
     }
 });
+
+/**
+ * The moves of a game wait for each other in the queue of #main. One that fails is told to the console and left out, and the
+ * next one is played: otherwise the table would stand still for the rest of the game.
+ */
+GameAnimations.goOnAfterErrors = function () {
+    if (GameAnimations.goesOn)
+        return;
+    GameAnimations.goesOn = true;
+    var dequeue = $.dequeue, taken = 0;
+    $.dequeue = function (elem, type) {
+        var mine = ++taken;
+        try {
+            return dequeue.call($, elem, type);
+        } catch (e) {
+            setTimeout(function () { throw e; }, 0);
+            // not when the failed move had already called the next one
+            if (elem.id === "main" && taken === mine)
+                setTimeout(function () { $.dequeue(elem, type); }, 0);
+        }
+    };
+};

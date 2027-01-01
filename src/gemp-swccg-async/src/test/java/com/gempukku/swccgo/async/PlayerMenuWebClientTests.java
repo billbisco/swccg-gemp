@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The player menu (swccg-guild/work#264, AC6): Player ID and Copy behind a click on a name, never beside it. */
+/** The player menu (ticket 264, AC6): Player ID and Copy behind a click on a name, never beside it. */
 public class PlayerMenuWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 
@@ -63,19 +63,13 @@ public class PlayerMenuWebClientTests {
         Process p = new ProcessBuilder("node", Paths.get("src", "test", "js", "playerMenuTests.js").toString(),
                 WEB.resolve("js/gemp-016/playerMenu.js").toAbsolutePath().toString(),
                 WEB.resolve("js/gemp-016/hallUi.js").toAbsolutePath().toString(),
-                WEB.resolve("js/gemp-016/hall-muted-users/muted-user.functions.js").toAbsolutePath().toString())
+                WEB.resolve("js/gemp-016/hall-muted-users/muted-user.functions.js").toAbsolutePath().toString(),
+                WEB.resolve("js/gemp-016/hallLinks.js").toAbsolutePath().toString(),
+                WEB.resolve("js/gemp-016/achievementsUi.js").toAbsolutePath().toString())
                 .redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(p.waitFor(60, TimeUnit.SECONDS), "node timed out");
         assertEquals(0, p.exitValue(), out);
-    }
-
-    @Test
-    public void PlayerMenuWorksOnJquery16Pages() throws IOException {
-        //test5: game.html, index.html and the other old pages still run jQuery 1.6.2, which has no .on()/.off()
-        String menu = read("js/gemp-016/playerMenu.js");
-        assertFalse(menu.matches("(?s).*\\.(on|off)\\(.*"), "playerMenu.js must use .bind()/.unbind(), not .on()/.off()");
-        assertTrue(read("game.html").contains("jquery-1.6.2.js"), "if game.html moves off jQuery 1.6.2 this check can go");
     }
 
     @Test

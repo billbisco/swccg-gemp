@@ -41,7 +41,7 @@ public class Achievement_charming_to_the_last_Tests {
         assertEquals("Charming To The Last", row.name());
         assertEquals("Your Jess or Rystall 'charms' an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

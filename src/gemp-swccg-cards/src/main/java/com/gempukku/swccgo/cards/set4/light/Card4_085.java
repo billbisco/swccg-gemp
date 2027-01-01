@@ -31,7 +31,7 @@ public class Card4_085 extends AbstractSite {
     public Card4_085() {
         super(Side.LIGHT, Title.Dagobah_Bog_Clearing, Title.Dagobah, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLocationDarkSideGameText("If you occupy, Force generation +1 for you here.");
-        setLocationLightSideGameText("Your starfighters may deploy here and immune to Awwww, Cannot Get Your Ship Out here.");
+        setLocationLightSideGameText("Your starfighters may deploy and are immune to Awwww, Cannot Get Your Ship Out here.");
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.DAGOBAH, Icon.EXTERIOR_SITE, Icon.PLANET);
     }

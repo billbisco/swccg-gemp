@@ -54,7 +54,7 @@ public class Achievement_scythe_squadron_Tests {
         assertEquals("Scythe Squadron", row.name());
         assertEquals("Your Scythe 1 or Scythe 3 makes an opponent's starship lost by firing during your move phase.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

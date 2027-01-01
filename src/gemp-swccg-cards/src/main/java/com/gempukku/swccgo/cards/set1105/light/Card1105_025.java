@@ -13,9 +13,11 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.TrueCondition;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceRetrievalFromCardMayNotBeCanceledModifier;
@@ -54,7 +56,7 @@ public class Card1105_025 extends AbstractJediMaster {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceRetrievalFromCardMayNotBeCanceledModifier(self, self, self.getOwner()));
+        modifiers.add(new ForceRetrievalFromCardMayNotBeCanceledModifier(self, self, new TrueCondition(), self.getOwner(), Filters.Secret_Plans));
         modifiers.add(new MayNotContributeToForceRetrievalModifier(self, Filters.Save_You_It_Can));
         return modifiers;
     }
@@ -64,6 +66,7 @@ public class Card1105_025 extends AbstractJediMaster {
         if (TriggerConditions.jediTestCompleted(game, effectResult, Filters.any)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Retrieve 3 Force");
+            action.setAskHint(AskHint.GAIN);
             action.appendEffect(
                     new RetrieveForceEffect(action, playerId, 3));
             return Collections.singletonList(action);

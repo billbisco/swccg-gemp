@@ -47,6 +47,8 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`deck` (
   `valid_formats` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `formats_revision` VARCHAR(64) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `source_collection` VARCHAR(80) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `tags` VARCHAR(255) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `modified` BIGINT NULL ,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `player_deck` (`player_id` ASC, `name` ASC) ,
   INDEX `player_id` (`id` ASC) )
@@ -54,6 +56,39 @@ ENGINE = InnoDB
 AUTO_INCREMENT = 25552
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`deck_version`
+-- The versions of a deck before each save (update_add_deck_extras.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_version` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `deck_id` INT(11) NOT NULL ,
+  `saved_at` BIGINT NULL ,
+  `replaced_at` BIGINT NOT NULL ,
+  `contents` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  PRIMARY KEY (`id`) ,
+  INDEX `idx_deck_version_deck` (`deck_id`, `id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`deck_extra`
+-- A deck's Maybe pile and notes, never part of the deck (update_add_deck_extras.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_extra` (
+  `deck_id` INT(11) NOT NULL ,
+  `maybe` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  `notes` TEXT CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_bin' NOT NULL ,
+  PRIMARY KEY (`deck_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
@@ -80,19 +115,22 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`game_history` (
   `winner_side` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL DEFAULT NULL ,
   `dark_deck_string` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' ,
   `light_deck_string` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' ,
+  `game_setup` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `winner_id` INT(11) NULL ,
   `loser_id` INT(11) NULL ,
   PRIMARY KEY (`id`) ,
   INDEX `game_history_winner` (`winner`) ,
   INDEX `game_history_loser` (`loser`) ,
   INDEX `game_history_winner_id` (`winner_id`) ,
-  INDEX `game_history_loser_id` (`loser_id`) )
+  INDEX `game_history_loser_id` (`loser_id`) ,
+  INDEX `game_history_tournament` (`tournament`(100), `start_date`) ,
+  INDEX `game_history_league` (`league_type`, `start_date`) )
 ENGINE = InnoDB
 AUTO_INCREMENT = 71300
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
 
--- swccg-guild/work#1447. Rollback: DROP TABLE achievement_award;
+-- ticket 1447. Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`achievement_award` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `player_id` INT(11) NOT NULL ,
@@ -491,6 +529,146 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_game_settings`
+-- Settings a player keeps with the account: the Play form's options (#135) and passing in advance (docs/passing.md).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_game_settings` (
+  `player_id` INT(11) NOT NULL ,
+  `form` VARCHAR(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `format` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `options` TEXT CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `updated` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP ,
+  PRIMARY KEY (`player_id`, `form`, `format`)
+);
+
+
+-- -----------------------------------------------------
+-- Tables `gemp-swccg`.`big_game` and `gemp-swccg`.`big_game_player`
+-- Finished games for more than two players; no statistics read them (docs/multiplayer.md).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`big_game` (
+  `game_id` VARCHAR(64) NOT NULL ,
+  `mode` VARCHAR(16) NOT NULL ,
+  `format_name` VARCHAR(255) NULL ,
+  `event` VARCHAR(255) NULL ,
+  `start_date` BIGINT NOT NULL ,
+  `end_date` BIGINT NOT NULL ,
+  `game_setup` TEXT NULL ,
+  PRIMARY KEY (`game_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`big_game_player` (
+  `game_id` VARCHAR(64) NOT NULL ,
+  `seat` INT(11) NOT NULL ,
+  `player_name` VARCHAR(45) NOT NULL ,
+  `player_id` INT(11) NULL ,
+  `team` INT(11) NOT NULL ,
+  `place` INT(11) NOT NULL ,
+  `side` VARCHAR(8) NULL ,
+  `deck_name` VARCHAR(255) NULL ,
+  `bot` TINYINT(1) NOT NULL DEFAULT 0 ,
+  `out_because` VARCHAR(255) NULL ,
+  `recording_id` VARCHAR(45) NULL ,
+  PRIMARY KEY (`game_id`, `seat`) ,
+  INDEX `idx_big_game_player_id` (`player_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`bug_report`
+-- Problems that players report from inside a game, and reports about a player (reported_id, reason and games; game_id is empty),
+-- and feedback (kind: 'like' or 'idea'; NULL for the others).
+-- Only admins read them (they hold both decks).
+-- Never stores an email address or an IP address.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `created_at` BIGINT NOT NULL ,
+  `status` VARCHAR(8) NOT NULL DEFAULT 'open' ,
+  `reporter_id` INT(11) NULL ,
+  `game_id` VARCHAR(64) NOT NULL ,
+  `format_name` VARCHAR(255) NULL ,
+  `note` TEXT NOT NULL ,
+  `game_log` MEDIUMTEXT NULL ,
+  `decks` MEDIUMTEXT NULL ,
+  `replays` TEXT NULL ,
+  `accounts` VARCHAR(255) NOT NULL DEFAULT ',' ,
+  `reported_id` INT(11) NULL ,
+  `reason` VARCHAR(64) NULL ,
+  `games` VARCHAR(255) NULL ,
+  `kind` VARCHAR(8) NULL ,
+  `may_quote` TINYINT(1) NOT NULL DEFAULT 0 ,
+  `moment` VARCHAR(500) NULL ,
+  `card_id` VARCHAR(24) NULL ,
+  PRIMARY KEY (`id`) ,
+  INDEX `idx_bug_report_status` (`status`, `id`) ,
+  INDEX `idx_bug_report_game` (`game_id`) ,
+  INDEX `idx_bug_report_reported` (`reported_id`, `status`) ,
+  INDEX `idx_bug_report_card` (`card_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_notice`
+-- Small notices to a player: thanks from another player after a game, once for each game (update_add_feedback.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_notice` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `created_at` BIGINT NOT NULL ,
+  `kind` VARCHAR(8) NOT NULL ,
+  `from_id` INT(11) NOT NULL DEFAULT 0 ,
+  `to_id` INT(11) NOT NULL ,
+  `game` VARCHAR(45) NOT NULL ,
+  `words` VARCHAR(255) NOT NULL ,
+  `seen` TINYINT(1) NOT NULL DEFAULT 0 ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `player_notice_once` (`from_id`, `to_id`, `game`) ,
+  INDEX `idx_player_notice_to` (`to_id`, `seen`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`report_blocked`
+-- Accounts whose reports an administrator has stopped.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`report_blocked` (
+  `player_id` INT(11) NOT NULL ,
+  `created_at` BIGINT NOT NULL ,
+  PRIMARY KEY (`player_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_tournament`
+-- Player-made tournaments that wait for players or are being played, so that they go on after a restart.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_tournament` (
+  `tournament_id` VARCHAR(64) NOT NULL ,
+  `state` MEDIUMTEXT NOT NULL ,
+  `updated_at` BIGINT NOT NULL ,
+  PRIMARY KEY (`tournament_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
 -- Table `gemp-swccg`.`metrics_event`
 -- Guest/play metrics. Never stores IP, username, email, user agent, location,
 -- chat or decklists. Raw rows are deleted after 90 days.
@@ -533,6 +711,63 @@ COLLATE=utf8_bin;
 
 
 
+
+-- -----------------------------------------------------
+-- The deck catalogue; what is in it: update_add_deck_catalog.sql, update_deck_catalog_event_type.sql
+-- -----------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT ,
+  `source` VARCHAR(10) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `source_key` VARCHAR(190) NOT NULL ,
+  `alias` VARCHAR(190) NULL ,
+  `revision` CHAR(40) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `name` VARCHAR(190) NOT NULL ,
+  `page` VARCHAR(255) NULL ,
+  `player` VARCHAR(190) NULL ,
+  `event_id` VARCHAR(190) NULL ,
+  `event` VARCHAR(190) NULL ,
+  `event_type` VARCHAR(20) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NULL ,
+  `stage` VARCHAR(60) NULL ,
+  `format` VARCHAR(100) NULL ,
+  `format_name` VARCHAR(100) NULL ,
+  `played_at` BIGINT NOT NULL ,
+  `date` VARCHAR(10) NULL ,
+  `year` SMALLINT NULL ,
+  `side` CHAR(1) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NULL ,
+  `finish` VARCHAR(60) NULL ,
+  `wins` SMALLINT NULL ,
+  `start` VARCHAR(190) NULL ,
+  `archetype` VARCHAR(120) NULL ,
+  `size` SMALLINT NOT NULL ,
+  `complete` TINYINT(1) NOT NULL ,
+  `cards` TEXT CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `notes` MEDIUMTEXT NULL ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `deck_catalog_source` (`source`, `source_key`) ,
+  INDEX `idx_deck_catalog_alias` (`alias`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog_title` (
+  `id` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT ,
+  `title` VARCHAR(190) NOT NULL ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `deck_catalog_title_once` (`title`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog_card` (
+  `title_id` MEDIUMINT UNSIGNED NOT NULL ,
+  `deck_id` INT UNSIGNED NOT NULL ,
+  PRIMARY KEY (`title_id`, `deck_id`) ,
+  INDEX `idx_deck_catalog_card_deck` (`deck_id`)
+)
+ENGINE=InnoDB;
 
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;

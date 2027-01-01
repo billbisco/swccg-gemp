@@ -38,7 +38,7 @@ public class Achievement_oota_goota_solo_Tests {
         assertEquals("Oota Goota, Solo?", row.name());
         assertEquals("You have 3 or more Rodians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

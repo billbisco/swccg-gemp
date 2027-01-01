@@ -40,7 +40,7 @@ public class Card6_159 extends AbstractUsedInterrupt {
     public Card6_159() {
         super(Side.DARK, 5, Title.Trap_Door, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("'Boscka!'");
-        setGameText("If you have no characters at Rancor Pit at the end of your deploy phase, target a character (even a captive) at Audience Chamber. Draw destiny. If destiny +2 > ability, target relocated to Rancor Pit, and, if captive, released to the Light Side of Rancor Pit (not Used Pile).");
+        setGameText("If you have no characters at Rancor Pit at end of your deploy phase, target a character (even a captive) at Audience Chamber. Draw destiny. If destiny +2 > ability, target relocated to Rancor Pit and, if a captive, released to Light Side of Rancor Pit (not Used Pile).");
         addIcons(Icon.JABBAS_PALACE);
     }
 
@@ -88,7 +88,7 @@ public class Card6_159 extends AbstractUsedInterrupt {
                                                                 float ability = game.getModifiersQuerying().getAbility(game.getGameState(), finalTarget);
                                                                 gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                                 gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
-                                                                if (((totalDestiny != null ? totalDestiny : 0) + 2) > ability) {
+                                                                if (totalDestiny != null && (totalDestiny + 2) > ability) {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     PhysicalCard rancorPit = Filters.findFirstFromTopLocationsOnTable(game, Filters.Rancor_Pit);
                                                                         action.appendEffect(

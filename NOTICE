@@ -5,12 +5,31 @@ This project is an independent GEMP host for Star Wars CCG.
 It is not an official Players Committee service and is not
 affiliated with Lucasfilm Ltd. or Disney.
 
-The software is based on GEMP-SWCCG, originally published
-under the MIT License. Copyright (c) 2018 Troy Biesterfeld
-and subsequent contributors.
+Copyright (c) 2026 Bill Bisco and contributors.
 
-GEMP itself grew out of earlier GEMP work for the Lord of
-the Rings TCG. Thanks to everyone who designed, coded,
+New work in this project is licensed under the GNU Affero
+General Public License, version 3 or (at your option) any
+later version. See LICENSE. Versions published before
+1 January 2027 were offered under the MIT License.
+
+Earlier work included here keeps its own license:
+
+The software is based on GEMP-SWCCG, published under the MIT
+License. Copyright (c) 2018 Troy Biesterfeld and subsequent
+contributors. See LICENSES/MIT-gemp-swccg.txt.
+
+GEMP itself was created by MarcinS, who started it in 2011
+for the Lord of the Rings TCG (gemp-lotr). GEMP-SWCCG was
+built from that work:
+https://github.com/ketura/gemp-lotr
+The gemp-lotr project was listed on Google Code under the GNU
+General Public License, version 3. Parts that come from it
+remain under that license. See LICENSES/GPL-3.0.txt.
+
+Libraries, fonts, music and sounds from other authors keep
+the licenses stated in or next to their files.
+
+Thanks to everyone who designed, coded,
 tested, and operated LOTR GEMP and SWCCG GEMP over the
 years, including Players Committee volunteers who implemented
 cards and kept the public table running.

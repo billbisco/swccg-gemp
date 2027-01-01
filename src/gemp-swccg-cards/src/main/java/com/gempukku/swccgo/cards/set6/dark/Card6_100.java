@@ -58,7 +58,7 @@ public class Card6_100 extends AbstractDroid {
         final Filter validSites = Filters.and(Filters.sameOrAdjacentSite(self), Filters.Jabbas_Palace_site, Filters.or(Filters.battleLocation, Filters.forceDrainLocation));
 
         // Check condition(s)
-        if((TriggerConditions.battleInitiatedAt(game, effectResult, opponent, validSites)
+        if((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, validSites)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, validSites))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

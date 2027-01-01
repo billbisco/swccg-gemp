@@ -22,7 +22,7 @@ public class Achievement_system_after_system_Tests {
         assertEquals("System After System", row.name());
         assertEquals("You deploy 5 locations in one turn.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

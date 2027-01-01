@@ -39,7 +39,7 @@ public class Card5_064 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.your(self), Filters.starfighter, Filters.hasPiloting(self, Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Lando))), Filters.defendingBattle, Filters.canBeTargetedBy(self));
+        Filter filter = Filters.and(Filters.starfighter, Filters.hasPiloting(self, Filters.or(Filters.Han, Filters.and(Filters.your(self), Filters.Lando))), Filters.defendingBattle, Filters.canBeTargetedBy(self));
 
         // Check condition(s)
         if (GameConditions.isDuringBattleAt(game, Filters.system)

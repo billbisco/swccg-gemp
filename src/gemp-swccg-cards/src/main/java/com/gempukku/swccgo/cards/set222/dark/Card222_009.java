@@ -42,12 +42,13 @@ public class Card222_009 extends AbstractSite {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)) {
+        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)
+                && game.getGameState().isFirstOnTheirSide(playerOnDarkSideOfLocation)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setPerformingPlayer(playerOnDarkSideOfLocation);
             action.setText("Make Light Side lose 5 Force");
             action.appendEffect(
-                    new LoseForceEffect(action, game.getLightPlayer(), 5));
+                    new LoseForceEffect(action, game.getGameState().getPlayerWhoLoses(Side.LIGHT, self), 5));
             return Collections.singletonList(action);
         }
         return null;

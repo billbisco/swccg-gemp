@@ -27,7 +27,7 @@ import java.util.List;
  */
 public class Card1100_008 extends AbstractDefensiveShield {
     public Card1100_008() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Your_Insight_Serves_You_Well, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Your_Insight_Serves_You_Well, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Luke knew that while the dark side was quicker and more seductive, eventually evil would turn on itself.");
         setGameText("Plays on table. If an 'insert' card was just inserted or revealed, it is canceled. Scanning Crew is canceled.");

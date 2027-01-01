@@ -52,7 +52,7 @@ public class ExpandLocationGameTextModifier extends AbstractModifier {
         if (location == null)
             return null;
 
-        Side sideToExpand = (location.isInverted() ? (gameState.getSide(gameState.getOpponent(_playerId))) : gameState.getSide(_playerId));
+        Side sideToExpand = ((location.isInverted() != gameState.isOwnerInOppositeSeat(location)) ? (gameState.getSide(gameState.getOpponent(_playerId))) : gameState.getSide(_playerId));
         if (sideToExpand == Side.DARK)
             return "Includes dark side player's game text from " + GameUtils.getCardLink(location);
         else
@@ -65,7 +65,7 @@ public class ExpandLocationGameTextModifier extends AbstractModifier {
         if (location == null)
             return null;
 
-        Side sideToExpand = gameState.getSide(_playerId);
+        Side sideToExpand = gameState.getSide(gameState.isOwnerInOppositeSeat(location) ? gameState.getOpponent(_playerId) : _playerId);
         if (sideToExpand == side)
             return location;
         else

@@ -35,7 +35,7 @@ public class Achievement_obsidian_squadron_Tests {
         assertEquals("Obsidian Squadron", row.name());
         assertEquals("You have 3 or more Obsidian Squadron TIEs on table at once (any card in Obsidian Squadron, such as Obsidian 7 or Obsidian Squadron TIE).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

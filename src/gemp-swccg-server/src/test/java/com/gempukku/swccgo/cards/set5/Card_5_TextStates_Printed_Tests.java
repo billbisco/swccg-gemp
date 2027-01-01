@@ -427,10 +427,10 @@ public class Card_5_TextStates_Printed_Tests {
         return scn.DSCardPlayAvailable(effect);
     }
 
-    /** As printed, Carbonite Chamber Console may search the Reserve Deck again in the same turn; the current card once per turn. */
+    /** "During your turn, you may ... take one": once per turn as printed too (Advanced Rulebook, the One Rule). */
     @Test
-    public void CarboniteChamberConsolePrintedHasNoOncePerTurnLimit() {
-        assertTrue(consoleSearchAvailableAgain("5_107o"));
+    public void CarboniteChamberConsolePrintedSearchesOncePerTurn() {
+        assertFalse(consoleSearchAvailableAgain("5_107o"));
         assertFalse(consoleSearchAvailableAgain("5_107"));
     }
 

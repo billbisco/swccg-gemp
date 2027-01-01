@@ -38,6 +38,10 @@ var ChatBoxUI = Class.extend({
 
     lockChat:false,
     stopUpdates: false,
+    _tableClosing: false,
+    _reconnectingLine: null,
+    _rejoinBusy: false,
+    _closedSaid: false,
 
     allPlayerIds: [],
     isHallMuteActive: false,
@@ -74,7 +78,7 @@ var ChatBoxUI = Class.extend({
             if (this.staticLayout)
                 this.chatTalkDiv = $("#chatTalk", this.div);
             else
-                this.chatTalkDiv = $("<input type='text' class='chatTalk'>");
+                this.chatTalkDiv = $("<input type='text' class='chatTalk' aria-label='Write in the chat'>");
 
             if (showHideSystemButton) {
                 this.hideSystemButton = $("<button id='showSystemMessages'>Toggle system messages</button>").button(
@@ -226,6 +230,8 @@ var ChatBoxUI = Class.extend({
         }
         if (msgClass == undefined)
             msgClass = "chatMessage";
+        // Somebody without an account has only an id ("guest-" and 12 characters), which says nothing
+        message = String(message).replace(/\bguest-[A-Za-z0-9]{12}\b/g, "Visitor");
         var messageDiv = $("<div class='message " + msgClass + "'>" + message + "</div>");
 
         this.chatMessagesDiv.append(messageDiv);
@@ -277,6 +283,8 @@ var ChatBoxUI = Class.extend({
                     }
                     if (from == "System") {
                         msgClass = "systemMessage";
+                        if (typeof SwccgChatReconnect !== "undefined" && SwccgChatReconnect.sawRemovalWarning(text))
+                            this._tableClosing = true;
                     }
                     if (fromObserver) {
                         msgClass += " fromObserver";
@@ -357,6 +365,8 @@ var ChatBoxUI = Class.extend({
     },
 
     updateChatMessages:function () {
+        if (this.stopUpdates)
+            return;
         var that = this;
 
         this.communication.updateChat(this.name, this.latestMsgIdRcvd, function (xml) {
@@ -369,7 +379,46 @@ var ChatBoxUI = Class.extend({
         this.communication.sendChatMessage(this.name, message, this.chatErrorMap());
     },
 
+    showReconnecting: function() {
+        if (this._reconnectingLine != null || typeof SwccgChatReconnect === "undefined")
+            return;
+        this._reconnectingLine = $("<div class='message systemMessage reconnectingNote'></div>").text(SwccgChatReconnect.RECONNECTING);
+        this.chatMessagesDiv.append(this._reconnectingLine);
+    },
+
+    clearReconnecting: function() {
+        if (this._reconnectingLine != null) {
+            this._reconnectingLine.remove();
+            this._reconnectingLine = null;
+        }
+    },
+
+    sayTableClosed: function() {
+        this._rejoinBusy = false;
+        this.clearReconnecting();
+        this.stopUpdates = true;
+        if (this._closedSaid || typeof SwccgChatReconnect === "undefined")
+            return;
+        this._closedSaid = true;
+        this.appendMessage(SwccgChatReconnect.CLOSED, "systemMessage");
+    },
+
+    rejoinChat: function() {
+        if (this._rejoinBusy || this._closedSaid)
+            return;
+        this._rejoinBusy = true;
+        this.showReconnecting();
+        var that = this;
+        this.communication.startChat(this.name, function (xml) {
+            that._rejoinBusy = false;
+            that.clearReconnecting();
+            that.processMessages(xml, true);
+        }, this.chatErrorMap());
+    },
+
     chatMalfunction: function() {
+        this._rejoinBusy = false;
+        this.clearReconnecting();
         this.stopUpdates = true;
         this.chatTalkDiv.prop('disabled', true);
         this.chatTalkDiv.css({"background-color": "#ff9999"});
@@ -391,10 +440,22 @@ var ChatBoxUI = Class.extend({
                 that.appendMessage("You have no permission to participate in this chat.", "warningMessage");
             },
             "404": function() {
+                if (typeof SwccgChatReconnect !== "undefined" && SwccgChatReconnect.decide("404", that._tableClosing) === "closed") {
+                    that.sayTableClosed();
+                    return;
+                }
                 that.chatMalfunction();
                 that.appendMessage("Chat room is closed.", "warningMessage");
             },
             "410": function() {
+                if (typeof SwccgChatReconnect !== "undefined" && SwccgChatReconnect.decide("410", that._tableClosing) === "closed") {
+                    that.sayTableClosed();
+                    return;
+                }
+                if (typeof SwccgChatReconnect !== "undefined" && SwccgChatReconnect.decide("410", that._tableClosing) === "rejoin" && !that._rejoinBusy) {
+                    that.rejoinChat();
+                    return;
+                }
                 that.chatMalfunction();
                 that.appendMessage("You have been inactive for too long and were removed from the chat room. Refresh the page if you wish to re-enter.", "warningMessage");
             }

@@ -6,31 +6,28 @@ import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.filters.Filter;
-import com.gempukku.swccgo.logic.decisions.YesNoDecision;
-import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.ChangeCardSubtypeModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.InterruptPlacedOutOfPlayWhenCompletedModifier;
@@ -53,12 +50,17 @@ import java.util.List;
  */
 public class Card2220_163 extends AbstractObjective {
     public Card2220_163() {
-        super(Side.LIGHT, 0, Title.Local_Uprising, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+        setLegacyVersion(new LegacyVersion("1220_163", "",
+                "Virtual Block 2 release sheet (2009-12-07), card #164", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 11, 19)));
+    }
+
+    /** Also the code of the Virtual Set 4 card (1104_11). */
+    protected Card2220_163(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 0, Title.Local_Uprising, expansionSet, Rarity.V);
         setFrontOfDoubleSidedCard(true);
         setVirtualSuffix(true);
         setGameText("Deploy Hoth system and [Virtual Block 6] Main Power Generators. May deploy Echo Base Garrison and/or Maneuvering Flaps. For remainder of game, you may not deploy Hoth Sentry or non-Hoth locations (except Rendezvous Point). T-47 Battle Formation is an Out Of Play Interrupt and immune to Sense. While this side up, during your deploy phase, may deploy an exterior Hoth site or a non-unique Rebel to Hoth from Reserve Deck; reshuffle. Flip this card during your move phase if you control three exterior Hoth sites with T-47s and/or non-unique Rebels. Place out of play if Main Power Generators 'blown away.'");
-        setLegacyVersion(new LegacyVersion("1220_163", "",
-                "Virtual Block 2 release sheet (2009-12-07), card #164", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 11, 19)));
         addIcons(Icon.SPECIAL_EDITION);
     }
 
@@ -73,7 +75,7 @@ public class Card2220_163 extends AbstractObjective {
                     }
                 });
         action.appendRequiredEffect(
-                new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Main_Power_Generators, Icon.LEGACY_BLOCK_6), true, false) {
+                new DeployCardFromReserveDeckEffect(action, startingGenerators(), true, false) {
                     @Override
                     public String getChoiceText() {
                         return "Choose Main Power Generators to deploy";
@@ -95,6 +97,10 @@ public class Card2220_163 extends AbstractObjective {
         action.appendEffect(new AddUntilEndOfGameModifierEffect(action,
                 new ImmuneToTitleModifier(self, formation, Title.Sense), null));
         return action;
+    }
+
+    protected Filter startingGenerators() {
+        return Filters.and(Filters.Main_Power_Generators, Icon.LEGACY_BLOCK_6);
     }
 
     private void offerSetupEffect(ObjectiveDeployedTriggerAction action, String playerId, String title, Filter filter) {

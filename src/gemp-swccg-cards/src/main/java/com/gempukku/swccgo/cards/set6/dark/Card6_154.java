@@ -40,7 +40,7 @@ public class Card6_154 extends AbstractUsedInterrupt {
     public Card6_154() {
         super(Side.DARK, 2, Title.Hidden_Weapons, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Boba Fett's Mandalorian armor was so versatile that his opponents never knew what to expect.");
-        setGameText("If Boba Fett, or your character with Mandalorian Armor is present during the weapons phase of a battle, target one opponent's character present. Draw Destiny: (0-1) no effect (2-3) character immediately captured (4-5) character is hit (6+) character immediately lost.");
+        setGameText("If Boba Fett or your character with Mandalorian Armor is present during the weapons phase of a battle, target one opponent's character present. Draw destiny: (0-1) no effect; (2-3) target immediately captured; (4-5) target 'hit;' (6+) target immediately lost.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

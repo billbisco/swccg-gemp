@@ -108,6 +108,11 @@ public class SavedGameManager {
             return _root;
         }
 
+        /** Every answer so far; it grows as the game goes on. */
+        public DecisionLog getLog() {
+            return _recorder.getLog();
+        }
+
         public long getLastActivity() {
             return _lastActivity;
         }
@@ -166,6 +171,12 @@ public class SavedGameManager {
         return _dao.loadHeader(gameId);
     }
 
+    /** @return what was played in a saved game, or null */
+    public DecisionLog getSavedLog(String gameId) {
+        GameSave save = _dao.load(gameId);
+        return save == null ? null : save.getLog();
+    }
+
     /** @return the owner of a saved game, or null */
     public String getSavedOwner(String gameId) {
         return _dao.getOwner(gameId);
@@ -201,6 +212,13 @@ public class SavedGameManager {
         }
     }
 
+    /** Writes a live game's save without taking it out of memory. */
+    public synchronized void persistNow(String gameId) {
+        LiveGame game = _live.get(gameId);
+        if (game != null)
+            persist(game);
+    }
+
     /**
      * Gets a game in memory, loading it from storage if it was unloaded.
      * @return the game, or null if there is no such game
@@ -227,6 +245,37 @@ public class SavedGameManager {
         }
         _live.put(gameId, game);
         return game;
+    }
+
+    /**
+     * Loads a game for more than two players. Unlike {@link #resume} the replay, which can take seconds, does not hold up
+     * the other games. Call it from one thread only.
+     * @return the game, or null if there is no such save or the game is in memory already
+     */
+    public LiveGame resumeSeats(String gameId) throws GameSaveIncompatibleException {
+        if (isLive(gameId))
+            return null;
+        GameSave save = _dao.load(gameId);
+        if (save == null)
+            return null;
+        GameResumer.Resumed resumed = _resumer.resume(save);
+        if (resumed.method() == GameResumer.Method.SNAPSHOT)
+            save.getLog().markLoaded(save.getSnapshotLogSize());
+        LOG.info("Game " + gameId + " with " + save.getHeader().seats.size() + " seats resumed from its "
+                + (resumed.method() == GameResumer.Method.SNAPSHOT ? "snapshot" : "move log") + ", " + save.getLog().size() + " answers");
+        LiveGame game = new LiveGame(gameId, _dao.getOwner(gameId), resumed.root(), new SaveRecorder(save.getHeader(), _codec, save.getLog()), _clock.millis());
+        synchronized (this) {
+            game._recorder.snapshotIfQuiet(game._root);
+            persist(game);
+            _live.put(gameId, game);
+        }
+        return game;
+    }
+
+    /** Saves a live game as it is now and drops it from memory. Call with the game's lock held. */
+    public synchronized boolean saveAndUnload(String gameId) {
+        LiveGame game = _live.get(gameId);
+        return game != null && unload(game);
     }
 
     /** A game ended: drop it from memory and delete its save. */
@@ -322,18 +371,22 @@ public class SavedGameManager {
         }
     }
 
-    /** Snapshots the game at the first quiet point of each turn. */
+    /**
+     * Snapshots the game at the first quiet point of each turn.
+     * @return true if this was that point, and the game is to be written to storage
+     */
     private boolean snapshotAtTurnStart(LiveGame game) {
-        int turn = game._root.game().getGameState().getPlayersLatestTurnNumber(game._root.game().getDarkPlayer())
-                + game._root.game().getGameState().getPlayersLatestTurnNumber(game._root.game().getLightPlayer());
+        int turn = SaveRecorder.turnsPlayed(game._root.game());
         if (turn == game._snapshotTurn) {
             return false;
         }
-        if (game._recorder.snapshotIfQuiet(game._root)) {
-            game._snapshotTurn = turn;
-            return true;
+        if (!QuietPoint.isQuiet(game._root.game(), game._root.feedback())) {
+            return false;
         }
-        return false;
+        // If the snapshot fails, the move log is still written: alone it can rebuild the game too.
+        game._recorder.snapshotIfQuiet(game._root);
+        game._snapshotTurn = turn;
+        return true;
     }
 
     private boolean persist(LiveGame game) {

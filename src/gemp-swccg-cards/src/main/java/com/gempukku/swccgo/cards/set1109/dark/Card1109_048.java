@@ -43,7 +43,7 @@ public class Card1109_048 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.hasHand(game, playerId)) {
+                && GameConditions.hasInHand(game, playerId, Filters.not(self))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Place card from hand on top of Reserve Deck");

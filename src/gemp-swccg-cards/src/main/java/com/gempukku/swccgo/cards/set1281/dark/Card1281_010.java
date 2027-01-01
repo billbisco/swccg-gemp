@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1281.dark;
 import com.gempukku.swccgo.cards.AbstractUtinniEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
@@ -50,6 +51,7 @@ public class Card1281_010 extends AbstractUtinniEffect {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "Death Mark & Hutt Bounty", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         addComboCardTitles(Title.Death_Mark, Title.Hutt_Bounty);
         setGameText("If on the Hunt on Table, deploy on a 'mark' (opponent's non-droid character at a battleground site). Target an assassin at another site. During any move phase, when reached by target, draw destiny and add target's power; opponent draws two destiny (choosing one) and adds 'mark's defense value. If your total is higher, the 'mark' is 'assassinated': opponent loses 2 Force (4 if a Jedi), the 'mark' is lost, and relocate Death Mark to your side of table. Otherwise, place Death Mark (and may place assassin it targets) in Used Pile. May not be canceled. (Immune to Alter.)");
+        addIcon(Icon.HOTH);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -112,6 +114,7 @@ public class Card1281_010 extends AbstractUtinniEffect {
                     new DrawDestinyEffect(action, playerId) {
                         @Override
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
+                            final boolean yourDrawFailed = totalDestiny == null;
                             final float yourTotal = (totalDestiny != null ? totalDestiny : 0) + game.getModifiersQuerying().getPower(game.getGameState(), assassin)
                                     + DeathMarkTotalModifier.getDeathMarkTotalModifier(game.getGameState(), game.getModifiersQuerying(), assassin);
                             game.getGameState().sendMessage(playerId + "'s total: " + GuiUtils.formatAsString(yourTotal));
@@ -123,7 +126,12 @@ public class Card1281_010 extends AbstractUtinniEffect {
                                             float opponentsTotal = (totalDestiny != null ? totalDestiny : 0) + game.getModifiersQuerying().getDefenseValue(gameState, mark)
                                                     + DeathMarkTotalModifier.getDeathMarkTotalModifier(gameState, game.getModifiersQuerying(), mark);
                                             gameState.sendMessage(opponent + "'s total: " + GuiUtils.formatAsString(opponentsTotal));
-                                            if (yourTotal > opponentsTotal) {
+                                            if (yourDrawFailed && totalDestiny == null) {
+                                                // Neither player has a destiny total: the action has no result
+                                                gameState.sendMessage("Result: No result");
+                                                return;
+                                            }
+                                            if (!yourDrawFailed && (totalDestiny == null || yourTotal > opponentsTotal)) {
                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(mark) + " is 'assassinated'");
                                                 action.appendEffect(
                                                         new LoseForceEffect(action, opponent, Filters.Jedi.accepts(game, mark) ? 4 : 2));

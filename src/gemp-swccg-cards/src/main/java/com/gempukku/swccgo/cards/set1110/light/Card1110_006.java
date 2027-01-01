@@ -11,7 +11,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.CancelGameTextUntilEndOfTurnEffect;
@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.effects.SuspendCardUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotFireWeaponsModifier;
 import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
@@ -44,7 +45,8 @@ public class Card1110_006 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        final Filter gangsterEffects = Filters.and(Filters.Effect, Filters.gameTextContains("gangster"));
+        // Standard word references also match plurals and possessives.
+        final Filter gangsterEffects = Filters.and(Filters.Effect, Filters.or(Filters.gameTextContains("gangster"), Filters.gameTextContains("gangsters")));
 
         if (GameConditions.canSpot(game, self, gangsterEffects)) {
             final PlayInterruptAction suspend = new PlayInterruptAction(game, self);
@@ -70,32 +72,68 @@ public class Card1110_006 extends AbstractUsedInterrupt {
 
         Filter targetFilter = Filters.and(Filters.or(Filters.bounty_hunter, Filters.gangster), Filters.at(Filters.site));
         if (GameConditions.canTarget(game, self, targetFilter)) {
-            final PlayInterruptAction targetAction = new PlayInterruptAction(game, self);
-            targetAction.setText("Target a bounty hunter or gangster");
-            targetAction.appendTargeting(
-                    new TargetCardOnTableEffect(targetAction, playerId, "Choose bounty hunter or gangster", targetFilter) {
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Target a bounty hunter or gangster");
+            action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Choose bounty hunter or gangster", targetFilter) {
+                @Override
+                protected void cardTargeted(int group, PhysicalCard card) {
+                    finishTargeting(action, self, group);
+                }
+            });
+            actions.add(action);
+        }
+
+        final PlayInterruptAction pair = new PlayInterruptAction(game, self);
+        pair.setText("Target a bounty hunter and gangster");
+        final int[] gangsterGroup = {-1};
+        Filter bountyHunter = Filters.and(Filters.bounty_hunter, Filters.at(Filters.site), new Filter() {
+            @Override
+            public boolean accepts(GameState state, ModifiersQuerying modifiers, PhysicalCard card) {
+                Filter gangster = Filters.and(Filters.gangster, Filters.not(card), Filters.atSameSite(card), Filters.canBeTargetedBy(self));
+                if (gangsterGroup[0] >= 0) {
+                    PhysicalCard target = pair.getPrimaryTargetCard(gangsterGroup[0]);
+                    return target != null && gangster.accepts(state, modifiers, target);
+                }
+                return Filters.canSpot(game, self, gangster);
+            }
+        });
+        if (GameConditions.canTarget(game, self, bountyHunter)) {
+            pair.appendTargeting(new TargetCardOnTableEffect(pair, playerId, "Choose bounty hunter", bountyHunter) {
+                @Override
+                protected void cardTargeted(final int bountyGroup, PhysicalCard card) {
+                    Filter gangster = Filters.and(Filters.gangster, Filters.at(Filters.site), new Filter() {
                         @Override
-                        protected void cardTargeted(final int targetGroupId, final PhysicalCard targetedCard) {
-                            targetAction.addAnimationGroup(targetedCard);
-                            targetAction.allowResponses("Cancel game text of " + GameUtils.getCardLink(targetedCard) + " and prevent firing weapons",
-                                    new RespondablePlayCardEffect(targetAction) {
-                                        @Override
-                                        protected void performActionResults(Action targetingAction) {
-                                            PhysicalCard finalTarget = targetAction.getPrimaryTargetCard(targetGroupId);
-                                            targetAction.appendEffect(
-                                                    new AddUntilEndOfTurnModifierEffect(targetAction,
-                                                            new MayNotFireWeaponsModifier(self, finalTarget),
-                                                            "Makes " + GameUtils.getCardLink(finalTarget) + " not fire weapons"));
-                                            targetAction.appendEffect(
-                                                    new CancelGameTextUntilEndOfTurnEffect(targetAction, finalTarget));
-                                        }
-                                    }
-                            );
+                        public boolean accepts(GameState state, ModifiersQuerying modifiers, PhysicalCard candidate) {
+                            PhysicalCard hunter = pair.getPrimaryTargetCard(bountyGroup);
+                            return hunter != null && candidate != hunter && Filters.atSameSite(hunter).accepts(state, modifiers, candidate);
                         }
-                    }
-            );
-            actions.add(targetAction);
+                    });
+                    pair.appendTargeting(new TargetCardOnTableEffect(pair, playerId, "Choose gangster at the same site", gangster) {
+                        @Override
+                        protected void cardTargeted(int group, PhysicalCard targeted) {
+                            gangsterGroup[0] = group;
+                            finishTargeting(pair, self, bountyGroup, group);
+                        }
+                    });
+                }
+            });
+            actions.add(pair);
         }
         return actions;
     }
+
+    private void finishTargeting(final PlayInterruptAction action, final PhysicalCard self, final int... groups) {
+        action.allowResponses("Cancel target game text and prevent firing weapons for remainder of turn", new RespondablePlayCardEffect(action) {
+            @Override
+            protected void performActionResults(Action targetingAction) {
+                for (int group : groups) {
+                    PhysicalCard target = targetingAction.getPrimaryTargetCard(group);
+                    action.appendEffect(new AddUntilEndOfTurnModifierEffect(action,
+                            new MayNotFireWeaponsModifier(self, target), "Target may not fire weapons"));
+                    action.appendEffect(new CancelGameTextUntilEndOfTurnEffect(action, target));
+                }
+            }
+        });
+    }
+
 }

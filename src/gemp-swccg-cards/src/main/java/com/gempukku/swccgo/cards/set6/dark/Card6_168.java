@@ -19,6 +19,8 @@ import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckE
 import com.gempukku.swccgo.logic.modifiers.CancelsGameTextOnSideOfLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -55,8 +57,18 @@ public class Card6_168 extends AbstractSystem {
             action.appendUsage(
                     new OncePerPhaseEffect(action));
             // Perform result(s)
+            final TakeCardIntoHandFromReserveDeckEffect takeCard = new TakeCardIntoHandFromReserveDeckEffect(action, playerOnDarkSideOfLocation, Filters.or(Filters.Bounty, Filters.Hutt_Bounty), true);
+            action.appendEffect(takeCard);
             action.appendEffect(
-                    new TakeCardIntoHandFromReserveDeckEffect(action, playerOnDarkSideOfLocation, Filters.or(Filters.Bounty, Filters.Hutt_Bounty), true));
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Report only (achievements): this system's game text just got its player a card.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && takeCard.wasCarriedOut())
+                                listener.onCardFact(game, playerOnDarkSideOfLocation, "system-fetch", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

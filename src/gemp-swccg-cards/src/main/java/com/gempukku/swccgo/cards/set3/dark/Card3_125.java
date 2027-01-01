@@ -99,6 +99,7 @@ public class Card3_125 extends AbstractUsedOrLostInterrupt {
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+                action.setAboutSideOfBattle();
                 action.setText("Reduce opponent's attrition and total power");
                 // Allow response(s)
                 action.allowResponses(

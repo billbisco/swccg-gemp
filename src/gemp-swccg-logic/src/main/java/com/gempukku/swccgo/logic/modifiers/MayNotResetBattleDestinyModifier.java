@@ -5,6 +5,8 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.conditions.Condition;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents battle destiny draws from being reset.
  */
@@ -98,5 +100,10 @@ public class MayNotResetBattleDestinyModifier extends AbstractModifier {
     public boolean mayNotResetBattleDestiny(String playerDrawing, String playerToReset) {
         return (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToReset == null || _playerToReset.equals(playerToReset));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToReset);
     }
 }

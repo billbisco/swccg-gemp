@@ -24,13 +24,7 @@ public class Card_1262_011_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 20; i++) {
-                if (scn.DSDecisionAvailable("On which side")) { scn.DSChoose("Left"); continue; }
                 boolean chose = false;
-                for (String key : new String[]{"bhbm", "throne", "ir", "destiny"}) {
-                    if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard(key))) {
-                        scn.DSChooseCard(scn.GetDSCard(key)); chose = true; break;
-                    }
-                }
                 if (!chose) return;
             }
         }
@@ -77,7 +71,7 @@ public class Card_1262_011_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("rise"));
         assertTrue(scn.DSCardActionAvailable(sobeit, "Take Rise, My Friend into hand"));
         scn.DSUseCardAction(sobeit, "Take Rise, My Friend into hand");
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("rise"))) scn.DSChooseCard(scn.GetDSCard("rise"));
+        scn.DSChooseCard(scn.GetDSCard("rise"));
         scn.PassAllResponses();
         assertInZone(Zone.HAND, scn.GetDSCard("rise"));
         scn.SkipToDSTurn(Phase.DEPLOY);
@@ -154,7 +148,7 @@ public class Card_1262_011_Tests {
         var bhbm = scn.GetDSCard("bhbm");
         assertTrue(scn.LSCardActionAvailable(bhbm, "Deploy Luke from Reserve Deck"));
         scn.LSUseCardAction(bhbm, "Deploy Luke from Reserve Deck");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         return scn;
     }
 
@@ -163,7 +157,6 @@ public class Card_1262_011_Tests {
         var scn = lukeDeploy(true);
         var vaderSite = scn.GetLSStartingLocation();
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("cantina")));
-        if (scn.LSHasCardChoiceAvailable(vaderSite)) scn.LSChooseCard(vaderSite);
         scn.PassAllResponses();
         assertEquals(vaderSite, scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), scn.GetLSCard("luke")));
     }

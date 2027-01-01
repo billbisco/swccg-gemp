@@ -28,6 +28,7 @@ import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.CompleteJediTestEffect;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -178,7 +179,9 @@ public class Card4_076 extends AbstractJediTest {
 
         // Check condition(s)
         if (GameConditions.isJediTestCompleted(game, self)
-                && TriggerConditions.isDestinyJustDrawnBy(game, effectResult, opponent)) {
+                && TriggerConditions.isDestinyJustDrawnBy(game, effectResult, opponent)
+                && !(isBattleOrWeaponDestiny(game, effectResult)
+                && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.LEGACY__JEDI_TESTS_MAY_NOT_MODIFY_BATTLE_OR_WEAPON_DESTINY, opponent))) {
 
             int perBattleLimit = Integer.MAX_VALUE;
             if (GameConditions.hasGameTextModification(game, self, ModifyGameTextType.DOMAIN_OF_EVIL__LIMIT_USES_PER_BATTLE)) {
@@ -204,5 +207,11 @@ public class Card4_076 extends AbstractJediTest {
         }
 
         return null;
+    }
+
+    private static boolean isBattleOrWeaponDestiny(SwccgGame game, EffectResult effectResult) {
+        return TriggerConditions.isDestinyDrawType(game, effectResult, DestinyType.BATTLE_DESTINY)
+                || TriggerConditions.isDestinyDrawType(game, effectResult, DestinyType.WEAPON_DESTINY)
+                || TriggerConditions.isDestinyDrawType(game, effectResult, DestinyType.EPIC_EVENT_AND_WEAPON_DESTINY);
     }
 }

@@ -19,12 +19,16 @@ public class PeopleMoreAwardsTests {
     }
 
     @Test
-    public void vaderChokeAndWookieeStrangleUseTheSourceTitle() {
-        List<EarnedAchievement> choke = PeopleMoreAwards.choke("Vader", "Luke", PeopleMoreAwards.VADER_CHOKE);
+    public void vaderChokeNamesVadersOwnerAndAnOpponentVictim() {
+        List<EarnedAchievement> choke = PeopleMoreAwards.choke("Vader", "Luke");
 
         assertTrue(ids(choke, "Vader").contains(PeopleMoreAwards.CHOKE));
         assertTrue(ids(choke, "Luke").contains(PeopleMoreAwards.HKK));
-        assertTrue(PeopleMoreAwards.choke("Vader", "Luke", "Darth Vader").isEmpty());
+        // Vader chokes one of his own: only I Find Your Lack Of Faith Disturbing.
+        List<EarnedAchievement> own = PeopleMoreAwards.choke("Vader", "Vader");
+        assertTrue(ids(own, "Vader").contains(PeopleMoreAwards.CHOKE));
+        assertTrue(!ids(own, "Vader").contains(PeopleMoreAwards.HKK));
+        assertTrue(PeopleMoreAwards.choke(null, "Luke").isEmpty());
         assertTrue(ids(PeopleMoreAwards.strangle("Chewie", "Vader", PeopleMoreAwards.WOOKIEE_STRANGLE), "Chewie")
                 .contains(PeopleMoreAwards.STRANGLE));
     }

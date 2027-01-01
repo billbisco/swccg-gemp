@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractCreature;
 import com.gempukku.swccgo.cards.evaluators.HereEvaluator;
 import com.gempukku.swccgo.cards.evaluators.NegativeEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -41,6 +42,7 @@ public class Card1283_008 extends AbstractCreature {
         setVirtualSuffix(true);
         setLore("Very patient predator in the Dune Sea. Tentacles can grab prey up to four meters away. Digests victims for 1000 years. Often fed prisoners by Jabba the Hutt.");
         setGameText("* Ferocity = 4 + destiny. Habitat: Great Pit Of Carkoon. X = number of your aliens here. Captives here are power -X. Anything eaten by Sarlacc is placed out of play (if a captive, retrieve up to X Force).");
+        addIcon(Icon.SPECIAL_EDITION);
         addModelType(ModelType.ANCIENT_DESERT);
     }
 

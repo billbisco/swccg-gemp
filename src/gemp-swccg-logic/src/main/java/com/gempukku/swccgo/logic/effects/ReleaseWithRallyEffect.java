@@ -59,6 +59,7 @@ public class ReleaseWithRallyEffect extends AbstractSuccessfulEffect {
             gameState.cardAffectsCard(_performingPlayer, source, _captive);
         }
 
+        PhysicalCard escort = _captive.getEscort();
         _captive.setCaptiveEscort(null);
         _captive.setImprisoned(false);
         _captive.setFrozen(false);
@@ -75,6 +76,6 @@ public class ReleaseWithRallyEffect extends AbstractSuccessfulEffect {
             gameState.moveCardToAttachedInPassengerCapacitySlot(_captive, _rallyPoint);
 
         // Emit effect result that captive was released
-        game.getActionsEnvironment().emitEffectResult(new ReleaseCaptiveResult(_performingPlayer, _captive, ReleaseOption.RALLY));
+        game.getActionsEnvironment().emitEffectResult(new ReleaseCaptiveResult(_performingPlayer, _captive, ReleaseOption.RALLY, escort));
     }
 }

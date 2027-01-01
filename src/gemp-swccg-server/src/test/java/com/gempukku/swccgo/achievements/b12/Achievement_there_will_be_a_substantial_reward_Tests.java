@@ -37,7 +37,7 @@ public class Achievement_there_will_be_a_substantial_reward_Tests {
         assertEquals("There Will Be A Substantial Reward", row.name());
         assertEquals("You win a battle at a system or sector in which 2 or more of your bounty hunter starships participate (Slave I, Hound's Tooth, IG-2000, Mist Hunter, Punishing One, any version).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

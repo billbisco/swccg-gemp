@@ -1,6 +1,6 @@
 # Proposals: characters, species, factions and professions
 
-New achievements for niche and varied Decipher-era character decks (swccg-guild/work#1673), written to [DESIGN.md](../DESIGN.md): every card cited is in the Premiere - Reflections Gold pool, Virtual cards that do the same thing also count.
+New achievements for niche and varied Decipher-era character decks (ticket 1673), written to [DESIGN.md](../DESIGN.md): every card cited is in the Premiere - Reflections Gold pool, Virtual cards that do the same thing also count.
 
 Reading notes:
 

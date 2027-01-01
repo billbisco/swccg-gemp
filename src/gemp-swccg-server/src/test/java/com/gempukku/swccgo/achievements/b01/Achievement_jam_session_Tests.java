@@ -54,7 +54,7 @@ public class Achievement_jam_session_Tests {
         assertEquals("Jam Session", row.name());
         assertEquals("Your Joh Yowza 'jams' a destiny an opponent just drew.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

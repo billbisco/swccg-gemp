@@ -138,6 +138,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
         }
     }
 
+    public String getPlayerToLoseForce() {
+        return _playerToLoseForce;
+    }
+
     @Override
     public String getText(SwccgGame game) {
         return _playerToLoseForce + " loses " + GuiUtils.formatAsString(_initialAmount) + " Force";
@@ -186,6 +190,18 @@ public class LoseForceEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Satisfies part of the Force loss without a card being lost for it (a card lost satisfies more than 1).
+     * @param game the game
+     * @param amount the amount satisfied
+     */
+    public void satisfyAdditional(SwccgGame game, int amount) {
+        _amountLostSoFar += (int) Math.min(getForceLossRemaining(game), amount);
+        if (_forceDrainState != null) {
+            _forceDrainState.updatePaid(_amountLostSoFar);
+        }
+    }
+
+    /**
      * Gets the amount of Force loss remaining.
      * @param game the game
      * @return the amount of Force loss remaining
@@ -231,6 +247,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
      * @return true if Force loss is complete, otherwise false
      */
     private boolean checkIfComplete(SwccgGame game) {
+        // Someone who went out has no Force left to lose, and the others go on
+        if (game.getGameState().isOut(_playerToLoseForce))
+            return true;
+
         if (_forceLossComplete)
             return true;
 
@@ -241,6 +261,14 @@ public class LoseForceEffect extends AbstractSubActionEffect {
 
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+
+        // Printed text state "must come from Reserve Deck only": no more Force is lost once the Reserve Deck is empty
+        if (isForceDrain() && gameState.getReserveDeckSize(_playerToLoseForce) == 0
+                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY, _playerToLoseForce)) {
+            gameState.sendMessage(_playerToLoseForce + "'s Reserve Deck is empty, so no more Force is lost from the Force drain");
+            _forceLossComplete = true;
+            return true;
+        }
 
         // Get the maximum amount of Force that can be lost
         _maxForceLossAllowed = Integer.MAX_VALUE;
@@ -292,7 +320,7 @@ public class LoseForceEffect extends AbstractSubActionEffect {
             // 0) notify that force loss was initiated
 
             subAction.appendEffect(
-                    new TriggeringResultEffect(subAction, new ForceLossInitiatedResult(subAction, _action.getActionSource(), _initialAmount)));
+                    new TriggeringResultEffect(subAction, new ForceLossInitiatedResult(subAction, _action.getActionSource(), _initialAmount, _playerToLoseForce)));
             if(_forceDrainState != null) {
                 _forceDrainState.updateTotal(_initialAmount);
             }
@@ -481,7 +509,7 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                             final List<PhysicalCard> selectableCards = new LinkedList<PhysicalCard>();
 
                             PhysicalCard topOfReserveDeck = game.getGameState().getTopOfReserveDeck(_playerToLoseForce);
-                            PhysicalCard topOfForcePile = game.getGameState().getTopOfForcePile(_playerToLoseForce);
+                            PhysicalCard topOfForcePile = game.getGameState().getForcePileCardToChooseForLoss(_playerToLoseForce);
 
                             // check if all of the places that force loss "must come from" are empty
                             boolean allowForceLossFromAnywhereAvailable = !((_fromReserveDeckOnly && topOfReserveDeck != null) || (_fromForcePileOnly && topOfForcePile != null) || (_fromHandOnly && !game.getGameState().getHand(_playerToLoseForce).isEmpty()));
@@ -519,13 +547,6 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                             if (topOfForcePile != null && (_fromForcePile || allowForceLossFromAnywhereAvailable))
                                 selectableCards.add(topOfForcePile);
 
-                            // Bill/Gergall: frozen may be lost only when usable Force pile is empty
-                            // Skip FA marker at top of FROZEN_PILE — lose frozen Force beneath
-                            PhysicalCard topOfFrozenPile = game.getGameState().getTopFrozenForce(_playerToLoseForce);
-                            if (topOfFrozenPile != null && topOfForcePile == null
-                                    && (_fromForcePile || allowForceLossFromAnywhereAvailable))
-                                selectableCards.add(topOfFrozenPile);
-
                             PhysicalCard topOfUsedPile = game.getGameState().getTopOfUsedPile(_playerToLoseForce);
                             if (topOfUsedPile != null && (_fromUsedPile || allowForceLossFromAnywhereAvailable))
                                 selectableCards.add(topOfUsedPile);
@@ -547,13 +568,13 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                                     new CardsSelectionDecision("Choose Force to lose", cardsToLose, 1, 1) {
                                         @Override
                                         public void decisionMade(String result) throws DecisionResultInvalidException {
-                                            List<PhysicalCard> cards = getSelectedCardsByResponse(result);
-                                            if (cards.getFirst().getZone() == Zone.HAND)
+                                            PhysicalCard cardToLose = game.getGameState().getForceLostForChosenCard(getSelectedCardsByResponse(result).getFirst());
+                                            if (cardToLose.getZone() == Zone.HAND)
                                                 _cardsLostFromHand++;
                                             if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.DROIDS_SATISFY_FORCE_LOSS_UP_TO_THEIR_FORFEIT_VALUE, _playerToLoseForce)
-                                                    && cards.getFirst().getBlueprint().hasIcon(Icon.DROID) && (_fromHand || _fromUsedPile || _fromForcePile || _fromReserveDeck)) {
+                                                    && cardToLose.getBlueprint().hasIcon(Icon.DROID) && (_fromHand || _fromUsedPile || _fromForcePile || _fromReserveDeck)) {
                                                 //get modifiers to droid forfeit (especially modifiers that set the forfeit value like Septoid droid)
-                                                Float droidForfeit = game.getModifiersQuerying().getForfeit(game.getGameState(), cards.getFirst());
+                                                Float droidForfeit = game.getModifiersQuerying().getForfeit(game.getGameState(), cardToLose);
 
                                                 //if it still isn't defined, treat it as 0
                                                 int forceLossToApply = (int)Math.min(getForceLossRemaining(game), droidForfeit.intValue());
@@ -566,7 +587,7 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                                                 _forceDrainState.updatePaid(_amountLostSoFar);
                                             }
                                             subAction.appendEffect(
-                                                    new LoseOneForceEffect(subAction, cards.getFirst(), _amountLostSoFar, false, isForceDrain(), _stackOn, _stackFaceDown, _asLiberationCard) {
+                                                    new LoseOneForceEffect(subAction, cardToLose, _amountLostSoFar, false, isForceDrain(), _stackOn, _stackFaceDown, _asLiberationCard) {
                                                         @Override
                                                         public boolean isShownIfLostFromHand() {
                                                             return _loseForceEffect.isShownIfLostFromHand();

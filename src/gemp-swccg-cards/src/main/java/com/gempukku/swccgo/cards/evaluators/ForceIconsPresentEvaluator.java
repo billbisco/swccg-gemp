@@ -48,13 +48,13 @@ public class ForceIconsPresentEvaluator extends BaseEvaluator {
 
         int count = 0;
         if (_darkForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.DARK_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, source, location, Icon.DARK_FORCE);
             for (PhysicalCard card : cards) {
                 count += modifiersQuerying.getIconCount(gameState, card, Icon.DARK_FORCE);
             }
         }
         if (_lightForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.LIGHT_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, source, location, Icon.LIGHT_FORCE);
             for (PhysicalCard card : cards) {
                 count += modifiersQuerying.getIconCount(gameState, card, Icon.LIGHT_FORCE);
             }

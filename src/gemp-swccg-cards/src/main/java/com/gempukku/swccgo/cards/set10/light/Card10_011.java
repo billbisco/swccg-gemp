@@ -59,7 +59,9 @@ public class Card10_011 extends AbstractCharacterDevice {
 
     @Override
     protected Filter getGameTextValidToUseDeviceFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.and(Filters.Rebel, Filters.not(Filters.hasArmor));
+        // "Without armor" limits only where the armor may deploy. Once worn, it sets the character's armor = 4 itself,
+        // so repeating that check here would make the armor unusable (and inactive) as soon as it takes effect.
+        return Filters.Rebel;
     }
 
     @Override

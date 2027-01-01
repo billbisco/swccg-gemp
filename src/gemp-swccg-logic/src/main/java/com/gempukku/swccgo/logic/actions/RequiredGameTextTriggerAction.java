@@ -39,6 +39,12 @@ public class RequiredGameTextTriggerAction extends AbstractGameTextAction implem
         _initiationMessage = GameUtils.getCardLink(physicalCard) + " required response is initiated";
     }
 
+    /** With more than two players the same line of a location can be a trigger for several players on its side. */
+    public void setTriggerForPlayer(String playerId) {
+        _triggerIdentifierUsingCardId += "|" + playerId;
+        _triggerIdentifierUsingBlueprintId += "|" + playerId;
+    }
+
     /**
      * Gets an identifier for this trigger action, which is used to tell if the trigger action has already been performed.
      * The identifier by default uses the card id as part of it, so it is unique per card on the table, but it certain cases

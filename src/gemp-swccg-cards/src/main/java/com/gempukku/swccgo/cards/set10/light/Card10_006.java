@@ -40,7 +40,7 @@ import java.util.List;
 public class Card10_006 extends AbstractAlien {
     public Card10_006() {
         super(Side.LIGHT, 3, 3, 3, 3, 5, "Dash Rendar", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
-        setLore("Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.");
+        setLore("Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time.");
         setGameText("Adds 3 to power of anything he pilots. When piloting Outrider, draws one battle destiny if not able to otherwise, and once per battle, may reduce power of one opponent's starship in same battle by power of Outrider for remainder of battle.");
         addPersona(Persona.DASH);
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);

@@ -5,26 +5,22 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.evaluators.MultiplyEvaluator;
 import com.gempukku.swccgo.cards.evaluators.PresentWhereAffectedCardIsAtEvaluator;
+import com.gempukku.swccgo.cards.set2240.dark.Card2240_058;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filters;
-import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.conditions.TrueCondition;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
-import com.gempukku.swccgo.logic.effects.LoseForceTargetingCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
@@ -32,7 +28,6 @@ import com.gempukku.swccgo.logic.modifiers.ImmunityToAttritionChangeModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -48,9 +43,9 @@ public class Card1117_017 extends AbstractObjective {
         super(Side.DARK, 0, Title.Hunt_Down_And_Destroy_The_Jedi, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setFrontOfDoubleSidedCard(true);
         setVirtualSuffix(true);
-        setGameText("Deploy Coruscant system, Imperial City, and A Sith's Plans.  May deploy If The Trace Was Correct.\n" +
-                "For remainder of game, you may not deploy [Episode I] Dark Jedi.  Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.\n" +
-                "While this side up, may take Galen's Fighter into hand from Reserve Deck; reshuffle.  Galen's immunity to attrition is +2 for each Jedi present.\n" +
+        setGameText("Deploy Coruscant system, Imperial City, and A Sith's Plans. May also deploy If The Trace Was Correct.\n" +
+                "For remainder of game, you may not deploy [Episode I] Dark Jedi. Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.\n" +
+                "While this side up, may take Galen's Fighter into hand from Reserve Deck; reshuffle. Galen's immunity to attrition is +2 for each Jedi present.\n" +
                 "Flip this card if Galen or Vader at a battleground site and opponent does not have a unique (•) character of ability > 3 present at a battleground site.");
         addIcons(Icon.SPECIAL_EDITION);
     }
@@ -120,7 +115,7 @@ public class Card1117_017 extends AbstractObjective {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.or(Filters.Galen, Filters.Vader), Filters.at(Filters.battleground_site)))
-                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.at(Filters.battleground_site)))) {
+                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.presentAt(Filters.battleground_site)))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
@@ -132,46 +127,10 @@ public class Card1117_017 extends AbstractObjective {
             actions.add(action);
         }
 
-        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         // Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.
-        if (TriggerConditions.justHitBy(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER))) {
-            PhysicalCard justHitCard = ((HitResult)effectResult).getCardHit();
-
-            if (justHitCard != null) {
-                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-                action.skipInitialMessageAndAnimation();
-                action.setSingletonTrigger(true);
-                action.setActionMsg(null);
-
-                final int permCardIdSelf = self.getPermanentCardId();
-                final int permCardIdHitCharacter = justHitCard.getPermanentCardId();
-                action.appendEffect(new AddUntilEndOfTurnActionProxyEffect(action, new AbstractActionProxy() {
-                    @Override
-                    public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
-                        List<TriggerAction> actions1 = new LinkedList<TriggerAction>();
-
-                        //might need to check for being restored to normal
-
-                        PhysicalCard objective = game.findCardByPermanentId(permCardIdSelf);
-                        PhysicalCard hitCharacter = game.findCardByPermanentId(permCardIdHitCharacter);
-
-                        if (TriggerConditions.leavesTable(game, effectResult, Filters.samePermanentCardId(hitCharacter))) {
-                            // Own action id: the leave-table that loses the Force can also be the table change that flips
-                            // this objective, and two singleton triggers with the same id collapse into one.
-                            RequiredGameTextTriggerAction action1 = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.LEGACY__HUNT_DOWN_V__HIT_CHARACTER_LEAVES_TABLE_LOSE_2_FORCE);
-                            action1.setPerformingPlayer(objective.getOwner());
-                            action1.setSingletonTrigger(true);
-                            action1.setText("Lose 2 Force");
-                            action1.setActionMsg("Lose 2 Force whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table");
-                            action1.appendEffect(new LoseForceTargetingCardEffect(action1, game.getOpponent(objective.getOwner()), 2, hitCharacter));
-                            actions1.add(action1);
-                        }
-                        return actions1;
-                    }
-                }));
-
-                actions.add(action);
-            }
+        RequiredGameTextTriggerAction hitAction = Card2240_058.getHitCharacterLeavesTableTrigger(game, effectResult, self, gameTextSourceCardId);
+        if (hitAction != null) {
+            actions.add(hitAction);
         }
         return actions;
     }

@@ -64,6 +64,7 @@ public class Card9_008 extends AbstractRebel {
                 Filters.and(Filters.exterior_site, Filters.sameOrRelatedSite(self)))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 1 Force");
             // Perform result(s)
             action.appendEffect(

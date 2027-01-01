@@ -21,9 +21,9 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`Lightsabe
 | 5 | `no-match-for-a-sith` (1) **No Match For A Sith** | Your character loses a duel or lightsaber combat to Maul. | [Darth Maul](https://swccg.com/wiki/Darth_Maul) | **Done.** Duel and lightsaber combat (Bill). Near miss: a non-Maul character winning. |
 | 6 | `the-chosen-one` (5) **The Chosen One** | Your Darth Maul's Demise places Maul out of play. | [Darth Maul's Demise](https://swccg.com/wiki/Darth_Maul's_Demise) | **Done.** Destiny 7 places Maul out of play. Destiny 6 leaves him on table and earns nothing. |
 | 7 | `more-powerful-than-you-can-imagine` (1) **More Powerful Than You Can Imagine** | Your Obi-Wan loses an Epic Duel. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Obi-Wan Kenobi](https://swccg.com/wiki/Obi-Wan_Kenobi) | **Done.** Obi-Wan loses. Vader losing earns nothing. |
-| 8 | `full-of-surprises` (5) **Full of Surprises** | You win an Epic Duel against Vader. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Darth Vader](https://swccg.com/wiki/Darth_Vader) | **Done.** Vader loses. Obi-Wan losing earns nothing. |
-| 9 | `now-i-am-the-master` (3) **Now I Am the Master** | You win an Epic Duel against Obi-Wan. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Obi-Wan Kenobi](https://swccg.com/wiki/Obi-Wan_Kenobi) | **Done.** Obi-Wan loses. Vader losing earns nothing. |
-| 10 | `obi-wan-has-taught-you-well` (1) **Obi-Wan Has Taught You Well** | Your Vader loses an Epic Duel. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Darth Vader](https://swccg.com/wiki/Darth_Vader) | **Done.** Vader loses. Obi-Wan losing earns nothing. |
+| 8 | `full-of-surprises` (3) **Full of Surprises** | You win a duel against Vader. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Darth Vader](https://swccg.com/wiki/Darth_Vader) | **Done.** Vader loses. Obi-Wan losing earns nothing. |
+| 9 | `now-i-am-the-master` (3) **Now I Am the Master** | You win a duel against Obi-Wan. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Obi-Wan Kenobi](https://swccg.com/wiki/Obi-Wan_Kenobi) | **Done.** Obi-Wan loses. Vader losing earns nothing. |
+| 10 | `obi-wan-has-taught-you-well` (1) **Obi-Wan Has Taught You Well** | Your Vader loses a duel. | [Epic Duel](https://swccg.com/wiki/Epic_Duel), [Darth Vader](https://swccg.com/wiki/Darth_Vader) | **Done.** Vader loses. Obi-Wan losing earns nothing. |
 
 ## What the real-card tests found
 
@@ -35,3 +35,5 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`Lightsabe
 2. **Maul: both.** Maul Strikes and No Match For A Sith count a duel **or lightsaber combat**. Wording is now "Your Maul
    wins a duel or lightsaber combat." / "Your character loses a duel or lightsaber combat to Maul." Catalog, code and
    wiki all updated.
+
+Changed by Bill 21 Dec: Full of Surprises, Now I Am the Master and Obi-Wan Has Taught You Well count any duel, the Epic Duel included (Full of Surprises 5 -> 3 points). New tests: [The Circle Is Now Complete](https://swccg.com/wiki/The_Circle_Is_Now_Complete) (1_271) plain duel, Vader beats Obi-Wan; [Take Your Father's Place](https://swccg.com/wiki/Bring_Him_Before_Me_/_Take_Your_Father%27s_Place) Luke/Vader duel, Luke wins (Vader winning is the near miss). More Powerful Than You Can Imagine and It Is Your Destiny keep "Epic Duel".

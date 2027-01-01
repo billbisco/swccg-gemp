@@ -1,6 +1,7 @@
 file	group	cond-decision	assert-message	icon-one-by-one	no-stats-check	try-catch	sleep	issue-ref	pass-ladder	diagnostic-throw	rig-modifier	set-owner	single-test
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/AccentedDisplayTitleTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/CardInfoTargetedBy_Tests.java	no set folder												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/DeployFromHandTicket1703Tests.java	no set folder	90,125						15					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/ErrataPlayFixesTests.java	no set folder	83,121,141,180,264,268,308,310	138,260	154,155		57,186		23		56,61			
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB03Tests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB05VersionsTests.java	no set folder												
@@ -33,7 +34,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB31Vers
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB32VersionsTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB33VersionsTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB34VersionsTests.java	no set folder		48										
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB35TwoBasePrintingsTests.java	no set folder			106,161,162,163,164,165,166,167,169,170		136							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB35TwoBasePrintingsTests.java	no set folder			107,162,163,164,165,166,167,168,170,171		137							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB36VersionsTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB37VersionsTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/LegacyBatchB38VersionsTests.java	no set folder												
@@ -56,6 +57,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/PcErrataBareCardsT
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/PrintedWeaponTextStatesGameplayTests.java	no set folder	215,223											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/PrintedWeaponTextStatesTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/ShieldsNoPlayLimitTests.java	no set folder	47,51						16					
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/StartingEffectStackChoiceTests.java	no set folder							15,17					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/VirtualImageWordingTests.java	no set folder			465,466									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/legacy/LegacyMayPlayInterruptAsTests.java	no set folder												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/legacy/LegacySearchNotFoundTests.java	no set folder	96,99											
@@ -142,6 +144,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1/light/Card_1_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1/light/Card_1_146_Tests.java	Decipher (1-1xx)			74,75,76,77	1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1/light/Card_1_39_Tests.java	Decipher (1-1xx)		240,266,333,356,362,416,450,473,516,544,548,568,571,578,601,629,655,676,730,751,780,819,846,889,922,927,982,984,986,987,1023,1025,1032,1041,1045,1109,1111,1113,1115,1116,1174,1180,1242,1371,1430										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1/light/Card_1_75_Tests.java	Decipher (1-1xx)	936,942,982,987,1028,1034,1249,1255	150,170,207,213,214,238,242,243,268,275,305,307,310,331,333,335,347,372,396,397,398,399,400,433,439,441,464,465,467,471,475,496,497,499,503,507,532,533,535,536,538,543,547,619,627,714,715,716,728,733,794,799,803,826,831,836,863,868,873,878,879,903,910,915,916,995,1039,1040,1292,1293,1294,1372,1374,1483										
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set10/light/Card_10_011_Tests.java	Decipher (1-1xx)	159		50	1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set101/light/Card_101_003_Tests.java	Decipher (1-1xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set102/dark/Card_102_008_Tests.java	Decipher (1-1xx)										102,141		
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set105/dark/Card_105_004_Tests.java	Decipher (1-1xx)												
@@ -149,6 +152,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set105/light/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set106/Card_106_TextStates_Tests.java	Decipher (1-1xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set109/dark/Card_109_007_Tests.java	Decipher (1-1xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set11/dark/Card_11_060_Tests.java	Decipher (1-1xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set11/dark/Card_11_080_Tests.java	Decipher (1-1xx)	68,141	98		1			21					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set11/dark/Card_11_084_Tests.java	Decipher (1-1xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set11/light/Card_11_019_Tests.java	Decipher (1-1xx)		93,103,141										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set110/dark/Card_110_005_Tests.java	Decipher (1-1xx)							433	129,190,244,266,321,343,389,419,460,485,497				
@@ -613,8 +617,11 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_031_Tests.java	our Virtual Original (11xx)												1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_032_Tests.java	our Virtual Original (11xx)			98									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_033_Tests.java	our Virtual Original (11xx)	166											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_034_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_035_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_036_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_037_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_038_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_039_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_040_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/dark/Card_1112_041_Tests.java	our Virtual Original (11xx)												1
@@ -643,15 +650,24 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1112/light/Card_1112_021_Tests.java	our Virtual Original (11xx)												1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_013_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_014_Tests.java	our Virtual Original (11xx)			73,74									
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_015_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_016_Tests.java	our Virtual Original (11xx)	92,96											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_017_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_018_Tests.java	our Virtual Original (11xx)	45			1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_019_Tests.java	our Virtual Original (11xx)			95,96									
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_021_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_022_Tests.java	our Virtual Original (11xx)	45			1								
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_023_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_024_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/dark/Card_1113_025_Tests.java	our Virtual Original (11xx)	95,147,184,202,206,218,222,226,241	142,179										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_002_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_003_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_004_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_005_Tests.java	our Virtual Original (11xx)	94,135,172,190,194,206,210,214,229	130,167										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_006_Tests.java	our Virtual Original (11xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_007_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_008_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_009_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_010_Tests.java	our Virtual Original (11xx)	92,96											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_011_Tests.java	our Virtual Original (11xx)			72,73									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1113/light/Card_1113_012_Tests.java	our Virtual Original (11xx)												
@@ -660,17 +676,29 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_018_Tests.java	our Virtual Original (11xx)	127,131,150,154											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_019_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_020_Tests.java	our Virtual Original (11xx)												1
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_021_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_022_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_023_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_024_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_025_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_026_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_028_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_029_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_030_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_031_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_032_Tests.java	our Virtual Original (11xx)	109,136,142											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/dark/Card_1114_033_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_001_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_003_Tests.java	our Virtual Original (11xx)	204,213,274											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_004_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_005_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_006_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_008_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_009_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_012_Tests.java	our Virtual Original (11xx)	115											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_013_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_014_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1114/light/Card_1114_015_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_037_Tests.java	our Virtual Original (11xx)	78											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_039_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_040_Tests.java	our Virtual Original (11xx)				1								1
@@ -680,20 +708,33 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_044_Tests.java	our Virtual Original (11xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_045_Tests.java	our Virtual Original (11xx)	136				120							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_046_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_047_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_048_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_049_Tests.java	our Virtual Original (11xx)	128,165,282,286,294,299											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_051_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_053_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_054_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_055_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_056_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_057_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_058_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_059_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_060_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_061_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_065_Tests.java	our Virtual Original (11xx)			68,69									
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_066_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_067_Integration_Tests.java	our Virtual Original (11xx)				1								
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/dark/Card_1115_067_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_002_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_003_Tests.java	our Virtual Original (11xx)					191							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_004_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_005_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_006_Tests.java	our Virtual Original (11xx)	135,192,210,238,260,263,272,275											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_008_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_010_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_011_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_013_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_014_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_015_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_016_Tests.java	our Virtual Original (11xx)	177				161							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_017_Tests.java	our Virtual Original (11xx)	150,220				134,204							
@@ -715,20 +756,83 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_034_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_035_Tests.java	our Virtual Original (11xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1115/light/Card_1115_036_Tests.java	our Virtual Original (11xx)				1								1
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_040_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_042_Tests.java	our Virtual Original (11xx)		145										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_043_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_044_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_045_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_046_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_047_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_048_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_049_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_050_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_051_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_052_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_053_Tests.java	our Virtual Original (11xx)			88,89		209							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_054_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_055_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_056_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_057_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_058_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_060_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_061_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_062_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_063_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_065_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_067_Tests.java	our Virtual Original (11xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/dark/Card_1116_068_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_001_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_002_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_003_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_004_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_005_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_006_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_007_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_008_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_009_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_010_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_011_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_012_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_014_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_015_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_016_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_017_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_018_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_019_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_020_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_021_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_022_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_023_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_024_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_025_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_026_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_027_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_028_Tests.java	our Virtual Original (11xx)	360,365,369,373,377,381,385											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_029_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_030_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_033_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_034_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_035_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_036_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_038_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1116/light/Card_1116_039_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_012_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_013_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_014_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_015_Tests.java	our Virtual Original (11xx)				1								
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_017_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_018_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_019_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_020_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/dark/Card_1117_021_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_001_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_002_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_003_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_004_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_005_Tests.java	our Virtual Original (11xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_007_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_009_Tests.java	our Virtual Original (11xx)	89,93											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1117/light/Card_1117_010_Tests.java	our Virtual Original (11xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set112/dark/Card_112_013_Tests.java	Decipher (1-1xx)	166,317,344,349,354,358	313										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set112/dark/Card_112_018_Tests.java	Decipher (1-1xx)	62			1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set112/light/Card_112_001_Tests.java	Decipher (1-1xx)	40,43,46,52,56,60,64	136,137	108	1			19,113					
@@ -741,7 +845,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/dark/Card_1200_015_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/dark/Card_1200_016_Tests.java	our Virtual Legacy (12xx/22xx)	128,132,151,155											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_007_Tests.java	our Virtual Legacy (12xx/22xx)												
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_008_Tests.java	our Virtual Legacy (12xx/22xx)	118											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_008_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_010_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_011_Tests.java	our Virtual Legacy (12xx/22xx)	217,221,239,243											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1200/light/Card_1200_012_Tests.java	our Virtual Legacy (12xx/22xx)	211,215											
@@ -902,6 +1006,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1210/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1210/light/Card_1210_172_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1210/light/Card_1210_173_Tests.java	our Virtual Legacy (12xx/22xx)	91,132,135,174,178,182,186,212,217		69,70									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1210/light/Card_1210_174_Tests.java	our Virtual Legacy (12xx/22xx)	159,163		73,74									
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1210/light/Card_1210_175_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1220/dark/Card_1220_001_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1220/dark/Card_1220_002_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1220/dark/Card_1220_004_Tests.java	our Virtual Legacy (12xx/22xx)												
@@ -1151,6 +1256,8 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card_1230_116_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card_1230_117_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card_1230_118_Tests.java	our Virtual Legacy (12xx/22xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card_1230_119_Tests.java	our Virtual Legacy (12xx/22xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1230/light/Card_1230_120_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_004_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_005_Tests.java	our Virtual Legacy (12xx/22xx)	170											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_006_Tests.java	our Virtual Legacy (12xx/22xx)	180,181	188										
@@ -1174,12 +1281,12 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_035_Tests.java	our Virtual Legacy (12xx/22xx)									165			
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_036_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_037_Tests.java	our Virtual Legacy (12xx/22xx)	59,60,61,62,63,185	228,236							232,347			
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_040_Tests.java	our Virtual Legacy (12xx/22xx)	127,133		63,64	1								
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_040_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_041_Tests.java	our Virtual Legacy (12xx/22xx)	258											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_042_Tests.java	our Virtual Legacy (12xx/22xx)	43											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_043_Tests.java	our Virtual Legacy (12xx/22xx)	138,148,150	145										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_044_Tests.java	our Virtual Legacy (12xx/22xx)	86,230,281,283								203,206,289			
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_045_Tests.java	our Virtual Legacy (12xx/22xx)	87											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_045_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_047_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_048_Tests.java	our Virtual Legacy (12xx/22xx)	321,322,392	202							329			
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1240/dark/Card_1240_049_Tests.java	our Virtual Legacy (12xx/22xx)			44,45									
@@ -1295,7 +1402,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1250/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1250/light/Card_1250_082_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1250/light/Card_1250_084_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1250/light/Card_1250_086_Tests.java	our Virtual Legacy (12xx/22xx)	155											
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/LegacyInsertPodraceShieldTests.java	our Virtual Legacy (12xx/22xx)		177,226			138							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/LegacyInsertPodraceShieldTests.java	our Virtual Legacy (12xx/22xx)		165,214										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_001_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_002_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_003_Tests.java	our Virtual Legacy (12xx/22xx)		98,101										
@@ -1313,8 +1420,8 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_016_Tests.java	our Virtual Legacy (12xx/22xx)	87,90,93	119,122,126,128,136,189								153,157,172,188,192		
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_018_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_019_Tests.java	our Virtual Legacy (12xx/22xx)												
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_021_Tests.java	our Virtual Legacy (12xx/22xx)					77							
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_022_Tests.java	our Virtual Legacy (12xx/22xx)			242,257		86							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_021_Tests.java	our Virtual Legacy (12xx/22xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_022_Tests.java	our Virtual Legacy (12xx/22xx)			224,239									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_024_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_025_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_027_Tests.java	our Virtual Legacy (12xx/22xx)				1								
@@ -1326,7 +1433,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_033_Tests.java	our Virtual Legacy (12xx/22xx)	371,403,405	183,184,279			337							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_034_MasterListTests.java	our Virtual Legacy (12xx/22xx)	74	64,83,215,219,223,278		1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_034_Tests.java	our Virtual Legacy (12xx/22xx)	90	80,99,144,189,193,197										
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_035_Tests.java	our Virtual Legacy (12xx/22xx)	147											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_035_Tests.java	our Virtual Legacy (12xx/22xx)	164						31,115					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_036_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_037_Tests.java	our Virtual Legacy (12xx/22xx)			104									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/dark/Card_1261_038_Tests.java	our Virtual Legacy (12xx/22xx)	115,117	142	83,84,85									
@@ -1351,16 +1458,16 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_063_Tests.java	our Virtual Legacy (12xx/22xx)	64,81,98											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_065_Tests.java	our Virtual Legacy (12xx/22xx)		46										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_066_Tests.java	our Virtual Legacy (12xx/22xx)	140											
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_067_Tests.java	our Virtual Legacy (12xx/22xx)	104,105				197							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_067_Tests.java	our Virtual Legacy (12xx/22xx)	104,105						162					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_068_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_069_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_070_Tests.java	our Virtual Legacy (12xx/22xx)	103											
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_072_Tests.java	our Virtual Legacy (12xx/22xx)			265,280		108							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_072_Tests.java	our Virtual Legacy (12xx/22xx)			247,262									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_073_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_074_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_075_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_076_Tests.java	our Virtual Legacy (12xx/22xx)												
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_077_Tests.java	our Virtual Legacy (12xx/22xx)					123							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_077_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_078_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_079_Tests.java	our Virtual Legacy (12xx/22xx)	129,130											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1261/light/Card_1261_080_Tests.java	our Virtual Legacy (12xx/22xx)		43										
@@ -1479,6 +1586,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_006_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_007_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_008_Tests.java	our Virtual Legacy (12xx/22xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_009_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_010_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_011_Tests.java	our Virtual Legacy (12xx/22xx)			78,79									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/dark/Card_1272_012_Tests.java	our Virtual Legacy (12xx/22xx)			76,77									
@@ -1488,6 +1596,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_017_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_018_Tests.java	our Virtual Legacy (12xx/22xx)			171,172									
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_020_Tests.java	our Virtual Legacy (12xx/22xx)												
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_021_Tests.java	our Virtual Legacy (12xx/22xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_022_Tests.java	our Virtual Legacy (12xx/22xx)	275,287,289,327											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_023_Tests.java	our Virtual Legacy (12xx/22xx)		100,102										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set1272/light/Card_1272_024_Tests.java	our Virtual Legacy (12xx/22xx)												
@@ -2029,7 +2138,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_021_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_022_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_027_Tests.java	our Virtual Legacy (12xx/22xx)				1								
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_031_Tests.java	our Virtual Legacy (12xx/22xx)				1	90							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_031_Tests.java	our Virtual Legacy (12xx/22xx)				1			44,89					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_036_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_037_Tests.java	our Virtual Legacy (12xx/22xx)	53,54,55,56,57,116			1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_040_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
@@ -2041,7 +2150,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_1037_Tests.java	our Virtual Legacy (12xx/22xx)	59,60,61,62,63,210	253,261							257,372			
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_1058_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/dark/Card_2240_1064_Tests.java	our Virtual Legacy (12xx/22xx)				1								
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/light/Card_2240_078_Tests.java	our Virtual Legacy (12xx/22xx)				1	90							
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/light/Card_2240_078_Tests.java	our Virtual Legacy (12xx/22xx)				1			44,89					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/light/Card_2240_086_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/light/Card_2240_092_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2240/light/Card_2240_101_Tests.java	our Virtual Legacy (12xx/22xx)				1								
@@ -2088,7 +2197,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_050_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_056_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_1034_Tests.java	our Virtual Legacy (12xx/22xx)	93	83,102,234,238,242,297										
-src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_1035_Tests.java	our Virtual Legacy (12xx/22xx)	148,237	241										
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_1035_Tests.java	our Virtual Legacy (12xx/22xx)	165,254	258					32,116					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_1042_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_1046_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2261/dark/Card_2261_2034_Tests.java	our Virtual Legacy (12xx/22xx)	91	81,100,145,205,209,213,268										
@@ -2122,6 +2231,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2263/dark/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2263/dark/Card_2263_021_Tests.java	our Virtual Legacy (12xx/22xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set227/dark/Card_227_009_Tests.java	PC Virtual (2xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set227/dark/Card_227_015_Tests.java	PC Virtual (2xx)				1								1
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set227/light/Card_227_026_Tests.java	PC Virtual (2xx)				1								1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2271/dark/Card_2271_001_Tests.java	our Virtual Legacy (12xx/22xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2271/dark/Card_2271_002_Tests.java	our Virtual Legacy (12xx/22xx)		55		1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set2271/dark/Card_2271_005_Tests.java	our Virtual Legacy (12xx/22xx)				1								
@@ -2326,6 +2436,8 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set601/light/Card_
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set601/light/Card_601_250_Tests.java	PC other (3xx-7xx)												
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/SpecialEditionTextStatesTests.java	Decipher (1-1xx)	132,171,271,297,350,352,354,356	280,295,395										
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_181_Tests.java	Decipher (1-1xx)	100											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_190_Tests.java	Decipher (1-1xx)	81											
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_215_Tests.java	Decipher (1-1xx)		78		1			19					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_226_Tests.java	Decipher (1-1xx)	73,92											
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_234_Tests.java	Decipher (1-1xx)		95,136		1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set7/dark/Card_7_241_TextStates_Tests.java	Decipher (1-1xx)				1								
@@ -2353,6 +2465,7 @@ src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_1
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_138_Tests.java	Decipher (1-1xx)	158									259		
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_144_Tests.java	Decipher (1-1xx)	127,141,144	207			278							
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_150_TextStates_Tests.java	Decipher (1-1xx)				1								
+src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_151_Tests.java	Decipher (1-1xx)		119,121,123,125,127,129					24					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_161_Tests.java	Decipher (1-1xx)	78	90	51,52,53	1			18,63					
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/dark/Card_8_172_TextStates_Tests.java	Decipher (1-1xx)				1								
 src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/set8/light/Card_8_006_TextStates_Tests.java	Decipher (1-1xx)				1								

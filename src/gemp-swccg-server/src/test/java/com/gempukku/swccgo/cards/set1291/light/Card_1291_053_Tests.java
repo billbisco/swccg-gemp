@@ -329,4 +329,16 @@ public class Card_1291_053_Tests {
         assertFalse(lsMayPlay(scn, more, "Cancel"));
         assertEquals(Zone.HAND, more.getZone());
     }
+
+    @Test
+    public void ThisIsMoreLikeItVDeploysNoScoundrelEffectWithoutAScoundrel() {
+        var scn = GetScenario();
+        var more = scn.GetLSCard("more");
+
+        scn.StartGame();
+        setupLuckStacked(scn, scn.GetLSCard("luck"), scn.GetLSCard("bravado"), scn.GetLSCard("charm"), scn.GetLSCard("ingenuity"));
+        scn.MoveCardsToLSHand(more);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(lsMayPlay(scn, more, "Scoundrel's Luck"));
+    }
 }

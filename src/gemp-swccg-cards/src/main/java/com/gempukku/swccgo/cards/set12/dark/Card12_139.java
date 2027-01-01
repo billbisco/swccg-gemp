@@ -40,7 +40,7 @@ public class Card12_139 extends AbstractNormalEffect {
     public Card12_139() {
         super(Side.DARK, 7, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.The_Phantom_Menace, Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.R);
         setLore("Mysterious hologram that communicates with the Trade Federation, directing their blockade of Naboo. 'This is getting out of hand. Now there are two of them!'");
-        setGameText("Deploy on table. Once per turn, if Maul on table, may deploy a Neimoidian from Reserve Deck; reshuffle. While present with opponent's Jedi, Maul is defense value +2 and immune to attrition. If Maul just lost, place Effect in Used Pile. (Immune to Alter.)");
+        setGameText("Deploy on table. Once per turn, if Maul on table, may deploy a Neimoidian from Reserve Deck; reshuffle. While present with an opponent's Jedi, Maul is defense value +2 and immune to attrition. If Maul just lost, place Effect in Used Pile. (Immune to Alter.)");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeyword(Keyword.HOLOGRAM);
         addImmuneToCardTitle(Title.Alter);

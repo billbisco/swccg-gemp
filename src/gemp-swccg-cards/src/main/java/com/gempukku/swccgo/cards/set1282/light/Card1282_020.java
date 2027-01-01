@@ -45,7 +45,7 @@ public class Card1282_020 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("In unfamiliar and potentially hostile territory, Qui-Gon knew that success would require patience and caution.");
         setGameText("Deploy on The Hyperdrive Generator's Gone; treat \"4\" on it as \"2.\" Your Force generation at City Outskirts is +1. May deploy systems regardless of your Objective deployment restrictions. Once per game, may ▼ Qui-Gon or Obi-Wan (and/or their matching weapon). (Immune to Alter.)");
-        addIcons(Icon.EPISODE_I, Icon.SETUP);
+        addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.SETUP);
         addImmuneToCardTitle(Title.Alter);
     }
 

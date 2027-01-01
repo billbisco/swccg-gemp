@@ -56,6 +56,20 @@ final class B04Table {
         assertTrue(card.getZone().isInPlay());
     }
 
+    /**
+     * Light's next deploy phase: Light deploys {@code captive} (a card that deploys only as an escorted captive, such
+     * as Princess Leia Organa, which deploys free) from hand as the captive of Dark's {@code escort}.
+     */
+    static void lightDeploysAsCaptive(VirtualTableScenario scn, PhysicalCardImpl captive, PhysicalCardImpl escort) {
+        scn.MoveCardsToLSHand(captive);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(captive);
+        scn.LSChooseCard(escort);
+        scn.PassAllResponses();
+        assertTrue(captive.isCaptive());
+        assertEquals(escort, captive.getAttachedTo());
+    }
+
     /** Dark deploys {@code card} from hand to {@code where} in its first deploy phase, with {@code force} Force. */
     static void darkDeploys(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl where, int force) {
         scn.MoveCardsToDSHand(card);

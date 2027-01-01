@@ -62,7 +62,8 @@ public class Card601_161 extends AbstractRepublic {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<>();
 
         // Check condition(s)
-        if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId))
+        if ((TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId))
+                || TriggerConditions.isDuelDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId)))
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattleWith(game, self, Filters.Dark_Jedi)
                 && GameConditions.canCancelDestiny(game, playerId)
@@ -74,7 +75,7 @@ public class Card601_161 extends AbstractRepublic {
             action.appendUsage(
                     new OncePerBattleEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.allowResponses("Cancel opponent's destiny",
                     new RespondableCancelDestinyEffect(action, game));
@@ -82,7 +83,7 @@ public class Card601_161 extends AbstractRepublic {
             actions.add(action);
         }
 
-        if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId))
+        if (TriggerConditions.isDuelDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId))
                 && GameConditions.isOncePerDuel(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isDuringDuelWithParticipant(game, self)
                 && GameConditions.isDuringDuelWithParticipant(game, Filters.Dark_Jedi)
@@ -95,7 +96,7 @@ public class Card601_161 extends AbstractRepublic {
             action.appendUsage(
                     new OncePerDuelEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.allowResponses("Cancel opponent's destiny",
                     new RespondableCancelDestinyEffect(action, game));

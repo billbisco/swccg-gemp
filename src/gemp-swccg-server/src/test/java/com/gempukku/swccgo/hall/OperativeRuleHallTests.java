@@ -43,11 +43,18 @@ public class OperativeRuleHallTests {
             var row = mockingDetails(visitor).getInvocations().stream()
                     .filter(i -> i.getMethod().getName().equals("visitTable")).findFirst().orElseThrow();
             assertEquals(enabled ? "" : "Rules: no operative rule", row.getArgument(20));
-            s.hallServer.joinTableAsPlayer(row.getArgument(0), joiner, "dark", false, null);
+            String tableId = row.getArgument(0), before = s.hallServer.getRulesSummary(tableId, null);
+            s.hallServer.joinTableAsPlayer(tableId, joiner, "dark", false, null);
             var game = s.swccgoServer.getGameById(table.getStartedGameId());
             assertNotNull(game);
             assertEquals(enabled, game.getGameState().isOperativeRuleEnabled());
             assertEquals(table.getGameSetup(), game.getGameSetup());
+            assertEquals("the hall shows before joining what the game and its replay keep", game.getGameRulesSummary(), before);
+            assertNull(s.hallServer.getRulesSummary("no such table", null));
+            // the game keeps the rules it was made with, also in the hall's list
+            game.setGameSetup(game.getGameSetup().with(GameOptions.OPERATIVE_RULE, String.valueOf(!enabled)));
+            assertEquals(before, game.getGameRulesSummary());
+            assertEquals(before, s.hallServer.getRulesSummary(tableId, null));
             var summary = JsonParser.parseString(game.getGameRulesSummary()).getAsJsonObject();
             assertEquals("Open", summary.get("format").getAsString());
             assertEquals(enabled ? "On (default)" : "Off",

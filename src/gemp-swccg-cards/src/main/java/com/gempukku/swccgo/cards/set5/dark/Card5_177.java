@@ -15,8 +15,8 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
-import com.gempukku.swccgo.logic.modifiers.MayDeployAsReactModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployWithPilotOrDriverAsReactModifier;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -50,7 +50,7 @@ public class Card5_177 extends AbstractStarfighter {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsReactModifier(self));
+        modifiers.add(new MayDeployWithPilotOrDriverAsReactModifier(self, Filters.pilot));
         return modifiers;
     }
 

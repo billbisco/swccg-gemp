@@ -13,10 +13,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.InitiateBattleAction;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromVoidInLostPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
+import com.gempukku.swccgo.logic.effects.StackActionEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
@@ -54,33 +57,40 @@ public class Card601_258 extends AbstractUsedOrStartingInterrupt {
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.BATTLE)
             && !GameConditions.isDuringBattle(game)) {
 
-            Collection<PhysicalCard> locations = Filters.filterTopLocationsOnTable(game, Filters.location);
             Collection<PhysicalCard> possibleBattleLocations = new LinkedList<>();
-
-            for(PhysicalCard card: locations) {
-                if (GameConditions.canInitiateBattleAtLocation(playerId, game, card, true))
-                    possibleBattleLocations.add(card);
+            for (PhysicalCard location : Filters.filterTopLocationsOnTable(game, Filters.location)) {
+                if (GameConditions.canInitiateBattleAtLocationForFreeByCard(playerId, game, location))
+                    possibleBattleLocations.add(location);
             }
+            if (possibleBattleLocations.isEmpty())
+                return actions;
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
-            action.setText("Target a location");
-            // Allow response(s)
-            action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target a location to make battles free for remainder of turn", Filters.in(possibleBattleLocations)) {
-                @Override
-                protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
-                    action.allowResponses("Target a location to make battles free there for remainder of turn",
-                            new RespondablePlayCardEffect(action) {
-                                @Override
-                                protected void performActionResults(Action targetingAction) {
-                                    // Perform result(s)
-                                    final PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
-                                    action.appendEffect(
-                                            new AddUntilEndOfTurnModifierEffect(action, new InitiateBattlesForFreeModifier(self, finalTarget, playerId), "makes battles free here"));
-                                }
-                            }
-                    );
-                }
-            });
+            action.setText("Initiate a battle for free");
+            // Choose target(s)
+            action.appendTargeting(
+                    new TargetCardOnTableEffect(action, playerId, "Choose location to initiate a battle for free", Filters.in(possibleBattleLocations)) {
+                        @Override
+                        protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
+                            action.addAnimationGroup(targetedCard);
+                            // Allow response(s)
+                            action.allowResponses("Initiate a battle for free at " + GameUtils.getCardLink(targetedCard),
+                                    new RespondablePlayCardEffect(action) {
+                                        @Override
+                                        protected void performActionResults(Action targetingAction) {
+                                            PhysicalCard location = action.getPrimaryTargetCard(targetGroupId);
+                                            // Perform result(s)
+                                            action.appendEffect(
+                                                    new AddUntilEndOfTurnModifierEffect(action,
+                                                            new InitiateBattlesForFreeModifier(self, location, playerId), null));
+                                            action.appendEffect(
+                                                    new StackActionEffect(action, new InitiateBattleAction(playerId, location, true)));
+                                        }
+                                    }
+                            );
+                        }
+                    }
+            );
             return Collections.singletonList(action);
         }
         return actions;

@@ -40,7 +40,12 @@ import java.util.List;
  */
 public class Card1220_064 extends AbstractUsedOrLostInterrupt {
     public Card1220_064() {
-        super(Side.DARK, 4, Title.Release_Your_Anger, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_064(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, Title.Release_Your_Anger, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Only your hatred can destroy me.'");
         setGameText("Destiny +2 when drawn for lightsaber combat or weapon destiny. USED: Take Your Powers Are Weak, Old Man into hand from Reserve Deck; reshuffle. LOST: If you just lost a character armed with a non-[Permanent Weapon] lightsaber, lose 1 Force to take that character (or lightsaber) into hand.");
@@ -79,7 +84,7 @@ public class Card1220_064 extends AbstractUsedOrLostInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         Filter nonPermanentLightsaber = Filters.and(Filters.lightsaber, Filters.not(Icon.PERMANENT_WEAPON));
         if (TriggerConditions.justLostFromAttachedTo(game, effectResult, nonPermanentLightsaber, Filters.and(Filters.your(self), Filters.character))
-                && GameConditions.canUseForce(game, playerId, 1)) {
+                && Filters.inLostPile(playerId).accepts(game, ((LostFromTableResult) effectResult).getFromAttachedTo())) {
             final PhysicalCard saber = ((LostFromTableResult) effectResult).getCard();
             final PhysicalCard character = ((LostFromTableResult) effectResult).getFromAttachedTo();
             Filter takeFilter = Filters.or(saber, character);

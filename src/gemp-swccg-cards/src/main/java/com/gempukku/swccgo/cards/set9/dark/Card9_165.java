@@ -18,9 +18,9 @@ import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
-import com.gempukku.swccgo.logic.modifiers.MayDeployAsReactToBattleForFreeModifier;
-import com.gempukku.swccgo.logic.modifiers.MayDeployAsReactToBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployWithPilotOrDriverAsReactForFreeModifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployWithPilotOrDriverAsReactToTargetModifier;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -50,8 +50,9 @@ public class Card9_165 extends AbstractStarfighter {
         Condition yourSaberSquadronTieDefendingBattle = new DuringBattleWithParticipantCondition(Filters.and(Filters.your(self), Filters.TIE, Filters.Saber_Squadron, reactToBattleTIEFilter()));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsReactToBattleModifier(self, new AndCondition(yourTieDefendingBattle, new NotCondition(yourSaberSquadronTieDefendingBattle))));
-        modifiers.add(new MayDeployAsReactToBattleForFreeModifier(self, yourSaberSquadronTieDefendingBattle));
+        modifiers.add(new MayDeployWithPilotOrDriverAsReactToTargetModifier(self, new AndCondition(yourTieDefendingBattle, new NotCondition(yourSaberSquadronTieDefendingBattle)),
+                Filters.pilot, Filters.any, 0));
+        modifiers.add(new MayDeployWithPilotOrDriverAsReactForFreeModifier(self, yourSaberSquadronTieDefendingBattle, Filters.pilot));
         return modifiers;
     }
 

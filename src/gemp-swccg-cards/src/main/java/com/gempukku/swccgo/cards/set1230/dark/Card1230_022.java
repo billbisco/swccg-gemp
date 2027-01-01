@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1230.dark;
 
+import com.gempukku.swccgo.cards.set1108.dark.Card1108_026;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -21,18 +22,15 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.CaptureCharacterOnTableEffect;
-import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.RestoreCardToNormalEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.effects.RetrieveCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.UsedInterruptModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToForfeitCardFromTableResult;
-import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -115,14 +113,8 @@ public class Card1230_022 extends AbstractNormalEffect {
             actions.add(capture);
         }
 
-        if (effectResult instanceof DeliveredCaptiveToPrisonResult
-                && playerId.equals(effectResult.getPerformingPlayerId())) {
-            final OptionalGameTextTriggerAction collect = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            collect.setText("Place out of play to take retrieved card into hand");
-            collect.appendCost(
-                    new PlaceCardOutOfPlayFromTableEffect(collect, self));
-            collect.appendEffect(
-                    new RetrieveCardIntoHandEffect(collect, playerId));
+        OptionalGameTextTriggerAction collect = Card1108_026.getCollectedBountyAction(playerId, game, effectResult, self, gameTextSourceCardId);
+        if (collect != null) {
             actions.add(collect);
         }
 

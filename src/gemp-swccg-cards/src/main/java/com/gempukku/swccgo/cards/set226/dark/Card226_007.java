@@ -38,7 +38,7 @@ public class Card226_007 extends AbstractNormalEffect {
     public Card226_007() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Information_Exchange, Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("'Chisa nyooda ishaley. Kun Jabba neguda len malta.' 'Ikkit ui! Yobbit, yobbit. Nelan tui ke bada.'");
-        setGameText("Deploy on table. Black Sun agents are defense value +1 and forfeit +1. Once per turn, if you just deployed an information broker, may exchange the top card of Force Pile with any one card in hand. [Reflections II] Emperor deploys -1 and moves for free. [Immune to Alter.]");
+        setGameText("Deploy on table. Black Sun agents are forfeit and defense value +1. Once per turn, if you just deployed an information broker, may exchange the top card of Force Pile with any one card in hand. [Reflections II] Emperor deploys -1 and moves for free. [Immune to Alter.]");
         addIcons(Icon.JABBAS_PALACE, Icon.REFLECTIONS_II, Icon.VIRTUAL_SET_26);
         setVirtualSuffix(true);
         addImmuneToCardTitle(Title.Alter);

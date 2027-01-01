@@ -36,7 +36,7 @@ public class Achievement_taxation_Tests {
         assertEquals("Taxation", row.name());
         assertEquals("You have 2 or more tax collectors on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

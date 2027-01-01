@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.InsteadOfFiringWeaponEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
@@ -51,6 +52,7 @@ public class Card1282_023 extends AbstractUsedInterrupt {
         super(Side.LIGHT, 3, "A Step Backward & Higher Ground", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setTitleComponents(new TitleComponent("A Step Backward", Uniqueness.UNIQUE), new TitleComponent("Higher Ground", Uniqueness.UNIQUE));
         setGameText("During a battle at opponent's site (or your non-<> site), instead of firing one of your character weapons at a target, cause that target to be immunity to attrition -3 (or limited to immunity to attrition < 5) for remainder of turn. OR Find one of your missing characters. OR Cancel a 'react.' OR Once per game, use 1 Force to exchange a card in hand with the top most character of ability < 5 in your Lost Pile.");
+        addIcon(Icon.DAGOBAH);
     }
 
     /**
@@ -71,12 +73,10 @@ public class Card1282_023 extends AbstractUsedInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         // Instead of firing one of your character weapons at a target
-        Filter battleSite = Filters.and(Filters.site, Filters.or(Filters.opponents(self), Filters.and(Filters.your(self), Filters.unique)));
-        final Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
-        if (GameConditions.isDuringBattleAt(game, battleSite)
-                && GameConditions.canTarget(game, self, targetFilter)) {
+        Filter battleSite = Filters.and(Filters.site, Filters.or(Filters.opponents(self), Filters.and(Filters.your(self), Filters.not(Filters.uniqueness(Uniqueness.DIAMOND_1)))));
+        if (GameConditions.isDuringBattleAt(game, battleSite)) {
             Collection<PhysicalCard> weapons = Filters.filterActive(game, self,
-                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFree(self, 0)));
+                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFreeAt(self, 0, Filters.participatingInBattle)));
             if (!weapons.isEmpty()) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Make a target immunity to attrition -3");
@@ -86,7 +86,7 @@ public class Card1282_023 extends AbstractUsedInterrupt {
                             protected void cardSelected(final PhysicalCard selectedCard) {
                                 action.addAnimationGroup(selectedCard);
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose target", targetFilter) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose target", Filters.in(InsteadOfFiringWeaponEffect.getTargetsInBattle(game, self, selectedCard))) {
                                             @Override
                                             protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                                                 action.addAnimationGroup(targetedCard);

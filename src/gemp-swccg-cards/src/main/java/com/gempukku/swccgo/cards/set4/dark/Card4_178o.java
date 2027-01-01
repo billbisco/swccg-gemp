@@ -52,9 +52,16 @@ public class Card4_178o extends Card4_178 {
             FireWeaponActionBuilder actionBuilder = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit)
                     .targetUsingForce(x, targetFilter, x, TargetingReason.TO_BE_HIT).finishBuildPrep();
             if (actionBuilder != null) {
-                actions.add(actionBuilder.characterDefenseValueIsAbility().buildFireWeaponIG88sPulseCannonAction());
+                actions.add(setDefenseValue(actionBuilder).buildFireWeaponIG88sPulseCannonAction());
             }
         }
         return actions.isEmpty() ? null : actions;
+    }
+
+    /**
+     * Sets what destiny is compared to: as printed, the character's ability.
+     */
+    protected FireWeaponActionBuilder setDefenseValue(FireWeaponActionBuilder actionBuilder) {
+        return actionBuilder.characterDefenseValueIsAbility();
     }
 }

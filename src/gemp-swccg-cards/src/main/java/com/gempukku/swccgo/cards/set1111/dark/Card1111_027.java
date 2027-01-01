@@ -39,13 +39,13 @@ public class Card1111_027 extends AbstractUtinniEffect {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "Luke? Luuuuke!", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
         setLore("'All right. I'll be right there, Aunt Beru.'");
-        setGameText("Deploy on your non-droid character present at a battleground site; character may not be carried from here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.");
+        setGameText("Deploy on your non-droid character present at a battleground site; character may not leave here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.");
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
     }
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.at(Filters.battleground_site));
+        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.presentAt(Filters.battleground_site));
     }
 
     @Override
@@ -69,7 +69,9 @@ public class Card1111_027 extends AbstractUtinniEffect {
         Filter jediTarget = Filters.targetedByCardOnTableAsTargetId(self, TargetId.UTINNI_EFFECT_TARGET_1);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotMoveModifier(self, Filters.hasAttached(self)));
+        // The character may not move, nor be carried away by a vehicle or starship he is aboard
+        Filter character = Filters.hasAttached(self);
+        modifiers.add(new MayNotMoveModifier(self, Filters.or(character, Filters.and(Filters.or(Filters.vehicle, Filters.starship), Filters.hasAboard(self, character)))));
         modifiers.add(new LimitForceLossFromForceDrainModifier(self, Filters.sameLocationAs(self, jediTarget), 1, playerId));
         return modifiers;
     }

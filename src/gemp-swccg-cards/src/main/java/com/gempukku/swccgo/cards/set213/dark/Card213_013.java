@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set213.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractDefensiveShield;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.HasPlayedThisGameCondition;
@@ -16,7 +17,6 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
@@ -46,7 +46,7 @@ public class Card213_013 extends AbstractDefensiveShield {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new ModifyGameTextModifier(self, Filters.title(Title.Domain_Of_Evil),
-                new NotCondition(new HasPlayedThisGameCondition(self, Filters.battleground, game.getOpponent(self.getOwner()))),
+                new NoOpponentCondition(game, self.getOwner(), each -> new HasPlayedThisGameCondition(self, Filters.battleground, each)),
                 ModifyGameTextType.DOMAIN_OF_EVIL__LIMIT_USES_PER_BATTLE));
         modifiers.add(new ForceDrainsMayNotBeReducedModifier(self, new OnTableCondition(self, Filters.Jedi_Test), game.getOpponent(self.getOwner()), self.getOwner()));
         return modifiers;

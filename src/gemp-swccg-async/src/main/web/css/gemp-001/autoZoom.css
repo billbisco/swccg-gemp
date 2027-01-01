@@ -1,10 +1,13 @@
+/* As large as the window and clipped: the enlarged card inside can never give the page a scroll bar */
 .previewImage {
-    position: absolute;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
     z-index: 1099;
     pointer-events: none;
 }
 
-.previewImage, .previewImage img,
+.previewImage img,
 .card, .card img,
 .fullcard, .fullcard img,
 .foilOverlay, .foilOverlay img,

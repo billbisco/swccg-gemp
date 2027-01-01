@@ -49,10 +49,12 @@ public class PlayNowWebClientTests {
         //test5: bot games have no timers, and a guest cannot request a cancel.
         String js = read("js/gemp-016/gameUi.js");
         int start = js.indexOf("addPlayNowOptions: function");
-        int end = js.indexOf("showPlayNowEnd: function", start);
+        int end = js.indexOf("toggleMuteObservers: function", start);
         assertTrue(start > 0 && end > start);
         String options = js.substring(start, end);
-        assertTrue(options.contains("concede()"));
+        assertTrue(options.contains("that.concedeGame()"));
+        int concede = js.indexOf("concedeGame: function");
+        assertTrue(concede > 0 && js.substring(concede, js.indexOf("\n    },", concede)).contains("that.communication.concede("));
         assertTrue(options.contains("PlayNow.mute("));
         assertFalse(options.contains("cancel()"));
         assertFalse(options.contains("extendGameTimer"));
@@ -64,10 +66,12 @@ public class PlayNowWebClientTests {
         //test6
         String js = read("js/gemp-016/gameUi.js");
         assertTrue(js.contains("if (this.guestMode)\n            gameHallButton = false;"));
-        int end = js.indexOf("showPlayNowEnd: function");
-        String endScreen = js.substring(end, js.indexOf("toggleMuteObservers: function", end));
-        int guestBranch = endScreen.indexOf("if (this.guestMode)");
-        int elseBranch = endScreen.indexOf("} else {", guestBranch);
+        String endScreen = read("js/gemp-016/feedback.js");
+        endScreen = endScreen.substring(endScreen.indexOf("gameOver: function"));
+        assertTrue(endScreen.contains("buttons[\"Play again\"] = go(\"guest.html\")"));
+        int guestBranch = endScreen.indexOf("if (ui.guestMode)");
+        int elseBranch = endScreen.indexOf("else", guestBranch);
+        assertTrue(guestBranch > 0 && elseBranch > guestBranch);
         assertFalse(endScreen.substring(guestBranch, elseBranch).contains("hall.html"));
     }
 
@@ -106,10 +110,10 @@ public class PlayNowWebClientTests {
     @Test
     public void SignupShowsTheNoticeWhenAGuestGameCouldNotBeMoved() throws IOException {
         //test9: responses are passed on so callers can read the server's X-Guest-Notice. Play's own signup page
-        // is gone (swccg-guild/work#512); new accounts are made on the one sign-in page at swccg.com/login.
+        // is gone (ticket 512); new accounts are made on the one sign-in page at swccg.com/login.
         assertTrue(read("js/gemp-016/communication.js").contains("callback(xml, request.status, request);"));
         String html = read("index.html");
         assertTrue(!html.contains("register.html") && !html.contains("registrationForm.html"));
-        assertTrue(html.contains("js/gemp-016/communication.js?v="));
+        assertTrue(html.contains("js/gemp-016/communication.js\""));
     }
 }

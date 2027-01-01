@@ -22,7 +22,7 @@ public class Achievement_taken_by_maul_Tests {
         assertEquals("Taken By Maul", row.name());
         assertEquals("Your Maul captures Amidala.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

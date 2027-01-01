@@ -50,7 +50,7 @@ import java.util.List;
  * USED: for the rest of the turn, whenever your starship is about to be 'hit' or lost, you may make that 'hit' or loss
  * affect your character aboard instead. LOST: an attempt to make your [Episode I] character 'hit' or lost goes to your
  * other [Episode I] character present (as the current card handles it: weapons are re-targeted when they target,
- * other 'hits' and losses when they are about to happen, attempts by the opponent only).
+ * other 'hits' and losses when they are about to happen, attempts by either player).
  */
 public class Card2250_028 extends AbstractUsedOrLostInterrupt {
     public Card2250_028() {
@@ -144,7 +144,7 @@ public class Card2250_028 extends AbstractUsedOrLostInterrupt {
         if (TriggerConditions.isTargetedByWeapon(game, effect, yourEpisodeICharacter, Filters.weapon)) {
             WeaponFiringState weaponFiringState = game.getGameState().getWeaponFiringState();
             final PhysicalCard cardFiring = weaponFiringState.getCardFiring();
-            if (cardFiring == null || !game.getOpponent(playerId).equals(cardFiring.getOwner())) {
+            if (cardFiring == null) {
                 return null;
             }
             final Collection<PhysicalCard> originalTargets = Filters.filter(weaponFiringState.getTargets(), game, yourEpisodeICharacter);
@@ -193,12 +193,11 @@ public class Card2250_028 extends AbstractUsedOrLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
         final Filter yourEpisodeICharacter = Filters.and(Filters.your(self), Filters.character, Icon.EPISODE_I);
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
-        // Episode I character about to be 'hit' by opponent other than by a weapon (weapon attempts are re-targeted when targeted)
-        if (TriggerConditions.isAboutToBeHitBy(game, effectResult, yourEpisodeICharacter, Filters.owner(opponent))) {
+        // Episode I character about to be 'hit' (by either player's card) other than by a weapon (weapon attempts are re-targeted when targeted)
+        if (TriggerConditions.isAboutToBeHit(game, effectResult, yourEpisodeICharacter)) {
             final AboutToBeHitResult result = (AboutToBeHitResult) effectResult;
             final PhysicalCard hitByCard = result.getHitByCard();
             if (result.getHitByPermanentWeapon() == null && result.getCardFiringWeapon() == null
@@ -228,8 +227,8 @@ public class Card2250_028 extends AbstractUsedOrLostInterrupt {
             }
         }
 
-        // Episode I character about to be lost by opponent's action other than a weapon
-        if (isAboutToBeLostByOpponent(game, effectResult, yourEpisodeICharacter, opponent)) {
+        // Episode I character about to be lost (by either player's action) other than a weapon
+        if (isAttemptToMakeLost(game, effectResult, yourEpisodeICharacter)) {
             final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
             final PhysicalCard original = result.getCardToBeLost();
             final Filter newTarget = otherEpisodeICharacterPresent(yourEpisodeICharacter, original);
@@ -258,14 +257,11 @@ public class Card2250_028 extends AbstractUsedOrLostInterrupt {
         return actions;
     }
 
-    private static boolean isAboutToBeLostByOpponent(SwccgGame game, EffectResult effectResult, Filter filter, String opponent) {
+    private static boolean isAttemptToMakeLost(SwccgGame game, EffectResult effectResult, Filter filter) {
         if (!TriggerConditions.isAboutToBeLost(game, effectResult, filter))
             return false;
         AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
-        PhysicalCard source = result.getSourceCard();
-        return opponent.equals(result.getPerformingPlayerId())
-                && source != null && opponent.equals(source.getOwner())
-                && result.getPreventableCardEffect() != null;
+        return result.getSourceCard() != null && result.getPreventableCardEffect() != null;
     }
 
     private static boolean isWeaponTarget(SwccgGame game, PhysicalCard card) {

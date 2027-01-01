@@ -29,7 +29,7 @@ public class Card9_040 extends AbstractNormalEffect {
     public Card9_040() {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Staging_Areas, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
         setLore("The Alliance carefully chooses docking bays from which to launch limited offensives.");
-        setGameText("Deploy on table. Your Force generation is +1 at each docking bay you occupy (or +2 if you control). You non-unique Star Cruisers are deploy -1 and may deploy to same battleground system as any rebel starship. (Immune to Alter.)");
+        setGameText("Deploy on table. Your Force generation is +1 at each docking bay you occupy (or +2 if you control). Your non-unique Star Cruisers are deploy -1 and may deploy to same battleground system as any Rebel starship. (Immune to Alter.)");
         addIcons(Icon.DEATH_STAR_II);
         addImmuneToCardTitle(Title.Alter);
     }

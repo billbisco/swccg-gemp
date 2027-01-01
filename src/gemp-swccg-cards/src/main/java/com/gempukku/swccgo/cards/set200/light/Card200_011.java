@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set200.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -58,7 +58,7 @@ public class Card200_011 extends AbstractRepublic {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canActivateForce(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Amidala, Filters.at(Filters.anotherLocation(self))))) {
 
@@ -66,7 +66,7 @@ public class Card200_011 extends AbstractRepublic {
             action.setText("Activate 1 Force");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

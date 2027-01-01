@@ -33,7 +33,7 @@ import java.util.List;
 public class Card14_129 extends AbstractVehicleWeapon {
     public Card14_129() {
         super(Side.DARK, 2, "STAP Blaster Cannons", Uniqueness.UNRESTRICTED, ExpansionSet.THEED_PALACE, Rarity.C);
-        setLore("Standard weapon equipped on a Single Trooper Aerial Platform. STAP laser cannons can be devastating due to the high speed of the STAP itself.");
+        setLore("Standard weapon equipped on a Single Trooper Aerial Platform. STAP blaster cannons can be devastating due to the high speed of the STAP itself.");
         setGameText("Deploy on your STAP. Vehicle is power +3. May target a character, creature or vehicle for free. Draw two destiny and choose one. Target hit if destiny +2 > defense value.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         addKeywords(Keyword.BLASTER, Keyword.LASER_CANNON);

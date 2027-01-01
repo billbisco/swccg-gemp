@@ -56,6 +56,7 @@ public class Card1240_036 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         addComboCardTitles(Title.There_Is_No_Try, Title.Oppressive_Enforcement);
         setGameText("Deploy on Conference Room. Revolution is canceled. You may not deploy aliens (except bounty hunters and Mara Jade) or [Episode I] cards. Emperor and your admirals, generals, and moffs are Imperial Council Members and influence +1. While present here, each Imperial Council Member adds one [Dark Side Force]. Once per turn, may use 1 Force to deploy one Laser Gate or a Political Effect from Reserve Deck; reshuffle. Your cards may deploy to table from Political Effects. May place your canceled Political Effect in Used Pile. (Immune to Alter.)");
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.REFLECTIONS_II);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -116,7 +117,7 @@ public class Card1240_036 extends AbstractNormalEffect {
         }
 
         GameTextActionId deployStackedId = GameTextActionId.LEGACY__THERE_IS_NO_TRY_V__DEPLOY_CARD_FROM_POLITICAL_EFFECT;
-        Filter yourPoliticalEffectWithStacked = Filters.and(Filters.your(self), Filters.Political_Effect, Filters.hasStacked(Filters.any));
+        Filter yourPoliticalEffectWithStacked = Filters.and(Filters.your(self), Filters.Political_Effect, Filters.hasStacked(Filters.deployable(self, null, false, 0)));
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
                 && GameConditions.canSpot(game, self, yourPoliticalEffectWithStacked)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, deployStackedId);

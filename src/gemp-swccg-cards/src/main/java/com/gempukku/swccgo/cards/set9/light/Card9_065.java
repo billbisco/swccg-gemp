@@ -29,7 +29,7 @@ import java.util.List;
 public class Card9_065 extends AbstractSquadron {
     public Card9_065() {
         super(Side.LIGHT, 3, null, 12, null, 2, 3, 12, "B-wing Attack Squadron", Uniqueness.UNRESTRICTED, ExpansionSet.DEATH_STAR_II, Rarity.R);
-        setLore("Utilizes dense formations on attack mission to concentrate firepower. This tactic is particularly effective in defeating deflector shields.");
+        setLore("Utilizes dense formations on attack missions to concentrate firepower. This tactic is particularly effective in defeating deflector shields.");
         setGameText("* Replaces 3 B-Wings at one location (B-wings go to Used Pile). Permanent pilots provide total ability of 3. Each of its weapon destiny draws is +1.");
         addIcons(Icon.DEATH_STAR_II);
         addIcon(Icon.PILOT, 3);

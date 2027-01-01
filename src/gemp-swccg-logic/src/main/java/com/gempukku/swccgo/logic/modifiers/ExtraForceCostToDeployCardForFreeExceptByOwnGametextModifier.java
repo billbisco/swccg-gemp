@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
  */
 public class ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier extends AbstractModifier {
     private Evaluator _evaluator;
+    private boolean _alsoWhenFreeByOwnGameText;
 
     /**
      * Creates a modifier that requires extra Force cost to deploy cards accepted by the filter that deploy for free (except by own game text).
@@ -45,6 +46,19 @@ public class ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier extend
     private ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(PhysicalCard source, Filterable affectFilter, Condition condition, Evaluator evaluator) {
         super(source, null, Filters.and(Filters.not(Filters.in_play), affectFilter), condition, ModifierType.EXTRA_FORCE_COST_TO_DEPLOY_FOR_FREE_EXCEPT_BY_OWN_GAME_TEXT, false);
         _evaluator = evaluator;
+    }
+
+    /**
+     * Makes the extra cost apply to cards that deploy for free by own game text too, for cards that do not print the exception.
+     * @return this modifier
+     */
+    public ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier alsoWhenFreeByOwnGameText() {
+        _alsoWhenFreeByOwnGameText = true;
+        return this;
+    }
+
+    public boolean isAlsoWhenFreeByOwnGameText() {
+        return _alsoWhenFreeByOwnGameText;
     }
 
     @Override

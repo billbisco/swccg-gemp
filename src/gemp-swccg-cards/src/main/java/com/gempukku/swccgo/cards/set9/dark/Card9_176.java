@@ -30,7 +30,7 @@ public class Card9_176 extends AbstractCapitalStarship {
     public Card9_176() {
         super(Side.DARK, 1, 8, 8, 7, null, 3, 9, "Visage", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Outfitted to chart unknown expanses of Outer Rim. Staff includes galactic cartography contingent. Considered a joke assignment by most lower-ranked Naval officers.");
-        setGameText("May deploy even with out presence or Force icons (except to Rendezvous Point). May add 6 pilots, 8 passengers, 2 vehicles and 4 TIEs. Has ship-docking capability. Permanent pilot provides ability of 1.");
+        setGameText("May deploy even without presence or Force icons (except to Rendezvous Point). May add 6 pilots, 8 passengers, 2 vehicles and 4 TIEs. Has ship-docking capability. Permanent pilot provides ability of 1.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.IMPERIAL_CLASS_STAR_DESTROYER);
         setPilotCapacity(6);

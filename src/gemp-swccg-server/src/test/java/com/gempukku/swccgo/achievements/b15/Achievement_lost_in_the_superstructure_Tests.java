@@ -54,7 +54,7 @@ public class Achievement_lost_in_the_superstructure_Tests {
         assertEquals("Lost In The Superstructure", row.name());
         assertEquals("Your starship is lost to movement destiny when leaving a Death Star II sector.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

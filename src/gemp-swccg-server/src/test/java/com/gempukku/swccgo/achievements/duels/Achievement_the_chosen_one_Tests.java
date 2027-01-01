@@ -24,7 +24,7 @@ public class Achievement_the_chosen_one_Tests {
         assertEquals("The Chosen One", row.name());
         assertEquals("Your Darth Maul's Demise places Maul out of play.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

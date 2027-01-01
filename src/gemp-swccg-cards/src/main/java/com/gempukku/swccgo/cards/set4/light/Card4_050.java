@@ -44,7 +44,7 @@ public class Card4_050 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        Filter locationFilter = Filters.and(Filters.system_or_sector, Filters.sameLocationAs(self, Filters.and(Filters.opponents(self), Filters.capital_starship,
+        Filter locationFilter = Filters.and(getLocationTypeFilter(), Filters.sameLocationAs(self, Filters.and(Filters.opponents(self), Filters.capital_starship,
                 Filters.with(self, Filters.and(Filters.opponents(self), Filters.capital_starship)))));
 
         // Check condition(s)
@@ -100,5 +100,12 @@ public class Card4_050 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the locations where the starships may be.
+     */
+    protected Filter getLocationTypeFilter() {
+        return Filters.system_or_sector;
     }
 }

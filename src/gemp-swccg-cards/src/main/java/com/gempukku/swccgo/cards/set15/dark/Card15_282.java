@@ -46,6 +46,7 @@ public class Card15_282 extends Card5_162 {
         if (TriggerConditions.isInitialAttritionJustCalculated(game, effectResult)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Add 1 to attrition against opponent");
             // Pay cost(s)
             action.appendCost(

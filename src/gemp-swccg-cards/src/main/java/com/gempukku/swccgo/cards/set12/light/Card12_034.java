@@ -47,7 +47,7 @@ public class Card12_034 extends AbstractRepublic {
         super(Side.LIGHT, 2, 3, 5, 2, 4, "Yarua", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setPolitics(2);
         setLore("Kashyyyk's senior Wookiee senator. Believes that a thorough taxation plan will assist funding of other worthwhile Republic programs. Despises the corruption around him.");
-        setGameText("Agendas: justice, taxation. While in a senate majority, retrieve 1 Force when you initiate a Force drain at a battleground system. Once per turn, may use 1 Force to target a senator present with a wealth agenda. Target is politics -2 this turn.");
+        setGameText("Agendas: justice, taxation. While in a senate majority, retrieve 1 Force when you initiate a Force drain at a battleground system. Once per turn, may use 1 Force to target a senator with a wealth agenda present. Target is politics -2 this turn.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.SENATOR);
         setSpecies(Species.WOOKIEE);

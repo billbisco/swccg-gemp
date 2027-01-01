@@ -39,7 +39,7 @@ public class Card10_028 extends AbstractUsedOrLostInterrupt {
     public Card10_028() {
         super(Side.DARK, 2, "Abyssin Ornament & Wounded Wookiee", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         addComboCardTitles(Title.Abyssin_Ornament, Title.Wounded_Wookiee);
-        setGameText("USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel for remainder of turn.");
+        setGameText("USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel present for remainder of turn.");
         addIcons(Icon.REFLECTIONS_II);
     }
 
@@ -111,11 +111,11 @@ public class Card10_028 extends AbstractUsedOrLostInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, opponent)
-                && GameConditions.didDrawMoreThanBattleDestinies(game, opponent, 2)
+        if (TriggerConditions.justDrewMoreThanBattleDestinies(game, effectResult, opponent, 2)
                 && GameConditions.canCancelOpponentsPreviouslyDrawnBattleDestiny(game, playerId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Cancel battle destiny draws");
             // Allow response(s)
             action.allowResponses("Cancel all but two of opponent's battle destiny draws",

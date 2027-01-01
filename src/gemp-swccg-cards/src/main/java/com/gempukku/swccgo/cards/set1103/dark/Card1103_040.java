@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -36,10 +37,11 @@ public class Card1103_040 extends AbstractImperial {
     public Card1103_040() {
         super(Side.DARK, 1, 3, 3, 3, 5, "Motti", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Senior Navy Commander of Death Star. Believes in technology. Ridiculed the Force. Ambitious leader. Promoted due to support of New Order, not military skills. Hates Vader.");
+        setLore("Considered an overrated leader by many subordinates. Has a disturbing lack of faith. Became a member of the Death Star's command triumvirate despite his failings.");
         setGameText("Adds 2 to power of anything he pilots. Unique (•) Star Destroyers are power +2 (+5 if armed with a starship weapon). Kuat Drive Yards is immune to Alter. Once per game, may deploy Kuat Drive Yards from Reserve Deck; reshuffle.");
         addPersona(Persona.MOTTI);
-        addIcons(Icon.A_NEW_HOPE, Icon.PILOT, Icon.WARRIOR);
+        addKeyword(Keyword.LEADER);
+        addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR);
     }
 
     @Override

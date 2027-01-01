@@ -29,6 +29,7 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * Set: Jabba's Palace
@@ -40,7 +41,7 @@ public class Card6_001 extends AbstractDroid {
     public Card6_001() {
         super(Side.LIGHT, 5, 1, 1, 3, Title._8D8, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Starship maintenance droid. Sold into the service of Jabba. Sympathetic to the droids and aliens it is forced to torture. Hates EV-9D9.");
-        setGameText("May cancel Torture, Aiiii! Aaa! Aggggggggggggg! or Sonic Bombardment targeting a character at same site. Once during each of your turns, if with any imprisoned captive, may draw destiny: if destiny > 3, randomly select one captive there to be released.");
+        setGameText("May cancel Torture, Aiiii! Aaa! Agggggggggggg! or Sonic Bombardment targeting a character at same site. Once during each of your turns, if with any imprisoned captive, may draw destiny: if destiny > 3, randomly select one captive there to be released.");
         addModelType(ModelType.MAINTENANCE);
         addIcons(Icon.JABBAS_PALACE);
     }
@@ -65,14 +66,13 @@ public class Card6_001 extends AbstractDroid {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (isReleaseAvailable(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isWith(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.imprisoned)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Release a random captive");
             // Update usage limit(s)
-            action.appendUsage(
-                    new OncePerTurnEffect(action));
+            appendReleaseUsageLimit(action);
             // Perform result(s)
             action.appendEffect(
                     new DrawDestinyEffect(action, playerId) {
@@ -91,6 +91,10 @@ public class Card6_001 extends AbstractDroid {
                                         SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.captive, Filters.here(self)));
                                 if (!captives.isEmpty()) {
                                     PhysicalCard captive = GameUtils.getRandomCards(game, captives, 1).get(0);
+                                    // Report only (achievements): 8D8 is about to release this captive.
+                                    AchievementListener listener = game.getAchievementListener();
+                                    if (listener != null)
+                                        listener.onCardFact(game, playerId, "droid-release", captive);
                                     action.appendEffect(
                                             new ReleaseCaptiveEffect(action, captive));
                                 }
@@ -104,5 +108,20 @@ public class Card6_001 extends AbstractDroid {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Determines if the "release a captive" action is available now (an older text state has no once per turn limit).
+     */
+    protected boolean isReleaseAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+    }
+
+    /**
+     * Appends the once per turn limit (an older text state has none).
+     */
+    protected void appendReleaseUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerTurnEffect(action));
     }
 }

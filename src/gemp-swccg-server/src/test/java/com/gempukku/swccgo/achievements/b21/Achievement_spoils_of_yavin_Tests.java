@@ -22,7 +22,7 @@ public class Achievement_spoils_of_yavin_Tests {
         assertEquals("Spoils Of Yavin", row.name());
         assertEquals("Your Imperial steals Organa's Ceremonial Necklace.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

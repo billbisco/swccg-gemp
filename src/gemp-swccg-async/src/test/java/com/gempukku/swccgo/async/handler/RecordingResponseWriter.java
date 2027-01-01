@@ -3,7 +3,6 @@ package com.gempukku.swccgo.async.handler;
 import com.gempukku.swccgo.async.ResponseWriter;
 import org.w3c.dom.Document;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +27,7 @@ class RecordingResponseWriter implements ResponseWriter {
     }
 
     @Override
-    public void writeFile(File file, Map<String, String> headers) {
+    public void writeFile(String fileName, byte[] bytes, Map<String, String> headers) {
         throw new UnsupportedOperationException();
     }
 

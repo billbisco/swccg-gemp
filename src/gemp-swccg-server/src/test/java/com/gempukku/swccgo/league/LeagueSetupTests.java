@@ -15,7 +15,7 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-/** swccg-guild/work#119: a league stores a full game setup per serie, not only a deck size on the format code. */
+/** ticket 119: a league stores a full game setup per serie, not only a deck size on the format code. */
 public class LeagueSetupTests {
     private static final SwccgoFormatLibrary LIBRARY = VirtualTableScenario._formatLibrary;
 

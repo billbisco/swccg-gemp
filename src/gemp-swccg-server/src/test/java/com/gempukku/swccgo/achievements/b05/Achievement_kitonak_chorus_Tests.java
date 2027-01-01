@@ -38,7 +38,7 @@ public class Achievement_kitonak_chorus_Tests {
         assertEquals("Kitonak Chorus", row.name());
         assertEquals("You have 3 or more Kitonaks on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -28,7 +28,7 @@ public class Achievement_their_party_Tests {
         assertEquals("Their Party", row.name());
         assertEquals("An opponent deploys a celebration.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

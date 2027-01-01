@@ -302,7 +302,7 @@
       "REFLECTIONS_GOLD"
     ],
     "keywords": [],
-    "credits": 1,
+    "credits": 3,
     "source": "set4\\dark\\Card4_151.java",
     "gameText": "Use 3 Force. Each player counts cards in hand, then places entire hand and Used Pile onto Reserve Deck; reshuffle. Each player then draws from Reserve Deck the counted number of cards to create a new hand.",
     "file": "RG-GEMP-Uncertain-Is-The-Future.png",
@@ -340,7 +340,7 @@
       "REFLECTIONS_GOLD"
     ],
     "keywords": [],
-    "credits": 4,
+    "credits": 3,
     "source": "set5\\dark\\Card5_163.java",
     "gameText": "Use 2 Force to target a character present with your warrior with a lightsaber. Target cannot move or battle until end of your next turn. OR Use 1 Force to take I Am Your Father into hand from Reserve Deck; reshuffle. OR Cancel Uncontrollable Fury.",
     "file": "RG-GEMP-You-Are-Beaten.png",

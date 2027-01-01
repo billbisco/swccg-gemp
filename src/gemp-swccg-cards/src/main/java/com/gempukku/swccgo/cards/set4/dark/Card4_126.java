@@ -38,7 +38,6 @@ public class Card4_126 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String currentPlayer = game.getGameState().getCurrentPlayerId();
-        String otherPlayer = game.getOpponent(currentPlayer);
 
         // Check condition(s)
         if (TriggerConditions.isEndOfPlayersPhase(game, effectResult, Phase.DEPLOY, currentPlayer)
@@ -56,7 +55,7 @@ public class Card4_126 extends AbstractNormalEffect {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeCanceled(game, self)
                 && (GameConditions.hasDeployedAtLeastXCardsThisTurn(game, currentPlayer, 3, Filters.location)
-                || GameConditions.hasDeployedAtLeastXCardsThisTurn(game, otherPlayer, 3, Filters.location))) {
+                || game.getGameState().getOtherPlayers(currentPlayer).stream().anyMatch(each -> GameConditions.hasDeployedAtLeastXCardsThisTurn(game, each, 3, Filters.location)))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);

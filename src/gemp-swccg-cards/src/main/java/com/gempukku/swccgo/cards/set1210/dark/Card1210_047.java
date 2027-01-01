@@ -72,8 +72,6 @@ public class Card1210_047 extends AbstractNormalEffect {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Target two Political Effects");
-            action.appendCost(
-                    new LoseForceEffect(action, playerId, 2, true));
             action.appendTargeting(
                     new TargetCardsOnTableEffect(action, playerId, "Choose two [Coruscant] Political Effects", 2, 2, coruscantPoliticalEffects) {
                         @Override
@@ -96,6 +94,8 @@ public class Card1210_047 extends AbstractNormalEffect {
                                     });
                         }
                     });
+            action.appendCost(
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;

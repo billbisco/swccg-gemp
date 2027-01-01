@@ -50,7 +50,7 @@ public class Card225_001 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new DeploysFreeToLocationModifier(self, Filters.and(Filters.opponents(self), Icon.JABBAS_PALACE, Filters.site)));
+        modifiers.add(new DeploysFreeToLocationModifier(self, Filters.and(Filters.opponents(self), Filters.Audience_Chamber)));
         return modifiers;
     }
 

@@ -69,7 +69,7 @@ public class LostFromLifeForceRule implements Rule {
                         }
 
                         if (cardLostFromLifeForce != null && !cardLostFromLifeForce.wasPreviouslyCanceledGameText()
-                                && cardLostFromLifeForce.getOwner().equals(game.getOpponent(playerId))
+                                && game.getGameState().areOpponents(playerId, cardLostFromLifeForce.getOwner())
                                 && (cardLostFromLifeForce.getZone() == Zone.LOST_PILE
                                     || cardLostFromLifeForce.getZone() == Zone.TOP_OF_LOST_PILE)) {
                             List<TriggerAction> triggers = cardLostFromLifeForce.getBlueprint().getOpponentsCardLostFromLifeForceOptionalTriggers(playerId, game, effectResult, cardLostFromLifeForce);

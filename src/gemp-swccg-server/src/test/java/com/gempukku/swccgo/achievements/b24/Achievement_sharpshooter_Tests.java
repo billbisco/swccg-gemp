@@ -25,7 +25,7 @@ public class Achievement_sharpshooter_Tests {
         assertEquals("Sharpshooter", row.name());
         assertEquals("Your weapon hits a target 1 or 2 sites away.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

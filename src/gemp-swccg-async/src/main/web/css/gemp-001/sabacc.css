@@ -1,4 +1,4 @@
-/* The sabacc table page (swccg-guild/work#89): you sit across from the dealer in their lair. */
+/* The sabacc table page (ticket 89): you sit across from the dealer in their lair. */
 /* Cinzel and Inter, self-hosted (SIL Open Font License, fonts/sabacc/*-OFL.txt): no Google-hosted assets */
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-600-normal.woff") format("woff"); }
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-700-normal.woff") format("woff"); }
@@ -7,9 +7,11 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/inter-latin-600-normal.woff") format("woff"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/inter-latin-700-normal.woff") format("woff"); }
 
-html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
-#sabacc-viewport { position: fixed; inset: 0; background: #0a0705; }
-#sabacc-stage { position: absolute; width: 1440px; height: 900px; transform-origin: 0 0; overflow: hidden;
+/* clip, not only hidden: a hidden box still scrolls when the browser brings a control into view (a click, Tab, the
+   keyboard), and then the dealer is off the screen */
+html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; overflow: clip; }
+#sabacc-viewport { position: fixed; inset: 0; background: #0a0705; overflow: hidden; overflow: clip; }
+#sabacc-stage { position: absolute; width: 1440px; height: 900px; transform-origin: 0 0; overflow: hidden; overflow: clip;
     font-family: Inter, system-ui, sans-serif; color: #f3ecdc; background: #0a0705; }
 #sabacc-stage button { font-family: Inter, system-ui, sans-serif; cursor: pointer; }
 #sabacc-stage button[disabled] { opacity: 0.5; cursor: default; }
@@ -18,10 +20,10 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 32%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.85) 100%); }
 
 /* the opponent */
-.sb-opponent { position: absolute; left: 430px; top: 46px; width: 580px; height: 322px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 80px rgba(0,0,0,0.6); }
-.sb-portrait { width: 580px; height: 322px; object-fit: cover; display: block; }
+.sb-opponent { position: absolute; left: 430px; top: 20px; width: 580px; height: 312px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 80px rgba(0,0,0,0.6); }
+.sb-portrait { width: 580px; height: 312px; object-fit: cover; display: block; }
 .sb-portrait-fade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 55%, rgba(10,7,5,0.95) 100%); }
-.sb-opponent-name { position: absolute; left: 430px; top: 318px; width: 580px; text-align: center; }
+.sb-opponent-name { position: absolute; left: 430px; top: 280px; width: 580px; text-align: center; }
 .sb-name { font: 700 26px Cinzel, serif; color: #e2b15a; text-shadow: 0 2px 10px #000; }
 .sb-status { font: 500 14px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 6px #000; }
 
@@ -29,33 +31,67 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-bubble { display: none; position: absolute; left: 1030px; top: 110px; max-width: 320px; padding: 14px 18px; border-radius: 18px;
     background: #f3ecdc; color: #1a1208; box-shadow: 0 8px 20px rgba(0,0,0,0.55); z-index: 6; }
 .sb-bubble-text { font: 700 20px Inter, sans-serif; line-height: 1.25; }
-.sb-bubble-means { font: italic 500 13px Inter, sans-serif; color: #5a4a30; margin-top: 4px; }
+.sb-bubble-means { font: italic 500 14px Inter, sans-serif; color: #5a4a30; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(90,74,48,0.25); }
 .sb-bubble-means:empty { display: none; }
 .sb-bubble-tail { position: absolute; left: -12px; top: 28px; width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 14px solid #f3ecdc; }
 .sb-mood-happy { background: #f6dc9e; } .sb-mood-happy .sb-bubble-tail { border-right-color: #f6dc9e; }
 .sb-mood-angry { background: #ffb4a2; } .sb-mood-angry .sb-bubble-tail { border-right-color: #ffb4a2; }
+.sb-mood-smug { background: #d9c8f0; } .sb-mood-smug .sb-bubble-tail { border-right-color: #d9c8f0; }
+.sb-mood-bored { background: #d6d6d0; } .sb-mood-bored .sb-bubble-tail { border-right-color: #d6d6d0; }
+.sb-mood-surprised { background: #b8e3f2; } .sb-mood-surprised .sb-bubble-tail { border-right-color: #b8e3f2; }
+/* the dealer's face moves with the mood of the line */
+.sb-opponent.sb-mood-angry { animation: sb-shake 0.5s ease-in-out 2; }
+.sb-opponent.sb-mood-happy { animation: sb-bounce 0.6s ease-out 2; }
+.sb-opponent.sb-mood-smug { animation: sb-lean 1.6s ease-in-out 1; }
+.sb-opponent.sb-mood-bored { animation: sb-sag 2.2s ease-in-out 1; }
+.sb-opponent.sb-mood-surprised { animation: sb-start 0.45s ease-out 1; }
+.sb-opponent.sb-mood-angry .sb-portrait { filter: saturate(1.3) sepia(0.25) hue-rotate(-15deg); transition: filter 0.3s; }
+@keyframes sb-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px) rotate(-1deg); } 40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(5px); } }
+@keyframes sb-bounce { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-14px); } 65% { transform: translateY(3px); } }
+@keyframes sb-lean { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-1.8deg) scale(1.03); } }
+@keyframes sb-sag { 0%, 100% { transform: translateY(0); filter: brightness(1); } 50% { transform: translateY(6px); filter: brightness(0.85); } }
+@keyframes sb-start { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .sb-opponent[class*="sb-mood-"] { animation: none; } }
 
 /* heads-up */
 .sb-hud { position: absolute; left: 28px; top: 22px; }
+.sb-beta { display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: 9px; vertical-align: middle;
+    font: 700 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1208; background: #b388ff; }
 .sb-game { margin: 0; font: 700 26px Cinzel, serif; color: #e2b15a; text-shadow: 0 2px 8px #000; }
 .sb-place { font: 500 14px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 6px #000; max-width: 380px; }
 .sb-top-buttons { position: absolute; right: 28px; top: 24px; display: flex; gap: 10px; z-index: 5; }
 .sb-pill { height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid #8a7550; background: rgba(12,9,6,0.85); color: #f3ecdc; font: 600 13px Inter, sans-serif; }
-.sb-music { border-color: #b388ff; background: rgba(36,21,54,0.85); }
+.sb-music { display: flex; align-items: center; gap: 8px; border-color: #b388ff; background: rgba(36,21,54,0.85); padding: 0 12px 0 6px; }
+.sb-music-btn { width: 30px; height: 30px; border: none; border-radius: 15px; background: transparent; color: #f3ecdc; display: flex; align-items: center; justify-content: center; padding: 0; }
+.sb-music-btn:hover, .sb-music-btn:focus { background: rgba(179,136,255,0.3); outline: none; }
+.sb-volume { width: 96px; accent-color: #b388ff; cursor: pointer; }
+.sb-music-off .sb-music-btn { color: #8f86a0; }
+/* the house rules: stay on the table, fold away to a bar */
+.sb-rules-panel { position: absolute; left: 24px; top: 128px; width: 330px; z-index: 4; }
+.sb-rules-panel:empty { display: none; }
+.sb-rules-head { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 12px 12px 0 0;
+    border: 1px solid rgba(226,177,90,0.4); border-bottom: none; background: rgba(8,6,4,0.8); color: #e2b15a; }
+.sb-rules-min .sb-rules-head { border-radius: 12px; border-bottom: 1px solid rgba(226,177,90,0.4); }
+.sb-rules-fold { font: 600 12px Inter, sans-serif; color: #d6cbb3; }
+.sb-rules-panel .sb-rules { width: auto; border-radius: 0 0 12px 12px; border-top: none; padding-top: 2px; background: rgba(8,6,4,0.8); max-height: 420px; overflow-y: auto; }
+.sb-rules-perks { margin-top: 6px; color: #cdb8f5; }
 
 /* the table */
-.sb-table { position: absolute; left: -80px; top: 400px; width: 1600px; height: 900px; border-radius: 50%;
+.sb-table { position: absolute; left: -80px; top: 376px; width: 1600px; height: 900px; border-radius: 50%;
     background: radial-gradient(ellipse at 50% 18%, #3d2a16 0%, #24170b 45%, #140c05 80%);
     border-top: 4px solid rgba(226,177,90,0.55); box-shadow: 0 -20px 60px rgba(0,0,0,0.6), inset 0 30px 60px rgba(0,0,0,0.45); }
 .sb-table-dark { background: radial-gradient(ellipse at 50% 18%, #2b2f36 0%, #181b20 45%, #0c0e11 80%); border-top-color: rgba(190,200,215,0.45); }
-.sb-opponent-cards { position: absolute; left: 0; width: 1440px; top: 392px; display: flex; justify-content: center; }
-.sb-centre { position: absolute; left: 240px; width: 960px; top: 500px; height: 190px; display: flex; align-items: center; justify-content: center; gap: 40px; }
-.sb-my-cards { position: absolute; left: 0; width: 1440px; top: 690px; display: flex; justify-content: center; }
+.sb-opponent-cards { position: absolute; left: 0; width: 1440px; top: 356px; display: flex; justify-content: center; }
+/* between the two hands: 356 to 526 is the dealer's when face up, 676 down is the player's */
+.sb-centre { position: absolute; left: 240px; width: 960px; top: 530px; height: 140px; display: flex; align-items: center; justify-content: center; gap: 40px; }
+.sb-centre-roomy { top: 484px; height: 186px; }
+.sb-my-cards { position: absolute; left: 0; width: 1440px; top: 706px; display: flex; justify-content: center; }
 
 /* cards */
 .sb-fan { display: flex; align-items: flex-end; }
 .sb-card-box { position: relative; flex: none; }
 .sb-card { display: block; border-radius: 7px; box-shadow: 0 10px 24px rgba(0,0,0,0.7); background: #222; }
+.sb-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .sb-badge { position: absolute; top: -12px; left: -12px; z-index: 2; min-width: 38px; height: 38px; padding: 0 9px; box-sizing: border-box;
     border-radius: 19px; background: #e2b15a; color: #1a1208; font: 700 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.7); }
 .sb-badge-wild, .sb-badge-optionalWild { background: #b388ff; }
@@ -70,9 +106,10 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 
 /* centre pieces */
 .sb-rules { width: 260px; padding: 12px 14px; border-radius: 12px; background: rgba(8,6,4,0.72); border: 1px solid rgba(226,177,90,0.4); }
-.sb-rules-title { font: 700 15px Cinzel, serif; color: #e2b15a; margin-bottom: 4px; }
+.sb-rules-title { font: 700 15px Cinzel, serif; color: #e2b15a; }
 .sb-rules-text { font: 400 12px Inter, sans-serif; color: #d6cbb3; line-height: 1.45; }
 .sb-rules-goal { margin-top: 6px; color: #f3ecdc; }
+.sb-rules-odds { margin-top: 6px; color: #e2b15a; font-weight: 600; }
 .sb-pot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sb-chips { display: flex; gap: 6px; align-items: flex-end; }
 .sb-stack { position: relative; width: 56px; }
@@ -82,8 +119,10 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-shoe { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .sb-shoe-stack { position: relative; width: 70px; height: 100px; }
 .sb-shoe-label { font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
-.sb-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.sb-reveal-total { font: 700 18px Cinzel, serif; color: #ffcf8a; text-shadow: 0 2px 8px #000; }
+.sb-reveal { position: relative; }
+/* the dealer's total, beside their cards as yours is */
+.sb-reveal-total { position: absolute; left: 100%; top: 50%; margin: -36px 0 0 22px; min-width: 72px; height: 72px; padding: 0 12px; box-sizing: border-box; border-radius: 36px;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap; background: radial-gradient(circle, #2b1d0e, #120b05); border: 3px solid #8a7550; font: 700 24px Cinzel, serif; color: #ffcf8a; }
 .sb-result { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 26px; border-radius: 14px; background: rgba(12,9,5,0.88); border: 2px solid #8a7550; }
 .sb-result-win { border-color: #e2b15a; } .sb-result-lose { border-color: #c0624a; }
 .sb-result-title { font: 700 30px Cinzel, serif; color: #e2b15a; }
@@ -91,24 +130,30 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-result-line { font: 500 14px Inter, sans-serif; color: #f3ecdc; }
 
 /* wild / clone panel */
-.sb-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; background: rgba(8,6,4,0.84); border: 1px solid rgba(226,177,90,0.5); max-width: 760px; }
+.sb-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 20px; box-sizing: border-box; border-radius: 14px; background: rgba(8,6,4,0.84); border: 1px solid rgba(226,177,90,0.5); max-width: 680px; }
 .sb-panel-title { font: 700 18px Cinzel, serif; color: #e2b15a; text-align: center; }
 .sb-panel-line { font: 500 13px Inter, sans-serif; color: #d6cbb3; text-align: center; }
+.sb-panel-hint { color: #cdb8f5; font-size: 12px; }
 .sb-picker { display: flex; gap: 6px; }
 .sb-pick { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #6b5a3c; background: rgba(0,0,0,0.7); color: #f3ecdc; font: 700 17px Inter, sans-serif; }
 .sb-pick:hover, .sb-pick:focus { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
-.sb-clone-row { display: flex; gap: 14px; }
+.sb-clone-row { padding-top: 8px; }
 .sb-panel-actions { display: flex; gap: 10px; }
+.sb-panel-actions:empty { display: none; }
+.sb-panel-actions .sb-btn { height: 40px; }
+/* the cards to copy, with the actions beside them: no higher than the space between the two hands */
+.sb-panel-clone { flex-flow: row wrap; justify-content: center; column-gap: 18px; }
+.sb-panel-clone .sb-panel-title { width: 100%; }
 
 /* your hand medallion */
-.sb-medallion { position: absolute; left: 382px; top: 742px; width: 120px; height: 120px; border-radius: 60px; background: radial-gradient(circle, #2b1d0e, #120b05);
+.sb-medallion { position: absolute; left: 366px; top: 742px; width: 120px; height: 120px; border-radius: 60px; background: radial-gradient(circle, #2b1d0e, #120b05);
     border: 3px solid #e2b15a; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
 .sb-medallion-label { font: 600 10px Inter, sans-serif; color: #d6cbb3; letter-spacing: 1px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-medallion-total { font: 700 30px Cinzel, serif; color: #e2b15a; line-height: 1.1; }
-.sb-medallion-note { position: absolute; left: 332px; top: 868px; width: 220px; text-align: center; font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
+.sb-medallion-note { position: absolute; left: 360px; top: 874px; width: 138px; text-align: center; font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
 
 /* controls */
-.sb-controls { position: absolute; right: 28px; bottom: 26px; width: 420px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.sb-controls { position: absolute; right: 28px; bottom: 26px; width: 330px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .sb-balance { font: 600 15px Inter, sans-serif; color: #f3ecdc; text-shadow: 0 1px 6px #000; text-align: right; }
 .sb-change.sb-up { color: #8fe3a2; } .sb-change.sb-down { color: #ff9b85; }
 .sb-quick { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -116,6 +161,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-chip-on, .sb-chip-btn:hover { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
 .sb-row { display: flex; gap: 10px; align-items: center; }
 .sb-bet-box { width: 110px; height: 52px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; border: 1px solid #e2b15a; background: rgba(0,0,0,0.65); color: #f3ecdc; font: 700 20px Inter, sans-serif; }
+.sb-bet-locked { border-color: #6b5a3c; cursor: default; outline: none; }
 .sb-btn { height: 52px; padding: 0 24px; border-radius: 10px; background: rgba(12,9,6,0.85); color: #f3ecdc; border: 1px solid #8a7550; font: 700 17px Inter, sans-serif;
     box-shadow: 0 6px 16px rgba(0,0,0,0.5); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .sb-btn-primary { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
@@ -149,3 +195,620 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-closed-line { font: 500 16px Inter, sans-serif; color: #f3ecdc; }
 .sb-toast { position: absolute; right: 30px; bottom: 170px; padding: 10px 16px; border-radius: 8px; background: rgba(12,9,5,0.92); border: 1px solid #c0624a; color: #ffcfc4; font: 600 14px Inter, sans-serif; z-index: 10; }
 .sbTableMessage .sb-table-line, .sb-table-line { color: #f3d28f; }
+.sb-rules-card-wrap { display: flex; justify-content: center; margin: 4px 0 8px; }
+.sb-rules-card { width: 150px; border-radius: 7px; box-shadow: 0 6px 16px rgba(0,0,0,0.6); }
+.sb-rules-panel .sb-rules .sb-rules-text + .sb-rules-text { margin-top: 3px; }
+.sb-rules-aid { color: #d6cbb3; }
+
+/* Call the cheat (ticket 1828) */
+.sb-call-ask { color: #ffd37a; font-weight: 600; }
+.sb-call-note { font-size: 12px; opacity: .8; margin: 2px 0 6px; }
+.sb-call-btn { background: #c0392b; color: #fff; border-color: #ff8a7a; animation: sb-call-pulse 1s ease-in-out infinite; }
+@keyframes sb-call-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 70, .6); } 50% { box-shadow: 0 0 0 8px rgba(255, 90, 70, 0); } }
+
+/* a card seen large (CardInfoDialog) */
+#card-info-outer .borderOverlay { box-sizing: content-box; border-style: solid; border-color: #000; left: 0; top: 0; }
+#card-info-outer .fullcard { left: 0; top: 0; }
+.ui-dialog .card-info-footer a { color: #e2b15a; }
+.ui-dialog .ui-dialog-content:has(> #card-info-outer) { background: #000; }
+
+/* the staged showdown (sabaccShowdown.js): the hands as they were, the tell, the card that changes */
+.sb-turn { position: relative; transform: perspective(700px) rotateY(0deg); transition: transform 0.23s ease-in-out; }
+.sb-turn.sb-turn-edge { transform: perspective(700px) rotateY(90deg); }
+.sb-result-staged .sb-result-title { font-size: 40px; }
+.sb-showdown .sb-reveal-total, .sb-showdown .sb-medallion { border-color: #f3d28f; box-shadow: 0 0 26px rgba(243,210,143,0.75); }
+.sb-showdown .sb-reveal-total { font-size: 32px; }
+.sb-showdown-swap .sb-opponent-cards .sb-fan { animation: sb-face-up 0.6s ease-out 1; }
+@keyframes sb-face-up { from { transform: perspective(900px) rotateX(80deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.sb-opponent, .sb-card-box, .sb-centre, .sb-my-cards, .sb-medallion { transition: filter 0.4s; }
+.sb-showdown-tell .sb-opponent { animation: sb-glance 1.3s ease-in-out 1; }
+@keyframes sb-glance { 0%, 100% { transform: none; } 25% { transform: translateX(-16px) rotate(-1.2deg); } 60% { transform: translateX(14px) rotate(1deg); } }
+.sb-bubble.sb-bubble-tell .sb-bubble-text { font-style: italic; }
+.sb-sleight { position: absolute; inset: 0; border-radius: 7px; overflow: hidden; }
+.sb-sleight::before { content: ""; position: absolute; top: -20%; left: -20%; width: 90%; height: 140%; transform: translateX(-130%) rotate(14deg);
+    background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0.88) 45%, rgba(255,255,255,0.55) 60%, rgba(0,0,0,0)); animation: sb-sleight 0.75s ease-in-out 0.25s 2; }
+@keyframes sb-sleight { to { transform: translateX(190%) rotate(14deg); } }
+.sb-swapped { transition: filter 0.4s, scale 0.4s; }
+.sb-showdown-tell .sb-swapped, .sb-showdown-change .sb-swapped { scale: 1.16; z-index: 3; }
+.sb-showdown-tell .sb-card-box:not(.sb-swapped), .sb-showdown-change .sb-card-box:not(.sb-swapped),
+.sb-showdown-tell .sb-centre, .sb-showdown-change .sb-centre, .sb-showdown-change .sb-medallion, .sb-showdown-change .sb-opponent { filter: brightness(0.45); }
+.sb-showdown-back .sb-centre { filter: none; }
+.sb-badge-changed, .sb-total-changed { background: #d8321f; color: #fff; border-color: #ff8a7a; animation: sb-changed 0.65s ease-in-out 3; }
+.sb-showdown-back .sb-badge-changed, .sb-showdown-back .sb-total-changed { background: #2f8a4c; border-color: #8fe3a2; }
+.sb-showdown-changed .sb-swapped .sb-card { box-shadow: 0 0 0 4px #ff5a46, 0 0 44px 12px rgba(255,70,50,0.8); }
+.sb-showdown-back.sb-showdown-changed .sb-swapped .sb-card { box-shadow: 0 0 0 4px #8fe3a2, 0 0 44px 12px rgba(110,220,140,0.7); }
+@keyframes sb-changed { 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) {
+    .sb-turn, .sb-swapped { transition: none; }
+    .sb-showdown-swap .sb-opponent-cards .sb-fan, .sb-showdown-tell .sb-opponent, .sb-badge-changed, .sb-total-changed { animation: none; }
+    .sb-sleight::before { animation: none; transform: none; width: 140%; opacity: 0.6; }
+}
+.sb-centre { transition: filter 0.4s, opacity 0.4s; }
+.sb-showdown-swap.sb-showdown-changed .sb-centre { opacity: 0.15; }
+
+/* ---- dynamic viewport, view switcher, portrait zoom, and native mobile layout (ticket 1961, #1962) ---- */
+@supports (height: 100dvh) { html, body, #sabacc-viewport { height: 100dvh; } }
+/* as an app on the home screen dvh can be too high: hallPhone.css */
+@media (display-mode: standalone) { html, body, #sabacc-viewport { height: 100%; } }
+.sb-only-phone, .sb-rules-place { display: none; }
+.sb-opponent { cursor: pointer; }
+.sb-cheat-target .sb-card { box-shadow: 0 0 0 3px #f5c75a, 0 0 22px rgba(245,199,90,0.75); }
+
+/* Persistent full-size return button outside the scaled desktop stage when a phone/tablet uses Desktop view */
+.sb-mobile-return {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    z-index: 30;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    border: 1px solid #f3d28f;
+    background: rgba(20, 14, 8, 0.92);
+    color: #f6dc9e;
+    font: 700 14px Inter, system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+}
+.sb-mobile-return:hover, .sb-mobile-return:focus { background: #e2b15a; color: #1a1208; }
+
+/* View selector group (shared by Options tab and Mobile Menu sheet) */
+.sb-option-label { font: 600 12px Inter, sans-serif; color: #f6dc9e; margin: 4px 0 6px; }
+.sb-view-group { display: flex; gap: 6px; margin-bottom: 10px; }
+.sb-view-opt {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid #6b5a3c;
+    background: rgba(12, 9, 6, 0.8);
+    color: #f3ecdc;
+    font: 600 13px Inter, sans-serif;
+    cursor: pointer;
+}
+.sb-view-opt-on { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
+
+/* Tap-to-enlarge opponent portrait lightbox */
+.sb-portrait-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    box-sizing: border-box;
+}
+.sb-portrait-zoom-card {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.sb-portrait-zoom-img {
+    max-width: min(92vw, 900px);
+    max-height: 76dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.85);
+}
+.sb-portrait-zoom-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.sb-portrait-zoom-name { font: 700 20px Cinzel, serif; color: #e2b15a; }
+.sb-portrait-zoom-close {
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 18px;
+    border-radius: 22px;
+    border: 1px solid #f3d28f;
+    background: #e2b15a;
+    color: #1a1208;
+    font: 700 15px Inter, sans-serif;
+    cursor: pointer;
+}
+
+@media (pointer: coarse) { #chatBox .chatTalk { font-size: 16px; } }
+
+/* ---- Native Mobile Layout (body.sb-phone): phones and tablets upright ---- */
+body.sb-phone #sabacc-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    display: grid;
+    grid-template:
+        "hud tools" minmax(48px, auto)
+        "dealer dealer" minmax(110px, 1fr)
+        "say say" auto
+        "opp-name shown" auto
+        "bank shown" auto
+        "centre centre" auto
+        "hand hand" auto
+        "coach coach" max-content
+        "controls controls" max-content
+        / minmax(0, 1fr) auto;
+    row-gap: 4px;
+    column-gap: 8px;
+}
+body.sb-phone #sabacc-stage > *, body.sb-phone #sabacc-stage > .sb-topbar > * { position: relative; left: auto; right: auto; top: auto; bottom: auto; min-width: 0; box-sizing: border-box; }
+body.sb-phone #sabacc-stage > :is(.sb-scene, .sb-vignette) { position: absolute; inset: 0; }
+body.sb-phone .sb-only-phone { display: inline-flex; align-items: center; justify-content: center; }
+body.sb-phone .sb-not-phone { display: none !important; }
+body.sb-phone #sabacc-stage > .sb-prologue-skip { display: none !important; } /* moved into Menu sheet */
+
+/* Top bar */
+body.sb-phone .sb-hud { grid-area: hud; align-self: center; padding-right: 4px; }
+body.sb-phone .sb-game { font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+body.sb-phone .sb-place { display: none; }
+body.sb-phone .sb-beta { display: none; }
+body.sb-phone .sb-camp-boss { margin-left: 6px; padding: 1px 6px; font-size: 11px; vertical-align: 1px; }
+body.sb-phone .sb-top-buttons { grid-area: tools; align-self: center; justify-self: end; display: flex; gap: 5px; z-index: 6; }
+body.sb-phone .sb-top-buttons > .sb-pill {
+    min-height: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+body.sb-phone .sb-open-chat { position: relative; }
+.sb-unread::after { content: ""; position: absolute; right: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a46; }
+
+/* Opponent portrait: medium-large, full natural aspect ratio, never covered by bank or speech */
+body.sb-phone .sb-opponent {
+    grid-area: dealer;
+    width: 100%;
+    height: 100%;
+    max-height: 310px;
+    z-index: 2;
+    margin: 0 auto;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+body.sb-phone .sb-portrait {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+}
+body.sb-phone .sb-portrait-fade { display: none; }
+
+/* Speech bubble: sits cleanly beneath the portrait, never over the face */
+body.sb-phone #sabacc-stage > .sb-bubble {
+    grid-area: say;
+    justify-self: center;
+    width: fit-content;
+    max-width: min(96%, 520px);
+    padding: 6px 12px;
+    border-radius: 12px;
+    z-index: 5;
+}
+body.sb-phone .sb-bubble-text { font-size: 14px; line-height: 1.25; }
+body.sb-phone .sb-bubble-means { font-size: 13px; margin-top: 3px; padding-top: 3px; }
+body.sb-phone .sb-bubble-tail { display: none; }
+
+/* Opponent name + bank on left, dealer cards on right */
+body.sb-phone #sabacc-stage > .sb-opponent-name {
+    grid-area: opp-name;
+    align-self: end;
+    width: auto;
+    text-align: left;
+    padding: 4px 2px 0;
+    z-index: 3;
+}
+body.sb-phone .sb-name { font-size: 18px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.sb-phone .sb-status { font-size: 14px; line-height: 1.2; }
+body.sb-phone #sabacc-stage > .sb-camp-bank {
+    grid-area: bank;
+    align-self: start;
+    width: 100%;
+    margin: 0;
+    padding: 5px 8px 6px;
+    border-radius: 10px;
+}
+body.sb-phone .sb-camp-bank-label { font-size: 14px; gap: 6px; margin-bottom: 3px; }
+body.sb-phone .sb-camp-bank-bar { height: 7px; }
+body.sb-phone #sabacc-stage > .sb-opponent-cards {
+    grid-area: shown;
+    align-self: center;
+    justify-self: end;
+    width: auto;
+    min-height: 76px;
+    padding: 2px 0;
+    z-index: 3;
+}
+body.sb-phone .sb-reveal { display: flex; align-items: center; gap: 6px; }
+body.sb-phone .sb-reveal-total { position: static; flex: none; margin: 0; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 16px; }
+
+/* Table surface */
+body.sb-phone #sabacc-stage > .sb-table {
+    grid-row: opp-name / controls;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    margin: -6px -40px -8px;
+    border-radius: 50% 50% 0 0 / 48px 48px 0 0;
+    z-index: 0;
+}
+
+/* Centre: compact bet pill, result banner, or wild/clone value panel (shoe hidden on phone; deck count in Rules) */
+body.sb-phone #sabacc-stage > .sb-centre {
+    grid-area: centre;
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    padding: 2px 0;
+    gap: 12px;
+    z-index: 3;
+}
+body.sb-phone .sb-shoe { display: none; }
+body.sb-phone .sb-pot { flex-direction: row; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(8, 6, 4, 0.72); border: 1px solid rgba(226, 177, 90, 0.35); }
+body.sb-phone .sb-chips { transform: scale(0.52); transform-origin: center; margin: -12px -14px; }
+body.sb-phone .sb-pot-label { font-size: 15px; }
+body.sb-phone .sb-result { max-width: 100%; width: 100%; box-sizing: border-box; padding: 8px 12px; gap: 2px; text-align: center; }
+body.sb-phone .sb-result .sb-result-title { font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+body.sb-phone .sb-result .sb-result-line { font-size: 14px; }
+
+/* Wild / clone panel */
+body.sb-phone .sb-panel { width: 100%; max-width: 480px; gap: 6px; padding: 8px 10px; }
+body.sb-phone .sb-panel-title { font-size: 16px; }
+body.sb-phone .sb-panel-line { font-size: 14px; }
+body.sb-phone .sb-panel-hint { font-size: 13px; }
+body.sb-phone .sb-picker { flex-wrap: wrap; justify-content: center; gap: 8px; }
+body.sb-phone .sb-pick { min-width: 46px; min-height: 46px; width: 46px; height: 46px; font-size: 18px; }
+body.sb-phone .sb-panel-actions { flex-wrap: wrap; justify-content: center; }
+body.sb-phone .sb-panel-actions .sb-btn { min-height: 46px; height: 46px; font-size: 15px; }
+
+/* choosing a value: the panel comes first, the portrait and the dealer's cards make room */
+.sb-clone-as { width: 56px; height: 56px; font-size: 24px; border-color: #e2b15a; align-self: center; }
+.sb-clone-or { align-self: center; font: 500 14px Inter, sans-serif; color: #cdb8f5; }
+.sb-panel-clone-as .sb-panel-body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+body.sb-phone:not(.sb-side) #sabacc-stage.sb-choosing { grid-template-rows: minmax(48px, auto) minmax(56px, 1fr) auto auto auto max-content max-content max-content max-content; }
+
+/* Player hand + total medallion */
+body.sb-phone #sabacc-stage > .sb-my-cards {
+    grid-area: hand;
+    width: 100%;
+    min-height: 122px;
+    padding: 10px 0 8px 86px;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+body.sb-phone #sabacc-stage > .sb-medallion {
+    grid-area: hand;
+    align-self: center;
+    justify-self: start;
+    width: 76px;
+    height: 76px;
+    margin-left: 2px;
+    z-index: 4;
+}
+body.sb-phone .sb-medallion-label { max-width: 64px; font-size: 10px; letter-spacing: 0.02em; }
+body.sb-phone .sb-medallion-total { font-size: 24px; }
+body.sb-phone #sabacc-stage > .sb-medallion-note {
+    grid-area: hand;
+    align-self: end;
+    justify-self: start;
+    width: 82px;
+    font-size: 12px;
+    line-height: 1.15;
+    z-index: 4;
+}
+body.sb-phone .sb-medallion:has(+ .sb-medallion-note:not(:empty)) { margin-bottom: 30px; }
+body.sb-phone #sabacc-stage > .sb-medallion-note { white-space: nowrap; text-align: center; font-size: 14px; font-weight: 600; }
+body.sb-phone .sb-badge { top: -9px; left: -9px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; font-size: 15px; }
+body.sb-phone .sb-hint { padding: 0 8px 0 0; font-size: 15px; text-align: center; }
+
+/* Prologue coaching */
+body.sb-phone #sabacc-stage > .sb-coach {
+    grid-area: coach;
+    justify-self: center;
+    width: 100%;
+    max-width: 520px;
+    margin: 2px 0;
+    padding: 8px 12px 8px 38px;
+    font-size: 14px;
+    line-height: 1.3;
+    z-index: 4;
+}
+body.sb-phone .sb-coach::before { left: 12px; top: 8px; }
+body.sb-phone .sb-coach::after { display: none; }
+
+/* Bottom controls: thumb-reachable, >= 44px targets, 16px bet input */
+body.sb-phone #sabacc-stage > .sb-controls {
+    grid-area: controls;
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+    padding-top: 2px;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 6px;
+    z-index: 4;
+}
+body.sb-phone :is(.sb-balance, .sb-ask, .sb-wait, .sb-debt, .sb-call-note) { text-align: center; font-size: 15px; }
+body.sb-phone .sb-call-note { font-size: 14px; margin: -2px 0 0; }
+body.sb-phone .sb-quick { flex-wrap: nowrap; justify-content: center; gap: 6px; }
+body.sb-phone .sb-quick.sb-uncoached { display: none; }
+body.sb-phone .sb-chip-btn { flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; padding: 0 6px; border-radius: 22px; font-size: 14px; }
+body.sb-phone .sb-controls .sb-row { gap: 8px; }
+body.sb-phone .sb-controls .sb-btn { flex: 1; min-width: 0; min-height: 50px; height: 50px; padding: 0 12px; font-size: 16px; }
+body.sb-phone .sb-bet-box { min-height: 50px; height: 50px; width: 108px; font-size: 16px; }
+body.sb-phone .sb-generic { align-items: stretch; }
+body.sb-phone .sb-generic .sb-bet-box { width: 100%; }
+body.sb-phone #sabacc-stage > .sb-toast { position: absolute; left: 16px; right: 16px; bottom: 140px; text-align: center; font-size: 14px; }
+
+/* Sheets: Rules, Chat/Log, Menu */
+body.sb-phone #sabacc-stage > :is(.sb-chat, .sb-rules-panel, .sb-menu-sheet) {
+    display: none;
+    position: absolute;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    top: calc(52px + env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: auto;
+    z-index: 15;
+    border-radius: 14px;
+    background: #120d08;
+    border: 1px solid rgba(226, 177, 90, 0.55);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85);
+}
+body.sb-phone #sabacc-stage > .sb-sheet-open { display: flex !important; flex-direction: column; }
+body.sb-phone .sb-chat .sb-chat-body { display: flex; }
+body.sb-phone .sb-chat-tabs { padding: 6px 8px 0; }
+body.sb-phone .sb-tab { min-height: 44px; height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+body.sb-phone #sabacc-stage .sb-chat-min { min-width: 44px; width: 44px; font-size: 0; }
+body.sb-phone .sb-chat-min::before { content: "\00d7"; font-size: 24px; }
+body.sb-phone .sb-pane, body.sb-phone #chatBox .chatMessages { font-size: 14px; }
+body.sb-phone .sb-pane { overflow-y: auto; }
+body.sb-phone #chatBox .chatTalk { flex: none; min-height: 44px; height: 44px; font-size: 16px; }
+body.sb-phone .sb-option-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+body.sb-phone #sabacc-stage > .sb-rules-panel.sb-sheet-open { bottom: auto; max-height: calc(100% - 64px); overflow: hidden; }
+body.sb-phone .sb-rules-head { flex: none; min-height: 46px; border-radius: 12px 12px 0 0; border-bottom: 1px solid rgba(226, 177, 90, 0.25); background: #120d08; font-size: 15px; }
+body.sb-phone .sb-rules-fold { font-size: 0; }
+body.sb-phone .sb-rules-fold::before { content: "Close"; font-size: 14px; }
+body.sb-phone .sb-rules-panel .sb-rules { display: block !important; max-height: none; overflow-y: auto; background: #120d08; padding: 10px 14px 14px; }
+body.sb-phone .sb-rules-text { font-size: 14px; line-height: 1.4; }
+body.sb-phone .sb-rules-place { display: block; margin-bottom: 6px; color: #f6dc9e; font-weight: 600; }
+
+/* Menu sheet */
+.sb-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid rgba(226, 177, 90, 0.25); }
+.sb-menu-title { font: 700 17px Cinzel, serif; color: #e2b15a; }
+.sb-menu-close { min-height: 44px; min-width: 68px; padding: 0 14px; border-radius: 10px; border: 1px solid #8a7550; background: rgba(0, 0, 0, 0.55); color: #f3ecdc; font: 600 14px Inter, sans-serif; }
+.sb-menu-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sb-menu-sec-title { font: 600 14px Inter, sans-serif; color: #f6dc9e; }
+body.sb-phone .sb-view-opt { min-height: 44px; font-size: 14px; }
+.sb-menu-music { display: flex; align-items: center; gap: 12px; }
+.sb-menu-volume { flex: 1; min-height: 44px; accent-color: #e2b15a; }
+.sb-menu-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.sb-menu-btn { min-height: 46px; height: 46px; font-size: 15px; }
+.sb-menu-note { font-size: 13px; color: #d6cbb3; text-align: center; }
+
+body.sb-phone #sabacc-stage > .sb-overlay { position: absolute; inset: 0; padding: 12px; z-index: 25; }
+body.sb-phone .sb-closed { box-sizing: border-box; max-width: 100%; padding: 22px 16px; text-align: center; }
+body.sb-phone .sb-closed-title { font-size: 24px; }
+body.sb-phone .sb-closed-line { font-size: 15px; }
+body.sb-phone .sb-closed .sb-btn { min-height: 48px; font-size: 16px; }
+
+/* Narrow portrait phones (<= 380px): keep top bar buttons crisp on one row */
+@media (max-width: 380px) {
+    body.sb-phone:not(.sb-side) .sb-top-buttons > .sb-pill { padding: 0 7px; font-size: 13px; }
+    body.sb-phone:not(.sb-side) .sb-game { font-size: 14px; }
+}
+
+/* Tablet upright (>= 700px wide): more generous portrait & hand room */
+@media (min-width: 700px) {
+    body.sb-phone:not(.sb-side) .sb-opponent { max-height: 440px; }
+    body.sb-phone:not(.sb-side) .sb-name { font-size: 22px; }
+    body.sb-phone:not(.sb-side) .sb-bubble-text { font-size: 16px; }
+    body.sb-phone:not(.sb-side) #sabacc-stage > .sb-my-cards { min-height: 164px; }
+}
+
+/* Open keyboard on upright phone */
+@media (max-height: 470px) {
+    body.sb-phone:not(.sb-side) #sabacc-stage > :is(.sb-opponent, .sb-opponent-name, .sb-opponent-cards, .sb-centre, .sb-camp-bank, .sb-bubble) { display: none !important; }
+}
+
+/* Short upright phone (<= 700px tall) */
+@media (max-height: 700px) {
+    body.sb-phone:not(.sb-side) .sb-opponent { max-height: 160px; }
+    body.sb-phone:not(.sb-side) #sabacc-stage > .sb-my-cards { min-height: 102px; padding-top: 6px; padding-bottom: 4px; }
+    body.sb-phone:not(.sb-side) .sb-controls .sb-btn, body.sb-phone:not(.sb-side) .sb-bet-box { min-height: 46px; height: 46px; }
+}
+
+/* ---- Native Mobile Landscape (body.sb-phone.sb-side): three columns ---- */
+body.sb-phone.sb-side #sabacc-stage {
+    grid-template:
+        "hud hud tools" 46px
+        "dealer shown coach" minmax(0, auto)
+        "dealer centre controls" minmax(0, 1fr)
+        "opp-name hand controls" auto
+        "bank hand controls" auto
+        "say hand controls" auto
+        / 34% minmax(0, 1fr) 252px;
+    row-gap: 3px;
+    column-gap: 10px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-table {
+    grid-row: 2 / -1;
+    grid-column: 2 / -1;
+    margin: 6px -24px -8px 0;
+    border-radius: 50% 50% 0 0 / 70px 70px 0 0;
+}
+body.sb-phone.sb-side .sb-opponent {
+    grid-area: dealer;
+    max-height: 205px;
+    align-self: center;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-opponent-name {
+    grid-area: opp-name;
+    align-self: end;
+    text-align: center;
+}
+body.sb-phone.sb-side .sb-name { font-size: 16px; }
+body.sb-phone.sb-side .sb-status { font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-camp-bank {
+    grid-area: bank;
+    padding: 4px 8px 5px;
+}
+body.sb-phone.sb-side .sb-camp-bank-label { font-size: 13px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-bubble {
+    grid-area: say;
+    width: 100%;
+    max-width: 100%;
+    padding: 5px 10px;
+}
+body.sb-phone.sb-side .sb-bubble-text { font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-opponent-cards {
+    grid-area: shown;
+    justify-self: center;
+    min-height: 68px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-centre {
+    grid-area: centre;
+    align-self: center;
+    min-height: 30px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-my-cards {
+    grid-area: hand;
+    min-height: 112px;
+    padding: 6px 0 4px 86px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-medallion {
+    width: 68px;
+    height: 68px;
+    margin-left: 8px;
+}
+body.sb-phone.sb-side .sb-medallion-total { font-size: 22px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-medallion-note { width: 72px; font-size: 11px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-coach {
+    grid-area: coach;
+    align-self: start;
+    padding: 6px 10px 6px 32px;
+    font-size: 13px;
+}
+body.sb-phone.sb-side .sb-coach::before { left: 10px; top: 6px; font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-controls {
+    grid-area: controls;
+    max-width: none;
+    gap: 6px;
+    padding-top: 0;
+}
+body.sb-phone.sb-side .sb-quick { flex-wrap: wrap; gap: 5px; }
+body.sb-phone.sb-side .sb-chip-btn { flex: 1 1 30%; min-height: 44px; height: 44px; }
+body.sb-phone.sb-side .sb-bet-box { width: 88px; min-height: 48px; height: 48px; }
+body.sb-phone.sb-side .sb-controls .sb-btn { min-height: 48px; height: 48px; font-size: 15px; }
+/* Wild / clone panel in landscape sits in the right column above controls */
+body.sb-phone.sb-side #sabacc-stage > .sb-centre:has(.sb-panel) {
+    grid-row: 2 / 5;
+    grid-column: 3;
+    align-self: start;
+}
+body.sb-phone.sb-side .sb-panel { padding: 6px 8px; gap: 5px; }
+body.sb-phone.sb-side .sb-panel-title { font-size: 14px; }
+body.sb-phone.sb-side .sb-panel-hint { display: none; }
+body.sb-phone.sb-side #sabacc-stage > :is(.sb-chat, .sb-rules-panel, .sb-menu-sheet) {
+    left: auto;
+    width: min(460px, calc(100% - 16px));
+}
+
+/* Independent mobile header: the buttons must not widen the dealer-card column and squeeze the opponent's bank. */
+.sb-topbar { display: contents; }
+.sb-camp-bank-short { display: none; }
+body.sb-phone #sabacc-stage > .sb-topbar {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 6;
+}
+body.sb-phone .sb-topbar > .sb-hud { flex: 1 1 auto; }
+body.sb-phone .sb-topbar > .sb-top-buttons { flex: none; }
+
+body.sb-phone:not(.sb-side) .sb-game {
+    font-size: 15px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+body.sb-phone:not(.sb-side) .sb-game-suffix { display: none; }
+body.sb-phone:not(.sb-side) .sb-top-buttons { gap: 4px; }
+body.sb-phone:not(.sb-side) .sb-top-buttons > .sb-pill { padding: 0 7px; }
+body.sb-phone:not(.sb-side) .sb-camp-boss {
+    margin-left: 6px;
+    padding: 1px 5px;
+    letter-spacing: 0.04em;
+    vertical-align: 1px;
+    white-space: nowrap;
+}
+body.sb-phone:not(.sb-side) .sb-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+body.sb-phone:not(.sb-side) .sb-camp-bank-label {
+    align-items: baseline;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+body.sb-phone:not(.sb-side) .sb-camp-bank-label > span { flex: none; }
+body.sb-phone:not(.sb-side) .sb-camp-bank-full { display: none; }
+body.sb-phone:not(.sb-side) .sb-camp-bank-short { display: inline; }
+body.sb-phone:not(.sb-side) #sabacc-stage > .sb-medallion-note {
+    width: 84px;
+    font-size: 14px;
+    text-wrap: balance;
+}
+
+/* a table of two people (ticket 1989): the other one's points */
+.sb-their-points { margin-top: 2px; font: 600 15px Inter, sans-serif; color: #f0d9a8; text-shadow: 0 1px 6px #000; }
+body:not(.sb-phone) .sb-people > .sb-opponent-name { top: 254px; }

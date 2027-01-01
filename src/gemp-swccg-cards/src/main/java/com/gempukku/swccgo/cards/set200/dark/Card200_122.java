@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -21,7 +22,7 @@ import com.gempukku.swccgo.logic.effects.RetrieveCardIntoHandEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
 
 import java.util.Collections;
 import java.util.List;
@@ -61,8 +62,8 @@ public class Card200_122 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
-            final int numForceToLose = Math.max(1, ((RetrieveForceResult) effectResult).getAmountOfForceRetrieved() / 2);
+        if (TriggerConditions.justFinishedRetrievingForce(game, effectResult, opponent)) {
+            final int numForceToLose = Math.max(1, ((ForceRetrievalCompletedResult) effectResult).getAmountOfForceRetrieved() / 2);
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make opponent lose " + numForceToLose + " Force");
@@ -88,6 +89,7 @@ public class Card200_122 extends AbstractUsedInterrupt {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Regenerate top-most character");
+            action.setAskHint(AskHint.GAIN);
             // Pay cost(s)
             action.appendCost(
                     new LoseForceEffect(action, playerId, 1, true));

@@ -35,11 +35,16 @@ import java.util.List;
  */
 public class Card1240_044 extends AbstractUsedInterrupt {
     public Card1240_044() {
-        super(Side.DARK, 6, "It's Worse", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+        setAsLegacy(true);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1116_55). */
+    protected Card1240_044(ExpansionSet expansionSet) {
+        super(Side.DARK, 6, "It's Worse", Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Things went from bad to worse when Luke was attacked by a dianoga, a parasitic predator native to the planet Vodran.");
         setGameText("Use 1 Force to deploy a pit from Reserve Deck; reshuffle. OR At end of your deploy phase, target a non-frozen captive at a site; captive is released and relocated to a related pit you do not occupy. OR During an attack, cancel a just drawn weapon destiny.");
-        setAsLegacy(true);
     }
 
     @Override

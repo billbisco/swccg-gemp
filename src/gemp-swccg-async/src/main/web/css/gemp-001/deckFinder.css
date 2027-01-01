@@ -1,0 +1,58 @@
+/* Find a deck (js/gemp-016/deckFinder.js): the page decks.html and a window of the deck builder */
+.deckFinder { color: #eee; font: 15px/1.4 Arial, Helvetica, sans-serif; }
+.deckFinder .df-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 12px; }
+.deckFinder .df-filters > div { min-width: 0; }
+.deckFinder label { display: block; margin-bottom: 2px; font-size: 13px; color: #ccc; }
+.deckFinder select, .deckFinder input, .deckFinder .sp-button { box-sizing: border-box; width: 100%; height: 34px; padding: 4px 8px; font: 15px Arial, Helvetica, sans-serif; color: #fff; background: #222; border: 1px solid #888; border-radius: 3px; }
+.deckFinder .df-more { margin: 8px 0; }
+.deckFinder summary { padding: 6px 0; color: #8ac6f2; cursor: pointer; }
+.deckFinder .df-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.deckFinder .df-said { margin: 6px 0; color: #ffcc66; }
+.deckFinder button:not(.sp-button, .df-row, .sp-popup button), .deckFinder .df-go { box-sizing: border-box; min-height: 34px; padding: 5px 14px; font: 15px/1.4 Arial, Helvetica, sans-serif; color: #fff; text-decoration: none; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; }
+.deckFinder button.df-go, .deckFinder .df-go { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
+.deckFinder .df-row { display: block; width: 100%; padding: 8px 6px; font: inherit; text-align: left; color: #ddd; background: none; border: 0; border-bottom: 1px solid #444; cursor: pointer; overflow-wrap: anywhere; }
+.deckFinder .df-row:hover { background: #2a2a2a; }
+.deckFinder .df-row b { display: block; color: #fff; }
+.deckFinder .df-row span { font-size: 13px; }
+.deckFinder button:focus-visible, .deckFinder a:focus-visible, .deckFinder select:focus-visible, .deckFinder input:focus-visible, .deckFinder summary:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+.deckFinder .df-next { width: 100%; margin: 10px 0; }
+.deckFinder a.df-go { display: inline-flex; align-items: center; }
+.deckFinder .df-wiki { align-self: center; padding: 6px; color: #8ac6f2; }
+.deckFinder .df-other { margin: 8px 0; color: #ffcc66; overflow-wrap: anywhere; }
+.deckFinder .df-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.deckFinder h2 { margin: 14px 0 4px; font-size: 20px; color: #fff; overflow-wrap: anywhere; }
+.deckFinder h3 { margin: 16px 0 8px; font-size: 16px; color: #ffcc66; }
+.deckFinder .df-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px 10px; align-items: start; }
+.deckFinder .df-grid.df-large { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.deckFinder figure { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.deckFinder figure img { display: block; width: 100%; min-height: 60px; border-radius: 5px; background: #222; cursor: zoom-in; }
+.deckFinder .df-large img { cursor: zoom-out; }
+.deckFinder figcaption { padding-top: 3px; }
+@media (max-width: 600px) { .deckFinder .df-filters { grid-template-columns: 1fr 1fr; } .deckFinder select, .deckFinder input, .deckFinder .sp-button, .deckFinder button:not(.df-row), .deckFinder .df-go { min-height: 42px; font-size: 16px; } }
+.deckFinder .df-lines { columns: 250px; list-style: none; margin: 0; padding: 0; }
+.deckFinder .df-lines li { break-inside: avoid; padding: 3px 0; overflow-wrap: anywhere; }
+.deckFinder .df-lines a { color: inherit; }
+.deckFinder .df-mine { margin-bottom: 10px; }
+.deckFinder .df-beside { margin-top: 8px; }
+.deckFinder h3:focus, .deckFinder .df-like p:focus { outline: none; }
+.deckFinder .df-like { border-bottom: 1px solid #444; }
+.deckFinder .df-like .df-row { border-bottom: 0; }
+.deckFinder .df-like strong { display: block; font-size: 14px; font-weight: normal; color: #ffcc66; }
+.deckFinder .df-like p { margin: 0 6px 10px; font-size: 14px; overflow-wrap: anywhere; }
+.deckFinder fieldset { min-width: 0; margin: 8px 0; padding: 0; border: 0; }
+.deckFinder legend { padding: 0; font-size: 14px; color: #ffcc66; }
+.deckFinder label.df-pick { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; padding: 4px 6px; font-size: 15px; color: #ddd; cursor: pointer; overflow-wrap: anywhere; }
+.deckFinder label.df-pick:hover { background: #2a2a2a; }
+.deckFinder .df-pick input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; }
+.deckFinder .df-pick b { display: block; color: #fff; }
+.deckFinder .df-pick b + span { font-size: 13px; }
+.deckFinder .df-others { max-height: 380px; overflow-y: auto; }
+.deckFinder .df-from { margin: 6px 0 0; font-size: 13px; color: #ccc; }
+.deckFinder .df-field { max-width: 480px; margin: 8px 0; }
+.deckFinder .df-beside .df-buttons button.df-go { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
+.deckFinder .df-small { font-size: 13px; color: #ccc; }
+.deckFinder button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 600px), (pointer: coarse) { .deckFinder button:not(.sp-button, .df-row, .sp-popup button), .deckFinder a.df-go, .deckFinder .df-field input, .deckFinder .df-field select { min-height: 42px; } }
+.deckFinder .copy-link { align-self: center; flex: 0 1 auto; max-width: 100%; }
+.deckFinder .copy-link-said { color: #ffcc66; }
+.deckFinder .copy-link:has(input) { flex: 1 1 340px; }

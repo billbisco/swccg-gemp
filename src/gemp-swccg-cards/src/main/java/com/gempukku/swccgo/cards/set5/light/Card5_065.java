@@ -33,7 +33,7 @@ import java.util.List;
 public class Card5_065 extends AbstractUsedInterrupt {
     public Card5_065() {
         super(Side.LIGHT, 4, "Put That Down", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.C);
-        setLore("Lord Vader interceded between the trigger happy mercenary and his target.");
+        setLore("Lord Vader interceded between the trigger-happy mercenary and his target.");
         setGameText("If one of your characters was just targeted by a weapon during battle, use 3 Force to cancel that targeting. OR Cancel Double Back or Res Luk Ra'auf.");
         addIcons(Icon.CLOUD_CITY);
     }

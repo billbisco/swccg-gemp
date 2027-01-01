@@ -15,7 +15,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.LoseTopCardOfReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1220_028 extends AbstractNormalEffect {
     public Card1220_028() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Desilijic Tattoo", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_028(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Desilijic Tattoo", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Jabba the Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.");
         setGameText("Deploy on table. Bounty hunters and your [Independent Starship] starships are defense value +1 and forfeit +2. Once per turn, when a bounty hunter uses a non-[Permanent Weapon] weapon to hit a character, target is forfeit -2 and opponent places top card of Reserve Deck in Lost Pile. (Immune to Alter.)");
@@ -53,13 +58,14 @@ public class Card1220_028 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.and(Filters.weapon, Filters.not(Icon.PERMANENT_WEAPON)), Filters.bounty_hunter)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
                 && ((HitResult) effectResult).getHitByPermanentWeapon() == null) {
             final PhysicalCard hitCard = ((HitResult) effectResult).getCardHit();
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Reduce forfeit and lose top of Reserve Deck");
             action.appendUsage(
                     new OncePerTurnEffect(action));

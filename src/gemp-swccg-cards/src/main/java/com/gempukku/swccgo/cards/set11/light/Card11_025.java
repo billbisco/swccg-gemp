@@ -47,7 +47,7 @@ import java.util.List;
  */
 public class Card11_025 extends AbstractEpicEventDeployable {
     public Card11_025() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.I_Did_It, Uniqueness.UNRESTRICTED, ExpansionSet.TATOOINE, Rarity.R);
+        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.I_Did_It, Uniqueness.UNIQUE, ExpansionSet.TATOOINE, Rarity.R);
         setGameText("Deploy on table if you've won a Podrace. Once per game, may place Boonta Eve Podrace out of play to retrieve 4 Force. If you occupy a battleground site and a battleground system, once during each of your control phases may reveal the bottom card of your Lost Pile and place it on top of your Force Pile. At the end of opponent's turn opponent must lose 2 Force or place their Force Pile onto their Used Pile.");
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
     }

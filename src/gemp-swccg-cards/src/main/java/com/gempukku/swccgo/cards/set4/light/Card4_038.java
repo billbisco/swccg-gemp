@@ -97,9 +97,11 @@ public class Card4_038 extends AbstractNormalEffect {
                     return false;
 
                 for (PhysicalCard utinniEffect : Filters.filterActive(game, card, Filters.Kessel_Run)) {
-                    // Check if explicitly targeting the smuggler
-                    if (utinniEffect.getTargetedCards(gameState).values().contains(smuggler)) {
-                        return true;
+                    // Check if targeting a smuggler aboard the starship (not always this one)
+                    for (PhysicalCard target : utinniEffect.getTargetedCards(gameState).values()) {
+                        if (gameState.getAboardCards(starship, false).contains(target)) {
+                            return true;
+                        }
                     }
                 }
 

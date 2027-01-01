@@ -1,24 +1,24 @@
 package com.gempukku.swccgo.cards.set1.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
-/**
- * VHD for #943: stolen character devices must become inactive when held by an
- * invalid user (via getGameTextValidToUseDeviceFilter), matching weapons.
- */
 public class Card_1_205_Tests {
-    protected VirtualTableScenario GetScenario() throws DecisionResultInvalidException {
+    protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
@@ -43,7 +43,7 @@ public class Card_1_205_Tests {
     }
 
     @Test
-    public void RestrainingBoltStatsAndKeywordsAreCorrect() throws DecisionResultInvalidException {
+    public void RestrainingBoltStatsAndKeywordsAreCorrect() {
         /**
          * Title: Restraining Bolt
          * Uniqueness: Unrestricted
@@ -58,14 +58,22 @@ public class Card_1_205_Tests {
         assertEquals("Restraining Bolt", card.getTitle());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
-        assertTrue(card.isCardType(CardType.DEVICE));
-        assertNotEquals(CardSubtype.CHARACTER, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.DEVICE);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DEVICE);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+            add(Keyword.DEVICE_THAT_DEPLOYS_ON_DROIDS);
+        }});
         assertEquals(6, card.getDestiny(), scn.epsilon);
     }
 
     @Test
-    public void StolenRestrainingBoltDoesNotAffectNonDroidHolder() throws DecisionResultInvalidException {
-        // Steal/reattach path: bolt on droid is active; after moving to Luke it is inactive.
+    public void RestrainingBoltDoesNotAffectNonDroidHolder() {
+        // Bolt on droid is active; after moving to Luke it is inactive.
         var scn = GetScenario();
 
         var luke = scn.GetLSCard("luke");
@@ -89,7 +97,7 @@ public class Card_1_205_Tests {
     }
 
     @Test
-    public void RestrainingBoltStillAffectsDroidHolder() throws DecisionResultInvalidException {
+    public void RestrainingBoltStillAffectsDroidHolder() {
         var scn = GetScenario();
 
         var lin = scn.GetLSCard("lin");
@@ -105,8 +113,8 @@ public class Card_1_205_Tests {
     }
 
     @Test
-    public void StolenStormtrooperUtilityBeltDoesNotGiveRebelPowerBonus() throws DecisionResultInvalidException {
-        // Steal/reattach path: belt on Imperial is active; on Rebel it is inactive (no +1).
+    public void StormtrooperUtilityBeltDoesNotAddPowerToRebelHolder() {
+        // Belt on Imperial is active; on Rebel it is inactive (no +1).
         var scn = GetScenario();
 
         var luke = scn.GetLSCard("luke");
@@ -128,8 +136,8 @@ public class Card_1_205_Tests {
     }
 
     @Test
-    public void StolenVibroAxStillDoesNotGiveInvalidUserPowerBonus() throws DecisionResultInvalidException {
-        // Weapons path regression: Rebel is not an alien warrior.
+    public void VibroAxDoesNotAddPowerToHolderWhoCannotUseIt() {
+        // Rebel is not an alien warrior.
         var scn = GetScenario();
 
         var luke = scn.GetLSCard("luke");
@@ -143,5 +151,48 @@ public class Card_1_205_Tests {
 
         assertFalse(scn.IsCardActive(ax));
         assertEquals(lukeBasePower, scn.GetPower(luke));
+    }
+
+    @Test
+    public void RestrainingBoltMayBeTransferredForFreeToAnotherDroidAtSameSite() {
+        var scn = GetScenario();
+        var lin = scn.GetLSCard("lin");
+        var luke = scn.GetLSCard("luke");
+        var bolt = scn.GetDSCard("restraining_bolt");
+        var dsDroid = scn.GetDSCard("ds_droid");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, lin, luke, dsDroid);
+        scn.AttachCardsTo(lin, bolt);
+
+        //test1: only during your deploy phase
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardActionAvailable(bolt, "Transfer")); //test1
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+
+        //test2: from the opponent's droid to the other droid there, for free
+        scn.DSUseCardAction(bolt, "Transfer");
+        scn.DSChooseCard(dsDroid);
+        scn.PassAllResponses();
+        assertEquals(dsDroid, bolt.getAttachedTo()); //test2
+        assertEquals(force, scn.GetDSForcePileCount()); //test2
+        assertTrue(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), dsDroid)); //test2
+        assertFalse(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), lin)); //test2
+    }
+
+    @Test
+    public void RestrainingBoltMayNotBeTransferredWithoutAnotherDroidAtSameSite() {
+        var scn = GetScenario();
+        var lin = scn.GetLSCard("lin");
+        var bolt = scn.GetDSCard("restraining_bolt");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), lin, scn.GetLSCard("luke"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("ds_droid"));
+        scn.AttachCardsTo(lin, bolt);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(bolt, "Transfer"));
     }
 }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1281.light;
 
+import com.gempukku.swccgo.cards.textstates.OlderVmTexts;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -87,6 +88,7 @@ public class Card_1281_033_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.DEATH_STAR_II);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Control));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
@@ -147,9 +149,19 @@ public class Card_1281_033_Tests {
 
         scn.MoveCardsToLSSideOfTable(redeemed);
         scn.SkipToLSTurn(Phase.MOVE);
-        assertFalse(scn.LSCardPlayAvailable(nabrun));
+        scn.LSPlayCard(nabrun);
+        scn.LSChooseCard(site);
+        scn.LSChooseCard(dsSite);
+        scn.LSChooseCard(jawa);
+        OlderVmTexts.stepUntil(scn, () -> OlderVmTexts.zone(nabrun) == Zone.LOST_PILE);
+        assertTrue(jawa.getAtLocation() == site);
         scn.SkipToDSTurn(Phase.MOVE);
-        assertFalse(scn.DSCardPlayAvailable(elis));
+        scn.DSPlayCard(elis);
+        scn.DSChooseCard(dsSite);
+        scn.DSChooseCard(site);
+        scn.DSChooseCard(bast);
+        OlderVmTexts.stepUntil(scn, () -> OlderVmTexts.zone(elis) == Zone.LOST_PILE);
+        assertTrue(bast.getAtLocation() == dsSite);
     }
 
     /**
@@ -190,11 +202,11 @@ public class Card_1281_033_Tests {
         scn.DSChooseCard(target);
         scn.PassAllResponses();
         // Two required responses to the hit: the objective's 'hit character leaves table' trigger and the rule that
-        // loses a character hit outside battle (no action text). DS resolves the objective's trigger first.
+        // loses a character hit outside battle. DS resolves the objective's trigger first.
         var requiredResponses = scn.GetDSAvailableActions();
         assertEquals(2, requiredResponses.size());
-        assertTrue(requiredResponses.contains(null));
-        scn.DSDecided(String.valueOf(requiredResponses.indexOf(null) == 0 ? 1 : 0));
+        assertTrue(requiredResponses.stream().anyMatch(text -> text.startsWith("Make \'hit\'")));
+        scn.DSDecided(String.valueOf(requiredResponses.get(0).startsWith("Make 'hit'") ? 1 : 0));
         scn.PassAllResponses();
 
         assertInZone(Zone.LOST_PILE, target);

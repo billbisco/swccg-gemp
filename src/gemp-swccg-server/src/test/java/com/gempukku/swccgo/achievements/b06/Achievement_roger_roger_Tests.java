@@ -40,7 +40,7 @@ public class Achievement_roger_roger_Tests {
         assertEquals("Roger, Roger", row.name());
         assertEquals("You have 4 or more battle droids on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

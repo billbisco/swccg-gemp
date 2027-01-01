@@ -12,6 +12,7 @@ import com.esotericsoftware.kryo.serializers.MapSerializer;
 import com.esotericsoftware.kryo.util.DefaultInstantiatorStrategy;
 import com.esotericsoftware.kryo.util.Pool;
 import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgFormat;
@@ -23,12 +24,15 @@ import org.objenesis.strategy.StdInstantiatorStrategy;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
@@ -134,6 +138,8 @@ public final class GameSaveCodec {
                 // set's iterator is null until that field points at the map again.
                 if ("java.util.Collections$SetFromMap".equals(n))
                     return new SetFromMapSerializer(this, type, config);
+                if (n.startsWith("java.util.ImmutableCollections$"))
+                    return new ImmutableCollectionSerializer(this, type, config);
                 // JDK wrappers (Collections$Unmodifiable*, Arrays$ArrayList, List.of, HashMap$KeySet, ...) are copied field by field
                 if (n.startsWith("java.util.") && n.contains("$") && !n.startsWith("java.util.concurrent")) {
                     return new FieldSerializer<>(this, type, config);
@@ -146,6 +152,18 @@ public final class GameSaveCodec {
         kryo.setInstantiatorStrategy(new DefaultInstantiatorStrategy(new StdInstantiatorStrategy()));
         kryo.setDefaultSerializer(new SerializerFactory.FieldSerializerFactory(config));
 
+        // some bots keep their logger in a field
+        kryo.addDefaultSerializer(org.apache.logging.log4j.Logger.class, new Serializer<org.apache.logging.log4j.Logger>() {
+            @Override
+            public void write(Kryo k, Output out, org.apache.logging.log4j.Logger logger) {
+                out.writeString(logger.getName());
+            }
+
+            @Override
+            public org.apache.logging.log4j.Logger read(Kryo k, Input in, Class<? extends org.apache.logging.log4j.Logger> type) {
+                return org.apache.logging.log4j.LogManager.getLogger(in.readString());
+            }
+        });
         kryo.addDefaultSerializer(SwccgCardBlueprintLibrary.class, new Serializer<SwccgCardBlueprintLibrary>() {
             @Override
             public void write(Kryo k, Output out, SwccgCardBlueprintLibrary lib) {
@@ -167,26 +185,22 @@ public final class GameSaveCodec {
                 return _formats.getFormat(in.readString());
             }
         });
-        kryo.addDefaultSerializer(SwccgCardBlueprint.class, new Serializer<SwccgCardBlueprint>() {
+        kryo.addDefaultSerializer(SwccgCardBlueprint.class, new SerializerFactory.BaseSerializerFactory<BlueprintSerializer>() {
             @Override
-            public void write(Kryo k, Output out, SwccgCardBlueprint blueprint) {
-                String id = _library.getLoadedBlueprintId(blueprint);
-                if (id == null) {
-                    throw new KryoException("Blueprint not loaded by the card library: " + blueprint.getClass().getName());
-                }
-                out.writeString(id);
-            }
-
-            @Override
-            public SwccgCardBlueprint read(Kryo k, Input in, Class<? extends SwccgCardBlueprint> type) {
-                String id = in.readString();
-                return id.endsWith("_BACK") ? _library.getSwccgoCardBlueprintBack(id) : _library.getSwccgoCardBlueprint(id);
+            public BlueprintSerializer newSerializer(Kryo k, Class type) {
+                return new BlueprintSerializer(k, type, config);
             }
         });
         kryo.addDefaultSerializer(DefaultSwccgGame.class, new SerializerFactory.BaseSerializerFactory<GameSerializer>() {
             @Override
             public GameSerializer newSerializer(Kryo k, Class type) {
                 return new GameSerializer(k, type, config);
+            }
+        });
+        kryo.addDefaultSerializer(PhysicalCardImpl.class, new SerializerFactory.BaseSerializerFactory<CardSerializer>() {
+            @Override
+            public CardSerializer newSerializer(Kryo k, Class type) {
+                return new CardSerializer(k, type, config);
             }
         });
         kryo.addDefaultSerializer(HashMap.class, new SizedHashMapSerializer());
@@ -230,6 +244,91 @@ public final class GameSaveCodec {
         }
     }
 
+    /**
+     * Field-copies what List.of, Set.of and Map.of make, then puts right what only the JVM that made it understands:
+     * one element is marked by an object that the JDK knows by identity (else the list has that object as its second
+     * element), and where an element is in a larger set or map depends on a number that is another in every JVM.
+     */
+    static final class ImmutableCollectionSerializer extends FieldSerializer<Object> {
+        ImmutableCollectionSerializer(Kryo kryo, Class type, FieldSerializerConfig config) {
+            super(kryo, type, config);
+        }
+
+        @Override
+        public Object read(Kryo kryo, Input input, Class<?> type) {
+            Object read = super.read(kryo, input, type);
+            try {
+                switch (read.getClass().getSimpleName()) {
+                    case "List12", "Set12" -> {
+                        Field second = field(read.getClass(), "e1");
+                        if (second.get(read).getClass() == Object.class)
+                            second.set(read, second.get(read instanceof List ? List.of(0) : Set.of(0)));
+                    }
+                    case "SetN" -> {
+                        Field elements = field(read.getClass(), "elements");
+                        Object[] present = Arrays.stream((Object[]) elements.get(read)).filter(Objects::nonNull).toArray();
+                        if (present.length > 2)
+                            elements.set(read, elements.get(Set.of(present)));
+                    }
+                    case "MapN" -> {
+                        Field table = field(read.getClass(), "table");
+                        Object[] old = (Object[]) table.get(read);
+                        List<Map.Entry<?, ?>> entries = new ArrayList<>();
+                        for (int i = 0; i < old.length; i += 2)
+                            if (old[i] != null)
+                                entries.add(Map.entry(old[i], old[i + 1]));
+                        if (entries.size() > 1)
+                            table.set(read, table.get(Map.ofEntries(entries.toArray(new Map.Entry[0]))));
+                    }
+                    default -> {
+                    }
+                }
+            } catch (IllegalAccessException e) {
+                throw new KryoException(e);
+            }
+            return read;
+        }
+    }
+
+    /**
+     * A card's blueprint is written as its id. Some combo cards keep a blueprint of their own for a half of the card
+     * (Card15_117.AssaultActions), which no library knows: that one is copied field by field.
+     */
+    private final class BlueprintSerializer extends Serializer<SwccgCardBlueprint> {
+        private final Kryo _kryo;
+        private final Class _type;
+        private final FieldSerializer.FieldSerializerConfig _config;
+        private FieldSerializer<SwccgCardBlueprint> _copy;
+
+        private BlueprintSerializer(Kryo kryo, Class type, FieldSerializer.FieldSerializerConfig config) {
+            _kryo = kryo;
+            _type = type;
+            _config = config;
+        }
+
+        private FieldSerializer<SwccgCardBlueprint> copy() {
+            if (_copy == null)
+                _copy = new FieldSerializer<>(_kryo, _type, _config);
+            return _copy;
+        }
+
+        @Override
+        public void write(Kryo kryo, Output out, SwccgCardBlueprint blueprint) {
+            String id = _library.getLoadedBlueprintId(blueprint);
+            out.writeString(id);
+            if (id == null)
+                copy().write(kryo, out, blueprint);
+        }
+
+        @Override
+        public SwccgCardBlueprint read(Kryo kryo, Input in, Class<? extends SwccgCardBlueprint> type) {
+            String id = in.readString();
+            if (id == null)
+                return copy().read(kryo, in, type);
+            return id.endsWith("_BACK") ? _library.getSwccgoCardBlueprintBack(id) : _library.getSwccgoCardBlueprint(id);
+        }
+    }
+
     /** Leaves out listeners and the revert history; a loaded game gets empty ones. */
     static final class GameSerializer extends FieldSerializer<DefaultSwccgGame> {
         GameSerializer(Kryo kryo, Class<DefaultSwccgGame> type, FieldSerializerConfig config) {
@@ -251,6 +350,36 @@ public final class GameSaveCodec {
                 throw new KryoException(e);
             }
             return game;
+        }
+    }
+
+    private static final Field CARD_ID = field(PhysicalCardImpl.class, "_permanentCardId");
+
+    /**
+     * Writes a card's permanent id, which is its hash code, before anything else. What a card holds can lead back to a
+     * map or set with that same card in it; without its id the card would be filed under 0 there and not be found again.
+     */
+    static final class CardSerializer extends FieldSerializer<PhysicalCardImpl> {
+        CardSerializer(Kryo kryo, Class<PhysicalCardImpl> type, FieldSerializerConfig config) {
+            super(kryo, type, config);
+            removeField("_permanentCardId");
+        }
+
+        @Override
+        public void write(Kryo kryo, Output output, PhysicalCardImpl card) {
+            output.writeVarInt(card.getPermanentCardId(), false);
+            super.write(kryo, output, card);
+        }
+
+        @Override
+        protected PhysicalCardImpl create(Kryo kryo, Input input, Class<? extends PhysicalCardImpl> type) {
+            PhysicalCardImpl card = super.create(kryo, input, type);
+            try {
+                CARD_ID.setInt(card, input.readVarInt(false));
+            } catch (IllegalAccessException e) {
+                throw new KryoException(e);
+            }
+            return card;
         }
     }
 

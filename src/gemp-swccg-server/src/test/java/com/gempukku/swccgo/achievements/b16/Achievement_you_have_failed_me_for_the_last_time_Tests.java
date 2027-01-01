@@ -89,7 +89,7 @@ public class Achievement_you_have_failed_me_for_the_last_time_Tests {
         assertEquals("You Have Failed Me For The Last Time", row.name());
         assertEquals("Your admiral is lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 }

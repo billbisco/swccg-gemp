@@ -39,7 +39,7 @@ public class Achievement_herd_ship_Tests {
         assertEquals("Herd Ship", row.name());
         assertEquals("You have Momaw Nadon at the Audience Chamber and 2 or more other Ithorians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

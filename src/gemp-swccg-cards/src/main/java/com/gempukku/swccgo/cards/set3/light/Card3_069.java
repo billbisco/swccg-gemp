@@ -30,7 +30,7 @@ import java.util.List;
 public class Card3_069 extends AbstractCombatVehicle {
     public Card3_069() {
         super(Side.LIGHT, 1, 2, 3, null, 4, 4, 4, "Snowspeeder", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U2);
-        setLore("Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of regulator coil heaters. Rebels typically nickname converted speeders after the intended environment.");
+        setLore("Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of repulsor coil heaters. Rebels typically nickname converted speeders after the intended environment.");
         setGameText("May add 1 pilot or passenger. Permanent pilot aboard provides ability of 1. May move as a 'react' to Hoth sites.");
         addModelType(ModelType.T_47);
         addIcons(Icon.HOTH, Icon.PILOT);

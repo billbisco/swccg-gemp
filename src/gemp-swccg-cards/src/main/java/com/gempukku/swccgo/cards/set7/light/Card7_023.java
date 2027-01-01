@@ -44,7 +44,7 @@ public class Card7_023 extends AbstractAlien {
     public Card7_023() {
         super(Side.LIGHT, 3, 2, 2, 1, 3, Title.Joh_Yowza, Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Yuzzum musician and thief. Singer for The Max Rebo Band. Stage name given to him by Sy Snootles. Jabba likes his performance, even though the Hutt despises Yuzzum.");
-        setGameText("Power +2 on Endor or when present with your musician. When opponent draws destiny, may 'jam' (place that card face down under Joh). Holds one 'jammed' card at a time. If Joh about to leave table, place 'jammed' card under Joh in owner's Used Pile");
+        setGameText("Power +2 on Endor or when present with your musician. When opponent draws destiny, Joh may 'jam' (place that card face down under Joh). Holds one card at a time. If Joh leaves table, place card under Joh in opponent's Used Pile.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.MUSICIAN,Keyword.THIEF);
         setSpecies(Species.YUZZUM);

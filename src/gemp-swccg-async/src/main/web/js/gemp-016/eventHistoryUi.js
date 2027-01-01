@@ -545,7 +545,11 @@ var EventHistoryUI = Class.extend({
         if (event.id != null)
             detailCell.append(this.renderDetailsButton(row, String(event.id), columnCount));
         row.append(detailCell);
-        row.append($("<td class='event-history-name'></td>").text(EventHistoryUI.orDash(event.name)));
+        var name = $("<td class='event-history-name'></td>").appendTo(row);
+        if (event.id != null && event.name)
+            name.append($("<a target='_blank'></a>").attr("href", eventPageUrl((this.kind == "league" ? "league-" : "") + event.id)).text(event.name));
+        else
+            name.text(EventHistoryUI.orDash(event.name));
         if (this.kind == "league") {
             var start = EventHistoryUI.orDash(event.startDate);
             var end = EventHistoryUI.orDash(event.endDate);
@@ -554,9 +558,9 @@ var EventHistoryUI = Class.extend({
             row.append($("<td class='event-history-dates'></td>").text(EventHistoryUI.orDash(event.startDate)));
         }
         row.append($("<td></td>").text(EventHistoryUI.orDash(event.format)));
-        row.append($("<td class='event-history-number'></td>").text(EventHistoryUI.orDash(event.playerCount)));
+        row.append($("<td class='event-history-number' data-label='players'></td>").text(EventHistoryUI.orDash(event.playerCount)));
         if (this.kind == "tournament")
-            row.append($("<td class='event-history-number'></td>").text(EventHistoryUI.orDash(event.rounds)));
+            row.append($("<td class='event-history-number' data-label='rounds'></td>").text(EventHistoryUI.orDash(event.rounds)));
 
         if (isAdmin)
             row.append(this.renderAdminCell(event));

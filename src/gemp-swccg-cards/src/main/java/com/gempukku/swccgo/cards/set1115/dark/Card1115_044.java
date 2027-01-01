@@ -31,7 +31,6 @@ import java.util.List;
 public class Card1115_044 extends AbstractNormalEffect {
     public Card1115_044() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "Dark Reconnaissance", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setLore("On her assignment to kill Sharad Hett, Aurra used her patience and cunning to help track down the Jedi Master.");
         setGameText("Deploy on opponent's location. Wherever you have two Mistryl, your Force drains are +1. 'Stolen' on Swilla Corey is treated as 'placed in owner's Used Pile' and it may target a weapon instead of a device. Your Force drains here cannot be modified or canceled by opponent.");
         addIcons(Icon.TATOOINE, Icon.EPISODE_I);

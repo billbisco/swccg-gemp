@@ -33,7 +33,7 @@ import java.util.List;
 public class Card1_168 extends AbstractImperial {
     public Card1_168() {
         super(Side.DARK, 1, 6, 6, 6, 8, "Darth Vader", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("Dark Lord of the Sith. Servant of Emperor's. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.");
+        setLore("Dark Lord of the Sith. Servant of Emperor. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.");
         setGameText("When in battle, adds 1 to each of your battle destiny draws. Adds 3 to power of anything he pilots (or 4 to power and 3 to maneuver if Vader's Custom TIE). Immune to attrition < 5.");
         addPersona(Persona.VADER);
         addIcons(Icon.PILOT, Icon.WARRIOR);

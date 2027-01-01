@@ -23,7 +23,7 @@ public class Achievement_sucked_up_Tests {
         assertEquals("Sucked Up", row.name());
         assertEquals("Your character is sucked up by an opponent's Magnetic Suction Tube.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

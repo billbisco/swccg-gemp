@@ -76,7 +76,7 @@ public class Card213_047 extends AbstractNormalEffect {
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.here(self.getAttachedTo()))
                 && GameConditions.isDuringBattleAt(game, Filters.site)
                 && (Filters.countActive(game, self, Filters.and(Filters.opponents(playerId), Filters.character, Filters.participatingInBattle))
-                > Filters.countActive(game, self, Filters.and(Filters.your(playerId), Filters.character, Filters.participatingInBattle)))
+                > Filters.countActive(game, self, Filters.and(Filters.not(Filters.opponents(playerId)), Filters.character, Filters.participatingInBattle)))
                 && GameConditions.canAddBattleDestinyDraws(game, self)
                 && !GameConditions.cardHasWhileInPlayDataSet(self)) {
 

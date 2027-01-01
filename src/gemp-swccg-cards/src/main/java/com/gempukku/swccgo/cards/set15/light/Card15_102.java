@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_102 extends Card12_061 {
     public Card15_102() {
         setLore("");
-        setCredits(2);
+        setCredits(3);
         setGameText("Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard, Sei Taria or Mas Amedda) into hand from Reserve Deck; reshuffle.");
         setAlternateDestiny(5);
         setAsHorizontal(true);

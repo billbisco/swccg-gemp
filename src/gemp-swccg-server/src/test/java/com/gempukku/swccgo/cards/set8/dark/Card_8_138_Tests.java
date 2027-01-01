@@ -18,6 +18,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -30,12 +32,23 @@ public class Card_8_138_Tests {
                     put("luke", "1_19");
                     put("hwga", "8_54");
                     put("trap", "5_55");
+                    put("wolfman", "1_30");
+                    put("dodge", "5_45");
+                    put("farm", "1_132");
+                    put("sense", "1_109");
+                    put("rebel2", "1_28");
                 }},
                 new HashMap<>() {{
                     put("counterattack", "8_138");
                     put("vader", "1_168");
                     put("st", "1_194");
                     put("retwin", "5_93");
+                    put("speederbike", "8_169");
+                    put("bikerscout", "8_92");
+                    put("blaster", "1_317");
+                    put("stunning-leader", "2_140");
+                    put("imperial-barrier", "1_249");
+                    put("droid", "1_192");
                 }},
                 10,
                 10,
@@ -155,9 +168,7 @@ public class Card_8_138_Tests {
         assertTrue(scn.LSCanInitiateBattle(site));
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.DSAnyDecisionsAvailable() && !scn.LSAnyDecisionsAvailable()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
         assertTrue(scn.LSCardPlayAvailable(trap, "Cancel battle"));
         scn.LSPlayCard(trap, "Cancel battle");
         scn.PassAllResponses();
@@ -261,5 +272,219 @@ public class Card_8_138_Tests {
 
         assertFalse(com.gempukku.swccgo.cards.GameConditions.canInitiateBattleAtLocation(
                 scn.DS, scn.game(), site, false, true, false, true));
+    }
+
+    @Test
+    public void CounterattackNotPlayableWithoutForceToInitiateBattle() {
+        var scn = GetScenario();
+        SetupSiteBattle(scn);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.DSUseForceCheat(scn.GetDSForcePileCount());
+        scn.LSInitiateBattle(scn.GetLSStartingLocation());
+        FinishBattlePayingDamage(scn);
+
+        assertTrue(scn.AwaitingDSBattlePhaseActions());
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("counterattack")));
+    }
+
+    @Test
+    public void CounterattackSensedDoesNotStartBattle() {
+        var scn = GetScenario();
+        var sense = scn.GetLSCard("sense");
+        SetupSiteBattle(scn);
+        scn.MoveCardsToLSHand(sense);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(scn.GetLSStartingLocation());
+        FinishBattlePayingDamage(scn);
+        scn.DSPlayCard(scn.GetDSCard("counterattack"));
+        scn.PrepareLSDestiny(0);
+        scn.LSPlayCard(sense);
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("counterattack"));
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void CounterattackLetsOnlyOpponentReactToNewBattle() {
+        var scn = GetScenario();
+        var marketplace = scn.GetDSStartingLocation();
+        var farm = scn.GetLSCard("farm");
+        var wolfman = scn.GetLSCard("wolfman");
+        var speederbike = scn.GetDSCard("speederbike");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("counterattack"));
+        scn.MoveLocationToTable(farm);
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLocation(farm, wolfman, speederbike);
+        scn.BoardAsPilot(speederbike, scn.GetDSCard("bikerscout"));
+        scn.LSActivateForceCheat(3);
+        scn.DSActivateForceCheat(3);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(marketplace);
+        // first battle: Dark Side may 'react', Light Side may not
+        assertTrue(scn.DSCardActionAvailable(speederbike, "react"));
+        scn.DSPass();
+        FinishBattlePayingDamage(scn);
+
+        scn.DSPlayCard(scn.GetDSCard("counterattack"));
+        scn.PassCardAndForceUseResponses();
+        assertTrue(scn.LSCardActionAvailable(wolfman, "react"));
+        scn.LSUseCardAction(wolfman, "react");
+        scn.LSChooseCard(marketplace);
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsParticipatingInBattle(wolfman));
+        assertAtLocation(farm, speederbike);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    /** In an ordinary battle Dark Side initiates, Light Side's lone Luke may 'react' away with Dodge. */
+    @Test
+    public void CounterattackNotPlayedLetsOpponentReactAway() {
+        var scn = GetScenario();
+        SetupSiteBattle(scn);
+        scn.MoveCardsToLSHand(scn.GetLSCard("dodge"));
+        SetupFarmNextToMarketplace(scn);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(scn.GetDSStartingLocation());
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("dodge")));
+    }
+
+    @Test
+    public void CounterattackDoesNotLetOpponentReactAway() {
+        var scn = GetScenario();
+        SetupSiteBattle(scn);
+        scn.MoveCardsToLSHand(scn.GetLSCard("dodge"));
+        SetupFarmNextToMarketplace(scn);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(scn.GetDSStartingLocation());
+        FinishBattlePayingDamage(scn);
+        PlayCounterattackAndStartRebattle(scn);
+
+        assertTrue(scn.IsActiveBattle());
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertFalse(scn.LSAnyDecisionsAvailable());
+    }
+
+    private void SetupFarmNextToMarketplace(VirtualTableScenario scn) {
+        scn.MoveLocationToTable(scn.GetLSCard("farm"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+    }
+
+    @Test
+    public void CounterattackWeaponFiredInFirstBattleMayFireAgain() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var blaster = scn.GetDSCard("blaster");
+        var st = scn.GetDSCard("st");
+        SetupSiteBattle(scn, st);
+        scn.AttachCardsTo(st, blaster);
+        scn.DSActivateForceCheat(6);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.LSPass();
+        scn.PrepareDSDestiny(0);
+        scn.DSUseCardAction(blaster, "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertFalse(scn.DSCardActionAvailable(blaster, "Fire"));
+        FinishBattlePayingDamage(scn);
+
+        PlayCounterattackAndStartRebattle(scn);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));
+    }
+
+    @Test
+    public void CounterattackAfterBattleThatEndedEarlyLetsTheExcludedCharactersBattle() {
+        //test1: a battle that ends because everybody on one side is excluded counts as just ended
+        //test2: the characters excluded from that battle take part in the new one
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var stunningLeader = scn.GetDSCard("stunning-leader");
+        SetupSiteBattle(scn);
+        scn.MoveCardsToDSHand(stunningLeader);
+        scn.DSActivateForceCheat(4);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.DSPlayCard(stunningLeader);
+        scn.PassCardPlayResponses();
+        scn.PassForceUseResponses();
+        passUntilDSMayPlay(scn, scn.GetDSCard("counterattack"));
+        assertFalse(scn.IsActiveBattle());
+
+        assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("counterattack"))); //test1
+        PlayCounterattackAndStartRebattle(scn);
+        assertTrue(scn.IsParticipatingInBattle(scn.GetLSCard("luke"), scn.GetDSCard("vader"))); //test2
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void CounterattackDoesNotLetACardThatMayNotBattleJoin() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var rebel = scn.GetLSCard("rebel2");
+        var barrier = scn.GetDSCard("imperial-barrier");
+        SetupSiteBattle(scn);
+        scn.MoveCardsToDSHand(barrier);
+        scn.MoveCardsToLSHand(rebel);
+        scn.LSActivateForceCheat(6);
+        scn.DSActivateForceCheat(4);
+
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(rebel);
+        scn.LSChooseCard(site);
+        passUntilDSMayPlay(scn, barrier);
+        scn.DSPlayCard(barrier);
+        scn.PassAllResponses();
+        assertAtLocation(site, rebel);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        assertFalse(scn.IsParticipatingInBattle(rebel));
+        FinishBattlePayingDamage(scn);
+        PlayCounterattackAndStartRebattle(scn);
+
+        assertTrue(scn.IsParticipatingInBattle(scn.GetLSCard("luke"), scn.GetDSCard("vader")));
+        assertFalse(scn.IsParticipatingInBattle(rebel));
+    }
+
+    @Test
+    public void CounterattackNotPlayableWithoutPresenceLeftAtTheLocation() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var trooper = scn.GetDSCard("st");
+        var droid = scn.GetDSCard("droid");
+        scn.MoveCardsToDSHand(scn.GetDSCard("counterattack"));
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), trooper, droid);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.DSActivateForceCheat(2);
+        scn.LSInitiateBattle(site);
+        scn.SkipToDamageSegment(false);
+        scn.DSPayBattleDamageFromCardInPlay(trooper);
+        scn.PassDamageSegmentActions();
+
+        assertFalse(scn.IsActiveBattle());
+        assertAtLocation(site, droid);
+        assertTrue(scn.GetDSForcePileCount() > 0);
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("counterattack")));
+    }
+
+    private void passUntilDSMayPlay(VirtualTableScenario scn, PhysicalCardImpl card) {
+        for (int i = 0; i < 12 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(card)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.DSCardPlayAvailable(card));
     }
 }

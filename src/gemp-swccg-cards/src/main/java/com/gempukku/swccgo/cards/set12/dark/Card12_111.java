@@ -35,7 +35,7 @@ import java.util.List;
 public class Card12_111 extends AbstractRepublic {
     public Card12_111() {
         super(Side.DARK, 3, 2, 0, 2, 2, "Neimoidian Pilot", Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.C);
-        setLore("Trade Federation Neimodian pilots are some of the most desired in the galaxy due to their willingness to follow orders.");
+        setLore("Trade Federation Neimoidian pilots are some of the most desired in the galaxy due to their willingness to follow orders.");
         setGameText("Deploys -2 at Naboo. When deployed aboard your battleship, you may activate 1 Force. Adds 2 to the power of any starship he pilots. Forfeit +2 while piloting.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT);
         setSpecies(Species.NEIMOIDIAN);

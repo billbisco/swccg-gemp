@@ -21,7 +21,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ModifyTotalWeaponDestinyEffect;
+import com.gempukku.swccgo.logic.effects.ModifyTotalWeaponDestinyBeforeDrawingDestinyEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -89,7 +89,7 @@ public class Card1116_052 extends AbstractStarshipWeapon {
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             action.appendEffect(
-                    new ModifyTotalWeaponDestinyEffect(action, 3));
+                    new ModifyTotalWeaponDestinyBeforeDrawingDestinyEffect(action, 3));
             return Collections.singletonList(action);
         }
         return null;

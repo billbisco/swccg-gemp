@@ -47,21 +47,14 @@ public class Card_1210_068_Tests {
                         || (scn.DSHasCardChoiceAvailable(scn.GetDSCard("moseisley"))
                         && scn.DSHasCardChoiceAvailable(scn.GetDSCard("jundland")))) {
                     assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("moseisley")));
-                    assertTrue("Jabba's Palace site must not be a starting-deploy choice",
-                            scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("jp")));
+                    assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("jp")));
                     scn.DSChooseCard(scn.GetDSCard("moseisley"));
-                    continue;
-                }
-                if (scn.DSDecisionAvailable("On which side")) {
-                    scn.DSChoose("Left");
                     continue;
                 }
                 break;
             }
-            assertFalse("Objective could not find Tatooine in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Tatooine to deploy'"));
-            assertFalse("Objective could not find Devastator in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Devastator to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Tatooine to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Devastator to deploy'"));
         }
     };
 
@@ -238,14 +231,7 @@ public class Card_1210_068_Tests {
         assertTrue(scn.AwaitingDSDeployPhaseActions());
         scn.MoveCardsToDSHand(occupation);
         scn.EnsureDSForcePile(8);
-        if (scn.DSCardPlayAvailable(occupation)) {
-            scn.DSPlayCard(occupation);
-            scn.DSChooseCard(tatooine);
-            scn.PassAllResponses();
-        }
-        else {
-            scn.AttachCardsTo(tatooine, occupation);
-        }
+        scn.AttachCardsTo(tatooine, occupation);
         assertTrue(scn.IsAttachedTo(tatooine, occupation));
 
         scn.SkipToDSTurn(Phase.CONTROL);
@@ -438,9 +424,8 @@ public class Card_1210_068_Tests {
         if (!objective.isFlipped()) {
             assertTrue(scn.AwaitingDSActivatePhaseActions());
             scn.DSActivateMaxForceAndPass();
-            if (scn.LSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED") || scn.DSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED")) {
-                scn.PassResponses("DOUBLE_SIDED_CARD_FLIPPED");
-            }
+            assertTrue(scn.LSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED") || scn.DSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED"));
+            scn.PassResponses("DOUBLE_SIDED_CARD_FLIPPED");
         }
         assertTrue(objective.isFlipped());
         assertEquals("No One To Stop Us This Time", objective.getTitle());

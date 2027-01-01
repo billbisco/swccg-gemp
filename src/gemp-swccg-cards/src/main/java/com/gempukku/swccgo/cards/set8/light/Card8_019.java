@@ -31,7 +31,7 @@ import java.util.List;
 public class Card8_019 extends AbstractRebel {
     public Card8_019() {
         super(Side.LIGHT, 2, 3, 3, 3, 4, Title.Lieutenant_Page, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Scout who served under General Veers' command. Defected and was recruited by General Madine's commando organization. Works closely with Colonel Cracken.");
+        setLore("Scout who served under General Veers' command. Defected and was recruited for General Madine's commando organization. Works closely with Colonel Cracken.");
         setGameText("Adds 1 to each of your battle destiny draws when with Derlin, Cracken or Madine at a site (or when with at least two of your other scouts at an exterior planet site). Your Rebel scouts deploy -1 to same exterior site (except Rebel Landing Site).");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);
@@ -40,8 +40,8 @@ public class Card8_019 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new EachBattleDestinyModifier(self, new OrCondition(new WithCondition(self, Filters.or(Filters.Derlin, Filters.Cracken, Filters.Madine)),
-                new AndCondition(new WithCondition(self, 2, Filters.scout), new AtCondition(self, Filters.exterior_planet_site))), 1, self.getOwner()));
+        modifiers.add(new EachBattleDestinyModifier(self, new OrCondition(new AndCondition(new WithCondition(self, Filters.or(Filters.Derlin, Filters.Cracken, Filters.Madine)), new AtCondition(self, Filters.site)),
+                new AndCondition(new WithCondition(self, 2, Filters.and(Filters.your(self), Filters.scout)), new AtCondition(self, Filters.exterior_planet_site))), 1, self.getOwner()));
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.Rebel_scout),
                 new AtCondition(self, Filters.and(Filters.exterior_site, Filters.not(Filters.Rebel_Landing_Site))),
                 -1, Filters.sameSite(self)));

@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1250_035 extends AbstractRepublic {
     public Card1250_035() {
-        super(Side.LIGHT, 3, 2, 1, 2, 4, "Clone Pilot", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1116_8). */
+    protected Card1250_035(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, 2, 1, 2, 4, "Clone Pilot", Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setArmor(3);
         setGameText("[Pilot] 2. While piloting a [Republic] starship at a battleground, forfeit +1 and your Force drains are +1 here. Anything he pilots is manuever +1 and immune to attrition < 3 (< 5 if all your pilot characters here are clones and/or Jedi).");
         addIcons(Icon.PILOT, Icon.EPISODE_I);

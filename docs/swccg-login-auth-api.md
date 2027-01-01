@@ -39,8 +39,8 @@ swccg-login `internal/gemp`).
 | `/internal/v2/players` | `{username,client_ip}` (account with no usable password, for social sign-up) | `{ok:true,user:{id,name}}` |
 | `/internal/v2/status` | `{id}` | `{ok:true,user:{id,name}}` |
 | `/internal/v2/password` | `{id,password,client_ip,end_sessions?}`. Sets a new password by player id for swccg-login's self-service reset, after the player has proved a confirmed email. It burns any admin one-time code. With `end_sessions:true` it also logs the player out of every GEMP session (classic and swccg.com); games and tables are untouched, and the player signs in again to rejoin. **Off unless `GEMP_INTERNAL_AUTH_V2_SET_PASSWORD=true`** (otherwise 404). Errors: `weak_password`, `not_found`. Limit: 5 per account per hour. | `{ok:true,user:{id,name},sessions_ended}` |
-| `/internal/v2/close` | `{id,client_ip?}`. A member closes their own account from swccg-login's account page (swccg-guild/work#261). GEMP deactivates the player (nothing is deleted; an admin can reactivate) and logs them out of every GEMP session. Bots can't be closed. Closing twice is fine. Errors: `not_found`. An empty body answers a signed 400, which swccg-login uses to see that the call exists. | `{ok:true,user:{id,name}}` |
-| `/internal/v2/rename` | `{id,username,client_ip?}`. Renames a player from swccg-login's account page or an approved rename request (swccg-guild/work#261). Same name rules as signup; a change of case to one's own name is allowed. Refused while the player is at a table, waiting or playing (`busy`). League and tournament entries and results, transfers and saved Play-now games move to the new name; game history keeps the name that was at the table and is tied to the player by `winner_id` / `loser_id` (#264). Ends the player's GEMP sessions under the old name. Errors: `name_invalid`, `name_taken`, `busy`, `deactivated`, `not_found`, `throttled` (5 per hour per player). An empty body answers a signed 400. | `{ok:true,user:{id,name}}` |
+| `/internal/v2/close` | `{id,client_ip?}`. A member closes their own account from swccg-login's account page (ticket 261). GEMP deactivates the player (nothing is deleted; an admin can reactivate) and logs them out of every GEMP session. Bots can't be closed. Closing twice is fine. Errors: `not_found`. An empty body answers a signed 400, which swccg-login uses to see that the call exists. | `{ok:true,user:{id,name}}` |
+| `/internal/v2/rename` | `{id,username,client_ip?}`. Renames a player from swccg-login's account page or an approved rename request (ticket 261). Same name rules as signup; a change of case to one's own name is allowed. Refused while the player is at a table, waiting or playing (`busy`). League and tournament entries and results, transfers and saved Play-now games move to the new name; game history keeps the name that was at the table and is tied to the player by `winner_id` / `loser_id` (#264). Ends the player's GEMP sessions under the old name. Errors: `name_invalid`, `name_taken`, `busy`, `deactivated`, `not_found`, `throttled` (5 per hour per player). An empty body answers a signed 400. | `{ok:true,user:{id,name}}` |
 
 Errors: `{ok:false,error}` with `invalid_credentials`, `banned`, `inactive`,
 `not_found`, `name_taken`, `name_invalid`, `signup_closed`, `rate_limited`,
@@ -90,7 +90,9 @@ state, nonce and PKCE S256, bound to a `gempOidcBind` cookie; at most 20 open st
 client IP (429 beyond), and the oldest are evicted when 20 000 are open),
 `GET /gemp-swccg-server/oidc/callback` (checks state, browser binding and `iss`,
 exchanges the code with client_secret_basic, verifies the RS256 ID token,
-re-checks the account with GEMP and sets the normal session cookie), and
+re-checks the account with GEMP and sets the normal session cookie; with an error, or a
+state that is used or unknown, a browser already signed in goes to the hall and any other
+gets a page with a button that starts a new sign-in, logged once as a warning), and
 `POST /gemp-swccg-server/oidc/backchannel-logout` (OIDC back-channel logout:
 logs the player out of GEMP; `/oidc/backchannel` is kept as an alias).
 

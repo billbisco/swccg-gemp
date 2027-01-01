@@ -9,7 +9,6 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -29,6 +28,7 @@ import java.util.List;
  * Set: Virtual Shields
  * Type: Defensive Shield
  * Title: Abyss
+ * Unique: the PC card image with the errata mark (E) prints the dot.
  */
 public class Card1200_015 extends AbstractDefensiveShield {
     public Card1200_015() {
@@ -37,11 +37,6 @@ public class Card1200_015 extends AbstractDefensiveShield {
         setLore("Careless abuse of the Force by a young Jedi trainee can have dire consequences. When hanging from the weather vane of Cloud City, Luke's balance was his only hope.");
         setGameText("Plays on table. Substituted battle destinies do not count against battle destiny limits. If all your battle destinies were canceled (and not redrawn) use 1 for your total battle destiny instead. Once per game, may play a Defensive Shield from under your Starting Effect.");
         addIcons(Icon.CLOUD_CITY);
-    }
-
-    @Override
-    public Uniqueness getUniqueness() {
-        return Uniqueness.UNRESTRICTED;
     }
 
     @Override

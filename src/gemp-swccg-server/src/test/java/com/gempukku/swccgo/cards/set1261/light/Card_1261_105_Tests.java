@@ -1,8 +1,17 @@
 package com.gempukku.swccgo.cards.set1261.light;
 
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.TargetingReason;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -12,7 +21,9 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1261_105_Tests {
     private static final String TRANSPORT = "'Transport' characters";
@@ -36,7 +47,7 @@ public class Card_1261_105_Tests {
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_1, b.getExpansionSet()); assertEquals(Rarity.V, b.getRarity());
         assertEquals(CardSubtype.USED, b.getCardSubtype());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.INTERRUPT)));
-        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.INTERRUPT, Icon.SPECIAL_EDITION, Icon.EPISODE_I, Icon.LEGACY_BLOCK_6)));
+        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.INTERRUPT, Icon.CORUSCANT, Icon.EPISODE_I, Icon.LEGACY_BLOCK_6)));
         scn.BlueprintKeywordCheck(b, new ArrayList<>());
     }
 
@@ -154,7 +165,7 @@ public class Card_1261_105_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("combo"));
         scn.MoveCardsToDSHand(scn.GetDSCard("sense"));
         scn.SkipToDSTurn(Phase.BATTLE);
-        assertFalse("No forfeit has been reduced yet", lsHas(scn, RESTORE));
+        assertFalse(lsHas(scn, RESTORE));
         scn.EnsureDSForcePile(6);
         if (lsForce > scn.GetLSForcePileCount()) scn.EnsureLSForcePile(lsForce);
         else scn.LSUseForceCheat(scn.GetLSForcePileCount() - lsForce);
@@ -172,7 +183,7 @@ public class Card_1261_105_Tests {
     private void restoreLeia(VirtualTableScenario scn) {
         var leia = scn.GetLSCard("leia");
         passUntil(scn, () -> lsHas(scn, RESTORE));
-        assertTrue("Leia was hit: " + leia.isHit(), leia.isHit());
+        assertTrue(leia.isHit());
         assertEquals(0, scn.GetForfeit(leia), scn.epsilon);
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardPlayAvailable(scn.GetLSCard("combo"), RESTORE));
         scn.LSPlayCard(scn.GetLSCard("combo"), RESTORE);
@@ -194,9 +205,9 @@ public class Card_1261_105_Tests {
         var leia = scn.GetLSCard("leia");
         restoreLeia(scn);
         int force = scn.GetLSForcePileCount();
-        assertFalse("Restore mode is immune to Sense", dsSenseOffered(scn));
+        assertFalse(dsSenseOffered(scn));
         scn.PassAllResponses();
-        assertEquals("free when reduced by a [Permanent Weapon] weapon", force, scn.GetLSForcePileCount());
+        assertEquals(force, scn.GetLSForcePileCount());
         assertEquals(leia.getBlueprint().getForfeit(), scn.GetForfeit(leia), scn.epsilon);
         assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("combo")));
     }
@@ -251,9 +262,9 @@ public class Card_1261_105_Tests {
         assertTrue(operable(scn, "leia"));
         scn.LSPlayCard(scn.GetLSCard("combo"), CANCEL_OPERATE);
         scn.PassAllResponses();
-        assertTrue("The 'patient' is not lost", leia.getZone().isInPlay());
-        assertFalse("Protected from further attempts", operable(scn, "leia"));
-        assertTrue("Only the patient is protected", operable(scn, "luke"));
+        assertTrue(leia.getZone().isInPlay());
+        assertFalse(operable(scn, "leia"));
+        assertTrue(operable(scn, "luke"));
         // Protection is specific to 'operate': Leia may still be targeted for other reasons.
         assertTrue(scn.game().getModifiersQuerying().canBeTargetedBy(scn.gameState(), leia, scn.GetDSCard("evazan"),
                 Set.of(TargetingReason.TO_BE_LOST)));
@@ -312,8 +323,8 @@ public class Card_1261_105_Tests {
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardPlayAvailable(scn.GetLSCard("combo"), CANCEL_OPERATE));
         scn.LSPlayCard(scn.GetLSCard("combo"), CANCEL_OPERATE);
         scn.PassAllResponses();
-        assertTrue("The canceled 'operate' did not restore Han", han.isDisarmed());
-        assertFalse("Protected from further 'operate' attempts", delevarMayOperateOn(scn));
+        assertTrue(han.isDisarmed());
+        assertFalse(delevarMayOperateOn(scn));
         // LS's own next turn: Delevar's once-per-turn 'operate' is available again, but Han may not be targeted.
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(han.isDisarmed());

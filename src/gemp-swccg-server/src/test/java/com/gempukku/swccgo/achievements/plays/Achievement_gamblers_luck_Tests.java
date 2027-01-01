@@ -22,7 +22,7 @@ public class Achievement_gamblers_luck_Tests {
         assertEquals("Gambler's Luck", row.name());
         assertEquals("You win with perfect sabacc.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

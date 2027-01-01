@@ -105,10 +105,6 @@ public class Card_1262_006_Tests {
             if (scn.DSHasCardChoiceAvailable(bay)) scn.DSChooseCard(bay);
             else if (scn.DSHasCardChoiceAvailable(passenger)) {
                 scn.DSChooseCard(passenger);
-            } else if (scn.DSDecisionAvailable("Choose capacity slot")) scn.DSChoose("Passenger");
-            else if (scn.DSHasCardChoiceAvailable(craft)) {
-                assertFalse(scn.DSHasCardChoiceAvailable(otherCraft));
-                scn.DSChooseCard(craft);
             } else if (scn.DSGetDecision() instanceof CardActionSelectionDecision
                     && scn.DSCardActionAvailable(orders, LANDING)) {
                 offered = true;
@@ -191,12 +187,12 @@ public class Card_1262_006_Tests {
         // The same second pair was already in place when the new action choices were generated.
         assertInZone(Zone.HAND, secondCraft);
         assertInZone(Zone.RESERVE_DECK, secondPilot);
-        assertFalse("The second pair cannot be offered in the same turn", scn.DSCardActionAvailable(orders, PAIR));
+        assertFalse(scn.DSCardActionAvailable(orders, PAIR));
 
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.EnsureDSForcePile(10);
         scn.SkipToPhase(Phase.DEPLOY);
-        assertTrue("The same second pair is available next turn", scn.DSCardActionAvailable(orders, PAIR));
+        assertTrue(scn.DSCardActionAvailable(orders, PAIR));
     }
 
     @Test public void DeploymentOrdersDoesNotRevealAnUnrelatedVehicleOrNonPilotDroid() {

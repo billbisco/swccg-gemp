@@ -39,7 +39,7 @@ public class Card12_014 extends AbstractJediMaster {
     public Card12_014() {
         super(Side.LIGHT, 1, 6, 6, 7, 7, "Mace Windu", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.R);
         setAlternateImageSuffix(true);
-        setLore("Senior Jedi Council member who maintains rigorous adherence to the Code. Sent Qui-Gon to Naboo to accompany the Queen and learn more about the mysterious 'dark warrior'.");
+        setLore("Senior Jedi Council member who maintains rigorous adherence to the Code. Sent Qui-Gon to Naboo to accompany the Queen and learn more about the mysterious 'dark warrior.'");
         setGameText("Deploys +3 to any location except Jedi Council Chamber. While at Jedi Council Chamber, immune to attrition and once during your control phase, if Amidala at a battleground site and Maul not on table, opponent loses 2 Force.");
         addPersona(Persona.MACE);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.WARRIOR);
@@ -69,6 +69,7 @@ public class Card12_014 extends AbstractJediMaster {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Amidala, Filters.at(Filters.battleground_site)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Update usage limit(s)
             action.appendUsage(
@@ -94,6 +95,7 @@ public class Card12_014 extends AbstractJediMaster {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Amidala, Filters.at(Filters.battleground_site)))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 2 Force");
             // Perform result(s)
             action.appendEffect(

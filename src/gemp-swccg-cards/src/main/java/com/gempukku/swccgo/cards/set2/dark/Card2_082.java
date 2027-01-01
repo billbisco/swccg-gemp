@@ -22,6 +22,8 @@ import com.gempukku.swccgo.logic.modifiers.MayNotExistAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -70,6 +72,16 @@ public class Card2_082 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements (report only): Advosze's 'kickback' activated Force.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "advosze-kickback", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

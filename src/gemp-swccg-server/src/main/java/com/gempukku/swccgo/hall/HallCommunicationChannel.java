@@ -14,6 +14,7 @@ public class HallCommunicationChannel implements LongPollableResource {
     private int _channelNumber;
     private long _lastConsumed;
     private String _lastMotd;
+    private String _lastPause;
     private Map<String, Map<String, String>> _tournamentQueuePropsOnClient = new LinkedHashMap<String, Map<String, String>>();
     private Map<String, Map<String, String>> _tournamentPropsOnClient = new LinkedHashMap<String, Map<String, String>>();
     private Map<String, Map<String, String>> _tablePropsOnClient = new LinkedHashMap<String, Map<String, String>>();
@@ -64,6 +65,8 @@ public class HallCommunicationChannel implements LongPollableResource {
 
         hallChannelVisitor.channelNumber(_channelNumber);
         final MutableObject newMotd = new MutableObject();
+        final MutableObject newPause = new MutableObject();
+        newPause.setValue("");
 
         final Map<String, Map<String, String>> tournamentQueuesOnServer = new LinkedHashMap<String, Map<String, String>>();
         final Map<String, Map<String, String>> tablesOnServer = new LinkedHashMap<String, Map<String, String>>();
@@ -85,6 +88,11 @@ public class HallCommunicationChannel implements LongPollableResource {
                     @Override
                     public void motd(String motd) {
                         newMotd.setValue(motd);
+                    }
+
+                    @Override
+                    public void pauseNotice(String notice) {
+                        newPause.setValue(notice == null ? "" : notice);
                     }
 
                     @Override
@@ -144,6 +152,40 @@ public class HallCommunicationChannel implements LongPollableResource {
                     }
 
                     @Override
+                    public void visitTableAccess(String tableId, List<String> invited, TableAccess.Watch watch, boolean host) {
+                        Map<String, String> props = tablesOnServer.get(tableId);
+                        if (!invited.isEmpty())
+                            props.put("invited", String.join(", ", invited));
+                        if (watch != TableAccess.Watch.ANYONE)
+                            props.put("watch", watch.name().toLowerCase(java.util.Locale.ROOT));
+                        if (host)
+                            props.put("youAreHost", "true");
+                    }
+
+                    @Override
+                    public void visitOfferedDeck(String tableId, String deckName) {
+                        tablesOnServer.get(tableId).put("offeredDeck", deckName);
+                    }
+
+                    @Override
+                    public void visitTableSeats(String tableId, String seatsJson) {
+                        tablesOnServer.get(tableId).put("seats", seatsJson);
+                    }
+
+                    @Override
+                    public void visitPlayersAway(String tableId, Map<String, Long> away) {
+                        // since when, not how long: the row changes only when somebody goes or comes back
+                        List<String> list = new ArrayList<String>();
+                        away.forEach((name, since) -> list.add(since + " " + name));
+                        tablesOnServer.get(tableId).put("away", String.join(",", list));
+                    }
+
+                    @Override
+                    public void visitCampaignTable(String tableId, String campaignPage) {
+                        tablesOnServer.get(tableId).put("campaignPage", campaignPage);
+                    }
+
+                    @Override
                     public void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName,
                                                      String tournamentPrizes, String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,
@@ -194,7 +236,7 @@ public class HallCommunicationChannel implements LongPollableResource {
                     @Override
                     public void visitTournament(String tournamentKey, String collectionName, String formatName, String tournamentName, String pairingDescription,
                                                 String tournamentStage, int round, int playerCount, boolean playerInCompetition,
-                                                String collectionCode, boolean decksLocked, long deckBuildEndsAt, String cubeSoloType, String formatCode, String setupChips) {
+                                                String collectionCode, boolean decksLocked, long deckBuildEndsAt, String cubeSoloType, String formatCode, String setupChips, boolean privateEvent) {
                         Map<String, String> props = new HashMap<String, String>();
                         props.put("collection", collectionName);
                         props.put("format", formatName);
@@ -214,6 +256,9 @@ public class HallCommunicationChannel implements LongPollableResource {
                             props.put("cubeSoloType", cubeSoloType);
                         if (formatCode != null)
                             props.put("formatCode", formatCode);
+                        // One without a page of its own (event.html)
+                        if (privateEvent)
+                            props.put("private", "true");
 
                         tournamentsOnServer.put(tournamentKey, props);
                     }
@@ -237,6 +282,12 @@ public class HallCommunicationChannel implements LongPollableResource {
             String newMotdStr = (String) newMotd.getValue();
             hallChannelVisitor.motdChanged(newMotdStr);
             _lastMotd = newMotdStr;
+        }
+
+        String pause = newPause.getValue() == null ? "" : (String) newPause.getValue();
+        if (!pause.equals(_lastPause == null ? "" : _lastPause)) {
+            hallChannelVisitor.pauseChanged(pause);
+            _lastPause = pause;
         }
 
         for (String gameId : playedGamesOnServer) {

@@ -162,7 +162,6 @@ public class Card_1230_110_Tests {
         var insight = scn.GetLSCard("insight");
         var twilight = scn.GetLSCard("twilight");
         var honor = scn.GetLSCard("honor");
-        var way = scn.GetLSCard("way");
 
         scn.StartGame();
         assertTrue(scn.LSDecisionAvailable("Choose starting interrupt"));
@@ -173,16 +172,10 @@ public class Card_1230_110_Tests {
         takeJediEffectAndDeclineDeploy(scn, honor);
         assertFalse(scn.LSDecisionAvailable("Choose card"));
 
-        int taken = 0;
-        if (insight.getZone() == Zone.HAND || insight.getZone() == Zone.SIDE_OF_TABLE) taken++;
-        if (twilight.getZone() == Zone.HAND || twilight.getZone() == Zone.SIDE_OF_TABLE) taken++;
-        if (honor.getZone() == Zone.HAND || honor.getZone() == Zone.SIDE_OF_TABLE) taken++;
-        if (way.getZone() == Zone.HAND || way.getZone() == Zone.SIDE_OF_TABLE) taken++;
-        assertEquals(3, taken);
-        assertTrue(way.getZone() == Zone.RESERVE_DECK
-                || way.getZone() == Zone.TOP_OF_RESERVE_DECK
-                || way.getZone() == Zone.FORCE_PILE);
-        assertFalse(way.getZone() == Zone.HAND || way.getZone() == Zone.SIDE_OF_TABLE);
+        // The starting hand has been drawn by now, so the fourth Jedi Effect may be in hand, but the search offered no fourth
+        for (var card : new PhysicalCardImpl[]{insight, twilight, honor}) {
+            assertInHand(card);
+        }
     }
 
     private void takeJediEffectAndDeclineDeploy(VirtualTableScenario scn, PhysicalCardImpl card) {

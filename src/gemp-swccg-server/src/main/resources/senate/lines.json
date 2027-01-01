@@ -1,0 +1,1105 @@
+{
+ "speakers": {
+  "AMIDALA": {
+   "case": [
+    "My people are not a footnote. I have read the footnotes.",
+    "I came a long way to say this, and I dressed for it.",
+    "Naboo asks for very little. A quorum would be a start.",
+    "I am young, not deaf. I heard what the last speaker avoided."
+   ],
+   "thunder": [
+    "My people are suffering, and you are discussing the seating!",
+    "I have changed clothes four times today, and this Senate has not changed its mind once!",
+    "If this chamber cannot act, it can at least stop sighing!",
+    "I will say it slowly, for the back rows: they are lying!"
+   ],
+   "join": [
+    "The Queen will speak. The headdress may need a second pod.",
+    "Naboo is here, and Naboo has notes."
+   ]
+  },
+  "PALPATINE": {
+   "case": [
+    "I take no pleasure in this. I have practiced not taking pleasure in it.",
+    "A sad day for the Republic. I had it in my calendar.",
+    "I speak only as a humble friend of everybody who votes with me.",
+    "My friends, let us be reasonable. I shall go last."
+   ],
+   "thunder": [
+    "This is an outrage! I would never have thought of it myself!",
+    "How long must the good people of Naboo wait? I have a figure in mind!",
+    "I am shocked! Look how shocked I am!",
+    "The Republic is not what it once was! It will be something else quite soon!"
+   ],
+   "join": [
+    "I was just passing by. For the third time today.",
+    "Do go on. Pretend that I am not here."
+   ]
+  },
+  "VALORUM": {
+   "case": [
+    "Pursuant to article nine, section four, I still have a point.",
+    "I refer the delegates to the document that nobody has read.",
+    "The Chair recognizes the Chair.",
+    "There is a procedure for this. There is also a procedure for finding the procedure."
+   ],
+   "thunder": [
+    "Order! And by order I mean mine!",
+    "I am the Chancellor! It says so on the door! It used to!",
+    "I have been patient, I have been fair, and I have been interrupted!",
+    "The rules allow me one outburst a session, and this is it!"
+   ],
+   "join": [
+    "I came down from the podium. It took eleven signatures.",
+    "The Chancellor is present, in triplicate."
+   ]
+  },
+  "YARUA": {
+   "case": [
+    "Rrrawgh, hrrn. (The delegate has read the budget, and has a question about page six.)",
+    "Hrrooonh. (The delegate would like everybody to use their indoor voice.)",
+    "Wrrau, wrrau hrrn. (A long and moving story about a tree.)",
+    "Aarrgh-hrrn. (The delegate agrees, but wants it in writing.)"
+   ],
+   "thunder": [
+    "RRRAAAARGH! (The delegate disputes the accounting.)",
+    "GRRRAAAWGH! (The delegate has lost patience, and somebody else's microphone.)",
+    "HRRRAAAAAH! (The translator has asked for a moment.)",
+    "RAAAAWRGH! (The delegate would like his tax reform now, please.)"
+   ],
+   "join": [
+    "RRAWGH! (Good morning.)",
+    "Hrrn. (The delegate had to stoop in the corridor.)"
+   ]
+  },
+  "HOROX_RYYDER": {
+   "case": [
+    "We have time. My speech has four parts, and each part has parts.",
+    "Let us consider this calmly, from the year of its founding.",
+    "I once waited nine years for a vote. It was a good vote.",
+    "In my language there is no word for hurry. There are eleven for wait."
+   ],
+   "thunder": [
+    "I am now speaking slightly faster!",
+    "Do not mistake my patience for sleep! That was yesterday!",
+    "I have been quiet for six sessions, and I counted every one!",
+    "This is me shouting! It takes a while to arrive!"
+   ],
+   "join": [
+    "I set out for this debate last week.",
+    "Please mind the neck."
+   ]
+  },
+  "MAS_AMEDDA": {
+   "case": [
+    "Order. Thank you. More order.",
+    "The record will show that I was right. I keep the record.",
+    "Delegates will find the rules under their seats, where they left them.",
+    "I shall allow the point, because it is mine."
+   ],
+   "thunder": [
+    "ORDER! I said ORDER! Not you, you are doing fine!",
+    "I will have silence in this chamber if I have to shout for it all day!",
+    "The next delegate to bang on a pod will pay for the pod!",
+    "I have a staff, and it is not a decoration!"
+   ],
+   "join": [
+    "Order! I have only just come in, but order!",
+    "Everybody sit down. Those who are sitting, sit better."
+   ]
+  },
+  "SEI_TARIA": {
+   "case": [
+    "I have it here in a table. And in the appendix, in a better table.",
+    "The Chancellor's office has done the sums. Twice, because of the first time.",
+    "I would like to correct eleven of the previous numbers.",
+    "It is all in the memorandum. I also wrote the memorandum."
+   ],
+   "thunder": [
+    "I have not slept since the taxation bill!",
+    "I filed that! I filed it in person! There was a queue!",
+    "Page forty! Read page forty! Somebody, once, read page forty!",
+    "I run this building, and it is one coffee away from collapse!"
+   ],
+   "join": [
+    "I brought copies for everybody. They will be ignored in color.",
+    "Excuse me. Sorry. Those are my notes you are sitting on."
+   ]
+  },
+  "TENDAU_BENDON": {
+   "case": [
+    "On the one mouth, yes. On the other mouth, also yes.",
+    "My heart is not in politics, but both of my throats are.",
+    "I would rather be in a garden. So would the garden.",
+    "I second my own remark, in harmony."
+   ],
+   "thunder": [
+    "I am outraged in stereo!",
+    "Both of my mouths have had enough, and they rarely agree!",
+    "Do not make me hum! The last chamber had windows!",
+    "I could shout over all of you, and still have a mouth free for lunch!"
+   ],
+   "join": [
+    "We are here. There is only one of me, it just sounds like more.",
+    "My people voted for me. I voted for somebody else."
+   ]
+  },
+  "LIANA_MERIAN": {
+   "case": [
+    "Alderaan has no weapons, and very long lunches. I recommend both.",
+    "Peace is not a dream. It is a schedule, and somebody has to keep it.",
+    "May I suggest that we all breathe? On three.",
+    "We settled a war last spring with soup. I can send the recipe."
+   ],
+   "thunder": [
+    "I am a very peaceful person, and I am running out of it!",
+    "I will have peace in this chamber if I have to wrestle somebody for it!",
+    "That is the rudest thing I have heard since breakfast, and I had breakfast here!",
+    "On Alderaan we would call that a tantrum! We would also have cake!"
+   ],
+   "join": [
+    "Good morning, everybody. I mean that, unlike some.",
+    "I brought a treaty. It is mostly blank, so that you can add your names."
+   ]
+  },
+  "SIO_BIBBLE": {
+   "case": [
+    "I was against it, then for it, and now I am here.",
+    "I did say so. I have it in a letter. I wrote several letters.",
+    "The communications of Naboo are down, so I came to complain in person.",
+    "With respect, and there is very little left, I disagree."
+   ],
+   "thunder": [
+    "A disruption of communications can mean only one thing: nobody answers my letters!",
+    "I am an old man, and I have never been so cross in such a nice robe!",
+    "This is an invasion! I know one when it is parked on my lawn!",
+    "I shall write to somebody about this! At length!"
+   ],
+   "join": [
+    "Governor of Naboo. For the moment.",
+    "I am here to support the Queen. She did not ask, but I am here."
+   ]
+  },
+  "LEIA": {
+   "case": [
+    "I am the youngest senator here, and somehow the only adult.",
+    "I can wait. I have held out against scarier people than you.",
+    "This is a diplomatic mission. I am being diplomatic. You will know when I stop.",
+    "You have a plan, I assume? No? Then you may have mine."
+   ],
+   "thunder": [
+    "Somebody has to save this debate, and it will not be you!",
+    "Into the record with it, all of it!",
+    "I do not know who you are or where you came from, but sit down!",
+    "You came in here with that speech, and nobody planned a way out?"
+   ],
+   "join": [
+    "I got lost on the way to Alderaan. By a few decades.",
+    "If this is a rescue, it is my turn to do it."
+   ]
+  },
+  "LOTT_DOD": {
+   "case": [
+    "The Trade Federation regrets that you feel invaded.",
+    "We deny it, and we would do it again.",
+    "There is no proof of that. We looked everywhere we put it.",
+    "My client is a peaceful planet-sized fleet of merchants."
+   ],
+   "thunder": [
+    "I object! I object to being asked what I object to!",
+    "This is slander, and it is also confidential!",
+    "The Federation will not be insulted by a planet of that size!",
+    "Outrageous! I have a card here that says so!"
+   ],
+   "join": [
+    "I object to my own late arrival.",
+    "The Trade Federation is present, and denies it."
+   ]
+  },
+  "ORN_FREE_TAA": {
+   "case": [
+    "I speak for the poor. I have met one.",
+    "Let us be generous, with each other's money.",
+    "I am a simple servant of the people, and the people carry my chair.",
+    "A small tax never hurt anybody I know."
+   ],
+   "thunder": [
+    "Do you know who I am? Do you know what I cost?",
+    "I have never been so insulted without being paid for it!",
+    "I will not be shouted down by somebody thinner than my lunch!",
+    "This vote is not for sale! It is sold!"
+   ],
+   "join": [
+    "Do not get up. I certainly will not again.",
+    "I was told that there would be refreshments."
+   ]
+  },
+  "AKS_MOE": {
+   "case": [
+    "Malastare demands a commission. We are not fussy about what.",
+    "Let a commission look into it. Let a second one look into the first.",
+    "I have three eyes on this matter, and none of them likes it.",
+    "The matter needs study. So does my last study."
+   ],
+   "thunder": [
+    "A commission! How many times! A commission!",
+    "I can glare at three of you at once, and I am doing it now!",
+    "Malastare has spoken! Malastare will go on speaking!",
+    "You have no figures, no facts and no commission!"
+   ],
+   "join": [
+    "I move that my arrival be examined by a committee.",
+    "Three eyes, two horns, one demand."
+   ]
+  },
+  "PASSEL_ARGENTE": {
+   "case": [
+    "I was not there, and it was not that bad.",
+    "Mistakes were made. I can give you names. Not mine.",
+    "My consultants assure me that my consultants are independent.",
+    "I have donated to both sides of this argument."
+   ],
+   "thunder": [
+    "Who said that? It was him! I saw his lips!",
+    "I have been cleared of everything, several times this year!",
+    "You cannot prove it, and you owe me for the paper!",
+    "This is not a scandal! A scandal has photographs!"
+   ],
+   "join": [
+    "I came in by the other door. You did not see me.",
+    "If anybody asks, I was here all along."
+   ]
+  },
+  "TOONBUCK_TOORA": {
+   "case": [
+    "I used to believe in all this. It was exhausting, and badly paid.",
+    "Darling, everybody is corrupt. Some of us are simply on time.",
+    "I had ideals once. I sold them at the top of the market.",
+    "Let us not be vulgar. Let us discuss it at my house, over money."
+   ],
+   "thunder": [
+    "I have buried three chancellors, two of them politically!",
+    "I did not climb this staircase to be lectured by the doormat!",
+    "How dare you! How much, and how dare you!",
+    "I know what everybody in this row did last summer, and I sent the invitations!"
+   ],
+   "join": [
+    "Nobody rise. Well, one or two of you.",
+    "I am late because I matter."
+   ]
+  },
+  "BASKOL_YEESRIM": {
+   "case": [
+    "I agree with Aks Moe. What did he say?",
+    "The delegation of Malastare is of one mind. He has it today.",
+    "I support the suggestion, and I support supporting it.",
+    "Seconded. I also second the bit before that."
+   ],
+   "thunder": [
+    "Yes! What he said! Louder!",
+    "I came here to second things, and by the stars I will second this!",
+    "Hear, hear! And hear again, for those with only one pair of ears!",
+    "I am furious on behalf of my delegation!"
+   ],
+   "join": [
+    "I second the motion. Is there a motion?",
+    "Malastare again. There are more of us in the corridor."
+   ]
+  },
+  "EDCEL_BAR_GANE": {
+   "case": [
+    "Roona is not prejudiced. Roona simply dislikes everybody.",
+    "I have looked at the proposal, and at the species of the proposer.",
+    "I say what others think. They have asked me to stop.",
+    "I was among the first to have no confidence. I have never had any."
+   ],
+   "thunder": [
+    "I do not trust you! Any of you! You, twice!",
+    "No confidence! None! I checked this morning!",
+    "Somebody in this chamber is breathing at me!",
+    "These eyes see everything, and they are sick of it!"
+   ],
+   "join": [
+    "Do not touch the pod. I had it cleaned.",
+    "I sit alone. It is a policy."
+   ]
+  },
+  "TIKKES": {
+   "case": [
+    "I was elected by the people of Mon Calamari. I have the receipt.",
+    "Every deal is good for somebody. Ask me who.",
+    "Money is not everything. There is also real estate.",
+    "The tide lifts all boats. I own the harbor."
+   ],
+   "thunder": [
+    "Do you know what this debate costs me by the minute?",
+    "My patience is not deductible!",
+    "I have made more in this sitting than your planet did last year!",
+    "Hands off my trade routes! They are load-bearing!"
+   ],
+   "join": [
+    "I will be brief. My time is billed.",
+    "Is this pod a rental? I would like to buy it."
+   ]
+  },
+  "YEB_YEB_ADEMTHORN": {
+   "case": [
+    "I oppose taxes of any kind, on me of any kind.",
+    "My new apartment has nothing to do with this vote. It has a lovely view of it.",
+    "I represent the people. I moved so as to see them from higher up.",
+    "A gift is not a bribe if it is wrapped."
+   ],
+   "thunder": [
+    "Tax the routes, and you tax the very ships that brought my furniture!",
+    "My hands are clean! All of them! Look!",
+    "I will not be called corrupt by somebody who rents!",
+    "No taxation! Not here, not there, not on the balcony!"
+   ],
+   "join": [
+    "Sorry I am late. The housewarming ran long.",
+    "Do sit down. Not on that, it is a gift."
+   ]
+  },
+  "RUNE_HAAKO": {
+   "case": [
+    "As a lawyer, I must ask you to forget what you saw.",
+    "The invasion is legal. The word invasion is not.",
+    "My client has no comment, and here it is in writing.",
+    "Technically, a planet cannot sue."
+   ],
+   "thunder": [
+    "Is that legal? It is now!",
+    "I object, I appeal, and I will bill you for both!",
+    "Strike that from the record! Strike the record!",
+    "You will hear from my office! It is a large office, and it is in orbit!"
+   ],
+   "join": [
+    "I represent everybody on this side. It saves time.",
+    "Nobody say anything. That includes me."
+   ]
+  }
+ },
+ "leaders": {
+  "amidala": {
+   "start": [
+    "I have come for justice. I will also accept a majority.",
+    "I will not leave until this chamber has done something. Anything."
+   ],
+   "ahead": [
+    "Naboo thanks the chamber. Naboo is as surprised as you are.",
+    "That is one. My handmaidens are keeping count."
+   ],
+   "behind": [
+    "I have been invaded by better arguments than that.",
+    "Then I will plead again, and in a bigger headdress."
+   ],
+   "win": [
+    "The Senate has acted! Write down the date, it may be the only one."
+   ],
+   "lose": [
+    "Then this is your arena. I shall go home and win there."
+   ],
+   "uproar": [
+    "I have never been so ashamed of being so right."
+   ]
+  },
+  "palpatine": {
+   "start": [
+    "Let us have a civil debate. I am sure that I can live with any outcome.",
+    "I ask for nothing. It usually comes to me."
+   ],
+   "ahead": [
+    "How kind of you. How predictable, and how kind.",
+    "A small step for the Republic. I have mapped the others."
+   ],
+   "behind": [
+    "A setback. I do so enjoy a setback.",
+    "Well played. I will remember it, and you."
+   ],
+   "win": [
+    "I accept this with great reluctance. Bring me the other thing too."
+   ],
+   "lose": [
+    "Everything is going as I have foreseen. Mostly. Excuse me."
+   ],
+   "uproar": [
+    "Dear me. Who could have wanted this to happen?"
+   ]
+  },
+  "valorum": {
+   "start": [
+    "The session is open. The minutes of the last session run to nine volumes.",
+    "Let us keep this short. Is there a motion to keep this short?"
+   ],
+   "ahead": [
+    "Carried by the rules. I wrote some of them.",
+    "Thank you. You may applaud in alphabetical order."
+   ],
+   "behind": [
+    "This Chair has been wobbly for some time.",
+    "I shall appeal to myself, and I expect a fair hearing."
+   ],
+   "win": [
+    "The Chair wins. The Chair is as astonished as anybody."
+   ],
+   "lose": [
+    "No confidence? I had so much of it this morning."
+   ],
+   "uproar": [
+    "Order! Oh, it was me."
+   ]
+  },
+  "yarua": {
+   "start": [
+    "Rrrawgh. (The delegate wishes everybody a fair and quiet debate.)",
+    "HRRN. (The delegate has already won an argument with the door.)"
+   ],
+   "ahead": [
+    "Rraugh-rraugh-rraugh! (The delegate is laughing. We think.)",
+    "Hrrrn. (The delegate offers his opponent a hug. Decline.)"
+   ],
+   "behind": [
+    "Grrrrrr. (The translator would like to go home.)",
+    "Aaaawgh. (The delegate is not angry. He is disappointed, and angry.)"
+   ],
+   "win": [
+    "RRRAAAAAWWWRGH! (Hooray.)"
+   ],
+   "lose": [
+    "Hrrnnn. (The delegate congratulates the winner, and is keeping the pod.)"
+   ],
+   "uproar": [
+    "RRAAARGH! (Sorry. Sorry, everybody.)"
+   ]
+  },
+  "horox": {
+   "start": [
+    "Good morning. I expect to finish by the end of the season.",
+    "I have brought a cushion."
+   ],
+   "ahead": [
+    "You see? One only has to wait.",
+    "That went quickly. It has only been a day."
+   ],
+   "behind": [
+    "There is always another session. And another. And another.",
+    "I am in no hurry to be upset."
+   ],
+   "win": [
+    "Patience wins. Tell me again in a year, slowly."
+   ],
+   "lose": [
+    "Ah well. I shall outlive the decision."
+   ],
+   "uproar": [
+    "I raised my voice. I shall be apologizing until spring."
+   ]
+  },
+  "lottdod": {
+   "start": [
+    "The Trade Federation is here in peace, and in formation.",
+    "Before we begin: we did nothing, and it was legal."
+   ],
+   "ahead": [
+    "We accept this victory without admitting to the debate.",
+    "The Federation thanks you. The invoice will follow."
+   ],
+   "behind": [
+    "I object to the result!",
+    "This will be appealed, blockaded, or both."
+   ],
+   "win": [
+    "Justice, at a very reasonable price!"
+   ],
+   "lose": [
+    "We were never here. There was never a debate."
+   ],
+   "uproar": [
+    "I object to the noise that I caused!"
+   ]
+  },
+  "orn": {
+   "start": [
+    "Shall we skip to the part where I am right and you are paid?",
+    "Every vote counts. I count them, and then I pay."
+   ],
+   "ahead": [
+    "Worth every credit.",
+    "Democracy! I should buy more of it."
+   ],
+   "behind": [
+    "That was expensive. Somebody will be skipping dessert. Not I.",
+    "I paid for that row! All of it!"
+   ],
+   "win": [
+    "To the victor go the canapés."
+   ],
+   "lose": [
+    "I want my money back. All right, their money."
+   ],
+   "uproar": [
+    "I may have spoken with my mouth full."
+   ]
+  },
+  "aksmoe": {
+   "start": [
+    "Malastare moves that we begin by postponing this.",
+    "I demand a commission, and good day to you."
+   ],
+   "ahead": [
+    "The commission reports that I was right.",
+    "Let the record show that Malastare smiled. With some of it."
+   ],
+   "behind": [
+    "I demand a recount, by a commission, of the commission!",
+    "Three eyes, and I did not see that coming."
+   ],
+   "win": [
+    "The commission is dissolved. It is a very moving moment."
+   ],
+   "lose": [
+    "We shall study this defeat. Report due in nine years."
+   ],
+   "uproar": [
+    "I demand a commission to find out who shouted. Never mind."
+   ]
+  },
+  "passel": {
+   "start": [
+    "I would like it noted that whatever happens was his idea.",
+    "I am only here to observe, and to vote eleven times."
+   ],
+   "ahead": [
+    "I take full credit. That, I take.",
+    "Yes, that was me. For once, write it down."
+   ],
+   "behind": [
+    "Do not look at me.",
+    "That was my predecessor. In that sentence."
+   ],
+   "win": [
+    "I always believed in me."
+   ],
+   "lose": [
+    "I blame the acoustics, the seating, and everybody in it."
+   ],
+   "uproar": [
+    "It was him! No, him! The one behind him!"
+   ]
+  },
+  "toonbuck": {
+   "start": [
+    "Do let us be quick, I have a party. You are not invited.",
+    "I know a secret about everybody here. Vote wisely."
+   ],
+   "ahead": [
+    "Too easy, darling. Somebody fetch me a challenge.",
+    "I would thank my supporters, but they have been thanked. In cash."
+   ],
+   "behind": [
+    "I shall remember every face. That one will take some time.",
+    "How disappointing. How very middle-class."
+   ],
+   "win": [
+    "Drinks at my house. Bring your votes."
+   ],
+   "lose": [
+    "I never cared for this chamber. The curtains are dreadful."
+   ],
+   "uproar": [
+    "I do not shout. I project."
+   ]
+  }
+ },
+ "motions": {
+  "ASCERTAINING_THE_TRUTH": {
+   "for": [
+    "If we all know it, why does nobody say it? Send somebody who will.",
+    "The truth is out there, about nine systems out. Send a ship."
+   ],
+   "against": [
+    "The truth has been sent for before. It did not enjoy the food.",
+    "I already know the truth, and I would like it kept where it is."
+   ]
+  },
+  "I_WILL_NOT_DEFER": {
+   "for": [
+    "We have discussed Naboo for a week. Naboo has noticed.",
+    "Do something. If it is wrong, we can debate that too."
+   ],
+   "against": [
+    "Do something? In this chamber? There is a sign.",
+    "Let us not rush in. Let us not even walk in."
+   ]
+  },
+  "PLEA_TO_THE_COURT": {
+   "for": [
+    "The courts are so slow that the plaintiff has been crowned twice.",
+    "Justice is blind. It need not also be on holiday."
+   ],
+   "against": [
+    "The courts are busy. They are hearing a case from the last Republic.",
+    "This century is a very ambitious choice of words."
+   ]
+  },
+  "THE_GRAVEST_OF_CIRCUMSTANCES": {
+   "for": [
+    "An army is on their lawn. At the very least, that is a change of use.",
+    "If battle droids are not a taxable event, what is?"
+   ],
+   "against": [
+    "That is no invasion. That is a very large delivery.",
+    "Tax an army, and next they will want to tax the parade."
+   ]
+  },
+  "SECURITY_CONTROL": {
+   "for": [
+    "Lock the doors. Half of you leave whenever it gets interesting.",
+    "Nobody goes in, nobody goes out, and nobody goes to lunch."
+   ],
+   "against": [
+    "Lock me in with these people? Is that not already illegal?",
+    "I left something on the stove. On another planet."
+   ]
+  },
+  "SECURE_ROUTE": {
+   "for": [
+    "I went by the marked route once. It was marked with wreckage.",
+    "A map would help. It might even show where the Senate is."
+   ],
+   "against": [
+    "If the routes were safe, who would pay for the escorts?",
+    "My brother-in-law makes the only map, and he is thorough."
+   ]
+  },
+  "A_VERGENCE_IN_THE_FORCE": {
+   "for": [
+    "Count the midi-chlorians. We count everything else around here twice.",
+    "One boy has twenty thousand. That is a voting district."
+   ],
+   "against": [
+    "They are microscopic. How would they hold the pen?",
+    "And if they vote, who tells them for whom?"
+   ]
+  },
+  "CREDITS_WILL_DO_FINE": {
+   "for": [
+    "I tried to buy a part on Tatooine. I now own a very angry salesman.",
+    "It is our money. It should work in at least most of the galaxy."
+   ],
+   "against": [
+    "Credits are no good out there. They want something more real, such as sand.",
+    "Nobody waves a hand and makes money good. It has been tried."
+   ]
+  },
+  "ANOTHER_PATHETIC_LIFEFORM": {
+   "for": [
+    "They have a city, an army and a boss. That is two more than we have.",
+    "The Gungans are a proud people. We can agree on the one exception."
+   ],
+   "against": [
+    "I met the exception. He stepped on me, and then on the ambassador.",
+    "Intelligent is a strong word. I would not use it about this chamber."
+   ]
+  },
+  "ACCEPTING_TRADE_FEDERATION_CONTROL": {
+   "for": [
+    "Just for the time being. We have not decided how long being is.",
+    "They are already there. It would be rude to send them home."
+   ],
+   "against": [
+    "Look after it? I would not let them look after a plant.",
+    "The fox has offered to mind the birds, and has brought a cage."
+   ]
+  },
+  "MOTION_SUPPORTED": {
+   "for": [
+    "Who appoints the commission? A commission. It is perfectly clear.",
+    "My cousin is available for the commission. So is his cousin."
+   ],
+   "against": [
+    "And who will commission the commission's commission?",
+    "I have been on six of these. We have never found the room."
+   ]
+  },
+  "OUR_BLOCKADE_IS_PERFECTLY_LEGAL": {
+   "for": [
+    "It is not a blockade. It is a queue, with cannons.",
+    "All the forms are in order. We ordered the forms ourselves."
+   ],
+   "against": [
+    "If it blocks like a blockade and shoots like a blockade, it is a blockade.",
+    "You stamped your own permit. The ink came off on the planet."
+   ]
+  },
+  "THIS_IS_OUTRAGEOUS": {
+   "for": [
+    "Our battleships were just sitting there, and the planet looked at them.",
+    "The crews are very sensitive. One has written a poem."
+   ],
+   "against": [
+    "Apologize? To a ship shaped like a broken doughnut?",
+    "I am sorry. I am sorry that they can find Naboo."
+   ]
+  },
+  "ENTER_THE_BUREAUCRAT": {
+   "for": [
+    "In triplicate. The third copy is for the pleasure of it.",
+    "Without form 1138, how would we know that form 1138 exists?"
+   ],
+   "against": [
+    "I filled in form 1138 once. I went in as a young man.",
+    "I would object, but there is a form for that as well."
+   ]
+  },
+  "ALLEGATIONS_OF_CORRUPTION": {
+   "for": [
+    "We only ask questions. Loudly, for weeks, with pictures.",
+    "If he is innocent, he will not mind being ruined."
+   ],
+   "against": [
+    "Corruption? In here? I shall need a minute to stop laughing.",
+    "Baseless! I should know, I looked for a base."
+   ]
+  },
+  "BEGIN_LANDING_YOUR_TROOPS": {
+   "for": [
+    "They are tourists. They like beaches, and they like them in rows.",
+    "Every one of them has a return ticket, and a blaster rifle."
+   ],
+   "against": [
+    "I have seen the brochure. It had a target on it.",
+    "Tourists do not dig trenches. Not on the first day."
+   ]
+  },
+  "DO_THEY_HAVE_A_CODE_CLEARANCE": {
+   "for": [
+    "State your business. Then state its price, and we will add a little.",
+    "An older code is still a code, and there is a fee for old ones."
+   ],
+   "against": [
+    "My ship carries lunch. It has now been waiting since breakfast.",
+    "The code changes hourly. So does the fee. I see a pattern."
+   ]
+  },
+  "MIND_TRICKS_DONT_WORK_ON_ME": {
+   "for": [
+    "A hand was waved, and I sold a ship for a nice evening. Never again.",
+    "Let them pay with money, like the rest of us who cheat."
+   ],
+   "against": [
+    "You will vote against this motion. You want to go home and rethink it.",
+    "These are not the votes you are looking for."
+   ]
+  }
+ },
+ "accusations": [
+  {
+   "say": "You have never done an honest day's work in your life.",
+   "answer": "I tried it once. It interfered with my career."
+  },
+  {
+   "say": "Your speeches put this whole chamber to sleep.",
+   "answer": "And yet you still managed to miss the point with your eyes open."
+  },
+  {
+   "say": "I have seen better arguments scratched on a cantina wall.",
+   "answer": "So that is where you practice your handwriting."
+  },
+  {
+   "say": "Your word is worth nothing in this chamber.",
+   "answer": "Then I overpaid when I bought yours."
+  },
+  {
+   "say": "Where were you when your people needed you?",
+   "answer": "Where they were. You would have to visit yours to know the feeling."
+  },
+  {
+   "say": "You smell of money.",
+   "answer": "And you of envy. It is the cheaper scent."
+  },
+  {
+   "say": "My grandmother makes a better case than you.",
+   "answer": "She does. She voted for me."
+  },
+  {
+   "say": "You would sell your own planet for a better seat.",
+   "answer": "I have your seat already, and it came with your planet's compliments."
+  },
+  {
+   "say": "You are the most hated politician in the Republic.",
+   "answer": "Second. Do not be so modest."
+  },
+  {
+   "say": "Your planet is so small that it fits into my office.",
+   "answer": "Then your office has finally seen some intelligent life."
+  },
+  {
+   "say": "I have a list of your crimes.",
+   "answer": "Keep it. You will need something to copy from."
+  },
+  {
+   "say": "Who wrote that speech for you, a protocol droid?",
+   "answer": "Yes. It asked to be assigned to somebody smarter than you, and here I am."
+  },
+  {
+   "say": "You change your mind more often than your robes.",
+   "answer": "My mind can be changed. Yours, I am told, is out of stock."
+  },
+  {
+   "say": "Nobody in your home system likes you.",
+   "answer": "They elected me to get rid of me. It is called a mandate."
+  },
+  {
+   "say": "I have forgotten more about law than you will ever know.",
+   "answer": "It shows. Do try to remember some of it."
+  },
+  {
+   "say": "You hide behind your advisers.",
+   "answer": "At least mine will stand in front of me."
+  },
+  {
+   "say": "Everyone knows who pays you.",
+   "answer": "Good. Then somebody can remind him that he is late."
+  },
+  {
+   "say": "Your numbers do not add up.",
+   "answer": "They do if you take off your shoes, like everybody else."
+  },
+  {
+   "say": "You have the manners of a Hutt.",
+   "answer": "And you have his table scraps on your chin."
+  },
+  {
+   "say": "I could beat you in a debate in my sleep.",
+   "answer": "That would explain what I have been listening to."
+  },
+  {
+   "say": "You are out of your depth.",
+   "answer": "I am standing. Perhaps it only looks deep from down there."
+  },
+  {
+   "say": "You are nothing but hot air.",
+   "answer": "It keeps your little pod up. You might say thank you."
+  },
+  {
+   "say": "Have you no shame?",
+   "answer": "I had some. It was stuck in committee behind yours."
+  },
+  {
+   "say": "Your family has been stealing for three generations.",
+   "answer": "Four. Credit where credit is due, unlike your loans."
+  },
+  {
+   "say": "You could not find Coruscant on a map.",
+   "answer": "I would ask you for directions, but you have been lost since your first term."
+  },
+  {
+   "say": "You have not read a single page of this motion.",
+   "answer": "I waited for the holo. You were miscast in it."
+  },
+  {
+   "say": "A nerf could do your job.",
+   "answer": "One did. He retired, and recommended you."
+  },
+  {
+   "say": "Your allies are laughing at you behind your back.",
+   "answer": "They are behind me. That is what the word ally means."
+  },
+  {
+   "say": "I will see you in court!",
+   "answer": "Then wear something nice. I know the judge, and he notices."
+  },
+  {
+   "say": "You talk too much.",
+   "answer": "You listen too little. Between us we make one bad senator."
+  },
+  {
+   "say": "You are a puppet!",
+   "answer": "Then you have been losing to a sock."
+  },
+  {
+   "say": "Your voice gives me a headache.",
+   "answer": "That is a thought trying to get in. Let it."
+  },
+  {
+   "say": "You arrived in this Senate with nothing.",
+   "answer": "And I still have most of it. What happened to yours?"
+  },
+  {
+   "say": "I have proof! It is in my other robe!",
+   "answer": "Then your other robe should have your seat."
+  },
+  {
+   "say": "The gallery is booing you.",
+   "answer": "They are Toydarians. That is applause."
+  },
+  {
+   "say": "Even your own droid has walked out on you.",
+   "answer": "It has a loose restraining bolt. What is the excuse of your voters?"
+  },
+  {
+   "say": "Your hat is ridiculous.",
+   "answer": "It is a very old tradition. So was good taste, before you came."
+  },
+  {
+   "say": "You have been late to every vote this year.",
+   "answer": "I send my regrets ahead. They have a better record than you."
+  },
+  {
+   "say": "You promised that you would lower taxes!",
+   "answer": "I did. I lowered them from a height. They bounced."
+  },
+  {
+   "say": "You are a disgrace to this chamber!",
+   "answer": "I learned it from the bench I share with you."
+  }
+ ],
+ "accusationsAgainst": {
+  "YARUA": [
+   {
+    "say": "Would somebody please brush the delegate from Kashyyyk?",
+    "answer": "Rrrawgh. (You first. He will hold the brush, and you.)"
+   }
+  ],
+  "AMIDALA": [
+   {
+    "say": "She is a child in a costume!",
+    "answer": "And you are a costume without anybody in it."
+   }
+  ],
+  "LOTT_DOD": [
+   {
+    "say": "Your fleet is parked on top of a planet!",
+    "answer": "We were told that there was free parking."
+   }
+  ],
+  "VALORUM": [
+   {
+    "say": "Your chair squeaks, Chancellor, and so do you.",
+    "answer": "The chair has been oiled. I hear that you were too."
+   }
+  ],
+  "ORN_FREE_TAA": [
+   {
+    "say": "You ate the evidence!",
+    "answer": "It was delicious. Have you any more?"
+   }
+  ],
+  "AKS_MOE": [
+   {
+    "say": "Three eyes, and not one on the budget!",
+    "answer": "The third has been on you. It asks to be excused."
+   }
+  ],
+  "PASSEL_ARGENTE": [
+   {
+    "say": "You blame everybody but yourself!",
+    "answer": "That is because everybody but myself did it."
+   }
+  ],
+  "TOONBUCK_TOORA": [
+   {
+    "say": "You used to have principles!",
+    "answer": "I still have them. They are in storage, at a very good rate."
+   }
+  ],
+  "PALPATINE": [
+   {
+    "say": "There is something you are not telling us.",
+    "answer": "Several things. I would not want to spoil the ending."
+   }
+  ],
+  "HOROX_RYYDER": [
+   {
+    "say": "Hurry up!",
+    "answer": "I shall. Remind me again next month."
+   }
+  ],
+  "TENDAU_BENDON": [
+   {
+    "say": "You speak out of both sides of your mouth!",
+    "answer": "Mouths. Do keep up."
+   }
+  ],
+  "MAS_AMEDDA": [
+   {
+    "say": "Put that stick down!",
+    "answer": "It is a staff. The sticks are the ones on your bench."
+   }
+  ],
+  "TIKKES": [
+   {
+    "say": "There is something fishy about you!",
+    "answer": "That is my cologne. The deal I offered you was fishy."
+   }
+  ],
+  "EDCEL_BAR_GANE": [
+   {
+    "say": "What are you staring at?",
+    "answer": "I have not decided what you are yet."
+   }
+  ]
+ },
+ "chair": {
+  "opening": [
+   "The Senate is in session. Delegates will kindly stop throwing things.",
+   "Welcome to the nine-hundredth session. The caterer has resigned.",
+   "The Chair calls this debate to order, more in hope than in experience.",
+   "Please return your pods to their upright position."
+  ],
+  "heated": [
+   "Order! The delegates will lower their voices, or their pods.",
+   "Order! That is not what the word gentle in gentlebeing means!",
+   "The Chair reminds everybody that there are children in the gallery. They are taking notes.",
+   "Order! The microphones were expensive!"
+  ],
+  "boiling": [
+   "ORDER! One more word like that, and I will clear the chamber!",
+   "ORDER! Who brought a horn? Who brought a second horn?",
+   "The Chair is now standing on the desk! ORDER!",
+   "Would the delegate please put down the other delegate?"
+  ],
+  "uproar": [
+   "The session is suspended! Mind the falling pods!",
+   "That is it! Everybody out! Not through the window!",
+   "The Chair has lost its hat, its hammer and its patience!",
+   "Medics to section nine! And a janitor! And a lawyer!"
+  ],
+  "rollCall": [
+   "The Chair calls the vote. No voting for neighbors who are asleep.",
+   "Votes, please. One each. I am looking at you, section four.",
+   "The roll call begins. Delegates who have been bought will vote in the order of purchase."
+  ],
+  "carried": [
+   "Carried! The Chair thanks all those who stayed awake.",
+   "The motion is law. Copies can be had in the basement, next to the leak.",
+   "Carried! It will come into force once somebody finds the stamp."
+  ],
+  "defeated": [
+   "Defeated. Please take your motion with you when you leave.",
+   "The motion falls. It was a long way down.",
+   "Not carried. It will be back. They always come back."
+  ]
+ },
+ "heckle": [
+  "Boooo!",
+  "My speeder makes better points!",
+  "Get to the point, or get out!",
+  "Louder! No, sorry, quieter!",
+  "That is what your mother said!",
+  "We had this speech last year!",
+  "Is there a doctor for that argument?",
+  "Sit down, you are blocking somebody better!",
+  "Lies! And badly rehearsed!",
+  "Bring back the previous boring one!"
+ ],
+ "shamed": [
+  "I have, for the moment, nothing to add.",
+  "I left my notes at home. And my dignity, it seems.",
+  "No comment. No further comment either.",
+  "I shall be in my pod with the lid closed.",
+  "That was uncalled for. Accurate, but uncalled for.",
+  "I will answer that in writing. Do not wait for it."
+ ]
+}

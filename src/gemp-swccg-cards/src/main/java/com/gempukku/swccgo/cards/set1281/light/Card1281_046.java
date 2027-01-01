@@ -1,7 +1,11 @@
 package com.gempukku.swccgo.cards.set1281.light;
 
+import com.gempukku.swccgo.logic.timing.Effect;
+import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -18,12 +22,9 @@ import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
-import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -39,6 +40,7 @@ public class Card1281_046 extends AbstractCharacterWeapon {
     public Card1281_046() {
         super(Side.LIGHT, 3, "Han's Blaster, So Uncivilized", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setGameText("Deploy on Han. I've Got A Bad Feeling About This is canceled. When fired, Han is cumulatively power +1 until end of turn. May target a character or creature for free. Draw destiny. Target hit, its forfeit = 0 and opponent loses 1 Force if destiny +1 > defense value.");
+        addIcon(Icon.JABBAS_PALACE);
         addKeywords(Keyword.BLASTER);
         setMatchingCharacterFilter(Filters.Han);
     }
@@ -54,10 +56,14 @@ public class Card1281_046 extends AbstractCharacterWeapon {
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotPlayModifier(self, Filters.title("I've Got A Bad Feeling About This")));
-        return modifiers;
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        if (TriggerConditions.isPlayingCard(game, effect, Filters.title("I've Got A Bad Feeling About This"))
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 
     @Override

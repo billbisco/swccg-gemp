@@ -49,8 +49,8 @@ public class Card3_138 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         Filter dewbackMaySubstitute = Filters.and(Filters.Dewback, Filters.hasGameTextModification(ModifyGameTextType.LEGACY__TRAMPLE__DEWBACK_MAY_SUBSTITUTE_FOR_PILOTED_ATAT));
         Filter trampler = Filters.and(Filters.your(self), Filters.or(Filters.and(Filters.piloted, Filters.or(Filters.AT_AT, Filters.AT_ST)), dewbackMaySubstitute));
-        Filter filter = Filters.and(Filters.opponents(self), Filters.or(Filters.character, Filters.crashed_vehicle, Filters.and(Filters.unpiloted, Filters.vehicle, Filters.hasNoArmor), dewbackMaySubstitute),
-                Filters.presentAt(Filters.and(Filters.site, Filters.wherePresent(self, trampler))));
+        Filter filter = Filters.and(Filters.or(Filters.character, Filters.crashed_vehicle, Filters.and(Filters.unpiloted, Filters.vehicle, getUnpilotedVehicleFilter()), dewbackMaySubstitute),
+                getTargetFilter(self, trampler));
 
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
 
@@ -132,5 +132,19 @@ public class Card3_138 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the unpiloted vehicles that may be targeted.
+     */
+    protected Filter getUnpilotedVehicleFilter() {
+        return Filters.hasNoArmor;
+    }
+
+    /**
+     * Gets the filter for whose cards may be targeted and where, given the filter for the AT-AT or AT-ST.
+     */
+    protected Filter getTargetFilter(PhysicalCard self, Filter trampler) {
+        return Filters.and(Filters.opponents(self), Filters.presentAt(Filters.and(Filters.site, Filters.wherePresent(self, trampler))));
     }
 }

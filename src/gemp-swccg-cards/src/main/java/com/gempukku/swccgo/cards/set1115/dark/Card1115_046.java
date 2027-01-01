@@ -67,6 +67,7 @@ public class Card1115_046 extends AbstractCreatureVehicle {
         if (GameConditions.isDestinyCardMatchTo(game, self)
                 && TriggerConditions.isWeaponDestinyJustDrawn(game, effectResult, Filters.not(Filters.lightsaber))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Opponent loses 1 Force");
             action.appendEffect(new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1));
             return Collections.singletonList(action);

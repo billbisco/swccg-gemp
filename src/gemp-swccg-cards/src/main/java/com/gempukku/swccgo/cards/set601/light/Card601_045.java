@@ -49,7 +49,7 @@ public class Card601_045 extends AbstractUsedInterrupt {
 
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__HEAR_ME_BABY_HOLD_TOGETHER__UPLOAD_GRABBER;
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take grabber into hand from Reserve Deck");
             action.setImmuneTo(Title.Sense);

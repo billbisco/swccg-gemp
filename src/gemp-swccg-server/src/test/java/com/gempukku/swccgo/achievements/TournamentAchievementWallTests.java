@@ -27,10 +27,10 @@ public class TournamentAchievementWallTests {
         assertEquals(1, page.rows().size());
         List<Earner> earners = page.rows().get(0).earners();
         assertEquals("Leia", earners.get(0).player());
-        assertEquals("Leia$early", earners.get(0).replay());
+        assertEquals("~game$early", earners.get(0).replay());
         assertEquals(Integer.valueOf(70), earners.get(0).pairingId());
         assertEquals("Han", earners.get(1).player());
-        assertEquals("Han$first", earners.get(1).replay());
+        assertEquals("~game$first", earners.get(1).replay());
         assertEquals(Integer.valueOf(30), earners.get(1).pairingId());
     }
 
@@ -38,7 +38,7 @@ public class TournamentAchievementWallTests {
     public void challengerPointsCountOnceAndChampionshipEarnsAddNone() {
         List<AchievementCatalog.Entry> entries = List.of(
                 new AchievementCatalog.Entry("got-him", "Got Him!", "", 1, "Battle", "Generic"),
-                new AchievementCatalog.Entry("tallon-roll", "Tallon Roll", "Do a Tallon Roll.", 3, "Reach", "Generic"));
+                new AchievementCatalog.Entry("tallon-roll", "Tallon Roll", "Do a Tallon Roll.", 3, "Starfighters", "Generic"));
         List<TournamentEarn> earns = List.of(
                 new TournamentEarn(1, "got-him", "gold", 1L, 1, "a", "Players Championship"),
                 new TournamentEarn(2, "got-him", "gold", 2L, 2, "b", "Challenger League"),

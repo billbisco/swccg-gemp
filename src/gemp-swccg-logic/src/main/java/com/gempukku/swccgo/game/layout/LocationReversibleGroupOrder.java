@@ -32,6 +32,11 @@ public class LocationReversibleGroupOrder implements LocationGroupOrder {
         if (_finalOrder != null) {
             snapshot._finalOrder = new ArrayList<List<LocationGroup>>();
             for (List<LocationGroup> locationGroupList : _finalOrder) {
+                // It is one of the two above
+                if (locationGroupList == _groupsInForwardOrder || locationGroupList == _groupsInReverseOrder) {
+                    snapshot._finalOrder.add(locationGroupList == _groupsInForwardOrder ? snapshot._groupsInForwardOrder : snapshot._groupsInReverseOrder);
+                    continue;
+                }
                 List<LocationGroup> snapShotList = new ArrayList<LocationGroup>();
                 snapshot._finalOrder.add(snapShotList);
                 for (LocationGroup locationGroup : locationGroupList) {
@@ -84,7 +89,7 @@ public class LocationReversibleGroupOrder implements LocationGroupOrder {
 
         // If only for checking, or if exactly one group is represented, then return both orders, since either is valid.
         if (forCheckingOnly || leftMostGroupIndex.equals(rightMostGroupIndex)) {
-            Set<List<LocationGroup>> orders = new HashSet<List<LocationGroup>>();
+            Set<List<LocationGroup>> orders = new LinkedHashSet<List<LocationGroup>>();
             orders.add(_groupsInForwardOrder);
             orders.add(_groupsInReverseOrder);
             return orders;

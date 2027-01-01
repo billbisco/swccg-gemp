@@ -347,7 +347,7 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
             throw new UnsupportedOperationException(GameUtils.getFullName(this) + " does not have playCardZoneOption set");
 
         PlayCardOptionId playCardOptionId = _playCardZoneOption.isAsInsertCard() ? PlayCardOptionId.PLAY_AS_INSERT_CARD : PlayCardOptionId.PLAY_CARD_OPTION_1;
-        PlayCardOption playCardOption = new PlayCardOption(playCardOptionId, _playCardZoneOption, null);
+        PlayCardOption playCardOption = new PlayCardOption(playCardOptionId, _playCardZoneOption, null).ofCard(getTitle());
         if (playCardOption.isValidOption(playerId, game.getGameState())) {
             playCardOptions.add(playCardOption);
         }
@@ -623,8 +623,8 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
         filter = Filters.and(filter, getValidPlaceCardTargetFilterForCardType(game, self));
 
         // If Dark Side card, may not be placed at locations under Hoth Energy shield
-        if (self.getOwner().equals(game.getDarkPlayer())) {
-            filter = Filters.and(filter, Filters.not(Filters.locationAndCardsAtLocation(Filters.underHothEnergyShield())));
+        if (game.getGameState().isSameSideGame() || game.getSide(self.getOwner()) == Side.DARK) {
+            filter = Filters.and(filter, Filters.not(Filters.locationAndCardsAtLocation(Filters.underHothEnergyShieldFor(self.getOwner()))));
         }
 
         return filter;
@@ -1315,7 +1315,7 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
 
         // Check for 'react' actions
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId))
-                || TriggerConditions.battleInitiated(game, effectResult, game.getOpponent(playerId))) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
 
             if (self.getZone() == Zone.STACKED) {
                 if (!game.getModifiersQuerying().isGameTextCanceled(game.getGameState(), self)) {

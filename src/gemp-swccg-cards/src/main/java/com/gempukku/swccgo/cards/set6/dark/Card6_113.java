@@ -53,7 +53,7 @@ public class Card6_113 extends AbstractAlien {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.or(Filters.creature, Filters.creature_vehicle), Filters.present(self));
+        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.creature, Filters.creature_vehicle), Filters.present(self));
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
 
         // Check condition(s)

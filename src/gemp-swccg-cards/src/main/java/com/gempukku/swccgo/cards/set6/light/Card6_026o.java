@@ -23,8 +23,8 @@ public class Card6_026o extends Card6_026 {
         super();
         setGameText("Adds 3 to power of any starship she pilots. While at Audience Chamber, adds 2 to the power bonus provided by Ellorrs Madak.");
         setTextState(new TextState("6_26", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

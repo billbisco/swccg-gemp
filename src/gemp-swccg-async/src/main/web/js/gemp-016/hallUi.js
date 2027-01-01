@@ -2,7 +2,6 @@
 // gemp-lotr-async/src/main/web/js/gemp-022/hallUi.js (HallConnectionIndicator).
 // States: connecting / connected / reconnecting / disconnected. Hover/focus/click opens details popup.
 // Wired into SWCCG's existing getHall/updateHall/hallErrorMap (no full LOTR poll rewrite).
-// NOTE: hall.html runs jQuery 3.6, but the other pages still load this file on jQuery 1.6.2 — use .bind() not .on().
 var GUEST_ADOPT_FAILED_NOTICE = "Your account was created, but we couldn't move your Play now game to it. "
     + "The game is still saved for you as a guest: log out and open Play now in this browser to carry on.";
 
@@ -335,14 +334,9 @@ var GempSwccgHallUI = Class.extend({
     botPlayerDeckSelect:null,
     botLibraryDeckSelect:null,
     timerSelect:null,
-    isInviteOnlyCheckbox:null,
-    inviteeInput:null,
-    invitePicker:null,
-    inviteRow:null,
-    inviteeRow:null,
     descRow:null,
     timerRow:null,
-    privateRow:null,
+    tableAccess:null,
     keepOpenCheckbox:null,
     defaultFlowCheckbox:null,
     aiSkillRow:null,
@@ -357,7 +351,6 @@ var GempSwccgHallUI = Class.extend({
     buttonsDiv:null,
     controlsLeft:null,
     controlsRight:null,
-    isPrivateCheckbox:null,
     adminTab:null,
     userInfo:null,
 
@@ -411,7 +404,6 @@ var GempSwccgHallUI = Class.extend({
     openedGameIds:null,
     pendingBotWin:null,
     leagueTypesLoaded:false,
-    privateGamesAllowed:false,
 
     // Slice 1.1: Join table / queue deck picker overlay
     joinOverlay:null,
@@ -461,6 +453,7 @@ var GempSwccgHallUI = Class.extend({
         this.showGuestCarryOverNotice();
         this.readyChecks = {};
         this.readyModals = {};
+        this.invites = TableInvites.onPage(this);
         this.offeredGames = {};
         this.signedUpEvents = {};
         this.inTournament = false;
@@ -486,8 +479,6 @@ var GempSwccgHallUI = Class.extend({
                     names.push(bare);
             }
             thatChat.hallPlayerNames = names;
-            if (thatChat.invitePicker)
-                thatChat.invitePicker.setPlayers(names);
         };
 
         // The hall's own chrome is markup in hall.html (the shell ported from the LOTR hall): the collapsible table
@@ -514,12 +505,14 @@ var GempSwccgHallUI = Class.extend({
             that.openPlayOverlay();
         });
         $(this.deckBuilderButton).button();
+        $("#find-decks-button, #find-decks-more").button();
 
         this.serverTimeDiv = $(".hall-server-time");
         this.serverTimeValue = $(".hall-server-time-value");
 
-        // The Game Hall sub-bar: Report a Bug, the SWCCG Wiki and the Merchant, as buttons.
-        $("#bug-button").button();
+        // The Game Hall sub-bar: Feedback, the SWCCG Wiki and the Merchant, as buttons.
+        $("#feedback-button").button().click(function () { Feedback.open({hall: that}); });
+        $("#how-to-test-button").button();
         $("#wiki-button").button();
         $("#merchant-button").button();
         // #504: Sign out posts to Play's own server path (older hosts serve it at the root).
@@ -557,7 +550,6 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.hide();
 
-        this.isPrivateCheckbox = $("<label class='play-private-label'><input type='checkbox' id='isPrivateCheckbox1'> Private Mode</label>");
 
         this.decksSelect = $("<select class='play-form-select' style='width: 300px'></select>");
         this.decksSelect.hide();
@@ -572,7 +564,10 @@ var GempSwccgHallUI = Class.extend({
         this.bindExclusiveDeckPair(this.playerDeckSelect, this.libraryDeckSelect, function () {
             that.updateBotDeckSelects();
         });
-        this.bindExclusiveDeckPair(this.botPlayerDeckSelect, this.botLibraryDeckSelect, null);
+        this.bindExclusiveDeckPair(this.botPlayerDeckSelect, this.botLibraryDeckSelect, function () {
+            // the library deck offered to the player is of the other side
+            $.each(that.playPickers || [], function (i, picker) { if (picker.help) picker.help.draw(); });
+        });
 
         // Kept as hidden state for the shared createTable API (submenu picks human vs AI)
         this.opponentSelect = $("<select style='width: 110px'></select>");
@@ -606,12 +601,6 @@ var GempSwccgHallUI = Class.extend({
             $.cookie("unranked-table-last-timer", that.timerSelect.val(), { expires:365 });
         });
 
-        this.isInviteOnlyCheckbox = $("<label class='play-private-label'><input type='checkbox' id='isInviteOnlyCheckbox'> Invite Only</label>");
-        this.inviteeInput = $("<input id='inviteeInput' class='play-form-input' type='text' maxlength='50' placeholder='Player to invite'>");
-        this.isInviteOnlyCheckbox.find("input").change(function () {
-            that.syncInviteeRowVisibility();
-        });
-
         this.keepOpenCheckbox = $("<label class='play-private-label'><input type='checkbox' id='keepWindowOpenCheckbox'> Keep this Window Open</label>");
         this.defaultFlowCheckbox = $("<label class='play-private-label'><input type='checkbox' id='defaultFlowCheckbox'> Open this Flow by Default</label>");
         this.defaultFlowCheckbox.find("input").change(function () {
@@ -626,6 +615,26 @@ var GempSwccgHallUI = Class.extend({
 
         this.buildPlayOverlay();
         this.buildJoinOverlay();
+        // the bar that filters and sorts the table lists
+        this.lists = window.HallLists && window.FormatPicker && window.PickerSettings
+            ? new HallLists(this.tablesDiv, this.supportedFormatsSelect, this.comm) : null;
+        // tables for more than two players (docs/multiplayer.md)
+        this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
+        // "Race again" after a Podrace leads here
+        if (this.podracePanel != null && getUrlParam("podrace"))
+            this.showPodracePanel();
+        // "Duel again" after a lightsaber match leads here
+        if (this.lightsaberPanel != null && getUrlParam("lightsaber"))
+            this.showLightsaberPanel();
+        // "Play again" after a Senate battle leads here
+        if (this.senatePanel != null && getUrlParam("senate"))
+            this.showSenatePanel();
+        // and after an Asteroid Dogfight here
+        if (this.asteroidPanel != null && getUrlParam("asteroids"))
+            this.showAsteroidPanel();
+        // "Play again" in a finished game leads here
+        if (this.seatsPanel != null && getUrlParam("seats"))
+            this.seatsPanel.openNew(getUrlParam("seats"));
 
         this.adminTab = $("#admin-tab");
         this.adminTab.hide();
@@ -636,6 +645,12 @@ var GempSwccgHallUI = Class.extend({
                 // #135: game settings saved on the account, used by the Play and Create Tournament forms
                 that.comm.getGameSettings(function (settings) {
                     that.accountGameSettings = settings || {};
+                    if (window.PickerSettings)
+                        PickerSettings.of(that.comm).take(that.accountGameSettings);
+                    if (that.playMode === "tournament")
+                        that.tournamentOptionsForm.settingsArrived();
+                    else if (that.playMode === "casual" || that.playMode === "ai")
+                        that.gameOptionsForm.settingsArrived();
                 }, {"0": function () {}, "401": function () {}, "404": function () {}, "500": function () {}});
                 if(    that.userInfo.type.includes("a")      //admin
                     || that.userInfo.type.includes("l")  //league admin
@@ -653,6 +668,41 @@ var GempSwccgHallUI = Class.extend({
         this.updateCreateTableLabel();
 
         this.getHall();
+        this.refreshUnfinishedGames();
+    },
+
+    refreshUnfinishedGames: function () {
+        var that = this;
+        var participantId = getUrlParam("participantId");
+        $.getJSON(GEMP_SERVER + "/hall/unfinished" + (participantId ? "?participantId=" + encodeURIComponent(participantId) : ""), function (games) {
+            var box = $("#unfinishedGames").empty();
+            if (!games || !games.length) {
+                box.hide();
+                return;
+            }
+            box.show().append($("<b></b>").text("Unfinished games"));
+            games.forEach(function (game) {
+                var row = $("<div></div>").css("margin", "4px 0");
+                var label = (game.event || "Casual") + " vs " + game.opponent + ", turn " + game.turn;
+                if (game.canContinue === false)
+                    label += ". This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.";
+                row.append($("<span></span>").text(label + " "));
+                row.append($("<button type='button'></button>").text("Put up table").click(function () {
+                    $.post(GEMP_SERVER + "/hall/unfinished/table", {gameId: game.gameId, participantId: participantId})
+                        .fail(function (xhr) { alert(xhr.getResponseHeader("message") || "The table could not be put up."); })
+                        .done(function () { that.refreshUnfinishedGames(); });
+                }));
+                row.append(" ");
+                row.append($("<button type='button'></button>").text("Concede").click(function () {
+                    if (!confirm("Concede this unfinished game? You lose and your opponent wins."))
+                        return;
+                    $.post(GEMP_SERVER + "/hall/unfinished/concede", {gameId: game.gameId, participantId: participantId})
+                        .fail(function (xhr) { alert(xhr.getResponseHeader("message") || "The game could not be conceded."); })
+                        .done(function () { that.refreshUnfinishedGames(); });
+                }));
+                box.append(row);
+            });
+        });
     },
 
 
@@ -763,6 +813,16 @@ var GempSwccgHallUI = Class.extend({
                 that.showTournamentInfo();
             } else if (that.playSabaccPanel != null && that.playSabaccPanel.is(":visible")) {
                 that.showPlaySelection();
+            } else if (that.podracePanel != null && that.podracePanel.isOpen()) {
+                that.showPlaySelection();
+            } else if (that.lightsaberPanel != null && that.lightsaberPanel.isOpen()) {
+                that.showPlaySelection();
+            } else if (that.senatePanel != null && that.senatePanel.isOpen()) {
+                that.showPlaySelection();
+            } else if (that.asteroidPanel != null && that.asteroidPanel.isOpen()) {
+                that.showPlaySelection();
+            } else if (that.wompHuntPanel != null && that.wompHuntPanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -795,12 +855,53 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playAiChoice);
         this.playSelectionPanel.append(this.playCasualChoice);
         this.playSelectionPanel.append(this.playLeagueChoice);
-        this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
+        this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
         this.playSabaccChoice.button().click(function () { that.showSabaccPanel(); });
         this.playSelectionPanel.append(this.playTournamentChoice);
-        // Sabacc is Test only while #89 rebuilds it on the game engine; Play's server refuses it too.
-        if (/^(test\.|localhost$|127\.0\.0\.1$)/.test(window.location.hostname))
-            this.playSelectionPanel.append(this.playSabaccChoice);
+        // Sabacc is a Beta on Test and Play (ticket 1641)
+        this.playSelectionPanel.append(this.playSabaccChoice);
+        // The Light Side Campaign has a page of its own; shown once the server has it
+        this.playStoryChoice = $("<button type='button' id='story-campaign-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><circle cx='15' cy='16' r='7' fill='#ffd27a'/><circle cx='28' cy='12' r='4' fill='#ff9c5a'/><path d='M2 34 Q14 25 24 31 T40 28 V38 H2 Z' fill='#d99a33'/></svg><span>Light Side Campaign: Biggs's Recruit</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>A story on Tatooine, played with SWCCG games against the computer.</span></button>");
+        this.playStoryChoice.button().click(function () { that.openCampaign("story-campaign.html"); }).hide();
+        this.playSelectionPanel.append(this.playStoryChoice);
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/story", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            // the server answers only those who may see it (docs/story-campaign.md)
+            success: function () { that.playStoryChoice.show(); } });
+        // Podracing: its panel is in podraceSetup.js
+        if (typeof PodracePanel !== "undefined" && PodracePanel) {
+            this.podracePanel = new PodracePanel(this);
+            this.playSelectionPanel.append(this.podracePanel.choiceButton());
+        }
+        // Lightsaber Combat Dueling: its panel is in lightsaberSetup.js
+        if (typeof LightsaberPanel !== "undefined" && LightsaberPanel) {
+            this.lightsaberPanel = new LightsaberPanel(this);
+            this.playSelectionPanel.append(this.lightsaberPanel.choiceButton());
+        }
+        // Senate Politics: its panel is in senateBattleSetup.js
+        if (typeof SenateBattlePanel !== "undefined" && SenateBattlePanel) {
+            this.senatePanel = new SenateBattlePanel(this);
+            this.playSelectionPanel.append(this.senatePanel.choiceButton());
+        }
+        // Asteroid Dogfight: its panel is in asteroidSetup.js
+        if (typeof AsteroidPanel !== "undefined" && AsteroidPanel) {
+            this.asteroidPanel = new AsteroidPanel(this);
+            this.playSelectionPanel.append(this.asteroidPanel.choiceButton());
+        }
+        // Never Tell Me The Odds: its choices are on its own page; shown where the server has it open
+        var oddsButton;
+        this.playSelectionPanel.append(oddsButton = $("<button type='button' id='create-odds-button' class='play-choice-button'><span class='play-choice-title'>"
+            + "<svg width='28' height='28' viewBox='0 0 42 42' style='flex:none' aria-hidden='true'>"
+            + "<rect x='6' y='9' width='20' height='27' rx='3' fill='#6b7d71'/><rect x='11' y='6' width='20' height='27' rx='3' fill='#98b3a1'/>"
+            + "<rect x='16' y='3' width='20' height='27' rx='3' fill='#ffb32e'/><text x='26' y='22' font-size='14' font-weight='700' text-anchor='middle' fill='#1b1303'>3</text></svg>"
+            + "<span>Never Tell Me The Odds</span><span class='sabacc-beta-tag senate-beta-tag'>Beta</span></span>"
+            + "<span class='play-subtitle'>An insert ticks inside your deck. Droids have the numbers, but only the others can Force drain.</span></button>")
+            .button().click(function () { window.location.href = "odds.html"; }).hide());
+        $.ajax({ url: GEMP_SERVER + "/odds/setup", dataType: "json", timeout: 20000, success: function () { oddsButton.show(); } });
+        if (typeof WompHuntPanel !== "undefined" && WompHuntPanel) {
+            this.wompHuntPanel = new WompHuntPanel(this);
+            this.playSelectionPanel.append(this.wompHuntPanel.choiceButton());
+        }
         panel.append(this.playSelectionPanel);
 
         this.playTournamentSelectionPanel = $("<div id='create-tournament-selection' class='play-selection' style='display:none'></div>");
@@ -818,15 +919,30 @@ var GempSwccgHallUI = Class.extend({
         this.playTournamentSelectionPanel.append(this.playCubeChoice);
         panel.append(this.playTournamentSelectionPanel);
 
-        // Sabacc (swccg-guild/work#89): a table is a GEMP game. The AI dealer deals on the game engine; others may
+        // Sabacc (ticket 89): a table is a GEMP game. The AI dealer deals on the game engine; others may
         // watch and chat unless Private Mode is on. This panel only sets the table up.
+        this.sabaccHouseSelect = $("<select class='play-form-select'></select>");
         this.sabaccYourSelect = $("<select class='play-form-select'></select>");
         this.sabaccLibrarySelect = $("<select class='play-form-select'></select>");
-        this.bindExclusiveDeckPair(this.sabaccYourSelect, this.sabaccLibrarySelect, null);
         this.playSabaccPanel = $("<div id='create-sabacc-table' class='table-form inner-table-form' style='display:none'></div>");
-        this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc</h1>");
+        this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
         this.playSabaccPanel.append(this.sabaccMoney);
+        // The campaign (ticket 1802): Lando left you stranded on Tatooine; win your way back to Cloud City
+        var campaignBanner = $("<div class='sabacc-campaign-banner'></div>");
+        campaignBanner.append($("<div class='sabacc-campaign-text'></div>")
+            .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
+            .append($("<div class='sabacc-campaign-blurb'></div>").text("Lando left you stranded on Tatooine. Win your way to Cloud City.")));
+        var campaignButton = $("<button type='button'>Campaign</button>");
+        campaignButton.button().click(function () { that.openCampaign("campaign.html"); });
+        campaignBanner.append(campaignButton);
+        this.playSabaccPanel.append(campaignBanner);
+        this.playSabaccPanel.append("<p class='play-subtitle'><a href='friend.html'>Play a friend instead</a>: you send a link, they sit down.</p>");
+        // shown once the server has the campaign (Test first, then Play)
+        campaignBanner.hide();
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            success: function () { campaignBanner.show(); } });
         this.sabaccDealerRow = $("<div class='play-form-row'></div>");
         this.sabaccDealerRow.append("<span class='play-form-label'>Dealer</span>");
         this.sabaccDealerSelect = $("<select class='play-form-select'></select>");
@@ -838,17 +954,37 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccStakesSelect.append("<option value='credits'>Credits</option><option value='fun'>For fun</option>");
         this.sabaccStakesRow.append(this.sabaccStakesSelect);
         this.playSabaccPanel.append(this.sabaccStakesRow);
-        var sabaccYourRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        sabaccYourRow.append("<span class='play-form-label'>Your Deck</span>");
-        sabaccYourRow.append(this.sabaccYourSelect);
-        var sabaccLibraryRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        sabaccLibraryRow.append("<span class='play-form-label'>Library Deck</span>");
-        sabaccLibraryRow.append(this.sabaccLibrarySelect);
-        this.playSabaccPanel.append(sabaccYourRow);
-        this.playSabaccPanel.append(sabaccLibraryRow);
+        // One deck of three (Bill, 24 Dec 2026): a Sabacc Deck (any dealer's; the table's dealer's own deck is the
+        // default and recommended), one of your decks, or a GEMP library deck. Picking from a list chooses that row;
+        // the lists stay clickable (a disabled list could not be).
+        this.sabaccDeckRows = {};
+        var sabaccDeckGroup = $("<div class='sabacc-deck-choice' role='radiogroup' aria-label='Deck'></div>");
+        var thatDeck = this;
+        var addDeckRow = function (value, label, control) {
+            var row = $("<label class='play-form-row play-form-deck-row sabacc-deck-row'></label>");
+            var radio = $("<input type='radio' name='sabaccDeckChoice'>").attr("value", value);
+            row.append(radio).append($("<span class='play-form-label'></span>").text(label));
+            if (control) {
+                row.append(control);
+                control.bind("mousedown focus", function () { thatDeck.sabaccChooseDeck(value); });
+                control.bind("change", function () { thatDeck.sabaccChooseDeck(value); });
+            }
+            radio.bind("change", function () { thatDeck.sabaccChooseDeck(value); });
+            thatDeck.sabaccDeckRows[value] = { row: row, radio: radio, control: control };
+            sabaccDeckGroup.append(row);
+            return row;
+        };
+        addDeckRow("sabacc", "Sabacc Deck", this.sabaccHouseSelect);
+        this.sabaccHouseSelect.bind("change", function () { thatDeck.sabaccHousePicked = true; });
+        addDeckRow("own", "Your Deck", this.sabaccYourSelect);
+        addDeckRow("library", "Library Deck", this.sabaccLibrarySelect);
+        this.playSabaccPanel.append(sabaccDeckGroup);
         this.sabaccFairCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccFairDecks'> No wild or clone cards (every card counts its destiny)</label>");
         this.sabaccPrivateCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccPrivate'> Private Mode (no one may watch)</label>");
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccFairCheckbox));
+        // A game option (Bill and WormTime, 24 Dec 2026): players learn to set their own values, so the aid is off
+        this.sabaccAidCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccBestValuesAid'> Aid: Best values (the table can set your wild and clone values for you)</label>");
+        this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccAidCheckbox));
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccPrivateCheckbox));
         this.sabaccResult = $("<div class='play-form-result' role='status'></div>");
         this.playSabaccPanel.append(this.sabaccResult);
@@ -858,6 +994,16 @@ var GempSwccgHallUI = Class.extend({
         sabaccSitRow.append(this.sabaccSitButton);
         this.playSabaccPanel.append(sabaccSitRow);
         panel.append(this.playSabaccPanel);
+        if (this.podracePanel != null)
+            panel.append(this.podracePanel.panel);
+        if (this.lightsaberPanel != null)
+            panel.append(this.lightsaberPanel.panel);
+        if (this.senatePanel != null)
+            panel.append(this.senatePanel.panel);
+        if (this.asteroidPanel != null)
+            panel.append(this.asteroidPanel.panel);
+        if (this.wompHuntPanel != null)
+            panel.append(this.wompHuntPanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -885,6 +1031,7 @@ var GempSwccgHallUI = Class.extend({
         var formatRow = $("<div class='play-form-row'></div>");
         formatRow.append("<span class='play-form-label'>Format</span>");
         formatRow.append(this.supportedFormatsSelect);
+        this.attachFormatPicker(formatRow, this.supportedFormatsSelect);
 
         this.botPlayerDeckRow = $("<div class='play-form-row play-form-deck-row'></div>");
         this.botPlayerDeckRow.append("<span class='play-form-label'>Bot Deck from your Decks</span>");
@@ -934,11 +1081,12 @@ var GempSwccgHallUI = Class.extend({
             }
         };
         this.accountGameSettingsStore = accountStore;
+        this.gameOptionsRows.bind("gameoptionschange", function () { that.syncPlayersRows(); });
         this.gameOptionsForm = new GameOptionsForm(this.gameOptionsRows, function (optionId) {
             // #177: "Deck: same side allowed" widens the bot deck list
             if (optionId === "sameSide")
                 that.updateAiDecksForSelection();
-            if (optionId === "deckSize" || optionId === "projectiveTelepathy") {
+            if (GameOptionsForm.DECK_OPTIONS.indexOf(optionId) >= 0) {
                 var fmt = that.playFormatCode();
                 if (fmt)
                     that.updateDecks(fmt, "default");
@@ -946,18 +1094,8 @@ var GempSwccgHallUI = Class.extend({
         }, {saveKey: "play", userName: accountName, accountStore: accountStore,
             formatSelect: function () { return that.supportedFormatsSelect; }});
 
-        this.inviteRow = $("<div class='play-form-row play-form-row-check'></div>");
-        this.inviteRow.append(this.isInviteOnlyCheckbox);
-
-        this.inviteeRow = $("<div class='play-form-row'></div>");
-        this.inviteeRow.append("<span class='play-form-label'>Invitee</span>");
-        this.inviteeRow.append(this.inviteeInput);
-        this.inviteeRow.hide();
-
-        this.privateRow = $("<div class='play-form-row play-form-row-check'></div>");
-        this.privateRow.append(this.isPrivateCheckbox);
-        this.privateRow.append("<span class='info-toggle' data-for='help-unranked-private' role='button' tabindex='0' title='What is this?' aria-expanded='false'>i</span>");
-        this.privateHelp = $("<div id='help-unranked-private' class='info-text' style='display:none'>If checked, nobody can join your game to watch from the sidelines (except administrators).</div>");
+        // who can join and who can watch; tables with bots are open to all, as before
+        this.tableAccess = new TableAccessForm(this);
 
         var keepOpenRow = $("<div class='play-form-row play-form-row-check'></div>");
         keepOpenRow.append(this.keepOpenCheckbox);
@@ -970,40 +1108,24 @@ var GempSwccgHallUI = Class.extend({
         var submitRow = $("<div class='play-form-row play-form-actions'></div>");
         submitRow.append(this.createTableButton);
 
+        // where the server offers more than two players, their two choices sit here instead of among the optional rules
+        this.playersRows = $("<div class='players-rows'></div>").hide();
+        this.playersHint = $("<div class='play-subtitle players-hint'></div>");
+
         this.playFormFields.append(formatRow);
+        this.playFormFields.append(this.playersRows);
         this.playFormFields.append(this.aiControlsDiv);
         this.playFormFields.append(this.botPlayerDeckRow);
         this.playFormFields.append(this.botLibraryDeckRow);
         this.playFormFields.append(this.playerDeckRow);
         this.playFormFields.append(this.libraryDeckRow);
         this.playFormFields.append(this.descRow);
-        this.playFormFields.append(this.inviteRow);
-        this.playFormFields.append(this.inviteeRow);
-        this.playFormFields.append(this.privateRow);
-        this.playFormFields.append(this.privateHelp);
+        this.playFormFields.append(this.tableAccess.root);
         this.playFormFields.append(keepOpenRow);
         this.playFormFields.append(defaultFlowRow);
         this.playFormFields.append(this.playFormResult);
         this.playFormFields.append(submitRow);
         this.playFormPanel.append(this.playFormFields);
-
-        this.invitePicker = new PlayerPicker(this.inviteeInput, {
-            search:function (prefix, limit, done, failed) {
-                that.comm.searchHallPlayers(prefix, limit, function (json) {
-                    var names = (json && json.players) ? json.players : [];
-                    done(names);
-                }, {
-                    "0":function () { failed(); },
-                    "401":function () { failed(); },
-                    "403":function () { failed(); },
-                    "500":function () { failed(); }
-                });
-            },
-            players:function () { return that.hallPlayerNames || []; },
-            self:function () { return (that.userInfo && that.userInfo.name) ? that.userInfo.name : ""; }
-        });
-        if (this.hallPlayerNames && this.hallPlayerNames.length)
-            this.invitePicker.setPlayers(this.hallPlayerNames);
 
         this.playLeagueEmpty = $("<div class='play-league-empty' style='display:none'></div>");
         this.playLeagueEmpty.append("<p class='play-subtitle'>You are not in any active league that offers a table format right now.</p>");
@@ -1036,7 +1158,11 @@ var GempSwccgHallUI = Class.extend({
         var leagueFmtRow = $("<div class='flex-horiz play-form-row'></div>");
         leagueFmtRow.append("<div class='label-column'>League: </div>");
         leagueFmtRow.append(this.leagueFormatSelect);
+        if (window.SearchPicker)
+            new SearchPicker(this.leagueFormatSelect, {title: "Choose a league", empty: "You have not joined a league yet."});
         leagueOptions.append(leagueFmtRow);
+        this.leagueRulesDiv = $("<div class='play-subtitle league-table-rules'></div>").hide();
+        leagueOptions.append(this.leagueRulesDiv);
 
         var playerDeckBlock = $("<div class='player-deck flex-vert'></div>");
         this.leagueDecksSelect = $("<select id='league-deck' class='player-deck-dropdown flex-fill play-form-select'></select>");
@@ -1108,12 +1234,13 @@ var GempSwccgHallUI = Class.extend({
         tFormatRow.append("<span class='play-form-label'>Format</span>");
         this.tournamentFormatSelect = $("<select id='tournament-format' class='play-form-select'></select>");
         tFormatRow.append(this.tournamentFormatSelect);
+        this.attachFormatPicker(tFormatRow, this.tournamentFormatSelect);
         tFields.append(tFormatRow);
         // #119: a tournament's game options (deck size, starting credits, ...) from the same registry as tables
         var thatSize = this;
         this.tournamentDeckSizeRow = $("<div class='game-options-rows tournament-game-options'></div>");
         this.tournamentOptionsForm = new GameOptionsForm(this.tournamentDeckSizeRow, function (optionId) {
-            if (optionId === "deckSize" || optionId === "projectiveTelepathy") {
+            if (GameOptionsForm.DECK_OPTIONS.indexOf(optionId) >= 0) {
                 var fmt = thatSize.tournamentFormatCode();
                 if (fmt)
                     thatSize.updateDecks(fmt, "default");
@@ -1215,7 +1342,7 @@ var GempSwccgHallUI = Class.extend({
         this.tournamentPrivateRow = $("<div class='play-form-row play-form-row-check'></div>");
         this.tournamentPrivateCheckbox = $("<input type='checkbox' id='tournament-private' />");
         this.tournamentPrivateRow.append(this.tournamentPrivateCheckbox);
-        this.tournamentPrivateRow.append("<span class='play-form-label'>Private (no spectators)</span>");
+        this.tournamentPrivateRow.append("<label class='play-form-label' for='tournament-private'>Private (no spectators)</label>");
         tFields.append(this.tournamentPrivateRow);
 
         this.tournamentLightPlayerSelect = $("<select class='play-form-select'></select>");
@@ -1295,7 +1422,9 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.append(backdrop);
         this.playOverlay.append(panel);
         this.gameOptionsPanel = new GameOptionsPanel(this.gameOptionsForm, panel, this.playOverlay);
-        this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsPanel.summary);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.playOverlay[0], function () { that.closePlayOverlay(); });
+        this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsForm.noticeBox, this.gameOptionsPanel.summary);
     },
 
 
@@ -1331,13 +1460,23 @@ var GempSwccgHallUI = Class.extend({
         this.joinContextDiv = $("<div class='play-subtitle join-context'></div>");
         form.append(this.joinContextDiv);
 
+        // a bot for a seat at a table for more than two players: the same screen, with a skill
+        this.seatBotRows = $("<div class='seat-bot-rows' style='display:none'></div>");
+        this.seatBotSkill = $("<select id='seat-bot-skill' class='play-form-select'></select>").html(this.aiSkillSelect.html());
+        this.seatBotRows.append($("<div class='play-form-row'><label class='play-form-label' for='seat-bot-skill'>Bot skill</label></div>").append(this.seatBotSkill));
+        this.seatBotEvery = $("<input type='checkbox'>");
+        this.seatBotRows.append($("<label class='play-form-row'></label>").append(this.seatBotEvery)
+            .append(" Also fill the other open seats this deck suits"));
+        form.append(this.seatBotRows);
+
         this.joinPlayerDeckSelect = $("<select class='play-form-select'></select>");
         this.joinLibraryDeckSelect = $("<select class='play-form-select'></select>");
         this.bindExclusiveDeckPair(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect, null);
 
         this.joinSingleDeckBlock = $("<div class='join-single-deck'></div>");
         var deckRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        deckRow.append("<span class='play-form-label'>Your Deck</span>");
+        this.joinDeckLabel = $("<span class='play-form-label'>Your Deck</span>");
+        deckRow.append(this.joinDeckLabel);
         deckRow.append(this.joinPlayerDeckSelect);
         this.joinSingleDeckBlock.append(deckRow);
 
@@ -1399,6 +1538,128 @@ var GempSwccgHallUI = Class.extend({
         panel.append(form);
         this.joinOverlay.append(backdrop);
         this.joinOverlay.append(panel);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.joinOverlay[0], function () { that.closeJoinOverlay(); });
+        this.buildDeckPickers();
+    },
+
+    /** The searchable list of formats, and below it what the chosen one is. */
+    attachFormatPicker:function(row, select) {
+        if (!window.FormatPicker)
+            return;
+        var about = window.FormatAbout ? $("<div class='format-about'></div>") : null;
+        FormatPicker.attach(select, this.comm, about);
+        row.append(about);
+    },
+
+    /** One searchable list (deckPicker.js) for every pair of "Your Deck" and "Library Deck". */
+    buildDeckPickers:function() {
+        var that = this;
+        this.playPickers = [];
+        this.joinPickers = [];
+        if (!window.DeckPicker || !window.SearchPicker || !window.PickerSettings)
+            return;
+        this.playDeckList = new DeckList();
+        this.joinDeckList = new DeckList();
+        var edit = function (request) {
+            return function (deck, saved) { that.openDeckEditor(Object.assign({deck: deck, saved: saved}, request())); };
+        };
+        var chosenText = function (select) { return select.find("option:selected").text(); };
+        var side = function (name) { return function () { return name; }; };
+        var play = function (mine, library, format, code, suffix, forSide, prefer) {
+            that.playPickers.push(new DeckPicker(mine, library, that.comm, {list: that.playDeckList, prefer: prefer,
+                format: function () { return chosenText(format()); },
+                key: function () { return code() ? code() + suffix : null; }, side: forSide,
+                rules: function () { return that.chosenRulesText(chosenText(format())); },
+                bot: function () { return suffix === " bot"; },
+                retry: function () { that.reloadPlayDecks(); },
+                options: function () { that.showWrongOption(); },
+                edit: edit(function () { return that.playDeckRequest || {}; })}));
+        };
+        var tableFormat = function () { return that.supportedFormatsSelect; };
+        var tableCode = function () { return that.supportedFormatsSelect.val(); };
+        play(this.playerDeckSelect, this.libraryDeckSelect, tableFormat, tableCode, "", side(null), function () {
+            // Against a bot a beginner is better off with the other side, also where both may play the same
+            var bot = that.playMode === "ai" ? that.selectedDeckFromPair(that.botPlayerDeckSelect, that.botLibraryDeckSelect) : null;
+            return bot != null ? that.oppositeSide(bot.side) : null;
+        });
+        play(this.botPlayerDeckSelect, this.botLibraryDeckSelect, tableFormat, tableCode, " bot", function () { return that.botDeckSide(); });
+        var tournamentFormat = function () { return that.tournamentFormatSelect; };
+        var tournamentCode = function () { return that.tournamentFormatSelect.val(); };
+        play(this.tournamentLightPlayerSelect, this.tournamentLightLibrarySelect, tournamentFormat, tournamentCode, " light", side("light"));
+        play(this.tournamentDarkPlayerSelect, this.tournamentDarkLibrarySelect, tournamentFormat, tournamentCode, " dark", side("dark"));
+        play(this.leagueDecksSelect, this.leagueLibraryDecksSelect, function () { return that.leagueFormatSelect; },
+            function () { return that.leagueFormatSelect.val(); }, "", side(null));
+        var join = function (mine, library, suffix, forSide) {
+            that.joinPickers.push(new DeckPicker(mine, library, that.comm, {list: that.joinDeckList,
+                format: function () {
+                    // asked for all decks (work#221): the list does not say which are legal
+                    return that.joinPending == null || that.joinShowAllDecksBox.is(":checked") ? null : String(that.joinPending.formatName || "").split(" \u00b7 ")[0];
+                },
+                key: function () { return that.joinPending != null && that.joinPending.formatCode ? that.joinPending.formatCode + suffix() : null; },
+                side: forSide,
+                rules: function () { return that.joinPending != null ? String(that.joinPending.formatName || "this format").split(" \u00b7 ").join(", ") : "this format"; },
+                bot: function () { return that.joinPending != null && that.joinPending.kind === "bot"; },
+                retry: function () { that.reloadJoinDecks(); },
+                edit: edit(function () { return {format: that.joinPending.formatCode, formatName: that.joinPending.formatName, collection: that.joinPending.collectionCode}; })}));
+        };
+        var needed = function () { return that.joinPending != null ? that.joinPending.requiredSide : null; };
+        join(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect,
+            function () { return (needed() ? " " + needed() : "") + (that.joinPending.kind === "bot" ? " bot" : ""); }, needed);
+        join(this.joinLightPlayerSelect, this.joinLightLibrarySelect, function () { return " light"; }, side("light"));
+        join(this.joinDarkPlayerSelect, this.joinDarkLibrarySelect, function () { return " dark"; }, side("dark"));
+        this.botPlayerDeckRow.find(".play-form-label").text("Bot's Deck");
+        // sabacc has a row for each of its three decks: a list of its own for two of them
+        new SearchPicker(this.sabaccYourSelect, {title: "Choose a deck", empty: "You have no decks yet.", onOpen: function () { that.sabaccChooseDeck("own"); }});
+        new SearchPicker(this.sabaccLibrarySelect, {title: "Choose a library deck", onOpen: function () { that.sabaccChooseDeck("library"); }});
+    },
+
+    /** The format with the options that decide which decks fit, e.g. "Open with Deck size: 100". */
+    chosenRulesText:function(format) {
+        var form = this.playMode === "tournament" ? this.tournamentOptionsForm : this.playMode === "league" ? null : this.gameOptionsForm;
+        var chosen = form == null || !form.options ? [] : $.map(GameOptionsForm.DECK_OPTIONS, function (id) {
+            return form.value(id) !== "" ? form.valueText(id).replace(/: On$/, "") : null;
+        });
+        return format + (chosen.length ? " with " + chosen.join(", ") : "");
+    },
+
+    reloadPlayDecks:function() {
+        if (this.playMode === "league")
+            return this.refreshLeagueDecksForSelectedLeague();
+        var fmt = this.playMode === "tournament" ? this.tournamentFormatCode() : this.playFormatCode();
+        if (fmt)
+            this.updateDecks(fmt, "default");
+    },
+
+    reloadJoinDecks:function() {
+        if (this.joinPending != null)
+            this.loadJoinDecks(this.joinPending.formatCode, this.joinPending.collectionCode, this.joinPending.requiredSide);
+    },
+
+    /** Goes to the option that has to be corrected before decks can be checked. */
+    showWrongOption:function() {
+        var form = this.playMode === "tournament" ? this.tournamentOptionsForm : this.gameOptionsForm;
+        var message = form.validate();
+        if (message != null && form === this.gameOptionsForm && this.gameOptionsPanel)
+            this.gameOptionsPanel.showValidation(message);
+        else
+            form.showInvalid();
+    },
+
+    /** The deck lists are complete: choose the deck last used in this format. */
+    useLastDecks:function(list, pickers) {
+        if (list == null)
+            return;
+        list.complete = true;
+        $.each(pickers, function (i, picker) { picker.useLast(); });
+    },
+
+    /** "name (DARK)": the name filter for display drops the brackets, and with them the side the joiner must play. */
+    playersWithSides:function(players) {
+        return $.map(players, function (entry) {
+            var name = tablePlayerName(entry);
+            return (name ? playerNameText(name) : "") + String(entry).substring(name.length);
+        }).join(", ");
     },
 
     parseHostSideFromPlayersStr:function(playersStr) {
@@ -1444,18 +1705,38 @@ var GempSwccgHallUI = Class.extend({
         }
     },
 
-    openJoinTablePopup:function(tableId, formatName, playersStr, formatCode, collectionCode, tableOptions) {
+    openJoinTablePopup:function(tableId, formatName, playersStr, formatCode, collectionCode, tableOptions, offeredDeck) {
         var hostSide = this.parseHostSideFromPlayersStr(playersStr);
         var requiredSide = this.tableAllowsSameSide(formatCode, tableOptions) ? null : this.oppositeForceSide(hostSide);
         this.openJoinPopup({
             kind: "table",
             id: tableId,
+            offeredDeck: offeredDeck || null,
             formatName: formatName || "",
             formatCode: formatCode || null,
             collectionCode: collectionCode || null,
             hostSide: hostSide,
             requiredSide: requiredSide,
             contextLabel: this.buildJoinContextLabel(formatName, playersStr, null, hostSide, requiredSide)
+        });
+    },
+
+    /** Pick a deck for a seat at a table for more than two players: action "join" for yourself, "bot" for a bot. */
+    openSeatPopup:function(action, tableId, seat, info) {
+        var needs = seat.needs ? seat.needs.toLowerCase() : null;
+        var label = "Format: <b>" + $("<div>").text(info.formatName).html() + "</b> · Seat <b>" + seat.seat + "</b>"
+            + (needs ? " · needs a <b>" + TableSeats.sideName(seat.needs) + "</b> deck" : "");
+        this.openJoinPopup({
+            kind: action === "bot" ? "bot" : "table",
+            id: tableId,
+            seat: seat.seat,
+            changing: seat.state !== "open",
+            formatName: info.formatName,
+            formatCode: info.formatCode,
+            collectionCode: info.collectionCode,
+            hostSide: null,
+            requiredSide: needs,
+            contextLabel: label
         });
     },
 
@@ -1493,6 +1774,8 @@ var GempSwccgHallUI = Class.extend({
         }
         this.joinPending = pending;
         this.joinPreferDeck = null;
+        this.joinWasRefused = false;
+        $.each(this.joinPickers, function (i, picker) { picker.reset(); });
         if (this.joinShowAllDecksBox != null)
             this.joinShowAllDecksBox.prop("checked", false);
         this.joinResultDiv.hide().empty();
@@ -1514,9 +1797,16 @@ var GempSwccgHallUI = Class.extend({
 
         var isQueue = pending.kind === "queue" || pending.kind === "playerTournament" || pending.kind === "lockDecks";
         var isDual = pending.kind === "playerTournament" || pending.kind === "lockDecks";
-        this.joinTitleEl.text(pending.kind === "lockDecks" ? "Lock Tournament Decks" : (isDual ? "Join Tournament" : (isQueue ? "Join Queue" : "Join Table")));
+        var isBot = pending.kind === "bot";
+        this.seatBotRows.toggle(isBot);
+        this.joinDeckLabel.text(isBot ? (this.joinDeckList != null ? "The bot's deck" : "The bot's deck, from your decks") : "Your Deck");
+        this.seatBotEvery.prop("checked", false).closest("label").toggle(isBot && !pending.changing);
+        this.joinTitleEl.text(isBot ? (pending.changing ? "Change bot" : "Add bot")
+            : pending.seat ? (pending.changing ? "Change Deck" : "Take Seat " + pending.seat)
+            : pending.kind === "lockDecks" ? "Lock Tournament Decks" : (isDual ? "Join Tournament" : (isQueue ? "Join Queue" : "Join Table")));
         var button = $(this.joinSubmitButton);
-        var label = pending.kind === "lockDecks" ? "Lock decks" : (isDual ? "Join tournament" : (isQueue ? "Join queue" : "Join table"));
+        var label = isBot ? (pending.changing ? "Change bot" : "Add bot") : pending.seat ? (pending.changing ? "Use this deck" : "Take seat")
+            : pending.kind === "lockDecks" ? "Lock decks" : (isDual ? "Join tournament" : (isQueue ? "Join queue" : "Join table"));
         if (this.joinSingleDeckBlock != null) {
             if (isDual)
                 this.joinSingleDeckBlock.hide();
@@ -1539,6 +1829,23 @@ var GempSwccgHallUI = Class.extend({
             this.joinContextDiv.html(pending.contextLabel).show();
         } else {
             this.joinContextDiv.hide().empty();
+        }
+        // what is played there, before the player picks a deck; the table's own settings stand after the format's name
+        if (window.FormatAbout && pending.formatCode) {
+            var about = $("<div class='format-about'></div>").appendTo(this.joinContextDiv.show());
+            FormatAbout.show(about, pending.formatCode, this.comm, String(pending.formatName || "").split(" \u00b7 ").slice(1));
+        }
+        if (window.GameRules && (pending.kind !== "queue" || pending.id != null)) {
+            var isEvent = pending.kind === "queue" || pending.kind === "playerTournament" || pending.kind === "lockDecks";
+            var opener = this.rulesOpener(isEvent ? {eventId: pending.id} : {tableId: pending.id});
+            $("<button type='button' class='join-all-rules'>All the rules of this game</button>").on("click", opener).appendTo(this.joinContextDiv.show());
+        }
+        // "Play this deck" of Find a deck: the host has chosen a deck for the other side
+        if (pending.offeredDeck) {
+            var offer = this;
+            $("<div class='join-offered-deck'></div>").append($("<span></span>").text("This table has a deck for you: " + pending.offeredDeck + "."),
+                $("<button type='button' class='join-all-rules'>Join with this deck</button>").click(function () { offer.submitJoin(true); }),
+                $("<span></span>").text("Or choose one of your own below.")).appendTo(this.joinContextDiv.show());
         }
         // #222: a custom card pool's rules, before the player picks decks
         if (pending.kind === "playerTournament" && pending.hasCardPool && typeof CardPoolForm !== "undefined") {
@@ -1592,20 +1899,31 @@ var GempSwccgHallUI = Class.extend({
     loadJoinDecks:function(format, collection, requiredSide) {
         var that = this;
         var pending = this.joinPending;
-        var setupContext = pending && pending.kind === "table" ? {tableId: pending.id}
+        var setupContext = pending && (pending.kind === "table" || pending.kind === "bot") ? {tableId: pending.id}
                 : pending && (pending.kind === "queue" || pending.kind === "playerTournament" || pending.kind === "lockDecks")
                 ? {eventId: pending.id} : null;
         // work#221: no format filter on the player's own decks when asked to list ones that are not legal here
         var playerFormat = (this.joinShowAllDecksBox != null && this.joinShowAllDecksBox.is(":checked")) ? null : format;
         var gen = (this.joinDeckLoadGen || 0) + 1;
         this.joinDeckLoadGen = gen;
-        var errorMap = {
+        var list = this.joinDeckList;
+        var failed = function(message, final) {
+            if (gen !== that.joinDeckLoadGen)
+                return;
+            that.applyJoinDeckXml(null, null, requiredSide, false);
+            list.set({state: "failed", message: message, final: final});
+        };
+        var errorMap = list != null ? DeckHelp.failures(failed, "This table or event is not open any more. Close this and choose another one.") : {
             "0": function() {
                 if (gen !== that.joinDeckLoadGen)
                     return;
                 that.showJoinError("Could not load decks. Try again.");
             }
         };
+        if (list != null) {
+            list.clear();
+            list.set({state: "loading"});
+        }
         var fetchDecks = function(showLibrary) {
             if (gen !== that.joinDeckLoadGen)
                 return;
@@ -1613,16 +1931,29 @@ var GempSwccgHallUI = Class.extend({
             that.comm.getDecks(function (xml) {
                 if (gen !== that.joinDeckLoadGen)
                     return;
+                if (list != null)
+                    list.take(xml);
                 if (!showLibrary) {
                     that.applyJoinDeckXml(xml, null, requiredSide, false);
+                    if (list != null)
+                        list.set({library: "off"});
                     return;
                 }
+                // the library can fail while the player's own decks are there
+                var noLibrary = list != null ? DeckHelp.failures(function() {
+                    if (gen !== that.joinDeckLoadGen)
+                        return;
+                    that.applyJoinDeckXml(xml, null, requiredSide, true);
+                    list.set({library: "failed"});
+                }) : errorMap;
                 that.comm.getLibraryDecks(function (xml2) {
                     if (gen !== that.joinDeckLoadGen)
                         return;
                     that.applyJoinDeckXml(xml, xml2, requiredSide, true);
-                }, errorMap, format, collection, false, setupContext);
-            }, errorMap, playerFormat, collection, false, playerFormat ? setupContext : null);
+                    if (list != null)
+                        list.set({library: "ready"});
+                }, noLibrary, format, collection, false, setupContext);
+            }, errorMap, playerFormat, collection, false, playerFormat ? setupContext : null, that.joinDeckList != null && playerFormat);
         };
         this.resolveJoinLibraryVisible(format, fetchDecks);
     },
@@ -1657,25 +1988,28 @@ var GempSwccgHallUI = Class.extend({
             }
         }
         if (playerCount === 0) {
-            var emptyLabel = (requiredSide != null && requiredSide !== "") ? "No opposite-side decks found" : "You have no decks yet";
             playerSelect.empty();
-            playerSelect.append($("<option></option>").attr("value", "").text(emptyLabel));
+            playerSelect.append($("<option></option>").attr("value", "").text(this.noDecksText(this.joinDeckList, requiredSide)));
         } else {
             playerSelect.prepend($("<option></option>").attr("value", "").text("Choose one of your decks"));
             playerSelect.val(playerSelect.find("option").eq(1).attr("value"));
             libSelect.val("");
         }
         if (playerCount === 0 && showLibrary && libCount > 0)
-            libSelect.val(libSelect.find("option").eq(1).attr("value"));
+            this.chooseStarter(libSelect);
 
         this.joinResultDiv.hide().empty();
         if (this.joinPending != null && (this.joinPending.kind === "playerTournament" || this.joinPending.kind === "lockDecks")) {
             this.fillJoinDualDeckSelects(playerXml, libraryXml, this.joinPending.kind !== "lockDecks" && showLibrary);
+            if (playerXml != null)
+                this.useLastDecks(this.joinDeckList, this.joinPickers);
             return;
         }
         var total = playerCount + (showLibrary ? libCount : 0);
         if (total === 0) {
-            if (requiredSide != null && requiredSide !== "") {
+            if (this.joinDeckList != null) {
+                // the lines below the field say why, and what can be done (deckHelp.js)
+            } else if (requiredSide != null && requiredSide !== "") {
                 this.showJoinError("No opposite-side decks found. Build or import a " +
                     requiredSide.toUpperCase() +
                     " deck legal for this event, then try again.");
@@ -1686,6 +2020,9 @@ var GempSwccgHallUI = Class.extend({
         } else {
             this.setJoinSubmitEnabled(true);
         }
+        if (playerXml == null)
+            return;
+        this.useLastDecks(this.joinDeckList, this.joinPickers);
         this.applyJoinPreferredDeck(playerSelect, libSelect);
         this.refreshExclusiveDeckPairHighlight(playerSelect, libSelect);
     },
@@ -1716,6 +2053,10 @@ var GempSwccgHallUI = Class.extend({
         if (libSelect != null)
             libSelect.val("");
         this.setJoinSubmitEnabled(true);
+        if (!this.joinWasRefused) {
+            this.joinResultDiv.text("Saved \"" + name + "\". The table checks it against its rules when you join.").show();
+            return;
+        }
         var button = $(this.joinSubmitButton);
         if (button.hasClass("ui-button"))
             button.button("option", "label", "Retry join");
@@ -1726,6 +2067,7 @@ var GempSwccgHallUI = Class.extend({
 
     showJoinDeckFix:function(message, deckName, deckSide) {
         var that = this;
+        this.joinWasRefused = true;
         this.joinResultDiv.empty();
         this.joinResultDiv.append($("<div></div>").text(message));
         var edit = $("<button type='button' class='join-edit-deck-button'>Edit deck</button>");
@@ -1742,6 +2084,21 @@ var GempSwccgHallUI = Class.extend({
         var pending = this.joinPending;
         if (pending == null)
             return;
+        this.openDeckEditor({deck: {name: deckName, reason: reason, refused: true}, format: pending.formatCode, formatName: pending.formatName, saved: function (name) {
+            if (that.joinPending == null)
+                return;
+            that.joinPreferDeck = name;
+            that.joinPreferDeckSide = deckSide || null;
+            that.reloadJoinDecks();
+        }});
+    },
+
+    /**
+     * The Deckbuilder in a frame over the form the player is in, which stays as it is. request: {deck: {name, reason,
+     * refused} or null for a new deck, format, formatName, collection, saved: function (deck name)}
+     */
+    openDeckEditor:function(request) {
+        var that = this;
         if (this.joinEditorOverlay == null) {
             this.joinEditorOverlay = $("<div class='join-deck-editor' style='display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:20000;background:#000'></div>");
             $("body").append(this.joinEditorOverlay);
@@ -1752,25 +2109,33 @@ var GempSwccgHallUI = Class.extend({
                 var data = event.data || {};
                 if (data.type !== "gemp-join-fix")
                     return;
+                var saved = that.deckEditorSaved;
                 that.closeJoinDeckEditor();
-                if (data.action === "saved" && that.joinPending != null) {
-                    that.joinPreferDeck = data.deckName;
-                    that.joinPreferDeckSide = that.joinEditorDeckSide;
-                    that.loadJoinDecks(that.joinPending.formatCode, that.joinPending.collectionCode, that.joinPending.requiredSide);
-                }
+                if (data.action === "saved" && saved != null)
+                    saved(data.deckName);
             });
         }
-        this.joinEditorDeckSide = deckSide || null;
+        this.deckEditorSaved = request.saved;
+        var deck = request.deck;
         var url = "deckBuild.html?joinFix=1"
-            + "&deckName=" + encodeURIComponent(deckName)
-            + "&format=" + encodeURIComponent(pending.formatCode || "")
-            + "&formatName=" + encodeURIComponent(pending.formatName || "")
-            + "&reason=" + encodeURIComponent(reason || "");
+            + (deck != null ? "&deckName=" + encodeURIComponent(deck.name) : "&newDeck=1")
+            + "&format=" + encodeURIComponent(request.format || "")
+            + "&formatName=" + encodeURIComponent(request.formatName || "")
+            + (deck != null ? "&" + (deck.refused ? "reason" : "problem") + "=" + encodeURIComponent(deck.reason || "") : "")
+            + (deck == null && request.collection && request.collection !== "default" ? "&collection=" + encodeURIComponent(request.collection) : "");
         var participantId = getUrlParam("participantId");
         if (participantId)
             url += "&participantId=" + encodeURIComponent(participantId);
-        this.joinEditorFrame = $("<iframe title='Edit deck' style='width:100%;height:100%;border:0'></iframe>").attr("src", url);
+        this.joinEditorFrame = $("<iframe style='width:100%;height:100%;border:0'></iframe>").attr({src: url, title: deck != null ? "Edit deck" : "New deck"});
         this.joinEditorOverlay.empty().append(this.joinEditorFrame).show();
+    },
+
+    /** The player has no deck of their own here: a library deck is chosen, and the lines below the field say so. */
+    chooseStarter:function(select) {
+        // Both may play the same side in some formats; a beginner is better off with the other one
+        var host = this.joinPending != null ? this.joinPending.hostSide : null;
+        var starter = window.DeckHelp ? DeckHelp.starter(select[0], host === "light" ? "dark" : host === "dark" ? "light" : null) : select.find("option")[1];
+        select.val(starter != null ? starter.value : "");
     },
 
     closeJoinDeckEditor:function() {
@@ -1787,9 +2152,12 @@ var GempSwccgHallUI = Class.extend({
         this.joinPending = null;
         this.joinDeckLoadGen = (this.joinDeckLoadGen || 0) + 1;
         this.joinResultDiv.hide().empty();
-        if (this.playOverlay == null || !this.playOverlay.is(":visible")) {
+        var seatsOpen = this.seatsPanel != null && this.seatsPanel.tableId != null;
+        if ((this.playOverlay == null || !this.playOverlay.is(":visible")) && !seatsOpen) {
             $("body").removeClass("play-flow-open");
         }
+        if (seatsOpen)
+            this.seatsPanel.panel.find("#table-seats-title").focus();
     },
 
     showJoinError:function(message) {
@@ -1800,7 +2168,8 @@ var GempSwccgHallUI = Class.extend({
         this.joinResultDiv.text(message).show();
     },
 
-    submitJoin:function() {
+    /** offered: true to play the deck that the table has for whoever joins */
+    submitJoin:function(offered) {
         var that = this;
         if (this.joinPending == null) {
             return;
@@ -1810,7 +2179,8 @@ var GempSwccgHallUI = Class.extend({
             this.submitPlayerMadeJoin(pending);
             return;
         }
-        var picked = this.selectedDeckFromPair(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect);
+        offered = offered === true;
+        var picked = offered ? {name: pending.offeredDeck, sample: "false", side: null} : this.selectedDeckFromPair(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect);
         if (picked == null || picked.name == null || picked.name === "") {
             this.showJoinError("You must select a deck.");
             return;
@@ -1855,7 +2225,7 @@ var GempSwccgHallUI = Class.extend({
                 var root = xml.documentElement;
                 if (root != null && root.tagName == "error") {
                     var message = root.getAttribute("message");
-                    if (sampleDeck !== "true" && DeckDraftHistory.isDeckJoinFailure(message))
+                    if (!offered && sampleDeck !== "true" && DeckDraftHistory.isDeckJoinFailure(message))
                         that.showJoinDeckFix(message, deck, picked.side);
                     else
                         that.showJoinError(message != null ? message : "Unable to join.");
@@ -1873,6 +2243,28 @@ var GempSwccgHallUI = Class.extend({
 
         if (pending.kind === "queue") {
             that.comm.joinQueue(pending.id, deck, sampleDeck, handleXml, errorMap);
+        } else if (pending.kind === "bot") {
+            var known = that.seatsPanel.known[pending.id];
+            if (known == null) {
+                that.showJoinError("This table was closed.");
+                onDone();
+                return;
+            }
+            // one request after the other; the first refusal is shown and stops the rest
+            var seats = TableSeats.seatsForBot(known.table, pending.seat, picked.side, that.seatBotEvery.is(":checked"));
+            var skill = that.seatBotSkill.val();
+            var addNext = function(xml) {
+                var refused = xml != null && xml.documentElement != null && xml.documentElement.tagName == "error";
+                if (refused || seats.length === 0)
+                    handleXml(xml);
+                else
+                    that.comm.addSeatBot(pending.id, seats.shift(), skill, deck, sampleDeck, addNext, errorMap);
+            };
+            addNext(null);
+        } else if (offered) {
+            that.comm.joinTable(pending.id, "", "false", handleXml, errorMap, null, true);
+        } else if (pending.seat) {
+            that.comm.joinTable(pending.id, deck, sampleDeck, handleXml, errorMap, pending.seat);
         } else {
             that.comm.joinTable(pending.id, deck, sampleDeck, handleXml, errorMap);
         }
@@ -1920,8 +2312,8 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.removeClass("play-flow-league");
     },
 
-    // LOTR Gemp port: the hall user-menu item "Invite to table" opens Casual with Invite Only
-    // checked and this player pre-filled. The host still chooses format, deck and timer, then creates
+    // LOTR Gemp port: the hall user-menu item "Invite to table" opens Casual with a table that
+    // only this player can join. The host still chooses format, deck and timer, then creates
     // the table. Always Casual, even if "Open this flow by default" is Bot.
     openCasualInvite:function(playerName) {
         var name = this.bareHallPlayerName(playerName);
@@ -1930,11 +2322,7 @@ var GempSwccgHallUI = Class.extend({
         this.showPlayForm("casual");
         this.playOverlay.css("display", "flex");
         $("body").addClass("play-flow-open");
-        if (this.isInviteOnlyCheckbox)
-            this.isInviteOnlyCheckbox.find("input").prop("checked", true);
-        this.syncInviteeRowVisibility();
-        if (this.invitePicker)
-            this.invitePicker.val(name);
+        this.tableAccess.inviteOnly(name);
         return true;
     },
 
@@ -1950,7 +2338,6 @@ var GempSwccgHallUI = Class.extend({
     },
 
     bindLeagueInfoToggles:function(root) {
-        // jQuery 1.6.2: .click / .bind only (no .on)
         $(root).find(".info-toggle").each(function () {
             var toggle = $(this);
             if (!toggle.attr("role")) {
@@ -1979,9 +2366,80 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+    /** Hides the panels of the minigames. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
+        if (this.podracePanel != null)
+            this.podracePanel.hide();
+        if (this.lightsaberPanel != null)
+            this.lightsaberPanel.hide();
+        if (this.senatePanel != null)
+            this.senatePanel.hide();
+        if (this.asteroidPanel != null)
+            this.asteroidPanel.hide();
+        if (this.wompHuntPanel != null)
+            this.wompHuntPanel.hide();
+    },
+
+    showWompHuntPanel:function() {
+        if (this.wompHuntPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "womphunt";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Womp Hunt");
+        this.wompHuntPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
+    },
+
+    showAsteroidPanel:function() {
+        if (this.asteroidPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "asteroids";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Asteroid Dogfight");
+        this.asteroidPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
+    },
+
+    showSenatePanel:function() {
+        if (this.senatePanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "senate";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Senate Politics");
+        this.senatePanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
+    },
+
+    showLightsaberPanel:function() {
+        if (this.lightsaberPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "lightsaber";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Lightsaber Combat");
+        this.lightsaberPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
+    },
+
+    showPodracePanel:function() {
+        if (this.podracePanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "podrace";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Podracing");
+        this.podracePanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showSabaccPanel:function() {
@@ -2058,27 +2516,53 @@ var GempSwccgHallUI = Class.extend({
         var info = this.sabaccInfo || {};
         var dealers = info.dealers || [];
         var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
+        var houseValue = this.sabaccHouseSelect.val();
         var yourValue = this.sabaccYourSelect.val();
-        this.sabaccYourSelect.empty();
-        this.sabaccYourSelect.append($("<option></option>").attr("value", "").text("Choose one of your decks"));
+        var libraryValue = this.sabaccLibrarySelect.val();
         var i;
+        // Sabacc Deck: every dealer's deck; the table's dealer's own deck is the default (until the player picks one)
+        this.sabaccHouseSelect.empty();
+        for (i = 0; i < dealers.length; i++) {
+            var mine = dealer != null && dealers[i].id === dealer.id;
+            this.sabaccHouseSelect.append($("<option></option>").attr("value", dealers[i].id)
+                .text(dealers[i].name + "'s deck (" + dealers[i].variant + ")" + (mine ? " \u00b7 recommended" : "")));
+        }
+        if (this.sabaccHousePicked && houseValue)
+            this.sabaccHouseSelect.val(houseValue);
+        else if (dealer != null)
+            this.sabaccHouseSelect.val(dealer.id);
+        // Your Deck
+        this.sabaccYourSelect.empty();
+        this.sabaccYourSelect.append($("<option></option>").attr("value", "").text((info.decks || []).length ? "Choose one of your decks" : "You have no decks yet"));
         for (i = 0; i < (info.decks || []).length; i++)
             this.sabaccYourSelect.append($("<option></option>").attr("value", info.decks[i]).text(info.decks[i]));
-        this.sabaccLibrarySelect.empty();
-        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text("Select a Library Deck"));
-        var opposite = "";
-        for (i = 0; i < dealers.length; i++) {
-            this.sabaccLibrarySelect.append($("<option></option>").attr("value", dealers[i].id).text(dealers[i].name + "'s deck (" + dealers[i].variant + ")"));
-            if (dealer != null && dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
-                opposite = dealers[i].id;
-        }
-        if (yourValue) {
+        if (yourValue)
             this.sabaccYourSelect.val(yourValue);
-            this.sabaccLibrarySelect.val("");
-        } else
-            this.sabaccLibrarySelect.val(opposite);
-        this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        // Library Deck: GEMP's library
+        this.sabaccLibrarySelect.empty();
+        var library = info.libraryDecks || [];
+        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text(library.length ? "Choose a library deck" : "No library decks"));
+        for (i = 0; i < library.length; i++)
+            this.sabaccLibrarySelect.append($("<option></option>").attr("value", library[i]).text(library[i]));
+        if (libraryValue)
+            this.sabaccLibrarySelect.val(libraryValue);
+        this.sabaccChooseDeck(this.sabaccDeckChoice || "sabacc");
         this.sabaccRefreshStakeNote();
+    },
+
+    /** Choose one of the three decks: "sabacc", "own" or "library". Only one is ever chosen. */
+    sabaccChooseDeck:function(choice) {
+        if (this.sabaccDeckRows == null || this.sabaccDeckRows[choice] == null)
+            return;
+        this.sabaccDeckChoice = choice;
+        for (var key in this.sabaccDeckRows) {
+            if (!this.sabaccDeckRows.hasOwnProperty(key))
+                continue;
+            var entry = this.sabaccDeckRows[key];
+            var on = key === choice;
+            entry.radio.prop("checked", on);
+            entry.row.toggleClass("play-form-row--selected", on).toggleClass("play-form-row--dim", !on);
+        }
     },
 
     sabaccCredits:function() {
@@ -2087,7 +2571,8 @@ var GempSwccgHallUI = Class.extend({
     },
 
     sabaccRefreshStakeNote:function() {
-        if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccCredits() <= 0)
+        var credits = this.sabaccStakesSelect.val() === "credits";
+        if (credits && this.sabaccInfo != null && this.sabaccCredits() <= 0)
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
         else
             this.sabaccShowResult("");
@@ -2110,10 +2595,16 @@ var GempSwccgHallUI = Class.extend({
             this.sabaccShowResult("Choose a dealer.", true);
             return;
         }
-        var deckName = this.sabaccYourSelect.val() || "";
-        var libraryDeck = this.sabaccLibrarySelect.val() || "";
-        if (!deckName && !libraryDeck) {
-            this.sabaccShowResult("You must select a deck.", true);
+        var choice = this.sabaccDeckChoice || "sabacc";
+        var sabaccDeck = choice === "sabacc" ? (this.sabaccHouseSelect.val() || "") : "";
+        var deckName = choice === "own" ? (this.sabaccYourSelect.val() || "") : "";
+        var libraryDeck = choice === "library" ? (this.sabaccLibrarySelect.val() || "") : "";
+        if (choice === "own" && !deckName) {
+            this.sabaccShowResult("Choose one of your decks, or play with a Sabacc Deck.", true);
+            return;
+        }
+        if (choice === "library" && !libraryDeck) {
+            this.sabaccShowResult("Choose a library deck, or play with a Sabacc Deck.", true);
             return;
         }
         var stakes = this.sabaccStakesSelect.val();
@@ -2128,15 +2619,20 @@ var GempSwccgHallUI = Class.extend({
         } catch (e) {
             gameWin = null;
         }
+        this.pendingBotWin = gameWin;
         this.sabaccSitButton.button("disable");
         this.sabaccShowResult("Opening the table...", false);
+        this.sabaccOpening = true;
         var data = {
             dealer: dealer,
+            deckChoice: choice,
+            sabaccDeck: sabaccDeck,
             deckName: deckName,
-            libraryDeck: deckName ? "" : libraryDeck,
+            libraryDeck: libraryDeck,
             stakes: stakes,
             fairDecks: this.sabaccFairCheckbox.find("input").prop("checked") ? "true" : "false",
-            isPrivate: this.sabaccPrivateCheckbox.find("input").prop("checked") ? "true" : "false"
+            isPrivate: this.sabaccPrivateCheckbox.find("input").prop("checked") ? "true" : "false",
+            bestValuesAid: this.sabaccAidCheckbox.find("input").prop("checked") ? "true" : "false"
         };
         var participantId = getUrlParam("participantId");
         if (participantId != null)
@@ -2149,8 +2645,10 @@ var GempSwccgHallUI = Class.extend({
             timeout: 30000,
             success: function (body) {
                 that.sabaccSitButton.button("enable");
+                that.sabaccOpening = false;
                 if (body && body.gameId) {
                     that.sabaccShowResult("");
+                    that.markSabaccGame(body.gameId);
                     that.openStartedGame(body.gameId, gameWin);
                     that.closePlayOverlay();
                 } else {
@@ -2161,6 +2659,7 @@ var GempSwccgHallUI = Class.extend({
             },
             error: function () {
                 that.sabaccSitButton.button("enable");
+                that.sabaccOpening = false;
                 if (gameWin && !gameWin.closed)
                     gameWin.close();
                 that.sabaccShowResult("The table could not be opened.", true);
@@ -2520,6 +3019,7 @@ var GempSwccgHallUI = Class.extend({
     },
 
     fillJoinDualDeckSelects:function(playerXml, libraryXml, showLibrary) {
+        var that = this;
         var fillSide = function(playerSelect, libSelect, side, playerXml, libraryXml, showLibrary, generate) {
             playerSelect.empty();
             libSelect.empty();
@@ -2533,14 +3033,14 @@ var GempSwccgHallUI = Class.extend({
             if (showLibrary && libraryXml != null && libraryXml.documentElement != null)
                 libCount = generate(libraryXml.documentElement.getElementsByTagName(tag), prefix, "true", side, libSelect, side);
             if (playerCount === 0) {
-                playerSelect.append($("<option></option>").attr("value", "").text("No " + side + " decks found"));
+                playerSelect.append($("<option></option>").attr("value", "").text(that.noDecksText(that.joinDeckList, side)));
             } else {
                 playerSelect.prepend($("<option></option>").attr("value", "").text("Choose one of your decks"));
                 playerSelect.val(playerSelect.find("option").eq(1).attr("value"));
                 libSelect.val("");
             }
             if (playerCount === 0 && showLibrary && libCount > 0)
-                libSelect.val(libSelect.find("option").eq(1).attr("value"));
+                that.chooseStarter(libSelect);
             return playerCount + (showLibrary ? libCount : 0);
         };
         var generate = $.proxy(this.generateDeckRow, this);
@@ -2549,7 +3049,8 @@ var GempSwccgHallUI = Class.extend({
         this.refreshExclusiveDeckPairHighlight(this.joinLightPlayerSelect, this.joinLightLibrarySelect);
         this.refreshExclusiveDeckPairHighlight(this.joinDarkPlayerSelect, this.joinDarkLibrarySelect);
         if (lightTotal === 0 || darkTotal === 0) {
-            this.showJoinError("You need both a Light Side deck and a Dark Side deck legal for this format.");
+            if (playerXml != null)
+                this.showJoinError("You need both a Light Side deck and a Dark Side deck legal for this format.");
             this.setJoinSubmitEnabled(false);
         } else {
             this.setJoinSubmitEnabled(true);
@@ -2817,6 +3318,98 @@ var GempSwccgHallUI = Class.extend({
         this.gameOptionsForm.refresh(option, this.playMode === "ai" ? "BOT" : "CASUAL", league, option.attr("data-options"));
     },
 
+    /** What a player should know before the first big game: the text is in bigGames.js, shared with the game page. */
+    howBigGamesWork:function() {
+        return $("<details class='players-help'><summary>How big games work</summary></details>").append(
+            $("<ul></ul>").append($.map(BigGames.HOW, function (line) { return $("<li></li>").text(line)[0]; })));
+    },
+
+    /** Classic or new table for this player's big games, in this browser; the game page has the same choice (gameViews.js). */
+    bigGameTableChoice:function() {
+        var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
+            .val(BigGames.savedTable(true))
+            .change(function () {
+                BigGames.saveTable(true, $(this).val());
+                BigGames.showSavedTable();
+            });
+        return $("<div class='big-table-choice'></div>").append($("<label>How your screen shows the game: </label>").append(select),
+            "<div class='play-subtitle'>Only for you. You can change it during the game.</div>");
+    },
+
+    /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
+    placePlayersRows:function() {
+        var rows = this.gameOptionsForm.rows;
+        this.playersRows.empty();
+        if (rows.players == null)
+            return;
+        rows.players.row.find(".play-form-label").text("Players");
+        this.playersHelp = this.howBigGamesWork();
+        this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
+        this.tableChoice = this.bigGameTableChoice();
+        this.playersRows.append(rows.players.row, this.playersHint, this.tableChoice, this.playersHelp, this.playersRules);
+        this.playersRuleGroups = {};
+        for (var id in BigGames.OPTIONS)
+            if (rows[id] != null) {
+                var option = BigGames.OPTIONS[id];
+                if (this.playersRuleGroups[option.group] == null)
+                    this.playersRuleGroups[option.group] = (option.group === "Cards" // the long one starts folded
+                        ? $("<details class='players-rule-group'></details>").append($("<summary></summary>").text(option.group))
+                        : $("<fieldset class='players-rule-group'></fieldset>").append($("<legend></legend>").text(option.group))).appendTo(this.playersRules);
+                rows[id].row.find(".play-form-label").text(option.label);
+                this.playersRuleGroups[option.group].append(rows[id].row);
+            }
+    },
+
+    /** Whether the Play form is set to more than two players. */
+    isMoreThanTwo:function() {
+        return this.gameOptionsForm != null && this.playMode !== "league" && this.gameOptionsForm.value("players") !== "";
+    },
+
+    /** Shows what goes with the chosen number of players. Runs after every change to the game options. */
+    syncPlayersRows:function() {
+        var form = this.gameOptionsForm;
+        if (form == null || form.rows == null || form.rows.players == null || this.playersRows == null)
+            return;
+        this.playersRows.toggle(!form.rows.players.input.prop("disabled"));
+        if (!form.rows.players.input.prop("disabled"))
+            this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
+        var more = this.isMoreThanTwo();
+        var show = /^[2-9]v/.test(form.value("players")); // 2v2, 3v3, 2v2v2
+        var used = {}, changed = 0, changedIn = {};
+        for (var id in BigGames.OPTIONS)
+            if (form.rows[id] != null) {
+                var fits = BigGames.OPTIONS[id].teams ? show : more;
+                form.rows[id].row.toggle(fits);
+                form.rows[id].input.prop("disabled", !fits);
+                var teamChoice = BigGames.OPTIONS[id].teamChoice;
+                if (teamChoice) {
+                    if (!show && form.value(id) === teamChoice)
+                        form.rows[id].input.val("");
+                    form.rows[id].input.find("option").filter(function () { return this.value === teamChoice; }).prop({hidden: !show, disabled: !show});
+                }
+                used[BigGames.OPTIONS[id].group] = used[BigGames.OPTIONS[id].group] || fits;
+                if (fits && form.value(id) !== "") {
+                    changed++;
+                    changedIn[BigGames.OPTIONS[id].group] = (changedIn[BigGames.OPTIONS[id].group] || 0) + 1;
+                }
+            }
+        for (var group in this.playersRuleGroups || {})
+            this.playersRuleGroups[group].toggle(!!used[group])
+                .children("summary").text(group + " (" + (changedIn[group] ? changedIn[group] + " changed" : "optional") + ")");
+        if (this.playersRules != null)
+            this.playersRules.children("summary").text("Rules for big games (" + (changed ? changed + " changed" : "optional") + ")");
+        if (this.playersHelp != null)
+            this.playersHelp.add(this.playersRules).add(this.tableChoice).toggle(more);
+        this.playersHint.text(!more ? "" : this.playMode === "ai"
+            ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
+            : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);
+        if (more !== this.wasMoreThanTwo) {
+            this.wasMoreThanTwo = more;
+            if (this.playMode === "ai")
+                this.updateBotDeckSelects();
+        }
+    },
+
     /** Kept for older callers; the starting credits row is now one of the game options. */
     updateStartingCredits:function() {
         this.updateGameOptions();
@@ -2848,7 +3441,7 @@ var GempSwccgHallUI = Class.extend({
         return {row: row, input: input, note: note};
     },
 
-    /** The format's own size as text: "60", or "40–60" for a range. */
+    /** The format's own size as text: "60", or "10–60" for a range. */
     formatDeckSizeLabel:function(option) {
         var min = option != null ? option.attr("data-min-deck-size") : null;
         var max = option != null ? option.attr("data-max-deck-size") : null;
@@ -2930,11 +3523,23 @@ var GempSwccgHallUI = Class.extend({
             return base;
         var message = this.tournamentOptionsForm.validate();
         if (message != null) {
-            if (report)
+            if (report) {
                 report(message);
+                this.tournamentOptionsForm.showInvalid();
+            }
             return report ? null : base;
         }
         return this.tournamentOptionsForm.deckListCode(base);
+    },
+
+    /** What a press on the option chips of a table or event does: all its rules, as the server has them. */
+    rulesOpener:function(where, name) {
+        var that = this;
+        return !window.GameRules ? null : function () {
+            GameRules.open(name ? name + ": rules" : "Rules of this table", function (found, failed) {
+                that.comm.getRules(where, found, GameRules.failures(failed));
+            }, where.eventId ? "Set by the event." : "");
+        };
     },
 
     /** #222: a "Rules" link on a hall row whose event has a custom card pool, showing the saved rules to anyone. */
@@ -2983,34 +3588,8 @@ var GempSwccgHallUI = Class.extend({
             ai ? this.botLibraryDeckRow.show() : this.botLibraryDeckRow.hide();
         if (this.descRow)
             ai ? this.descRow.hide() : this.descRow.show();
-        if (this.inviteRow)
-            ai ? this.inviteRow.hide() : this.inviteRow.show();
-        if (this.privateRow) {
-            if (ai)
-                this.privateRow.hide();
-            else
-                this.privateRow.show();
-        }
-        if (this.privateHelp) {
-            if (ai)
-                this.privateHelp.hide();
-        }
-        this.syncInviteeRowVisibility();
-    },
-
-    syncInviteeRowVisibility:function() {
-        if (this.inviteeRow == null)
-            return;
-        var inviteOn = this.playMode === "casual"
-            && this.isInviteOnlyCheckbox != null
-            && this.isInviteOnlyCheckbox.find("input").is(":checked");
-        if (inviteOn) {
-            this.inviteeRow.show();
-        } else {
-            this.inviteeRow.hide();
-            if (this.descRow && this.playMode === "casual")
-                this.descRow.show();
-        }
+        if (this.tableAccess)
+            this.tableAccess.root.toggle(!ai);
     },
 
     syncDefaultFlowCheckbox:function() {
@@ -3076,8 +3655,10 @@ var GempSwccgHallUI = Class.extend({
             return;
         var tournament = this.playMode === "tournament";
         var form = tournament ? this.tournamentOptionsForm : this.gameOptionsForm;
+        var sizeBefore = form != null ? form.effective("deckSize") : "", deckName = select.val();
         if (form == null || !form.setValue("deckSize", size))
             return;
+        form.tell("\u201c" + deckName + "\u201d has " + size + " cards, so every deck at this table must have " + size + (sizeBefore ? " now, not " + sizeBefore : "") + ".");
         var fmt = tournament ? this.tournamentFormatCode() : this.playFormatCode();
         if (fmt)
             this.updateDecks(fmt, "default");
@@ -3097,6 +3678,8 @@ var GempSwccgHallUI = Class.extend({
             playerRow.addClass("play-form-row--selected");
             if (libraryVisible)
                 libraryRow.addClass("play-form-row--dim");
+        } else if (libraryVal && libraryRow.hasClass("sp-merged")) {
+            playerRow.addClass("play-form-row--selected");      // one field for both (deckPicker.js)
         } else if (libraryVal && libraryVisible) {
             libraryRow.addClass("play-form-row--selected");
             playerRow.addClass("play-form-row--dim");
@@ -3139,7 +3722,10 @@ var GempSwccgHallUI = Class.extend({
     fillDeckSelect:function(select, sampleOnly, requiredSide, placeholder, selectDefault) {
         if (select == null)
             return 0;
-        var prev = select.val();
+        // a deck that was chosen before a failed request comes back with the next answer
+        var prev = select.val() || select.data("keptDeck");
+        if (this.deckOptions.length > 0)
+            select.removeData("keptDeck");
         select.empty();
         select.append($("<option></option>").attr("value", "").text(placeholder));
         var count = 0;
@@ -3167,8 +3753,7 @@ var GempSwccgHallUI = Class.extend({
         }
         if (count == 0 && !sampleOnly) {
             select.empty();
-            var emptyLabel = requiredSide != null ? "No opposite-side decks found" : "You have no decks yet";
-            select.append($("<option></option>").attr("value", "").text(emptyLabel));
+            select.append($("<option></option>").attr("value", "").text(this.noDecksText(this.playDeckList, requiredSide)));
             return 0;
         }
         if (prev != null && prev !== "") {
@@ -3182,9 +3767,20 @@ var GempSwccgHallUI = Class.extend({
                 return count;
             }
         }
+        // never a deck that would need another deck size: that is the player's choice
         if (selectDefault && count > 0)
-            select.val(select.find("option").eq(1).attr("value"));
+            select.val(select.find("option:not([data-deck-size])").eq(1).attr("value") || "");
         return count;
+    },
+
+    /** The empty field: decks that are only not legal here are still the player's. */
+    noDecksText:function(list, side) {
+        var sideName = side === "light" ? "Light " : side === "dark" ? "Dark " : "";
+        if (list != null && (list.state === "loading" || list.state === "failed"))
+            return list.state === "loading" ? "Loading your decks\u2026" : "Decks not loaded";
+        if (list != null && $.grep(list.illegal, function (deck) { return !side || deck.side === side; }).length > 0)
+            return "None of your " + sideName + "decks is legal here";
+        return sideName ? "You have no " + sideName + "decks yet" : "You have no decks yet";
     },
 
     fillSplitDeckSelects:function() {
@@ -3203,10 +3799,16 @@ var GempSwccgHallUI = Class.extend({
         return null;
     },
 
-    updateBotDeckSelects:function() {
+    /** The side the bot's deck must have, null for either. */
+    botDeckSide:function() {
         // #177: with "Deck: same side allowed" the bot may play a deck of either side
         var sameSide = this.gameOptionsForm != null && this.gameOptionsForm.effective("sameSide") === "true";
-        var required = sameSide ? null : this.oppositeSide(this.getSelectedDeckSide());
+        // with more than two players the bot may be a teammate
+        return sameSide || this.isMoreThanTwo() ? null : this.oppositeSide(this.getSelectedDeckSide());
+    },
+
+    updateBotDeckSelects:function() {
+        var required = this.botDeckSide();
         var prevBotPlayer = this.botPlayerDeckSelect != null ? this.botPlayerDeckSelect.val() : null;
         var prevBotLib = this.botLibraryDeckSelect != null ? this.botLibraryDeckSelect.val() : null;
         var playerCount = this.fillDeckSelect(this.botPlayerDeckSelect, false, required, "Choose one of your decks", false);
@@ -3217,11 +3819,11 @@ var GempSwccgHallUI = Class.extend({
         } else if (prevBotPlayer != null && prevBotPlayer !== "" && this.selectHasValue(this.botPlayerDeckSelect, prevBotPlayer)) {
             this.botPlayerDeckSelect.val(prevBotPlayer);
             this.botLibraryDeckSelect.val("");
-        } else if (playerCount > 0) {
-            this.botPlayerDeckSelect.val(this.botPlayerDeckSelect.find("option").eq(1).attr("value"));
+        } else if (playerCount > 0 && this.botPlayerDeckSelect.find("option:not([data-deck-size])").length > 1) {
+            this.botPlayerDeckSelect.val(this.botPlayerDeckSelect.find("option:not([data-deck-size])").eq(1).attr("value"));
             this.botLibraryDeckSelect.val("");
         } else if (libCount > 0) {
-            this.botLibraryDeckSelect.val(this.botLibraryDeckSelect.find("option").eq(1).attr("value"));
+            this.chooseStarter(this.botLibraryDeckSelect);
             this.botPlayerDeckSelect.val("");
         }
         this.refreshExclusiveDeckPairHighlight(this.botPlayerDeckSelect, this.botLibraryDeckSelect);
@@ -3299,7 +3901,7 @@ var GempSwccgHallUI = Class.extend({
             }
         });
         if (playerCount == 0) {
-            playerSelect.append($("<option></option>").attr("value", "").text("You have no decks yet"));
+            playerSelect.append($("<option></option>").attr("value", "").text(this.noDecksText(this.playDeckList, null)));
         } else {
             // placeholder like LOTR SelectDeck
             playerSelect.prepend($("<option></option>").attr("value", "").text("Choose one of your decks"));
@@ -3775,7 +4377,7 @@ var GempSwccgHallUI = Class.extend({
                 // Casual + AI: hall formats only (hide league types)
                 enable = !isLeague;
             }
-            // jQuery 1.6.2: .prop exists (1.6+); disable non-matching options
+            // disable non-matching options
             opt.prop("disabled", !enable);
             if (enable && firstEnabled == null) {
                 firstEnabled = opt.attr("value");
@@ -3844,28 +4446,14 @@ var GempSwccgHallUI = Class.extend({
         var deck = playerDeck.name;
         var sampleDeck = playerDeck.sample;
         var tableDesc = that.tableDescInput.val();
-        var isPrivate = false;
-        if (document.getElementById('isPrivateCheckbox1') != null)
-            isPrivate = document.getElementById('isPrivateCheckbox1').checked;
-        var isInviteOnly = false;
-        if (that.playMode === "casual" && that.isInviteOnlyCheckbox != null)
-            isInviteOnly = that.isInviteOnlyCheckbox.find("input").is(":checked");
-        if (isInviteOnly) {
-            tableDesc = that.invitePicker != null ? that.invitePicker.val() : "";
-            if (tableDesc == null || $.trim(tableDesc) === "") {
-                that.showPlayFormResult("If set to invite-only, you must name a player to invite.", true);
-                return;
-            }
+        // only a casual table can be for some players; leagues have their own rules, and a bot's table is open to all
+        var access = that.playMode === "casual" ? that.tableAccess.values() : TableAccess.OPEN;
+        if (access.error) {
+            that.showPlayFormResult(access.error, true);
+            return;
         }
         var playVsAi = that.playMode === "ai";
-        if (that.playMode === "league") {
-            isPrivate = false;
-            playVsAi = false;
-            isInviteOnly = false;
-        }
         if (playVsAi) {
-            isPrivate = false;
-            isInviteOnly = false;
             that.opponentSelect.val("ai");
         }
         var aiSkill = that.aiSkillSelect.val();
@@ -3887,7 +4475,8 @@ var GempSwccgHallUI = Class.extend({
         that.clearPlayFormResult();
         $(that.createTableButton).button("disable");
         var gameWin = null;
-        if (playVsAi)
+        var moreThanTwo = that.isMoreThanTwo();
+        if (playVsAi && !moreThanTwo)
             gameWin = window.open("about:blank", "_blank");
         that.pendingBotWin = gameWin;
 
@@ -3898,7 +4487,7 @@ var GempSwccgHallUI = Class.extend({
         };
         var finishOk = function(started) {
             if (keepOpen)
-                that.showPlayFormResult(started || playVsAi ? "Bot game started." : "Table created.", false);
+                that.showPlayFormResult(started || (playVsAi && !moreThanTwo) ? "Bot game started." : "Table created.", false);
             else
                 that.closePlayOverlay();
             enableCreate();
@@ -3915,7 +4504,7 @@ var GempSwccgHallUI = Class.extend({
             finishErr(that.extractCreateTableErrorMessage(xhr, "Could not create table."));
         };
 
-        that.comm.createTable(format, deck, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, function (xml) {
+        that.comm.createTable(format, deck, sampleDeck, tableDesc, access.isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, access.isInviteOnly, startingCredits, function (xml) {
             var started = false;
             if (xml != null && xml.documentElement != null) {
                 var root = xml.documentElement;
@@ -3928,6 +4517,11 @@ var GempSwccgHallUI = Class.extend({
                     var message = root.getAttribute("message");
                     if (gameId)
                         started = that.openStartedGame(gameId, gameWin);
+                    var tableId = root.getAttribute("tableId");
+                    if (tableId) {
+                        if (!keepOpen && that.seatsPanel != null)
+                            that.seatsPanel.openNew(tableId);
+                    }
                     if (message) {
                         that.chat.appendMessage(message, "warningMessage");
                         that.showDialog("Info", message, 320);
@@ -3946,7 +4540,7 @@ var GempSwccgHallUI = Class.extend({
             "500": onCreateError,
             "502": onCreateError,
             "503": onCreateError
-        }, gameOptions);
+        }, gameOptions, access);
     },
 
     closePendingBotWin:function() {
@@ -3954,6 +4548,162 @@ var GempSwccgHallUI = Class.extend({
         this.pendingBotWin = null;
         if (win && !win.closed)
             win.close();
+    },
+
+    /** A sabacc table's game: opened on the sabacc page, never the game page first (ticket 89). */
+    markSabaccGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.sabaccGameIds == null)
+            this.sabaccGameIds = {};
+        this.sabaccGameIds[gameId] = true;
+    },
+
+    /** A Podrace's game: opened on the race page. */
+    markPodraceGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.podraceGameIds == null)
+            this.podraceGameIds = {};
+        this.podraceGameIds[gameId] = true;
+    },
+
+    /** A Lightsaber Combat Dueling match's game: opened on its own page. */
+    markLightsaberGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.lightsaberGameIds == null)
+            this.lightsaberGameIds = {};
+        this.lightsaberGameIds[gameId] = true;
+    },
+
+    /** A Senate debate's game: opened on its own page. */
+    markSenateGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.senateGameIds == null)
+            this.senateGameIds = {};
+        this.senateGameIds[gameId] = true;
+    },
+
+    /** A Senate battle's game: opened on its own page. */
+    markSenateBattleGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.senateBattleGameIds == null)
+            this.senateBattleGameIds = {};
+        this.senateBattleGameIds[gameId] = true;
+    },
+
+    /** An Asteroid Dogfight's game: opened on its own page. */
+    markAsteroidGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.asteroidGameIds == null)
+            this.asteroidGameIds = {};
+        this.asteroidGameIds[gameId] = true;
+    },
+
+    markOddsGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.oddsGameIds == null)
+            this.oddsGameIds = {};
+        this.oddsGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate-battle.html" for a Senate battle, "senate.html" for a debate of its first version, else "game.html". */
+    gamePage:function(gameId) {
+        if (this.podraceGameIds != null && this.podraceGameIds[gameId])
+            return "podrace.html";
+        if (this.lightsaberGameIds != null && this.lightsaberGameIds[gameId])
+            return "lightsaber.html";
+        if (this.asteroidGameIds != null && this.asteroidGameIds[gameId])
+            return "asteroids.html";
+        if (this.oddsGameIds != null && this.oddsGameIds[gameId])
+            return "odds.html";
+        if (this.senateBattleGameIds != null && this.senateBattleGameIds[gameId])
+            return "senate-battle.html";
+        if (this.senateGameIds != null && this.senateGameIds[gameId])
+            return "senate.html";
+        if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
+            return "sabacc.html";
+        // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
+        if (this.sabaccOpening)
+            return "sabacc.html";
+        if (this.podracePanel != null && this.podracePanel.starting)
+            return "podrace.html";
+        if (this.lightsaberPanel != null && this.lightsaberPanel.starting)
+            return "lightsaber.html";
+        if (this.asteroidPanel != null && this.asteroidPanel.starting)
+            return "asteroids.html";
+        if (this.senatePanel != null && this.senatePanel.starting)
+            return "senate-battle.html";
+        return "game.html";
+    },
+
+    REMATCH_FRESH: 15000,
+
+    /**
+     * After a game the page of that game goes to its rematch by itself (feedback.js). While one is asked for there, the hall
+     * waits a moment for that page, and opens the game only when the page did not take it: two pages of one game shut each other out.
+     */
+    openUnlessRematch:function(gameId) {
+        var that = this, until = Date.now() + 6000;
+        var look = function () {
+            var note = null;
+            try {
+                note = JSON.parse(localStorage.getItem("gemp.rematch"));
+            } catch (e) {
+            }
+            if (note != null && note.gameId === gameId)
+                return;
+            if (note == null || note.gameId != null || Date.now() - note.at > that.REMATCH_FRESH || Date.now() > until)
+                that.openStartedGame(gameId, null);
+            else
+                setTimeout(look, 500);
+        };
+        look();
+    },
+
+    /**
+     * The server names a player's running games to every new Hall page. One that has its tab already is left alone; one that
+     * a panel of this page is starting right now goes to the window which that panel holds ready.
+     */
+    openUnlessShown:function(gameId) {
+        var that = this;
+        if (this.pendingBotWin && !this.pendingBotWin.closed) {
+            this.openStartedGame(gameId, null);
+            return;
+        }
+        GameTab.openUnlessShown(gameId, getUrlParam("participantId"), function () {
+            that.openUnlessRematch(gameId);
+        });
+    },
+
+    campaignUrl:function(page) {
+        var participantId = getUrlParam("participantId");
+        return page + (participantId != null ? "?participantId=" + encodeURIComponent(participantId) : "");
+    },
+
+    /** A campaign has one tab: the one this Hall opened comes forward as it is, with the game that is running in it. */
+    openCampaign:function(page) {
+        var url = this.campaignUrl(page);
+        // by name, so that it is found again after the Hall is refreshed; one tab a seat for an admin who plays both
+        var name = "gemp-" + url.replace(/[^a-zA-Z0-9]+/g, "-");
+        var win = window.open("", name);
+        if (!win) {
+            this.openOrOffer("campaign:" + url, url, "Your campaign", "Your browser blocked the new window.", "Open the campaign");
+            return;
+        }
+        var there = false;
+        try {
+            there = win.location.pathname.split("/").pop() === page;
+        } catch (e) {
+        }
+        if (!there)
+            win.location.href = url;
+        win.focus();
     },
 
     openStartedGame:function(gameId, existingWin) {
@@ -3965,26 +4715,30 @@ var GempSwccgHallUI = Class.extend({
         if (this.openedGameIds == null)
             this.openedGameIds = {};
         if (this.openedGameIds[gameId]) {
-            if (existingWin && !existingWin.closed && existingWin !== this.pendingBotWin)
+            if (existingWin && !existingWin.closed && existingWin !== this.openedGameIds[gameId])
                 existingWin.close();
             return true;
         }
-        this.openedGameIds[gameId] = true;
         var win = existingWin;
         if ((!win || win.closed) && this.pendingBotWin && !this.pendingBotWin.closed)
             win = this.pendingBotWin;
         this.pendingBotWin = null;
+        this.openedGameIds[gameId] = win || true;
         var participantId = getUrlParam("participantId");
-        var url = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(gameId);
+        var url = GEMP_UI_ROOT + this.gamePage(gameId) + "?gameId=" + encodeURIComponent(gameId);
         if (participantId != null)
             url += "&participantId=" + encodeURIComponent(participantId);
         if (win && !win.closed) {
+            GameTab.opening(gameId, participantId);
             win.location.href = url;
             win.focus();
             return true;
         }
-        return this.openOrOffer("game:" + gameId, url, "Your game is ready",
+        var opened = this.openOrOffer("game:" + gameId, url, "Your game is ready",
             "Your game has started, but your browser blocked the new window.", "Open game");
+        if (opened)
+            GameTab.opening(gameId, participantId);
+        return opened;
     },
 
     openOrOffer:function(key, url, title, text, label) {
@@ -4082,6 +4836,12 @@ var GempSwccgHallUI = Class.extend({
                 that.showErrorDialog("Authentication error", "You are not logged in", false, true);
             },
             "409":function() {
+                // The Hall was opened in another tab, for instance by "Back to the Hall" after a game. A tab nobody
+                // looks at says nothing, and takes the Hall back when it is looked at again
+                if (document.hidden) {
+                    $(document).one("visibilitychange", function () { window.location.reload(); });
+                    return;
+                }
                 if (that.connection)
                     that.connection.set("disconnected", {message: "Game Hall opened in another window.", action: "reload"});
                 that.showErrorDialog("Concurrent access error", "You are accessing Game Hall from another browser or window. Close this window or if you wish to access Game Hall from here, click \"Refresh page\".", true, false);
@@ -4144,35 +4904,86 @@ var GempSwccgHallUI = Class.extend({
     // skipLibrary: sealed / draft / cube league tables do not offer sample decks.
     updateDecks:function (format, collection, skipLibrary) {
         var that = this;
-        var form = this.playTournamentPanel != null && this.playTournamentPanel.is(":visible")
-                ? this.tournamentOptionsForm : this.gameOptionsForm;
+        var form = this.playMode === "tournament" ? this.tournamentOptionsForm : this.playMode === "league" ? null : this.gameOptionsForm;
         var setupContext = form && !form.locked ? {gameOptions: form.values()} : null;
         // #120: at a format's own deck size, also offer decks legal at another size it allows (labelled with it)
         var anySize = format && String(format).indexOf("@") < 0 && collection === "default" && this.playMode !== "league";
         var gen = (this.deckLoadGen || 0) + 1;
         this.deckLoadGen = gen;
+        var list = this.playDeckList;
+        // options that are out of range have no deck list: the decks shown stay, and are asked for again when it is corrected
+        var wrong = form && !form.locked ? form.validate() : null;
+        if (wrong != null) {
+            if (list != null)
+                list.set({state: "options", message: wrong, complete: false});
+            return;
+        }
+        this.playDeckRequest = {format: format, formatName: this.playMode === "league" ? this.leagueFormatSelect.find(":selected").text()
+            : (this.playMode === "tournament" ? this.tournamentFormatSelect : this.supportedFormatsSelect).find(":selected").text(), collection: collection};
+        if (list != null) {
+            list.clear();
+            list.set({state: "loading"});
+        }
         this.deckOptions = [];
         this.decksSelect.html("");
         this.aiDeckSelect.html("");
+        var filled = function (library) {
+            if (list != null)
+                list.set({library: library});
+            that.updateAiDecksForSelection();
+            that.useLastDecks(list, that.playPickers);
+        };
         this.comm.getDecks(function (xml) {
             if (gen !== that.deckLoadGen)
                 return;
+            if (list != null)
+                list.take(xml);
             that.processDecks(xml);
             if (skipLibrary) {
                 if (that.playLeaguePanel != null && that.playLeaguePanel.is(":visible")) {
                     that.syncLeagueDecksFromCreateSelect();
                 }
                 that.fillSplitDeckSelects();
-                that.updateAiDecksForSelection();
+                filled("off");
                 return;
             }
             that.comm.getLibraryDecks(function (xml2) {
                 if (gen !== that.deckLoadGen)
                     return;
                 that.processLibraryDecks(xml2);
-                that.updateAiDecksForSelection();
-            }, null, format, collection, anySize, setupContext);
-        }, null, format, collection, anySize, setupContext);
+                filled("ready");
+            }, list == null ? null : DeckHelp.failures(function () {
+                if (gen !== that.deckLoadGen)
+                    return;
+                that.syncLeagueDecksIfOpen();
+                filled("failed");
+            }), format, collection, anySize, setupContext);
+        }, list == null ? null : DeckHelp.failures(function (message, final) {
+            if (gen === that.deckLoadGen)
+                that.playDecksFailed(message, final);
+        }), format, collection, anySize, setupContext, list != null);
+    },
+
+    /** The lists can't be had: none of the decks from before is left to choose, but each field's own is kept for the next try. */
+    playDecksFailed:function (message, final) {
+        this.deckLoadGen = (this.deckLoadGen || 0) + 1;
+        this.deckOptions = [];
+        this.decksSelect.html("");
+        var fields = [];
+        $.each(this.playPickers, function (i, picker) { fields.push($(picker.mine), $(picker.library)); });
+        $.each(fields, function (i, select) {
+            if (select.val())
+                select.data("keptDeck", select.val());
+        });
+        this.fillSplitDeckSelects();
+        this.syncLeagueDecksIfOpen();
+        this.playDeckList.clear();
+        this.playDeckList.set({state: "failed", message: message, final: !!final});
+    },
+
+    syncLeagueDecksIfOpen:function () {
+        if (this.playMode === "league")
+            this.syncLeagueDecksFromCreateSelect();
     },
 
     currentDateYyyymmdd:function() {
@@ -4209,19 +5020,37 @@ var GempSwccgHallUI = Class.extend({
             return;
         }
         var type = this.leagueFormatSelect.val();
+        // an answer that comes after another league or another kind of game was chosen must not fill the lists
+        var gen = this.deckLoadGen = (this.deckLoadGen || 0) + 1;
+        this.leagueRulesDiv.hide().empty();
         if (type == null || type === "") {
             this.setLeagueLibraryDeckVisible(false);
+            this.deckOptions = [];
+            this.decksSelect.html("");
             this.syncLeagueDecksFromCreateSelect();
+            if (this.playDeckList != null)
+                this.playDeckList.clear();
             return;
         }
+        if (this.playDeckList != null) {
+            this.playDeckList.clear();
+            this.playDeckList.set({state: "loading"});
+        }
         this.comm.getLeague(type, function (xml) {
+            if (gen !== that.deckLoadGen)
+                return;
             var issued = that.leagueUsesIssuedCards(xml);
             that.setLeagueLibraryDeckVisible(!issued);
             var serie = that.currentSerieFromLeagueXml(xml);
             var format = serie != null ? serie.getAttribute("formatType") : null;
+            if (serie != null && serie.getAttribute("format"))
+                that.leagueRulesDiv.empty().append("Format: ", gameFormatWithChips(serie.getAttribute("format"), serie.getAttribute("options"), format), ". Set by the league.").show();
             var collection = serie != null ? serie.getAttribute("collectionType") : null;
             that.updateDecks(format, collection, issued);
-        }, {
+        }, this.playDeckList != null ? DeckHelp.failures(function (message, final) {
+            if (gen === that.deckLoadGen)
+                that.playDecksFailed(message, final);
+        }, "This league is not there any more.") : {
             "0": function () {
                 that.setLeagueLibraryDeckVisible(false);
                 that.updateDecks(null, null, true);
@@ -4396,6 +5225,35 @@ var GempSwccgHallUI = Class.extend({
         return td;
     },
 
+    // The players of a table for more than two: how many seats are taken while it waits, and the teams where there are any.
+    seatsCell: function(table, players, ids, status) {
+        var that = this;
+        var td = $("<td class='seats-cell'></td>");
+        if (status == "WAITING")
+            td.append($("<div class='seats-count'></div>").text(TableSeats.count(table)));
+        $.each(TableSeats.groups(table), function (i, group) {
+            if (group.players.length === 0)
+                return;
+            var line = $("<div></div>");
+            if (group.label)
+                line.append($("<b></b>").text(group.label + ": "));
+            line.append(that.playersCell($.map(group.players, function (p) { return players[p]; }),
+                $.map(group.players, function (p) { return ids[p] || ""; })).contents());
+            td.append(line);
+        });
+        return td;
+    },
+
+    appendSeatsButtons: function(field, tableId, table, row) {
+        var that = this;
+        var mayJoin = !table.removedBy && table.taken < table.total && TableAccess.mayJoin(row);
+        $("<button type='button' class='seats-button table-join'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
+            .button().click(function () { that.seatsPanel.open(tableId); }).appendTo(field);
+        if (table.yourSeat)
+            $("<button type='button'>Leave table</button>").button().click(function () { that.comm.leaveTable(tableId); }).appendTo(field);
+        field.append(TableAccess.inviteButton(this, tableId, row));
+    },
+
     menuInfo: function(name, id) {
         var info = {name: name, kind: PlayerMenu.kindOf(name), playerId: id && /^[0-9]+$/.test(id) ? id : null};
         return function () { return info; };
@@ -4512,6 +5370,8 @@ var GempSwccgHallUI = Class.extend({
         $(".table-age", this.tablesDiv).each(function () {
             that.renderTableAge($(this));
         });
+        if (typeof PlayersAway !== "undefined")
+            PlayersAway.refresh(this.tablesDiv, this.serverClockOffset);
         this.refreshReadyCheckLabels();
     },
 
@@ -4553,7 +5413,7 @@ var GempSwccgHallUI = Class.extend({
         var formatCode = queue.getAttribute("formatCode");
 
         var row = $("<tr class='queue" + id + "'></tr>");
-        row.append($("<td></td>").append(gameFormatWithChips(formatName, queue.getAttribute("options"))));
+        row.append($("<td></td>").append(gameFormatWithChips(formatName, queue.getAttribute("options"), queue.getAttribute("formatCode"), this.rulesOpener({eventId: id}, queueName))));
         this.appendCardPoolRulesLink(row.children().last(), id, queue.getAttribute("options"), queueName);
         row.append(this.cell(queueName));
         var statusCell = $("<td></td>");
@@ -4649,6 +5509,9 @@ var GempSwccgHallUI = Class.extend({
             lastField.append(checkBut);
         }
         row.append(lastField);
+        if (this.lists != null)
+            this.lists.describe(row, {status: "WAITING", format: formatName, formatCode: formatCode, players: [this.playerListText(playersStr)],
+                since: ageAt || 0, mine: joined || isHost, open: joinable && !joined});
         this.updateReadyCheck(queue);
 
         if (action == "add") {
@@ -4836,6 +5699,11 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
+        var lookChecks = $("<button type='button' class='play-submit-button'>Look checks</button>");
+        lookChecks.button().click(function () {
+            window.open(GEMP_UI_ROOT + "lookchecks.html", "_blank");
+        });
+        this.takeOverButton.after(lookChecks);
 
         // hall.html?scenario=battle-damage-30 opens that game in this tab.
         var asked = getUrlParam("scenario");
@@ -4931,8 +5799,6 @@ var GempSwccgHallUI = Class.extend({
                 this.updateTournamentDeckSize();
             }
 
-            var privateGamesEnabled = root.getAttribute("privateGamesEnabledBoolean");
-            this.privateGamesAllowed = (privateGamesEnabled == "true");
             this.applyCasualBotFieldVisibility();
 
             var aiTablesEnabled = root.getAttribute("aiTablesEnabledBoolean");
@@ -4944,6 +5810,14 @@ var GempSwccgHallUI = Class.extend({
             var motd = root.getAttribute("motd");
             if (motd != null)
                 $("#motd").html("<b>MOTD:</b> " + motd);
+
+            var pause = root.getAttribute("pause");
+            if (window.PauseNotice)
+                PauseNotice.apply({paused: !!(pause && pause.length), message: pause || ""});
+
+            Announcement.update(root.getAttribute("announcement"), this.comm);
+            Feedback.noticed(root.getAttribute("notices"), this);
+            this.refreshUnfinishedGames();
 
             var serverTimeMs = parseInt(root.getAttribute("serverTimeMs"), 10);
             if (!isNaN(serverTimeMs)) {
@@ -4996,7 +5870,7 @@ var GempSwccgHallUI = Class.extend({
                     }
 
                     var row = $("<tr class='queue" + id + "'></tr>");
-                    row.append($("<td></td>").append(gameFormatWithChips(queue.getAttribute("format"), queue.getAttribute("options"))));
+                    row.append($("<td></td>").append(gameFormatWithChips(queue.getAttribute("format"), queue.getAttribute("options"), queue.getAttribute("formatCode"), this.rulesOpener({eventId: id}))));
                     row.append(this.cell(queue.getAttribute("collection")));
                     row.append(this.cell(queue.getAttribute("queue")));
                     row.append(this.cell(queue.getAttribute("start")));
@@ -5090,10 +5964,13 @@ var GempSwccgHallUI = Class.extend({
                     }
 
                     var row = $("<tr class='tournament" + id + "'></tr>");
-                    row.append($("<td></td>").append(gameFormatWithChips(tournament.getAttribute("format"), tournament.getAttribute("options"))));
+                    row.append($("<td></td>").append(gameFormatWithChips(tournament.getAttribute("format"), tournament.getAttribute("options"), tournament.getAttribute("formatCode"), this.rulesOpener({eventId: id}, tournament.getAttribute("name")))));
                     this.appendCardPoolRulesLink(row.children().last(), id, tournament.getAttribute("options"), tournament.getAttribute("name"));
                     row.append(this.cell(tournament.getAttribute("collection")));
-                    row.append(this.cell(tournament.getAttribute("name")));
+                    if (tournament.getAttribute("private") == "true")
+                        row.append(this.cell(tournament.getAttribute("name")));
+                    else
+                        row.append($("<td></td>").append($("<a class='event-page-link' target='_blank' title='Standings and all games'></a>").attr("href", eventPageUrl(id)).text(tournament.getAttribute("name"))));
                     row.append(this.cell(tournament.getAttribute("system")));
                     row.append(this.cell(tournament.getAttribute("stage")));
                     row.append(this.cell(tournament.getAttribute("round")));
@@ -5139,8 +6016,10 @@ var GempSwccgHallUI = Class.extend({
                     // #116: the format name, plus chips for the options that differ from its defaults
                     var tableOptions = table.getAttribute("options") || "";
 
-                    row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions)));
-                    row.append(this.cell(tournamentName));
+                    row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions, table.getAttribute("formatCode"), this.rulesOpener({tableId: id}))));
+                    var infoCell = this.cell(tournamentName);
+                    TableAccess.show(infoCell, table);
+                    row.append(infoCell);
                     var statusCell = $("<td></td>");
                     if (statusDescription)
                         statusCell.text(statusDescription);
@@ -5164,10 +6043,27 @@ var GempSwccgHallUI = Class.extend({
                     }
                     var playerIdsAttr = table.getAttribute("playerIds");
                     var tablePlayerIds = playerIdsAttr ? playerIdsAttr.split(",") : [];
-                    row.append(this.playersCell(players, tablePlayerIds));
+                    // a table for more than two players says who sits where; null for a table for two
+                    var tableSeats = typeof TableSeats === "undefined" ? null : TableSeats.parse(table.getAttribute("seats"));
+                    if (tableSeats != null)
+                        row.append(this.seatsCell(tableSeats, players, tablePlayerIds, status));
+                    else
+                        row.append(this.playersCell(players, tablePlayerIds));
+                    if (typeof PlayersAway !== "undefined")
+                        PlayersAway.show(row.children().last(), table.getAttribute("away"), this.serverClockOffset);
 
                     var lastField = $("<td></td>");
-                    if (status == "WAITING") {
+                    if (this.seatsPanel != null) {
+                        if (tableSeats != null && status == "WAITING")
+                            this.seatsPanel.update(id, {table: tableSeats, options: tableOptions,
+                                mayJoin: TableAccess.mayJoin(table),
+                                formatName: formatName, formatCode: table.getAttribute("formatCode"), collectionCode: table.getAttribute("collectionCode")});
+                        else
+                            this.seatsPanel.removed(id);
+                    }
+                    if (status == "WAITING" && tableSeats != null) {
+                        this.appendSeatsButtons(lastField, id, tableSeats, table);
+                    } else if (status == "WAITING") {
                         if (playing == "true") {
                             var that = this;
 
@@ -5179,29 +6075,61 @@ var GempSwccgHallUI = Class.extend({
                                     };
                                 })(id));
                             lastField.append(but);
-                        } else if (table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true") {
+                            lastField.append(TableAccess.inviteButton(this, id, table));
+                        } else if (TableAccess.mayJoin(table)) {
                             var that = this;
 
                             var formatCode = table.getAttribute("formatCode");
                             var collectionCode = table.getAttribute("collectionCode");
-                            var but = $("<button>Join table</button>");
+                            var but = $("<button class='table-join'>Join table</button>");
                             $(but).button().click((
-                                function(tableId, fmt, owners, fmtCode, collCode, opts) {
+                                function(tableId, fmt, owners, fmtCode, collCode, opts, offered) {
                                     return function() {
-                                        that.openJoinTablePopup(tableId, fmt, owners, fmtCode, collCode, opts);
+                                        that.openJoinTablePopup(tableId, fmt, owners, fmtCode, collCode, opts, offered);
                                     };
-                                })(id, tableOptions ? formatName + " · " + tableOptions : formatName, playersStr, formatCode, collectionCode, tableOptions));
+                                })(id, tableOptions ? formatName + " · " + tableOptions : formatName, that.playersWithSides(players), formatCode, collectionCode, tableOptions, table.getAttribute("offeredDeck")));
                             lastField.append(but);
                         }
                     } else if (status == "PLAYING") {
-                        if (playing == "true") {
+                        // a sabacc table opens on its own page (ticket 89)
+                        var gamePage = "game.html";
+                        if (table.getAttribute("formatCode") === "sabacc") {
+                            gamePage = "sabacc.html";
+                            this.markSabaccGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "podrace") {
+                            gamePage = "podrace.html";
+                            this.markPodraceGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "lightsaber") {
+                            gamePage = "lightsaber.html";
+                            this.markLightsaberGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "asteroids") {
+                            gamePage = "asteroids.html";
+                            this.markAsteroidGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "odds") {
+                            gamePage = "odds.html";
+                            this.markOddsGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "senatebattle") {
+                            gamePage = "senate-battle.html";
+                            this.markSenateBattleGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "senate") {
+                            gamePage = "senate.html";
+                            this.markSenateGame(gameId);
+                        }
+                        if (playing == "true" && table.getAttribute("campaignPage")) {
+                            // a campaign's game: its own page shows it (ticket 1849)
+                            (function (page, hall) {
+                                lastField.append($("<a class='hall-row-link'></a>").attr("href", hall.campaignUrl(page))
+                                    .text("Back to the campaign").button()
+                                    .click(function (e) { e.preventDefault(); hall.openCampaign(page); }));
+                            })(table.getAttribute("campaignPage"), this);
+                        } else if (playing == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
                             if (participantId != null)
                                 participantIdAppend = "&participantId=" + participantId;
 
                             lastField.append($("<a class='hall-row-link' target='_blank' rel='noopener noreferrer'></a>")
-                                .attr("href", "game.html?gameId=" + gameId + participantIdAppend)
+                                .attr("href", gamePage + "?gameId=" + gameId + participantIdAppend)
                                 .text("Play the game")
                                 .button());
                         } else if (watchable == "true") {
@@ -5211,13 +6139,17 @@ var GempSwccgHallUI = Class.extend({
                                 participantIdAppend = "&participantId=" + participantId;
 
                             lastField.append($("<a class='hall-row-link' target='_blank' rel='noopener noreferrer'></a>")
-                                .attr("href", "game.html?gameId=" + gameId + participantIdAppend)
+                                .attr("href", gamePage + "?gameId=" + gameId + participantIdAppend)
                                 .text("Watch game")
                                 .button());
                         }
                     } else if (status == "FINISHED") {
                         if (winner != null) {
-                            lastField.text(playerNameText(winner));
+                            // a team that won is several names
+                            if (tableSeats != null)
+                                lastField.text(this.playerListText(winner));
+                            else
+                                lastField.text(playerNameText(winner));
                             var winnerI = $.inArray(winner, $.map(players, function (p) { return tablePlayerName(p); }));
                             if (winner && typeof PlayerMenu !== "undefined")
                                 PlayerMenu.bind(lastField.wrapInner("<span></span>").children()[0],
@@ -5277,8 +6209,21 @@ var GempSwccgHallUI = Class.extend({
                         row.addClass("played");
                     if (table.getAttribute("invitedYou") === "true")
                         row.addClass("invitedYou");
+                    var seatOpen = status == "WAITING" && (tableSeats != null ? tableSeats.taken < tableSeats.total : players.length < 2);
+                    this.invites.update(id, seatOpen && playing != "true" && table.getAttribute("invitedYou") === "true"
+                        ? {host: tableSeats != null ? tableSeats.host : players.length ? tablePlayerName(players[0]) : "", format: formatName, words: tableOptions} : null);
+                    if (this.lists != null) {
+                        this.lists.describe(row, {status: status, format: formatName, formatCode: table.getAttribute("formatCode"),
+                            players: $.map(players, function (p) { return playerNameText(p); }), since: ageAt || 0,
+                            mine: playing == "true" && status != "FINISHED", invited: table.getAttribute("invitedYou") === "true",
+                            open: seatOpen && TableAccess.mayJoin(table),
+                            watchable: status == "PLAYING" && watchable == "true"});
+                    }
                 } else if (action == "remove") {
                     $(".table" + id, this.tablesDiv).remove();
+                    this.invites.update(id, null);
+                    if (this.seatsPanel != null)
+                        this.seatsPanel.removed(id);
                 }
             }
 
@@ -5287,8 +6232,11 @@ var GempSwccgHallUI = Class.extend({
             $(".count", $(".eventHeader.waitingTables")).html("(" + ($("tr", $("table.waitingTables")).length - 1) + ")");
             $(".count", $(".eventHeader.playingTables")).html("(" + ($("tr", $("table.playingTables")).length - 1) + ")");
             $(".count", $(".eventHeader.finishedTables")).html("(" + ($("tr", $("table.finishedTables")).length - 1) + ")");
+            if (this.lists != null)
+                this.lists.apply();
             this.syncSectionVisibility();
             this.refreshTableAges();
+            this.invites.ready();
 
             var games = root.getElementsByTagName("newGame");
             var started = false;
@@ -5299,8 +6247,9 @@ var GempSwccgHallUI = Class.extend({
                 if (gameId == null || this.offeredGames[gameId])
                     continue;
                 this.offeredGames[gameId] = true;
-                started = true;
-                that.openStartedGame(gameId, null);
+                // a minigame against the computer begins because this player has just clicked: nothing to call them for
+                started = started || that.gamePage(gameId) === "game.html";
+                that.openUnlessShown(gameId);
             }
             if (started) {
                 this.playSound("gamestart");
@@ -5331,6 +6280,8 @@ var GempSwccgHallUI = Class.extend({
                 this.gameOptionsRoot = root;
                 if (this.gameOptionsForm != null)
                     this.gameOptionsForm.setRegistry(root);
+                if (this.gameOptionsForm != null)
+                    this.placePlayersRows();
                 if (this.tournamentOptionsForm != null)
                     this.tournamentOptionsForm.setRegistry(root);
                 this.updateGameOptions();

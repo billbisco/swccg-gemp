@@ -68,7 +68,7 @@ public class Card2_111 extends AbstractLocationDevice {
         return new TractorBeamAction(self, self, getTargetFilter(self), 2, false, 2, Statistic.DEFENSE_VALUE);
     }
 
-    private Filter getTargetFilter(PhysicalCard self) {
+    protected Filter getTargetFilter(PhysicalCard self) {
         return Filters.and(Filters.opponents(self), Filters.starship, Filters.presentAt(Filters.Death_Star_system), Filters.not(Filters.Star_Cruiser), Filters.not(Filters.captured_starship));
     }
 
@@ -78,7 +78,7 @@ public class Card2_111 extends AbstractLocationDevice {
         if (TriggerConditions.battleEndingAt(game, effectResult, Filters.Death_Star_system)
                 && GameConditions.canSpot(game, self, getTargetFilter(self))
                 && GameConditions.canUseForce(game, playerId, 2)
-                && game.getDarkPlayer().equals(playerId)) {
+                && game.getGameState().getDeckSide(playerId) == Side.DARK) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Use tractor beam");

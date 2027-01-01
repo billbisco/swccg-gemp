@@ -59,8 +59,6 @@ public class Card_1261_085_Tests {
         scn.MoveCardsToTopOfOwnLostPile(scn.GetDSCard("trooper"));
         scn.SkipToLSTurn(Phase.CONTROL); assertEquals(site, scn.GetLSCard("return").getAttachedTo());
         scn.SkipToPhase(Phase.DRAW); scn.PassDrawActions(); scn.PassResponses("RECIRCULATED"); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("return"))) scn.LSChooseCard(scn.GetLSCard("return"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("return"))) scn.DSChooseCard(scn.GetLSCard("return"));
         scn.PassAllResponses();
         assertEquals(scn.GetCurrentDecision().getText(), Zone.LOST_PILE, com.gempukku.swccgo.logic.GameUtils.getZoneFromZoneTop(scn.GetLSCard("return").getZone()));
         assertEquals(3, scn.GetPower(scn.GetLSCard("luke")));
@@ -82,8 +80,6 @@ public class Card_1261_085_Tests {
     private void endLightTurn(VirtualTableScenario scn) {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.SkipToPhase(Phase.DRAW); scn.PassDrawActions(); scn.PassResponses("RECIRCULATED"); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("return"))) scn.LSChooseCard(scn.GetLSCard("return"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("return"))) scn.DSChooseCard(scn.GetLSCard("return"));
         scn.PassAllResponses();
     }
     @Test public void ReturnCannotDeployOnAnOrdinarySiteWithoutDrain() {

@@ -59,7 +59,7 @@ public class Card4_127 extends AbstractImmediateEffect {
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.pilot, Filters.system_or_sector)) {
+        if (isPilotJustLost(game, effectResult)) {
             LostFromTableResult lostFromTableResult = (LostFromTableResult) effectResult;
             PhysicalCard pilotLost = lostFromTableResult.getCard();
             PhysicalCard location = lostFromTableResult.getFromLocation();
@@ -138,7 +138,7 @@ public class Card4_127 extends AbstractImmediateEffect {
                         Filters.present(self), Filters.or(Filters.hasAvailablePilotCapacity(attachedCharacter), Filters.hasAvailablePassengerCapacity(attachedCharacter)));
                 if (GameConditions.canSpot(game, self, capitalStarshipFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Rescue " + GameUtils.getFullName(attachedCharacter));
                     // Choose target(s)
                     action.appendTargeting(
@@ -198,13 +198,13 @@ public class Card4_127 extends AbstractImmediateEffect {
                 }
             }
             // Check condition(s)
-            if (playerId.equals(game.getDarkPlayer())
+            if (game.getGameState().getDeckSide(playerId) == Side.DARK
                     && GameConditions.hasStackedCards(game, self, Filters.and(Filters.opponents(playerId), Filters.character))) {
                 final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
                 Filter capitalStarshipFilter = Filters.and(Filters.your(playerId), Filters.capital_starship, Filters.piloted, Filters.present(self));
                 if (GameConditions.canSpot(game, self, capitalStarshipFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Capture " + GameUtils.getFullName(attachedCharacter));
                     action.addAnimationGroup(attachedCharacter);
                     // Allow response(s)
@@ -228,12 +228,26 @@ public class Card4_127 extends AbstractImmediateEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter pilot = Filters.and(Filters.character, Filters.stackedOn(self));
-        Condition exceptDuringBattle = new NotCondition(new DuringBattleCondition());
+        Condition exceptDuringBattle = getMayBeTargetedCondition();
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayBeTargetedByWeaponsAsIfPresentModifier(self, pilot, exceptDuringBattle));
         modifiers.add(new MayBeTargetedByWeaponsLikeStarfighterModifier(self, pilot, exceptDuringBattle));
         modifiers.add(new ResetDefenseValueModifier(self, pilot, 0));
         return modifiers;
+    }
+
+    /**
+     * Determines if a pilot was just lost that this card may deploy for.
+     */
+    protected boolean isPilotJustLost(SwccgGame game, EffectResult effectResult) {
+        return TriggerConditions.justLostFromLocation(game, effectResult, Filters.pilot, Filters.system_or_sector);
+    }
+
+    /**
+     * Gets the condition for when the pilot may be targeted by weapons.
+     */
+    protected Condition getMayBeTargetedCondition() {
+        return new NotCondition(new DuringBattleCondition());
     }
 }

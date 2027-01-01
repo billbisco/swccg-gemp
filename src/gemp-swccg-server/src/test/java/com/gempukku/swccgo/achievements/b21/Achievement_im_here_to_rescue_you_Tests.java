@@ -23,7 +23,7 @@ public class Achievement_im_here_to_rescue_you_Tests {
         assertEquals("I'm Here To Rescue You", row.name());
         assertEquals("You release a captive from a Death Star site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -46,7 +46,7 @@ public class Achievement_skiff_fight_Tests {
         assertEquals("Skiff Fight", row.name());
         assertEquals("You win a battle at a site with 2 or more of your skiffs.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

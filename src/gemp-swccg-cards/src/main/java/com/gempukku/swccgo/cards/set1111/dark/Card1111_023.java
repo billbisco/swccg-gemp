@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -33,6 +34,7 @@ public class Card1111_023 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("\"All his life has he looked away. To the future; to the horizon. Never his mind on where he was! Hmm? What he was doing! Hm.\"");
         setGameText("Deploy on table. Just after opponent draws a starting hand of 8 cards, unless you started an Objective and/or you take into hand or deploy from Reserve Deck any other Effects, opponent must place all but 5 cards from hand in their Used Pile; re-circulate. (Immune to Alter.)");
+        addIcon(Icon.DAGOBAH);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -42,12 +44,15 @@ public class Card1111_023 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.OVS__HE_IS_NOT_READY__DUMP_STARTING_HAND;
 
+        // Starting hands were drawn just before the first turn of the game
         if (TriggerConditions.isStartOfEachTurn(game, effectResult)
+                && game.getGameState().getPlayersLatestTurnNumber(playerId) == 1
+                && game.getGameState().getPlayersLatestTurnNumber(opponent) == 0
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Objective))
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Effect, Filters.not(self)))) {
             int handSize = GameConditions.numCardsInHand(game, opponent);
-            if (handSize > 5) {
+            if (handSize >= 8) {
                 final int toPlace = handSize - 5;
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Place all but 5 cards from opponent's hand in Used Pile");

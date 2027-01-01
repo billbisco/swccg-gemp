@@ -22,7 +22,7 @@ public class Achievement_they_rose_Tests {
         assertEquals("They Rose", row.name());
         assertEquals("An opponent's captive battles you because of Captive Fury.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

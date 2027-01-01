@@ -41,7 +41,7 @@ public class Achievement_crude_but_adequate_Tests {
         assertEquals("Crude, But Adequate", row.name());
         assertEquals("You convert an opponent's location.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

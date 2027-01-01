@@ -35,7 +35,7 @@ public class Card14_070 extends AbstractDroid {
     public Card14_070() {
         super(Side.DARK, 2, 3, 2, 3, "3B3-1204", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setArmor(4);
-        setLore("Infantry battle droid programmed with anti-Jedi combat tactics by the blockade flagship. Was to begin uploading his program to the rest of the unit when the Jedi escaped.");
+        setLore("Infantry battle droid programmed with anti-Jedi combat tactics by the blockade flagship. Was to begin uploading his program to the rest of his unit when the Jedi escaped.");
         setGameText("While with two other battle droids, may use 1 Force to target an opponent's Jedi present. Target's immunity to attrition is canceled for remainder of turn.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PRESENCE);
         addKeywords(Keyword.INFANTRY_BATTLE_DROID);

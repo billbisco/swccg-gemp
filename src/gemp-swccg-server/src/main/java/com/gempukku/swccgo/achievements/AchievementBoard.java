@@ -24,7 +24,8 @@ public final class AchievementBoard {
     public static String replay(String playerName, String recordingId) {
         if (playerName == null || playerName.isEmpty() || recordingId == null || recordingId.isEmpty())
             return null;
-        return playerName + "$" + recordingId;
+        // A recording is named by its game: the game link, opened from the earner's seat
+        return com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$" + recordingId;
     }
 
     public static List<Tile> tiles(List<AchievementCatalog.Entry> entries, List<PlayerEarn> earns, String playerName) {
@@ -48,6 +49,23 @@ public final class AchievementBoard {
             tiles.add(tile(entry, shown));
         }
         return tiles;
+    }
+
+    /**
+     * The earns as another player sees them (ticket 1449): a casual game stays private, so its replay is left
+     * out, because anybody with a replay's link can watch it. A league or tournament game keeps its replay.
+     */
+    public static List<PlayerEarn> forOthers(List<PlayerEarn> earns) {
+        List<PlayerEarn> shown = new ArrayList<>();
+        if (earns == null)
+            return shown;
+        for (PlayerEarn earn : earns) {
+            if (earn == null || earn.eventKey() != null)
+                shown.add(earn);
+            else
+                shown.add(new PlayerEarn(earn.achievementId(), earn.metal(), earn.earnedAt(), null, null));
+        }
+        return shown;
     }
 
     private static Tile tile(AchievementCatalog.Entry entry, List<ShownEarn> earns) {

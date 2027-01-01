@@ -23,7 +23,7 @@ public class Achievement_shields_up_Tests {
         assertEquals("Shields Up", row.name());
         assertEquals("You play a defensive shield.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

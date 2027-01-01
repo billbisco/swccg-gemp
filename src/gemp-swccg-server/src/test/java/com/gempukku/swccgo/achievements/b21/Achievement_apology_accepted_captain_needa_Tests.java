@@ -24,7 +24,7 @@ public class Achievement_apology_accepted_captain_needa_Tests {
         assertEquals("Apology Accepted, Captain Needa", row.name());
         assertEquals("An Imperial is lost to your Report To Lord Vader, to your Vader's 'choke' after a losing battle, or to your Apology Accepted.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

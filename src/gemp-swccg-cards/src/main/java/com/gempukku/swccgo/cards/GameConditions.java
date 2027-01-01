@@ -1,5 +1,10 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
+import com.gempukku.swccgo.logic.effects.CancelPreviousBattleDestinyDrawsEffect;
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.cards.conditions.AllAbilityAtLocationProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityInBattleProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
@@ -13,6 +18,7 @@ import com.gempukku.swccgo.cards.conditions.OnCloudCityCondition;
 import com.gempukku.swccgo.cards.conditions.UnderNighttimeConditionConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -28,6 +34,7 @@ import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.UtinniEffectStatus;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -63,6 +70,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 
 // This class contain methods to be used by cards
@@ -124,14 +132,14 @@ public class GameConditions {
     }
 
     /**
-     * Gets the amount of the Force activate this turn by the player.
+     * Gets the amount of the Force activated this phase by the player.
      *
      * @param game     the game
      * @param playerId the player
-     * @return the amount of Force activated this turn
+     * @return the amount of Force activated this phase
      */
     public static int forceActivatedThisPhase(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().getForceActivatedThisTurn(playerId, false);
+        return game.getModifiersQuerying().getForceActivatedThisPhase(playerId);
     }
 
     /**
@@ -156,7 +164,11 @@ public class GameConditions {
      */
     public static boolean canUseForceToPlayInterrupt(SwccgGame game, String playerId, PhysicalCard card, float amount) {
         int cost = additionalForceUseRequiredToPlayInterrupt(game, playerId, card);
-        if (!game.getModifiersQuerying().isInterruptPlayForFree(game.getGameState(), card)) {
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+        boolean free = modifiersQuerying.isInterruptPlayForFree(game.getGameState(), card)
+                || (modifiersQuerying.getInterruptType(game.getGameState(), card) == CardSubtype.USED
+                && modifiersQuerying.isUsedInterruptPlayForFree(game.getGameState(), card));
+        if (!free) {
             cost += amount;
         }
         return (cost <= forceAvailableToUse(game, playerId));
@@ -244,12 +256,48 @@ public class GameConditions {
         if (!gameTextActionId.isPerGame())
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
+        if (isPodraceWithNoLimit(game, gameTextActionId))
+            return true;
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(getGameLimitTitle(game, card, title, gameTextActionId), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * What a "once per game" action is counted under. With more than two players each owner's card counts by itself, but
+     * there is one Podrace for the whole table, unless the table has one for each player.
+     */
+    public static String getGameLimitTitle(SwccgGame game, PhysicalCard card, String title, GameTextActionId gameTextActionId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (seats != null && gameTextActionId == GameTextActionId.BOONTA_EVE_PODRACE__INITIATE_PODRACE && seats.getPodraces() != SeatsInPlay.Podraces.ONE_PER_PLAYER)
+            return title;
+        return game.getModifiersQuerying().getLimitTitle(card, title);
+    }
+
+    /** The table option "Unlimited Podracing". */
+    public static boolean isPodraceWithNoLimit(SwccgGame game, GameTextActionId gameTextActionId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        return seats != null && gameTextActionId == GameTextActionId.BOONTA_EVE_PODRACE__INITIATE_PODRACE && seats.getPodraces() == SeatsInPlay.Podraces.UNLIMITED;
+    }
+
+    /**
+     * With more than two players: whether the player may draw race destiny now. Everybody draws in the control phase of one
+     * player: the owner of the card, or the next opponent after them in turn order.
+     */
+    public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return OpponentsMoment.isEachTurn(game, self, playerId, isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1);
+    }
+
+    /** With more than two players: "when you retrieve Force from Boonta Eve Podrace" is about the owner of the card that says it. */
+    public static boolean isPodraceForceTakenIntoHand(SwccgGame game, PhysicalCard self, String winner) {
+        for (PhysicalCard source : game.getModifiersQuerying().getGameTextModificationSources(game.getGameState(), self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND))
+            if (winner.equals(source.getOwner()))
+                return true;
+        return false;
     }
 
     /**
@@ -265,7 +313,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 2) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 2) {
                 return false;
             }
         }
@@ -309,7 +357,7 @@ public class GameConditions {
             return true;
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 3) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 3) {
                 return false;
             }
         }
@@ -331,7 +379,7 @@ public class GameConditions {
             return true;
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 4) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 4) {
                 return false;
             }
         }
@@ -353,7 +401,7 @@ public class GameConditions {
 
         List<String> titles = card.getTitles();
         for (String title : titles) {
-            if (game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(title, gameTextActionId, captive).getUsedLimit() >= 1)
+            if (game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId, captive).getUsedLimit() >= 1)
                 return false;
         }
         return true;
@@ -372,7 +420,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per Force drain action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -393,7 +441,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per race total action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getPerRaceTotalLimitCounter(title, gameTextActionId, raceTotal).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getPerRaceTotalLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId, raceTotal).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -409,7 +457,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
         for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= count) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= count) {
                 return false;
             }
         }
@@ -422,7 +470,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per Force drain action");
 
         for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -479,7 +527,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOncePerTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId,
+                game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
     /**
@@ -552,7 +601,7 @@ public class GameConditions {
 
         List<String> titles = card.getTitles();
         for (String title : titles) {
-            if (game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(title, gameTextActionId).getUsedLimit() >= 1)
+            if (game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1)
                 return false;
         }
         return true;
@@ -610,8 +659,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isOpponentsTurn(game, playerId)
-                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.is(isOpponentsTurn(game, playerId)
+                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
 
@@ -874,7 +923,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
     }
 
     /**
@@ -902,7 +951,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, gameTextActionId, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, gameTextActionId, phase);
     }
 
     /**
@@ -987,6 +1036,66 @@ public class GameConditions {
     }
 
     /**
+     * "Once per turn" on a card that activates or retrieves Force, or makes somebody lose Force: with more than two players
+     * once in the player's own turn and once between two own turns, unless the table chose each turn. With two players the
+     * usual once a turn. The limit is noted by ForcePerTurnEffect.
+     */
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isNumTimesPerTurnForForce(game, self, playerId, 1, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    /** The same for "twice per turn". */
+    public static boolean isNumTimesPerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return OpponentsMoment.isEachTurn(game, self, playerId, isNumTimesPerTurn(game, self, playerId, count, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, count));
+    }
+
+    /**
+     * "Once during opponent's turn ... may activate Force": with more than two players once between two turns of the player,
+     * in an opponent's turn they like, unless the table chose each opponent's turn. With two players the usual once a turn.
+     */
+    public static boolean isOnceForForceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
+    }
+
+    /** The same for a card that names a phase of the opponent. */
+    public static boolean isOnceForForceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
+        return isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, phase)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
+    }
+
+    /** "Opponent has more ... on table than you": one opponent who has is enough; the cards of several are never added up. */
+    public static boolean isAnyOpponentAhead(SwccgGame game, PhysicalCard self, Filterable cards) {
+        int yours = Filters.countActive(game, self, Filters.and(Filters.your(self), cards));
+        return game.getGameState().getOpponents(self.getOwner()).stream()
+                .anyMatch(opponent -> Filters.countActive(game, self, Filters.and(Filters.owner(opponent), cards)) > yours);
+    }
+
+    /**
+     * Determines if something is not true for any opponent of the player ("if opponent does not...", "unless opponent...").
+     * @param game the game
+     * @param playerId the player
+     * @param isTrueFor checks one opponent
+     * @return true if it is true for no opponent, otherwise false
+     */
+    public static boolean isTrueForNoOpponent(SwccgGame game, String playerId, Predicate<String> isTrueFor) {
+        return game.getGameState().getOpponents(playerId).stream().noneMatch(isTrueFor);
+    }
+
+    /**
      * Checks when action can be performed "Once during each of opponent's ____ phases".
      *
      * @param game                 the game
@@ -1039,7 +1148,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isPhaseForPlayer(game, phase, game.getOpponent(playerId != null ? playerId : self.getOwner()))
+        return isDuringOpponentsPhase(game, playerId != null ? playerId : self.getOwner(), phase)
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
     }
 
@@ -1096,8 +1205,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringEitherPlayersPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isEitherPlayersPhase(game, phase)
-                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId, isEitherPlayersPhase(game, phase)
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1);
     }
 
     /**
@@ -1308,6 +1417,9 @@ public class GameConditions {
         if (cardToGrab.getStackedOn() != null && Filters.grabber.accepts(game, cardToGrab.getStackedOn())) {
             return false;
         }
+        if (source.getBlueprint().getCardCategory() != CardCategory.LOCATION && Filters.partners(source).accepts(game, cardToGrab)) {
+            return false;
+        }
         return !game.getModifiersQuerying().mayNotBeGrabbed(game.getGameState(), cardToGrab);
     }
 
@@ -1471,12 +1583,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, PhysicalCard card) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner()));
+        return game.getGameState().isOpponentsTurn(card);
     }
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, String playerId) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId));
+        return game.getGameState().isOpponentsTurn(playerId);
     }
 
     // Checks that it is currently the specified phase.
@@ -1548,12 +1660,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, PhysicalCard card, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner())));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(card)));
     }
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, String playerId, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId)));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(playerId)));
     }
 
     /**
@@ -1641,8 +1753,8 @@ public class GameConditions {
      */
     public static boolean isDuringBattleAt(SwccgGame game, Filterable locationFilter) {
         BattleState battleState = game.getGameState().getBattleState();
-        return battleState != null &&
-                Filters.and(locationFilter).accepts(game, battleState.getBattleLocation());
+        return battleState != null
+                && battleState.isBattleAt(game, battleState.getBattleLocation(), Filters.and(locationFilter));
     }
 
     /**
@@ -2768,7 +2880,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean hasInHand(SwccgGame game, String playerId, int count, Filter cardFilter) {
-        return !Filters.filterCount(game.getGameState().getHand(playerId), game, count, cardFilter).isEmpty();
+        return Filters.filterCount(game.getGameState().getHand(playerId), game, count, false, cardFilter).size() >= count;
     }
 
     /**
@@ -2917,6 +3029,37 @@ public class GameConditions {
      */
     public static boolean hasStackedCards(SwccgGame game, PhysicalCard card, Filterable filter) {
         return !Filters.filter(game.getGameState().getStackedCards(card), game, filter).isEmpty();
+    }
+
+    /**
+     * Determines if any cards accepted by the filter are stacked on the specified card and can be deployed from there now
+     * (deploy cost, deploy requirements and a place to deploy to). Stacked cards are known to the player, so an action
+     * that deploys one is only offered if there is one that can deploy.
+     * @param game the game
+     * @param self the card whose action deploys the stacked card
+     * @param stackedOn the card the cards are stacked on
+     * @param filter the filter
+     * @param includePlayable true if cards that are played (instead of deployed) count, otherwise false
+     * @param forFree true if deploying for free, otherwise false
+     * @return true or false
+     */
+    public static boolean canDeployStackedCard(SwccgGame game, PhysicalCard self, PhysicalCard stackedOn, Filter filter, boolean includePlayable, boolean forFree) {
+        return hasStackedCards(game, stackedOn, Filters.and(filter, Filters.deployable(self, includePlayable, null, forFree, 0, null, null, null, null)));
+    }
+
+    /**
+     * Determines if any cards accepted by the filter are stacked on the specified card and can be deployed from there to
+     * the specified targets now.
+     * @param game the game
+     * @param self the card whose action deploys the stacked card
+     * @param stackedOn the card the cards are stacked on
+     * @param filter the filter
+     * @param targetFilter the filter for the cards to deploy to
+     * @param forFree true if deploying for free, otherwise false
+     * @return true or false
+     */
+    public static boolean canDeployStackedCardToTarget(SwccgGame game, PhysicalCard self, PhysicalCard stackedOn, Filter filter, Filter targetFilter, boolean forFree) {
+        return hasStackedCards(game, stackedOn, Filters.and(filter, Filters.deployableToTarget(self, targetFilter, forFree, 0)));
     }
 
     /**
@@ -3286,14 +3429,15 @@ public class GameConditions {
         if (!asReact && !skipDeployPhaseCheck && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
             return false;
 
-        if (cardPile == Zone.RESERVE_DECK && !asReact
-                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
+        if (cardPile == Zone.RESERVE_DECK && !asReact && mayNotTakeOrDeployFromReserveDeckNow(game, playerId))
             return false;
 
         // Check the player is able to use the card action to search the card pile
         if (!canSearchCardPile(game, playerId, cardPile, playerId, self, gameTextActionId, false))
             return false;
+
+        if (cardPile == Zone.RESERVE_DECK)
+            game.getActionsEnvironment().noteReserveDeckSearch(self, gameTextActionId);
 
         // Check if source card is prohibited from allowing player to download cards
         if (modifiersQuerying.isProhibitedFromAllowingPlayerToDownloadCards(gameState, self, playerId))
@@ -3306,26 +3450,30 @@ public class GameConditions {
         // Check for limit reached for any personas/titles to deploy
         if (!personas.isEmpty() || !titles.isEmpty()) {
 
-            List<PhysicalCard> outOfPlay = new LinkedList<>();
-
-            outOfPlay.addAll(gameState.getOutOfPlayPile(playerId));
-            outOfPlay.addAll(Filters.filter(modifiersQuerying.getCardsConsideredOutOfPlay(gameState), game, Filters.your(playerId)));
+            Collection<PhysicalCard> outOfPlay = modifiersQuerying.getCardsOutOfPlayFor(gameState, playerId);
+            Filter countedWithSeats = gameState.getSeatsInPlay() == null ? null : modifiersQuerying.getCardsCountedForUniqueness(gameState, playerId);
 
             for (Persona persona : personas) {
                 // Check if persona is out of play (only if it's a character, vehicle, or starship)
                 //AR: Any unique character, vehicle, or starship that is out of
                 //play prevents any additional copies of that card (or
                 //other versions of its persona) from being played.
-                if (Filters.canSpot(outOfPlay, game, 1, Filters.and(Filters.your(playerId), persona, Filters.or(Filters.character, Filters.vehicle, Filters.starship))))
+                if (Filters.canSpot(outOfPlay, game, 1, Filters.and(persona, Filters.or(Filters.character, Filters.vehicle, Filters.starship))))
                     continue;
 
                 // Check if persona is in play (and cannot be converted by player)
+                if (countedWithSeats != null) {
+                    if (Filters.canSpotForUniquenessChecking(game, Filters.and(countedWithSeats, persona)))
+                        continue;
+                    return true;
+                }
+                if (gameState.isOnePersonaForAll() && Filters.canSpotForUniquenessChecking(game, persona))
+                    continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.your(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
-                if (game.getLightPlayer().equals(playerId)
-                        && Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.captive, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
+                if (Filters.canSpotForUniquenessChecking(game, Filters.and(game.getGameState().getCaptivesCountedForUniqueness(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
 
                 return true;
@@ -3334,12 +3482,13 @@ public class GameConditions {
             for (String title : titles) {
 
                 // Check if card title is out of play (only if unique character, starship, or vehicle)
-                if (Filters.canSpot(outOfPlay, game, 1, Filters.and(Filters.unique, Filters.your(playerId), Filters.title(title),
+                if (Filters.canSpot(outOfPlay, game, 1, Filters.and(Filters.unique, Filters.title(title),
                         Filters.or(Filters.character, Filters.starship, Filters.vehicle))))
                     continue;
 
                 // Find cards in play with same title (and cannot be converted by player)
                 Collection<PhysicalCard> cardsInPlay = Filters.filterForUniquenessChecking(game, Filters.and(Filters.title(title),
+                        countedWithSeats == null ? Filters.any : Filters.or(Filters.location, countedWithSeats),
                         Filters.not(Filters.or(Filters.non_unique, Filters.perSystemUniqueness, Filters.collapsed, Filters.canBeConvertedByDeployment(playerId)))));
                 if (!cardsInPlay.isEmpty()) {
                     Uniqueness uniqueness = modifiersQuerying.getUniqueness(gameState, cardsInPlay.iterator().next());
@@ -3367,11 +3516,7 @@ public class GameConditions {
      * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId) {
-        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
-            return false;
-        }
-        return canSearchReserveDeck(game, playerId, self, gameTextActionId);
+        return canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId, false);
     }
 
     /**
@@ -3384,11 +3529,21 @@ public class GameConditions {
      * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId, boolean skipCardPileExistsCheck) {
-        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
+        if (mayNotTakeOrDeployFromReserveDeckNow(game, playerId)) {
             return false;
         }
+        game.getActionsEnvironment().noteReserveDeckSearch(self, gameTextActionId);
         return canSearchCardPile(game, playerId, Zone.RESERVE_DECK, playerId, self, gameTextActionId, skipCardPileExistsCheck);
+    }
+
+    /**
+     * Forced Landing (V), Fear Will Keep Them In Line (V) and the like: "players may only take into hand or deploy from
+     * Reserve Deck (except as a 'react' or response) during their deploy phase".
+     */
+    private static boolean mayNotTakeOrDeployFromReserveDeckNow(SwccgGame game, String playerId) {
+        return game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)
+                && !game.getActionsEnvironment().isGatheringResponses();
     }
 
     /**
@@ -4596,13 +4751,13 @@ public class GameConditions {
 
         int count = 0;
         if (darkForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.DARK_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, card, location, Icon.DARK_FORCE);
             for (PhysicalCard cardAtLocation : cardsAtLocation) {
                 count += modifiersQuerying.getIconCount(gameState, cardAtLocation, Icon.DARK_FORCE);
             }
         }
         if (lightForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.LIGHT_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, card, location, Icon.LIGHT_FORCE);
             for (PhysicalCard cardAtLocation : cardsAtLocation) {
                 count += modifiersQuerying.getIconCount(gameState, cardAtLocation, Icon.LIGHT_FORCE);
             }
@@ -4738,6 +4893,7 @@ public class GameConditions {
                 || gameState.getCurrentPhase() != Phase.CONTROL
                 || !Filters.controlsForForceDrain(playerId).accepts(gameState, modifiersQuerying, location)
                 || modifiersQuerying.isForceDrainAttemptedThisTurn(location)
+                || (gameState.getSeatsInPlay() != null && !gameState.getSeatsInPlay().canBeForceDrained(location, playerId))
                 || Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.at(location), Filters.cannotParticipateInForceDrain)))
             return false;
 
@@ -4822,7 +4978,7 @@ public class GameConditions {
         return self.getZone() == Zone.LOCATIONS
                 && !game.getModifiersQuerying().isBluffCardStackedThisTurn()
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && player.equals(game.getDarkPlayer())
+                && game.getGameState().getSideOfLocation(player, self) == Side.DARK
                 && isDuringYourTurn(game, player)
                 && hasHand(game, player);
     }
@@ -4839,10 +4995,11 @@ public class GameConditions {
     // Checks if player can flip a 'bluff card' at location.
     public static boolean canFlipBluffCardAtLocation(String player, SwccgGame game, PhysicalCard self) {
         return self.getZone() == Zone.LOCATIONS
-                && player.equals(game.getLightPlayer())
+                && game.getGameState().getSideOfLocation(player, self) == Side.LIGHT
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && isPhaseForPlayer(game, Phase.DEPLOY, game.getDarkPlayer())
-                && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCard)
+                && game.getGameState().getCurrentPhase() == Phase.DEPLOY
+                && game.getGameState().getSideOfLocation(game.getGameState().getCurrentPlayerId(), self) == Side.DARK
+                && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCardToFlip)
                 && canUseForce(game, player, game.getModifiersQuerying().getExtraForceCostToFlipBluffCard(game.getGameState(), self, player));
     }
 
@@ -5117,6 +5274,22 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
+        return canInitiateBattleAtLocation(player, game, location, forFree, false, skipPhaseCheck, skipPresenceCheck, skipBattleOccurredCheck);
+    }
+
+    /**
+     * Determines if the specified player can initiate a battle at the location using a card that says to "initiate a
+     * battle for free" (so no other card needs to make battles there free).
+     * @param player the player
+     * @param game the game
+     * @param location the location
+     * @return true or false
+     */
+    public static boolean canInitiateBattleAtLocationForFreeByCard(String player, SwccgGame game, PhysicalCard location) {
+        return canInitiateBattleAtLocation(player, game, location, true, true, false, false, false);
+    }
+
+    private static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean madeFreeByCard, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -5139,7 +5312,7 @@ public class GameConditions {
         }
 
         // Check if player can initiate battle for free
-        if (forFree) {
+        if (forFree && !madeFreeByCard) {
             if (!modifiersQuerying.alwaysInitiateBattleForFreeAtLocation(gameState, location, player)
                     && !modifiersQuerying.mayInitiateBattleForFreeAtLocation(gameState, location, player))
                 return false;
@@ -5165,7 +5338,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddDestinyDrawsToPower(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().mayAddAnotherDestinyToPower(game.getGameState(), playerId);
+        return !game.getGameState().isBystanderOfBattle(playerId) && game.getModifiersQuerying().mayAddAnotherDestinyToPower(game.getGameState(), playerId);
     }
 
     /**
@@ -5176,7 +5349,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddDestinyDrawsToAttrition(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().mayAddAnotherDestinyToAttrition(game.getGameState(), playerId);
+        return !game.getGameState().isBystanderOfBattle(playerId) && game.getModifiersQuerying().mayAddAnotherDestinyToAttrition(game.getGameState(), playerId);
     }
 
     /**
@@ -5186,7 +5359,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddBattleDestinyDraws(SwccgGame game, PhysicalCard card) {
-        return !game.getModifiersQuerying().mayNotAddBattleDestinyDraws(game.getGameState(), card);
+        return !game.getGameState().isBystanderOfBattle(card.getOwner()) && !game.getModifiersQuerying().mayNotAddBattleDestinyDraws(game.getGameState(), card);
     }
 
     /**
@@ -5252,7 +5425,8 @@ public class GameConditions {
         if (battleState == null)
             return false;
 
-        return battleState.getNumBattleDestinyDrawnCancelableByOpponent(game.getOpponent(playerId)) > 0;
+        return battleState.getNumBattleDestinyDrawnCancelableByOpponent(game.getOpponent(playerId)) > 0
+                || CancelPreviousBattleDestinyDrawsEffect.getNumCancelableDrawsInProgress(game, game.getOpponent(playerId), playerId) > 0;
     }
 
     /**
@@ -5632,7 +5806,7 @@ public class GameConditions {
             return false;
 
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        return (modifiersQuerying.getHighestRaceTotal(gameState, playerId) > modifiersQuerying.getHighestRaceTotal(gameState, game.getOpponent(playerId)));
+        return isTrueForNoOpponent(game, playerId, opponent -> modifiersQuerying.getHighestRaceTotal(gameState, opponent) >= modifiersQuerying.getHighestRaceTotal(gameState, playerId));
     }
 
     /**
@@ -5642,7 +5816,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean hasWonPodrace(SwccgGame game, String playerId) {
-        return playerId.equals(game.getGameState().getPodraceWinner());
+        return game.getGameState().hasWonPodrace(playerId);
     }
 
     /**
@@ -5739,9 +5913,10 @@ public class GameConditions {
      */
     public static boolean canReleaseUnattendedFrozenCaptiveAtLocation(SwccgGame game, String player, PhysicalCard self) {
         // Check that player controls the location and there is an unattended frozen captive at the location
-        if (player.equals(game.getLightPlayer())
+        if ((game.getGameState().isSameSideGame() || game.getSide(player) == Side.LIGHT)
                 && controls(game, player, self)
-                && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self))))
+                && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self),
+                game.getGameState().isSameSideGame() ? Filters.owner(player) : Filters.any)))
             return true;
 
         return false;
@@ -5775,10 +5950,11 @@ public class GameConditions {
         }
 
         if (useBothForcePiles) {
+            boolean othersCanPay = !modifiersQuerying.getOthersWhoCanUseForce(gameState, self.getOwner(), deployCostForOpponent, deployCostForPlayer).isEmpty();
             int maxOpponentsForceToUse = modifiersQuerying.getOpponentsForceAvailableToUse(gameState, self.getOwner());
 
-            if (maxOpponentsForceToUse > 1) {
-                if (deployCostForOpponent > forceAvailableToUse(game, game.getOpponent(self.getOwner())))
+            if (maxOpponentsForceToUse > 1 && gameState.getSeatsInPlay() == null) {
+                if (!othersCanPay)
                     return false;
 
                 if ((maxOpponentsForceToUse + deployCostForPlayer) > forceAvailableToUse(game, self.getOwner()))
@@ -5787,7 +5963,7 @@ public class GameConditions {
                 return true;
             }
             return (deployCostForPlayer <= forceAvailableToUse(game, self.getOwner()))
-                    && (deployCostForOpponent <= forceAvailableToUse(game, game.getOpponent(self.getOwner())));
+                    && othersCanPay;
         }
         return (deployCostForPlayer <= forceAvailableToUse(game, self.getOwner()));
     }

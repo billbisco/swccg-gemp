@@ -36,7 +36,7 @@ public class Card7_202 extends AbstractImperial {
     public Card7_202() {
         super(Side.DARK, 3, 2, 3, 2, 3, "Sergeant Major Bursk", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("Leader of most brutal snowtrooper platoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.");
-        setGameText("When in a battle on Hoth, immune to attrition < 3 and adds 2 to attrition against opponent. Your snowtroopers are deploy -1 to same Hoth site. Power -1 when not on Hoth.");
+        setGameText("When in battle on Hoth, immune to attrition < 3 and adds 2 to attrition against opponent. Your snowtroopers are deploy -1 to same Hoth site. Power -1 when not on Hoth.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.LEADER, Keyword.SNOWTROOPER);
     }

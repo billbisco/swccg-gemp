@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1100.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractDefensiveShield;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -17,7 +18,6 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
@@ -35,10 +35,10 @@ import java.util.List;
  */
 public class Card1100_013 extends AbstractDefensiveShield {
     public Card1100_013() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Fanfare", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Fanfare", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Boonta Eve crowds are always looking for new and exciting developments at every Podrace.");
-        setGameText("Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.");
+        setGameText("Plays on table. Once per game, may take an Immediate Effect into hand from Reserve Deck; reshuffle. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.");
     }
 
     @Override
@@ -103,10 +103,9 @@ public class Card1100_013 extends AbstractDefensiveShield {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String opponent = game.getOpponent(self.getOwner());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new SuspendsCardModifier(self, Filters.Staging_Areas, new NotCondition(new OccupiesCondition(opponent, Filters.battleground_system))));
+        modifiers.add(new SuspendsCardModifier(self, Filters.Staging_Areas, new NoOpponentCondition(game, self.getOwner(), each -> new OccupiesCondition(each, Filters.battleground_system))));
         return modifiers;
     }
 }

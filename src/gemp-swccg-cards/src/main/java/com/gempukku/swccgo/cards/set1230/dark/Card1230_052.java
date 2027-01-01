@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_052 extends AbstractUsedInterrupt {
     public Card1230_052() {
-        super(Side.DARK, 2, Title.Wounded_Wookiee, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_052(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, Title.Wounded_Wookiee, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("When blaster fire from the barge's gun hit Chewie's skiff, his leg was injured by shrapnel. This setback distracted the Rebels, causing them to momentarily lose their advantage.");
         setGameText("If opponent's character was just hit during battle, add one destiny to your total power (two if character was a Wookiee); take cards drawn this way into hand. OR If you just lost X Force to a Force drain, draw up to X cards from Reserve Deck.");

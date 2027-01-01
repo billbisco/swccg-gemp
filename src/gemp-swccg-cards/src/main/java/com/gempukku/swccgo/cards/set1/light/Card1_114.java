@@ -35,7 +35,7 @@ public class Card1_114 extends AbstractLostInterrupt {
     public Card1_114() {
         super(Side.LIGHT, 3, Title.Thank_The_Maker, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Reference to 'One Who Creates,' used by droids in an almost religious way. C-3PO used phrase upon getting a much-needed cleansing oil bath.");
-        setGameText("Use 1 Force during opponent's control phase if you have a droid on the table and were drained of at least 5 Force. Draw destiny. That number of cards are randomly selected and retrieved from your Lost Pile.");
+        setGameText("Use 1 Force during opponent's control phase if you have a droid on table and were drained of at least 5 Force. Draw destiny. That number of cards are randomly selected and retrieved from your Lost Pile.");
     }
 
     @Override

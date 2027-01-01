@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -41,7 +42,7 @@ public class IgnoresObjectiveRestrictionsWhenForceDrainingAtLocationModifier ext
 
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
-        if (gameState.getDarkPlayer().equals(_playerId))
+        if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark side ignores objective restrictions when Force draining";
         else
             return "Light side ignores objective restrictions when Force draining";

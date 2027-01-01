@@ -334,7 +334,7 @@ public class Card_2_003_Tests {
         scn.DSPass(); //Optional responses
         scn.LSPass();
 
-        assertTrue(scn.AwaitingLSBattleDamagePayment());
+        assertTrue(scn.LSDecisionAvailable("Choose a card from battle to forfeit"));
         assertEquals(Zone.LOST_PILE, c3p0.getZone());
     }
 

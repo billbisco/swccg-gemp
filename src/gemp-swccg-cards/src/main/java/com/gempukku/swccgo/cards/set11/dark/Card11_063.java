@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set11.dark;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
@@ -70,6 +72,16 @@ public class Card11_063 extends AbstractAlien {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ModifyPowerUntilEndOfTurnEffect(action, targetedCard, -3));
+                                            action.appendEffect(
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            // Achievements only: Sebulba made an opponent's character power -3.
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "sebulba-power", targetedCard);
+                                                        }
+                                                    });
                                         }
                                     }
                             );

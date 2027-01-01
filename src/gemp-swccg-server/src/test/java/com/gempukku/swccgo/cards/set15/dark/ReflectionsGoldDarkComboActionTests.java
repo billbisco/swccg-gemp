@@ -327,7 +327,7 @@ public class ReflectionsGoldDarkComboActionTests {
         var card = scn.GetDSCard("card"); var original = scn.GetDSCard("original");
         var vane = scn.GetDSCard("vane");
         scn.StartGame(); scn.MoveCardsToDSHand(card, original);
-        scn.MoveCardsToDSSideOfTable(vane); scn.AttachCardsTo(vane, scn.GetLSCard("luke"));
+        scn.MoveCardsToDSSideOfTable(vane); scn.StackCardsOn(vane, scn.GetLSCard("luke"));
         scn.SkipToDSTurn(Phase.CONTROL); scn.EnsureDSForcePile(3);
         assertTrue(scn.DSCardPlayAvailable(original, "Make character on Weather Vane lost"));
         assertFalse(scn.DSCardPlayAvailable(card, "Make character on Weather Vane lost"));

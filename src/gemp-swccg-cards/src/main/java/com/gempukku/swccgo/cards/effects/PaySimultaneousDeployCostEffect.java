@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.ReactActionOption;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.SubAction;
+import com.gempukku.swccgo.logic.effects.OneOtherPlayerUsesForceEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
@@ -60,7 +61,6 @@ public class PaySimultaneousDeployCostEffect extends AbstractSubActionEffect {
     @Override
     protected SubAction getSubAction(final SwccgGame game) {
         String playerId = _cardToDeploy.getOwner();
-        String opponent = game.getOpponent(playerId);
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -76,7 +76,10 @@ public class PaySimultaneousDeployCostEffect extends AbstractSubActionEffect {
 
         // Have opponent use Force first, so Beggar won't see those Force as available for use.
         if (deployCostForOpponent > 0) {
-            subAction.appendEffect(new UseForceEffect(subAction, opponent, deployCostForOpponent));
+            if (gameState.getSeatsInPlay() != null)
+                subAction.appendEffect(new OneOtherPlayerUsesForceEffect(subAction, playerId, deployCostForOpponent, deployCostForPlayer));
+            else
+                subAction.appendEffect(new UseForceEffect(subAction, game.getOpponent(playerId), deployCostForOpponent));
         }
 
         if (deployCostForPlayer > 0) {

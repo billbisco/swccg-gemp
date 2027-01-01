@@ -28,7 +28,12 @@ import java.util.List;
 /** Legacy Block 5 Yoda, Senior Council Member (V), printing 57. */
 public class Card1250_057 extends AbstractJediMaster {
     public Card1250_057() {
-        super(Side.LIGHT, 1, 4, 3, 7, 7, "Yoda, Senior Council Member", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1250_057(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 1, 4, 3, 7, 7, "Yoda, Senior Council Member", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Senior Jedi Council member. Responsible for the early training of Obi-Wan Kenobi. When Qui-Gon brought Anakin before the Council, Yoda voted not to train the boy.");
         setGameText("Deploys only to [Episode I] sites. While at Jedi Council Chamber, immune to attrition, Jedi are deploy -2 here, and (unless a Dark Jedi here) other Jedi may treat \"Jedi Council Chamber\" in their game text as \"[Episode I] battleground sites.\"");

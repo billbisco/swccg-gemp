@@ -40,8 +40,8 @@ public class PreventDestinyFromBeingCanceledEffect extends AbstractSuccessfulEff
                 drawDestinyEffect.setPlayerMayNotCancelDestiny(_playerId);
             }
             else {
-                drawDestinyEffect.setPlayerMayNotCancelDestiny(game.getDarkPlayer());
-                drawDestinyEffect.setPlayerMayNotCancelDestiny(game.getLightPlayer());
+                for (String player : game.getGameState().getSeatedPlayers())
+                    drawDestinyEffect.setPlayerMayNotCancelDestiny(player);
             }
         }
     }

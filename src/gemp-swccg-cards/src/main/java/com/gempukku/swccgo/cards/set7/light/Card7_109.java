@@ -35,8 +35,8 @@ import java.util.Map;
 public class Card7_109 extends AbstractUsedInterrupt {
     public Card7_109() {
         super(Side.LIGHT, 4, "Trooper Sabacc", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLore("Troopers stationed at various outposts play this sabacc variant to pass the time between assignments.");
-        setGameText("Requirements: A gambler or trooper at a site. Wild cards: (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.");
+        setLore("Troopers stationed at various outposts play this sabacc variant to pass the time between duty assignments.");
+        setGameText("Requirements: A gambler or trooper at a site. Wild cards (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

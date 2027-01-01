@@ -99,7 +99,7 @@ public class Achievement_not_bad_for_a_little_furball_Tests {
         assertEquals("Not Bad For A Little Furball", row.name());
         assertEquals("Your Ewok Log Jam, Ewok And Roll or Ewok Catapult crashes or loses an opponent's vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

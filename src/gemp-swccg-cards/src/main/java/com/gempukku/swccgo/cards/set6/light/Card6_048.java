@@ -28,7 +28,7 @@ import java.util.List;
 public class Card6_048 extends AbstractCreature {
     public Card6_048() {
         super(Side.LIGHT, 4, 2, 3, 4, 0, "Worrt", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
-        setLore("Large, froglike creature often used by Jawas and other Tatooine denizens as guards. Keeps raiding parties and other unwelcomed guests at bay.");
+        setLore("Large, froglike creature often used by Jawas and other Tatooine denizens as guards. Keeps raiding parties and other unwelcome guests at bay.");
         setGameText("Habitat: planet sites (except Hoth). Does not attack your characters. When at a Tatooine site, prevents opponent's characters present from using their landspeed.");
         addModelType(ModelType.GUARD);
         addIcons(Icon.JABBAS_PALACE);

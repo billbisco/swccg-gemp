@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1240_073 extends AbstractAlien {
     public Card1240_073() {
-        super(Side.LIGHT, 2, 2, 2, 2, 4, "Rayc Ryjerd", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1240_073(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 2, 2, 2, 2, 4, "Rayc Ryjerd", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("An 'honest' smuggler. Working for Jabba to pay off debts for his ship. Rycar's son. Even more of an idiot.");
         setGameText("[Pilot] 3. Twice per game, may ▲ one Big One, Kessel Run, or Rycar's Run. Once per game, may double the value of X for Kessel Run or Rycar's Run. Rayc is a matching pilot for any freighter or yacht.");

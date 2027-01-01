@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards;
 
-
+import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Keyword;
@@ -17,17 +18,19 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.AbstractGameTextAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
-import com.gempukku.swccgo.logic.effects.LoseCardsFromTableSimultaneouslyEffect;
-import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysAndMovesLikeUndercoverSpyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -81,7 +84,7 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
     protected abstract Filter getEligibleSeekerTargetFilter(SwccgGame game, PhysicalCard self);
 
     private Filter getFullEligibleTargetFilter(SwccgGame game, PhysicalCard self) {
-        return Filters.and(getEligibleSeekerTargetFilter(game, self), Filters.presentWith(self),
+        return Filters.and(getEligibleSeekerTargetFilter(game, self), getTargetProximityFilter(self),
                 Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
     }
 
@@ -91,7 +94,7 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
 
     private Set<String> getIgnoreList(PhysicalCard self) {
         WhileInPlayData data = self.getWhileInPlayData();
-        if (data == null) {
+        if (data == null || data.getTextValues() == null) {
             return new HashSet<String>();
         }
         return data.getTextValues();
@@ -101,6 +104,10 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         if (self.getWhileInPlayData() == null) {
             self.setWhileInPlayData(new WhileInPlayData(new HashSet<String>()));
         }
+    }
+
+    private boolean hasChosenCharacter(PhysicalCard self) {
+        return self.getWhileInPlayData() != null && self.getWhileInPlayData().getBooleanValue();
     }
 
     private void clearIgnoreList(PhysicalCard self) {
@@ -116,7 +123,7 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         if (ignoreList.isEmpty()) {
             return;
         }
-        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, Filters.presentWith(self));
+        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, getTargetProximityFilter(self));
         Set<String> presentIds = new HashSet<String>();
         for (PhysicalCard card : presentWithSeeker) {
             presentIds.add(String.valueOf(card.getCardId()));
@@ -139,59 +146,81 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        if (hasChosenCharacter(self)) {
+            return null;
+        }
         maintainIgnoreList(game, self);
 
         if (!TriggerConditions.isTableChanged(game, effectResult)) {
             return null;
         }
 
-        String playerId = self.getOwner();
-        List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
-        Filter nonIgnored = getNonIgnoredEligibleTargetFilter(game, self);
+        final String playerId = self.getOwner();
+        final Filter nonIgnored = getNonIgnoredEligibleTargetFilter(game, self);
 
-        // Required after fires before optional after, so Ignore all must be a required alternative
-        // to make-lost. Otherwise the seeker always makes a character lost first.
-        if (mayIgnoreTargets(game, self) && GameConditions.canSpot(game, self, nonIgnored)) {
-            final RequiredGameTextTriggerAction ignoreAction = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
-            ignoreAction.setSingletonTrigger(true);
-            ignoreAction.setText("Ignore all potential targets");
-            ignoreAction.setActionMsg("Ignore all potential targets for " + GameUtils.getCardLink(self));
-            ignoreAction.appendEffect(
-                    new PassthruEffect(ignoreAction) {
-                        @Override
-                        protected void doPlayEffect(SwccgGame game) {
-                            Collection<PhysicalCard> targets = Filters.filterActive(game, self, getFullEligibleTargetFilter(game, self));
-                            ensureIgnoreList(self);
-                            Set<String> ignoreList = getIgnoreList(self);
-                            for (PhysicalCard target : targets) {
-                                ignoreList.add(String.valueOf(target.getCardId()));
+        if (!GameConditions.canSpot(game, self, nonIgnored)) {
+            return null;
+        }
+
+        final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+        action.setSingletonTrigger(true);
+        action.setText("Make a character lost");
+        if (mayIgnoreTargets(game, self)) {
+            // The Seeker's owner decides, even though the player whose turn it is orders the automatic actions.
+            action.setText("Make a character lost or ignore all potential targets");
+            action.appendEffect(
+                    new PlayoutDecisionEffect(action, playerId,
+                            new YesNoDecision("Have " + GameUtils.getCardLink(self) + " ignore all potential targets?") {
+                                @Override
+                                protected void yes() {
+                                    game.getGameState().sendMessage(GameUtils.getCardLink(self) + " ignores all potential targets");
+                                    ignoreAllTargets(game, self);
+                                }
+                                @Override
+                                protected void no() {
+                                    action.appendEffect(
+                                            getMakeCharacterLostEffect(action, playerId, self, nonIgnored));
+                                }
                             }
-                        }
-                    }
+                    )
             );
-            actions.add(ignoreAction);
         }
-
-        Filter loseFilter = mayIgnoreTargets(game, self) ? nonIgnored : getFullEligibleTargetFilter(game, self);
-        if (GameConditions.canSpot(game, self, loseFilter)) {
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setSingletonTrigger(true);
-            action.setText("Make a character lost");
+        else {
             action.appendTargeting(
-                    new ChooseCardOnTableEffect(action, playerId, "Choose character to make lost", loseFilter) {
-                        @Override
-                        protected void cardSelected(final PhysicalCard character) {
-                            action.addAnimationGroup(character);
-                            action.setActionMsg("Make " + GameUtils.getCardLink(character) + " lost");
-                            action.appendEffect(
-                                    new LoseCardsFromTableEffect(action, Arrays.asList(character, self), true));
-                        }
-                    }
-            );
-            actions.add(action);
+                    getMakeCharacterLostEffect(action, playerId, self, nonIgnored));
         }
+        return Collections.singletonList(action);
+    }
 
-        return actions.isEmpty() ? null : actions;
+    private void ignoreAllTargets(SwccgGame game, PhysicalCard self) {
+        ensureIgnoreList(self);
+        for (PhysicalCard target : Filters.filterActive(game, self, getFullEligibleTargetFilter(game, self))) {
+            getIgnoreList(self).add(String.valueOf(target.getCardId()));
+        }
+    }
+
+    /**
+     * Gets the effect in which the Seeker's owner chooses a character that is lost along with the Seeker.
+     */
+    private ChooseCardOnTableEffect getMakeCharacterLostEffect(final AbstractGameTextAction action, String playerId, final PhysicalCard self, Filter targetFilter) {
+        return new ChooseCardOnTableEffect(action, playerId, "Choose character to make lost", targetFilter) {
+            @Override
+            protected void cardSelected(final PhysicalCard character) {
+                // The character may reach the Lost Pile before the Seeker does; the Seeker takes only one.
+                self.setWhileInPlayData(new WhileInPlayData(true));
+                action.addAnimationGroup(character);
+                action.setActionMsg("Make " + GameUtils.getCardLink(character) + " lost");
+                action.appendEffect(
+                        new LoseCardsFromTableEffect(action, Arrays.asList(character, self), true));
+                action.appendEffect(
+                        new PassthruEffect(action) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                self.setWhileInPlayData(null);
+                            }
+                        });
+            }
+        };
     }
 
     @Override
@@ -212,17 +241,43 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         action.setActionMsg("Stop ignoring potential targets for " + GameUtils.getCardLink(self));
         // Targeting runs when the action is taken, so make-lost is immediate (does not wait for table-changed).
         action.appendTargeting(
-                new ChooseCardOnTableEffect(action, playerId, "Choose character to make lost", filter) {
-                    @Override
-                    protected void cardSelected(final PhysicalCard character) {
-                        clearIgnoreList(self);
-                        action.addAnimationGroup(character);
-                        action.setActionMsg("Make " + GameUtils.getCardLink(character) + " lost");
-                        action.appendEffect(
-                                new LoseCardsFromTableSimultaneouslyEffect(action, Arrays.asList(character, self), true, true));
-                    }
-                }
-        );
+                getMakeCharacterLostEffect(action, playerId, self, filter));
         return Collections.singletonList(action);
+    }
+
+    /**
+     * Gets the filter for where the Seeker finds its targets: present with it. The printed (1995) seekers find them at
+     * the same location (docs/legacy-versions.md "Text states").
+     */
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
+        return Filters.presentWith(self);
+    }
+
+    /**
+     * Whether the Seeker moves during its owner's control phase, as printed in 1995, instead of like an undercover spy
+     * (docs/legacy-versions.md "Text states").
+     */
+    protected boolean movesDuringYourControlPhase() {
+        return false;
+    }
+
+    @Override
+    public Action getMoveUsingLandspeedAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean asReact, boolean asMoveAway, boolean skipPhaseCheck, boolean asAdditionalMove, Integer landspeedOverride, Filter moveTargetFilter) {
+        if (movesDuringYourControlPhase() && !asReact && !asMoveAway && !skipPhaseCheck) {
+            if (!GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())) {
+                return null;
+            }
+            skipPhaseCheck = true;
+        }
+        return super.getMoveUsingLandspeedAction(playerId, game, self, forFree, changeInCost, asReact, asMoveAway, skipPhaseCheck, asAdditionalMove, landspeedOverride, moveTargetFilter);
+    }
+
+    @Override
+    protected boolean checkUnlimitedMoveRequirements(String playerId, SwccgGame game, PhysicalCard self, boolean skipMovePhaseCheck) {
+        if (movesDuringYourControlPhase() && !skipMovePhaseCheck) {
+            return GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())
+                    && super.checkUnlimitedMoveRequirements(playerId, game, self, true);
+        }
+        return super.checkUnlimitedMoveRequirements(playerId, game, self, skipMovePhaseCheck);
     }
 }

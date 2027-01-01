@@ -40,7 +40,7 @@ public class Card1200_003 extends AbstractDefensiveShield {
         modifiers.add(new MayNotPlayModifier(self, Filters.Id_Just_As_Soon_Kiss_A_Wookiee));
         modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
-                new HalfPrintedDeployCostRoundedUpEvaluator()));
+                new HalfPrintedDeployCostRoundedUpEvaluator()).alsoWhenFreeByOwnGameText());
         modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
                 new OneIfDeploysForZeroForceEvaluator()));

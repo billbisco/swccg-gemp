@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1281.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.Agenda;
@@ -43,7 +44,7 @@ public class Card1281_030 extends AbstractRepublic {
         setPolitics(3);
         setLore("Although Finis Valorum maintains the Galactic Senate's ultimate title, his real power is mired by endless bureaucracy, petty corruption, and incessant plotting.");
         setGameText("Agenda: order. May be targeted by Might Of The Republic. Your characters with politics (except Wedge and senators) are deploy -1 (and gain [Republic]) here. During your turn, may use 1 Force to ▲ a card with 'governor,' 'political,' or 'Valorum' in lore.");
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 
     private static Filter yourCharactersWithPolitics(String playerId) {
@@ -74,12 +75,15 @@ public class Card1281_030 extends AbstractRepublic {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__SUPREME_CHANCELLOR_VALORUM_V__TAKE_CARD;
 
         // Check condition(s)
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Take card into hand from Reserve Deck");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.setActionMsg("Take a card with 'governor,' 'political,' or 'Valorum' in lore into hand from Reserve Deck");
             // Pay cost(s)
             action.appendCost(

@@ -181,6 +181,8 @@ abstract class TakeCardsIntoHandFromPileEffect extends AbstractSubActionEffect i
         }
 
         final SubAction subAction = new SubAction(_action);
+        if (_cardsToTakeIntoHand == null && !LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _zone, _cardPileOwner))
+            return subAction;
 
         // 1) Trigger is "about to remove just-lost card from Lost Pile" if for just-lost cards.
         // When responding to the trigger, the preventEffectOnCard method can be called to prevent specified cards from being returned to hand.
@@ -246,6 +248,7 @@ abstract class TakeCardsIntoHandFromPileEffect extends AbstractSubActionEffect i
                                         // Only callback with the cards still in the player's hand
                                         cardsTakenIntoHand(Filters.filter(_cardsTakenIntoHand, game, Filters.inHand(_playerId)));
                                         if (_cardsToTakeIntoHand == null && _cardsTakenIntoHand.isEmpty()) LegacySearchNotFound.tookNothingIntoHand(subAction, _playerId, _zone, _cardPileOwner, _minimum, _maximum, _topmost, _filters, _hidden);
+                                        if (_cardsToTakeIntoHand == null) LegacySearchNotFound.searchFinished(game, subAction, _playerId, _zone, _cardPileOwner);
                                     }
                                 }
                         );
@@ -265,6 +268,8 @@ abstract class TakeCardsIntoHandFromPileEffect extends AbstractSubActionEffect i
             protected void cardsSelected(final SwccgGame game, Collection<PhysicalCard> cards) {
                 if (!cards.isEmpty()) {
                     final PhysicalCard card = cards.iterator().next();
+                    // Counted before the card changes zones (a filter for the specific card no longer accepts it in hand)
+                    final int numToIncrement = _filters.acceptsCount(game, card);
                     String cardInfo = _hidden ? "a card" : GameUtils.getCardLink(card);
                     String msgText = _playerId + " takes " + cardInfo + " into hand from " + (_playerId.equals(_cardPileOwner) ? "" : (_cardPileOwner + "'s ")) + _zone.getHumanReadable();
                     subAction.insertEffect(
@@ -273,7 +278,7 @@ abstract class TakeCardsIntoHandFromPileEffect extends AbstractSubActionEffect i
                                 protected void afterCardTakenIntoHand() {
                                     _cardsTakenIntoHand.add(card);
                                     // Increment by acceptsCount since squadrons can count as more than one based on filter
-                                    _numTakenIntoHand += _filters.acceptsCount(game, card);
+                                    _numTakenIntoHand += numToIncrement;
                                     if (_numTakenIntoHand < _that._maximum
                                             && _that.isPlayableInFull(game)) {
                                         subAction.insertEffect(

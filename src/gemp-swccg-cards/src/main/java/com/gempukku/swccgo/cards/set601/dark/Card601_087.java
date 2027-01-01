@@ -45,8 +45,8 @@ import java.util.List;
  * Set: Block 4
  * Type: Objective
  * Title: Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe (V)
- * Text: the Virtual Cards Master List (2013-04-27, PC-E2), the latest version. The older versions are 2240_58 (sheet) and
- * 2240_1058 (AR 2.0, PC-E1).
+ * Text: the Virtual Cards Master List (2013-04-27, PC-E3), the latest version. The older versions are 2240_58 (sheet),
+ * 2240_1058 (AR 2.0, PC-E1) and 2240_3058 (PC card image, PC-E2).
  */
 public class Card601_087 extends AbstractObjective {
     public Card601_087() {
@@ -94,7 +94,7 @@ public class Card601_087 extends AbstractObjective {
         return action;
     }
 
-    /** The Virtual Cards Master List (PC-E2) names this card; no card of this title exists, so the optional deploy finds nothing. */
+    /** The Virtual Cards Master List (PC-E3) names this card; no card of this title exists, so the optional deploy finds nothing. */
     public static final String YOUR_SPIES_HAVE_LOCATED_A_JEDI = "Your Spies Have Located A Jedi?";
 
     /** Title of the card the objective "may also deploy" (the older versions name If The Trace Was Correct). */
@@ -139,7 +139,7 @@ public class Card601_087 extends AbstractObjective {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.or(Filters.Galen, Filters.Vader), Filters.at(Filters.battleground_site)))
-                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.at(Filters.battleground_site)))) {
+                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.presentAt(Filters.battleground_site)))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
@@ -190,9 +190,9 @@ public class Card601_087 extends AbstractObjective {
                 if (hitCharacter != null && !Filters.onTable.accepts(game, hitCharacter)) {
                     // Already left table (lost by the hit-outside-battle rule resolved first).
                     PhysicalCard objective = game.findCardByPermanentId(permCardIdSelf);
-                    game.getGameState().sendMessage(GameUtils.getCardLink(objective) + " makes " + game.getOpponent(objective.getOwner())
+                    game.getGameState().sendMessage(GameUtils.getCardLink(objective) + " makes " + game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter)
                             + " lose 2 Force because " + GameUtils.getCardLink(hitCharacter) + ", hit by Galen's Lightsaber or Vader's Lightsaber, left table");
-                    action.appendEffect(new LoseForceTargetingCardEffect(action, game.getOpponent(objective.getOwner()), 2, hitCharacter));
+                    action.appendEffect(new LoseForceTargetingCardEffect(action, game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter), 2, hitCharacter));
                     return;
                 }
                 action.appendEffect(new AddUntilEndOfTurnActionProxyEffect(action, new AbstractActionProxy() {
@@ -213,7 +213,7 @@ public class Card601_087 extends AbstractObjective {
                             action1.setSingletonTrigger(true);
                             action1.setText("Lose 2 Force");
                             action1.setActionMsg("Lose 2 Force whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table");
-                            action1.appendEffect(new LoseForceTargetingCardEffect(action1, game.getOpponent(objective.getOwner()), 2, hitCharacter));
+                            action1.appendEffect(new LoseForceTargetingCardEffect(action1, game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter), 2, hitCharacter));
                             actions1.add(action1);
                         }
                         return actions1;

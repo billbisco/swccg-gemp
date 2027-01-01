@@ -96,6 +96,7 @@ public class Card_1274_018_Tests {
             add(Icon.GRABBER);
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.CLOUD_CITY);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Control));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_4, card.getExpansionSet());

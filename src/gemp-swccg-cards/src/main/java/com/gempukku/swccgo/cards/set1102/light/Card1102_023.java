@@ -38,7 +38,7 @@ public class Card1102_023 extends AbstractNormalEffect {
     public Card1102_023() {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Special_Modifications, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Han's 'special modifications' for the Millennium Falcon included security mechanisms, deflector shields, hull plating, faster hyperdrive and enhanced weapons.");
+        setLore("Han's 'special modifications' for Millennium Falcon included security mechanisms, deflector shields, hull plating, faster hyperdrive and enhanced weapons.");
         setGameText("Deploy on table. Your starships about to be lost during the weapons segment of battle remain in play instead. May place this Effect in Lost Pile to make your starship immune to attrition for remainder of turn.");
     }
 
@@ -76,7 +76,7 @@ public class Card1102_023 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
-        if (TriggerConditions.isAboutToBeLost(game, effectResult, Filters.and(Filters.your(self), Filters.starship, Filters.participatingInBattle))
+        if (TriggerConditions.isAboutToBeLost(game, effectResult, Filters.and(Filters.your(self), Filters.starship))
                 && GameConditions.isDuringBattle(game)
                 && !game.getGameState().getBattleState().isReachedPowerSegment()) {
             final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;

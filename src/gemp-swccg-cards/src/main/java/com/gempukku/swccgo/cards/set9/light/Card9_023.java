@@ -40,7 +40,7 @@ public class Card9_023 extends AbstractRebel {
     public Card9_023() {
         super(Side.LIGHT, 3, 2, 2, 2, 4, Title.Telsij, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
         setLore("One of only four attackers who survived the raid on the Imperial Academy at Carida. Gray Squadron pilot.");
-        setGameText("Adds 2 to power of anything he pilots. When at a system, sector or docking bay, once during each of your deploy phases, subtracts 2 from deploy cost of your unique (•) Y-wing deploying there.");
+        setGameText("Adds 2 to power of anything he pilots. When at a system, sector or docking bay, once during each of your deploy phases, subtracts 2 from deploy cost of your unique (•) Y-wing deploying here.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
         addKeywords(Keyword.GRAY_SQUADRON);
     }

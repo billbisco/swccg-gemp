@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -40,7 +41,7 @@ public class Card4_146 extends AbstractLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canAddBattleDestinyDraws(game, self)) {
-            if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.defendingBattle, Filters.alone))) {
+            if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(getBountyHunterFilter(self), Filters.defendingBattle, Filters.alone))) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Add one battle destiny");
@@ -76,5 +77,12 @@ public class Card4_146 extends AbstractLostInterrupt {
             }
         }
         return actions;
+    }
+
+    /**
+     * Gets the filter for the bounty hunter that must be defending the battle alone.
+     */
+    protected Filter getBountyHunterFilter(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.bounty_hunter);
     }
 }

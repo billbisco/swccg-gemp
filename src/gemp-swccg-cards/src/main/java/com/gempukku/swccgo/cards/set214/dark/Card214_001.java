@@ -164,6 +164,7 @@ public class Card214_001 extends AbstractUsedOrLostInterrupt {
             if (GameConditions.canTarget(game, self, 4, targetingReason, characterFilter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+                action.setText("Make opponent's character lost");
                 action.setActionMsg("Make opponent lose a character");
                 // Choose target(s)
                 action.appendTargeting(

@@ -48,7 +48,7 @@ public class Card_1240_110_Tests {
         assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.STARSHIP)));
         scn.BlueprintModelTypeCheck(bp, new ArrayList<>(List.of(ModelType.MODIFIED_LIGHT_FREIGHTER)));
-        scn.BlueprintKeywordCheck(bp, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.TRANSPORT_SHIP)));
         scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.STARSHIP, Icon.ENDOR, Icon.INDEPENDENT,
                 Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.LEGACY_BLOCK_4)));
     }

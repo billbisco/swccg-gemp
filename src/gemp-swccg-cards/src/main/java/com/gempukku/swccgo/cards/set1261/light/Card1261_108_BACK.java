@@ -41,7 +41,7 @@ public class Card1261_108_BACK extends AbstractObjective {
         Persona trainedPersona = Card1261_108.targetsLeia(game, self) ? Persona.LEIA : Persona.LUKE;
         boolean crossed = TriggerConditions.isTableChanged(game, result)
                 && game.getModifiersQuerying().isCrossedOver(game.getGameState(), trainedPersona);
-        if (!crossed && !TriggerConditions.justPlacedOutOfPlayFromTable(game, result, Filters.and(Filters.your(self), apprentice))) return List.of();
+        if (!crossed && !TriggerConditions.justPlacedOutOfPlay(game, result, Filters.and(Filters.your(self), apprentice))) return List.of();
         var action = new RequiredGameTextTriggerAction(self, sourceId);
         action.setText("Place out of play");
         action.appendEffect(new PlaceCardOutOfPlayFromTableEffect(action, self));

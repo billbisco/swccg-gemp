@@ -30,6 +30,7 @@ import com.gempukku.swccgo.logic.modifiers.PilotCapacityModifier;
 import com.gempukku.swccgo.logic.modifiers.RemovePermanentPilotsModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -43,7 +44,7 @@ import java.util.List;
 public class Card2_032 extends AbstractNormalEffect {
     public Card2_032() {
         super(Side.LIGHT, 4, PlayCardZoneOption.ATTACHED, "Eject! Eject!", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
-        setLore("The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.");
+        setLore("The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.");
         setGameText("Use 1 Force to target a starfighter having one or more permanent pilots. Draw destiny. If destiny > 2, deploy on starfighter to remove all permanent pilots (otherwise, Effect is lost). May add one pilot for each permanent pilot removed. (Immune to Alter.)");
         addIcons(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Alter);
@@ -93,6 +94,10 @@ public class Card2_032 extends AbstractNormalEffect {
                                 gameState.sendMessage("Result: Succeeded");
                                 final int numPermanentPilots = game.getModifiersQuerying().getPermanentPilotsAboard(game.getGameState(), starship).size();
                                 self.setWhileInPlayData(new WhileInPlayData((float) numPermanentPilots));
+                                // Report only (achievements): this Effect just removed the starfighter's permanent pilots.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "permanent-pilots-removed", starship);
                             }
                             else {
                                 gameState.sendMessage("Result: Failed");
@@ -120,9 +125,14 @@ public class Card2_032 extends AbstractNormalEffect {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
                 PhysicalCard self = gameState.findCardByPermanentId(permCardId);
-                return self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : 0;
+                return self.getWhileInPlayData() != null ? getPilotCapacityAdded(self.getWhileInPlayData().getFloatValue()) : 0;
             }
         }));
         return modifiers;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected float getPilotCapacityAdded(float permanentPilotsRemoved) {
+        return permanentPilotsRemoved;
     }
 }

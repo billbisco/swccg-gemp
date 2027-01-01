@@ -173,6 +173,31 @@ public interface ModifiersState {
     void targetedByPermanentWeapon(PhysicalCard target, SwccgBuiltInCardBlueprint permanentWeapon);
 
     /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card.
+     *
+     * @param playerId the player
+     * @return the number of such searches by the player this turn, including this one
+     */
+    int reserveDeckSearched(String playerId);
+
+    /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card without using or losing
+     * Force as a cost of the action.
+     *
+     * @param playerId the player
+     */
+    void reserveDeckSearchedForFree(String playerId);
+
+    /**
+     * Gets the number of times this game that the player searched own Reserve Deck to take a card into hand or deploy a
+     * card without using or losing Force as a cost of the action.
+     *
+     * @param playerId the player
+     * @return the number of searches
+     */
+    int getReserveDeckSearchesForFree(String playerId);
+
+    /**
      * Records that a Force drain was initiated (or that something was done "instead of Force draining") at the specified
      * location.
      *
@@ -565,6 +590,13 @@ public interface ModifiersState {
     List<Modifier> getPersistentModifiersAffectingCard(GameState gameState, PhysicalCard card);
 
     List<Modifier> getModifiers(GameState gameState, ModifierType modifierType);
+
+    /**
+     * Gets the modifiers of a type that apply to what is being calculated. Use this for modifiers that affect no card but
+     * check a weapon, target or starship themselves: a copy of a card that does not apply here must not count as the copy
+     * that keeps another one from adding up.
+     */
+    List<Modifier> getModifiers(GameState gameState, ModifierType modifierType, java.util.function.Predicate<Modifier> applies);
 
     List<Modifier> getModifiersAffectingCard(GameState gameState, ModifierType modifierType, PhysicalCard card);
 

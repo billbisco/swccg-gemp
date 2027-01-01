@@ -57,6 +57,7 @@ public class Card211_024 extends AbstractCapitalStarship {
                 && GameConditions.isInBattle(game, self)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 Force");
             // Perform result(s)
             action.appendEffect(

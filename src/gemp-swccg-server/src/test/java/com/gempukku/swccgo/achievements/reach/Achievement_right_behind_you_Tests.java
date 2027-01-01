@@ -22,7 +22,7 @@ public class Achievement_right_behind_you_Tests {
         assertEquals("Right Behind You", row.name());
         assertEquals("An opponent's Tallon Roll is successful against you.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

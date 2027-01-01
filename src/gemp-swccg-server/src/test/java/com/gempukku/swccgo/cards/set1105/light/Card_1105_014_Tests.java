@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -26,7 +27,7 @@ public class Card_1105_014_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("disintegrations", "1105_14");
-                    put("leia", "1_17");
+                    put("leia", "1_17"); put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
@@ -110,5 +111,49 @@ public class Card_1105_014_Tests {
         }
         assertTrue(leia.getZone() == Zone.OUT_OF_PLAY || leia.getZone() == Zone.LOST_PILE
                 || leia.getZone() == Zone.TOP_OF_LOST_PILE);
+    }
+
+    @Test
+    public void NoDisintegrationsPlacesOnlyOneRebelOutOfPlayEachTurn() {
+        var scn = GetScenario();
+        var leia = scn.GetLSCard("leia");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("disintegrations"));
+        scn.MoveCardsToLocation(site, leia, luke, scn.GetDSCard("vader"), scn.GetDSCard("stormtrooper"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.PrepareDSDestiny(6);
+        scn.PrepareLSDestiny(0);
+        scn.DSInitiateBattle(site);
+        scn.SkipToDamageSegment(true);
+        scn.PassDamageSegmentActions();
+        scn.LSChooseCard(leia);
+        assertTrue(PassUntilOffered(scn));
+        scn.LSChooseAction("out of play");
+        scn.PassAllResponses();
+        scn.LSChooseCard(leia);
+        scn.PassAllResponses();
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        assertInZone(Zone.OUT_OF_PLAY, leia);
+        scn.LSChooseCard(luke);
+        assertFalse(PassUntilOffered(scn));
+        assertInZone(Zone.LOST_PILE, luke);
+    }
+
+    /** Passes for both players until Light Side is offered No Disintegrations! or the battle damage payment goes on. */
+    private boolean PassUntilOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 10 && scn.IsActiveBattle(); i++) {
+            if (scn.DSAnyDecisionsAvailable()) {
+                scn.DSPass();
+            } else if (scn.LSDecisionAvailable("Optional responses")) {
+                if (scn.LSActionAvailable("out of play")) return true;
+                scn.LSPass();
+            } else {
+                return false;
+            }
+        }
+        return false;
     }
 }

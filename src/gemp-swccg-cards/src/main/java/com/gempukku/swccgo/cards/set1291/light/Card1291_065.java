@@ -72,7 +72,7 @@ public class Card1291_065 extends AbstractMission {
         }
         if (!GameConditions.hasStackedCards(game, self)
                 && GameConditions.controls(game, playerId, 3, muunilinst)
-                && !GameConditions.controls(game, opponent, muunilinst)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, muunilinst))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
             action.setText("Complete Mission");

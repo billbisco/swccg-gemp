@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -25,12 +26,15 @@ public class Card_1114_024_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("core", "1_125");
                 }},
                 new HashMap<>() {{
                     put("gunner", "1114_24");
                     put("detention", "1_284");
                     put("superlaser", "2_161");
                     put("cpi", "2_130");
+                    put("bay", "1_285");
+                    put("secondGunner", "1114_24");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -141,5 +145,53 @@ public class Card_1114_024_Tests {
         scn.PassAllResponses();
         assertTrue(gunner.getZone() == Zone.USED_PILE || gunner.getZone() == Zone.TOP_OF_USED_PILE);
         assertEquals(Zone.HAND, superlaser.getZone());
+    }
+
+    @Test
+    public void DeathStarGunnerCancelsOnlyOpponentsGameTextOnYourNonDockingBayDeathStarSites() {
+        var scn = GetScenario();
+        var gunner = scn.GetDSCard("gunner");
+        var detention = scn.GetDSCard("detention");
+        var bay = scn.GetDSCard("bay");
+        var compactor = scn.GetLSCard("core");
+        var mods = scn.game().getModifiersQuerying();
+        scn.StartGame();
+        scn.MoveLocationToTable(detention);
+        scn.MoveLocationToTable(bay);
+        scn.MoveLocationToTable(compactor);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), gunner);
+        assertTrue(mods.getCardsMarkingGameTextCanceledForPlayer(scn.gameState(), detention, scn.LS).isEmpty());
+        scn.MoveCardsToLocation(bay, gunner);
+        assertTrue(mods.getCardsMarkingGameTextCanceledForPlayer(scn.gameState(), detention, scn.LS).contains(gunner));
+        assertTrue(mods.getCardsMarkingGameTextCanceledForPlayer(scn.gameState(), detention, scn.DS).isEmpty());
+        assertTrue(mods.getCardsMarkingGameTextCanceledForPlayer(scn.gameState(), bay, scn.LS).isEmpty());
+        assertTrue(mods.getCardsMarkingGameTextCanceledForPlayer(scn.gameState(), compactor, scn.LS).isEmpty());
+        assertFalse(mods.isGameTextCanceled(scn.gameState(), detention));
+    }
+
+    @Test
+    public void DeathStarGunnerAddsCumulativelyOnlyOnDeathStar() {
+        var scn = GetScenario();
+        var detention = scn.GetDSCard("detention");
+        var cpi = scn.GetDSCard("cpi");
+        var second = scn.GetDSCard("secondGunner");
+        scn.StartGame();
+        scn.MoveLocationToTable(detention);
+        scn.MoveCardsToDSSideOfTable(cpi);
+        scn.MoveCardsToLocation(detention, scn.GetDSCard("gunner"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), second);
+        assertEquals(2, scn.game().getModifiersQuerying().getEpicEventCalculationTotal(scn.gameState(), cpi, 0), scn.epsilon);
+        scn.MoveCardsToLocation(detention, second);
+        assertEquals(4, scn.game().getModifiersQuerying().getEpicEventCalculationTotal(scn.gameState(), cpi, 0), scn.epsilon);
+    }
+
+    @Test
+    public void DeathStarGunnerDoesNotTakeSuperlaserAwayFromDeathStar() {
+        var scn = GetScenario();
+        var gunner = scn.GetDSCard("gunner");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), gunner);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(gunner, "Take Superlaser into hand"));
     }
 }

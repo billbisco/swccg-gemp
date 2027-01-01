@@ -84,12 +84,13 @@ public class Card1220_151 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         if (TriggerConditions.cardStatModifiedOrReset(game, effectResult)
-                && effectResult instanceof ResetOrModifyCardAttributeResult) {
+                && effectResult instanceof ResetOrModifyCardAttributeResult
+                && ((ResetOrModifyCardAttributeResult) effectResult).isOfReducedPower()) {
             final PhysicalCard card = ((ResetOrModifyCardAttributeResult) effectResult).getCard();
             if (card != null && Filters.and(Filters.or(Filters.character, Filters.starship)).accepts(game, card)
                     && card.getBlueprint().hasPowerAttribute()) {
                 Float printed = card.getBlueprint().getPower();
-                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) < printed) {
+                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) != printed) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);
                     action.setText("Reset power to printed");
                     action.allowResponses("Reset " + GameUtils.getCardLink(card) + "'s power to printed power",
@@ -134,7 +135,8 @@ public class Card1220_151 extends AbstractUsedInterrupt {
 
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
         cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(Filters.face_down, Filters.at(Filters.location))));
-        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(Filters.face_down, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
+        // Also cards stacked at the side of table, as the Hidden Base indicator is
+        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.face_down));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

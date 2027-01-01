@@ -40,7 +40,7 @@ public class Card8_145 extends AbstractUsedInterrupt {
     public Card8_145() {
         super(Side.DARK, 5, Title.Highspeed_Tactics, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.U);
         setLore("Biker scouts train relentlessly on their speeder bikes to ensure that their speed advantage is a potent weapon. This training includes high-velocity brawling.");
-        setGameText("Target two non-creature vehicles with maneuver (one yours, one opponent's) present at same site. Both players draw destiny, add your vehicle's maneuver to your total. Lowest total loses vehicle. OR You speeder bike piloted by a biker scout adds one battle destiny.");
+        setGameText("Target two non-creature vehicles with maneuver (one yours, one opponent's) present at same site. Both players draw destiny; add your vehicle's maneuver to your total. Lowest total loses vehicle. OR Your speeder bike piloted by a biker scout adds one battle destiny.");
         addIcons(Icon.ENDOR);
     }
 

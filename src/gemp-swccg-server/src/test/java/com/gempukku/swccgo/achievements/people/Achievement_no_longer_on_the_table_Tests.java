@@ -23,7 +23,7 @@ public class Achievement_no_longer_on_the_table_Tests {
         assertEquals("No Longer On The Table", row.name());
         assertEquals("Your character is placed out of play.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

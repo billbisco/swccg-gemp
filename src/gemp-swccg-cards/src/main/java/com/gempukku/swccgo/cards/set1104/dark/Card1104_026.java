@@ -69,7 +69,7 @@ public class Card1104_026 extends AbstractUsedInterrupt {
         GameTextActionId deployId = GameTextActionId.OVS__A_DARK_TIME__DEPLOY_RELATED_LOCATION;
 
         if (TriggerConditions.justDeployed(game, effectResult, opponent, Filters.planet_site)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)) {
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId, true, false)) {
             PhysicalCard cardPlayed = ((PlayCardResult) effectResult).getPlayedCard();
             final Filter relatedLocation = Filters.relatedLocation(cardPlayed);
 
@@ -80,7 +80,7 @@ public class Card1104_026 extends AbstractUsedInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             action.appendEffect(
-                                    new DeployCardFromReserveDeckEffect(action, relatedLocation, true));
+                                    new DeployCardFromReserveDeckEffect(action, Filters.location, relatedLocation, true));
                         }
                     }
             );

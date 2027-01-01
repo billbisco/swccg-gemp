@@ -108,8 +108,8 @@ public class DuelEffect extends AbstractSubActionEffect {
                         DuelState duelState = gameState.getDuelState();
                         // Check if duel can continue
                         if (duelState.canContinue(game)) {
-                            String darkSidePlayer = game.getDarkPlayer();
-                            String lightSidePlayer = game.getLightPlayer();
+                            String darkSidePlayer = duelState.getDarkPlayer();
+                            String lightSidePlayer = duelState.getLightPlayer();
                             duelState.setFinalDuelTotal(darkSidePlayer, modifiersQuerying.getDuelTotal(gameState, darkSidePlayer));
                             duelState.setFinalDuelTotal(lightSidePlayer, modifiersQuerying.getDuelTotal(gameState, lightSidePlayer));
                             duelState.reachedResults();

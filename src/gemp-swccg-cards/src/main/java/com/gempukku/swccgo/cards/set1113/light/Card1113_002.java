@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -35,6 +36,7 @@ public class Card1113_002 extends AbstractDefensiveShield {
         setVirtualSuffix(true);
         setLore("At Cloud City, Luke came face to face with his own destiny. Looking into the abyss, he made his decision.");
         setGameText("Plays on table. Substituted battle destinies do not count against battle destiny limits. If all your battle destinies were canceled (and not redrawn) use 1 for your total battle destiny instead. Once per game, may play a Defensive Shield from under your Starting Effect.");
+        addIcon(Icon.CLOUD_CITY);
     }
 
     @Override

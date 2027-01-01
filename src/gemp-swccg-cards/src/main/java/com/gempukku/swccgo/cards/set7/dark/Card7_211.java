@@ -13,6 +13,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
@@ -65,6 +66,7 @@ public class Card7_211 extends AbstractCreature {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId);
             action.setText("Draw destiny to retrieve Force");
+            action.setAskHint(AskHint.GAIN);
             // Perform result(s)
             action.appendEffect(
                     new DrawDestinyEffect(action, playerId) {

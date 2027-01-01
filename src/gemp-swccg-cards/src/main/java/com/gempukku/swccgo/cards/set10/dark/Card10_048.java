@@ -47,7 +47,7 @@ public class Card10_048 extends AbstractAlien {
         super(Side.DARK, 1, 5, 6, 2, 4, "Snoova", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         setArmor(4);
         setLore("Perhaps the only true Wookiee bounty hunter in the galaxy. Even high ranking members of the Alliance fear him. Favors a vibro-ax for his personal weapon.");
-        setGameText("Deploys -3 to same site as any smuggler or bounty. During your deploy phase, a Vibro-Ax may deploy for free on Snoova from Reserve Deck; reshuffle. When Snoova excludes a target with a Vibro-Ax, he may capture target instead.");
+        setGameText("Deploys -3 to same site as any smuggler or bounty. During your deploy phase, may deploy a Vibro-Ax on Snoova for free from Reserve Deck; reshuffle. If Snoova is about to exclude a target with a Vibro-Ax, he may capture target instead.");
         addIcons(Icon.REFLECTIONS_II, Icon.WARRIOR);
         addKeywords(Keyword.BOUNTY_HUNTER);
         setSpecies(Species.WOOKIEE);

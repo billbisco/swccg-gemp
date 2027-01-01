@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1220.light;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -38,6 +39,7 @@ public class Card1220_105 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Chief Controller at Echo Command. Responsible for communicating orders to the troops. Personally gives firing orders to Ion Cannon Control.");
         setGameText("Adds 2 to power of anything she pilots. [Maintenance] cards may not participate in battle the turn they are deployed and are placed out of play when they leave the table.");
+        addKeyword(Keyword.FEMALE);
         addIcons(Icon.PILOT, Icon.HOTH);
     }
 

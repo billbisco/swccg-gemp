@@ -280,10 +280,6 @@ public class Card_1210_043_Tests {
                 scn.DSChooseSeizeCaptive();
                 continue;
             }
-            if (scn.DSHasCardChoiceAvailable(vader)) {
-                scn.DSChooseCard(vader);
-                continue;
-            }
             if (scn.DSHasCardChoiceAvailable(luke)) {
                 scn.DSChooseCard(luke);
                 continue;
@@ -327,25 +323,6 @@ public class Card_1210_043_Tests {
 
     private boolean dsHasCardActions(VirtualTableScenario scn) {
         return scn.DSGetDecision() != null && scn.DSGetADParam("cardId") != null;
-    }
-
-    private void reenterDsPhaseActions(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
-        for (int i = 0; i < 6; i++) {
-            if (dsHasCardActions(scn) && scn.DSCardActionAvailable(card, text)) {
-                return;
-            }
-            if (scn.LSGetDecision() != null && (scn.LSChoiceAvailable("Pass")
-                    || scn.LSDecisionAvailable("optional") || scn.LSDecisionAvailable("Optional"))) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && (scn.DSChoiceAvailable("Pass")
-                    || scn.DSDecisionAvailable("optional") || scn.DSDecisionAvailable("Optional"))) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
     }
 
     @org.junit.Test

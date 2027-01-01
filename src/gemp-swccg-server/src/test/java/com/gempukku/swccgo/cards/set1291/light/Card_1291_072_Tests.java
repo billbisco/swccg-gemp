@@ -150,12 +150,12 @@ public class Card_1291_072_Tests {
     public void ATTEImmuneToAttritionLessThanFour() {
         var scn = GetScenario();
         var atte = scn.GetLSCard("atte");
-        var clonepilot = scn.GetLSCard("clonepilot");
+        var biggs = scn.GetLSCard("biggs");
         var site = scn.GetDSStartingLocation();
 
         scn.StartGame();
         scn.MoveCardsToLocation(site, atte);
-        scn.BoardAsPilot(atte, clonepilot);
+        scn.BoardAsPilot(atte, biggs);
         assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), atte), scn.epsilon);
     }
 }

@@ -56,7 +56,7 @@ public class Card211_050 extends AbstractUsedOrLostInterrupt {
         GameTextActionId uploadCardGametextActionId = GameTextActionId.WHERES_HAN_UPLOAD_CARD;
 
         final Filter nonMaintHanOrHansDice = Filters.or(
-                Filters.and(Filters.Han, Filters.except(Icon.MAINTENANCE)),
+                Filters.and(Filters.or(Filters.Han, Filters.hasPermanentAboard(Filters.Han)), Filters.except(Icon.MAINTENANCE)),
                 Filters.Hans_Dice
         );
 
@@ -74,7 +74,7 @@ public class Card211_050 extends AbstractUsedOrLostInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, nonMaintHanOrHansDice, true));
+                                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, nonMaintHanOrHansDice, true, true));
                         }
                     }
             );

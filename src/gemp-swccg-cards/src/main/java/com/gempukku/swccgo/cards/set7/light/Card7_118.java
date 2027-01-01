@@ -73,7 +73,9 @@ public class Card7_118 extends AbstractSite {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextLightSideRequiredAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.released(game, effectResult, Filters.here(self))) {
+        // "Whenever you release": only a release that you perform counts, not one that opponent's action causes
+        if (TriggerConditions.released(game, effectResult, Filters.here(self))
+                && playerOnLightSideOfLocation.equals(effectResult.getPerformingPlayerId())) {
             int numForce = TriggerConditions.released(game, effectResult, Filters.Leia) ? 4 : 1;
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

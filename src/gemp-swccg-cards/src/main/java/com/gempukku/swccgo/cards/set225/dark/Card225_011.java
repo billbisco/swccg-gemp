@@ -32,7 +32,7 @@ import java.util.List;
 public class Card225_011 extends AbstractVehicleWeapon {
     public Card225_011() {
         super(Side.DARK, 3, "AT-M6 Cannon", Uniqueness.UNRESTRICTED, ExpansionSet.SET_25, Rarity.V);
-        setGameText("Deploy on your AT-M6. May target a character or vehicle at same site. Draw destiny. Add 1 if at an [E7] site. If destiny +1 > than defense value, target is 'hit', cumulatively forfeit -3, and opponent's characters and vehicles at same location are cumulatively power -1.");
+        setGameText("Deploy on your AT-M6. May target a character or vehicle. Draw destiny. Add 1 if at an [Episode VII] site. If total destiny +1 > defense value, target hit, its forfeit is cumulatively -3 and, if during battle, opponent's characters and vehicles there are cumulatively power -1.");
         addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_25);
         addKeyword(Keyword.CANNON);
     }

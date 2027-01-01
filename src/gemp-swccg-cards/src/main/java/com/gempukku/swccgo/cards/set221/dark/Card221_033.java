@@ -72,7 +72,7 @@ public class Card221_033 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(final String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new MayNotMoveToLocationModifier(self, Filters.your(playerOnLightSideOfLocation),
-                new AndCondition(new PhaseCondition(Phase.CONTROL, playerOnLightSideOfLocation), new UnlessCondition(new AtCondition(self, Filters.or(Filters.here(self), Filters.Mos_Eisley), Filters.ObiWan))), Filters.here(self)));
+                new AndCondition(new PhaseCondition(Phase.CONTROL, playerOnLightSideOfLocation), new UnlessCondition(new AtCondition(self, Filters.ObiWan, Filters.or(Filters.here(self), Filters.Mos_Eisley)))), Filters.here(self)));
         return modifiers;
     }
 }

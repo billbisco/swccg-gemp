@@ -41,7 +41,7 @@ public class Achievement_poison_stinger_Tests {
         assertEquals("Poison Stinger", row.name());
         assertEquals("Your Dice Ibegon's poison stinger 'hits' an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -41,7 +41,7 @@ public class Card1291_047 extends AbstractAlien {
         setLore("Brilliant navigator. Former SoroSuub employee. Turned to pirating when that corporation backed the Empire. Tall for a Sullustan.");
         setGameText("Adds 2 to the power of anything he pilots. Once during your turn, may place a card from hand (except Obi-Wan) of the same card type as the top card of your Lost Pile out of play to retrieve 1 Force (may be taken into hand).");
         addPersona(Persona.NIEN_NUNB);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.WARRIOR);
         setSpecies(Species.SULLUSTAN);
     }
 

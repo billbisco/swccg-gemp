@@ -23,7 +23,7 @@ public class Achievement_tractor_beam_Tests {
         assertEquals("Tractor Beam", row.name());
         assertEquals("Your tractor beam captures a starship.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_hero_of_a_thousand_devices_Tests {
         assertEquals("Hero Of A Thousand Devices", row.name());
         assertEquals("Your character carries 4 or more weapons and devices at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

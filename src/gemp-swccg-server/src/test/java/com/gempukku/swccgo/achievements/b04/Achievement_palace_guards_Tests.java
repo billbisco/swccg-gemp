@@ -37,7 +37,7 @@ public class Achievement_palace_guards_Tests {
         assertEquals("Palace Guards", row.name());
         assertEquals("You win a battle you are defending at a Jabba's Palace site in which 2 or more of your Gamorreans, Niktos or Weequay take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

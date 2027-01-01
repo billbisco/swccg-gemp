@@ -35,7 +35,7 @@ public class Card1109_036 extends AbstractUsedInterrupt {
     public Card1109_036() {
         super(Side.DARK, 6, Title.Freeze, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Despite Wicket's warnings, an Imperial scout got the drop on Leia.");
+        setLore("Despite Wicket's warnings, an Imperial scout still got the drop on Leia.");
         setGameText("Deploy Blaster Rack from Reserve Deck; reshuffle. OR During battle, attrition against opponent is +1 for each non-lightsaber weapon you have present. OR Your scout is power +3 for remainder of turn.");
         addIcons(Icon.ENDOR);
     }
@@ -64,6 +64,7 @@ public class Card1109_036 extends AbstractUsedInterrupt {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.weapon, Filters.not(Filters.lightsaber), Filters.presentInBattle))) {
             int weapons = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.weapon, Filters.not(Filters.lightsaber), Filters.presentInBattle));
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Add " + weapons + " to attrition against opponent");
             final int amount = weapons;
             action.allowResponses(

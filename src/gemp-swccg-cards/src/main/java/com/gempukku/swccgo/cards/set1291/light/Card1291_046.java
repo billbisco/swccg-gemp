@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -45,6 +46,7 @@ public class Card1291_046 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Ortolan musician and gambler. Leader of The Max Rebo Band. Signed a lifetime contract to Jabba in exchange for unlimited food.");
         setGameText("If just lost (even from Life Force), opponent 'steals' Max into Lost Pile. While at a battleground site: you may play Bith Shuffle or Ommni Box to cancel a Force drain at a related location, they are Lost Interrupts, and once per turn may take one of them into hand from Reserve Deck; reshuffle.");
+        addIcon(Icon.JABBAS_PALACE);
         addKeywords(Keyword.MUSICIAN, Keyword.GAMBLER, Keyword.LEADER);
         setSpecies(Species.ORTOLAN);
     }

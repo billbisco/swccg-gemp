@@ -1,4 +1,4 @@
--- swccg-guild/work#264: the player id beside the name shown at the table in game_history.
+-- ticket 264: the player id beside the name shown at the table in game_history.
 -- A player's games follow the account after a rename; each row keeps the name that was at the table.
 -- Rows of bots and guests (no player row) keep a null id. Idempotent. DbGameHistoryDAO runs the same
 -- statements once, on its first use, when the columns are missing.

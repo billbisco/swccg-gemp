@@ -42,7 +42,7 @@ public class Card5_006 extends AbstractAlien {
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         if (asReact)
-            return Filters.locationAndCardsAtLocation(Filters.or(Filters.Cloud_City_site, Filters.wherePresent(self, Filters.Lando)));
+            return Filters.locationAndCardsAtLocation(Filters.or(Filters.Cloud_City_site, Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Lando))));
         else
             return Filters.none;
     }
@@ -50,7 +50,7 @@ public class Card5_006 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsReactToLocationModifier(self, Filters.or(Filters.Cloud_City_site, Filters.wherePresent(self, Filters.Lando))));
+        modifiers.add(new MayDeployAsReactToLocationModifier(self, Filters.or(Filters.Cloud_City_site, Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Lando)))));
         return modifiers;
     }
 

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1103_029_Tests {
@@ -153,5 +154,30 @@ public class Card_1103_029_Tests {
             }
             break;
         }
+    }
+
+    @Test
+    public void ComeWithMeDeploysOnlyOneImperialPilotEachDeployPhase() {
+        var scn = GetScenario();
+        var come = scn.GetDSCard("come");
+        var vader = scn.GetDSCard("vader");
+        var pilot = scn.GetDSCard("pilot");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, vader);
+        scn.AttachCardsTo(vader, come);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.EnsureDSForcePile(2);
+        scn.MoveCardsToTopOfDSReserveDeck(pilot);
+
+        assertTrue(scn.DSCardActionAvailable(come, "Deploy Imperial pilot"));
+        scn.DSUseCardAction(come, "Deploy Imperial pilot");
+        completeDsSearchChoice(scn, pilot);
+
+        assertAtLocation(site, pilot);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(come, "Deploy Imperial pilot"));
     }
 }

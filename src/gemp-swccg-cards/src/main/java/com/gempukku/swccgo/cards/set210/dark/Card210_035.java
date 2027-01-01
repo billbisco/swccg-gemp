@@ -69,7 +69,7 @@ public class Card210_035 extends AbstractStarfighter {
         modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.Kylo, Filters.piloting(self)), new HasPilotingCondition(self, Filters.Kylo), Title.It_Can_Wait));
         modifiers.add(new ImmuneToTitleModifier(self, new HasPilotingCondition(self, Filters.Kylo), Title.Rebel_Barrier));
         modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.Kylo, Filters.piloting(self)), new HasPilotingCondition(self, Filters.Kylo), Title.Rebel_Barrier));
-        modifiers.add(new ImmuneToAttritionLessThanModifier(self, new HasPilotingCondition(self, Filters.Kylo), 5));
+        modifiers.add(new ImmuneToAttritionLessThanModifier(self, Filters.or(self, Filters.and(Filters.Kylo, Filters.piloting(self))), new HasPilotingCondition(self, Filters.Kylo), 5));
         return modifiers;
     }
 

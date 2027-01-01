@@ -91,6 +91,7 @@ public class Card_1283_020_Tests {
             add(Icon.EFFECT);
             add(Icon.SETUP);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.CLOUD_CITY);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

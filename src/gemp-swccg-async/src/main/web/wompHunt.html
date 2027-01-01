@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Womp Hunt</title>
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/wompHunt.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntSound.js"></script>
+    <script type="text/javascript" src="js/three/three.min.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntCanyon.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntFarms.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntScene.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHunt.js"></script>
+</head>
+<body>
+<div id="hunt">
+    <canvas id="world"></canvas>
+    <canvas id="sky"></canvas>
+    <div id="hud"></div>
+    <div id="site"></div>
+    <button id="heavy-gun" type="button">GUNS</button>
+    <div id="heavy-meter"><b>HEAVY READY</b><i></i></div>
+    <button id="thrust-gun" type="button">THRUST</button>
+    <div id="thrust-meter"><b>THRUST</b><i></i></div>
+    <div id="gun-hint">Hold to fire · right mouse is heavy · tap the gun button to switch</div>
+    <button id="hunt-options" type="button" aria-expanded="false" aria-controls="hunt-audio">OPTIONS</button>
+    <div id="hunt-audio" hidden>
+        <div id="hunt-music" class="hunt-audio"><button id="music-btn" type="button" aria-label="Mute the music"></button><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Music volume"></div>
+        <div id="hunt-sfx" class="hunt-audio"><button id="sfx-btn" type="button" aria-label="Mute sound effects"></button><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Sound effects volume"></div>
+    </div>
+    <div id="clips"></div>
+    <div id="scene-fade"></div>
+    <div id="intro">
+        <div class="brief">
+            <p class="kicker">Tatooine Planetary Defense · Mission Order</p>
+            <h1>WOMP HUNT</h1>
+            <div class="ships"><img src="img/womp-canyon/t16-studio.jpg" alt="T-16 Skyhopper"></div>
+            <p class="order">A horde of womp rats has multiplied across Tatooine. These are dangerous, ferocious creatures, and the settlements cannot hold them. You jump in your T-16 Skyhopper to protect the population.</p>
+            <button class="go mission" id="mission-1" type="button">Mission 1: Run through Beggar's Canyon and shoot as many womp rats as you can</button>
+            <button class="go mission" id="mission-2" type="button">Mission 2: Speed through Tatooine Farms and save as many homesteads and farmers as possible</button>
+            <p class="guns">Hold the mouse, a finger, or Space to fire. Right mouse fires the heavy laser. On the farms, turn and the ship turns with you.</p>
+        </div>
+    </div>
+    <div id="pilots" style="display:none">
+        <div class="brief garage-card setup-card">
+            <p class="kicker">Tatooine Planetary Defense · Flight roster</p>
+            <h1>CHOOSE YOUR PILOT</h1>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="pick pilot" id="pick-rebel" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/rebelpilot.gif" alt="Rebel Pilot">
+                        <span>Permanent pilot</span>
+                    </button>
+                    <button class="pick pilot" id="pick-luke-pilot" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/lukeskywalker.gif" alt="Luke Skywalker">
+                        <span>Luke Skywalker</span>
+                    </button>
+                    <button class="pick pilot" id="pick-biggs" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/biggsdarklighter.gif" alt="Biggs Darklighter">
+                        <span>Biggs Darklighter</span>
+                    </button>
+                </div>
+            </div>
+            <p class="order setup-quote" id="pilot-quote">Select a pilot to hear the briefing.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="pilot-next" type="button" disabled>Select</button>
+                <button class="back" id="pilot-back" type="button">Back</button>
+            </div>
+        </div>
+    </div>
+    <div id="garage" style="display:none">
+        <div class="brief garage-card setup-card">
+            <p class="kicker">Incom Motors · Tatooine lot</p>
+            <h1>CHOOSE YOUR T-16</h1>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="arrow" id="ship-prev" type="button" aria-label="Previous ship">‹</button>
+                    <button class="pick" id="pick-incom" type="button">
+                        <img src="img/womp-canyon/incom-t16.gif" alt="Incom T-16 Skyhopper">
+                        <span>Incom T-16 Skyhopper</span>
+                    </button>
+                    <button class="pick" id="pick-luke" type="button">
+                        <img src="img/womp-canyon/lukes-t16.gif" alt="Luke's T-16 Skyhopper">
+                        <span>Luke's T-16 Skyhopper</span>
+                    </button>
+                    <button class="pick empty" id="pick-blank-ship" type="button" aria-label="No other vehicle">
+                        <span class="loadout"> </span>
+                        <span> </span>
+                    </button>
+                    <button class="arrow" id="ship-next" type="button" aria-label="Next ship">›</button>
+                </div>
+                <div class="engineer-nudge">
+                    <img src="img/womp-canyon/incom-engineer-photo.png" alt="Incom Engineer">
+                    <p id="garage-line">Two ships. That's the catalogue.</p>
+                </div>
+            </div>
+            <p class="order setup-quote">Finest vehicles ever designed.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="garage-next" type="button" disabled>Select</button>
+                <button class="back" id="garage-back" type="button">Back</button>
+            </div>
+        </div>
+    </div>
+    <div id="weapons" style="display:none">
+        <div class="brief garage-card setup-card">
+            <p class="kicker">Incom Motors · Armory</p>
+            <h1>CHOOSE YOUR WEAPONS</h1>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="arrow" id="gun-prev" type="button" aria-label="Previous weapon">‹</button>
+                    <button class="pick chosen" id="pick-standard" type="button">
+                        <span class="loadout">Standard T-16 weapons</span>
+                        <span>The factory kit. Already fitted.</span>
+                    </button>
+                    <button class="pick empty" id="pick-empty" type="button" aria-label="No other weapon">
+                        <span class="loadout"> </span>
+                        <span> </span>
+                    </button>
+                    <button class="arrow" id="gun-next" type="button" aria-label="Next weapon">›</button>
+                </div>
+            </div>
+            <p class="order setup-quote">Factory kit. Already fitted.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="weapons-go" type="button">Launch</button>
+                <button class="back" id="weapons-back" type="button">Back</button>
+            </div>
+        </div>
+    </div>
+    <div id="engineer" style="display:none">
+        <div class="card engineer-pop">
+            <img src="img/womp-canyon/incom-engineer-photo.png" alt="Incom Engineer">
+            <p id="engineer-line">Two Vehicles: That's the Whole Catalogue: What else were you hoping to see?</p>
+            <button class="go" id="engineer-ok" type="button">Fine</button>
+        </div>
+    </div>
+    <div id="tally" style="display:none"></div>
+    <button id="skip-open" type="button" style="display:none">Skip the opening</button>
+    <div id="lobby" style="display:none"></div>
+    <div id="over" style="display:none"></div>
+</div>
+<script type="text/javascript">
+    $(function () { window.wompHunt = new WompHuntPage().start(); });
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@ import java.util.List;
 public class Card12_020 extends AbstractAlien {
     public Card12_020() {
         super(Side.LIGHT, 2, 4, 1, 4, 4, "Phylo Gandish", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.R);
-        setLore("Good-natured former pilot whose family owns a galactic transportation company. Years of travel has her to learn many loopholes in spaceport protocol.");
+        setLore("Good-natured former pilot whose family owns a galactic transportation company. Years of travel has enabled her to learn many loopholes in spaceport protocol.");
         setGameText("Deploys for free at a docking bay. Adds 2 to the power of anything she pilots. While at opponent's docking bay, adds 2 to your Force drains there, and your other characters there are defense value +1 and immune to attrition < 4.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT);
         addKeywords(Keyword.FEMALE);

@@ -58,7 +58,7 @@ public class Card222_006 extends AbstractAlien {
         AndCondition aboardAsPassengerAtNarShaddaOrNallHuttaCondition = new AndCondition(aboardAsPassengerCondition, atCondition);
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
         modifiers.add(new EachBattleDestinyModifier(self, narShaddaaOrNalHutta, aboardAsPassengerAtNarShaddaOrNallHuttaCondition, 1, self.getOwner()));
-        modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, aboardAsPassengerAtNarShaddaOrNallHuttaCondition, Filters.hasPassenger(self), 1));
+        modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, aboardAsPassengerAtNarShaddaOrNallHuttaCondition, Filters.and(Filters.your(self), Filters.here(self)), 1));
         modifiers.add(new ForceDrainModifier(self, narShaddaaOrNalHutta, aboardAsPassengerAtNarShaddaOrNallHuttaCondition, 1, self.getOwner()));
         return modifiers;
     }

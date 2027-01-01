@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.CardsInHandEqualToOrMoreThanCondition;
@@ -58,22 +59,34 @@ public class Card1103_034 extends AbstractNormalEffect {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.MOVE)
+        // "May use 3 Force to peek at opponent's hand or place a Political Effect": either choice, once per move phase
+        // (Advanced Rulebook, the One Rule).
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__HYPERWAVE_SCAN_V__PEEK_OR_PLACE_POLITICAL_EFFECT;
+        if (GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 3)) {
             List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
-            final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__HYPERWAVE_SCAN_V__PEEK_OR_PLACE_POLITICAL_EFFECT);
-            peekAction.setText("Peek at opponent's hand");
-            peekAction.appendCost(
-                    new UseForceEffect(peekAction, playerId, 3));
-            peekAction.appendEffect(
-                    new PeekAtOpponentsHandEffect(peekAction, playerId));
-            actions.add(peekAction);
+            if (GameConditions.hasHand(game, game.getOpponent(playerId))) {
+                final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+                peekAction.setOpponentMeant(game.getOpponent(playerId));
+                peekAction.setText("Peek at opponent's hand");
+                // Update usage limit(s)
+                peekAction.appendUsage(
+                        new OncePerPhaseEffect(peekAction));
+                peekAction.appendCost(
+                        new UseForceEffect(peekAction, playerId, 3));
+                peekAction.appendEffect(
+                        new PeekAtOpponentsHandEffect(peekAction, playerId));
+                actions.add(peekAction);
+            }
 
             final Collection<PhysicalCard> politicalEffects = findPoliticalEffects(game);
             if (!politicalEffects.isEmpty()) {
-                final TopLevelGameTextAction placeAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__HYPERWAVE_SCAN_V__PLACE_POLITICAL_EFFECT);
+                final TopLevelGameTextAction placeAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 placeAction.setText("Place a Political Effect in Used Pile");
+                // Update usage limit(s)
+                placeAction.appendUsage(
+                        new OncePerPhaseEffect(placeAction));
                 placeAction.appendCost(
                         new UseForceEffect(placeAction, playerId, 3));
                 placeAction.appendEffect(

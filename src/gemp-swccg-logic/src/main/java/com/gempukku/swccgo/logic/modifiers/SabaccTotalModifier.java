@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.evaluators.ConstantEvaluator;
@@ -29,7 +30,7 @@ public class SabaccTotalModifier extends AbstractModifier {
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
         StringBuilder sideText = new StringBuilder();
-        if (gameState.getDarkPlayer().equals(_playerId))
+        if (gameState.getSide(_playerId) == Side.DARK)
             sideText.append("Dark side");
         else
             sideText.append("Light side");

@@ -107,7 +107,12 @@ public interface ZoneManipulation extends TestBase{
      * @param cards The cards to move
      */
     default void MoveCardsToOpponentLocation(PhysicalCardImpl location, PhysicalCardImpl...cards) {
-        Arrays.stream(cards).forEach(card -> gameState().moveCardToLocation(card, location, false));
+        Arrays.stream(cards).forEach(card -> {
+            // A card still in a pile must be put into play first; only moving it would leave the pile without a top card
+            if (!card.getZone().isInPlay())
+                MoveCardsToLocation(location, card);
+            gameState().moveCardToLocation(card, location, false);
+        });
     }
 
     /**
@@ -450,12 +455,12 @@ public interface ZoneManipulation extends TestBase{
      */
     default void BoardAsPassenger(PhysicalCardImpl vehicle, PhysicalCardImpl...passengers) {
         Arrays.stream(passengers).forEach(passenger -> {
-            var originalZone = passenger.getZone();
-            RemoveCardZone(passenger);
-            if(originalZone.isInPlay()) {
+            // A card already in play is only moved; removing it first would stop its game text
+            if(passenger.getZone().isInPlay()) {
                 gameState().moveCardToAttachedInPassengerCapacitySlot(passenger, vehicle);
             }
             else {
+                RemoveCardZone(passenger);
                 gameState().attachCardInPassengerCapacitySlot(passenger, vehicle);
             }
         });
@@ -469,12 +474,12 @@ public interface ZoneManipulation extends TestBase{
      */
     default void BoardAsPilot(PhysicalCardImpl vehicle, PhysicalCardImpl...pilots) {
         Arrays.stream(pilots).forEach(pilot -> {
-            var originalZone = pilot.getZone();
-            RemoveCardZone(pilot);
-            if(originalZone.isInPlay()) {
+            // A card already in play is only moved; removing it first would stop its game text
+            if(pilot.getZone().isInPlay()) {
                 gameState().moveCardToAttachedInPilotCapacitySlot(pilot, vehicle);
             }
             else {
+                RemoveCardZone(pilot);
                 gameState().attachCardInPilotCapacitySlot(pilot, vehicle);
             }
         });
@@ -488,12 +493,12 @@ public interface ZoneManipulation extends TestBase{
      */
     default void BoardAsVehicle(PhysicalCardImpl vehicleOrStarship, PhysicalCardImpl...vehicles) {
         Arrays.stream(vehicles).forEach(vehicle -> {
-            var originalZone = vehicle.getZone();
-            RemoveCardZone(vehicle);
-            if(originalZone.isInPlay()) {
+            // A card already in play is only moved; removing it first would stop its game text
+            if(vehicle.getZone().isInPlay()) {
                 gameState().moveCardToAttachedInVehicleCapacitySlot(vehicle, vehicleOrStarship);
             }
             else {
+                RemoveCardZone(vehicle);
                 gameState().attachCardInVehicleCapacitySlot(vehicle, vehicleOrStarship);
             }
         });

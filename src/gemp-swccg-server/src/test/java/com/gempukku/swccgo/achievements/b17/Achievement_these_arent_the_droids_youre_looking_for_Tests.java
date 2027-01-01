@@ -22,7 +22,7 @@ public class Achievement_these_arent_the_droids_youre_looking_for_Tests {
         assertEquals("These Aren't The Droids You're Looking For", row.name());
         assertEquals("You play 20 Interrupts in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

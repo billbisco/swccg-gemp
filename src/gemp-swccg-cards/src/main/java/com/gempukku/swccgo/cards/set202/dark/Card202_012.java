@@ -57,7 +57,7 @@ public class Card202_012 extends AbstractNormalEffect {
 
         // Check condition(s)
         if ((TriggerConditions.forceDrainCompleted(game, effectResult, playerId, sameLocationAsJabba)
-                || TriggerConditions.wonBattleAt(game, effectResult, playerId, sameLocationAsJabba))) {
+                || TriggerConditions.wonBattle(game, effectResult, Filters.and(Filters.your(self), Filters.Jabba)))) {
             PhysicalCard topCardOfLostPile = game.getGameState().getTopOfLostPile(opponent);
             if (topCardOfLostPile != null) {
 

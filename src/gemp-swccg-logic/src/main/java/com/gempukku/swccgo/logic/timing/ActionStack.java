@@ -7,6 +7,8 @@ import com.gempukku.swccgo.logic.actions.*;
 import com.gempukku.swccgo.logic.timing.actions.attack.AttackWeaponsSegmentAction;
 import com.gempukku.swccgo.logic.timing.actions.battle.BattleWeaponsSegmentAction;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Stack;
 
 /**
@@ -95,6 +97,11 @@ public class ActionStack implements Snapshotable<ActionStack> {
         return _actionStack.isEmpty();
     }
 
+    /** The actions being played, the current one last. */
+    public List<Action> getActions() {
+        return Collections.unmodifiableList(_actionStack);
+    }
+
     /** The action currently being played, or null. Does not remove it. */
     public Action top() {
         return _actionStack.isEmpty() ? null : _actionStack.peek();
@@ -109,7 +116,8 @@ public class ActionStack implements Snapshotable<ActionStack> {
 
         gameState.sendMessage("Action stack size: " + _actionStack.size());
         for (Action action : _actionStack) {
-            gameState.sendMessage("Action " + (actionNum++) + ": " + action.getClass().getSimpleName() + (action.getActionSource() != null ? " Source: " + GameUtils.getFullName(action.getActionSource()) : ""));
+            gameState.sendMessage("Action " + (actionNum++) + ": " + action.getClass().getSimpleName() + (action.getActionSource() != null ? " Source: " + GameUtils.getFullName(action.getActionSource()) : "")
+                    + (action.getText() != null ? " Text: " + action.getText() : ""));
         }
     }
 }

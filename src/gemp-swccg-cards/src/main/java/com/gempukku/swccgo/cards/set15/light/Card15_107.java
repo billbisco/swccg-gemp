@@ -49,7 +49,9 @@ public class Card15_107 extends Card1_098 {
         if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.site,
                 Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Rebel, Filters.abilityMoreThan(2),
                         Filters.presentInBattle, Filters.canBeTargetedBy(self))), Filters.canBeTargetedBy(self)))
-                && GameConditions.canSpotLocation(game, Filters.adjacentSite(game.getGameState().getBattleLocation()))) {
+                && GameConditions.canSpotLocation(game, Filters.adjacentSite(game.getGameState().getBattleLocation()))
+                // Each of these cards has to have landspeed (Advanced Rulebook, "Move away - Example 3": a landed X-wing)
+                && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.starship, Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.participatingInBattle))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Move cards with ability away");
@@ -71,7 +73,7 @@ public class Card15_107 extends Card1_098 {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new MoveCardsAwayEffect(action, playerId, Filters.and(Filters.your(self),
-                                                            Filters.hasAbility, Filters.participatingInBattle, Filters.canBeTargetedBy(self))));
+                                                            Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.participatingInBattle, Filters.canBeTargetedBy(self))));
                                             action.appendEffect(new com.gempukku.swccgo.cards.effects.CancelBattleEffect(action));
                                         }
                                     }

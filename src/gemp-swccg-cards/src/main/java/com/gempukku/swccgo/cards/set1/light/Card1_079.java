@@ -43,13 +43,13 @@ public class Card1_079 extends AbstractUsedInterrupt {
         final Filter destinationFilter = Filters.planet_site;
 
         // Check condition(s)
-        if ((TriggerConditions.isAboutToBeLost(game, effectResult, Filters.and(Filters.your(self), Filters.capital_starship))
-                || TriggerConditions.isAboutToBeForfeitedToLostPile(game, effectResult, Filters.and(Filters.your(self), Filters.capital_starship)))
+        if ((TriggerConditions.isAboutToBeLost(game, effectResult, getLostStarshipFilter(self))
+                || TriggerConditions.isAboutToBeForfeitedToLostPile(game, effectResult, getLostStarshipFilter(self)))
                 && GameConditions.canSpot(game, self, destinationFilter)) {
 
             final AboutToLeaveTableResult aboutToLeaveTableResult = (AboutToLeaveTableResult) effectResult;
             final PhysicalCard cardToBeLost = aboutToLeaveTableResult.getCardAboutToLeaveTable();
-            final Filter aboardFilter = Filters.and(Filters.your(self), Filters.character, Filters.aboard(cardToBeLost), Filters.canBeTargetedBy(self));
+            final Filter aboardFilter = Filters.and(getSavedCharactersOwnerFilter(self), Filters.character, Filters.aboard(cardToBeLost), Filters.canBeTargetedBy(self));
 
             Collection<PhysicalCard> possibleSites = new HashSet<>();
             for (PhysicalCard card : Filters.filterActive(game, self, aboardFilter)) {
@@ -84,5 +84,14 @@ public class Card1_079 extends AbstractUsedInterrupt {
         }
 
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getLostStarshipFilter(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.capital_starship);
+    }
+
+    protected Filter getSavedCharactersOwnerFilter(PhysicalCard self) {
+        return Filters.your(self);
     }
 }

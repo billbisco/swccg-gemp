@@ -48,7 +48,7 @@ public class Card9_048 extends AbstractUsedInterrupt {
     public Card9_048() {
         super(Side.LIGHT, 4, Title.Anakin_Skywalker, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("'You were right about me. Tell your sister ... you were right.'");
-        setGameText("If Luke is about to be lost from table and Vader is present, shuffle Reserve Deck and draw destiny. Add 6 if Emperor present. If total destiny > 12, Vader instead crosses to Light Side, Luke is not lost, opponent loses 6 Force, and Emperor (if present) is lost. (Immune to Sense.)");
+        setGameText("If Luke is about to be lost from table and Vader is present, shuffle Reserve Deck and draw destiny. Add 6 if Emperor present. If total destiny > 12, Vader crosses to Light Side, Luke is not lost, opponent loses 6 Force and Emperor (if present) is lost. (Immune to Sense.)");
         addIcons(Icon.DEATH_STAR_II);
     }
 

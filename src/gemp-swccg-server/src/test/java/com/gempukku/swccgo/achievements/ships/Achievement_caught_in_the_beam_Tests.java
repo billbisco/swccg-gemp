@@ -23,7 +23,7 @@ public class Achievement_caught_in_the_beam_Tests {
         assertEquals("Caught In The Beam", row.name());
         assertEquals("Your starship is captured by a tractor beam.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

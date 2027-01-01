@@ -24,7 +24,7 @@ public class Achievement_mind_tricks_dont_work_on_me_only_money_Tests {
         assertEquals("Mind Tricks Don't Work On Me. Only Money.", row.name());
         assertEquals("You win a Podrace as the dark side.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Dark Side", row.side());
     }
 

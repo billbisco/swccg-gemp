@@ -36,7 +36,7 @@ public class Card12_129 extends AbstractNormalEffect {
     public Card12_129() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Battle Order & First Strike", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.R);
         addComboCardTitles(Title.Battle_Order, Title.First_Strike);
-        setGameText("Deploy on table. You may initiate battles for free. During a battle you initiate, each time opponent plays an interrupt, opponent must first use 1 Force. For either player to initiate a Force drain, that player must first use 3 Force unless Battle Plan on table, or that player occupies a battleground site and a battleground system. (Immune to Alter.)");
+        setGameText("Deploy on table. You may initiate battles for free. During a battle you initiate, each time opponent plays an interrupt, opponent must first use 1 Force. For either player to initiate a Force drain, that player must first use 3 Force unless Battle Plan on table, or that player occupies a battleground system and a battleground site. (Immune to Alter.)");
         addIcons(Icon.CORUSCANT);
         addImmuneToCardTitle(Title.Alter);
     }

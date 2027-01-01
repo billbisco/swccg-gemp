@@ -35,7 +35,7 @@ public class Card7_093 extends AbstractUsedInterrupt {
     public Card7_093() {
         super(Side.LIGHT, 5, "It's Not My Fault!", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.F);
         setLore("'It's not fair! The transfer circuits are working!'");
-        setGameText("If opponent just initiated a battle at a site, use X Force to make your character present immune to attrition for remainder of battle, where X= that character's ability (free if Han or Lando).");
+        setGameText("If opponent just initiated a battle at a site, use X Force to make your character present immune to attrition for remainder of battle, where X = that character's ability (free if Han or Lando).");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

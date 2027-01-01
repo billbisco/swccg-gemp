@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set221.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
@@ -72,7 +73,7 @@ public class Card221_027 extends AbstractNormalEffect {
         }
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canTarget(game, self, Filters.Nal_Hutta_system)
                 && GameConditions.canTarget(game, self, Filters.and(Filters.your(self), Filters.alien, Filters.at(Filters.Audience_Chamber)))
                 && GameConditions.canActivateForce(game, playerId)) {
@@ -83,6 +84,8 @@ public class Card221_027 extends AbstractNormalEffect {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerId));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

@@ -71,12 +71,17 @@ public class Card219_048 extends AbstractObjective {
         return action;
     }
 
+    /** The deploy cost change that lasts for the remainder of the game (older text states change it). */
+    protected DeployCostModifier getDeployCostModifier(PhysicalCard self, String playerId) {
+        return new DeployCostModifier(self, Filters.or(Filters.Harc, Filters.and(Filters.Jedi, Filters.except(Filters.or(Filters.Ahsoka, Filters.Kanan))), Filters.and(Filters.your(playerId), Filters.or(Icon.EPISODE_I, Icon.EPISODE_VII), Filters.hasAbilityOrHasPermanentPilotWithAbility)), 2);
+    }
+
     @Override
     protected RequiredGameTextTriggerAction getGameTextAfterDeploymentCompletedAction(String playerId, SwccgGame game, final PhysicalCard self, final int gameTextSourceCardId) {
         RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.appendEffect(
                 new AddUntilEndOfGameModifierEffect(action,
-                        new DeployCostModifier(self, Filters.or(Filters.Harc, Filters.and(Filters.Jedi, Filters.except(Filters.or(Filters.Ahsoka, Filters.Kanan))), Filters.and(Filters.your(playerId), Filters.or(Icon.EPISODE_I, Icon.EPISODE_VII), Filters.hasAbilityOrHasPermanentPilotWithAbility)), 2),
+                        getDeployCostModifier(self, playerId),
                         null));
         action.appendEffect(
                 new AddUntilEndOfGameModifierEffect(action,
@@ -157,10 +162,9 @@ public class Card219_048 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
-        // Track if you have force drained this turn
-        if (TriggerConditions.forceDrainCompleted(game, effectResult, playerId)) {
+        // Track if you have Force drained at a battleground this turn
+        if (TriggerConditions.forceDrainCompleted(game, effectResult, playerId, Filters.battleground)) {
             self.setWhileInPlayData(new WhileInPlayData(true));
         }
 
@@ -174,7 +178,7 @@ public class Card219_048 extends AbstractObjective {
                 && GameConditions.canBeFlipped(game, self)
                 && (GameConditions.controlsWith(game, self, playerId, 3, Filters.Lothal_location, Filters.Rebel)
                 || GameConditions.occupiesWith(game, self, playerId, 3, Filters.Lothal_location, Filters.Phoenix_Squadron_character))
-                && !GameConditions.controls(game, opponent, Filters.Lothal_location)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.Lothal_location))) {
 
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

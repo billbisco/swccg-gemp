@@ -47,7 +47,7 @@ public class Card225_035 extends AbstractFirstOrder {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new PowerModifier(self, new OutOfPlayEvaluator(self, Filters.any, opponent)));
+        modifiers.add(new PowerModifier(self, new OutOfPlayEvaluator(self, Filters.opponents(self))));
         modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.sameLocationAs(self, Filters.or(Filters.Kylo, Filters.Knight_of_Ren)), playerId, opponent));
         return modifiers;
     }

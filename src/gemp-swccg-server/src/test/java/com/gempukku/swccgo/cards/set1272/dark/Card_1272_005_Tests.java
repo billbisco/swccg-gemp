@@ -185,8 +185,6 @@ public class Card_1272_005_Tests {
                     && scn.DSCardActionAvailable(stockpile, "Deploy weapon on a participating card")); i++)
                 scn.PlayerPass(scn.GetDecidingPlayer());
             scn.DSUseCardAction(stockpile, "Deploy weapon on a participating card");
-            if (scn.DSHasCardChoiceAvailable(rifle)) scn.DSChooseCard(rifle);
-            if (scn.DSHasCardChoiceAvailable(trooper)) scn.DSChooseCard(trooper);
             for (int i = 0; i < 20 && rifle.getAttachedTo() != trooper; i++)
                 scn.PlayerPass(scn.GetDecidingPlayer());
         }
@@ -199,8 +197,8 @@ public class Card_1272_005_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         assertTrue(scn.LSCardPlayAvailable(levitation, "Steal"));
         scn.LSPlayCard(levitation, "Steal");
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("rifle"))) scn.LSChooseCard(scn.GetDSCard("rifle"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.LSChooseCard(scn.GetDSCard("rifle"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
     }
 

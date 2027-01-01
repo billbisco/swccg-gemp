@@ -43,7 +43,7 @@ public class Achievement_beware_of_the_dark_side_Tests {
         assertEquals("Beware Of The Dark Side", row.name());
         assertEquals("You make a player re-circulate during a turn (not the normal re-circulation at the end of a turn).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

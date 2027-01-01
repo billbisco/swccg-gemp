@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.evaluators.InBattleEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -36,6 +37,7 @@ public class Card219_003 extends AbstractRepublic {
                     "Weapon destinies at same system are -1.");
         addPersona(Persona.DOFINE);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT, Icon.VIRTUAL_SET_19);
+        addKeywords(Keyword.CAPTAIN);
         setSpecies(Species.NEIMOIDIAN);
     }
 

@@ -58,15 +58,14 @@ public class Card5_123 extends AbstractNormalEffect {
         if (TriggerConditions.captiveDeliveredToPrisonBy(game, effectResult, Filters.and(Filters.your(self), Filters.trooper), Filters.here(self))) {
             PhysicalCard captive = ((DeliveredCaptiveToPrisonResult) effectResult).getCaptive();
             PhysicalCard escort = ((DeliveredCaptiveToPrisonResult) effectResult).getEscort();
-            if (GameConditions.isOncePerCaptive(game, self, captive, gameTextActionId)
+            if (mayBeDeliveredAgain(game, self, captive, gameTextActionId)
                     && GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Take card into hand from Lost Pile");
                 action.setActionMsg("Take a card into hand from Lost Pile");
                 // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerCaptiveEffect(action, captive));
+                appendDeliveryUsageLimit(action, captive);
                 // Perform result(s)
                 action.appendEffect(
                         new TriggeringResultEffect(action, new SpecialDeliveryCompletedResult(playerId, action, self, escort)));
@@ -90,5 +89,20 @@ public class Card5_123 extends AbstractNormalEffect {
 
     private int getMaxNumCardsToTakeIntoHand(SwccgGame game, PhysicalCard self) {
         return 1 + (GameConditions.hasGameTextModification(game, self, ModifyGameTextType.SPECIAL_DELIVERY__TAKE_TWO_ADDITIONAL_CARDS_INTO_HAND) ? 2 : 0);
+    }
+
+    /**
+     * Determines if delivering this captive counts (an older text state has no limit per captive).
+     */
+    protected boolean mayBeDeliveredAgain(SwccgGame game, PhysicalCard self, PhysicalCard captive, GameTextActionId gameTextActionId) {
+        return GameConditions.isOncePerCaptive(game, self, captive, gameTextActionId);
+    }
+
+    /**
+     * Appends the limit per captive (an older text state has none).
+     */
+    protected void appendDeliveryUsageLimit(OptionalGameTextTriggerAction action, PhysicalCard captive) {
+        action.appendUsage(
+                new OncePerCaptiveEffect(action, captive));
     }
 }

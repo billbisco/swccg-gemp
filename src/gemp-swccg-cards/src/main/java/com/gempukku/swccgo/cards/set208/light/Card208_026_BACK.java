@@ -40,7 +40,7 @@ import java.util.List;
 public class Card208_026_BACK extends AbstractObjective {
     public Card208_026_BACK() {
         super(Side.LIGHT, 7, Title.The_Time_To_Fight_Is_Now, ExpansionSet.SET_8, Rarity.V);
-        setGameText("While this side up, during battle at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).");
+        setGameText("While this side up, during battles at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).");
         addIcons(Icon.VIRTUAL_SET_8);
     }
 

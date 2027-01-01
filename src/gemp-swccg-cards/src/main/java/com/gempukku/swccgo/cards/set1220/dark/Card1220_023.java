@@ -51,7 +51,7 @@ public class Card1220_023 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__3720_TO_1_V__DEPLOY_FROM_LOST_PILE;
         Filter deployFilter = Filters.or(Filters.title(Title.Forced_Servitude), Filters.character_weapon, Filters.location,
-                Filters.and(Filters.Effect, Filters.gameTextContains("location"), Filters.not(Filters.gameTextContains("lose"))));
+                Filters.and(Filters.Effect, Filters.deploys_on_location, Filters.not(Filters.gameTextContains("lose"))));
 
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.numCardsInLostPile(game, playerId) >= 2

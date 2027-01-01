@@ -52,7 +52,7 @@ public class Card3_043 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
-        Filter filter = Filters.and(Filters.your(self), Filters.creature_vehicle, Filters.at(Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.character))));
+        Filter filter = Filters.and(Filters.your(self), Filters.creature_vehicle, getCreatureVehiclePlaceFilter(self));
 
         // Check condition(s)
         if (GameConditions.canTarget(game, self, filter)) {
@@ -66,7 +66,7 @@ public class Card3_043 extends AbstractUsedInterrupt {
                         protected void cardTargeted(int targetGroupId, final PhysicalCard creatureVehicle) {
                             int maxCharactersToProtect = Filters.Ronto.accepts(game, creatureVehicle) ? 2 : 1;
                             action.appendTargeting(
-                                    new TargetCardsOnTableEffect(action, playerId, "Choose character" + GameUtils.s(maxCharactersToProtect), 1, maxCharactersToProtect, Filters.and(Filters.your(playerId), Filters.character, Filters.present(creatureVehicle))) {
+                                    new TargetCardsOnTableEffect(action, playerId, "Choose character" + GameUtils.s(maxCharactersToProtect), 1, maxCharactersToProtect, getCharacterToProtectFilter(self, creatureVehicle)) {
                                         @Override
                                         protected void cardsTargeted(final int targetGroupId, Collection<PhysicalCard> targetedCards) {
                                             action.addAnimationGroup(targetedCards);
@@ -156,5 +156,15 @@ public class Card3_043 extends AbstractUsedInterrupt {
             actions.add(action);
         }
         return actions;
+    }
+
+    /** Where the sacrificed creature vehicle must be: with a character to protect (overridden by the printed text state). */
+    protected Filter getCreatureVehiclePlaceFilter(PhysicalCard self) {
+        return Filters.at(Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.character)));
+    }
+
+    /** The characters that may be protected (overridden by the printed text state). */
+    protected Filter getCharacterToProtectFilter(PhysicalCard self, PhysicalCard creatureVehicle) {
+        return Filters.and(Filters.your(self), Filters.character, Filters.present(creatureVehicle));
     }
 }

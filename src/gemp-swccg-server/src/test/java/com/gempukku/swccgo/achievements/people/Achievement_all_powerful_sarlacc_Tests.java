@@ -24,7 +24,7 @@ public class Achievement_all_powerful_sarlacc_Tests {
         assertEquals("All-Powerful Sarlacc", row.name());
         assertEquals("Your Sarlacc eats an opponent's character.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

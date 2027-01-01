@@ -105,7 +105,7 @@ public class Achievement_corellian_slip_Tests {
         assertEquals("Corellian Slip", row.name());
         assertEquals("An opponent's Tallon Roll fails.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 }

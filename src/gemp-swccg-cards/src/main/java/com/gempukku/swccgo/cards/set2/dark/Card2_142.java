@@ -167,7 +167,7 @@ public class Card2_142 extends AbstractLostInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             PhysicalCard starship = targetingAction.getPrimaryTargetCard(targetGroupId);
-                            Collection<PhysicalCard> charactersToCapture = Filters.filterAllOnTable(game, Filters.and(Filters.aboard(starship)));
+                            Collection<PhysicalCard> charactersToCapture = Filters.filterAllOnTable(game, Filters.and(Filters.character, Filters.aboard(starship)));
 
                             action.appendEffect(new CaptureCharactersOnTableEffect(action, charactersToCapture));
                         }

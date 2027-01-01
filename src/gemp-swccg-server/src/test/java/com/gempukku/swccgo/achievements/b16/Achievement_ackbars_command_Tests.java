@@ -60,7 +60,7 @@ public class Achievement_ackbars_command_Tests {
         assertEquals("Ackbar's Command", row.name());
         assertEquals("You win a battle in which your Admiral Ackbar pilots Home One.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

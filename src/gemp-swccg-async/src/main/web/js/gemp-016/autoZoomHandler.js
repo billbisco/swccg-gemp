@@ -19,6 +19,7 @@ class AutoZoom {
 	hoverValid = false;
 	cooldownTimer = null;
 
+	static SmallestPreview = 300;
 	static HoverDelay = 500;
 	static HoverCooldown = 500;
 
@@ -131,66 +132,37 @@ class AutoZoom {
 			rect = $(refImageDiv).parent()[0].getBoundingClientRect();
 		}
 
-		var srcImageX = rect.left;
-		var srcImageY = rect.top;
-		var srcImageWidth = rect.right - rect.left;
-		var srcImageHeight = rect.bottom - rect.top;
+		const place = AutoZoom.placeBeside(rect, this.cardDisplay.baseDiv.width(), this.cardDisplay.baseDiv.height(), windowWidth, windowHeight);
+		if (place.width < this.cardDisplay.baseDiv.width()) {
+			const longSide = horizontal ? place.width : place.width / CardDisplay.TargetVertRatio;
+			this.cardDisplay.resize(horizontal, longSide, longSide);
+		}
+		this.cardDisplay.baseDiv[0].style.left = place.left + "px";
+		this.cardDisplay.baseDiv[0].style.top = place.top + "px";
+	}
 
-		var previewImageWidth = this.cardDisplay.baseDiv.width();
-		var previewImageHeight = this.cardDisplay.baseDiv.height();
-
-		var imageRatio = previewImageWidth / previewImageHeight;
-
-		// set the horizontal position of the preview image:
-		const rightEdge = srcImageX + srcImageWidth - 15;
-		const leftEdge = srcImageX;
-		const goesPastRightBound = rightEdge + previewImageWidth > windowWidth;
-		const goesPastLeftBound = leftEdge - previewImageWidth < 0;
-		var previewImageLeft = rightEdge;
-		
-		if (goesPastRightBound && goesPastLeftBound) {
-			// if previewImage would extend past either left or right side
-			// of screen, (i.e. it is the center location on a narrow display)
-			// then we must find the best place to put it.
-			
-			//display the previewImage in the biggest space 
-			// available and shrink to fit
-			const rightSpace = windowWidth - (leftEdge + srcImageWidth);
-			const leftSpace = leftEdge;
-			
-			if (rightSpace > leftSpace) {
-				previewImageWidth = rightSpace;
-				previewImageLeft = rightEdge;
-			}
+	/**
+	 * Where the enlarged card goes: right of the card pointed at, else left of it, else in the larger of the two spaces and
+	 * as small as that needs. A space too small to read a card in is not used: then it covers the card pointed at (it lets
+	 * the mouse through). Always whole inside the window.
+	 */
+	static placeBeside(rect, width, height, windowWidth, windowHeight) {
+		const rightEdge = rect.right - 15, leftEdge = rect.left;
+		let left = rightEdge, wide = width;
+		if (rightEdge + width > windowWidth) {
+			if (leftEdge - width >= 0)
+				left = leftEdge - width;
 			else {
-				previewImageWidth = leftSpace;
-				previewImageLeft = leftEdge - previewImageWidth;
-			}
-			previewImageHeight = previewImageWidth / imageRatio;
-		}
-		else {
-			if (goesPastRightBound) {
-				previewImageLeft = leftEdge - previewImageWidth;
-			}
-			else if (goesPastLeftBound) {
-				previewImageLeft = rightEdge;
+				const rightSpace = windowWidth - rightEdge, space = Math.max(rightSpace, leftEdge);
+				if (space >= AutoZoom.SmallestPreview)
+					wide = Math.floor(space);
+				left = rightSpace >= leftEdge ? rightEdge : leftEdge - wide;
 			}
 		}
-
-		// set the vertical position of the preview image (and make sure it isn't extending over the edge of the window):
-		var previewImageTop = (srcImageY + (srcImageHeight / 2)) - (previewImageHeight / 2);
-		//console.log("previewImageTop: " + previewImageTop);
-		if ((previewImageTop + previewImageHeight + 15) > windowHeight) {
-			previewImageTop = windowHeight - previewImageHeight - 15;
-		}
-		else if (previewImageTop < 0) {
-			previewImageTop = 0;
-		}
-
-		this.cardDisplay.baseDiv[0].style.left = previewImageLeft + "px";
-		this.cardDisplay.baseDiv[0].style.top = previewImageTop + "px";
-		
-		previewImageTop = (srcImageY + (srcImageHeight / 2)) - (previewImageHeight / 2);;
+		const high = height * wide / width;
+		// 15 px stay free below, as long as there is room
+		const top = Math.min((rect.top + rect.bottom) / 2 - high / 2, windowHeight - high - 15);
+		return {left: Math.max(0, Math.min(left, windowWidth - wide)), top: Math.max(0, top), width: wide};
 	}
 
 	hidePreviewImage() {

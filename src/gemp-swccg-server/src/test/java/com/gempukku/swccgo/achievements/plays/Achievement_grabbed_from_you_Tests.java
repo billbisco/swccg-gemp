@@ -22,7 +22,7 @@ public class Achievement_grabbed_from_you_Tests {
         assertEquals("Grabbed From You", row.name());
         assertEquals("An opponent grabs one of your cards.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -52,7 +52,7 @@ public class Card200_063 extends AbstractStarfighter {
         String opponent = game.getOpponent(playerId);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotCloakModifier(self, Filters.and(Filters.opponents(self), Filters.starship)));
+        modifiers.add(new MayNotCloakModifier(self, Filters.and(Filters.opponents(self), Filters.starship, Filters.here(self))));
         modifiers.add(new MayNotResetTotalBattleDestinyModifier(self, Filters.here(self), playerId, opponent));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;

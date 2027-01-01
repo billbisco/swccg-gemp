@@ -41,7 +41,7 @@ public class Achievement_swoop_gang_Tests {
         assertEquals("Swoop Gang", row.name());
         assertEquals("You win a battle with 2 Swoop Mercenaries, each driving a swoop.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

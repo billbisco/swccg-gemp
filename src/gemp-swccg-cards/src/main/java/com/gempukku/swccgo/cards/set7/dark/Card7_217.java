@@ -54,6 +54,11 @@ public class Card7_217 extends AbstractDevice {
     }
 
     @Override
+    protected boolean canBeDeployedOnOpponentsCard() {
+        return true;
+    }
+
+    @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.and(Filters.opponents(self), Filters.starship);
     }

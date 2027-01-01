@@ -41,6 +41,7 @@ import java.util.List;
 public class Card200_099 extends AbstractDefensiveShield {
     public Card200_099() {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Vote Of No Confidence", ExpansionSet.SET_0, Rarity.V);
+        setLore("'He is mired by baseless accusations of corruption.'");
         setGameText("Plays on table. While you have 14 or fewer cards in hand, opponent may not remove cards from your hand. Once per turn (even at start of turn), may suspend a [Coruscant] Political Effect for remainder of turn. If Grimtaash just played, may place a card from hand in Used Pile.");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }

@@ -3,6 +3,8 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -38,6 +40,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -108,9 +111,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private Map<String, LimitCounter> _attackLimitCounters = new HashMap<String, LimitCounter>();
     private Map<String, LimitCounter> _duelLimitCounters = new HashMap<String, LimitCounter>();
     private Map<Integer, Map<String, LimitCounter>> _forceLossLimitCounters = new HashMap<Integer, Map<String, LimitCounter>>();
-    private Map<TitleComponent, LimitCounter> _titleComponentPlayedTurnLimitCounters = new HashMap<>();
+    private Map<Object, LimitCounter> _titleComponentPlayedTurnLimitCounters = new HashMap<>();
     private Map<String, LimitCounter> _cardTitlePlayedTurnLimitCounters = new HashMap<String, LimitCounter>();
-    private Set<Persona> _personasPlayedThisTurn = new HashSet<Persona>();
+    private Set<Object> _personasPlayedThisTurn = new HashSet<>();
     private Map<Integer, Map<String, LimitCounter>> _captivityLimitCounters = new HashMap<Integer, Map<String, LimitCounter>>();
     private Map<Float, Map<String, LimitCounter>> _raceTotalLimitCounters = new HashMap<Float, Map<String, LimitCounter>>();
 
@@ -120,6 +123,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private Map<String, Integer> _forceGenerationActivatedThisTurnMap = new HashMap<String, Integer>();
     private Map<String, Integer> _forceActivatedThisTurnMap = new HashMap<String, Integer>();
     private Map<Phase, Map<String, Integer>> _forceActivatedPerPhaseMap = new HashMap<Phase, Map<String, Integer>>();
+    private Map<String, Integer> _reserveDeckSearchesThisTurnMap = new HashMap<String, Integer>();
+    private Map<String, Integer> _reserveDeckSearchesForFreeMap = new HashMap<String, Integer>();
     private Set<PhysicalCard> _forceDrainStartedSet = new HashSet<PhysicalCard>();
     private Map<PhysicalCard, Float> _forceDrainCompletedMap = new HashMap<PhysicalCard, Float>();
     private Set<Integer> _regularMoveSet = new HashSet<Integer>();
@@ -308,7 +313,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                 snapshotMap.put(entry.getKey(), snapshotData.getDataForSnapshot(entry.getValue()));
             }
         }
-        for (Map.Entry<TitleComponent, LimitCounter> entry : _titleComponentPlayedTurnLimitCounters.entrySet()) {
+        for (Map.Entry<Object, LimitCounter> entry : _titleComponentPlayedTurnLimitCounters.entrySet()) {
             snapshot._titleComponentPlayedTurnLimitCounters.put(entry.getKey(), snapshotData.getDataForSnapshot(entry.getValue()));
         }
         for (Map.Entry<String, LimitCounter> entry : _cardTitlePlayedTurnLimitCounters.entrySet()) {
@@ -331,6 +336,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         }
         snapshot._forceGenerationActivatedThisTurnMap.putAll(_forceGenerationActivatedThisTurnMap);
         snapshot._forceActivatedThisTurnMap.putAll(_forceActivatedThisTurnMap);
+        snapshot._reserveDeckSearchesThisTurnMap.putAll(_reserveDeckSearchesThisTurnMap);
+        snapshot._reserveDeckSearchesForFreeMap.putAll(_reserveDeckSearchesForFreeMap);
         for (Phase phase : _forceActivatedPerPhaseMap.keySet()) {
             Map<String, Integer> snapshotMap = new HashMap<String, Integer>(_forceActivatedPerPhaseMap.get(phase));
             snapshot._forceActivatedPerPhaseMap.put(phase, snapshotMap);
@@ -742,8 +749,37 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return limitCounter;
     }
 
+    @Override
+    public String getLimitTitle(PhysicalCard card, String title) {
+        return _swccgGame.getGameState().getSeatsInPlay() == null ? title : title + "|" + card.getOwner();
+    }
+
+    private record PlayedBy(Object what, Object playerOrTeam) {
+    }
+
+    private Object getPlayedKey(PhysicalCard card, Object what) {
+        SeatsInPlay seats = _swccgGame.getGameState().getSeatsInPlay();
+        if (seats == null)
+            return what;
+        return switch (getUniqueCardsFor(_swccgGame.getGameState(), card)) {
+            case PER_PLAYER, UNLIMITED -> new PlayedBy(what, card.getOwner());
+            case PER_TEAM -> new PlayedBy(what, seats.getPlan().getSeat(card.getOwner()).getTeam());
+            case ONE_FOR_ALL -> what;
+        };
+    }
+
+    @Override
     public LimitCounter getTitleComponentPlayedTurnLimitCounter(TitleComponent component) {
-        return _titleComponentPlayedTurnLimitCounters.computeIfAbsent(component, key -> new DefaultLimitCounter());
+        return getTitleComponentCounter(component);
+    }
+
+    @Override
+    public LimitCounter getTitleComponentPlayedTurnLimitCounter(PhysicalCard card, TitleComponent component) {
+        return getTitleComponentCounter(getPlayedKey(card, component));
+    }
+
+    private LimitCounter getTitleComponentCounter(Object key) {
+        return _titleComponentPlayedTurnLimitCounters.computeIfAbsent(key, any -> new DefaultLimitCounter());
     }
 
     public LimitCounter getCardTitlePlayedTurnLimitCounter(String title) {
@@ -761,8 +797,18 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     @Override
+    public void recordPersonaPlayedThisTurn(PhysicalCard card, Persona persona) {
+        _personasPlayedThisTurn.add(getPlayedKey(card, persona));
+    }
+
+    @Override
     public boolean isPersonaPlayedThisTurn(Persona persona) {
         return _personasPlayedThisTurn.contains(persona);
+    }
+
+    @Override
+    public boolean isPersonaPlayedThisTurn(PhysicalCard card, Persona persona) {
+        return _personasPlayedThisTurn.contains(getPlayedKey(card, persona));
     }
 
     // Modifiers Environment
@@ -787,8 +833,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card) {
-        if (card.getBlueprint().getAlwaysOnModifiers(game, card) != null)
-            _alwaysOnModifiersMap.put(card.getPermanentCardId(), card.getBlueprint().getAlwaysOnModifiers(game, card));
+        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), card, () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
+        if (modifiers != null)
+            _alwaysOnModifiersMap.put(card.getPermanentCardId(), modifiers);
     }
 
     /**
@@ -801,12 +848,29 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         _untilEndOfTurnModifiers.add(modifier);
     }
 
+    private String nextPlayer() {
+        GameState gameState = _swccgGame.getGameState();
+        return gameState.getNextPlayer(gameState.getCurrentPlayerId());
+    }
+
+    @Override
+    public void passOnNextTurnModifiers(String playerId, String nextPlayerId) {
+        passOn(_untilEndOfPlayersNextTurnModifiers, playerId, nextPlayerId);
+        passOn(_untilStartOfPlayersNextTurnModifiers, playerId, nextPlayerId);
+    }
+
+    private static void passOn(Map<String, List<Modifier>> modifiers, String playerId, String nextPlayerId) {
+        List<Modifier> passedOn = modifiers.remove(playerId);
+        if (passedOn != null)
+            modifiers.computeIfAbsent(nextPlayerId, player -> new LinkedList<Modifier>()).addAll(passedOn);
+    }
+
     /**
      * Adds a modifier that expires when the next turn is finished.
      * @param modifier the modifier
      */
     public void addUntilEndOfNextTurnModifier(Modifier modifier) {
-        addUntilEndOfPlayersNextTurnModifier(modifier, _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId()));
+        addUntilEndOfPlayersNextTurnModifier(modifier, nextPlayer());
     }
 
     /**
@@ -829,8 +893,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      * @param modifier the modifier
      */
     public void addUntilStartOfPlayersNextTurnModifier(Modifier modifier, String playerId) {
-        // if it is the opponent's turn add the modifier to _untilStartOfTurnModifiers
-        if (_swccgGame.getOpponent(playerId).equals(_swccgGame.getGameState().getCurrentPlayerId())) {
+        // if the player's turn is the next one add the modifier to _untilStartOfTurnModifiers
+        if (nextPlayer().equals(playerId)) {
             addUntilStartOfNextTurnModifier(modifier);
         } else {
             modifier.setPersistent(true);
@@ -1172,7 +1236,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
 
         // Move modifiers in "until end of player's next turn" list for the next player
         // to the "until end of turn" list since that player's turn is about to start
-        String nextPlayer = _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId());
+        String nextPlayer = nextPlayer();
         List<Modifier> nextTurnModifiers = _untilEndOfPlayersNextTurnModifiers.get(nextPlayer);
         if (nextTurnModifiers != null) {
             _untilEndOfTurnModifiers.addAll(nextTurnModifiers);
@@ -1189,7 +1253,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
 
         // Move modifiers in "until start of player's next turn" list for the next player
         // to the "until start of turn" list since that player's turn is next
-        String nextPlayer = _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId());
+        String nextPlayer = nextPlayer();
         List<Modifier> nextTurnModifiers = _untilStartOfPlayersNextTurnModifiers.get(nextPlayer);
         if (nextTurnModifiers != null) {
             _untilStartOfTurnModifiers.addAll(nextTurnModifiers);
@@ -1210,6 +1274,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         _forceActivatedThisTurnMap.clear();
         _forceGenerationActivatedThisTurnMap.clear();
         _forceDrainStartedSet.clear();
+        _reserveDeckSearchesThisTurnMap.clear();
         _forceDrainCompletedMap.clear();
         _forceDrainParticipationMap.clear();
         _attemptedJediTestThisTurnMap.clear();
@@ -1793,6 +1858,25 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
             playedCardsToLocationMap.put(location.getCardId(), playedCardsToLocation);
         }
         return playedCardsToLocation;
+    }
+
+    /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card.
+     * @param playerId the player
+     * @return the number of such searches by the player this turn, including this one
+     */
+    public int reserveDeckSearched(String playerId) {
+        return _reserveDeckSearchesThisTurnMap.merge(playerId, 1, Integer::sum);
+    }
+
+    @Override
+    public void reserveDeckSearchedForFree(String playerId) {
+        _reserveDeckSearchesForFreeMap.merge(playerId, 1, Integer::sum);
+    }
+
+    @Override
+    public int getReserveDeckSearchesForFree(String playerId) {
+        return _reserveDeckSearchesForFreeMap.getOrDefault(playerId, 0);
     }
 
     /**
@@ -2873,6 +2957,12 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      * Different portions of the same title's game text are different clauses and may both apply.
      */
     private boolean foundCumulativeConflict(GameState gameState, Collection<Modifier> modifierList, Modifier modifier) {
+        if (modifier.getSameLineMark() != null) {
+            for (Modifier liveModifier : modifierList) {
+                if (liveModifier.getSameLineMark() == modifier.getSameLineMark() && java.util.Objects.equals(liveModifier.getPlayersNamed(), modifier.getPlayersNamed()))
+                    return true;
+            }
+        }
         if (modifier.isCumulative()) {
             return false;
         }
@@ -2913,15 +3003,19 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
             if (liveModifier.getIcon() != icon) {
                 continue;
             }
-            // Issue 697: different game-text clauses of the same title may both apply.
-            if (!java.util.Objects.equals(liveModifier.getClauseIdentity(), clauseIdentity)) {
+            // Different clauses of the same title may both apply
+            if (!Objects.equals(liveModifier.getClauseIdentity(), clauseIdentity)) {
+                continue;
+            }
+            // Modifiers from the text of a unique card in play do not identify their clause (only modifiers from its actions
+            // do). Two of them from the same card come from different sentences, so both apply.
+            if (clauseIdentity == null
+                    && source.getBlueprint().getUniqueness() == Uniqueness.UNIQUE
+                    && source.getCardId() == liveSource.getCardId()) {
                 continue;
             }
 
-            // Same clause and not cumulative: this is a conflict.
-            // Unique same cardId, same clause twice is Concentrate All Fire firing twice.
-            // Unique different cardId is a past-life persistent modifier from the same title.
-            // Nonunique different copies is Sandcrawler / Targeting Computer / two Rebel Flight Suits.
+            // Same clause and not cumulative: copies of a card, a past life of a unique card, or a repeated action
             return true;
         }
         return false;
@@ -2982,14 +3076,43 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return getKeywordModifiersAffectingCard(gameState, modifierType, null, null);
     }
 
+    public List<Modifier> getModifiers(GameState gameState, ModifierType modifierType, java.util.function.Predicate<Modifier> applies) {
+        return computeKeywordModifiersAffectingCard(gameState, modifierType, null, null, null, applies);
+    }
+
     public List<Modifier> getModifiersAffectingCard(GameState gameState, ModifierType modifierType, PhysicalCard card) {
         return getKeywordModifiersAffectingCard(gameState, modifierType, null, card);
     }
 
     public List<Modifier> getKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+        if (hasNoModifierToCheck(modifierType, keyword, card)) {
+            _queryCache.noteSkipSetTests(modifierType);
+            return Collections.emptyList();
+        }
         // The caller may change the list: the cache keeps its own copy and hands out copies of it.
         return _queryCache.query(ModifierQueryCache.modifiersKey(modifierType, keyword, card), gameState, card, LinkedList::new,
-                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card));
+                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card, null, null));
+    }
+
+    /** Most questions are about a type (or a keyword) that no modifier in the game has: answered without the cache. */
+    private boolean hasNoModifierToCheck(ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+        List<Modifier> modifiers = _modifiers.get(modifierType);
+        if (modifiers != null) {
+            if (keyword == null && !modifiers.isEmpty())
+                return false;
+            for (Modifier modifier : modifiers) {
+                if (((KeywordAffectingModifier) modifier).getKeyword() == keyword)
+                    return false;
+            }
+        }
+        List<Modifier> alwaysOn = card == null ? null : _alwaysOnModifiersMap.get(card.getPermanentCardId());
+        if (alwaysOn != null) {
+            for (Modifier modifier : alwaysOn) {
+                if (modifier.getModifierType() == modifierType && (keyword == null || ((KeywordAffectingModifier) modifier).getKeyword() == keyword))
+                    return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -3032,9 +3155,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     @Override
     public boolean presenceAt(GameState gameState, String player, PhysicalCard location, boolean forBattle,
             String playerInitiatingBattle, Supplier<Boolean> computation) {
-        String dark = gameState.getDarkPlayer();
-        int side = player.equals(dark) ? 0 : 1;
-        int battle = !forBattle ? 0 : 1 + (playerInitiatingBattle == null ? 0 : playerInitiatingBattle.equals(dark) ? 1 : 2);
+        List<String> players = gameState.getSeatedPlayers();
+        int side = players.indexOf(player);
+        int battle = !forBattle ? 0 : playerInitiatingBattle == null ? 1 : 3 + players.indexOf(playerInitiatingBattle);
         return _queryCache.query(ModifierQueryCache.presenceKey(side, battle, location), gameState, location, null, computation);
     }
 
@@ -3043,7 +3166,28 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return _queryCache.query(ModifierQueryCache.battleCanContinueKey(), gameState, battleState, null, computation);
     }
 
-    private List<Modifier> computeKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+    /**
+     * Whether a modifier affects a card asks this for the source of the modifier, and so do the suspending modifiers themselves. So only those that
+     * suspend this source are looked at: if every one asked all others first, the time would double with each one on the same card (At Peace
+     * adds one whenever its action is used, and a dozen stopped the game).
+     */
+    @Override
+    public boolean isEffectsFromModifierToCardSuspended(GameState gameState, PhysicalCard source, PhysicalCard affectedCard) {
+        if (hasNoModifierToCheck(ModifierType.SUSPEND_EFFECTS_FROM_CARD, null, affectedCard)) {
+            _queryCache.noteSkipSetTests(ModifierType.SUSPEND_EFFECTS_FROM_CARD);
+            return false;
+        }
+        return !computeKeywordModifiersAffectingCard(gameState, ModifierType.SUSPEND_EFFECTS_FROM_CARD, null, affectedCard,
+                modifier -> modifier.isAffectedTarget(gameState, query(), source), null).isEmpty();
+    }
+
+    /**
+     * @param first if not null, only modifiers it accepts are looked at any further
+     * @param applies if not null, the last test of a modifier that is in effect
+     */
+    private List<Modifier> computeKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card,
+                                                                java.util.function.Predicate<Modifier> first,
+                                                                java.util.function.Predicate<Modifier> applies) {
         _queryCache.noteSkipSetTests(modifierType);
         // Get always on modifiers
         List<? extends Modifier> alwaysOnModifiers = null;
@@ -3063,11 +3207,13 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                             if (!_skipSet.contains(modifier)) {
                                 _skipSet.add(modifier);
                                 try {
+                                    if (first != null && !first.test(modifier))
+                                        continue;
                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || !(isGameTextCanceled(gameState, modifier.getSource(gameState)) || modifier.getSource(gameState).isSuspended())) {
                                         Condition condition = modifier.getCondition();
                                         Condition additionalCondition = modifier.getAdditionalCondition(gameState, query(), card);
                                         if (isConditionFulfilled(gameState, modifier, condition) && (additionalCondition == null || additionalCondition.isFulfilled(gameState, query())))
-                                            if (!foundCumulativeConflict(gameState, liveModifiers, modifier))
+                                            if ((applies == null || applies.test(modifier)) && !foundCumulativeConflict(gameState, liveModifiers, modifier))
                                                 liveModifiers.add(modifier);
                                     }
                                 } finally {
@@ -3085,11 +3231,16 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                         if (!_skipSet.contains(modifier)) {
                             _skipSet.add(modifier);
                             try {
+                                if (first != null && !first.test(modifier))
+                                    continue;
                                 if (modifier.getSource(gameState) == null || modifier.isPersistent() || !(isGameTextCanceled(gameState, modifier.getSource(gameState), false, modifier.isEvenIfUnpilotedInPlay()) || modifier.getSource(gameState).isSuspended())) {
                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || modifier.getLocationSidePlayer() == null || !isLocationGameTextCanceledForPlayer(gameState, modifier.getSource(gameState), modifier.getLocationSidePlayer())) {
                                         // For some modifier types, the affects card checking is faster than the condition checking, so for those check the affects card first
                                         boolean checkAffectsCardFirst = (modifierType == ModifierType.GIVE_ICON || modifierType == ModifierType.CANCEL_FORCE_ICON || modifierType == ModifierType.CANCEL_FORCE_ICONS || modifierType == ModifierType.CANCEL_ICONS || modifierType == ModifierType.EQUALIZE_FORCE_ICONS || modifierType == ModifierType.MAY_NOT_ADD_ICON
-                                                || modifierType == ModifierType.SUSPEND_CARD || modifierType == ModifierType.POWER);
+                                                || modifierType == ModifierType.SUSPEND_CARD || modifierType == ModifierType.POWER
+                                                // Only a few cards are ever doubled, but every ability asks. Kiffex doubles when its player occupies it, which asks for
+                                                // abilities again; with many players each has such a modifier, and they asked each other over and over
+                                                || modifierType == ModifierType.IS_DOUBLED);
                                         if (!checkAffectsCardFirst || card == null || modifier.affectsCard(gameState, query(), card)) {
                                             Condition condition = modifier.getCondition();
                                             Condition additionalCondition = modifier.getAdditionalCondition(gameState, query(), card);
@@ -3098,7 +3249,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || !modifier.isFromPermanentPilot() || hasPermanentPilot(gameState, modifier.getSource(gameState)))
                                                         if (modifier.getSource(gameState) == null || modifier.isPersistent() || !modifier.isFromPermanentAstromech() || hasPermanentAstromech(gameState, modifier.getSource(gameState)))
                                                             if (checkAffectsCardFirst || card == null || modifier.affectsCard(gameState, query(), card))
-                                                                if (!foundCumulativeConflict(gameState, liveModifiers, modifier))
+                                                                if ((applies == null || applies.test(modifier)) && !foundCumulativeConflict(gameState, liveModifiers, modifier))
                                                                     liveModifiers.add(modifier);
                                         }
                                     }

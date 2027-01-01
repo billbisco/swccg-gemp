@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1220.dark;
 
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -58,7 +59,7 @@ public class Card1220_027 extends AbstractImmediateEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.captive, Filters.not(Filters.hasAttached(Filters.any_bounty)));
+        return Filters.and(Filters.captive, Filters.not(Filters.hasAttachedWithRecursiveChecking(Filters.any_bounty)));
     }
 
     @Override
@@ -68,7 +69,7 @@ public class Card1220_027 extends AbstractImmediateEffect {
 
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.captured(game, effectResult, Filters.and(Filters.character, Filters.not(Filters.hasAttached(Filters.any_bounty))))) {
+        if (TriggerConditions.captured(game, effectResult, Filters.and(Filters.character, Filters.not(Filters.hasAttachedWithRecursiveChecking(Filters.any_bounty))))) {
             PhysicalCard captured = ((CaptureCharacterResult) effectResult).getCapturedCard();
             PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, Filters.sameCardId(captured), null);
             if (action != null) {
@@ -165,7 +166,7 @@ public class Card1220_027 extends AbstractImmediateEffect {
             action.setText("Place captive in Used Pile");
             if (captive != null) {
                 action.appendEffect(
-                        new PlaceCardInUsedPileFromTableEffect(action, captive));
+                        new PlaceCardInUsedPileFromTableEffect(action, captive, false, Zone.USED_PILE));
             }
             return Collections.singletonList(action);
         }

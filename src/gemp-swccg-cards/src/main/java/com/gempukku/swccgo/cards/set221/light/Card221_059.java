@@ -75,7 +75,7 @@ public class Card221_059 extends AbstractUsedInterrupt {
             int totalDarkIconsAccumulator = 0;
             PhysicalCard tatooineAnakin = Filters.findFirstActive(game, self, Filters.and(Icon.TATOOINE, Filters.Anakin));
             for (PhysicalCard card : Filters.filterActive(game, self, Filters.here(tatooineAnakin))) {
-                totalDarkIconsAccumulator += game.getModifiersQuerying().getIconCount(game.getGameState(), card, Icon.DARK_FORCE);
+                totalDarkIconsAccumulator += game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, card, Icon.DARK_FORCE);
             }
             final int totalDarkIconsHere = totalDarkIconsAccumulator;
 

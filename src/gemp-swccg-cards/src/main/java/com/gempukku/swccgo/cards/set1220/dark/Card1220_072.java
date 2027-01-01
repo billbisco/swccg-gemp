@@ -4,20 +4,35 @@ import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.*;
+import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.actions.TriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.modifiers.*;
+import com.gempukku.swccgo.logic.modifiers.CancelEffectsOfRevolutionModifier;
+import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
+import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -72,8 +87,12 @@ public class Card1220_072 extends AbstractObjective {
         action.appendEffect(new AddUntilEndOfGameModifierEffect(action,
                 new ImmuneToTitleModifier(self, Filters.Walker_Garrison, Title.Sense), null));
         action.appendEffect(new AddUntilEndOfGameModifierEffect(action,
-                new MayNotPlayModifier(self, Filters.Walker_Garrison, (state, query) ->
-                        !Filters.filter(query.getCardsPlayedThisGame(playerId), state.getGame(), Filters.Walker_Garrison).isEmpty(), playerId),
+                new MayNotPlayModifier(self, Filters.Walker_Garrison, new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState state, ModifiersQuerying query) {
+                        return !Filters.filter(query.getCardsPlayedThisGame(playerId), state.getGame(), Filters.Walker_Garrison).isEmpty();
+                    }
+                }, playerId),
                 null));
         int source = self.getPermanentCardId();
         action.appendEffect(new AddUntilEndOfGameActionProxyEffect(action, new AbstractActionProxy() {
@@ -130,7 +149,7 @@ public class Card1220_072 extends AbstractObjective {
         return List.of(action);
     }
 
-    static List<RequiredGameTextTriggerAction> cancelAsPlayed(SwccgGame game, Effect effect,
+    public static List<RequiredGameTextTriggerAction> cancelAsPlayed(SwccgGame game, Effect effect,
             PhysicalCard self, int sourceId, Filter target) {
         if (self == null || !TriggerConditions.isPlayingCard(game, effect, target)
                 || !GameConditions.canCancelCardBeingPlayed(game, self, effect))
@@ -140,7 +159,7 @@ public class Card1220_072 extends AbstractObjective {
         return List.of(action);
     }
 
-    static List<RequiredGameTextTriggerAction> cancelOnTable(SwccgGame game, EffectResult result,
+    public static List<RequiredGameTextTriggerAction> cancelOnTable(SwccgGame game, EffectResult result,
             PhysicalCard self, int sourceId, Filter target, String title) {
         if (self == null || !TriggerConditions.isTableChanged(game, result)
                 || !GameConditions.canTargetToCancel(game, self, target))

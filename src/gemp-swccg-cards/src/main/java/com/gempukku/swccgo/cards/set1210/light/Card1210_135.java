@@ -19,6 +19,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.ImmuneToDeployCostModifiersToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ResetDestinyModifier;
@@ -60,6 +61,7 @@ public class Card1210_135 extends AbstractNormalEffect {
         modifiers.add(new ResetDestinyModifier(self, yourBackInterrupts, 5));
         modifiers.add(new UsedInterruptModifier(self, yourBackInterrupts));
         modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.your(self), Filters.character), Title.Bad_Feeling_Have_I));
+        modifiers.add(new ImmuneToDeployCostModifiersToLocationModifier(self, Filters.and(Filters.your(self), Filters.character), Filters.Bad_Feeling_Have_I, Filters.any));
         return modifiers;
     }
 

@@ -25,7 +25,7 @@ public class Achievement_you_wont_walk_away_from_this_one_slave_scum_Tests {
         assertEquals("You Won't Walk Away From This One, Slave Scum", row.name());
         assertEquals("You damage an opponent's Podracer.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -23,7 +23,7 @@ public class Achievement_such_quick_reflexes_Tests {
         assertEquals("Such Quick Reflexes", row.name());
         assertEquals("You deploy 3 Immediate Effects in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

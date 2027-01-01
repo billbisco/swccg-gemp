@@ -32,7 +32,7 @@ public class Card12_080 extends AbstractSite {
     public Card12_080() {
         super(Side.LIGHT, Title.Naboo_Swamp, Title.Naboo, Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.C);
         setLocationDarkSideGameText("Unless your battle droid present, Force drain -1 here.");
-        setLocationLightSideGameText("Your gungans are each power +1 and deploy -1 here.");
+        setLocationLightSideGameText("Your Gungans are each power +1 and deploy -1 here.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.EXTERIOR_SITE, Icon.PLANET);

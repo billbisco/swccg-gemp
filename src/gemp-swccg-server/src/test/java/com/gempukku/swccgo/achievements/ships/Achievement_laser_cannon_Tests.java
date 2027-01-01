@@ -23,7 +23,7 @@ public class Achievement_laser_cannon_Tests {
         assertEquals("Laser Cannon", row.name());
         assertEquals("You fire a laser cannon.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

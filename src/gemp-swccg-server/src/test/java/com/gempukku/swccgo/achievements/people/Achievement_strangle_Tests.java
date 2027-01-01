@@ -22,7 +22,7 @@ public class Achievement_strangle_Tests {
         assertEquals("Strangle", row.name());
         assertEquals("Your Strangle causes an opponent's escort to be lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

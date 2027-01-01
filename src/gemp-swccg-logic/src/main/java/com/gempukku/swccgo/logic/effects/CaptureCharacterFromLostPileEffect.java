@@ -28,6 +28,7 @@ public class CaptureCharacterFromLostPileEffect extends AbstractSubActionEffect 
     private String _performingPlayerId;
     private PhysicalCard _characterToCapture;
     private PhysicalCard _location;
+    private boolean _maySeize = true;
 
     /**
      * Creates an effect that carries out the capturing of a single "just lost" character from Lost Pile.
@@ -40,6 +41,15 @@ public class CaptureCharacterFromLostPileEffect extends AbstractSubActionEffect 
         _performingPlayerId = action.getPerformingPlayer();
         _characterToCapture = characterToCapture;
         _location = location;
+    }
+
+    /**
+     * Allows only 'Imprisonment' and 'Escape' ("capture (imprison or let escape)").
+     * @return this effect
+     */
+    public CaptureCharacterFromLostPileEffect mayNotSeize() {
+        _maySeize = false;
+        return this;
     }
 
     @Override
@@ -64,7 +74,7 @@ public class CaptureCharacterFromLostPileEffect extends AbstractSubActionEffect 
 
                         // Check if 'Seizure' is a valid option
                         final Collection<PhysicalCard> validToSeizeCaptive = Filters.filterActive(game, null,
-                                Filters.and(Filters.owner(_performingPlayerId), Filters.canEscortCaptive(_characterToCapture), Filters.at(_location)));
+                                Filters.and(_maySeize ? Filters.any : Filters.none, Filters.owner(_performingPlayerId), Filters.canEscortCaptive(_characterToCapture), Filters.at(_location)));
 
                         // Check if 'Imprisonment' is a valid option
                         boolean isAtPrison = Filters.prison.accepts(game.getGameState(), game.getModifiersQuerying(), _location);

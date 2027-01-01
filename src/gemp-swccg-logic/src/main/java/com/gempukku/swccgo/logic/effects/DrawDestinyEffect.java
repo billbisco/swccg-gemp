@@ -13,6 +13,7 @@ import com.gempukku.swccgo.game.state.CombinedAttackFiringState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.SeparatelyOrCombinedFiringState;
+import com.gempukku.swccgo.game.state.WeaponFiringState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.AbstractAction;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -20,22 +21,21 @@ import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
-import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import com.gempukku.swccgo.logic.modifiers.SetInitialCalculationVariableModifier;
+import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
-import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
-import com.gempukku.swccgo.game.state.WeaponFiringState;
 import com.gempukku.swccgo.logic.timing.results.AboutToCompleteDrawingDestinyResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToDrawDestinyCardResult;
 import com.gempukku.swccgo.logic.timing.results.CostToDrawDestinyCardResult;
@@ -72,13 +72,17 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     private Float _substitutedDestiny;
     private boolean _substitutedDestinyInitially;
     private PhysicalCard _drawnDestinyCard;
+    private PhysicalCard _cardUsedInsteadOfDraw;
     private Float _drawnDestinyValue;
     private float _drawnDestinyValueModification;
+    private final Set<String> _playersModifyingDrawnDestiny = new HashSet<String>();
     private float _totalDestinyValueModification;
     private Map<String, Float> _totalModifierSourceTitleMap = new HashMap<>();
     private boolean _reset;
     private boolean _canceled;
     private boolean _redrawn;
+    private String _canceledByPlayer;
+    private String _lastModifiedByPlayer;
     private boolean _skipped;
     private boolean _choseY;
     private boolean _costToDrawFailed;
@@ -221,6 +225,23 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Uses the specified card (already moved to the unresolved destiny draw) instead of the destiny that is about to be
+     * drawn. The card becomes an unresolved destiny draw, but it was not drawn, so nothing may respond to it as "just drawn".
+     * @param card the card
+     */
+    public void useCardInsteadOfDraw(PhysicalCard card) {
+        _cardUsedInsteadOfDraw = card;
+    }
+
+    /**
+     * Determines if a card is used instead of drawing the current destiny.
+     * @return true or false
+     */
+    public boolean isCardUsedInsteadOfDraw() {
+        return _cardUsedInsteadOfDraw != null;
+    }
+
+    /**
      * Gets the current drawn destiny card.
      * @return the current drawn destiny card
      */
@@ -293,6 +314,47 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Sets the current destiny draw as canceled by the player, and specifies if redrawn.
+     * @param playerId the player canceling the destiny
+     * @param redrawn true if canceled and redrawn, otherwise just canceled
+     */
+    public void cancelDestiny(String playerId, boolean redrawn) {
+        cancelDestiny(redrawn);
+        _canceledByPlayer = playerId;
+    }
+
+    /**
+     * Gets the player that canceled the current destiny draw.
+     * @return the player, or null
+     */
+    public String getCanceledByPlayer() {
+        return _canceledByPlayer;
+    }
+
+    /**
+     * Remembers which player last modified the current destiny draw after it was drawn.
+     * @param playerId the player
+     */
+    public void setLastModifiedByPlayer(String playerId) {
+        _lastModifiedByPlayer = playerId;
+    }
+
+    /**
+     * Gets the player that last modified the current destiny draw after it was drawn (e.g. by an Interrupt).
+     * @return the player, or null
+     */
+    public String getLastModifiedByPlayer() {
+        return _lastModifiedByPlayer;
+    }
+
+    /**
+     * Gets the number of destiny drawn so far by this effect (a draw that is canceled and redrawn is not counted again).
+     */
+    public int getNumDrawnSoFar() {
+        return _numDrawnSoFar;
+    }
+
+    /**
      * Determines if the current destiny draw is canceled.
      * @return true if canceled, otherwise false
      */
@@ -306,6 +368,23 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
      */
     public boolean isDestinyToBeRedrawn() {
         return _redrawn;
+    }
+
+    /**
+     * Records that a player just modified the drawn destiny.
+     * @param playerId the player
+     */
+    public void setDrawnDestinyModifiedBy(String playerId) {
+        _playersModifyingDrawnDestiny.add(playerId);
+    }
+
+    /**
+     * Determines if the player modified the drawn destiny.
+     * @param playerId the player
+     * @return true or false
+     */
+    public boolean isDrawnDestinyModifiedBy(String playerId) {
+        return _playersModifyingDrawnDestiny.contains(playerId);
     }
 
     /**
@@ -371,8 +450,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     public void resetDestiny(float resetValue) {
         _reset = true;
         _canceled = false;
+        _redrawn = false;
         _drawnDestinyValue = resetValue;
         _drawnDestinyValueModification = 0;
+        _playersModifyingDrawnDestiny.clear();
         _modifierSourceTitleMap.clear();
     }
 
@@ -476,7 +557,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
         if (isDrawAndChoose())
             return false;
 
-        if (getSubstituteDestiny() != null)
+        if (getSubstituteDestiny() != null || isCardUsedInsteadOfDraw())
             return false;
 
         GameState gameState = game.getGameState();
@@ -525,6 +606,46 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
      */
     public int getNumDestinyDrawnSoFar() {
         return _numDrawnSoFar + _numSkippedSoFar;
+    }
+
+    /**
+     * Gets the draws that this effect has completed so far and that count (not canceled, not one of several to choose from).
+     * To be used in response to a completed draw: that draw is the last one of the list.
+     * @return the destiny cards, null for a substituted destiny
+     */
+    public List<PhysicalCard> getCompletedDestinyCards() {
+        List<PhysicalCard> cards = new ArrayList<PhysicalCard>(_destinyCardDraws);
+        if (isCurrentDrawCounted())
+            cards.add(_drawnDestinyCard);
+        return cards;
+    }
+
+    /** Gets the values of the draws of getCompletedDestinyCards, in the same order. */
+    public List<Float> getCompletedDestinyValues() {
+        List<Float> values = new ArrayList<Float>(_destinyDrawValues);
+        if (isCurrentDrawCounted())
+            values.add(_drawnDestinyValue);
+        return values;
+    }
+
+    private boolean isCurrentDrawCounted() {
+        return !isDrawAndChoose() && !_choseY && !_canceled && _drawnDestinyValue != null;
+    }
+
+    /**
+     * Cancels some of the draws of getCompletedDestinyCards. Draws still to be made are not affected.
+     * @param playerId the player canceling them
+     * @param indexes the indexes in that list
+     */
+    public void cancelCompletedDraws(String playerId, Set<Integer> indexes) {
+        if (indexes.contains(_destinyDrawValues.size()))
+            cancelDestiny(playerId, false);
+        for (int i = _destinyDrawValues.size() - 1; i >= 0; i--) {
+            if (indexes.contains(i)) {
+                _destinyCardDraws.remove(i);
+                _destinyDrawValues.remove(i);
+            }
+        }
     }
 
     /**
@@ -807,6 +928,15 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
 
                         gameState.endDrawDestiny();
 
+                        // "Immunity to weapon destiny < X": the weapon has no result
+                        if (totalDestiny != null && _destinyType == DestinyType.WEAPON_DESTINY
+                                && (gameState.getSeparatelyOrCombinedFiringState() == null || !gameState.getSeparatelyOrCombinedFiringState().isCombined())
+                                && gameState.getWeaponFiringState() != null
+                                && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, gameState.getWeaponFiringState().getTargets(), totalDestiny)) {
+                            gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                            totalDestiny = null;
+                        }
+
                         SeparatelyOrCombinedFiringState soc = gameState.getSeparatelyOrCombinedFiringState();
                         if (soc != null && soc.isCombined()
                                 && (_destinyType == DestinyType.WEAPON_DESTINY || _destinyType == DestinyType.EPIC_EVENT_AND_WEAPON_DESTINY)) {
@@ -854,6 +984,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             gameState.sendMessage(soc.getCombinedDestiniesMathMessage(
                                     GuiUtils.formatAsString(combined), GuiUtils.formatAsString(totalDestiny),
                                     GuiUtils.formatAsString(socDefense)));
+                            if (socTarget != null && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, Collections.singletonList(socTarget), totalDestiny)) {
+                                gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                                totalDestiny = null;
+                            }
                         }
 
                         // Callback
@@ -1075,12 +1209,16 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             _substitutedDestiny = null;
                             _substitutedDestinyInitially = false;
                             _drawnDestinyCard = null;
+                            _cardUsedInsteadOfDraw = null;
                             _drawnDestinyValue = null;
                             _drawnDestinyValueModification = 0;
+                            _playersModifyingDrawnDestiny.clear();
                             _modifierSourceTitleMap.clear();
                             _reset = false;
                             _canceled = false;
                             _redrawn = false;
+                            _canceledByPlayer = null;
+                            _lastModifiedByPlayer = null;
                             _skipped = false;
                             _choseY = false;
                             _costToDrawFailed = false;
@@ -1139,7 +1277,19 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                 _substitutedDestinyInitially = true;
                                                 _drawnDestinyValue = _substitutedDestiny;
                                                 _drawnDestinyValueModification = 0;
+                                                _playersModifyingDrawnDestiny.clear();
                                                 _modifierSourceTitleMap.clear();
+                                                // Increment number drawn (but not against limit)
+                                                _numDrawnSoFar++;
+                                                if (isDrawAndChoose()) {
+                                                    _numDrawnSoFarWithinDrawX++;
+                                                }
+                                                return;
+                                            }
+
+                                            if (isCardUsedInsteadOfDraw()) {
+                                                _drawnDestinyCard = _cardUsedInsteadOfDraw;
+                                                _drawnDestinyValue = modifiersQuerying.getDestiny(gameState, _drawnDestinyCard);
                                                 // Increment number drawn (but not against limit)
                                                 _numDrawnSoFar++;
                                                 if (isDrawAndChoose()) {
@@ -1196,6 +1346,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             if (_drawnDestinyCard == null && _substitutedDestiny == null)
                                                 return;
 
+                                            // A card used instead of a draw is not "just drawn"
+                                            if (isCardUsedInsteadOfDraw())
+                                                return;
+
                                             // Automatic actions and Just actions (for destiny drawn trigger)
                                             actionsEnvironment.emitEffectResult(
                                                     new DestinyDrawnResult(subAction, _drawDestinyEffect));
@@ -1214,6 +1368,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             if (getSubstituteDestiny() != null && !_substitutedDestinyInitially) {
                                                 _drawnDestinyValue = _substitutedDestiny;
                                                 _drawnDestinyValueModification = 0;
+                                                _playersModifyingDrawnDestiny.clear();
                                                 _modifierSourceTitleMap.clear();
                                                 // Decrement number drawn so far against limit if substituted after drawn
                                                 // (only if that draw counted against the limit under draw-X-choose-Y rules)
@@ -1233,9 +1388,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             }
 
                                             // End state for modifiers with duration of single destiny draw
-                                            if (gameState.getTopEachDrawnDestinyState() != null) {
-                                                gameState.endEachDrawnDestiny();
-                                            }
+                                            gameState.endEachDrawnDestiny();
 
                                             if (isDestinyCanceled()) {
                                                 if (isDrawAndChoose()) {
@@ -1254,6 +1407,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             // Make sure not less than zero
                                             _drawnDestinyValue = Math.max(0, getDestinyDrawValue());
                                             _drawnDestinyValueModification = 0;
+                                            _playersModifyingDrawnDestiny.clear();
 
                                             // Add to choices for choose Y
                                             if (isDrawAndChoose()) {
@@ -1338,7 +1492,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                                                         @Override
                                                                                         protected void doPlayEffect(SwccgGame game) {
                                                                                             if (GameUtils.getZoneFromZoneTop(_drawnDestinyCard.getZone()) == Zone.UNRESOLVED_DESTINY_DRAW) {
-                                                                                                float destinyValueToUse = _drawnDestinyCard.getDestinyValueToUse();
+                                                                                                Float destinyValueToUse = _drawnDestinyCard.getDestinyValueToUse();
                                                                                                 gameState.removeCardFromZone(_drawnDestinyCard);
                                                                                                 _drawnDestinyCard.setDestinyValueToUse(destinyValueToUse);
                                                                                                 gameState.stackCard(_drawnDestinyCard, stackRaceDestinyOn, false, false, false);
@@ -1529,11 +1683,9 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             }
                                             gameState.sendMessage(msgText);
 
-                                            // Expire each-drawn-destiny modifiers before "just drawn" responses so a
-                                            // nested destiny (e.g. Sense vs Close Call) does not inherit them.
-                                            if (gameState.getTopEachDrawnDestinyState() != null) {
-                                                gameState.endEachDrawnDestiny();
-                                            }
+                                            // The value is now determined, so remove the modifiers for this drawn destiny before the
+                                            // "just drawn" responses, during which other destinies may be drawn.
+                                            game.getModifiersEnvironment().removeEndOfEachDrawnDestiny();
                                         }
                                     }
                             );
@@ -1626,7 +1778,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                                                                         @Override
                                                                                                         protected void doPlayEffect(SwccgGame game) {
                                                                                                             if (GameUtils.getZoneFromZoneTop(selectedCard.getZone()) == Zone.UNRESOLVED_DESTINY_DRAW) {
-                                                                                                                float destinyValueToUse = selectedCard.getDestinyValueToUse();
+                                                                                                                Float destinyValueToUse = selectedCard.getDestinyValueToUse();
                                                                                                                 gameState.removeCardFromZone(selectedCard);
                                                                                                                 selectedCard.setDestinyValueToUse(destinyValueToUse);
                                                                                                                 selectedCard.setRaceDestinyForPlayer(_performingPlayerId);

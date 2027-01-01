@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set225.dark;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -73,7 +74,7 @@ public class Card_225_021_Tests {
         assertEquals(CardSubtype.CHARACTER, card.getCardSubtype());
         assertEquals(1, card.getDestiny(), scn.epsilon);
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-            //null
+            add(Keyword.CANNON);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.WEAPON);

@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractSystem;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -31,7 +31,7 @@ public class Card1116_027 extends AbstractSystem {
     public Card1116_027() {
         super(Side.LIGHT, Title.Corellia, 1, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setVirtualSuffix(true);
-        setLocationDarkSideGameText("Each of your starships are hyperspeed +1 when moving from here.");
+        setLocationDarkSideGameText("Your starships are hyperspeed +1 when moving from here.");
         setLocationLightSideGameText("Once per turn, if you occupy with a Corellian, may activate 1 Force.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
@@ -50,12 +50,12 @@ public class Card1116_027 extends AbstractSystem {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         if (GameConditions.occupiesWith(game, self, playerOnLightSideOfLocation, Filters.here(self), Filters.Corellian)
-                && GameConditions.isOncePerTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canActivateForce(game, playerOnLightSideOfLocation)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
             action.setText("Activate 1 Force");
-            action.appendUsage(new OncePerTurnEffect(action));
+            action.appendUsage(new ForcePerTurnEffect(action));
             action.appendEffect(new ActivateForceEffect(action, playerOnLightSideOfLocation, 1));
             return Collections.singletonList(action);
         }

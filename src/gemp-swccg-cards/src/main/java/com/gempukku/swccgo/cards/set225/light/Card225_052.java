@@ -96,7 +96,7 @@ public class Card225_052 extends AbstractRebel {
                                     if (TriggerConditions.justDeployed(game, effectResult, playerId, Filters.and(Filters.your(playerId), Filters.scout))) {
                                         PhysicalCard card = game.findCardByPermanentId(permanentCardId);
                                         for (String title : card.getTitles()) {
-                                            game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(title, GameTextActionId.OTHER_CARD_ACTION_DEFAULT).incrementToLimit(1, 1);
+                                            game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), GameTextActionId.OTHER_CARD_ACTION_DEFAULT).incrementToLimit(1, 1);
                                         }
                                     }
                                     return actions;
@@ -110,7 +110,7 @@ public class Card225_052 extends AbstractRebel {
                 public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                     PhysicalCard card = gameState.findCardByPermanentId(permanentCardId);
                     for (String title : card.getTitles()) {
-                        if (modifiersQuerying.getUntilEndOfTurnForCardTitleLimitCounter(title, GameTextActionId.OTHER_CARD_ACTION_DEFAULT).getUsedLimit() >= 1)
+                        if (modifiersQuerying.getUntilEndOfTurnForCardTitleLimitCounter(modifiersQuerying.getLimitTitle(card, title), GameTextActionId.OTHER_CARD_ACTION_DEFAULT).getUsedLimit() >= 1)
                             return false;
                     }
                     return true;

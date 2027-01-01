@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.communication;
 
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -28,6 +29,19 @@ public interface GameStateListener {
     void cardsRemoved(String playerPerforming, Collection<PhysicalCard> cards);
 
     void setPlayerOrder(List<String> playerIds);
+
+    /**
+     * A game with more than two players: who sits where, instead of setPlayerOrder.
+     * @param seatPlan the seats in turn order
+     */
+    default void setSeats(SeatPlan seatPlan) {
+        setPlayerOrder(seatPlan.getPlayers());
+    }
+
+    /** @param tableRules the options of this table, see {@link com.gempukku.swccgo.game.seats.SeatsInPlay#getTableRules} */
+    default void setSeats(SeatPlan seatPlan, java.util.Map<String, String> tableRules) {
+        setSeats(seatPlan);
+    }
 
     void startBattle(PhysicalCard location, Collection<PhysicalCard> cards);
 
@@ -74,5 +88,10 @@ public interface GameStateListener {
     void decisionRequired(String playerId, AwaitingDecision awaitingDecision);
 
     default void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
+    }
+
+    /** The same, with the achievement's catalog description (shown on the in-game popup). */
+    default void achievementEarned(String playerId, String achievementId, String achievementName, String description, int points, String metal) {
+        achievementEarned(playerId, achievementId, achievementName, points, metal);
     }
 }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.merchant;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.cards.packs.RarityReader;
 import com.gempukku.swccgo.cards.packs.SetRarity;
 import com.gempukku.swccgo.common.CardCounts;
@@ -70,7 +71,7 @@ public class SimpleMerchant implements Merchant {
      */
     @Override
     public Integer getCardBuyPrice(String blueprintId, Date currentTime) {
-        boolean foil = blueprintId.endsWith("*");
+        boolean foil = isSpecialPrinting(blueprintId);
         blueprintId = _library.getBaseBlueprintId(blueprintId);
 
         float normalPrice = getNormalPrice(blueprintId);
@@ -81,6 +82,11 @@ public class SimpleMerchant implements Merchant {
         }
 
         return price;
+    }
+
+    /** Foil and large cards are bought at the foil price. */
+    private static boolean isSpecialPrinting(String blueprintId) {
+        return BlueprintModifiers.isFoil(blueprintId) || BlueprintModifiers.isLarge(blueprintId);
     }
 
     /**
@@ -155,7 +161,7 @@ public class SimpleMerchant implements Merchant {
      */
     @Override
     public void cardBought(String blueprintId, Date currentTime, int price) {
-        boolean foil = blueprintId.endsWith("*");
+        boolean foil = isSpecialPrinting(blueprintId);
         if (foil) {
             price = (price / FOIL_PRICE_MULTIPLIER)-FOIL_BASE_PRICE;
         }
@@ -172,7 +178,7 @@ public class SimpleMerchant implements Merchant {
      */
     @Override
     public void cardsBought(String blueprintId, Date currentTime, int price, int quantity) {
-        boolean foil = blueprintId.endsWith("*");
+        boolean foil = isSpecialPrinting(blueprintId);
         if (foil) {
             price = (price / FOIL_PRICE_MULTIPLIER)-FOIL_BASE_PRICE;
         }

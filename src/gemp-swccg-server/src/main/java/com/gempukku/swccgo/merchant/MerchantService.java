@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.merchant;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.cards.packs.RarityReader;
 import com.gempukku.swccgo.cards.packs.SetRarity;
 import com.gempukku.swccgo.collection.CollectionsManager;
@@ -322,7 +323,7 @@ public class MerchantService {
      * @throws MerchantException
      */
     public void tradeForFoil(Player player, String blueprintId) throws MerchantException {
-        if (!blueprintId.contains("_") || blueprintId.endsWith("*") || blueprintId.endsWith("^"))
+        if (!blueprintId.contains("_") || BlueprintModifiers.isModified(blueprintId))
             throw new MerchantException("Unable to trade in this type of item");
         Lock lock = _lock.writeLock();
         lock.lock();

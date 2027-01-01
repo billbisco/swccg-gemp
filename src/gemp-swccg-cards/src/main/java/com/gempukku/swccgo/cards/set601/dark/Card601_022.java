@@ -67,6 +67,7 @@ public class Card601_022 extends AbstractAlien {
             if (GameConditions.canAddDestinyDrawsToAttrition(game, playerId)) {
 
                 final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                action1.setAboutSideOfBattle();
                 action1.setText("Add one destiny to attrition");
                 action1.setActionMsg("Add one destiny to attrition");
                 // Update usage limit(s)

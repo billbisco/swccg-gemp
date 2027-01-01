@@ -14,12 +14,11 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.modifiers.AttritionModifier;
+import com.gempukku.swccgo.logic.modifiers.IgnoresUniqueInGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ResetDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.ResetForfeitModifier;
-
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -39,16 +38,16 @@ public class Card1117_021 extends AbstractNormalEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        Filter ties = Filters.and(Filters.your(self), Filters.or(ModelType.TIE_AD, Filters.and(Filters.TIE, Filters.restricted)));
-        Filter withCapitalAndTie = Filters.and(
-                Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.capital_starship)),
-                Filters.sameLocationAs(self, Filters.and(Filters.TIE, Filters.not(Filters.squadron))));
+        Filter ties = Filters.or(ModelType.TIE_AD, Filters.and(Filters.TIE, Filters.uniqueness(Uniqueness.RESTRICTED_3)));
+        Filter nonSquadronTie = Filters.and(Filters.TIE, Filters.not(Filters.squadron));
+        Filter ownCapitalWithTie = Filters.and(Filters.your(self), Filters.capital_starship,
+                Filters.presentWith(self, nonSquadronTie));
+        Filter battleLocations = Filters.wherePresent(self, ownCapitalWithTie);
 
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ResetDeployCostModifier(self, ties, 2));
-        modifiers.add(new ResetForfeitModifier(self, ties, 4));
-        modifiers.add(new ImmuneToAttritionLessThanModifier(self, ties, 4));
-        modifiers.add(new AttritionModifier(self, withCapitalAndTie, 3, game.getOpponent(self.getOwner())));
-        return modifiers;
+        return List.of(new ResetDeployCostModifier(self, ties, 2),
+                new ResetForfeitModifier(self, ties, 4),
+                new ImmuneToAttritionLessThanModifier(self, ties, 4),
+                new IgnoresUniqueInGameTextModifier(self, Filters.title(Title.Watch_Your_Back)),
+                new AttritionModifier(self, battleLocations, 3, game.getOpponent(self.getOwner())));
     }
 }

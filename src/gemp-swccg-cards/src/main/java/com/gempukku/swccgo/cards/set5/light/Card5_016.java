@@ -68,9 +68,9 @@ public class Card5_016 extends AbstractImmediateEffect {
                     Filters.warrior, filter), null);
             if (action != null) {
                 action.setText("Deploy due to lost " + GameUtils.getFullName(cardLost));
-                // Remember the character lost was a Dark Jedi
+                // Remember the character lost was a Dark Jedi, and whose it was
                 action.appendBeforeCost(
-                        new SetWhileInPlayDataEffect(action, self, new WhileInPlayData(Filters.Dark_Jedi.accepts(game, cardLost))));
+                        new SetWhileInPlayDataEffect(action, self, new WhileInPlayData(Filters.Dark_Jedi.accepts(game, cardLost)).againstOpponent(cardLost.getOwner())));
                 return Collections.singletonList(action);
             }
         }
@@ -94,6 +94,8 @@ public class Card5_016 extends AbstractImmediateEffect {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose " + forceToLose + " Force");
+            // Nothing is lost by passing: it happens by itself when the phase ends
+            action.setAskHint(null);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));

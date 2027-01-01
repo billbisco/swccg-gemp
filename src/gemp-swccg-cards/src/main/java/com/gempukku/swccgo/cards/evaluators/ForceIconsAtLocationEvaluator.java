@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.evaluators;
 
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -44,15 +45,15 @@ public class ForceIconsAtLocationEvaluator extends BaseEvaluator {
 
         int count = 0;
         if (_darkForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.DARK_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, source, location, Icon.DARK_FORCE);
             for (PhysicalCard card : cards) {
-                count += modifiersQuerying.getIconCount(gameState, card, Icon.DARK_JEDI_MASTER);
+                count += modifiersQuerying.getJediMasterIconCount(gameState, card, gameState.getForceIconNamedBy(source, Icon.DARK_FORCE) == Icon.DARK_FORCE ? Side.DARK : Side.LIGHT);
             }
         }
         if (_lightForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.LIGHT_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, source, location, Icon.LIGHT_FORCE);
             for (PhysicalCard card : cards) {
-                count += modifiersQuerying.getIconCount(gameState, card, Icon.JEDI_MASTER);
+                count += modifiersQuerying.getJediMasterIconCount(gameState, card, gameState.getForceIconNamedBy(source, Icon.LIGHT_FORCE) == Icon.LIGHT_FORCE ? Side.LIGHT : Side.DARK);
             }
         }
 

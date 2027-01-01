@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -48,7 +49,7 @@ public class Card5_048 extends AbstractLostInterrupt {
         // Check condition(s)
         if (GameConditions.isDuringBattleAt(game, Filters.site)
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
-            if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.gambler, Filters.defendingBattle, Filters.alone))) {
+            if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(getGamblerFilter(self), Filters.defendingBattle, Filters.alone))) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Add one battle destiny");
@@ -144,5 +145,12 @@ public class Card5_048 extends AbstractLostInterrupt {
             }
         }
         return actions;
+    }
+
+    /**
+     * Gets the filter for the gambler that may be defending the battle alone (an older text state says "any gambler").
+     */
+    protected Filter getGamblerFilter(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.gambler);
     }
 }

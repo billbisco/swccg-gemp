@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set601.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.*;
@@ -61,7 +62,7 @@ public class Card601_151 extends AbstractAlien {
 
         // Check condition(s)
         if (GameConditions.canSpot(game, self, Filters.and(Icon.LEGACY_BLOCK_4, Filters.No_Bargain))
-                && GameConditions.isOncePerBattle(game, self, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && TriggerConditions.isPlayingCard(game, effect, Filters.and(Filters.Interrupt, Filters.not(Filters.immune_to_Sense)))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
@@ -69,9 +70,9 @@ public class Card601_151 extends AbstractAlien {
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             action.appendUsage(
-                    new OncePerGameEffect(action));
+                    new OncePerBattleEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;
@@ -87,7 +88,7 @@ public class Card601_151 extends AbstractAlien {
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)) {
 
             // relocate characters from here to a site you occupy
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Relocate characters from here");
             action.setActionMsg("Relocate any of your characters here to any site you occupy as a regular move");
 
@@ -124,14 +125,15 @@ public class Card601_151 extends AbstractAlien {
                 }
             });
 
-            actions.add(action);
+            if (!potentialDestinations.isEmpty())
+                actions.add(action);
 
 
             // relocate characters from a site you occupy to here
 
             final PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
 
-            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action1.setText("Relocate characters to here");
             action1.setActionMsg("Relocate any of your characters to here from any site you occupy as a regular move");
 
@@ -165,7 +167,8 @@ public class Card601_151 extends AbstractAlien {
                     });
                 }
             });
-            actions.add(action1);
+            if (!potentialSites.isEmpty())
+                actions.add(action1);
         }
 
         return actions;

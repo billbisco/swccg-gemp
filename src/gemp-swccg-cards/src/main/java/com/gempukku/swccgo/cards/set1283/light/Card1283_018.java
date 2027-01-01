@@ -35,7 +35,7 @@ public class Card1283_018 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Imzig Cloud City trooper and Wing Guard leader. Attempts to protect Cloud City citizens from less reputable members of local constabulary. Never accepts a bribe.");
         setGameText("Deploys free to same site as Lando or Lobot. Power +2 while defending a battle. While present at a battleground, your aliens at same and related locations are forfeit +1 (+2 if a trooper).");
-        addIcons(Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.WARRIOR);
         addKeywords(Keyword.CLOUD_CITY_TROOPER, Keyword.LEADER, Keyword.GUARD);
         setSpecies(Species.IMZIG);
     }

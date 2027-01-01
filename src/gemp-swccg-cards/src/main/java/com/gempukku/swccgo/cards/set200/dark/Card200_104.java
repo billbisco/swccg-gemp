@@ -73,6 +73,12 @@ public class Card200_104 extends AbstractNormalEffect {
                     new ChooseCardFromReserveDeckEffect(action, playerId, Filters.in(matchingWeapons)) {
                         @Override
                         protected void cardSelected(SwccgGame game, final PhysicalCard weapon) {
+                            Collection<PhysicalCard> charactersMatchingWeapon = new LinkedList<>();
+                            for (PhysicalCard character : matchingCharacters) {
+                                if (Filters.matchingWeaponForCharacter(character).accepts(game, weapon)) {
+                                    charactersMatchingWeapon.add(character);
+                                }
+                            }
                             action.setText("Deploy " + GameUtils.getCardLink(weapon));
                             action.setActionMsg("Deploy " + GameUtils.getCardLink(weapon));
                             // Update usage limit(s)
@@ -80,7 +86,7 @@ public class Card200_104 extends AbstractNormalEffect {
                                     new OncePerPhaseEffect(action));
                             // Perform result(s)
                             action.appendEffect(
-                                    new DeployCardToTargetFromReserveDeckEffect(action, weapon, Filters.in(matchingCharacters), false, false, true));
+                                    new DeployCardToTargetFromReserveDeckEffect(action, weapon, Filters.in(charactersMatchingWeapon), false, false, true));
                         }
                     }
             );

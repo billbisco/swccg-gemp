@@ -36,6 +36,11 @@ public interface Presence extends BaseQuery, Keywords {
         if (attachedTo == null)
             return null;
 
+        // Besieged: characters aboard the captured starship battle as if present together at a site
+        if (cardCategory == CardCategory.CHARACTER && gameState.isDuringBesiegedBattle()
+                && attachedTo.isCapturedStarship() && gameState.isParticipatingInBattle(physicalCard))
+            return gameState.getBattleLocation();
+
         if ((attachedTo.getBlueprint().getCardCategory() == CardCategory.LOCATION && (!physicalCard.isImprisoned() || includeEnclosedInPrison))
 
                 //attached card is 'outside' a starship if: starship weapon, device, parasite creature, or effect that doesn't move like a character
@@ -50,9 +55,14 @@ public interface Presence extends BaseQuery, Keywords {
                 && physicalCard.getBlueprint().getCardSubtype() != CardSubtype.VEHICLE //(vehicle weapon)
                 && physicalCard.getBlueprint().getCardCategory() != CardCategory.DEVICE
                 && !hasKeyword(gameState, physicalCard, Keyword.PARASITE) //(parasite creature) other attached creatures (like Porg) are on/in
-                && (physicalCard.getBlueprint().getCardCategory() != CardCategory.EFFECT || physicalCard.getBlueprint().isMovesLikeCharacter())))
+                && (physicalCard.getBlueprint().getCardCategory() != CardCategory.EFFECT || physicalCard.getBlueprint().isMovesLikeCharacter()))) {
+
+            // Characters in a Besieged battle are treated as present together at the battle location
+            if (gameState.isDuringBesiegedBattle() && gameState.getBattleState().isCardParticipatingInBattle(physicalCard))
+                return gameState.getBattleState().getBattleLocation();
 
             return attachedTo; //"present" on/in that starship, vehicle, or location
+        }
 
         return getCardIsPresentAt(gameState, attachedTo);
     }

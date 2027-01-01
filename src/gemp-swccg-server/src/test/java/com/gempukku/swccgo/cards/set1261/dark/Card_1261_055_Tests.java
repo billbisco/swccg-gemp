@@ -120,9 +120,7 @@ public class Card_1261_055_Tests {
         int lsBefore = scn.GetLSForcePileCount();
 
         scn.DSUseCardAction(slave, "Place card face down on side of table");
-        if (scn.DSHasCardChoiceAvailable(vader)) // a single card in hand is chosen automatically
-            scn.DSChooseCard(vader);
-        assertTrue("LS=" + (scn.LSGetDecision() == null ? null : scn.LSGetDecision().getText()), scn.LSChoiceAvailable(mosEspa.equals("1261_55")
+        assertTrue(scn.LSChoiceAvailable(mosEspa.equals("1261_55")
                 ? "Use 2 Force (opponent deploys card for 2 Force)" : "Use 2 Force (opponent deploys card for free)"));
         scn.LSChooseOption("Use 2 Force");
         for (int i = 0; i < 10 && vader.getZone() != Zone.AT_LOCATION; i++) {
@@ -131,8 +129,7 @@ public class Card_1261_055_Tests {
             else
                 scn.PassAllResponses();
         }
-        assertEquals("DS=" + (scn.DSGetDecision() == null ? null : scn.DSGetDecision().getText())
-                + " LS=" + (scn.LSGetDecision() == null ? null : scn.LSGetDecision().getText()), Zone.AT_LOCATION, vader.getZone());
+        assertEquals(Zone.AT_LOCATION, vader.getZone());
         assertEquals(lsBefore - 2, scn.GetLSForcePileCount());
         return dsBefore - scn.GetDSForcePileCount();
     }

@@ -10,12 +10,15 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -59,7 +62,7 @@ public class Card_6_100_Tests {
     public void CZ_4StatsAndKeywordsAreCorrect() {
         /**
          * Title: CZ-4
-         * Uniqueness: Unique
+         * Uniqueness: Unrestricted
          * Side: Dark
          * Type: Character
          * Subtype: Droid
@@ -540,18 +543,23 @@ public class Card_6_100_Tests {
         assertEquals(1,scn.GetDSForcePileCount()); //test4: paid normal deploy cost of 2
     }
 
-    /// manually confirmed - need replace test2-4 checks for DSHasCardChoiceAvailable with some other function?
-    /// Currently, when deploying from reserve deck, all cards in reserve deck return true (shown in the
-    /// card selection box?) even though only some of them can actually be selected...
-    @Test @Ignore
+    private List<String> selectableBlueprints(VirtualTableScenario scn) {
+        List<String> blueprints = new ArrayList<>();
+        String[] all = scn.DSGetADParam("blueprintId");
+        String[] selectable = scn.DSGetADParam("selectable");
+        for (int i = 0; i < all.length; ++i) {
+            if (selectable[i].equals("true")) {
+                blueprints.add(all[i]);
+            }
+        }
+        return blueprints;
+    }
+
+    @Test
     public void CZ_4MayOnlyDeployNonUniqueAlienFromReserve() {
-        //test limitations for card to deploy from reserve deck
-        //test1: may deploy one non-unique alien with deploy cost <= available force
-        //test2: may not deploy one non-unique imperial with deploy cost <= available force
-        //test3: may not deploy one unique alien with deploy cost <= available force
-        //test4: may not deploy one non-unique alien with deploy cost > than available force
-        //test5: paid normal force cost to deploy
-        //test6: "One rule" prevents CZ-4 from attempting to use react action again
+        //test1: only affordable non-unique aliens may be chosen (not an Imperial, a unique alien or one that costs too much)
+        //test2: paid normal Force cost to deploy
+        //test3: the same CZ-4 may not react to this battle again
         var scn = GetScenario();
 
         var rebelTrooper1 = scn.GetLSFiller(1);
@@ -565,56 +573,93 @@ public class Card_6_100_Tests {
         var greedo = scn.GetDSCard("greedo");
         var gamorrean = scn.GetDSCard("gamorrean");
 
+        scn.StartGame();
+
+        scn.MoveLocationToTable(jp_ac);
+        scn.MoveCardsToLocation(jp_ac, cz4, trooper1, rebelTrooper1);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.MoveCardsToTopOfDSReserveDeck(abyssin, lobel, trooper2, greedo, gamorrean);
+        scn.DrainDSForcePileTo(2);
+
+        scn.LSInitiateBattle(jp_ac);
+        scn.DSUseCardAction(cz4, "Deploy");
+
+        assertEquals(Set.of(abyssin.getBlueprintId(true), lobel.getBlueprintId(true)), new HashSet<>(selectableBlueprints(scn))); //test1
+        scn.DSChooseCard(abyssin);
+        for (int i = 0; i < 30 && !scn.AwaitingLSWeaponsSegmentActions(); ++i) {
+            assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(cz4)); //test3
+            scn.PassResponses("optional");
+        }
+
+        assertAtLocation(jp_ac, abyssin);
+        assertTrue(scn.IsParticipatingInBattle(abyssin));
+        assertEquals(0, scn.GetDSForcePileCount()); //test2
+    }
+
+    @Test
+    public void CZ_4EachCopyMayDeployOneAlien() {
+        var scn = GetScenario();
+
+        var rebelTrooper1 = scn.GetLSFiller(1);
+        var jp_ac = scn.GetLSCard("jp_ac");
+        var trooper1 = scn.GetDSFiller(1);
+        var cz4 = scn.GetDSCard("cz4");
+        var cz4_2 = scn.GetDSCard("cz4_2");
+        var abyssin = scn.GetDSCard("abyssin");
+        var lobel = scn.GetDSCard("lobel");
 
         scn.StartGame();
 
         scn.MoveLocationToTable(jp_ac);
-
-        scn.MoveCardsToLocation(jp_ac,cz4,trooper1,rebelTrooper1);
-
-        scn.MoveCardsToDSHand(abyssin,lobel,trooper2,greedo,gamorrean);
+        scn.MoveCardsToLocation(jp_ac, cz4, cz4_2, trooper1, rebelTrooper1);
+        scn.EnsureDSForcePile(6);
 
         scn.SkipToLSTurn(Phase.BATTLE);
+        scn.MoveCardsToTopOfDSReserveDeck(abyssin, lobel);
 
-        scn.MoveCardsToTopOfDSReserveDeck(abyssin,lobel,trooper2,greedo,gamorrean); //non-unique aliens, non-unique imperial, unique alien
-
-        assertEquals(3,scn.GetDSForcePileCount());
-
-        assertTrue(scn.LSCanInitiateBattle(jp_ac));
-
-        assertTrue(scn.LSCanInitiateBattle(jp_ac));
         scn.LSInitiateBattle(jp_ac);
-        assertTrue(scn.DSDecisionAvailable("Battle just initiated"));
-        assertTrue(scn.DSCardActionAvailable(cz4,"Deploy")); //test2
-        scn.DSUseCardAction(cz4,"Deploy");
-
-        ///FAILS HERE - reporting 13 (all cards in reserve) instead of 2 (valid choices)
-        assertEquals(2,scn.DSGetCardChoiceCount());
-        assertTrue(scn.DSHasCardChoicesAvailable(abyssin,lobel)); //test1: non-unique aliens
-        assertFalse(scn.DSHasCardChoiceAvailable(trooper2)); //test2: not alien
-        assertFalse(scn.DSHasCardChoiceAvailable(greedo)); //test3: not non-unique
-        assertFalse(scn.DSHasCardChoiceAvailable(gamorrean)); //test4: not enough force to deploy
+        scn.DSUseCardAction(cz4, "Deploy");
         scn.DSChooseCard(abyssin);
+        for (int i = 0; i < 30 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(cz4_2)); ++i) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
 
-        scn.LSPass(); //LOOKED_AT_CARDS_IN_CARD_PILE - Optional responses
-        scn.DSPass();
+        scn.DSUseCardAction(cz4_2, "Deploy");
+        scn.DSChooseCard(lobel);
+        scn.PassAllResponses();
 
-        scn.LSPass(); //Use 2 Force - Optional responses
-        scn.DSPass();
-
-        scn.LSPass(); //SHUFFLE_CARD_PILE - Optional responses
-        scn.DSPass();
-
-        scn.LSPass(); //Deploying Abyssin - Optional responses
-        scn.DSPass();
-
-        scn.LSPass(); //PLAY - Optional responses
-        scn.DSPass();
-
-        assertEquals(1,scn.GetDSForcePileCount()); //test5: paid normal deploy cost of 2
-
-        scn.LSPass(); //BATTLE_INITIATED - Optional responses
-        assertTrue(scn.DSDecisionAvailable("BATTLE_INITIATED")); //test6: passed opportunity to react again
+        assertAtLocation(jp_ac, abyssin, lobel);
     }
 
+    @Test
+    public void CZ_4SearchMayFindNothingToDeploy() {
+        var scn = GetScenario();
+
+        var rebelTrooper1 = scn.GetLSFiller(1);
+        var jp_ac = scn.GetLSCard("jp_ac");
+        var trooper1 = scn.GetDSFiller(1);
+        var cz4 = scn.GetDSCard("cz4");
+
+        scn.StartGame();
+
+        scn.MoveLocationToTable(jp_ac);
+        scn.MoveCardsToLocation(jp_ac, cz4, trooper1, rebelTrooper1);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("abyssin"), scn.GetDSCard("lobel"), scn.GetDSCard("gamorrean"));
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        int force = scn.GetDSForcePileCount();
+
+        scn.LSInitiateBattle(jp_ac);
+        scn.DSUseCardAction(cz4, "Deploy");
+        assertEquals(0, scn.DSGetSelectableCount());
+        scn.DSPass();
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Verify Reserve Deck");
+        scn.LSPass();
+        scn.PassAllResponses();
+
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertEquals(force, scn.GetDSForcePileCount());
+    }
 }

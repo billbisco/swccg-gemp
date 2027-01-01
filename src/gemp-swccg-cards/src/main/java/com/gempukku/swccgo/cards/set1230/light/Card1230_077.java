@@ -19,9 +19,10 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardsIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.TakeCardAndOrCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.Collections;
@@ -51,9 +52,13 @@ public class Card1230_077 extends AbstractRebel {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.opponents(self), Filters.weapon, Filters.here(self)),
-                new AndCondition(new AloneCondition(self), new AtCondition(self, Filters.exterior_site)), -2));
+                weaponDestinyCondition(self), -2));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;
+    }
+
+    protected Condition weaponDestinyCondition(PhysicalCard self) {
+        return new AndCondition(new AloneCondition(self), new AtCondition(self, Filters.exterior_site));
     }
 
     @Override
@@ -69,8 +74,8 @@ public class Card1230_077 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 1, 2,
-                            Filters.or(Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout"))), true));
+                    new TakeCardAndOrCardIntoHandFromReserveDeckEffect(action, playerId,
+                            Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout")), true));
             return Collections.singletonList(action);
         }
         return null;

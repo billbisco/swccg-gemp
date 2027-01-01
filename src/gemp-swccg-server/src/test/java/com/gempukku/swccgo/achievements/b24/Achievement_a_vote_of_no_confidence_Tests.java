@@ -25,7 +25,7 @@ public class Achievement_a_vote_of_no_confidence_Tests {
         assertEquals("A Vote Of No Confidence", row.name());
         assertEquals("Your Vote Now! draws 4 cards.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

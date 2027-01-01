@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-/** swccg-guild/work#1578 */
+/** ticket 1578 */
 public class RecordedFactAwardsTests {
     @Test
     public void aWinnerAtAbilityZeroEarnsNoAbilityAndTheLoserEarnsTheyHadNone() {

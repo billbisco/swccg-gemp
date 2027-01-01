@@ -136,10 +136,9 @@ public class Card_1262_007_Tests {
         var clash = scn.GetLSCard("clash");
         assertTrue(scn.LSCardPlayAvailable(clash, "Prevent character from moving or battling"));
         scn.LSPlayCard(clash, "Prevent character from moving or battling");
-        if (scn.LSHasCardChoiceAvailable(trooper)) {
-            assertFalse(scn.LSHasCardChoiceAvailable(vader));
-            scn.LSChooseCard(trooper);
-        }
+        assertTrue(scn.LSHasCardChoiceAvailable(trooper));
+        assertFalse(scn.LSHasCardChoiceAvailable(vader));
+        scn.LSChooseCard(trooper);
         scn.PassAllResponses();
         assertInZone(Zone.ATTACHED, scn.GetDSCard("power"));
     }
@@ -199,7 +198,6 @@ public class Card_1262_007_Tests {
         for (int i = 0; i < 40 && (GameUtils.getZoneFromZoneTop(vader.getZone()) != Zone.LOST_PILE
                 || GameUtils.getZoneFromZoneTop(power.getZone()) != Zone.USED_PILE); i++) {
             if (scn.DSHasCardChoiceAvailable(vader)) scn.DSChooseCard(vader);
-            else if (scn.DSHasCardChoiceAvailable(power)) scn.DSChooseCard(power);
             else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
             else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
             else fail("Unexpected forfeiture decision: " + scn.GetCurrentDecision().getText());

@@ -79,6 +79,7 @@ public class Card224_003 extends AbstractDroid {
                 && GameConditions.canUseForce(game, playerId, 1)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 Force");
 
             action.appendCost(

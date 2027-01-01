@@ -51,7 +51,7 @@ public class Card_7_241_TextStates_Tests {
         TextState state = card.getTextState();
         assertEquals("7_241", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1999, 11, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 11, 1), state.printedOn());
         assertEquals("Sienar Fleet Systems [Printed]", GameUtils.getFullName(card));
     }
 

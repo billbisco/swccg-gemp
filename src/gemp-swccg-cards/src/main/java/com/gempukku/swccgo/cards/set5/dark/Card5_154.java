@@ -7,11 +7,9 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
-import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -19,11 +17,11 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromTableSimultaneouslyEffect;
 import com.gempukku.swccgo.logic.effects.PlaceTopCardFromCardPileOnBottomOfCardPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
-import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 
@@ -82,20 +80,18 @@ public class Card5_154 extends AbstractUsedInterrupt {
             actions.add(action);
         }
 
-        Filter characterFilter = Filters.and(Filters.character, Filters.attachedTo(Filters.Weather_Vane));
-        TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
-
         // Check condition(s)
+        // Characters at Weather Vane are stacked there, so they are chosen from the stack
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 3)
-                && GameConditions.canTarget(game, self, targetingReason, characterFilter)) {
+                && GameConditions.canSpot(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(Filters.character)))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make character on Weather Vane lost");
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Choose character", targetingReason, characterFilter) {
+                    new ChooseStackedCardEffect(action, playerId, Filters.Weather_Vane, Filters.character) {
                         @Override
-                        protected void cardTargeted(final int targetGroupId, final PhysicalCard character) {
+                        protected void cardSelected(final PhysicalCard character) {
                             action.addAnimationGroup(character);
                             // Pay cost(s)
                             action.appendCost(
@@ -107,7 +103,7 @@ public class Card5_154 extends AbstractUsedInterrupt {
                                         protected void performActionResults(Action targetingAction) {
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new LoseCardFromTableEffect(action, character));
+                                                    new LoseCardsFromTableSimultaneouslyEffect(action, Collections.singletonList(character), false, true));
                                         }
                                     }
                             );

@@ -32,6 +32,11 @@ public class InitiateForceDrainAction extends AbstractTopLevelRuleAction {
     }
 
     @Override
+    public boolean isAlwaysAgainstOneOpponent() {
+        return true;
+    }
+
+    @Override
     public String getText() {
         return "Force drain";
     }

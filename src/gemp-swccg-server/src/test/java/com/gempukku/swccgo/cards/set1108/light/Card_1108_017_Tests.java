@@ -1,23 +1,24 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -27,11 +28,16 @@ public class Card_1108_017_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("tamtel", "1108_17");
+                    put("cantina", "1_128");
+                    put("jawacamp", "1_131");
+                    put("luke", "1_19");
+                    put("ax", "6_90");
+                    put("yavinbay", "1_136");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -82,5 +88,92 @@ public class Card_1108_017_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(site, card);
         assertTrue(card.getZone() == Zone.AT_LOCATION || card.getZone() == Zone.ATTACHED);
+    }
+
+    private void LandoAtCantina(VirtualTableScenario scn, boolean undercover) {
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveLocationToTable(scn.GetLSCard("jawacamp"));
+        scn.MoveLocationToTable(scn.GetLSCard("yavinbay"));
+        scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetLSCard("tamtel"));
+        if (undercover)
+            scn.MakeCardGoUndercover(scn.GetLSCard("tamtel"));
+    }
+
+    @Test
+    public void TamtelSkreejDeploysOnlyToTatooineSiteAsUndercoverSpy() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("tamtel"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSActivateForceCheat(4);
+        scn.LSDeployCard(scn.GetLSCard("tamtel"));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSStartingLocation()));
+        scn.LSChooseCard(scn.GetLSCard("cantina"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("cantina"), scn.GetLSCard("tamtel"));
+        assertTrue(scn.GetLSCard("tamtel").isUndercover());
+    }
+
+    @Test
+    public void TamtelSkreejRelocatesYourCharacterFromRelatedSiteForFreeWhileUndercover() {
+        var scn = GetScenario();
+        scn.StartGame();
+        LandoAtCantina(scn, true);
+        scn.MoveCardsToLocation(scn.GetLSCard("jawacamp"), scn.GetLSCard("luke"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("tamtel"), "Relocate character");
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("cantina"), scn.GetLSCard("luke"));
+        assertEquals(force, scn.GetLSForcePileCount());
+        scn.DSPass();
+        scn.MoveCardsToLocation(scn.GetLSCard("jawacamp"), scn.GetLSCard("luke"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate character"));
+    }
+
+    @Test
+    public void TamtelSkreejRelocatesDuringOpponentsControlPhaseToo() {
+        var scn = GetScenario();
+        scn.StartGame();
+        LandoAtCantina(scn, true);
+        scn.MoveCardsToLocation(scn.GetLSCard("jawacamp"), scn.GetLSCard("luke"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate character"));
+    }
+
+    @Test
+    public void TamtelSkreejCannotRelocateFromUnrelatedSiteOrWhenNotUndercover() {
+        for (boolean undercover : new boolean[]{true, false}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            LandoAtCantina(scn, undercover);
+            scn.MoveCardsToLocation(scn.GetLSCard(undercover ? "yavinbay" : "jawacamp"), scn.GetLSCard("luke"));
+            scn.SkipToLSTurn(Phase.CONTROL);
+            assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate character"));
+        }
+    }
+
+    @Test
+    public void TamtelSkreejDeploysVibroAxOnLandoForFreeOncePerGame() {
+        for (boolean undercover : new boolean[]{true, false}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            LandoAtCantina(scn, undercover);
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("ax"));
+            int force = scn.GetLSForcePileCount();
+            scn.LSUseCardAction(scn.GetLSCard("tamtel"), "Deploy Vibro-Ax");
+            scn.PassAllResponses();
+            scn.LSChooseCard(scn.GetLSCard("ax"));
+            scn.PassAllResponses();
+            assertTrue(scn.IsAttachedTo(scn.GetLSCard("tamtel"), scn.GetLSCard("ax")));
+            assertEquals(force, scn.GetLSForcePileCount());
+            scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("ax"));
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Deploy Vibro-Ax"));
+        }
     }
 }

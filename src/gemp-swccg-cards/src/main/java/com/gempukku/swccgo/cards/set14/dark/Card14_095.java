@@ -55,7 +55,7 @@ public class Card14_095 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DRAW)
-                && !GameConditions.occupies(game, opponent, Filters.battleground_system)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, Filters.battleground_system))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose 1 Force");
@@ -82,7 +82,7 @@ public class Card14_095 extends AbstractNormalEffect {
         // Check if reached end of each draw phase and action was not performed yet.
         if (TriggerConditions.isEndOfEachPhase(game, effectResult, Phase.DRAW)
                 && GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DRAW)
-                && !GameConditions.occupies(game, opponent, Filters.battleground_system)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, Filters.battleground_system))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose 1 Force");

@@ -36,7 +36,7 @@ public class Card1111_002 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Mon Calamari computer technician. Expert in power systems. His skills are desperately needed by Rebel fleet. Gunner.");
         setGameText("Adds 1 to power of anything he pilots (2 if any Star Cruiser). While aboard a Star Cruiser or with Admiral Ackbar, opponent's weapon and battle destiny draws at same system are -2. Other Mon Calamari at same system are forfeit +2.");
-        addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
+        addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.GUNNER, Keyword.CAPTAIN);
         setSpecies(Species.MON_CALAMARI);
     }

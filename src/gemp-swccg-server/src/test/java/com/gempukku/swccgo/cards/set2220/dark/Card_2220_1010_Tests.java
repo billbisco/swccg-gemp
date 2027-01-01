@@ -66,6 +66,7 @@ public class Card_2220_1010_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.BOUNTY_HUNTER);
+            add(Keyword.ASSASSIN);
         }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.DENGAR);

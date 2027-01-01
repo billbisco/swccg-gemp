@@ -43,6 +43,7 @@ public class Card1105_016 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Imbalance in a converter's inverse energy field can improperly polarize the negative axis, causing hyperdrive failure. Replacement often requires an inverted engineer.");
         setGameText("Deploy on table. Whenever a player plays a Used Interrupt, their opponent may stack it here. Either player may use 2 Force to place a card here in owner's Used Pile or may lose 2 Force to place a card here in owner's Lost Pile.");
+        setForEveryPlayer();
         addIcons(Icon.DAGOBAH, Icon.GRABBER);
     }
 
@@ -81,8 +82,8 @@ public class Card1105_016 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getOpponentsCardGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        String owner = self.getOwner();
-        if (isPlayingUsedInterrupt(effect) && TriggerConditions.isPlayingCard(game, effect, owner, Filters.Interrupt)) {
+        if (isPlayingUsedInterrupt(effect) && game.getGameState().getOpponents(playerId).stream().anyMatch(player ->
+                TriggerConditions.isPlayingCard(game, effect, player, Filters.Interrupt))) {
             OptionalGameTextTriggerAction action = grabUsedInterrupt(playerId, game, effect, self, gameTextSourceCardId);
             if (action != null) {
                 return Collections.singletonList(action);
@@ -118,7 +119,7 @@ public class Card1105_016 extends AbstractNormalEffect {
         final TopLevelGameTextAction lostAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, lostId);
         lostAction.setText("Place a card here in Lost Pile");
         lostAction.appendCost(
-                new LoseForceEffect(lostAction, playerId, 2));
+                new LoseForceEffect(lostAction, playerId, 2, true));
         lostAction.appendEffect(
                 new ChooseStackedCardEffect(lostAction, playerId, self) {
                     @Override

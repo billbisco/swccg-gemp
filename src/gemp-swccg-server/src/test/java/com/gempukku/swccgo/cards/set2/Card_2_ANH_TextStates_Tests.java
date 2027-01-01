@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.cards.set2.dark.Card2_095o;
 import com.gempukku.swccgo.cards.set2.dark.Card2_095;
 import com.gempukku.swccgo.cards.set2.dark.Card2_099o;
@@ -40,12 +41,12 @@ import static org.junit.Assert.assertTrue;
 public class Card_2_ANH_TextStates_Tests {
     private static void assertSameCard(SwccgCardBlueprint bare, SwccgCardBlueprint state) {
         assertEquals(bare.getTitle(), state.getTitle());
-        assertEquals(bare.getUniqueness(), state.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, state);
         assertEquals(bare.getSide(), state.getSide());
         assertEquals(bare.getCardCategory(), state.getCardCategory());
         assertEquals(bare.getExpansionSet(), state.getExpansionSet());
         assertEquals(bare.getRarity(), state.getRarity());
-        assertEquals(bare.getLore(), state.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, state);
         for (Icon icon : Icon.values())
             if (icon != Icon.GRABBER)
                 assertEquals(icon.name(), bare.getIconCount(icon), state.getIconCount(icon));

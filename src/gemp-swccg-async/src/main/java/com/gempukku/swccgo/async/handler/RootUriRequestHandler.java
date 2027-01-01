@@ -30,6 +30,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final AdminRequestHandler _adminRequestHandler;
     private final ChatRequestHandler _chatRequestHandler;
     private final CollectionRequestHandler _collectionRequestHandler;
+    private final AnnouncementRequestHandler _announcementRequestHandler;
+    private final NoticeRequestHandler _noticeRequestHandler;
+    private final DeployRequestHandler _deployRequestHandler;
     private final DeliveryRequestHandler _deliveryRequestHandler;
     private final GameRequestHandler _gameRequestHandler;
     private final LeagueRequestHandler _leagueRequestHandler;
@@ -38,6 +41,15 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
     private final SabaccRequestHandler _sabaccRequestHandler;
+    private final StoryRequestHandler _storyRequestHandler;
+    private final WompHuntRequestHandler _wompHuntRequestHandler;
+    private final FriendRequestHandler _friendRequestHandler;
+    private final PodraceRequestHandler _podraceRequestHandler;
+    private final LightsaberRequestHandler _lightsaberRequestHandler;
+    private final SenateRequestHandler _senateRequestHandler;
+    private final SenateBattleRequestHandler _senateBattleRequestHandler;
+    private final AsteroidRequestHandler _asteroidRequestHandler;
+    private final OddsRequestHandler _oddsRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -46,11 +58,16 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final TournamentRequestHandler _tournamentRequestHandler;
     private SoloDraftRequestHandler _soloDraftRequestHandler;
     private final GuestRequestHandler _guestRequestHandler;
+    private final CardFactsRequestHandler _cardFactsRequestHandler;
+    private final BugReportRequestHandler _bugReportRequestHandler;
+    private final MetricsRequestHandler _metricsRequestHandler;
     /**
      * Test-only watch scenarios. Null, so /watchScenarios answers 404, unless GEMP_WATCH_SCENARIOS=true.
      * Never set on Play. A Play host answers 404 even when the flag is on.
      */
     private final WatchScenarioRequestHandler _watchScenarioRequestHandler;
+    /** Test-only look checks (lookchecks.html): the same flag and the same Play lock as the watch scenarios. */
+    private final LookCheckRequestHandler _lookCheckRequestHandler;
 
     private final OriginPolicy _originPolicy;
     /**
@@ -59,7 +76,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
      */
     private final LoginRequestHandler _loginRequestHandler;
     /**
-     * Test-only accounts (swccg-guild/work#1476): sign-up with a name and password, for agents and testers on
+     * Test-only accounts (ticket 1476): sign-up with a name and password, for agents and testers on
      * test.swccg.com. Null, so /register and /testAccounts answer 404, unless TEST_ACCOUNTS_ENABLED=true.
      * Never set on Play.
      */
@@ -69,16 +86,21 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final LoggedUserHolder _loggedUserHolder;
 
     public RootUriRequestHandler(Map<Type, Object> context, LongPollingSystem longPollingSystem) {
-        _webRequestHandler = new WebRequestHandler(ApplicationConfiguration.getProperty("web.path"));
         String originAllowedPattern = ApplicationConfiguration.getProperty("origin.allowed.pattern");
         _originPolicy = new OriginPolicy(originAllowedPattern);
 
         _hallRequestHandler = new HallRequestHandler(context, longPollingSystem);
         _deckRequestHandler = new DeckRequestHandler(context);
+        String web = ApplicationConfiguration.getProperty("web.path");
+        _webRequestHandler = new WebRequestHandler(web, new LinkPreviews(context, _deckRequestHandler.deckFinder(),
+                new CardPictures(java.nio.file.Path.of(web == null ? "" : web, "js/gemp-016/cards/CardImages.js")), System::currentTimeMillis));
         _statusRequestHandler = new StatusRequestHandler(context);
         _adminRequestHandler = new AdminRequestHandler(context);
         _chatRequestHandler = new ChatRequestHandler(context, longPollingSystem);
         _collectionRequestHandler = new CollectionRequestHandler(context);
+        _noticeRequestHandler = new NoticeRequestHandler(context);
+        _deployRequestHandler = new DeployRequestHandler(context);
+        _announcementRequestHandler = new AnnouncementRequestHandler(context);
         _deliveryRequestHandler = new DeliveryRequestHandler(context);
         _gameRequestHandler = new GameRequestHandler(context, longPollingSystem);
         _leagueRequestHandler = new LeagueRequestHandler(context);
@@ -87,6 +109,15 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
         _sabaccRequestHandler = new SabaccRequestHandler(context);
+        _storyRequestHandler = new StoryRequestHandler(context);
+        _wompHuntRequestHandler = new WompHuntRequestHandler(context);
+        _friendRequestHandler = new FriendRequestHandler(context);
+        _podraceRequestHandler = new PodraceRequestHandler(context);
+        _lightsaberRequestHandler = new LightsaberRequestHandler(context);
+        _senateRequestHandler = new SenateRequestHandler(context);
+        _senateBattleRequestHandler = new SenateBattleRequestHandler(context);
+        _asteroidRequestHandler = new AsteroidRequestHandler(context);
+        _oddsRequestHandler = new OddsRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -95,11 +126,15 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _tournamentRequestHandler = new TournamentRequestHandler(context);
         _soloDraftRequestHandler = new SoloDraftRequestHandler(context);
         _guestRequestHandler = new GuestRequestHandler(context);
+        _cardFactsRequestHandler = new CardFactsRequestHandler(context);
+        _bugReportRequestHandler = new BugReportRequestHandler(context);
+        _metricsRequestHandler = new MetricsRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
         _loggedUserHolder = (LoggedUserHolder) context.get(LoggedUserHolder.class);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
         _testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;
         _watchScenarioRequestHandler = watchScenariosEnabled() ? new WatchScenarioRequestHandler(context) : null;
+        _lookCheckRequestHandler = watchScenariosEnabled() ? new LookCheckRequestHandler(context) : null;
     }
 
     /** Test-only name + password accounts (#1476). Off unless TEST_ACCOUNTS_ENABLED=true; Play never sets it. */
@@ -114,11 +149,55 @@ public class RootUriRequestHandler implements UriRequestHandler {
     }
 
     /**
-     * Sabacc tables are Test only while #89 rebuilds them on the GEMP game engine (Bill, 13 Dec 2026): they
-     * can bet real silver and gold. Uses the Test switch, TEST_ACCOUNTS_ENABLED, which Play never sets.
+     * Sabacc tables are open on Test and Play as a Beta (Bill, 19 Dec 2026, ticket 1641). The switch
+     * {@code sabacc.enabled=false} in gemp-swccg.properties turns them off again (the Hall then cannot reach a table).
      */
     static boolean sabaccEnabled() {
-        return testAccountsEnabled();
+        String value = ApplicationConfiguration.getProperty("sabacc.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Podraces are open as a Beta; {@code podrace.enabled=false} in gemp-swccg.properties turns them off. */
+    static boolean podraceEnabled() {
+        String value = ApplicationConfiguration.getProperty("podrace.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Lightsaber Combat Dueling is open as a Beta; {@code lightsaber.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean lightsaberEnabled() {
+        String value = ApplicationConfiguration.getProperty("lightsaber.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Senate Politics is open as a Beta; {@code senatebattle.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean senateBattleEnabled() {
+        String value = ApplicationConfiguration.getProperty("senatebattle.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Asteroid Dogfight is open as a Beta; {@code asteroids.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean asteroidsEnabled() {
+        String value = ApplicationConfiguration.getProperty("asteroids.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /**
+     * Never Tell Me The Odds is first open only where test accounts are (the Test server), until it has been played
+     * there; {@code odds.enabled=true} in gemp-swccg.properties opens it anywhere and {@code false} closes it. The Hall
+     * and the minigames page show it when GET /odds/setup answers.
+     */
+    static boolean oddsEnabled() {
+        return oddsEnabled(ApplicationConfiguration.getProperty("odds.enabled"), testAccountsEnabled());
+    }
+
+    static boolean oddsEnabled(String value, boolean testServer) {
+        return value == null || value.trim().isEmpty() ? testServer : Boolean.parseBoolean(value.trim());
+    }
+
+    /** The first version of Senate Politics is off; {@code senate.enabled=true} in gemp-swccg.properties turns it on. */
+    static boolean senateEnabled() {
+        String value = ApplicationConfiguration.getProperty("senate.enabled");
+        return value != null && Boolean.parseBoolean(value.trim());
     }
 
     /** Test-only watch scenarios. Off unless GEMP_WATCH_SCENARIOS=true; Play never sets it. */
@@ -137,6 +216,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
         if (colon > 0 && host.indexOf(']') < 0)
             host = host.substring(0, colon);
         return "play.swccg.com".equals(host) || "www.play.swccg.com".equals(host);
+    }
+
+    /** The two locks of the look checks: the flag is on, and this is not a Play host. */
+    static boolean lookChecksOpen(HttpRequest request) {
+        return watchScenariosEnabled() && !isPlayHost(request);
     }
 
     private boolean isLocalSignOut(String uri, HttpRequest request) {
@@ -180,7 +264,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
-        if (uri.startsWith(_webContextPath)) {
+        if (uri.startsWith(_webContextPath + "lookchecks.html") && (_lookCheckRequestHandler == null || isPlayHost(request))) {
+            throw new HttpProcessingException(404);
+        } else if (uri.startsWith(_webContextPath)) {
             _webRequestHandler.handleRequest(uri.substring(_webContextPath.length()), request, context, responseWriter, remoteIp);
         } else if (uri.equals("/gemp-swccg")) {
             responseWriter.writeError(301, Collections.singletonMap("Location", "/gemp-swccg/"));
@@ -206,15 +292,17 @@ public class RootUriRequestHandler implements UriRequestHandler {
             _statusRequestHandler.handleRequest(uri.substring(_serverContextPath.length()), request, context, responseWriter, remoteIp);
         } else {
             // CSRF: state-changing requests must come from one of our own sites (Origin, else Referer).
-            // The guest endpoints are open to anyone, so they also refuse a POST with neither header.
+            // The guest endpoints, the look checks and the bug reports are open to guests, so they also refuse a POST with neither header.
             // GET /guest/start is the swccg.com form: it starts a game, so treat it like a POST.
             String method = request.method().name();
             String origin = request.headers().get("Origin");
             String referer = request.headers().get("Referer");
             boolean guestStart = uri.startsWith(_serverContextPath + "guest/start");
             String csrfMethod = guestStart ? "POST" : method;
-            boolean allowed = uri.startsWith(_serverContextPath + "guest")
-                    ? _originPolicy.allowsOnlyFromOurPages(csrfMethod, origin, referer)
+            boolean allowed = uri.startsWith(_serverContextPath + "guest") || uri.startsWith(_serverContextPath + "lookChecks")
+                    || uri.startsWith(_serverContextPath + "bugReports") || uri.startsWith(_serverContextPath + "metrics")
+                    || uri.startsWith(_serverContextPath + "deploy")
+                    ? (uri.startsWith(_serverContextPath + "deploy") || _originPolicy.allowsOnlyFromOurPages(csrfMethod, origin, referer))
                     : _originPolicy.allows(method, origin, referer);
             if (!allowed)
                 throw new HttpProcessingException(403);
@@ -247,17 +335,68 @@ public class RootUriRequestHandler implements UriRequestHandler {
             } else if (uri.startsWith(_serverContextPath + "lr-event")) {
                 _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
                         context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "friend")) {
+                if (!sabaccEnabled())
+                    throw new HttpProcessingException(404);
+                _friendRequestHandler.handleRequest(new io.netty.handler.codec.http.QueryStringDecoder(uri).path().substring(_serverContextPath.length() + "friend".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "wompHunt")) {
+                _wompHuntRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "wompHunt".length()), request,
+                        context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "sabacc")) {
-                // Sabacc is being rebuilt on the game engine (swccg-guild/work#89): Test only until then.
+                // Sabacc (ticket 89): a Beta on Test and Play, off with sabacc.enabled=false
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.equals(_serverContextPath + "story") || uri.startsWith(_serverContextPath + "story/")) {
+                _storyRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "story".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "podrace")) {
+                if (!podraceEnabled())
+                    throw new HttpProcessingException(404);
+                _podraceRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "podrace".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "lightsaber")) {
+                if (!lightsaberEnabled())
+                    throw new HttpProcessingException(404);
+                _lightsaberRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lightsaber".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "asteroids")) {
+                if (!asteroidsEnabled())
+                    throw new HttpProcessingException(404);
+                _asteroidRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "asteroids".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "odds")) {
+                if (!oddsEnabled())
+                    throw new HttpProcessingException(404);
+                _oddsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "odds".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "senatebattle")) {
+                // before "senate", which it starts with
+                if (!senateBattleEnabled())
+                    throw new HttpProcessingException(404);
+                _senateBattleRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "senatebattle".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "senate")) {
+                if (!senateEnabled())
+                    throw new HttpProcessingException(404);
+                _senateRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "senate".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
                 _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "gameHistory")) {
                 _gameHistoryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 11), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "cardFacts")) {
+                _cardFactsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "cardFacts".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "metrics")) {
+                _metricsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "metrics".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "bugReports")) {
+                _bugReportRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "bugReports".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "calendar")) {
                 _calendarRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request,
@@ -283,6 +422,15 @@ public class RootUriRequestHandler implements UriRequestHandler {
             } else if (uri.startsWith(_serverContextPath + "collection")) {
                 _collectionRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 10), request,
                         context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "announcement")) {
+                _announcementRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 12), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "deploy")) {
+                _deployRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 6), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "notices")) {
+                _noticeRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 7), request, context,
+                        responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "delivery")) {
                 _deliveryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request, context,
                         responseWriter, remoteIp);
@@ -307,6 +455,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (_watchScenarioRequestHandler == null || isPlayHost(request))
                     throw new HttpProcessingException(404);
                 _watchScenarioRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "watchScenarios".length()), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "lookChecks")) {
+                if (_lookCheckRequestHandler == null || isPlayHost(request))
+                    throw new HttpProcessingException(404);
+                _lookCheckRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lookChecks".length()), request, context,
                         responseWriter, remoteIp);
             } else {
                 responseWriter.writeError(404);

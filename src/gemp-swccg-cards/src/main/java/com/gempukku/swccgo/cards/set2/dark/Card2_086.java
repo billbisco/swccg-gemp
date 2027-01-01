@@ -35,7 +35,7 @@ public class Card2_086 extends AbstractImperial {
     public Card2_086() {
         super(Side.DARK, 2, 2, 1, 1, 2, Title.Death_Star_Gunner, Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C1);
         setLore("Most gunners in the Imperial Navy once aspired to be TIE pilots, but lacked sufficient skills to fly starfighters. A few were assigned to the Death Star to man the main artillery.");
-        setGameText("If on Death Star: Cumulatively adds 2 to total of Commence Primary Ignition. OR During your control phase, may send this gunner to your Used Pile and take Superlaser into hand from Reserve Deck; reshuffle.");
+        setGameText("If on Death Star: Cumulatively adds 2 to total of Commence Primary Ignition. OR During your control phase, may send this gunner to your Used Pile; search your Reserve Deck and take Superlaser into hand. Shuffle, cut and replace.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.GUNNER);
     }

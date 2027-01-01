@@ -12,6 +12,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -42,7 +43,7 @@ public class Card1114_010 extends AbstractUsedInterrupt {
     public Card1114_010() {
         super(Side.LIGHT, 4, "Put That Down", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Lord Vader interceded between the trigger happy mercenary and his target.");
+        setLore("Lord Vader interceded between the trigger-happy mercenary and his target.");
         setGameText("If your character or starship is about to be captured or lost during the weapons segment of a battle, it is hit instead and may not be captured or lost until the damage segment. OR If opponent just played an Interrupt during battle, activate 2 Force.");
         addIcons(Icon.CLOUD_CITY);
     }
@@ -134,6 +135,7 @@ public class Card1114_010 extends AbstractUsedInterrupt {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Activate 2 Force");
+            action.setAskHint(AskHint.GAIN);
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

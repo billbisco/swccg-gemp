@@ -44,7 +44,7 @@ public class Card209_029 extends AbstractObjective {
                 "For remainder of game, Baze, Chirrut, and Rebel troopers are spies. You may not deploy Taking Them With Us or Jedi. " +
                 "While this side up, once per turn, may [download] Rogue One, a corvette, or a Scarif site. " +
                 "Flip this card if you control two Scarif locations.");
-        addIcons(Icon.PREMIUM, Icon.VIRTUAL_SET_9);
+        addIcons(Icon.VIRTUAL_SET_9);
     }
 
     @Override

@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.RetrieveCardsEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -63,7 +64,7 @@ public class Card1220_139 extends AbstractUsedOrLostInterrupt {
     }
 
     @Override
-    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
+    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         GameTextActionId retrieveId = GameTextActionId.LEGACY__AWAY_PUT_YOUR_WEAPON_V__RETRIEVE_WEAPONS;
         if (GameConditions.isOncePerGame(game, self, retrieveId)
@@ -76,11 +77,13 @@ public class Card1220_139 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
+                            final Collection<PhysicalCard> lostWeapons = Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.weapon);
                             action.appendEffect(
                                     new RetrieveCardsEffect(action, playerId, 5, true, Filters.weapon) {
+                                        // Only one of the retrieved cards may be taken into hand
                                         @Override
                                         public boolean mayBeTakenIntoHand() {
-                                            return true;
+                                            return Filters.filterCount(game.getGameState().getHand(playerId), game, 1, Filters.in(lostWeapons)).isEmpty();
                                         }
                                     });
                         }

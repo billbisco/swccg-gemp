@@ -61,7 +61,7 @@ public class StackDestinyCardEffect extends AbstractSubActionEffect {
                             PhysicalCard destinyCard = drawDestinyState.getDrawDestinyEffect().getDrawnDestinyCard();
                             if (destinyCard != null
                                     && destinyCard.getZone().isUnresolvedDestinyDraw()) {
-                                float destinyToUse = destinyCard.getDestinyValueToUse();
+                                Float destinyToUse = destinyCard.getDestinyValueToUse();
                                 gameState.removeCardFromZone(destinyCard);
                                 destinyCard.setDestinyValueToUse(destinyToUse);
                                 gameState.stackCard(destinyCard, _stackOn, _faceDown, _asInactive, false);

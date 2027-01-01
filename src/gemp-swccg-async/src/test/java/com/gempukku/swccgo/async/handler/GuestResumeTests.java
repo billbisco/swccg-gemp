@@ -113,7 +113,7 @@ public class GuestResumeTests {
         RecordingResponseWriter rw = post("/resume", "gameId=s1", cookie);
         assertEquals(409, rw.status);
         assertEquals("incompatible", rw.headers.get(GuestRequestHandler.ERROR_HEADER));
-        assertTrue(rw.headers.get("message").contains("update"));
+        assertTrue(rw.headers.get("message").contains("can't be continued"));
     }
 
     @Test

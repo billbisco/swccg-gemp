@@ -23,7 +23,7 @@ public class Achievement_survival_training_Tests {
         assertEquals("Survival Training", row.name());
         assertEquals("You make an opponent's character missing.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

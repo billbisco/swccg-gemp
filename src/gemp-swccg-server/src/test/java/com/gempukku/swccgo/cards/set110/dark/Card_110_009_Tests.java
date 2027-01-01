@@ -21,9 +21,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Issue #291: Jodo Kast "may fire for free and add 2" must be optional (dual actions), not auto-forced.
- */
 public class Card_110_009_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
@@ -99,7 +96,7 @@ public class Card_110_009_Tests {
     }
 
     @Test
-    public void JodoKastBattleFireAsksMayPrompt() {
+    public void JodoKastMayDeclineToFireForFreeAndAddTwoInBattle() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -125,7 +122,7 @@ public class Card_110_009_Tests {
     }
 
     @Test
-    public void JodoKastBattleFireYesConsumesMayAndDoesNotSpendFireForce() {
+    public void JodoKastMayFireForFreeInBattle() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -148,7 +145,7 @@ public class Card_110_009_Tests {
     }
 
     @Test
-    public void JodoKastSniperOffersMayDuringControlPhase() {
+    public void JodoKastMayFireForFreeWithSniper() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -170,15 +167,12 @@ public class Card_110_009_Tests {
         scn.PassAllResponses();
         assertTrue(scn.DSDecisionAvailable("fire for free and add 2"));
         scn.DSChooseOption("Yes");
-        if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(luke)) {
-            scn.DSChooseCard(luke);
-        }
         scn.PassAllResponses();
         assertNotNull(jodo.getWhileInPlayData());
     }
 
     @Test
-    public void DefensiveFireVDoesNotAutoConsumeJodoMay() {
+    public void JodoKastMayDeclineToAddTwoWithDefensiveFire() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -194,9 +188,7 @@ public class Card_110_009_Tests {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.LSDecisionAvailable("BATTLE_INITIATED") && !scn.DSCardActionAvailable(dfv)) {
-            scn.LSPass();
-        }
+        scn.LSPass(); //BATTLE_INITIATED - Optional responses
         assertTrue(scn.DSCardActionAvailable(dfv));
         scn.DSUseCardAction(dfv);
         scn.PassAllResponses();
@@ -205,16 +197,13 @@ public class Card_110_009_Tests {
         assertTrue(scn.DSDecisionAvailable("fire for free and add 2"));
         scn.DSChooseOption("No");
         scn.PrepareDSDestiny(2);
-        if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(luke)) {
-            scn.DSChooseCard(luke);
-        }
         scn.PassAllResponses();
         assertNull(jodo.getWhileInPlayData());
-        assertFalse("Destiny 2 + Defensive Fire +2 = 4 is not > Luke defense 5 without Jodo", luke.isHit());
+        assertFalse(luke.isHit()); //2 + 2 is not greater than defense value 5
     }
 
     @Test
-    public void DefensiveFireVPlusJodoMayStacksToPlus4() {
+    public void JodoKastBonusAddsToDefensiveFireBonus() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -230,9 +219,7 @@ public class Card_110_009_Tests {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.LSDecisionAvailable("BATTLE_INITIATED") && !scn.DSCardActionAvailable(dfv)) {
-            scn.LSPass();
-        }
+        scn.LSPass(); //BATTLE_INITIATED - Optional responses
         assertTrue(scn.DSCardActionAvailable(dfv));
         scn.DSUseCardAction(dfv);
         scn.PassAllResponses();
@@ -241,16 +228,13 @@ public class Card_110_009_Tests {
         assertTrue(scn.DSDecisionAvailable("fire for free and add 2"));
         scn.DSChooseOption("Yes");
         scn.PrepareDSDestiny(2);
-        if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(luke)) {
-            scn.DSChooseCard(luke);
-        }
         scn.PassAllResponses();
         assertNotNull(jodo.getWhileInPlayData());
-        assertTrue("Destiny 2 + Defensive Fire +2 + Jodo +2 = 6 > Luke defense 5", luke.isHit());
+        assertTrue(luke.isHit()); //2 + 2 + 2 is greater than defense value 5
     }
 
     @Test
-    public void JodoKastWeaponAvailableWithNoForceWhileMayUnused() {
+    public void JodoKastMayFireForFreeWithoutForce() {
         var scn = GetScenario();
         var luke = scn.GetLSCard("luke");
         var jodo = scn.GetDSCard("jodo");
@@ -263,10 +247,7 @@ public class Card_110_009_Tests {
 
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
-        int leftoverForce = scn.GetDSForcePileCount();
-        if (leftoverForce > 0) {
-            scn.DSUseForceCheat(leftoverForce);
-        }
+        scn.DSUseForceCheat(scn.GetDSForcePileCount());
         assertEquals(0, scn.GetDSForcePileCount());
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));

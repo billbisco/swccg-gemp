@@ -15,7 +15,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -23,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.ResetPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
@@ -84,12 +84,13 @@ public class Card1113_016 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         if (TriggerConditions.cardStatModifiedOrReset(game, effectResult)
-                && effectResult instanceof ResetOrModifyCardAttributeResult) {
+                && effectResult instanceof ResetOrModifyCardAttributeResult
+                && ((ResetOrModifyCardAttributeResult) effectResult).isOfReducedPower()) {
             final PhysicalCard card = ((ResetOrModifyCardAttributeResult) effectResult).getCard();
             if (card != null && Filters.and(Filters.or(Filters.character, Filters.starship)).accepts(game, card)
                     && card.getBlueprint().hasPowerAttribute()) {
                 Float printed = card.getBlueprint().getPower();
-                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) < printed) {
+                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) != printed) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);
                     action.setText("Reset power to printed");
                     action.allowResponses("Reset " + GameUtils.getCardLink(card) + "'s power to printed power",
@@ -133,9 +134,11 @@ public class Card1113_016 extends AbstractUsedInterrupt {
         }
 
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
-        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.title(Title.Hidden_Base)));
+        // The Hidden Base indicator is the system stacked face down on that Objective
+        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.stackedOn(self, Filters.or(Filters.Hidden_Base, Filters.Systems_Will_Slip_Through_Your_Fingers))));
         cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(faceDown, Filters.at(Filters.location))));
-        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(faceDown, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
+        // Also cards stacked at the side of table, as the Hidden Base indicator is
+        cardsFaceDown.addAll(Filters.filterStacked(game, faceDown));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

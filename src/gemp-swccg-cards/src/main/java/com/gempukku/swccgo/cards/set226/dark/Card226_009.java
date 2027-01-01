@@ -54,6 +54,7 @@ public class Card226_009 extends AbstractUsedOrLostInterrupt {
                 Filters.Stardust, Filters.They_Will_Be_Lost_And_Confused);
         // Check condition(s)
         final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
+        action.setOpponentMeant(game.getOpponent(playerId));
         action.setText("Prevent Force loss until end of turn");
         action.setImmuneTo(Title.Its_A_Hit);
         // Allow response(s)

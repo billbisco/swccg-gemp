@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -30,10 +31,16 @@ public interface Icons extends BaseQuery {
             numLightIcons = 0;
             numDarkIcons = 0;
         }
+        // Same-side game: count by seat, since both players' cards may add or cancel icons here
+        else if (gameState.isOwnerInOppositeSeat(physicalCard)) {
+            int printedLightIcons = numLightIcons;
+            numLightIcons = numDarkIcons;
+            numDarkIcons = printedLightIcons;
+        }
 
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.CANCEL_FORCE_ICON, physicalCard)) {
-            numLightIcons -= modifier.getIconCountModifier(gameState, query(), physicalCard, Icon.LIGHT_FORCE);
-            numDarkIcons -= modifier.getIconCountModifier(gameState, query(), physicalCard, Icon.DARK_FORCE);
+            numLightIcons -= getForceIconModifierAmount(gameState, modifier, physicalCard, Icon.LIGHT_FORCE);
+            numDarkIcons -= getForceIconModifierAmount(gameState, modifier, physicalCard, Icon.DARK_FORCE);
         }
 
         if (numLightIcons > 0 && numDarkIcons > 0) {
@@ -44,17 +51,17 @@ public interface Icons extends BaseQuery {
             boolean skipAddingDarkIcon = false;
             boolean skipAddingLightIcon = false;
             for(Modifier m: getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_ADD_ICON, modifier.getSource(gameState))) {
-                if (m.getIcon() == Icon.DARK_FORCE)
+                if (getModifierIcon(gameState, m) == Icon.DARK_FORCE)
                     skipAddingDarkIcon = true;
-                if (m.getIcon() == Icon.LIGHT_FORCE)
+                if (getModifierIcon(gameState, m) == Icon.LIGHT_FORCE)
                     skipAddingLightIcon = true;
             }
             if (ignoreForceIconsFromCard == null
                     || modifier.getSource(gameState).getCardId() != ignoreForceIconsFromCard.getCardId()) {
                 if (!skipAddingLightIcon)
-                    numLightIcons += modifier.getIconCountModifier(gameState, query(), physicalCard, Icon.LIGHT_FORCE);
+                    numLightIcons += getForceIconModifierAmount(gameState, modifier, physicalCard, Icon.LIGHT_FORCE);
                 if (!skipAddingDarkIcon)
-                    numDarkIcons += modifier.getIconCountModifier(gameState, query(), physicalCard, Icon.DARK_FORCE);
+                    numDarkIcons += getForceIconModifierAmount(gameState, modifier, physicalCard, Icon.DARK_FORCE);
             }
         }
 
@@ -148,7 +155,7 @@ public interface Icons extends BaseQuery {
 
             boolean iconsCanceled = false;
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.CANCEL_ICONS, physicalCard)) {
-                if (modifier.getIcon() == icon) {
+                if (getModifierIcon(gameState, modifier) == icon) {
                     modifierCollector.addModifier(modifier);
                     iconsCanceled = true;
                 }
@@ -179,7 +186,7 @@ public interface Icons extends BaseQuery {
 
             if (physicalCard.isBlownAway() || physicalCard.isCollapsed()) {
                 result = 0;
-            } else if (isRotatedLocation(gameState, physicalCard)) {
+            } else if (isLocationFacingOppositeSeats(gameState, physicalCard)) {
                 if (icon == Icon.LIGHT_FORCE)
                     result = physicalCard.getBlueprint().getIconCount(Icon.DARK_FORCE);
                 else
@@ -200,22 +207,22 @@ public interface Icons extends BaseQuery {
                 && icon != Icon.UNDERGROUND && icon != Icon.UNDERWATER && icon != Icon.VEHICLE_SITE) {
 
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.CANCEL_FORCE_ICON, physicalCard)) {
-                if (modifier.getIcon() == icon) {
+                if (getModifierIcon(gameState, modifier) == icon) {
                     modifierCollector.addModifier(modifier);
-                    result -= modifier.getIconCountModifier(gameState, query(), physicalCard, icon);
+                    result -= getForceIconModifierAmount(gameState, modifier, physicalCard, icon);
                 }
             }
 
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.GIVE_ICON, physicalCard)) {
-                if (modifier.getIcon() == icon) {
+                if (getModifierIcon(gameState, modifier) == icon) {
                     boolean skipAddingIcon = false;
                     for(Modifier m: getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_ADD_ICON, modifier.getSource(gameState))) {
-                        if (m.getIcon() == icon)
+                        if (getModifierIcon(gameState, m) == icon)
                             skipAddingIcon = true;
                     }
                     if (!skipAddingIcon) {
                         modifierCollector.addModifier(modifier);
-                        result += modifier.getIconCountModifier(gameState, query(), physicalCard, icon);
+                        result += getForceIconModifierAmount(gameState, modifier, physicalCard, icon);
                     }
                 }
             }
@@ -236,6 +243,51 @@ public interface Icons extends BaseQuery {
         }
 
         return Math.max(0, result);
+    }
+
+    private Icon getModifierIcon(GameState gameState, Modifier modifier) {
+        return gameState.getForceIconNamedBy(modifier.getSource(gameState), modifier.getIcon());
+    }
+
+    private int getForceIconModifierAmount(GameState gameState, Modifier modifier, PhysicalCard physicalCard, Icon icon) {
+        return modifier.getIconCountModifier(gameState, query(), physicalCard, gameState.getForceIconNamedBy(modifier.getSource(gameState), icon));
+    }
+
+    /**
+     * Gets the number of Dark Side or Light Side Force icons at a location, as named by the source card's game text.
+     * @param gameState the game state
+     * @param source the card whose game text names the icon
+     * @param location the location
+     * @param icon Icon.DARK_FORCE or Icon.LIGHT_FORCE
+     * @return the number of icons
+     */
+    default int getForceIconCount(GameState gameState, PhysicalCard source, PhysicalCard location, Icon icon) {
+        return getIconCount(gameState, location, gameState.getForceIconNamedBy(source, icon));
+    }
+
+    /**
+     * Gets the number of Jedi Master and Dark Jedi Master icons on the card that count as Force icons for the seat.
+     * In a same-side game they count for the card's own player.
+     * @param gameState the game state
+     * @param card the card
+     * @param seat the seat
+     * @return the number of icons
+     */
+    default int getJediMasterIconCount(GameState gameState, PhysicalCard card, Side seat) {
+        if (gameState.isSameSideGame()) {
+            if (gameState.getSide(card.getOwner()) != seat)
+                return 0;
+            return getIconCount(gameState, card, Icon.DARK_JEDI_MASTER) + getIconCount(gameState, card, Icon.JEDI_MASTER);
+        }
+        return getIconCount(gameState, card, seat == Side.DARK ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER);
+    }
+
+    /**
+     * Determines if the location's printed Dark half faces the Light seat and its printed Light half the Dark seat:
+     * because it was rotated, or because its owner sits in the other side's seat (same-side game), but not both.
+     */
+    default boolean isLocationFacingOppositeSeats(GameState gameState, PhysicalCard location) {
+        return isRotatedLocation(gameState, location) != gameState.isOwnerInOppositeSeat(location);
     }
 
     default boolean isRotatedLocation(GameState gameState, PhysicalCard physicalCard) {

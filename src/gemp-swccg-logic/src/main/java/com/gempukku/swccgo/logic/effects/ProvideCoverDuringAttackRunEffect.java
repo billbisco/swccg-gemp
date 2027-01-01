@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -45,7 +46,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
     protected SubAction getSubAction(SwccgGame game) {
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        final String lightSidePlayerId = game.getLightPlayer();
+        final String lightSidePlayerId = game.getGameState().getAttackingPlayer(_action.getPerformingPlayer());
 
         final SubAction subAction = new SubAction(_action);
 
@@ -76,7 +77,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                                     @Override
                                                     protected void doPlayEffect(SwccgGame game) {
                                                         if (attackRunState.getLeadStarfighter() != null) {
-                                                            PlayOrder playOrder = game.getGameState().getPlayerOrder().getPlayOrder(game.getGameState().getLightPlayer(), true);
+                                                            PlayOrder playOrder = game.getGameState().getPlayerOrder().getPlayOrder(lightSidePlayerId, true);
                                                             subAction.appendEffect(
                                                                     new PlayerPlaysNextActionEffect(subAction, attackRunState, playOrder, 0));
                                                         }
@@ -143,7 +144,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                             }
                                             // Action was aborted, check with same player again
                                             else {
-                                                _playOrder.getNextPlayer();
+                                                _playOrder.askSamePlayerAgain();
                                                 _subAction.appendEffect(
                                                         new PlayerPlaysNextActionEffect(_subAction, _attackRunState, _playOrder, _consecutivePasses));
                                             }
@@ -157,7 +158,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                 playerPassed();
                             }
                         }
-                    });
+                    }.about(Happening.ATTACK_RUN));
         }
 
         /**

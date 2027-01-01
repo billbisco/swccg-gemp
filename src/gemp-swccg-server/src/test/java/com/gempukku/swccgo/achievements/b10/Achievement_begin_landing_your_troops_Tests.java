@@ -40,7 +40,7 @@ public class Achievement_begin_landing_your_troops_Tests {
         assertEquals("Begin Landing Your Troops", row.name());
         assertEquals("You win a battle at a site with 2 or more of your piloted AATs.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -7,7 +7,6 @@ import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -25,6 +24,8 @@ import java.util.List;
  * Set: Virtual Shields
  * Type: Defensive Shield
  * Title: Traffic Control (V)
+ * Destiny and uniqueness: the Virtual Cards Master List slip (2013-04-27) prints destiny 0 and a uniqueness dot. The PC
+ * card image before it prints destiny 3 and no dot (2200_12).
  */
 public class Card1200_012 extends AbstractDefensiveShield {
     public Card1200_012() {
@@ -32,16 +33,6 @@ public class Card1200_012 extends AbstractDefensiveShield {
         setVirtualSuffix(true);
         setLore("Expert traffic controllers coordinate launches faster than automated launch systems. Rebel bases scramble fighters quickly during Imperial attacks.");
         setGameText("Plays on table. 'Three' on An Unusual Amount Of Fear is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy three battlegrounds, Watto's Box is suspended.");
-    }
-
-    @Override
-    public Uniqueness getUniqueness() {
-        return Uniqueness.UNRESTRICTED;
-    }
-
-    @Override
-    public Float getDestiny() {
-        return 3f;
     }
 
     @Override

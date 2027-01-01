@@ -32,6 +32,7 @@ public class Card1273_017 extends AbstractSite {
         setLocationDarkSideGameText("While Insidious Prisoner on table, Grievous is immune to attrition.");
         setLocationLightSideGameText("Force drain -1 here. Jedi here may not have their power reduced.");
         setGameText("Dark: While Insidious Prisoner on table, Grievous is immune to attrition. Light: Force drain -1 here. Jedi here may not have their power reduced.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.INTERIOR_SITE, Icon.EPISODE_I, Icon.PLANET);

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.collection;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.common.CardCounts;
 import com.gempukku.swccgo.game.CardCollection;
 import com.gempukku.swccgo.game.DefaultCardCollection;
@@ -8,12 +9,16 @@ import com.gempukku.swccgo.game.MutableCardCollection;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class CollectionSerializer {
     private List<String> _doubleByteCountItems = new ArrayList<String>();
     private List<String> _singleByteCountItems = new ArrayList<String>();
+    private final Set<String> _singleByteCountItemSet;
     private List<String> _singleByteCountItemsForVer0 = new ArrayList<String>();
 
     public CollectionSerializer() {
@@ -25,6 +30,7 @@ public class CollectionSerializer {
         } catch (IOException exp) {
             throw new RuntimeException("Problem loading collection data", exp);
         }
+        _singleByteCountItemSet = new HashSet<String>(_singleByteCountItems);
     }
 
     private void fillSingleByteItems() throws IOException {
@@ -104,7 +110,10 @@ public class CollectionSerializer {
     }
 
     public void serializeCollection(CardCollection collection, OutputStream outputStream) throws IOException {
-        byte version = 2;
+        // Version 3 is version 2 followed by the cards with other markers (large, foil large ...). It is written only
+        // for a collection that holds such cards, so every other collection keeps the bytes it had.
+        final Map<String, CardCollection.Item> otherPrintings = otherPrintings(collection);
+        byte version = (byte) (otherPrintings.isEmpty() ? 2 : 3);
         outputStream.write(version);
 
         int currency = collection.getCurrency();
@@ -171,6 +180,47 @@ public class CollectionSerializer {
             }
 
         }
+
+        if (version == 3) {
+            printInt(outputStream, otherPrintings.size(), 2);
+            for (Map.Entry<String, CardCollection.Item> printing : otherPrintings.entrySet()) {
+                String cardId = BlueprintModifiers.strip(printing.getKey());
+                printInt(outputStream, getSetId(cardId), 2);
+                printInt(outputStream, getCardId(cardId), 2);
+                printInt(outputStream, modifierBits(printing.getKey()), 1);
+                printInt(outputStream, Math.min(255, printing.getValue().getCount()), 1);
+            }
+        }
+    }
+
+    /** The collected cards whose markers have no column of their own in version 2: every marker but a lone * or ^. */
+    private Map<String, CardCollection.Item> otherPrintings(CardCollection collection) {
+        Map<String, CardCollection.Item> result = new LinkedHashMap<String, CardCollection.Item>();
+        for (Map.Entry<String, CardCollection.Item> entry : collection.getAll().entrySet()) {
+            String itemId = entry.getKey();
+            String modifiers = BlueprintModifiers.of(itemId);
+            if ((modifiers.length() > 1 || BlueprintModifiers.isLarge(itemId))
+                    && _singleByteCountItemSet.contains(BlueprintModifiers.strip(itemId)))
+                result.put(itemId, entry.getValue());
+        }
+        return result;
+    }
+
+    /** One bit for each marker, in canonical order: ^ = 1, * = 2, ~ = 4. */
+    private static int modifierBits(String itemId) {
+        int bits = 0;
+        for (int i = 0; i < BlueprintModifiers.ALL.length(); i++)
+            if (itemId.indexOf(BlueprintModifiers.ALL.charAt(i)) >= 0)
+                bits |= 1 << i;
+        return bits;
+    }
+
+    private static String modifiersOf(int bits) {
+        StringBuilder modifiers = new StringBuilder();
+        for (int i = 0; i < BlueprintModifiers.ALL.length(); i++)
+            if ((bits & (1 << i)) != 0)
+                modifiers.append(BlueprintModifiers.ALL.charAt(i));
+        return modifiers.toString();
     }
 
     public void serializeCollectionVer1(CardCollection collection, OutputStream outputStream) throws IOException {
@@ -278,8 +328,25 @@ public class CollectionSerializer {
             return deserializeCollectionVer1(new BufferedInputStream(inputStream));
         } else if (version == 2) {
             return deserializeCollectionVer2(new BufferedInputStream(inputStream));
+        } else if (version == 3) {
+            BufferedInputStream buffered = new BufferedInputStream(inputStream);
+            MutableCardCollection collection = deserializeCollectionVer2(buffered);
+            readOtherPrintings(buffered, collection);
+            return collection;
         } else {
             throw new IllegalStateException("Unknown version of serialized collection: " + version);
+        }
+    }
+
+    private void readOtherPrintings(InputStream inputStream, MutableCardCollection collection) throws IOException {
+        int printings = convertToInt(inputStream.read(), inputStream.read());
+        for (int i = 0; i < printings; i++) {
+            int setId = convertToInt(inputStream.read(), inputStream.read());
+            int cardId = convertToInt(inputStream.read(), inputStream.read());
+            String modifiers = modifiersOf(inputStream.read());
+            int count = inputStream.read();
+            if (count > 0)
+                collection.addItem(setId + "_" + cardId + modifiers, count);
         }
     }
 

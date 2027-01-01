@@ -10,6 +10,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 public class ForceDrainState {
     private final SwccgGame _game;
     private final String _playerId;
+    private final String _opponent;
     private int _forceRemaining;
     private int _forceTotal;
     private int _forcePaid;
@@ -25,6 +26,7 @@ public class ForceDrainState {
     public ForceDrainState(SwccgGame game, String playerId, PhysicalCard location) {
         _game = game;
         _playerId = playerId;
+        _opponent = game.getOpponent(playerId);
         _location = location;
     }
 
@@ -34,6 +36,14 @@ public class ForceDrainState {
      */
     public String getPlayerId() {
         return _playerId;
+    }
+
+    /**
+     * Gets the player who loses the Force.
+     * @return the player
+     */
+    public String getOpponent() {
+        return _opponent;
     }
 
     /**

@@ -42,6 +42,7 @@ public class Card1281_019 extends AbstractSystem {
         setLocationDarkSideGameText("Once per game may deploy Executor here from Reserve Deck; reshuffle. While I'm Sorry on table (and A Sith's Plans is not), Executor is deploy = 8.");
         setLocationLightSideGameText("May not be converted. Immune to Revolution. If you control, your characters deploy -1 to related locations.");
         setGameText("Dark: Once per game may deploy Executor here from Reserve Deck; reshuffle. While I'm Sorry on table (and A Sith's Plans is not), Executor is deploy = 8. Light: May not be converted. Immune to Revolution. If you control, your characters deploy -1 to related locations.");
+        addIcon(Icon.CLOUD_CITY);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.PLANET);

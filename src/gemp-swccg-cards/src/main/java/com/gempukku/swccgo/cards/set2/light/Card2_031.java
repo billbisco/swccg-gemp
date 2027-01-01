@@ -72,7 +72,7 @@ public class Card2_031 extends AbstractNormalEffect {
             }
         };
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new MayNotBeTargetedByModifier(self, Filters.planet_system, new UnlessCondition(condition), Filters.or(Filters.Superlaser, Filters.Commence_Primary_Ignition)));
+        modifiers.add(new MayNotBeTargetedByModifier(self, Filters.planet_system, new UnlessCondition(condition), Filters.hasAttached(self)));
         return modifiers;
     }
 
@@ -86,7 +86,7 @@ public class Card2_031 extends AbstractNormalEffect {
 
             PhysicalCard topCard = game.getGameState().getTopOfCardPile(playerId, Zone.FORCE_PILE);
 
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Stack top card of Force Pile");
             // Perform result(s)
             action.appendEffect(
@@ -112,7 +112,7 @@ public class Card2_031 extends AbstractNormalEffect {
             FiredWeaponResult weaponFiredResult = (FiredWeaponResult) effectResult;
 
             if (weaponFiredResult != null
-                    && !Filters.filter(weaponFiredResult.getTargets(), game, Filters.system).isEmpty()) {
+                    && isCanceledWhenFiredAt(game, weaponFiredResult.getTargets())) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setSingletonTrigger(true);
@@ -187,5 +187,10 @@ public class Card2_031 extends AbstractNormalEffect {
         }
 
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean isCanceledWhenFiredAt(SwccgGame game, Collection<PhysicalCard> targets) {
+        return !Filters.filter(targets, game, Filters.system).isEmpty();
     }
 }

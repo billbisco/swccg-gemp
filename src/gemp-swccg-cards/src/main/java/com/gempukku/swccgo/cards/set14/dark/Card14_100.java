@@ -38,7 +38,7 @@ import java.util.List;
 public class Card14_100 extends AbstractNormalEffect {
     public Card14_100() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Senate_Hovercam, Uniqueness.UNRESTRICTED, ExpansionSet.THEED_PALACE, Rarity.R);
-        setLore("Used to monitor and record events inside the Galactic Senate. By law, hovercams are required to be present in every Senate session, a law Senator Palpatine opposed.");
+        setLore("Used to monitor and record events inside the Galactic Senate. Hovercams are required to be present in every Senate session, a law Senator Palpatine opposed.");
         setGameText("Deploy on Galactic Senate. While you have a senate majority, your Force generation here is +3, and your Force generation at Coruscant locations is immune to This Place Can Be A Little Rough. Place Effect in Lost Pile if opponent controls this location.");
         addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);

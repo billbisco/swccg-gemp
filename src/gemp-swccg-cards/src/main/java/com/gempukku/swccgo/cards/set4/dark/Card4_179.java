@@ -36,7 +36,7 @@ import java.util.List;
 public class Card4_179 extends AbstractStarshipWeapon {
     public Card4_179() {
         super(Side.DARK, 1, Title.Proton_Bombs, Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.U);
-        setLore("Proton-scattering energy warheads. Especially effective against ray- and energy-shielded targets. Ineffective against particle deflector.");
+        setLore("Proton-scattering energy warheads. Especially effective against ray- and energy-shielded targets. Ineffective against particle deflectors.");
         setGameText("Deploy on a bomber: When present during a Force drain, may target a related interior site. Draw destiny. Site 'collapsed' if destiny > 4. OR May fire in a Bombing Run battle. Draw destiny. All characters, starships and vehicles with that destiny number at same site are lost.");
         addIcons(Icon.DAGOBAH);
         addKeywords(Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);

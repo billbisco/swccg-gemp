@@ -17,11 +17,11 @@ import static org.junit.Assert.assertTrue;
 /** Yavin Sentry (V) (Legacy shields, 1200_14 / 601_70); text per the Virtual Cards Master List (2014) and card image. */
 public class Card_601_070_Tests {
 
-    private VirtualTableScenario scenario(boolean episodeOneSaber) {
+    private VirtualTableScenario scenario(boolean reflectionsSaber) {
         var light = new HashMap<String, String>();
         light.put("sentry", "601_70");
-        light.put("obi", episodeOneSaber ? "13_33" : "1_21");
-        light.put("saber", episodeOneSaber ? "13_34" : "1_157");
+        light.put("obi", reflectionsSaber ? "13_33" : "11_10");
+        light.put("saber", reflectionsSaber ? "13_34" : "11_49");
         var dark = new HashMap<String, String>();
         dark.put("vader", "1_168");
         return new VirtualTableScenario(light, dark, 30, 30,
@@ -36,16 +36,16 @@ public class Card_601_070_Tests {
         assertEquals("Yavin Sentry", b.getTitle());
         assertTrue(b.hasVirtualSuffix());
         assertEquals(Side.LIGHT, b.getSide());
-        assertEquals("Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Episode I] lightsaber weapon destiny draws cannot be increased above their printed value.", b.getGameText());
+        assertEquals("Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Reflections III] lightsaber weapon destiny draws cannot be increased above their printed value.", b.getGameText());
     }
 
     /**
-     * Obi-Wan swings his lightsaber at Vader (defense value 6) with two weapon destiny draws of 1, while an ad hoc
+     * Obi-Wan (or Qui-Gon) swings his lightsaber at Vader (defense value 6) with two weapon destiny draws of 1, while an ad hoc
      * modifier makes each of those weapon destiny draws +3.
      * @return whether Vader was hit
      */
-    private boolean saberHitsVaderWithBoostedDraws(boolean sentryOnTable, boolean episodeOneSaber) {
-        var scn = scenario(episodeOneSaber);
+    private boolean saberHitsVaderWithBoostedDraws(boolean sentryOnTable, boolean reflectionsSaber) {
+        var scn = scenario(reflectionsSaber);
         var obi = scn.GetLSCard("obi");
         var saber = scn.GetLSCard("saber");
         var vader = scn.GetDSCard("vader");
@@ -72,20 +72,20 @@ public class Card_601_070_Tests {
     }
 
     @Test
-    public void YavinSentryVKeepsEpisodeOneLightsaberDrawsAtPrintedValue() {
+    public void YavinSentryVKeepsReflectionsIIILightsaberDrawsAtPrintedValue() {
         // Draws stay 1 + 1 (+1 for targeting a Dark Jedi) = 3, not > 6.
         assertFalse(saberHitsVaderWithBoostedDraws(true, true));
     }
 
     @Test
-    public void WithoutYavinSentryVEpisodeOneLightsaberDrawsAreIncreased() {
+    public void WithoutYavinSentryVReflectionsIIILightsaberDrawsAreIncreased() {
         // (1+3) + (1+3) (+1) = 9 > 6.
         assertTrue(saberHitsVaderWithBoostedDraws(false, true));
     }
 
     @Test
-    public void YavinSentryVDoesNotLimitANonEpisodeOneLightsaber() {
-        // Premiere Obi-Wan's Lightsaber has no [Episode I] icon: (1+3) + (1+3) = 8 > 6.
+    public void YavinSentryVDoesNotLimitANonReflectionsIIILightsaber() {
+        // Tatooine Qui-Gon Jinn's Lightsaber is [Episode I] and not [Reflections III]: (1+3) + (1+3) = 8 > 6.
         assertTrue(saberHitsVaderWithBoostedDraws(true, false));
     }
 }

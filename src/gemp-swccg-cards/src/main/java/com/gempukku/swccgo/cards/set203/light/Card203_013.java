@@ -36,7 +36,7 @@ public class Card203_013 extends AbstractDefensiveShield {
         setVirtualSuffix(true);
         setLore("Key installations are protected from bombardment by a complex network of early-warning sensors, emergency shields and fast-response fighters.");
         setGameText("Plays on any site. This location may not be targeted by Proton Bombs. Cancels Program Trap here. Unless Death Star: Docking Bay 327 on table, Commence Primary Ignition is canceled.");
-        addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.VIRTUAL_SET_3);
+        addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }
 
     @Override
@@ -52,8 +52,6 @@ public class Card203_013 extends AbstractDefensiveShield {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
-        Filter filter = Filters.and(Filters.Program_Trap, Filters.cardOnTableTargeting(Filters.and(Filters.opponents(self), Filters.droid, Filters.atSameLocation(self))));
-
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.Commence_Primary_Ignition)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)
@@ -65,20 +63,12 @@ public class Card203_013 extends AbstractDefensiveShield {
             return Collections.singletonList(action);
         }
 
-        if (TriggerConditions.isPlayingCard(game, effect, filter)
-                && GameConditions.canCancelCardBeingPlayed(game, self, effect))
-        {
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardAction(action, filter, Title.Program_Trap);
-            return Collections.singletonList(action);
-        }
-
         return null;
     }
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter filter = Filters.and(Filters.Program_Trap, Filters.cardOnTableTargeting(Filters.and(Filters.opponents(self), Filters.droid, Filters.atSameLocation(self))));
+        Filter filter = Filters.and(Filters.Program_Trap, Filters.here(self));
 
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)

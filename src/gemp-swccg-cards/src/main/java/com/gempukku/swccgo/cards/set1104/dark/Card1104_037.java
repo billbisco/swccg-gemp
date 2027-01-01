@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class Card1104_037 extends AbstractImperial {
     public Card1104_037() {
-        super(Side.DARK, 3, 1, 3, 3, 5, "General Veers", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
+        super(Side.DARK, 1, 3, 3, 3, 5, "General Veers", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
         setLore("General Maximillian Veers is the model of Imperial Army officer. Cunning, loyal and ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.");
         setGameText("Adds 3 to power of anything he pilots (4 if Blizzard 1). While piloting an AT-AT, draws two battle destiny if unable to otherwise. While piloting a combat vehicle, its immunity to attrition is +2.");

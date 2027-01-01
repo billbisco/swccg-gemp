@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.DrawsNoBattleDestinyEffect;
@@ -37,8 +38,8 @@ import java.util.List;
 public class Card6_060 extends AbstractLostInterrupt {
     public Card6_060() {
         super(Side.LIGHT, 3, "Artoo, I Have A Bad Feeling About This", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
-        setLore("'He says our instructions are to give it only to Jabba himself. I'm terrible sorry. I'm afraid he's ever so stubborn about these sort of things.'");
-        setGameText("If you are about to draw a battle destiny, instead use the destiny number of one of your droids in that battle. OR Add 1 to attrition against opponent for each droid you have in that battle. OR If R2-D2 and C-3PO are in battle together, opponent draws no battle destiny.");
+        setLore("'He says that our instructions are to give it only to Jabba himself. I'm terribly sorry. I'm afraid he's ever so stubborn about these sort of things.'");
+        setGameText("If you are about to draw a battle destiny, instead use the destiny number of one of your droids in that battle. OR Add 1 to attrition against opponent for each droid you have in a battle. OR If R2-D2 and C-3PO are in battle together, opponent draws no battle destiny.");
         addIcons(Icon.JABBAS_PALACE);
     }
 
@@ -96,6 +97,7 @@ public class Card6_060 extends AbstractLostInterrupt {
             if (numToAdd > 0) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setAboutSideOfBattle();
                 action.setText("Add " + numToAdd + " to attrition");
                 // Allow response(s)
                 action.allowResponses(
@@ -123,6 +125,7 @@ public class Card6_060 extends AbstractLostInterrupt {
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.C3PO)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Make opponent draw no battle destiny");
             // Allow response(s)
             action.allowResponses(
@@ -132,6 +135,10 @@ public class Card6_060 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new DrawsNoBattleDestinyEffect(action, opponent));
+                            // Achievements (Don't Get Technical With Me): report only.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "artoo-no-battle-destiny", self);
                         }
                     }
             );

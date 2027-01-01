@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.IgnoresLocationDeploymentRestrictionsWhenDeployingToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -37,7 +38,7 @@ import java.util.List;
  */
 public class Card1230_025 extends AbstractImmediateEffect {
     public Card1230_025() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Cane_Adiss, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Cane_Adiss, Uniqueness.DIAMOND_1, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
         setVirtualSuffix(true);
         setLore("Adventurous pilot. Boasts to Jabba that he has traveled to every uncharted planet in the galaxy. Has been hired by the Empire to keep an eye out for Rebel activity.");
         setGameText("If opponent just Force drained at their non-battleground site (or anywhere for more than 2 Force), deploy on that location. Your characters and vehicles may deploy (for -1 Force each) here regardless of location deployment restrictions. If you control this location, place this card in Used Pile; opponent loses 2 Force. (Immune to Control.)");
@@ -54,11 +55,10 @@ public class Card1230_025 extends AbstractImmediateEffect {
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String opponent = game.getOpponent(playerId);
-        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                && game.getGameState().getForceDrainState() != null) {
-            PhysicalCard forceDrainLocation = game.getGameState().getForceDrainState().getLocation();
-            boolean theirNonBattlegroundSite = Filters.and(Filters.site, Filters.non_battleground_location, Filters.occupies(opponent)).accepts(game, forceDrainLocation);
-            boolean moreThanTwo = GameConditions.getForceDrainAmount(game) > 2;
+        if (TriggerConditions.forceDrainCompleted(game, effectResult, opponent)) {
+            PhysicalCard forceDrainLocation = ((ForceDrainCompletedResult) effectResult).getLocation();
+            boolean theirNonBattlegroundSite = Filters.and(Filters.site, Filters.non_battleground_location, Filters.opponents(self)).accepts(game, forceDrainLocation);
+            boolean moreThanTwo = ((ForceDrainCompletedResult) effectResult).getAmount() > 2;
             if (theirNonBattlegroundSite || moreThanTwo) {
                 PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, Filters.sameLocationId(forceDrainLocation), null);
                 if (action != null) {

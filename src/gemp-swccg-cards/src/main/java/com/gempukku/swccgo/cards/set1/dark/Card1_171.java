@@ -32,7 +32,7 @@ public class Card1_171 extends AbstractAlien {
     public Card1_171() {
         super(Side.DARK, 1, 4, 1, 4, 4, "Djas Puhr", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Male Sakiyan, a race often employed as assassins. Bounty hunter. Incredible infrared peripheral vision. Has excellent aural and olfactory senses. Often tracks by scent.");
-        setGameText("Power +1 for each [Dark Side Force] present, +2 under 'nighttime conditions.' Immune to attrition < 3.");
+        setGameText("Power +1 for each [Dark Side Force] icon present, +2 under 'nighttime conditions.' Immune to attrition < 3.");
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.BOUNTY_HUNTER);
         setSpecies(Species.SAKIYAN);

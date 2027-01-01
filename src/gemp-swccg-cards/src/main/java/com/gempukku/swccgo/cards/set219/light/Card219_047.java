@@ -143,6 +143,13 @@ public class Card219_047 extends AbstractNormalEffect {
                         new SetWhileInPlayDataEffect(action, self, new WhileInPlayData(currentPosition)));
 
 
+                if (currentPosition != 0) {
+                    Collection<PhysicalCard> charactersToLose = Filters.filter(game.getGameState().getStackedCards(self), game, Filters.character);
+                    if (!charactersToLose.isEmpty()) {
+                        action.appendEffect(
+                                new LoseCardsFromOffTableSimultaneouslyEffect(action, charactersToLose, false));
+                    }
+                }
                 if (clockwise && currentPosition == 0) {
                     action.appendEffect(
                             new RetrieveCardEffect(action, playerId, Filters.any));

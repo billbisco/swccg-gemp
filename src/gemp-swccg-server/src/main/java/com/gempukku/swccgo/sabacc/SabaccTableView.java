@@ -11,18 +11,29 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccSay;
 import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccSwap;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 
 import java.util.*;
 
 /**
- * What one viewer sees at a sabacc table (swccg-guild/work#89), as plain data for the sabacc table page.
+ * What one viewer sees at a sabacc table (ticket 89), as plain data for the sabacc table page.
  *
  * <p>The punter sees their own hand face up and the dealer's face down until it is revealed. A spectator sees both
  * hands face down until they are revealed. Nobody is shown a card they could not see at a real table.</p>
  */
 public final class SabaccTableView {
+    /** The table option "Aid: Best values" in the table's info (off by default, ticket 89). */
+    public static final String BEST_VALUES_AID = "bestValuesAid";
+
+    /** Whether a table, by its info JSON, offers the "Best values" aid; off when the info does not say so. */
+    public static boolean bestValuesAid(String tableInfo) {
+        if (tableInfo == null || tableInfo.isEmpty())
+            return false;
+        return JSON.parseObject(tableInfo).getBooleanValue(BEST_VALUES_AID);
+    }
+
     private SabaccTableView() {
     }
 
@@ -32,6 +43,7 @@ public final class SabaccTableView {
         if (table == null)
             return null;
         return mediator.readSabaccTable(() -> {
+            boolean people = table.isBetweenPlayers();
             SwccgGame game = mediator.getSwccgGame();
             GameState gameState = game.getGameState();
             String dealer = table.getDealerPlayerId();
@@ -63,20 +75,9 @@ public final class SabaccTableView {
                 view.put("punterHand", hand(game, punter, viewer, variant, table));
             }
 
-            SabaccHandResult last = table.getLastResult();
-            if (last != null) {
-                Map<String, Object> result = new LinkedHashMap<>();
-                result.put("hand", table.getHandNumber());
-                result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
-                result.put("perfect", last.perfect());
-                result.put("winsDouble", last.winsDouble());
-                result.put("dealerTotal", last.dealersTotal());
-                result.put("punterTotal", last.puntersTotal());
-                result.put("dealerCards", shown(last.dealersCards()));
-                result.put("punterCards", shown(last.puntersCards()));
-                result.put("change", table.getLastChange());
+            Map<String, Object> result = lastResult(table);
+            if (result != null)
                 view.put("lastResult", result);
-            }
 
             List<Map<String, Object>> says = new ArrayList<>();
             for (SabaccSay say : table.getSays()) {
@@ -125,8 +126,84 @@ public final class SabaccTableView {
                     view.put("decision", d);
                 }
             }
+            if (people) {
+                view.put("won", game.isFinished() ? game.getWinner() : null);
+                betweenPlayers(view, table, viewer);
+            }
             return view;
         });
+    }
+
+    /**
+     * A table of two people (ticket 1989): each of them sees the other where the dealer would sit, with the
+     * face the other plays as, and themselves as the one who plays. For the one in the dealer's seat everything turns round.
+     */
+    @SuppressWarnings("unchecked")
+    private static void betweenPlayers(Map<String, Object> view, SabaccTable table, String viewer) {
+        String host = (String) view.get("dealerSeat"), guest = (String) view.get("punter");
+        boolean turned = host.equals(viewer);
+        Map<String, Object> info = new LinkedHashMap<>((Map<String, Object>) view.get("table"));
+        String across = turned ? guest : host;
+        info.put("dealer", across);
+        info.put("portrait", info.get(turned ? "guestPortrait" : "portrait"));
+        info.put("seat", info.get(turned ? "guestSeat" : "hostSeat"));
+        view.put("table", info);
+        view.put("theirBalance", table.getListener().balance(across));
+        if (!turned)
+            return;
+        view.put("role", "punter");
+        view.put("punter", host);
+        view.put("dealerSeat", guest);
+        view.put("balance", table.getListener().balance(host));
+        swap(view, "dealerHand", "punterHand");
+        if (view.get("shoe") instanceof Map)
+            swap((Map<String, Object>) view.get("shoe"), "dealer", "punter");
+        if (view.get("lastResult") instanceof Map) {
+            Map<String, Object> result = (Map<String, Object>) view.get("lastResult");
+            swap(result, "dealerTotal", "punterTotal");
+            swap(result, "dealerCards", "punterCards");
+            result.put("change", -((Number) result.get("change")).intValue());
+            Object winner = result.get("winner");
+            result.put("winner", "dealer".equals(winner) ? "punter" : "punter".equals(winner) ? "dealer" : winner);
+        }
+    }
+
+    private static void swap(Map<String, Object> map, String a, String b) {
+        Object was = map.get(a);
+        map.put(a, map.get(b));
+        map.put(b, was);
+    }
+
+    /** The last hand's showdown, or null before any: both hands as revealed, and the card the dealer changed, if any. */
+    static Map<String, Object> lastResult(SabaccTable table) {
+        SabaccHandResult last = table.getLastResult();
+        if (last == null)
+            return null;
+        String dealer = table.getDealerPlayerId();
+        Map<String, Object> result = new LinkedHashMap<>();
+        // The hand this result is for: during a Call the cheat prompt it's the hand being decided (#1828)
+        result.put("hand", table.getLastResultHand() > 0 ? table.getLastResultHand() : table.getHandNumber());
+        result.put("callPending", "call".equals(table.getPhase()));
+        result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
+        result.put("perfect", last.perfect());
+        result.put("winsDouble", last.winsDouble());
+        result.put("dealerTotal", last.dealersTotal());
+        result.put("punterTotal", last.puntersTotal());
+        result.put("dealerCards", shown(last.dealersCards()));
+        result.put("punterCards", shown(last.puntersCards()));
+        result.put("change", table.getLastChange());
+        SabaccSwap swap = table.getLastSwap();
+        if (swap != null) {
+            Map<String, Object> s = new LinkedHashMap<>();
+            s.put("index", swap.index());
+            s.put("from", shown(List.of(swap.from())).get(0));
+            s.put("to", shown(List.of(swap.to())).get(0));
+            s.put("totalBefore", swap.totalBefore());
+            s.put("totalAfter", swap.totalAfter());
+            s.put("tell", swap.tell());
+            result.put("swap", s);
+        }
+        return result;
     }
 
     private static List<Map<String, Object>> shown(List<SabaccShownCard> cards) {

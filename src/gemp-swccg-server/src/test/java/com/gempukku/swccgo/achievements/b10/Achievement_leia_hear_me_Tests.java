@@ -53,7 +53,7 @@ public class Achievement_leia_hear_me_Tests {
         assertEquals("Leia, Hear Me", row.name());
         assertEquals("You rescue your character from Weather Vane (with your starship or vehicle, or with Rescue In The Clouds).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

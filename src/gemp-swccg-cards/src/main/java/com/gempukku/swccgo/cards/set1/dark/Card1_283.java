@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
+import com.gempukku.swccgo.logic.modifiers.InterruptPlaysForFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -43,7 +44,8 @@ public class Card1_283 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeploysFreeModifier(self, Filters.or(Filters.Wrong_Turn, Filters.Retract_The_Bridge), new ControlsCondition(playerOnDarkSideOfLocation, self)));
+        modifiers.add(new DeploysFreeModifier(self, Filters.Wrong_Turn, new ControlsCondition(playerOnDarkSideOfLocation, self)));
+        modifiers.add(new InterruptPlaysForFreeModifier(self, Filters.Retract_The_Bridge, new ControlsCondition(playerOnDarkSideOfLocation, self)));
         return modifiers;
     }
 

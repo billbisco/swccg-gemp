@@ -14,7 +14,7 @@ import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
 
 import java.util.Collections;
 import java.util.List;
@@ -39,8 +39,8 @@ public class Card4_144 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
-            final int numForceToLose = (((RetrieveForceResult) effectResult).getAmountOfForceRetrieved() + 1) / 2;
+        if (TriggerConditions.justFinishedRetrievingForce(game, effectResult, opponent)) {
+            final int numForceToLose = (((ForceRetrievalCompletedResult) effectResult).getAmountOfForceRetrieved() + 1) / 2;
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make opponent lose " + numForceToLose + " Force");

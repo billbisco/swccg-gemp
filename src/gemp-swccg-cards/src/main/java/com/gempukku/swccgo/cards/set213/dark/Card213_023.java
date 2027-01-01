@@ -38,7 +38,7 @@ public class Card213_023 extends AbstractSite {
         setLocationDarkSideGameText("May [download] [Set 13] Maul here.");
         setLocationLightSideGameText("Jar Jar and your spies (except Ezra) may not deploy here. Opponent may not Force drain here.");
         addIcon(Icon.DARK_FORCE, 2);
-        addIcons(Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);
+        addIcons(Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_13);
     }
 
     @Override

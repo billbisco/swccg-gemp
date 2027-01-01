@@ -37,7 +37,7 @@ public class Card1273_003 extends AbstractDroid {
         setArmor(3);
         setLore("In situations of confrontation, a command high on a battle droid's priority queue is to neutralize any kind of armament an opponent has.");
         setGameText("Lost if Droid Racks on table. While a Blockade Flagship site on table, draws two battle destiny if unable to otherwise.");
-        addIcons(Icon.PRESENCE, Icon.EPISODE_I);
+        addIcons(Icon.THEED_PALACE, Icon.PRESENCE, Icon.EPISODE_I);
         addModelType(ModelType.BATTLE);
     }
 

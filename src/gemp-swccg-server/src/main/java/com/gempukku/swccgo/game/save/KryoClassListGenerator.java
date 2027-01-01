@@ -42,6 +42,8 @@ public final class KryoClassListGenerator {
             "java.util.HashMap$KeySet", "java.util.HashMap$Values", "java.util.HashMap$EntrySet",
             "java.util.LinkedHashMap$LinkedKeySet", "java.util.LinkedHashMap$LinkedValues", "java.util.LinkedHashMap$LinkedEntrySet",
             "java.util.TreeMap$KeySet", "java.util.TreeMap$Values", "java.util.TreeMap$EntrySet", "java.util.Random",
+            "org.apache.logging.log4j.core.Logger", // written by name
+            "java.lang.Object", // marks that only their identity tells apart
             "java.util.concurrent.ConcurrentHashMap", "java.util.concurrent.CopyOnWriteArrayList",
             "java.util.concurrent.atomic.AtomicLong", "java.util.concurrent.atomic.AtomicInteger",
             "java.util.concurrent.atomic.AtomicBoolean", "java.util.concurrent.atomic.AtomicReference",

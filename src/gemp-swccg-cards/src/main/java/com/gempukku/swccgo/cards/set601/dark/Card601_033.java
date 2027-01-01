@@ -69,20 +69,6 @@ public class Card601_033 extends AbstractDefensiveShield {
             actions.add(action);
         }
 
-        // Check condition(s)
-        if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.Death_Star_Sentry, Filters.unique))) {
-
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-
-            Collection<PhysicalCard> deathStarSentries = Filters.filterActive(game, self, Filters.Death_Star_Sentry);
-            PhysicalCard firstDeathStarSentries = Filters.findFirstActive(game, self, Filters.Death_Star_Sentry);
-            deathStarSentries.remove(firstDeathStarSentries);
-            action.appendEffect(
-                    new PlaceCardsInUsedPileFromTableEffect(action, self.getOwner(), deathStarSentries)
-            );
-            actions.add(action);
-        }
         return actions;
     }
 

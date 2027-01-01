@@ -17,6 +17,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -27,12 +28,21 @@ public class Card_1109_040_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("luke", "1_19");
+                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("grond", "1109_40");
+                    put("dyer", "8_93");
+                    put("swoop", "7_314");
+                    put("bike", "8_169");
+                    put("walker", "8_172");
+                    put("dark", "8_161");
+                    put("ancient", "8_158");
+                    put("endor", "8_157");
+                    put("vader", "1_168");
                 }},
-                10,
-                10,
+                40, 40,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -75,4 +85,169 @@ public class Card_1109_040_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
+    @Test
+    public void LieutenantGrondAddsTwoToPowerOfAnythingHePilots() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var walker = scn.GetDSCard("walker");
+        var dark = scn.GetDSCard("dark");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, walker);
+        scn.BoardAsPilot(walker, grond);
+        assertEquals(5, scn.GetPower(walker)); //3 printed
+    }
+
+    @Test
+    public void LieutenantGrondAddsOneBattleDestinyWithColonelDyer() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dyer = scn.GetDSCard("dyer");
+        var dark = scn.GetDSCard("dark");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, grond, dyer, luke);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(dark);
+        assertEquals(2, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void LieutenantGrondAddsNoBattleDestinyWithColonelDyerAtAnotherSite() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dyer = scn.GetDSCard("dyer");
+        var dark = scn.GetDSCard("dark");
+        var ancient = scn.GetDSCard("ancient");
+        var vader = scn.GetDSCard("vader");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveLocationToTable(ancient);
+        scn.MoveCardsToLocation(dark, grond, vader, luke);
+        scn.MoveCardsToLocation(ancient, dyer);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(dark);
+        assertEquals(1, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void LieutenantGrondAddsOneBattleDestinyWhileDrivingASwoop() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var swoop = scn.GetDSCard("swoop");
+        var dark = scn.GetDSCard("dark");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, swoop, luke);
+        scn.BoardAsPilot(swoop, grond);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(dark);
+        assertEquals(1, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void LieutenantGrondAddsNoBattleDestinyWhilePilotingASpeederBike() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var bike = scn.GetDSCard("bike");
+        var dark = scn.GetDSCard("dark");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, bike, luke);
+        scn.BoardAsPilot(bike, grond);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(dark);
+        assertEquals(0, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void LieutenantGrondIsPlacedInUsedPileToCancelForceDrainAtRelatedSite() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dark = scn.GetDSCard("dark");
+        var ancient = scn.GetDSCard("ancient");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveLocationToTable(ancient);
+        scn.MoveCardsToLocation(dark, grond);
+        scn.MoveCardsToLocation(ancient, luke);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.LSForceDrainAt(ancient);
+        scn.DSUseCardAction(grond, "Cancel Force drain");
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, grond);
+        assertEquals(lost, scn.GetDSLostPileCount());
+        assertFalse(scn.IsActiveForceDrain());
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+    }
+
+    @Test
+    public void LieutenantGrondMayBeKeptOnTableAndForceDrainContinues() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dark = scn.GetDSCard("dark");
+        var ancient = scn.GetDSCard("ancient");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveLocationToTable(ancient);
+        scn.MoveCardsToLocation(dark, grond);
+        scn.MoveCardsToLocation(ancient, luke);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.LSForceDrainAt(ancient);
+        assertTrue(scn.DSCardActionAvailable(grond, "Cancel Force drain"));
+        scn.PassAllResponses();
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        assertAtLocation(dark, grond);
+        assertTrue(scn.GetDSLostPileCount() > lost);
+    }
+
+    @Test
+    public void LieutenantGrondCancelsForceDrainAtRelatedSystem() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dark = scn.GetDSCard("dark");
+        var endor = scn.GetDSCard("endor");
+        var xwing = scn.GetLSCard("xwing");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(endor);
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, grond);
+        scn.MoveCardsToLocation(endor, xwing);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSForceDrainAt(endor);
+        assertTrue(scn.DSCardActionAvailable(grond, "Cancel Force drain"));
+    }
+
+    @Test
+    public void LieutenantGrondCannotCancelForceDrainAtUnrelatedLocation() {
+        var scn = GetScenario();
+        var grond = scn.GetDSCard("grond");
+        var dark = scn.GetDSCard("dark");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveCardsToLocation(dark, grond);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), luke);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSForceDrainAt(scn.GetDSStartingLocation());
+        assertTrue(scn.IsActiveForceDrain());
+        assertFalse(scn.DSCardActionAvailable(grond));
+    }
 }

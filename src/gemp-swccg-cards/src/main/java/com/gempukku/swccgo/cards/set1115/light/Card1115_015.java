@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
@@ -40,7 +41,7 @@ public class Card1115_015 extends AbstractAlien {
     public Card1115_015() {
         super(Side.LIGHT, 1, 3, 3, 3, 6, "Lando Calrissian", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.");
+        setLore("Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.");
         setGameText("Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.CLOUD_CITY);
         addKeywords(Keyword.GAMBLER);
@@ -86,10 +87,14 @@ public class Card1115_015 extends AbstractAlien {
         Filter cancelFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.atSameSite(self),
                 Filters.or(Filters.abilityLessThan(5), Filters.hasPermanentWeapon));
         if (GameConditions.isDuringBattleWithParticipant(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, cancelFilter)) {
             final TopLevelGameTextAction cancelAction = new TopLevelGameTextAction(self, gameTextSourceCardId);
             cancelAction.setText("Cancel a character's game text");
+            // Update usage limit(s)
+            cancelAction.appendUsage(
+                    new OncePerBattleEffect(cancelAction));
             cancelAction.appendTargeting(
                     new TargetCardOnTableEffect(cancelAction, playerId, "Choose character to cancel game text", cancelFilter) {
                         @Override

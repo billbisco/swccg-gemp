@@ -24,6 +24,9 @@ public final class AchievementRecorder implements BattleAchievementWatcher.Earn 
     }
 
     private final List<Earned> _earned = new ArrayList<>();
+    /** Earns delivered after the game had already finished. */
+    private final List<Earned> _afterGameEnd = new ArrayList<>();
+    private SwccgGame _game;
 
     private AchievementRecorder() {
     }
@@ -32,13 +35,30 @@ public final class AchievementRecorder implements BattleAchievementWatcher.Earn 
     public static AchievementRecorder attach(VirtualTableScenario scn) {
         AchievementRecorder recorder = new AchievementRecorder();
         SwccgGame game = scn.game();
+        recorder._game = game;
         game.setAchievementListener(new BattleAchievementWatcher(recorder));
         return recorder;
     }
 
     @Override
     public void earn(String playerId, String achievementId, String detail) {
-        _earned.add(new Earned(playerId, achievementId, detail));
+        Earned earned = new Earned(playerId, achievementId, detail);
+        _earned.add(earned);
+        if (_game != null && _game.isFinished())
+            _afterGameEnd.add(earned);
+    }
+
+    /**
+     * Fails unless {@code playerId} earned {@code achievementId} exactly once, while the game was still running.
+     * The live game shows the in-game notice at that moment, so an earn in the action that ends the game still pops
+     * up (and is stored with the game's other earns).
+     */
+    public void AssertEarnedBeforeGameEnded(String playerId, String achievementId) {
+        AssertEarned(playerId, achievementId);
+        for (Earned e : _afterGameEnd) {
+            if (e.playerId().equals(playerId) && e.achievementId().equals(achievementId))
+                fail(playerId + " earned " + achievementId + " only after the game had ended");
+        }
     }
 
     /** Every earn so far, in order. */

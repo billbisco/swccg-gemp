@@ -67,7 +67,7 @@ public class Card5_001 extends AbstractRebel {
         Condition pilotingFalcon = new PilotingCondition(self, Filters.Falcon);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
+        modifiers.add(getPilotBonusModifier(self));
         modifiers.add(new AddsBattleDestinyModifier(self, pilotingFalcon, 1));
         modifiers.add(new ManeuverModifier(self, Filters.hasPiloting(self), pilotingFalcon, 2));
         return modifiers;
@@ -98,5 +98,12 @@ public class Card5_001 extends AbstractRebel {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the power added to what he pilots.
+     */
+    protected Modifier getPilotBonusModifier(PhysicalCard self) {
+        return new AddsPowerToPilotedBySelfModifier(self, 3);
     }
 }

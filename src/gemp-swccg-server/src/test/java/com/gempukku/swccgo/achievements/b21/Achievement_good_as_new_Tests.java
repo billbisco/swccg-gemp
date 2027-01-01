@@ -27,7 +27,7 @@ public class Achievement_good_as_new_Tests {
         assertEquals("Good As New", row.name());
         assertEquals("You bring a character back to your hand from your Bacta Tank.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

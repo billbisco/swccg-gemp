@@ -69,7 +69,7 @@ public class Card223_034 extends AbstractLostInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Filters.destinyEqualTo(4), Filters.Interrupt), true));
+                                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Filters.Interrupt, Filters.not(Filters.or(Filters.printedDestinyLessThan(4), Filters.printedDestinyGreaterThan(4)))), true));
                         }
                     }
             );

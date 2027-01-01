@@ -21,7 +21,7 @@ public class Achievement_the_difference_is_5_Tests {
         assertEquals("The Difference Is 5", row.name());
         assertEquals("You win lightsaber combat by 5 or more, and the losing character is lost.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

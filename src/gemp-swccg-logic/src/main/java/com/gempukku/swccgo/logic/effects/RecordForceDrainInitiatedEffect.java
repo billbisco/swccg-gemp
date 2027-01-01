@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.effects;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -33,9 +34,14 @@ class RecordForceDrainInitiatedEffect extends AbstractSuccessfulEffect {
     public void doPlayEffect(SwccgGame game) {
         // Begin Force drain and record cards involved
         game.getGameState().beginForceDrain(_performingPlayerId, _location);
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        String opponent = game.getGameState().getForceDrainState().getOpponent();
         float amountToDrain = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), _location, _performingPlayerId);
         game.getGameState().activatedCard(_performingPlayerId, _location);
-        game.getGameState().sendMessage(_performingPlayerId + " initiates Force drain of " + GuiUtils.formatAsString(Math.max(0, amountToDrain)) + " at " + GameUtils.getCardLink(_location));
+        game.getGameState().sendMessage(_performingPlayerId + " initiates Force drain of " + GuiUtils.formatAsString(Math.max(0, amountToDrain)) + " at " + GameUtils.getCardLink(_location)
+                + (seats == null ? "" : " against " + opponent));
+        if (seats != null)
+            seats.forceDrained(_location, _performingPlayerId, opponent);
         game.getModifiersQuerying().forceDrainAttempted(_location);
 
         Collection<PhysicalCard> participatedInDrain = Filters.filterAllOnTable(game, Filters.and(Filters.owner(_performingPlayerId), Filters.at(_location)));

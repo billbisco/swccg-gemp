@@ -34,7 +34,7 @@ import java.util.List;
 public class Card6_011 extends AbstractAlien {
     public Card6_011() {
         super(Side.LIGHT, 3, 2, 1, 1, 3, "Droopy McCool", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Kitonak musician. Lead jizz wailer. Searching for other Kitonak rumored to be living on Tatooine. Rarely uses his real name, Snit.");
+        setLore("Kitonak musician. Lead jizz wailer. Searching for other Kitonak rumored to be living free on Tatooine. Rarely uses his real name, Snit.");
         setGameText("Power +2 at any desert or Tatooine site. Immune to Gravel Storm, Sandwhirl and desert landspeed requirements. While at Audience Chamber, all your other Kitonaks are forfeit +2. Immune to attrition < number of your musicians on table.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.MUSICIAN);

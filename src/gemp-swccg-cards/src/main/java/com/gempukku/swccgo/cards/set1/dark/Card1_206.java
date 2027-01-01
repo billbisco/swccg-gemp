@@ -26,7 +26,7 @@ import java.util.List;
 public class Card1_206 extends AbstractCharacterDevice {
     public Card1_206() {
         super(Side.DARK, 5, "Stormtrooper Backpack", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Standard-issue Imperial equipment with full survival and encampment gear, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.");
+        setLore("Standard-issue Imperial equipment with full survival and encampment gear, storage, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.");
         setGameText("Deploy on your trooper. May use any number of weapons and devices. Trooper is immune to attrition < 3 when at a planet site.");
     }
 

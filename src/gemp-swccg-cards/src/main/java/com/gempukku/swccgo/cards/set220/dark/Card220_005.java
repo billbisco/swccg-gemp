@@ -90,7 +90,7 @@ public class Card220_005 extends AbstractAlien {
                 action.appendEffect(new RefreshPrintedDestinyValuesEffect(action, opponentTopLostCard) {
                     @Override
                     protected void refreshedPrintedDestinyValues() {
-                        float printedDestinyValue = opponentTopLostCard.getDestinyValueToUse();
+                        float printedDestinyValue = opponentTopLostCard.getDestinyNumberToUse();
                         action.appendEffect(new SendMessageEffect(action, GameUtils.getCardLink(opponentTopLostCard) + " printed destiny value: "+ printedDestinyValue));
                         action.appendEffect(new ResetDestinyEffect(action, printedDestinyValue));
                     }

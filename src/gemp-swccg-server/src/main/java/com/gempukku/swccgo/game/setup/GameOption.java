@@ -12,14 +12,14 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /**
- * One game option (swccg-guild/work#114/#116): a setting chosen at setup next to the format, such as deck size,
+ * One game option (ticket 114/116): a setting chosen at setup next to the format, such as deck size,
  * starting credits or the timer. Options are defined once, in {@link GameOptions}; the setup form, validation, the
  * short labels shown in lists and the stored setup all come from this definition.
  */
 public final class GameOption {
     /** The four kinds of option (#114). The order is the order chips are shown in. */
     public enum Kind {
-        /** How many sides and seats (1v1, 2v2, free-for-all, Sabacc). Reserved; only 1v1 today. */
+        /** How many sides and seats (1v1, 2v2, free-for-all), see docs/multiplayer.md. */
         MODE,
         /** What a deck must be (deck size, same side, errata set). */
         DECK_RULES,
@@ -102,19 +102,18 @@ public final class GameOption {
         return _available.test(format);
     }
 
-    /** The format's default value, or {@code null} when the format has no single default (a 40–60 deck size range). */
+    /** The format's default value, or {@code null} when the format has no single default (a 10–60 deck size range). */
     public String getDefault(SwccgFormat format) {
         return _default.apply(format);
     }
 
-    /** How the default reads in the form, for example "60" or "40–60". */
+    /** How the default reads in the form, for example "60" or "10–60". */
     public String getDefaultLabel(SwccgFormat format) {
         String label = _defaultLabel != null ? _defaultLabel.apply(format) : null;
         if (label != null)
             return label;
         String value = getDefault(format);
-        Choice choice = choice(value);
-        return choice != null ? choice.getLabel() : value;
+        return value != null ? getValueLabel(value) : null;
     }
 
     public int getMin(SwccgFormat format) { return _min.applyAsInt(format); }

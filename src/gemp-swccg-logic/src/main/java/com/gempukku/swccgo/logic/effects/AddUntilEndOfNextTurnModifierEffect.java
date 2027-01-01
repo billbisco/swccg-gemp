@@ -36,7 +36,7 @@ public class AddUntilEndOfNextTurnModifierEffect extends AddModifierWithDuration
     @Override
     public final void doPlayEffect(SwccgGame game) {
         sendMsg(game);
-        String playerWithNextTurn = game.getOpponent(game.getGameState().getCurrentPlayerId());
+        String playerWithNextTurn = game.getGameState().getNextPlayer(game.getGameState().getCurrentPlayerId());
         game.getModifiersEnvironment().addUntilEndOfPlayersNextTurnModifier(_modifier, playerWithNextTurn);
     }
 }

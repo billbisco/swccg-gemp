@@ -31,6 +31,7 @@ public class Card1273_039 extends AbstractSite {
         setLocationLightSideGameText("If your Insurgent present, Force drain +1 here.");
         setLocationDarkSideGameText("Characters of ability > 4 are defense value -1 here.");
         setGameText("Light: If your Insurgent present, Force drain +1 here. Dark: Characters of ability > 4 are defense value -1 here.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);

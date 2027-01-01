@@ -38,7 +38,7 @@ public class Achievement_droid_bounty_hunters_Tests {
         assertEquals("Droid Bounty Hunters", row.name());
         assertEquals("You win a battle in which your 4-LOM and your IG-88 both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

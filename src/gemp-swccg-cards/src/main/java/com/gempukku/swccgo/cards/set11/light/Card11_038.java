@@ -1,5 +1,10 @@
 package com.gempukku.swccgo.cards.set11.light;
 
+import com.gempukku.swccgo.cards.conditions.PlayersNextTurnCondition;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
+import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.cards.conditions.PodraceControlPhaseCondition;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -66,9 +71,22 @@ public class Card11_038 extends AbstractLostInterrupt {
                         new RespondablePlayCardEffect(action) {
                             @Override
                             protected void performActionResults(Action targetingAction) {
+                                // With more than two players the next control phase in which people race: otherwise the card would do nothing
+                                String racing = gameState.getSeatsInPlay() == null ? null : gameState.getPodraceControlOf();
+                                // Played during a control phase, the next control phase is the following one
+                                boolean thisTurn = gameState.getCurrentPhase() == Phase.ACTIVATE;
                                 // Perform result(s)
-                                if (gameState.getCurrentPhase() != Phase.ACTIVATE && gameState.getCurrentPhase() != Phase.CONTROL) {
-                                    String nextTurnOwner = game.getOpponent(gameState.getCurrentPlayerId());
+                                if (racing != null) {
+                                    boolean duringThatPhase = gameState.getCurrentPhase() == Phase.CONTROL && racing.equals(gameState.getCurrentPlayerId());
+                                    Condition thatControlPhase = duringThatPhase
+                                            ? new AndCondition(new PodraceControlPhaseCondition(), new PlayersNextTurnCondition(racing, game)) : new PodraceControlPhaseCondition();
+                                    Modifier noRaceDestiny = new MayNotDrawRaceDestinyModifier(self, thatControlPhase, opponent);
+                                    action.appendEffect(thisTurn && racing.equals(gameState.getCurrentPlayerId())
+                                            ? new AddUntilEndOfTurnModifierEffect(action, noRaceDestiny, "Makes " + opponent + " draw no race destiny next time")
+                                            : new AddUntilEndOfPlayersNextTurnModifierEffect(action, racing, noRaceDestiny, "Makes " + opponent + " draw no race destiny next time"));
+                                }
+                                else if (!thisTurn) {
+                                    String nextTurnOwner = gameState.getNextPlayer(gameState.getCurrentPlayerId());
                                     action.appendEffect(
                                             new AddUntilEndOfPlayersNextTurnModifierEffect(action, nextTurnOwner, new MayNotDrawRaceDestinyModifier(self, new PhaseCondition(Phase.CONTROL, nextTurnOwner), opponent),
                                                     "Makes opponent draw no race destiny next control phase"));

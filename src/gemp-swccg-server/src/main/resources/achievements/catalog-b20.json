@@ -4,7 +4,7 @@
     "name": "Your Focus Determines Your Reality",
     "description": "Your Jedi wins lightsaber combat or a duel after using a combat card from Inner Strength.",
     "points": 3,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Fear Is My Ally",
     "description": "Your Dark Jedi wins lightsaber combat or a duel after using a combat card from Deep Hatred.",
     "points": 3,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -20,13 +20,13 @@
     "name": "I'm A Person, And My Name Is Anakin",
     "description": "Your I Did It! places Boonta Eve Podrace out of play to retrieve 4 Force.",
     "points": 3,
-    "group": "Force",
+    "group": "Podracing & Sabacc",
     "side": "Light Side"
   },
   {
     "id": "can-you-spare-a-credit",
     "name": "Can You Spare A Credit?",
-    "description": "You use Force from an opponent's Force Pile with If The Trace Was Correct, Beggar or Beggar & Revolution.",
+    "description": "You use Force from an opponent's Force Pile with If The Trace Was Correct or Beggar.",
     "points": 3,
     "group": "Force",
     "side": "Generic"
@@ -44,7 +44,7 @@
     "name": "You're Far Too Trusting",
     "description": "You blow away Alderaan with Commence Primary Ignition.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Dantooine Is Not Too Remote",
     "description": "You blow away Dantooine with Commence Primary Ignition.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "An Effective Demonstration",
     "description": "An opponent blows away Dantooine.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Now Witness The Firepower",
     "description": "You blow away 2 planet systems in one game.",
     "points": 10,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -76,21 +76,21 @@
     "name": "Cried Out In Terror",
     "description": "An opponent blows away 2 planet systems in one game.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
     "id": "its-operational",
     "name": "It's Operational!",
-    "description": "An opponent loses 4 or more Force at once to your That Thing's Operational.",
-    "points": 5,
+    "description": "An opponent loses 3 or more Force at once to your That Thing's Operational.",
+    "points": 3,
     "group": "Force",
     "side": "Dark Side"
   },
   {
     "id": "its-a-trap",
     "name": "It's A Trap!",
-    "description": "You lose 4 or more Force at once to an opponent's That Thing's Operational.",
+    "description": "You lose 3 or more Force at once to an opponent's That Thing's Operational.",
     "points": 1,
     "group": "Force",
     "side": "Light Side"

@@ -47,6 +47,7 @@ public class Card1_091 extends AbstractUsedInterrupt {
             final int damageMultiplier = GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.personaPresentInBattle(Filters.Han), Filters.canBeTargetedBy(self))) ? 3 : 2;
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText(damageMultiplier == 2 ? "Double opponent's battle damage" : "Triple opponent's battle damage");
             // Choose target(s)
             action.appendTargeting(

@@ -40,7 +40,7 @@ public class Card9_025 extends AbstractRebel {
     public Card9_025() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "Major Haash'n", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
         setLore("Mon Calamari master engineer. Joined the Alliance to fulfill his personal goal of piloting star cruisers.");
-        setGameText("Deploys -2 to any Star Cruiser. Adds 2 to the power of any capital ship he pilots. When piloting a Star Cruiser, adds 1 to hyperspeed and armor and cancels Lateral Damage targeting a starship at same system.");
+        setGameText("Deploys -2 to any Star Cruiser. Adds 2 to power of any capital starship he pilots. When piloting a Star Cruiser, adds 1 to hyperspeed and armor and cancels Lateral Damage targeting a starship at same system.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
         setSpecies(Species.MON_CALAMARI);
     }

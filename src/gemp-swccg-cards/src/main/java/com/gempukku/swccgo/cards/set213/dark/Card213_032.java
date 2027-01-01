@@ -108,6 +108,7 @@ public class Card213_032 extends AbstractObjective {
         if (TriggerConditions.cardFlipped(game, effectResult, self)
                 && GameConditions.occupies(game, playerId, 3, Filters.battleground)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 force");
             action.setActionMsg("Make opponent lose 1 force");
             action.appendEffect(

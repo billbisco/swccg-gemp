@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
@@ -46,22 +47,26 @@ public class BlownAwayRebelBaseRule implements Rule {
                     public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
                         GameState gameState = game.getGameState();
                         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-                        String lightSidePlayerId = game.getLightPlayer();
 
                         // Check condition(s)
                         if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, Filters.or(Filters.Hoth_system, Filters.Yavin_4_system))) {
                             PhysicalCard blownAwayCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getBlownAwayCard();
+                            // Same-side game: the player losing Force is the opponent of the player who blew it away
+                            String performingPlayerId = effectResult.getPerformingPlayerId();
+                            String losingPlayerId = gameState.isSameSideGame() && performingPlayerId != null
+                                    ? game.getOpponent(performingPlayerId) : gameState.getPlayerWhoLoses(Side.LIGHT, blownAwayCard);
+                            Icon forceIcon = game.getSide(losingPlayerId) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
                             int iconCount = 0;
                             if (Filters.Hoth_system.accepts(game, blownAwayCard)) {
                                 Collection<PhysicalCard> hothLocations = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.Hoth_location, Filters.not(Filters.generic)));
                                 for (PhysicalCard hothLocation : hothLocations) {
-                                    iconCount += modifiersQuerying.getIconCount(gameState, hothLocation, Icon.LIGHT_FORCE);
+                                    iconCount += modifiersQuerying.getIconCount(gameState, hothLocation, forceIcon);
                                 }
                             }
                             else if (Filters.Yavin_4_system.accepts(game, blownAwayCard)) {
                                 Collection<PhysicalCard> yavin4Locations = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.Yavin_4_location, Filters.not(Filters.generic)));
                                 for (PhysicalCard yavin4Location : yavin4Locations) {
-                                    iconCount += modifiersQuerying.getIconCount(gameState, yavin4Location, Icon.LIGHT_FORCE);
+                                    iconCount += modifiersQuerying.getIconCount(gameState, yavin4Location, forceIcon);
                                 }
                             }
 
@@ -69,10 +74,11 @@ public class BlownAwayRebelBaseRule implements Rule {
                                 int forceLoss = iconCount * 2;
 
                                 RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
+                                action.setText("Add to Force loss");
                                 action.skipInitialMessageAndAnimation();
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new AddToBlownAwayForceLossEffect(action, lightSidePlayerId, forceLoss));
+                                        new AddToBlownAwayForceLossEffect(action, losingPlayerId, forceLoss));
                                 return Collections.singletonList((TriggerAction) action);
                             }
                         }

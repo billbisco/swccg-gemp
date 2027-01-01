@@ -20,7 +20,7 @@ import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
-import com.gempukku.swccgo.logic.modifiers.DestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 
 import java.util.LinkedList;
@@ -54,7 +54,7 @@ public class Card1230_092 extends AbstractNormalEffect {
                     new OncePerTurnEffect(action));
             action.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(action,
-                            new DestinyModifier(self, Filters.your(self), 1),
+                            new DestinyWhenDrawnForDestinyModifier(self, Filters.your(self), 1),
                             "Your destiny draws are +1"));
             action.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(action,
@@ -63,6 +63,12 @@ public class Card1230_092 extends AbstractNormalEffect {
             actions.add(action);
         }
 
+        actions.add(getActivateForceAction(playerId, game, self, gameTextSourceCardId));
+        return actions;
+    }
+
+    /** "May place this Effect out of play to cause a player to activate 2 Force" */
+    protected TopLevelGameTextAction getActivateForceAction(final String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId activateId = GameTextActionId.LEGACY__LUKES_ULTIMATUM_V__ACTIVATE;
         final String opponent = game.getOpponent(playerId);
         final TopLevelGameTextAction activateAction = new TopLevelGameTextAction(self, gameTextSourceCardId, activateId);
@@ -80,8 +86,6 @@ public class Card1230_092 extends AbstractNormalEffect {
                         }
                 )
         );
-        actions.add(activateAction);
-
-        return actions;
+        return activateAction;
     }
 }

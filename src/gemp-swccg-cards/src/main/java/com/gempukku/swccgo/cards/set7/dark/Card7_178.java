@@ -31,7 +31,7 @@ public class Card7_178 extends AbstractAlien {
     public Card7_178() {
         super(Side.DARK, 1, 3, 2, 2, 3, "Gela Yeens", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("Bad-tempered smuggler. Makes a few credits more helping Jabba collect debts. Highly regarded for his uncanny anticipation in battle. Searching for Debnoli.");
-        setGameText("May deploy for free to your [Independent Starship] starship. Adds 2 to power of anything he pilots. Power +2 when present with and opponent's smuggler. When targeted by a weapon, subtract one from each weapon destiny.");
+        setGameText("May deploy for free to your [Independent Starship] starship. Adds 2 to power of anything he pilots. Power +2 when present with an opponent's smuggler. When targeted by a weapon, subtract one from each weapon destiny.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SMUGGLER);
     }

@@ -56,7 +56,7 @@ public class Card216_039 extends AbstractStartingInterrupt {
                                     new PassthruEffect(action) {
                                         @Override
                                         protected void doPlayEffect(SwccgGame game) {
-                                            PhysicalCard communing = Filters.findFirstActive(game, null, Filters.Communing);
+                                            PhysicalCard communing = Filters.findFirstActive(game, null, Filters.and(Filters.your(playerId), Filters.Communing));
                                             if (communing != null) {
                                                 action.appendEffect(
                                                         new StackCardFromReserveDeckEffect(action, communing, Filters.and(Filters.Jedi, communingInGameText), false)

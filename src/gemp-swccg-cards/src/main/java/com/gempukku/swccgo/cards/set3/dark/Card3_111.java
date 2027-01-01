@@ -47,12 +47,13 @@ public class Card3_111 extends AbstractNormalEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        Filter notImmune = Filters.not(Filters.immuneToCardTitle(Title.The_Shield_Doors_Must_Be_Closed));
         Condition underNighttimeConditions = new UnderNighttimeConditionConditions(self);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotMoveFromLocationToLocationModifier(self, Filters.any, underNighttimeConditions,
+        modifiers.add(new MayNotMoveFromLocationToLocationModifier(self, notImmune, underNighttimeConditions,
                 Filters.Echo_Docking_Bay, Filters.not(Filters.Echo_site)));
-        modifiers.add(new MayNotMoveFromLocationToLocationModifier(self, Filters.any, underNighttimeConditions,
+        modifiers.add(new MayNotMoveFromLocationToLocationModifier(self, notImmune, underNighttimeConditions,
                 Filters.not(Filters.Echo_site), Filters.Echo_Docking_Bay));
         return modifiers;
     }

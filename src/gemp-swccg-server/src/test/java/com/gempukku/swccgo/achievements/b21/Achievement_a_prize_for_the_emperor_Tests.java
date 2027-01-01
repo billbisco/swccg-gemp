@@ -23,7 +23,7 @@ public class Achievement_a_prize_for_the_emperor_Tests {
         assertEquals("A Prize For The Emperor", row.name());
         assertEquals("An opponent's The Emperor's Prize targets your Luke.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

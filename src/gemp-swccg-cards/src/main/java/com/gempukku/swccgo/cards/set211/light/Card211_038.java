@@ -59,6 +59,7 @@ public class Card211_038 extends AbstractSite {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+                && (cost == 0 || GameConditions.canUseForce(game, playerOnLightSideOfLocation, cost))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)
                 && GameConditions.isOnceDuringYourTurn(game, self, self.getOwner(), gameTextSourceCardId, gameTextActionId)) {
 
@@ -71,7 +72,7 @@ public class Card211_038 extends AbstractSite {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnEffect(action));
-            action.appendCost(new UseForceEffect(action, self.getOwner(), cost));
+            action.appendCost(new UseForceEffect(action, playerOnLightSideOfLocation, cost));
             // Perform result(s)
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Mazs_Castle_Location, Filters.site), true));

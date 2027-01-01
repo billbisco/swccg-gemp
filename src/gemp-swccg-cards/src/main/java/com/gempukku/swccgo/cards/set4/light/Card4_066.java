@@ -79,6 +79,7 @@ public class Card4_066 extends AbstractLostInterrupt {
             final int gameTextSourceCardId = self.getCardId();
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("'Blow away' Imperial Holotable");
             // Choose target(s)
             action.appendTargeting(

@@ -69,7 +69,7 @@ public class DockingBayTransitFromCostModifier extends AbstractModifier {
      * @param evaluator the evaluator that calculates the amount of the modifier
      * @param playerId the player
      */
-    private DockingBayTransitFromCostModifier(PhysicalCard source, Filterable affectFilter, Condition condition, Evaluator evaluator, String playerId) {
+    public DockingBayTransitFromCostModifier(PhysicalCard source, Filterable affectFilter, Condition condition, Evaluator evaluator, String playerId) {
         super(source, null, Filters.and(Filters.docking_bay, affectFilter), condition, ModifierType.DOCKING_BAY_TRANSIT_FROM_COST, true);
         _evaluator = evaluator;
         _playerId = playerId;

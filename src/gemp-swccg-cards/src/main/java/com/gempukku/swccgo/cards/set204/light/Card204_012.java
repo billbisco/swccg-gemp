@@ -59,7 +59,7 @@ public class Card204_012 extends AbstractRebel {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel weapon destiny");
-            if (!GameConditions.isPiloting(game, self, Filters.Red_10)) {
+            if (mustLoseForce(game, self)) {
                 // Pay cost(s)
                 action.appendCost(
                         new LoseForceEffect(action, playerId, 1, true));
@@ -70,5 +70,10 @@ public class Card204_012 extends AbstractRebel {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** "(free if piloting Red 10)" is not on the first release slip (204_12o). */
+    protected boolean mustLoseForce(SwccgGame game, PhysicalCard self) {
+        return !GameConditions.isPiloting(game, self, Filters.Red_10);
     }
 }

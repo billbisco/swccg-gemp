@@ -148,6 +148,25 @@ public class DbMetricsDAO implements MetricsDAO {
         }
     }
 
+    @Override
+    public Map<LocalDate, Map<String, Integer>> getDailyCounts(LocalDate first, LocalDate last) {
+        try (Connection connection = _dbAccess.getDataSource().getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT day, metric, count FROM metrics_daily WHERE day >= ? AND day <= ? ORDER BY day")) {
+            statement.setDate(1, Date.valueOf(first));
+            statement.setDate(2, Date.valueOf(last));
+            try (ResultSet rs = statement.executeQuery()) {
+                Map<LocalDate, Map<String, Integer>> result = new LinkedHashMap<>();
+                while (rs.next()) {
+                    result.computeIfAbsent(rs.getDate(1).toLocalDate(), day -> new LinkedHashMap<>()).put(rs.getString(2), rs.getInt(3));
+                }
+                return result;
+            }
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to read daily metrics from " + first + " to " + last, exp);
+        }
+    }
+
     private static MetricsEvent readEvent(ResultSet rs) throws SQLException {
         return new MetricsEvent(
                 rs.getLong("id"),

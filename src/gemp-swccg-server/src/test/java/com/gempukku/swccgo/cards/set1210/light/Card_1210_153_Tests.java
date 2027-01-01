@@ -9,7 +9,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -18,8 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1210_153_Tests {
@@ -28,6 +27,7 @@ public class Card_1210_153_Tests {
                 new HashMap<>() {{
                     put("dice", "1210_153");
                     put("luke", "1_19");
+                    put("rebel", "1_28"); // ability 1
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
@@ -72,305 +72,114 @@ public class Card_1210_153_Tests {
     public void HansDiceCancelsWattosChanceCubeBeingPlayed() {
         var scn = GetScenario();
         var dice = scn.GetLSCard("dice");
-        var luke = scn.GetLSCard("luke");
         var cube = scn.GetDSCard("cube");
-        var watto = scn.GetDSCard("watto");
         var site = scn.GetLSStartingLocation();
 
         scn.StartGame();
-        scn.MoveCardsToLocation(site, luke, watto);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("watto"));
         scn.MoveCardsToLSHand(dice);
         scn.MoveCardsToDSHand(cube);
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.DSInitiateBattle(site);
-        scn.PassForceUseResponses();
+        assertTrue(scn.DSCardPlayAvailable(cube));
+        scn.DSPlayCard(cube);
+        assertTrue(scn.LSCardPlayAvailable(dice, "Cancel"));
+        scn.LSPlayCard(dice, "Cancel");
+        scn.PassAllResponses();
 
-        assertTrue(scn.DSCardPlayAvailable(cube) || scn.DSActionAvailable("Watto"));
-        if (scn.DSCardPlayAvailable(cube)) {
-            scn.DSPlayCard(cube);
+        assertTrue(scn.GetLSUsedPile().contains(dice));
+        assertTrue(scn.GetDSLostPile().contains(cube));
+    }
+
+    /** Light Side draws battle destiny: Han's Dice is in hand (destiny 1 is drawn) or is drawn itself; destiny 5 comes next. */
+    private VirtualTableScenario LSDrawsBattleDestiny(boolean diceInHand) {
+        var scn = GetScenario();
+        var dice = scn.GetLSCard("dice");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        if (diceInHand) {
+            scn.MoveCardsToLSHand(dice);
+        }
+        scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.SkipToPowerSegment();
+        scn.LSExpectDecision("battle destiny?");
+        scn.PrepareLSDestiny(5);
+        if (diceInHand) {
+            scn.PrepareLSDestiny(1);
         } else {
-            scn.DSChooseAction("Watto");
+            scn.MoveCardsToTopOfLSReserveDeck(dice);
         }
-        boolean canceled = false;
-        for (int i = 0; i < 24; i++) {
-            if (cube.getZone() == Zone.LOST_PILE || cube.getZone() == Zone.USED_PILE
-                    || cube.getZone() == Zone.TOP_OF_LOST_PILE) {
-                canceled = true;
-                break;
-            }
-            if (hasCardActions(scn, false) && (scn.LSCardPlayAvailable(dice)
-                    || scn.LSActionAvailable("Cancel"))) {
-                if (scn.LSCardPlayAvailable(dice, "Cancel")) {
-                    scn.LSPlayCard(dice, "Cancel");
-                } else if (scn.LSCardPlayAvailable(dice)) {
-                    scn.LSPlayCard(dice);
-                } else {
-                    scn.LSChooseAction("Cancel");
-                }
-                continue;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (scn.DSDecisionAvailable("Playing") || scn.LSDecisionAvailable("Playing")) {
-                scn.PassCardPlayResponses();
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        finishUsedInterrupt(scn, dice);
-
-        assertTrue(canceled);
-        assertInZone(Zone.USED_PILE, dice);
-        assertTrue(cube.getZone() == Zone.LOST_PILE || cube.getZone() == Zone.USED_PILE
-                || cube.getZone() == Zone.TOP_OF_LOST_PILE);
-    }
-
-    @Test
-    public void HansDiceCancelsAndRedrawsAJustDrawnDestinyWhenAbilityGreaterThanTwoIsInBattle() {
-        var scn = GetScenario();
-        var dice = scn.GetLSCard("dice");
-        var luke = scn.GetLSCard("luke");
-        var vader = scn.GetDSCard("vader");
-        var site = scn.GetLSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(site, luke, vader);
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.MoveCardsToLSHand(dice);
-        scn.EnsureLSForcePile(1);
-        scn.PrepareLSDestiny(4);
-        scn.LSInitiateBattle(site);
-        scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        assertTrue("expected LS battle destiny prompt", scn.LSDecisionAvailable("battle destiny?"));
         scn.LSChooseYes();
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
-
-        boolean played = false;
-        for (int i = 0; i < 16; i++) {
-            if (dice.getZone() == Zone.USED_PILE || dice.getZone() == Zone.TOP_OF_USED_PILE) {
-                played = true;
-                break;
-            }
-            if (hasCardActions(scn, false) && (scn.LSCardPlayAvailable(dice, "Cancel")
-                    || scn.LSCardPlayAvailable(dice, "re-draw") || scn.LSCardPlayAvailable(dice))) {
-                if (scn.LSCardPlayAvailable(dice, "Cancel")) {
-                    scn.LSPlayCard(dice, "Cancel");
-                } else if (scn.LSCardPlayAvailable(dice, "re-draw")) {
-                    scn.LSPlayCard(dice, "re-draw");
-                } else {
-                    scn.LSPlayCard(dice);
-                }
-                played = true;
-                continue;
-            }
-            if (scn.LSDecisionAvailable("DESTINY_DRAWN") && !hasCardActions(scn, false)) {
-                scn.LSPass();
-                continue;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        settleInterruptToUsedPile(scn, dice);
-
-        assertTrue(played);
-        assertInZone(Zone.USED_PILE, dice);
+        // Dark Side answers the drawn destiny first
+        scn.DSPass();
+        return scn;
     }
 
     @Test
-    public void HansDiceOncePerTurnTakesItselfIntoHandWhenDrawnForDestiny() {
-        var scn = GetScenario();
+    public void HansDiceUsesOneForceToCancelAndRedrawAJustDrawnDestinyWithAbilityGreaterThanTwoInBattle() {
+        var scn = LSDrawsBattleDestiny(true);
         var dice = scn.GetLSCard("dice");
-        var luke = scn.GetLSCard("luke");
-        var vader = scn.GetDSCard("vader");
-        var site = scn.GetLSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(site, luke, vader);
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.MoveCardsToTopOfLSReserveDeck(dice);
-        scn.LSInitiateBattle(site);
+        int force = scn.GetLSForcePileCount();
+        assertTrue(scn.LSCardPlayAvailable(dice));
+        scn.LSPlayCard(dice);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        assertTrue("expected LS battle destiny prompt", scn.LSDecisionAvailable("battle destiny?"));
-        scn.LSChooseYes();
-        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
-        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
 
-        boolean taken = false;
-        for (int i = 0; i < 16; i++) {
-            if (dice.getZone() == Zone.HAND) {
-                taken = true;
-                break;
-            }
-            if (hasCardActions(scn, false) && (scn.LSActionAvailable("Take into hand")
-                    || scn.LSActionAvailable("re-draw") || scn.LSCardActionAvailable(dice))) {
-                if (scn.LSActionAvailable("Take into hand")) {
-                    scn.LSChooseAction("Take into hand");
-                } else if (scn.LSActionAvailable("re-draw")) {
-                    scn.LSChooseAction("re-draw");
-                } else {
-                    scn.LSUseCardAction(dice);
-                }
-                continue;
-            }
-            if (scn.LSDecisionAvailable("DESTINY_DRAWN") && !hasCardActions(scn, false)) {
-                scn.LSPass();
-                continue;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        assertEquals(5, scn.GetLSTotalDestiny());
+        assertTrue(scn.GetLSUsedPile().contains(dice));
+    }
 
-        assertTrue(taken);
+    @Test
+    public void HansDiceDrawnForDestinyMayBeTakenIntoHandToCancelAndRedrawThatDestiny() {
+        var scn = LSDrawsBattleDestiny(false);
+        var dice = scn.GetLSCard("dice");
+        assertTrue(scn.LSCardActionAvailable(dice));
+        scn.LSUseCardAction(dice);
+        scn.PassAllResponses();
+
         assertInHand(dice);
+        assertEquals(5, scn.GetLSTotalDestiny());
     }
 
-    private void finishUsedInterrupt(VirtualTableScenario scn,
-                                     com.gempukku.swccgo.game.PhysicalCardImpl interrupt) {
-        for (int i = 0; i < 10; i++) {
-            if (interrupt.getZone() == Zone.USED_PILE) {
-                return;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            return;
-        }
+    @Test
+    public void HansDiceDrawnForDestinyMayBeLeftAsTheDestiny() {
+        var scn = LSDrawsBattleDestiny(false);
+        scn.PassAllResponses();
+        assertEquals(3, scn.GetLSTotalDestiny());
+        assertTrue(scn.GetLSHand().isEmpty());
     }
 
-    private void settleInterruptToUsedPile(VirtualTableScenario scn,
-                                           com.gempukku.swccgo.game.PhysicalCardImpl interrupt) {
-        for (int i = 0; i < 16; i++) {
-            if (interrupt.getZone() == Zone.USED_PILE || interrupt.getZone() == Zone.TOP_OF_USED_PILE) {
-                return;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+    /** Dark Side (Vader) draws battle destiny against the given character while Han's Dice is in hand. */
+    private boolean DiceOfferedOnVadersBattleDestinyAgainst(String character) {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard(character), scn.GetDSCard("vader"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.MoveCardsToLSHand(scn.GetLSCard("dice"));
+        scn.LSActivateForceCheat(2);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.SkipToPowerSegment();
+        scn.DSExpectDecision("battle destiny?");
+        scn.PrepareDSDestiny(4);
+        scn.DSChooseYes();
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        // Dark Side answers its own drawn destiny first
+        scn.DSPass();
+        scn.LSExpectDecision("Optional responses");
+        return scn.LSCardPlayAvailable(scn.GetLSCard("dice"));
     }
 
-    private boolean hasCardActions(VirtualTableScenario scn, boolean dark) {
-        String[] cardId = dark ? scn.DSGetADParam("cardId") : scn.LSGetADParam("cardId");
-        String[] actionText = dark ? scn.DSGetADParam("actionText") : scn.LSGetADParam("actionText");
-        return cardId != null && cardId.length > 0 && actionText != null && actionText.length > 0;
-    }
-
-    private boolean payForce(VirtualTableScenario scn, boolean dark) {
-        var decision = dark ? scn.DSGetDecision() : scn.LSGetDecision();
-        if (decision == null || decision.getText() == null) {
-            return false;
-        }
-        String text = decision.getText().toLowerCase();
-        if (!text.contains("force") || text.contains("retriev") || text.contains("forfeit")) {
-            return false;
-        }
-        var force = dark ? scn.GetTopOfDSForcePile() : scn.GetTopOfLSForcePile();
-        if (force != null && (dark ? scn.DSHasCardChoiceAvailable(force) : scn.LSHasCardChoiceAvailable(force))) {
-            if (dark) {
-                scn.DSChooseCard(force);
-            } else {
-                scn.LSChooseCard(force);
-            }
-            return true;
-        }
-        if (text.contains("optional")) {
-            scn.PassForceUseResponses();
-            return true;
-        }
-        String[] minParam = dark ? scn.DSGetADParam("min") : scn.LSGetADParam("min");
-        if (minParam != null && minParam.length > 0) {
-            int min = Integer.parseInt(minParam[0]);
-            if (dark) {
-                scn.DSDecided(min);
-            } else {
-                scn.LSDecided(min);
-            }
-            return true;
-        }
-        return false;
-    }
-
-    private boolean resolveDecision(VirtualTableScenario scn, boolean dark) {
-        var decision = dark ? scn.DSGetDecision() : scn.LSGetDecision();
-        if (decision == null) {
-            return false;
-        }
-        String text = decision.getText() == null ? "" : decision.getText().toLowerCase();
-        if (text.contains("optional") || text.contains("or pass")) {
-            if (dark) {
-                scn.DSPass();
-            } else {
-                scn.LSPass();
-            }
-            return true;
-        }
-        var results = dark ? scn.DSGetMultipleChoices() : scn.LSGetMultipleChoices();
-        if (results != null && !results.isEmpty()) {
-            String pick = results.get(0);
-            for (String option : results) {
-                if (option.equalsIgnoreCase("Yes")) {
-                    pick = option;
-                    break;
-                }
-            }
-            if (dark) {
-                scn.DSChoose(pick);
-            } else {
-                scn.LSChoose(pick);
-            }
-            return true;
-        }
-        String[] minParam = dark ? scn.DSGetADParam("min") : scn.LSGetADParam("min");
-        String[] selectable = dark ? scn.DSGetADParam("selectable") : scn.LSGetADParam("selectable");
-        if (minParam != null && selectable != null) {
-            int min = Integer.parseInt(minParam[0]);
-            if (min == 0) {
-                if (dark) {
-                    scn.DSPass();
-                } else {
-                    scn.LSPass();
-                }
-                return true;
-            }
-            java.util.List<String> picks = new java.util.ArrayList<>();
-            for (int i = 0; i < selectable.length && picks.size() < min; i++) {
-                if ("true".equalsIgnoreCase(selectable[i])) {
-                    picks.add("    " + i);
-                }
-            }
-            if (!picks.isEmpty()) {
-                if (dark) {
-                    scn.DSDecided(String.join(",", picks));
-                } else {
-                    scn.LSDecided(String.join(",", picks));
-                }
-                return true;
-            }
-        }
-        return false;
+    @Test
+    public void HansDiceRedrawNeedsYourCharacterOfAbilityGreaterThanTwoInBattle() {
+        assertTrue(DiceOfferedOnVadersBattleDestinyAgainst("luke"));
+        assertFalse(DiceOfferedOnVadersBattleDestinyAgainst("rebel"));
     }
 }

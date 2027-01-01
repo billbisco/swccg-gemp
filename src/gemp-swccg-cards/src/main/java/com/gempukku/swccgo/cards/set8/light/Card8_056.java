@@ -78,9 +78,10 @@ public class Card8_056 extends AbstractLostInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.I_KNOW__DOWNLOAD_LEIA_AND_OR_MATCHING_WEAPON_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Han))
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, true)) {
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Han, Filters.defendingBattle))
+                && (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, true)
+                || (!GameConditions.hasReserveDeck(game, playerId) && GameConditions.hasInHandOrDeployableAsIfFromHand(game, playerId, cardToReactWith(game, self))))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Deploy Leia and/or matching weapon as 'react'");
@@ -89,15 +90,9 @@ public class Card8_056 extends AbstractLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            final ReactActionOption reactActionOption = new ReactActionOption(self, true, 0, false, null, null, Filters.any, null, false);
+                            final ReactActionOption reactActionOption = reactOption(self);
                             PhysicalCard leiaInBattle = Filters.findFirstActive(game, self, Filters.and(Filters.Leia, Filters.participatingInBattle));
-                            Filter firstCardFilter;
-                            if (leiaInBattle != null) {
-                                firstCardFilter = Filters.and(Filters.matchingWeaponForCharacter(leiaInBattle), Filters.deployableToTarget(self, Filters.sameCardId(leiaInBattle), false, true, 0, null, null, null, null, reactActionOption));
-                            }
-                            else {
-                                firstCardFilter = Filters.and(Filters.Leia, Filters.deployableToLocation(self, Filters.battleLocation, false, true, 0, null, null, reactActionOption));
-                            }
+                            Filter firstCardFilter = cardToReactWith(game, self);
                             // Perform result(s)
                             action.appendEffect(
                                     new ChooseCardFromHandOrReserveDeckEffect(action, playerId, firstCardFilter, true, false) {
@@ -125,6 +120,10 @@ public class Card8_056 extends AbstractLostInterrupt {
                                                     new PassthruEffect(action) {
                                                         @Override
                                                         protected void doPlayEffect(SwccgGame game) {
+                                                            // Only "her matching weapon" (one) deploys, so stop if it was the card just chosen
+                                                            if (leiaInBattle != null) {
+                                                                return;
+                                                            }
                                                             // If Leia is in battle, and we know her matching weapon is available to be deployed from hand or Reserve Deck, deploy it.
                                                             final PhysicalCard leiaInBattle = Filters.findFirstActive(game, self, Filters.and(Filters.Leia, Filters.participatingInBattle));
                                                             if (leiaInBattle != null) {
@@ -169,5 +168,18 @@ public class Card8_056 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    private static ReactActionOption reactOption(PhysicalCard self) {
+        return new ReactActionOption(self, true, 0, false, null, null, Filters.any, null, false);
+    }
+
+    /** Leia, or her matching weapon if she is in the battle already. */
+    private static Filter cardToReactWith(SwccgGame game, PhysicalCard self) {
+        PhysicalCard leiaInBattle = Filters.findFirstActive(game, self, Filters.and(Filters.Leia, Filters.participatingInBattle));
+        if (leiaInBattle != null) {
+            return Filters.and(Filters.matchingWeaponForCharacter(leiaInBattle), Filters.deployableToTarget(self, Filters.sameCardId(leiaInBattle), false, true, 0, null, null, null, null, reactOption(self)));
+        }
+        return Filters.and(Filters.Leia, Filters.deployableToLocation(self, Filters.battleLocation, false, true, 0, null, null, reactOption(self)));
     }
 }

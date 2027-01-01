@@ -40,7 +40,7 @@ public class Achievement_knocked_away_Tests {
         assertEquals("Knocked Away", row.name());
         assertEquals("Your Gaderffii Stick knocks away an opponent's character's weapons.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

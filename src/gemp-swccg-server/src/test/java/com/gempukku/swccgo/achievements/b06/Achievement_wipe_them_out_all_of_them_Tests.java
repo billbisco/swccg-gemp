@@ -69,7 +69,7 @@ public class Achievement_wipe_them_out_all_of_them_Tests {
         assertEquals("Wipe Them Out, All Of Them", row.name());
         assertEquals("Your Darth Sidious adds a battle destiny in a battle your Neimoidian is in.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

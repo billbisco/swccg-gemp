@@ -22,7 +22,7 @@ public class Achievement_now_young_skywalker_you_will_die_Tests {
         assertEquals("Now, Young Skywalker, You Will Die", row.name());
         assertEquals("You place an opponent's Luke out of play.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

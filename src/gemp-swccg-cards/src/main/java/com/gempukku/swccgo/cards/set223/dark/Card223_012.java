@@ -55,7 +55,7 @@ public class Card223_012 extends AbstractCapitalStarship {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         HasPilotingCondition hasThrawnPiloting = new HasPilotingCondition(self, Filters.Thrawn);
-        OnTableCondition probedOrLiberatedSystemOnTable = new OnTableCondition(self, Filters.or(LegacyFilters.liberatedSystem, Filters.probeCard));
+        OnTableCondition probedOrLiberatedSystemOnTable = new OnTableCondition(self, Filters.or(LegacyFilters.liberatedSystem, Filters.and(Filters.system, Filters.hasStacked(Filters.probeCard))));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, new ConditionEvaluator(4, 6,

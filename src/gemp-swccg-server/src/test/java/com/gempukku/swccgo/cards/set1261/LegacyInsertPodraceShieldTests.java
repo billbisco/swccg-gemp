@@ -21,6 +21,7 @@ public abstract class LegacyInsertPodraceShieldTests {
     protected abstract String title();
     /** The set icon printed on this printing: Reflections III, or the base card's icon (B35, two-base printings). */
     protected Icon printedSetIcon() { return Icon.REFLECTIONS_III; }
+    protected float printedDestiny() { return 0; }
 
     protected VirtualTableScenario scenario() {
         var light = new HashMap<String,String>();
@@ -96,7 +97,7 @@ public abstract class LegacyInsertPodraceShieldTests {
         var s = scenario(); var b = card(s, true, "shield").getBlueprint();
         assertEquals(title(), b.getTitle()); assertTrue(b.hasVirtualSuffix());
         assertEquals(dark() ? Side.DARK : Side.LIGHT, b.getSide());
-        assertEquals(0, b.getDestiny(), s.epsilon); assertEquals(Uniqueness.UNIQUE, b.getUniqueness());
+        assertEquals(printedDestiny(), b.getDestiny(), s.epsilon); assertEquals(Uniqueness.UNIQUE, b.getUniqueness());
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_1, b.getExpansionSet()); assertEquals(Rarity.V, b.getRarity());
         s.BlueprintCardTypeCheck(b, new ArrayList<>() {{ add(CardType.DEFENSIVE_SHIELD); }});
         s.BlueprintKeywordCheck(b, new ArrayList<Keyword>());

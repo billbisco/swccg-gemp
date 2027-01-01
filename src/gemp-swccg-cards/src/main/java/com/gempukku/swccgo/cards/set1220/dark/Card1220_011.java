@@ -36,7 +36,7 @@ public class Card1220_011 extends AbstractDroid {
     public Card1220_011() {
         super(Side.DARK, 3, 2, 1, 3, "E-3PO", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Brought to Cloud City by the Empire. Facilitates Imperial-to-alien cummunication. Relayed carbonite chamber modifiation instructions to Ugloste. Arrogant. Rude. Vulgar.");
+        setLore("Brought to Cloud City by the Empire. Facilitates Imperial-to-alien communication. Relayed carbonite chamber modification instructions to Ugloste. Arrogant. Rude. Vulgar.");
         setGameText("While with C-3PO, C-3PO's game text (and game text of cards on him) is canceled. E Chu Ta is destiny +3 when drawn for weapon or battle destiny. During any control phase, may take E Chu Ta into hand from Reserve Deck; reshuffle.");
         addModelType(ModelType.PROTOCOL);
         addIcons(Icon.CLOUD_CITY);

@@ -76,7 +76,7 @@ public class Card216_044 extends AbstractUsedInterrupt {
             actions.add(action);
         }
 
-        if (TriggerConditions.isDestinyJustDrawn(game, effectResult)
+        if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId))
                 && !TriggerConditions.isDestinyDrawType(game, effectResult, DestinyType.BATTLE_DESTINY)
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.Anakin)
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.ObiWan)

@@ -37,7 +37,7 @@ public class Card2_087 extends AbstractAlien {
     public Card2_087() {
         super(Side.DARK, 3, 3, 3, 1, 2, "Defel", Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C2);
         setLore("Male Defel from Af'El. This species, also known as 'wraiths,' is capable of warping light around themselves, becoming difficult to see at dusk.");
-        setGameText("Under 'nighttime conditions,' may use 1 Force to 'hide' (exclude himself) from a battle. While at a site affected by Revolution, opponent must lose 1 Force during your control phase.");
+        setGameText("Under \"nighttime conditions,\" may use 1 Force to 'hide' from (not participate in) a battle. While at a site affected by Revolution, opponent must lose 1 Force during your control phase.");
         addIcons(Icon.A_NEW_HOPE);
         setSpecies(Species.DEFEL);
     }
@@ -77,6 +77,7 @@ public class Card2_087 extends AbstractAlien {
                 && GameConditions.isAtLocation(game, self, Filters.and(Filters.site, Filters.affectedByRevolution))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 Force");
             // Update usage limit(s)
             action.appendUsage(
@@ -102,6 +103,7 @@ public class Card2_087 extends AbstractAlien {
                 && GameConditions.isAtLocation(game, self, Filters.and(Filters.site, Filters.affectedByRevolution))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setPerformingPlayer(playerId);
             action.setText("Make opponent lose 1 Force");
             // Perform result(s)

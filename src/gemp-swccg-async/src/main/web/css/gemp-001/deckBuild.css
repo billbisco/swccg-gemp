@@ -199,6 +199,16 @@ body.foil-none .foilOverlay {
     padding-right: 5px;
 }
 
+/* The pane is as wide as the table, and the filters start 5px in */
+#filterTable {
+    margin-right: 6px;
+}
+
+/* Long names must not widen the four-column filter table */
+.filterChoice, #filterTable #raritySelect, #filterTable #sortSelect {
+    width: clamp(76px, calc(12.7vw - 53px), 130px);
+}
+
 .cardFilterText {
     color: #ffffff;
     padding-top: 5px;
@@ -320,9 +330,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
  * Common interface elements
  */
 
-.ui-button-text-only .ui-button-text {
-    font-size: 70%;
-}
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 #set {
     width: 120px;
@@ -350,3 +358,240 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
     float: right;
     margin-top: auto;
 }
+
+/* the lists of saved decks: the search field and the tags */
+.deckSearch { width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 5px 7px; }
+.deckTag { display: inline-block; margin: 0 0 2px 4px; padding: 0 7px; font-size: 80%; color: #1a1a1a; background: #ffcc66; border-radius: 8px; overflow-wrap: anywhere; }
+.deckTagEdit { margin: 4px 0 8px; padding: 6px; border: 1px solid #777777; border-radius: 4px; }
+.deckTagEdit input { width: 100%; box-sizing: border-box; margin-bottom: 5px; padding: 4px 6px; }
+.deckTagNote { margin-top: 4px; font-size: 80%; }
+
+/* The notice about a deck opened from the wiki (wikiDeck.js); deckBuildingUi.js places it */
+#wikiDeckNotice {
+    position: absolute;
+    box-sizing: border-box;
+    max-height: 30%;
+    overflow: auto;
+    padding: 8px 40px 8px 12px;
+    border: 1px solid #ffcc00;
+    border-radius: 4px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font: 14px/1.4 Arial, Helvetica, sans-serif;
+}
+
+#wikiDeckNotice p {
+    margin: 0 0 6px;
+}
+
+#wikiDeckNotice p:last-child {
+    margin-bottom: 0;
+}
+
+.deckDayShields { min-height: 32px; padding: 4px 12px; font: 14px Arial, Helvetica, sans-serif; color: #1a1a1a; background: #ffcc66; border: 1px solid #ffcc66; border-radius: 3px; cursor: pointer; }
+.deckDayShields:focus-visible, #dayShields :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.deckTouch .deckDayShields { min-height: 42px; font-size: 16px; }
+.deckDayShields + div { margin-top: 6px; }
+#dayShields label { display: block; margin: 8px 0 2px; }
+#dayShields input, #dayShields select { box-sizing: border-box; width: 100%; height: 40px; padding: 4px 8px; font-size: 16px; }
+#dayShields .deckFindMore { min-height: 40px; margin-top: 12px; }
+
+#wikiDeckNotice a {
+    color: #ffcc00;
+}
+
+.wikiDeckNoticeClose {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* the layout of the deck builder, beside the choice of the cards, and the small buttons of Classic+ (deckWorkbench.js) */
+#deckLayout { float: right; margin: 0 8px 0 0; font-size: 13px; }
+#deckFind > #deckLayout { margin-left: auto; }
+#manageDecks > .deckGroup { margin-left: 7px; }
+#deckWordsBut { height: 23px; margin-left: 7px; padding: 0 6px; font: bold 12px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #666; border-radius: 4px; cursor: pointer; }
+#deckWordsBut:hover, #deckWordsBut:focus-visible { border-color: #ffcc66; } #deckWordsBut[aria-pressed=true] { color: #1a1a1a; background: #ffcc66; }
+.deckArt #deckWordsBut { display: none; }
+#deckTip { position: fixed; z-index: 1500; padding: 4px 9px; font: 13px Arial, sans-serif; color: #1a1a1a; background: #ffcc66; border-radius: 4px; pointer-events: none; }
+.deckWords:not(.deckArt) #manageDecks { overflow: visible; padding-bottom: 2px; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button { display: inline-flex; align-items: center; width: auto; height: 25px; margin-bottom: 3px; padding: 0 7px 0 2px; text-indent: 0; font: 12px Arial, sans-serif; vertical-align: top; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button::after { content: attr(data-word); padding-left: 2px; white-space: nowrap; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button .ui-icon { position: static; margin: 0; }
+.deckButtons button, .deckRow button { color: #ffffff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
+.deckButtons button:hover, .deckRow button:hover { border-color: #d4af37; }
+.deckButtons button[aria-pressed=true], #deckTabs button[aria-pressed=true] { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
+.deckButtons button:focus-visible, .deckRow button:focus-visible, .deckRow:focus, #deckTabs button:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+#deckList, #deckNumbers { position: absolute; box-sizing: border-box; overflow: hidden auto; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.35; scrollbar-width: thin; scrollbar-color: #888 #1b1b1b; }
+#deckNumbers { z-index: 1; padding: 6px 10px; background: #111; border: 1px solid #555; }
+#deckList h3, #deckNumbers h3 { margin: 12px 0 4px; font-size: 15px; color: #ffcc66; }
+#deckNumbers > h3:first-child { margin-top: 0; }
+.deckButtons { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.deckButtons button { min-height: 26px; padding: 2px 9px; }
+.deckNote { margin: 5px 0; font-size: 13px; color: #cccccc; }
+.deckNote .cardHint { color: #ffcc66; }
+.deckColumns { columns: 270px; column-gap: 22px; }
+.deckGroup { break-inside: avoid-column; padding-bottom: 4px; }
+.deckGroup:has(> .deckRow:nth-child(14)) { break-inside: auto; }
+.deckRow { display: flex; align-items: center; gap: 6px; padding: 1px 0; break-inside: avoid; }
+.deckRow:hover { background: #2a2a2a; }
+.deckRow b { flex: none; width: 18px; text-align: right; }
+.deckRow .deckName { flex: 1; min-width: 0; color: #ffffff; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.deckRow button { flex: none; width: 24px; height: 22px; padding: 0; }
+.deckStar { color: #ffcc66; }
+.deckDestiny { flex: none; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; line-height: 18px; text-align: center; font-size: 12px; font-weight: bold; background: #000; border: 1px solid #aaa; border-radius: 10px; }
+#testHand { position: relative; }
+.deckLine { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; }
+.deckBars { display: flex; gap: 4px; margin: 6px 0; text-align: center; font-size: 12px; }
+.deckBars > div { flex: 1; min-width: 0; height: 92px; display: flex; flex-direction: column; justify-content: flex-end; }
+.deckBars i { display: block; background: #ffcc66; border-radius: 2px 2px 0 0; }
+#deckNumbers details { margin-top: 8px; }
+#deckNumbers summary { cursor: pointer; font-size: 13px; }
+#deckNumbers label { display: block; padding: 2px 0; font-size: 13px; }
+
+/* The Maybe pile, the notes, the earlier versions and the comparison (deckExtras.js) */
+#maybe-pile { box-sizing: border-box; border-left: 1px solid #777; cursor: pointer; }
+#maybeLabel { z-index: 10; color: #ffcc66; font: bold 12px/16px sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#manageDecks > .deckChosen { color: #1a1a1a; background: #ffcc66; }
+#manageDecks > .deckChosen .ui-icon { filter: invert(1); }
+.deckRow button.deckUse { width: auto; padding: 0 7px; font-size: 12px; }
+#deckExtras { font: 14px/1.4 Arial, Helvetica, sans-serif; }
+#deckExtras h3 { margin: 12px 0 6px; font-size: 15px; color: #ffcc66; overflow-wrap: anywhere; }
+#deckExtras .deckButtons button { min-height: 32px; padding: 2px 12px; }
+#deckExtrasTabs { margin-bottom: 10px; }
+#deckNotes { box-sizing: border-box; width: 100%; height: 380px; max-height: calc(100vh - 230px); padding: 8px; resize: vertical; color: #fff; background: #111; border: 1px solid #888; font: 15px/1.45 Arial, Helvetica, sans-serif; }
+.deckVersion { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #555; }
+.deckVersion button { flex: none; min-height: 32px; padding: 2px 12px; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
+.deckVersion button:hover { border-color: #d4af37; }
+.deckVersion button:focus-visible, #deckNotes:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+.deckCompare { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 20px; align-items: start; }
+.deckCompare .deckName { cursor: default; }
+.deckCompare small { flex: none; color: #ccc; }
+.deckPlayed { grid-column: 1 / -1; }
+.deckPlayedList { columns: 260px; column-gap: 24px; }
+.deckPlayedList .deckRow b { width: 40px; }
+.deckPlayedList .deckHas .deckName { color: #ffcc66; }
+.deckFindMore { display: block; width: 100%; min-height: 32px; margin: 0 0 8px; font: 14px Arial, Helvetica, sans-serif; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; }
+.deckFindMore:hover { border-color: #d4af37; }
+.deckTouch .deckFindMore { min-height: 42px; font-size: 16px; }
+.deckOpen { padding: 2px 4px; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.deckOpen:hover, .deckOpen:focus-visible { color: #ffd24a; text-decoration: underline; }
+.deckTouch .deckOpen { min-height: 40px; vertical-align: middle; }
+.deckTouch .deckItem:not(:has(.deckTags)) .deckOpen { max-width: calc(100% - 156px); }
+.deckKind { margin: 10px 0 4px; font-size: 14px; color: #ffd24a; }
+.deckCompareWith { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+/* On a phone: one thing at a time, chosen at the bottom */
+body.deckPhone { margin: 0; background: #000; overflow: hidden; }
+.deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: fixed; left: 0; right: 0; top: 0; bottom: 54px; min-width: 0; background: #000; }
+.deckPhone #deckNumbers { border: 0; font-size: 16px; }
+.deckPhone #deckTabs { position: fixed; left: 0; right: 0; bottom: 0; height: 54px; display: flex; z-index: 2; }
+.deckPhone #deckTabs button { flex: 1; font-size: 16px; border: 1px solid #555; }
+.deckPhone #deckTabs button[aria-pressed=false] { color: #fff; background: #222; }
+.deckTouch #manageDecks { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 3px; overflow: visible; box-sizing: border-box; left: 0 !important; width: 100% !important; padding: 0 4px; }
+.deckTouch #manageDecks > .ui-button { width: auto; height: 46px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; line-height: 1.1; white-space: normal; }
+.deckTouch #manageDecks > .ui-button { padding: 0; }
+.deckTouch #manageDecks > .ui-button::after { content: attr(data-word); }
+.deckTouch #deckHall { display: grid; place-items: center; height: 44px; color: #8ac6f2; font: 12px Arial, sans-serif; text-align: center; border: 1px solid #555; border-radius: 4px; }
+.deckTouch #editingDeck { order: -1; grid-column: 1 / -1; font-size: 16px; }
+.deckTouch #collectionSelect, .deckTouch #deckLayout { order: 60; grid-column: span 3; width: auto; height: 36px; margin: 0; font-size: 14px; }
+.deckTouch #deckList { font-size: 16px; padding-right: 6px; }
+.deckTouch .deckRow { min-height: 42px; }
+.deckTouch .deckRow button { width: 42px; height: 38px; font-size: 20px; }
+.deckTouch .deckButtons button, .deckTouch .deckVersion button { min-height: 42px; font-size: 16px; }
+.deckTouch .deckRow button.deckUse { width: auto; font-size: 14px; }
+.deckTouch .deckNote, .deckTouch #deckNumbers label, .deckTouch #deckNumbers summary { font-size: 15px; }
+.deckTouch #deckNumbers label { padding: 8px 0; }
+.deckTouch .page-hall-links { display: none; }
+.deckTouch #deckNumbers input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
+#deckCardView { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 10px; background: #000; border: 0; }
+#deckCardView img { max-width: 100%; max-height: calc(100vh - 20px); width: 420px; }
+
+/* The dialogs fill the phone; the card's own dialog lays itself out */
+.deckPhone .ui-dialog:not(:has(#card-info-outer)) { position: fixed; left: 0 !important; top: 0 !important; width: 100% !important; box-sizing: border-box; max-height: 100%; }
+.deckPhone .ui-dialog:not(:has(#card-info-outer)) .ui-dialog-content { width: auto !important; height: auto !important; max-height: calc(100vh - 70px); overflow: auto; font-size: 16px; box-sizing: border-box; }
+.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 30px; font-size: 16px; }
+.deckTouch .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 36px; margin: -18px 0 0 0; display: grid; place-items: center; }
+.deckTouch .deckItem { padding: 6px 0; border-bottom: 1px solid #555; }
+.deckTouch .deckItem .ui-button { width: 42px; height: 40px; margin: 0 6px 4px 0; }
+.deckTouch .deckItem .ui-button .ui-icon { margin: 0 auto; }
+
+/* a touch screen: 40px for a finger, and 16px in a field, or the phone zooms in on it */
+.deckTouch #collectionSelect, .deckTouch #deckLayout { height: 40px; font-size: 16px; }
+.deckTouch .deckRow button, .deckTouch .ui-dialog .ui-dialog-titlebar-close { height: 40px; min-width: 40px; }
+.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
+.deckTouch .ui-dialog .ui-dialog-titlebar-close { margin-top: -20px; }
+.deckTouch .deckSearch { min-height: 40px; font-size: 16px; }
+.deckTouch .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }
+
+/* A tablet: the deck beside the cards found, each half of the screen */
+.deckTablet #deckDiv, .deckTablet #collectionDiv { min-width: 0; }
+.deckTablet .ui-layout-resizer { background: #333; border: 0; }
+.deckTablet #manageDecks { padding-right: 14px; }
+.deckTablet #deckLayout { float: none; }
+
+/* The editor over a form of the hall on a touch screen: its own buttons, no choice of a layout */
+.deckTouch #manageDecks:has(#joinFixBar) > :is(#deckLayout, #deckHall, #openAllPacksBut) { display: none !important; }
+.deckTouch #joinFixBar { grid-column: 1 / -1; order: 70; font: 14px/1.4 Arial, sans-serif !important; }
+.deckTouch #joinFixBar button { min-height: 40px; margin: 0 4px 4px 0; padding: 4px 10px; font-size: 9.8px; }
+.deckTouch .joinFixHint { display: none; }
+/* a phone has no keyboard for hotkeys, and on its side no room for a word of welcome */
+.deckPhone #joinFixBar .hk-open { display: none; }
+@media (max-height: 500px) { .deckPhone .joinFixNew { display: none; } }
+
+#deckNotes::placeholder { color: #a0a0a0; }
+.deckTouch .deckFindMore { min-height: 40px; }
+.deckTablet .ui-layout-toggler { overflow: visible !important; }
+.deckTablet .ui-layout-toggler::after { content: ""; position: absolute; inset: 0 -12px; }
+
+/* A narrow window of a computer, or a page made much larger, is laid out as on a phone; its links stand below the buttons */
+.deckNarrow .page-hall-links { display: flex; flex-wrap: wrap; gap: 4px 14px; position: static; grid-column: 1 / -1; order: 80; padding: 4px; border: 0; }
+.deckNarrow #manageDecks:has(#joinFixBar) > .page-hall-links { display: none; }
+#deckOffer { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; padding: 4px; text-align: center; background: #000; }
+#deckOffer button { min-height: 32px; padding: 4px 12px; font: bold 14px Arial, sans-serif; color: #1b1405; background: #ffcc66; border: 1px solid #fff; border-radius: 4px; cursor: pointer; }
+/* Hardly any height: the deck, the cards and the numbers keep theirs, and the page scrolls */
+@media (max-height: 340px) {
+    body.deckPhone { height: 602px; overflow: hidden auto; }
+    .deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: absolute; bottom: auto; height: 560px !important; isolation: isolate; }
+    .deckPhone #deckDiv, .deckPhone #collectionDiv { overflow: hidden; }
+    .deckPhone #deckTabs { height: 42px; }
+}
+/* the handle of a slider is seen on its bar */
+body .ui-slider .ui-slider-handle { border-color: #dddddd; }
+
+/* Which cards are searched, and "Find in this deck" and "My decks" (deckSearch.js) */
+#cardsScope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 0 4px; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+#cardsScope h2, #myDecks h3, .ui-dialog-content > h3 { margin: 0; font-size: 15px; color: #ffcc66; }
+#cardsNone { position: absolute; top: 12px; left: 10px; right: 10px; margin: 0; color: #ffffff; font: 15px/1.4 Arial, Helvetica, sans-serif; text-align: center; }
+#deckFind { position: absolute; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+#deckFind input, #deckFind select, #deckFind button { box-sizing: border-box; height: 26px; padding: 2px 6px; font: inherit; color: #ffffff; background: #222; border: 1px solid #888; border-radius: 3px; }
+#deckFind input { flex: 0 1 180px; min-width: 90px; }
+#deckFind button { background: #333 linear-gradient(#555, #222); cursor: pointer; }
+#deckFind :is(input, select, button):focus-visible, .deckSearch:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+#deckFindSaid { flex: 1 1 200px; color: #ffcc66; }
+#deckFindSaid:empty { display: none; }
+/* A match has a frame, the other cards step back a little; nothing moves */
+.deckFinding .card:not(.deckHit) { opacity: .45; }
+.deckFinding .card.deckHit::after { content: ""; position: absolute; inset: 0; border: 3px solid #ffd24a; border-radius: 5px; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+.deckRow.deckHit { outline: 2px solid #ffd24a; outline-offset: -2px; background: #3a3000; }
+.deckRow.deckHitNow { background: #5c4a00; }
+.myDeckSearch label, label[for=sampleDeckWords] { display: block; margin: 6px 0 2px; font-size: 13px; }
+.myDeckSearch .deckSearch { margin-bottom: 0; font-size: 14px; }
+.deckSaid { margin: 8px 0; color: #ffcc66; font-size: 14px; }
+.deckHas { margin: 0 0 6px 6px; font-size: 13px; color: #ffcc66; overflow-wrap: anywhere; }
+.deckTouch #deckFind { font-size: 16px; }
+.deckTouch #deckFind :is(input, select, button) { height: 40px; }
+.deckTouch #deckFind input { flex: 1 1 130px; }
+.deckTouch #deckFind label { flex-basis: 100%; }
+.deckTouch .myDeckSearch label, .deckTouch label[for=sampleDeckWords], .deckTouch .deckHas, .deckTouch .deckSaid { font-size: 15px; }
+.deckTouch .myDeckSearch .deckSearch { height: 40px; font-size: 16px; }
+#manageDecks > #deckLayout { order: 55; } #manageDecks > #deckWordsBut { order: 20; flex-shrink: 0; }
+.deckWords:not(.deckArt) #manageDecks { flex-wrap: wrap; }
+.deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle { float: none; margin-top: 0; font-size: 0; } .deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle::after { font-size: 12px; }

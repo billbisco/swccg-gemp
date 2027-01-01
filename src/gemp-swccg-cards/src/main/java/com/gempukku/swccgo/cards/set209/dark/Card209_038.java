@@ -81,6 +81,7 @@ public class Card209_038 extends AbstractImperial {
                 && TriggerConditions.wonBattleAt(game, effectResult, playerId, Filters.relatedSite(self))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Perform result(s)
             action.appendEffect(

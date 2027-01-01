@@ -45,7 +45,7 @@ public class Card226_004 extends AbstractAlienImperial {
     public Card226_004() {
         super(Side.DARK, 4, 2, 1, 1, 3, "Garindan, Imperial Spy", Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("Long-nosed, male Kubaz from Kubindi. Spy. Squealed on Obi-Wan and Luke outside Docking Bay 94. Works for Jabba the Hutt or the highest bidder. Not particularly brave.");
-        setGameText("Imperials move to here for free using landspeed. If present at a site and not 'hit,' may place Garindan in Used Pile to cancel a just drawn weapon destiny targeting your other character here (or to make an Undercover spy here lost).");
+        setGameText("Imperials move to here using landspeed for free. If present at a site and not 'hit,' may place Garindan in Used Pile to cancel a just drawn weapon destiny targeting your other character here (or to make an Undercover spy here lost).");
         addIcons(Icon.VIRTUAL_SET_26);
         addKeywords(Keyword.SPY);
         addPersona(Persona.GARINDAN);

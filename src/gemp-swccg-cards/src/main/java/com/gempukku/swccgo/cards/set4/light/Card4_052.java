@@ -45,7 +45,7 @@ import java.util.List;
 public class Card4_052 extends AbstractLostInterrupt {
     public Card4_052() {
         super(Side.LIGHT, 3, "I Have A Bad Feeling About This", Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.R);
-        setLore("'This grounds sure feels strange. Doesn't feel like rock. I don't know...'");
+        setLore("'This ground sure feels strange. Doesn't feel like rock. I don't know...'");
         setGameText("Use 3 Force: Retarget an Interrupt or Utinni Effect which specifies a target to another appropriate target on the same side of the Force. OR Relocate any Effect (except those immune to Alter) deployed on a location to another appropriate location.");
         addIcons(Icon.DAGOBAH);
     }

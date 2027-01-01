@@ -1,64 +1,84 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
 <title>Game of Gemp-Swccg</title>
 
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/game.css?v=20261213-sabacc3">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/game.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/cardDetails.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css">
 
-    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <link rel="stylesheet" type="text/css" href="css/hack.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/muted-users.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/newTable.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/classicSeats.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/classicFights.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/lookCheck.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/bugReport.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css">
 
-    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <!-- Only what a game needs: each file is one more to load on a phone (docs/table-performance.md) -->
+    <script type="text/javascript" src="js/gemp-016/table/phoneScreen.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.spinnercontrol.js"></script>
-    <script type="text/javascript" src="js/jquery/jquery.layout.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.touchSwipe.js"></script>
     <script type="text/javascript" src="js/jquery/jQueryRotate.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
     <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
-    <script type="text/javascript" src="js/gemp-016/common.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/gameTab.js"></script>
     <script type="text/javascript" src="js/gemp-016/logging.js"></script>
-    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js?v=20261111-pid"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
     <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user-list.dialog.js"></script>
-    <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
-    <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/chat.js?v=20261112-invite"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261115-518"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
-    <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
+    <script type="text/javascript" src="js/gemp-016/deliveryService.js"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261006c"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261219-thumbs"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js?v=20261005f"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardDetailsPanel.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardAccess.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/gameOptionsForm.js?v=20261103-135"></script>
-    <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261209-play"></script>
-    <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js?v=20261111-nf"></script>
-    <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js?v=20261111-nf"></script>
-    <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/playerStatsUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261111-pid"></script>
-    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/bigGames.js"></script>
+    <script type="text/javascript">PhoneScreen.fit(BigGames.wantedTable(false, location.search));</script>
     <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js"></script>
     <script type="text/javascript" src="js/gemp-016/playNow.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261213-sabacc6"></script>
-    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261209-easy"></script>
-    <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/passing.js"></script>
+    <script type="text/javascript" src="js/gemp-016/serverBack.js"></script>
+    <script type="text/javascript" src="js/gemp-016/replayControls.js"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/replay.css">
+    <script type="text/javascript" src="js/gemp-016/gameAnimations.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/simpleGraphics.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/displaySettings.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableModel.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/cardFacts.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableLayout.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tablePatch.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableView.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/classicSeats.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/gameViews.js"></script>
+    <script type="text/javascript" src="js/gemp-016/feedbackButton.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitStats.js"></script>
 
+    <script type="text/javascript" src="js/gemp-016/hotkeys.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hotkeyActions.js"></script>
     <!-- Audio file downloaded from https://material.io/design/sound/sound-resources.html -->
     <audio id="awaitAction" src="audio/awaiting_decision.mp3" type="audio/mpeg" preload="metadata"></audio>
     <audio id="timerAlert" src="audio/timer_alert.mp3" type="audio/mpeg" preload="auto"></audio>
@@ -76,7 +96,13 @@
 
     $(document).ready(
             function () {
+                // a new question must not press what was used before it
+                dialogManners(false);
                 var replay = getUrlParam("replayId");
+                // The address writes ~ and $ as codes; the page needs the plain id
+                if (replay != null) {
+                    try { replay = decodeURIComponent(replay); } catch (e) { }
+                }
 
                 ui = new GempSwccgGameUI(GEMP_SERVER, replay != null);
 
@@ -85,18 +111,36 @@
                 });
 
                 ui.layoutUI(true);
-
                 if (replay == null)
+                    Feedback.addButton(ui);
+                window.gameViews = new GameViews(ui, GEMP_SERVER);
+                GempHotkeys.start("game", ui, ui.communication);
+
+                if (replay == null && getUrlParam("lookcheck") == "1") {
+                    // Only the Test server has look checks, so other games do not load them
+                    var lookCheck = document.createElement("script");
+                    lookCheck.src = "js/gemp-016/lookCheck.js";
+                    lookCheck.onload = function () { new LookCheckPanel(ui).start(); };
+                    document.head.appendChild(lookCheck);
+                } else if (replay == null)
                     ui.startGameSession();
                 else
                     ui.startReplaySession(replay);
+
             });
 </script>
 
 </head>
 <body>
+<div id="pauseBanner" class="pause-banner" style="display:none" role="status"></div>
 <div id="main"
      style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000; overflow: hidden">
 </div>
+<script type="text/javascript">
+    $(function () {
+        if (window.PauseNotice && getUrlParam("replayId") == null)
+            PauseNotice.pollGame();
+    });
+</script>
 </body>
 </html>

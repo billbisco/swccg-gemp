@@ -39,7 +39,7 @@ public class Achievement_cheap_manual_labor_Tests {
         assertEquals("Cheap Manual Labor", row.name());
         assertEquals("You have 3 or more Ugnaughts on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

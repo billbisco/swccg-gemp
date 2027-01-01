@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set1108.dark;
 
-import com.gempukku.swccgo.cards.LegacyLadyValarian;
 import com.gempukku.swccgo.cards.AbstractCapitalStarship;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.LegacyLadyValarian;
 import com.gempukku.swccgo.cards.conditions.HereCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -21,7 +21,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
-import com.gempukku.swccgo.logic.modifiers.MayDeployOtherCardsAsReactToLocationModifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployOtherCardsAsReactToLocationForFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -57,7 +57,7 @@ public class Card1108_039 extends AbstractCapitalStarship {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmuneToAttritionModifier(self, new HereCondition(self, LegacyLadyValarian.jabba(self))));
-        modifiers.add(new MayDeployOtherCardsAsReactToLocationModifier(self, "Deploy Independent starship as a react", self.getOwner(),
+        modifiers.add(new MayDeployOtherCardsAsReactToLocationForFreeModifier(self, "Deploy Independent starship as a react", self.getOwner(),
                 Filters.and(Filters.your(self), Icon.INDEPENDENT, Filters.starship), Filters.here(self)));
         return modifiers;
     }
@@ -66,8 +66,8 @@ public class Card1108_039 extends AbstractCapitalStarship {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggersEvenIfUnpiloted(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OVS__JABBAS_SPACE_CRUISER__DEPLOY_INDEPENDENT;
         Filter here = Filters.here(self);
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, here)
-                || TriggerConditions.forceDrainInitiatedAt(game, effectResult, here))
+        if ((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, here)
+                || TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId), here))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy Independent starship as a 'react'");

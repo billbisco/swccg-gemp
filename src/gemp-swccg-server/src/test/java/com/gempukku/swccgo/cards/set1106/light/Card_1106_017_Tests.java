@@ -17,8 +17,10 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1106_017_Tests {
@@ -62,7 +64,7 @@ public class Card_1106_017_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.REBEL);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.FEMALE, Keyword.LEADER, Keyword.SENATOR)));
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.LEIA);
         }});
@@ -166,5 +168,26 @@ public class Card_1106_017_Tests {
             }
         }
         scn.LSChooseCard(card);
+    }
+
+    @Test
+    public void PrincessLeiaDeploysOnlyOneOfTheListedCardsEachDeployPhase() {
+        var scn = GetScenario();
+        var leia = scn.GetLSCard("leia");
+        var loa = scn.GetLSCard("loa");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, leia);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(loa);
+        assertTrue(scn.LSCardActionAvailable(leia, "Deploy Leia Of Alderaan or Reflection"));
+        scn.LSUseCardAction(leia, "Deploy Leia Of Alderaan or Reflection");
+        chooseFromSearch(scn, loa);
+        scn.PassAllResponses();
+        assertEquals(leia, loa.getAttachedTo());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(leia, "Deploy"));
     }
 }

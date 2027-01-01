@@ -111,7 +111,7 @@ public class Card111_001 extends AbstractNormalEffect {
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final Filter siteWithEchoInTitle = Filters.and(Filters.site, Filters.titleContains("Echo"));
             final Filter effectWithEchoInTitle = Filters.and(Filters.Effect, Filters.titleContains("Echo"));
-            final Filter planetSystemWithTwoLightIcons = Filters.and(Filters.planet_system, Filters.iconCount(Icon.LIGHT_FORCE, 2));
+            final Filter planetSystemWithTwoLightIcons = Filters.and(Filters.planet_system, Filters.forceIconCount(self, Icon.LIGHT_FORCE, 2));
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take cards into hand from Reserve Deck");

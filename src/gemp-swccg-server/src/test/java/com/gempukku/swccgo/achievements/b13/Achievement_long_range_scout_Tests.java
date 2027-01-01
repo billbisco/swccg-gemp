@@ -35,7 +35,7 @@ public class Achievement_long_range_scout_Tests {
         assertEquals("Long-Range Scout", row.name());
         assertEquals("You have 3 or more TIE Scouts on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

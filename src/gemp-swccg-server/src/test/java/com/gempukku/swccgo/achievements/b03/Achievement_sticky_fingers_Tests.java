@@ -47,7 +47,7 @@ public class Achievement_sticky_fingers_Tests {
         assertEquals("Your Kabe, your Chadra-Fan or your Retractable Arm 'steals' an opponent's weapon or device.",
                 row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

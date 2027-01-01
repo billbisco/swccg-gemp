@@ -46,13 +46,17 @@ public class LongRunningEventServiceTests {
         EventPairing pairing = service.pairing(pairingId);
         assertNotNull(pairing);
         assertEquals(PairingState.VOID, pairing.state());
-        assertEquals("player withdrew", pairing.reason());
+        // The pairing keeps its own marker (week 20, assigned); the reason goes in the audit (#1431 R2).
+        assertEquals(null, pairing.reason());
         assertEquals(RecordedBy.TD, pairing.recordedBy());
         List<EventAudit> audit = service.audit(eventId);
         assertEquals(1, audit.size());
         assertEquals("WormTime", audit.get(0).actor());
         assertEquals("void-pairing", audit.get(0).action());
-        assertEquals("PUBLISHED", audit.get(0).beforeJson());
+        assertEquals("PUBLISHED", LongRunningEventService.field(audit.get(0).beforeJson(), "state"));
+        assertEquals("VOID", LongRunningEventService.field(audit.get(0).afterJson(), "state"));
+        assertEquals("player withdrew", audit.get(0).note());
+        assertEquals(Integer.valueOf(pairingId), audit.get(0).pairingId());
 
         LongRunningEventService restarted = new LongRunningEventService(repository);
         assertEquals(PairingState.VOID, restarted.pairing(pairingId).state());

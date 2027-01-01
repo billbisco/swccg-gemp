@@ -34,7 +34,7 @@ import java.util.List;
 public class Card5_054 extends AbstractLostInterrupt {
     public Card5_054() {
         super(Side.LIGHT, 6, Title.Into_The_Ventilation_Shaft_Lefty, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.R);
-        setLore("'Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...'");
+        setLore("'Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...'");
         setGameText("Relocate one of your characters from a Cloud City site to Weather Vane (if 'hit,' character is first restored to normal). May be played even after a battle has just been initiated.");
         addIcons(Icon.CLOUD_CITY);
     }

@@ -40,7 +40,7 @@ public class Achievement_eopie_ride_Tests {
         assertEquals("Eopie Ride", row.name());
         assertEquals("You win a battle with Amidala riding an Eopie.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

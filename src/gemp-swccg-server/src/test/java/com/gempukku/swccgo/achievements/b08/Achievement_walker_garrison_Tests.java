@@ -29,7 +29,7 @@ public class Achievement_walker_garrison_Tests {
         assertEquals("Walker Garrison", row.name());
         assertEquals("You have AT-ATs at 3 different Hoth sites at the same time.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -17,6 +17,8 @@ public class SwccgDeck {
     private List<String> _cardsOutsideDeck = new ArrayList<String>();
     private String _formatIndex;
     private String _sourceCollection;
+    private String _tags;
+    private long _modified;
 
     /**
      * Create a SwccgDeck object with the specified deck name.
@@ -60,6 +62,24 @@ public class SwccgDeck {
 
     public void setSourceCollection(String sourceCollection) {
         _sourceCollection = sourceCollection;
+    }
+
+    /** The owner's tags for this deck, separated by commas; {@code null} or empty when it has none. */
+    public String getTags() {
+        return _tags;
+    }
+
+    public void setTags(String tags) {
+        _tags = tags;
+    }
+
+    /** When the deck was last saved, in milliseconds; 0 when that is not known. */
+    public long getModified() {
+        return _modified;
+    }
+
+    public void setModified(long modified) {
+        _modified = modified;
     }
 
     public Side getSide(SwccgCardBlueprintLibrary _library) {

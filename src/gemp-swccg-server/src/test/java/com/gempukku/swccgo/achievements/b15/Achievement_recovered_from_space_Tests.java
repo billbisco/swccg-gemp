@@ -104,7 +104,7 @@ public class Achievement_recovered_from_space_Tests {
         assertEquals("Recovered From Space", row.name());
         assertEquals("Your capital starship captures an opponent's pilot stacked on Lost In Space.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

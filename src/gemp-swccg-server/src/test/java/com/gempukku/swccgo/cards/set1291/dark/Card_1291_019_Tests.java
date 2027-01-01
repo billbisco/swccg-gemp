@@ -70,6 +70,7 @@ public class Card_1291_019_Tests {
             add(Icon.EPISODE_I);
             add(Icon.DARK_FORCE);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.A_NEW_HOPE);
         }});
         assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(0, card.getIconCount(Icon.LIGHT_FORCE));

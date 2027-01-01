@@ -38,7 +38,7 @@ public class Achievement_avenge_the_invasion_Tests {
         assertEquals("Avenge The Invasion", row.name());
         assertEquals("You win a battle in which your Elom and an opponent's Imperial take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

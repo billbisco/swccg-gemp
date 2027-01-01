@@ -30,6 +30,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ReleaseCaptiveResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -117,8 +118,8 @@ public class Card1230_078 extends AbstractRebel {
             actions.add(action);
         }
         if (TriggerConditions.released(game, effectResult, self)) {
-            PhysicalCard escort = self.getAttachedTo();
-            if (escort != null && Filters.character.accepts(game, escort)) {
+            PhysicalCard escort = ((ReleaseCaptiveResult) effectResult).getEscort();
+            if (escort != null && escort.getZone().isInPlay()) {
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Make escort lost");
                 action.appendEffect(
@@ -127,6 +128,17 @@ public class Card1230_078 extends AbstractRebel {
             }
         }
         return actions.isEmpty() ? null : actions;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextLeavesTableRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        // Released to Used Pile ('escape')
+        return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextLeavesTableOptionalTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getGameTextOptionalAfterTriggers(playerId, game, effectResult, self, gameTextSourceCardId);
     }
 
     @Override

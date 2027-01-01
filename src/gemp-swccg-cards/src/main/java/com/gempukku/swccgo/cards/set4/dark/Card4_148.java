@@ -42,6 +42,7 @@ public class Card4_148 extends AbstractUsedInterrupt {
         if (TriggerConditions.isInitialAttritionJustCalculated(game, effectResult)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Add 1 to attrition against opponent");
             // Pay cost(s)
             action.appendCost(

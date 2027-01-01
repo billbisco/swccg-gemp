@@ -75,7 +75,7 @@ public class Achievement_your_fleet_is_lost_Tests {
         assertEquals("Your Fleet Is Lost", row.name());
         assertEquals("An opponent's Star Cruiser is lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

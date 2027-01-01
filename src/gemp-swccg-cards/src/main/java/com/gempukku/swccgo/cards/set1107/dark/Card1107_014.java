@@ -65,7 +65,7 @@ public class Card1107_014 extends AbstractNormalEffect {
         return modifiers;
     }
 
-    private int countQualifyingSystems(SwccgGame game, PhysicalCard self) {
+    protected int countQualifyingSystems(SwccgGame game, PhysicalCard self) {
         String playerId = self.getOwner();
         int count = 0;
         Collection<PhysicalCard> systems = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.system, Filters.battleground, Filters.controls(playerId)));

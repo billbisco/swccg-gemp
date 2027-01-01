@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -50,8 +51,6 @@ public class Card8_054 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
-
         if (!TriggerConditions.battleEnded(game, effectResult)) {
             return null;
         }
@@ -62,7 +61,13 @@ public class Card8_054 extends AbstractLostInterrupt {
         if (endedBattle == null || endedBattle.isCanceled() || location == null) {
             return null;
         }
-        if (playerId.equals(endedBattle.getPlayerInitiatedBattle())) {
+        final String initiator = endedBattle.getPlayerInitiatedBattle();
+        if (playerId.equals(initiator)) {
+            return null;
+        }
+        // With more than two players: the defenders of the battle that just ended attack who attacked them
+        final BattleSides endedSides = endedBattle.getSides();
+        if (endedSides != null && (!endedSides.getDefenders().contains(playerId) || !initiator.equals(game.getOpponent(playerId)))) {
             return null;
         }
         // Skip phase/current-player and already-battled checks; still respect MayNotInitiate and presence; cost is paid.
@@ -84,7 +89,7 @@ public class Card8_054 extends AbstractLostInterrupt {
 
                         action.appendEffect(
                                 new InitiateUnusualBattleEffect(action,
-                                        UnusualBattleInitOptions.reinitiateBattle(playerId, location, self, opponent, extraDestiny)));
+                                        UnusualBattleInitOptions.reinitiateBattle(game, playerId, location, self, endedSides, extraDestiny)));
                     }
                 }
         );

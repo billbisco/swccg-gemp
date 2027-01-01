@@ -42,7 +42,7 @@ public class Achievement_marksman_Tests {
         assertEquals("Marksman", row.name());
         assertEquals("Your Weequay Marksman or your IG-88 'assassinates' an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

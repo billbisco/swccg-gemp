@@ -38,7 +38,7 @@ public class Achievement_blue_squadron_Tests {
         assertEquals("Blue Squadron", row.name());
         assertEquals("You win a battle at a system or sector in which all your starships are B-wings (B-wing Attack Squadron counts).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

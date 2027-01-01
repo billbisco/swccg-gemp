@@ -43,7 +43,7 @@ public class Card221_057 extends AbstractUsedInterrupt {
     public Card221_057() {
         super(Side.LIGHT, 4, "Either Way, You Win", Uniqueness.UNIQUE, ExpansionSet.SET_21, Rarity.V);
         setVirtualSuffix(true);
-        setLore("'Deal!'");
+        setLore("\"Deal!\"");
         setGameText("Each player may choose to play a Defensive Shield from under their Starting Effect or to exchange a card in hand with one of their race destinies. [Immune to Sense.] OR If a battle involving Qui-Gon was just initiated at a junkyard, weapons may not be fired this battle.");
         addIcons(Icon.TATOOINE, Icon.EPISODE_I, Icon.VIRTUAL_SET_21);
     }
@@ -57,7 +57,6 @@ public class Card221_057 extends AbstractUsedInterrupt {
                 || GameConditions.canSpot(game, self, Filters.raceDestiny)) {
 
             GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-            final String opponent = game.getOpponent(playerId);
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
 
             action.setImmuneTo(Title.Sense);
@@ -68,10 +67,10 @@ public class Card221_057 extends AbstractUsedInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
-                            action.appendEffect(
-                                    getEitherWayYouWinPlayoutDecisionEffect(game, self, action, playerId));
-                            action.appendEffect(
-                                    getEitherWayYouWinPlayoutDecisionEffect(game, self, action, opponent));
+                            for (String player : game.getGameState().getPlayersFrom(playerId)) {
+                                action.appendEffect(
+                                        getEitherWayYouWinPlayoutDecisionEffect(game, self, action, player));
+                            }
                         }
                     }
             );

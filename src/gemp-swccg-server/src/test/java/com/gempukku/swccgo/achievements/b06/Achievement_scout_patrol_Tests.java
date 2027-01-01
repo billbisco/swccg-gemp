@@ -43,7 +43,7 @@ public class Achievement_scout_patrol_Tests {
         assertEquals("Scout Patrol", row.name());
         assertEquals("You win a battle in which all your ability is provided by scouts.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

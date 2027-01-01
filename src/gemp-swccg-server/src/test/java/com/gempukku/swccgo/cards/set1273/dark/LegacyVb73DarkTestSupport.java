@@ -19,12 +19,12 @@ import com.gempukku.swccgo.game.SwccgGame;
 /**
  * Test-only stand-ins for cards the Virtual Block 7.3 Dark cards name that GEMP does not have yet.
  */
-final class LegacyVb73DarkTestSupport {
+public final class LegacyVb73DarkTestSupport {
     private LegacyVb73DarkTestSupport() {
     }
 
     /** Stand-in for a Shockstaff (no such card is coded yet): a character weapon that deploys on your warrior for 2. */
-    static AbstractWeapon shockstaff() {
+    public static AbstractWeapon shockstaff() {
         return new AbstractWeapon(Side.DARK, 2f, PlayCardZoneOption.ATTACHED, 2f, "Shockstaff", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C1) {
             {
                 setCardSubtype(CardSubtype.CHARACTER);
@@ -48,7 +48,7 @@ final class LegacyVb73DarkTestSupport {
     }
 
     /** Stand-in for Justifier (Virtual Block 6.3, not coded yet): a Dark capital starship matched by title, deploy 3. */
-    static AbstractCapitalStarship justifier() {
+    public static AbstractCapitalStarship justifier() {
         return new AbstractCapitalStarship(Side.DARK, 2, 3, 6, 5, null, 4, 7, "Justifier", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.C1) {
             {
                 addIcons(Icon.NAV_COMPUTER);
@@ -60,7 +60,7 @@ final class LegacyVb73DarkTestSupport {
 
 
     /** Resolves pending decisions until the given player is offered an action whose text contains the given text. */
-    static void passUntilAction(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player, String text) {
+    public static void passUntilAction(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player, String text) {
         resolveUntil(scn, () -> {
             var d = scn.GetAwaitingDecision(player);
             String[] texts = d == null ? null : d.getDecisionParameters().get("actionText");
@@ -76,7 +76,7 @@ final class LegacyVb73DarkTestSupport {
     }
 
     /** Passes every pending response until the given player has a card choice decision. */
-    static void passUntilCardChoice(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player) {
+    public static void passUntilCardChoice(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player) {
         for (int i = 0; i < 30; i++) {
             var d = scn.GetAwaitingDecision(player);
             if (d != null && d.getDecisionParameters().get("cardId") != null && d.getDecisionParameters().get("actionText") == null) {
@@ -93,7 +93,7 @@ final class LegacyVb73DarkTestSupport {
      * Resolves pending decisions until done: card selections take the first selectable cards (as many as allowed),
      * multiple choices take the first option, everything else is passed.
      */
-    static void resolveUntil(com.gempukku.swccgo.framework.VirtualTableScenario scn, java.util.function.BooleanSupplier done) {
+    public static void resolveUntil(com.gempukku.swccgo.framework.VirtualTableScenario scn, java.util.function.BooleanSupplier done) {
         for (int i = 0; i < 40 && !done.getAsBoolean(); i++) {
             String decider = scn.GetDecidingPlayer();
             var d = scn.GetAwaitingDecision(decider);
@@ -123,7 +123,7 @@ final class LegacyVb73DarkTestSupport {
     }
 
     /** Passes every pending response until the given player has a multiple-choice decision offering the given text. */
-    static void passUntilChoice(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player, String text) {
+    public static void passUntilChoice(com.gempukku.swccgo.framework.VirtualTableScenario scn, String player, String text) {
         for (int i = 0; i < 30; i++) {
             var d = scn.GetAwaitingDecision(player);
             if (d != null && d.getDecisionParameters().get("results") != null) {
@@ -138,7 +138,7 @@ final class LegacyVb73DarkTestSupport {
     }
 
     /** Stand-in Kessel site (the Virtual Block 4 Kessel sites are not coded yet), with one Force icon on each side. */
-    static AbstractSite kesselSite(String title) {
+    public static AbstractSite kesselSite(String title) {
         return new AbstractSite(Side.DARK, title, "Kessel", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.C1) {
             {
                 addIcon(Icon.DARK_FORCE, 1);
@@ -148,7 +148,7 @@ final class LegacyVb73DarkTestSupport {
         };
     }
 
-    static com.gempukku.swccgo.game.PhysicalCardImpl putKesselSiteOnTable(com.gempukku.swccgo.framework.VirtualTableScenario scn, int id, String title) {
+    public static com.gempukku.swccgo.game.PhysicalCardImpl putKesselSiteOnTable(com.gempukku.swccgo.framework.VirtualTableScenario scn, int id, String title) {
         com.gempukku.swccgo.cards.legacy.MissionTestSupport.ensurePlanetLayout(scn, "Kessel", 8);
         var card = com.gempukku.swccgo.cards.legacy.MissionTestSupport.create(scn, id, scn.DS, kesselSite(title));
         scn.MoveLocationToTable(card);

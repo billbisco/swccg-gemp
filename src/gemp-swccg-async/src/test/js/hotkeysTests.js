@@ -1,0 +1,100 @@
+// Keyboard shortcuts: names of keys, saved keys, conflicts, and which presses count (hotkeys.js). No page is needed;
+// tools/hotkeys-check.py tries them in the real pages.
+const assert = require("assert"), fs = require("fs"), vm = require("vm");
+const ctx = {document: {activeElement: null, addEventListener() {}}, window: {addEventListener() {}}, Date};
+vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8") + "\nthis.Hotkeys = Hotkeys;", ctx);
+const Hotkeys = ctx.Hotkeys, plain = (x) => JSON.parse(JSON.stringify(x));
+
+const press = (key, code, more) => Object.assign({key, code, stopped: 0, preventDefault() { this.stopped++; }, getModifierState(name) { return name === "AltGraph" && !!this.altGraph; }, target: {nodeType: 1, nodeName: "BODY", closest: () => null}}, more);
+const name = (key, code, more) => Hotkeys.nameOf(press(key, code, more));
+
+// 1. Names: the character that the player's keyboard writes, on any layout
+assert.strictEqual(name("d", "KeyD"), "D");
+assert.strictEqual(name("D", "KeyD"), "D"); // Caps Lock
+assert.strictEqual(name("N", "KeyN", {shiftKey: true}), "Shift+N");
+assert.strictEqual(name("?", "Slash", {shiftKey: true}), "?");
+assert.strictEqual(name("?", "Minus", {shiftKey: true}), "?"); // German
+assert.strictEqual(name("a", "KeyQ"), "A"); // French
+assert.strictEqual(name("é", "Digit2"), "É");
+assert.strictEqual(name("а", "KeyF"), "F"); // Cyrillic
+assert.strictEqual(name("@", "KeyQ", {ctrlKey: true, altKey: true, altGraph: true}), "@"); // AltGr
+assert.strictEqual(name("œ", "KeyQ", {altKey: true}), "Alt+Q"); // Option on a Mac
+assert.strictEqual(name(" ", "Space"), "Space");
+assert.strictEqual(name("s", "KeyS", {ctrlKey: true}), "Ctrl+S");
+["Shift", "Dead", "Process", "CapsLock"].forEach((key) => assert.strictEqual(name(key, "x"), null));
+
+// 2. What stays with the browser, the computer and assistive technology
+["Tab", "Shift+Tab", "Enter", "Escape", "Backspace", "ArrowLeft", "PageDown", "F1", "F5", "F12", "Shift+F10", "Ctrl+S", "Ctrl+Shift+T", "Meta+K", "Alt+D", "Alt+F4", "Alt+Space", "Alt+1"].forEach((key) => assert.ok(Hotkeys.refused(key), key));
+["D", "?", "+", "Shift+N", "Alt+Q", "Alt+Shift+Q", "Space", "F2", "Delete", "É"].forEach((key) => assert.strictEqual(Hotkeys.refused(key), null, key));
+
+function setup(scope, store, player) {
+    const ran = [], can = {}, make = (id, own, key) => ({id, scope: own, key, label: id, enabled: () => can[id] !== false, run: () => ran.push(id)});
+    const actions = [make("hall.a", "hall", "D"), make("hall.b", "hall", "F"), make("game.a", "game", "D"), make("game.pass", "game", ""), make("help", "all", "?")];
+    const hotkeys = new Hotkeys(actions, scope, store);
+    if (player !== undefined) hotkeys.usePlayer(player);
+    return {hotkeys, ran, can, get: (id) => hotkeys.keyOf(hotkeys.action(id))};
+}
+const storage = () => { const kept = {}; return {kept, getItem: (k) => k in kept ? kept[k] : null, setItem: (k, v) => { kept[k] = v; }}; };
+
+// 3. Changing, clearing, switching off; kept for this player only, and after a reload; restored
+{
+    const store = storage();
+    let t = setup("hall", store, "Luke");
+    assert.deepStrictEqual([...t.hotkeys.setKey(t.hotkeys.action("hall.a"), "X", false)], []);
+    t.hotkeys.setKey(t.hotkeys.action("hall.b"), "", false);
+    t.hotkeys.setOn(false);
+    t = setup("game", store, "luke");
+    assert.deepStrictEqual([t.get("hall.a"), t.get("hall.b"), t.get("game.a"), t.hotkeys.saved.on], ["X", "", "D", false]);
+    assert.deepStrictEqual([setup("hall", store, "Leia").get("hall.a"), setup("hall", store, "").get("hall.b")], ["D", "F"]);
+    t.hotkeys.restore();
+    t = setup("hall", store, "Luke");
+    assert.deepStrictEqual([t.get("hall.a"), t.get("hall.b"), t.hotkeys.saved.on], ["D", "F", true]);
+}
+// 4. The same key: refused where both work, replaced only when asked; free on another screen; "every screen" meets all
+{
+    const t = setup("hall", storage(), "Luke"), a = t.hotkeys.action("hall.a");
+    assert.deepStrictEqual(plain(t.hotkeys.setKey(a, "F", false).map((x) => x.id)), ["hall.b"]);
+    assert.deepStrictEqual([t.get("hall.a"), t.get("hall.b")], ["D", "F"]);
+    t.hotkeys.setKey(a, "F", true);
+    assert.deepStrictEqual([t.get("hall.a"), t.get("hall.b")], ["F", ""]);
+    assert.strictEqual(t.get("game.a"), "D"); // the first key of hall.a too
+    assert.deepStrictEqual(plain(t.hotkeys.setKey(t.hotkeys.action("game.pass"), "?", false).map((x) => x.id)), ["help"]);
+}
+// 5. A new action whose first key the player already uses has none; what is damaged is not read; old keys stay
+{
+    const store = storage();
+    store.setItem("gempHotkeys:luke", JSON.stringify({version: 1, on: true, keys: {"hall.b": "D", "gone": "Q", "game.a": 7, "game.pass": "Ctrl+W"}}));
+    const t = setup("hall", store, "Luke");
+    assert.deepStrictEqual([t.get("hall.a"), t.get("hall.b"), t.get("game.a"), t.get("game.pass")], ["", "D", "D", ""]);
+    store.setItem("gempHotkeys:luke", "{broken");
+    assert.strictEqual(setup("hall", store, "Luke").get("hall.a"), "D");
+    assert.strictEqual(setup("hall", null, "Luke").get("hall.a"), "D"); // storage is blocked
+}
+// 6. Presses: this screen only; once while held, repeated or doubled; nothing while typing, composing, off or unknown
+{
+    const t = setup("hall", storage()), keys = t.hotkeys, down = (event) => { keys.keyDown(event); return event; }, up = (code) => keys.keyUp({code});
+    down(press("d", "KeyD")); up("KeyD");
+    assert.deepStrictEqual(t.ran, []); // whose keys is not known yet
+    keys.usePlayer("Luke");
+    down(press("d", "KeyD"));
+    assert.deepStrictEqual(t.ran, ["hall.a"]);
+    const again = down(press("d", "KeyD", {repeat: true}));
+    down(press("d", "KeyD"));
+    assert.deepStrictEqual([t.ran.length, again.stopped], [1, 1]);
+    up("KeyD");
+    down(press("d", "KeyD")); up("KeyD");
+    assert.strictEqual(t.ran.length, 2);
+    t.ran.length = 0;
+    const field = {nodeType: 1, closest: () => null};
+    [{target: Object.assign({nodeName: "INPUT", type: "text"}, field)}, {target: Object.assign({nodeName: "TEXTAREA"}, field)}, {target: Object.assign({nodeName: "SELECT"}, field)},
+        {target: Object.assign({nodeName: "DIV", isContentEditable: true}, field)}, {isComposing: true}, {keyCode: 229}, {ctrlKey: true}, {metaKey: true}, {defaultPrevented: true}].forEach((more) => {
+        assert.strictEqual(down(press("d", "KeyD", more)).stopped, 0); up("KeyD");
+    });
+    t.can["hall.a"] = false;
+    assert.strictEqual(down(press("d", "KeyD")).stopped, 0); up("KeyD");
+    t.can["hall.a"] = true;
+    keys.setOn(false);
+    down(press("d", "KeyD")); up("KeyD");
+    assert.deepStrictEqual(t.ran, []);
+}
+console.log("hotkeys passed");

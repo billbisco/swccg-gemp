@@ -17,7 +17,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
-import com.gempukku.swccgo.logic.effects.ReduceForceLossEffect;
+import com.gempukku.swccgo.logic.effects.SatisfyAdditionalForceLossEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -37,7 +37,7 @@ public class Card1220_155 extends AbstractLostInterrupt {
     public Card1220_155() {
         super(Side.LIGHT, 4, Title.Surreptitious_Glance, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("After working together for a long time, Lando and Lobot developed a speechless form of commnication.");
+        setLore("After working together for a long time, Lando and Lobot developed a speechless form of communication.");
         setGameText("If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.");
         addIcons(Icon.CLOUD_CITY);
     }
@@ -49,7 +49,7 @@ public class Card1220_155 extends AbstractLostInterrupt {
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, self.getCardId());
             action.setText("Satisfy additional 2 Force loss");
             action.appendEffect(
-                    new ReduceForceLossEffect(action, playerId, 2));
+                    new SatisfyAdditionalForceLossEffect(action, playerId, 2));
             return Collections.singletonList(action);
         }
         return null;

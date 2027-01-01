@@ -7,11 +7,13 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.ApplyAbilityToDrawBattleDestinyEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -41,12 +43,22 @@ public class Card2271_002 extends AbstractImperial {
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
-        return List.of(new MayNotDeployModifier(self, (state, modifiers) -> riseMissing(game, self)));
+        return List.of(new MayNotDeployModifier(self, new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return riseMissing(game, self);
+            }
+        }));
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        Condition noRise = (state, modifiers) -> riseMissing(game, self);
+        Condition noRise = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return riseMissing(game, self);
+            }
+        };
         return List.of(new AddsPowerToPilotedBySelfModifier(self, 3),
             new MayNotDeployModifier(self, Icon.VADER, noRise, self.getOwner()),
             new ImmuneToAttritionLessThanModifier(self, 5));

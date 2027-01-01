@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.ChooseAndRearrangeRelatedSitesEffect;
+import com.gempukku.swccgo.logic.effects.RelocateBetweenSitesCardsEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -47,7 +48,8 @@ public class Card2_138 extends AbstractLostInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         final Filter interiorDeathStarSites = RearrangeSites.interiorSitesOfSystem(Title.Death_Star);
-        final int x = Filters.countTopLocationsOnTable(game, interiorDeathStarSites);
+        // X counts every interior site: Docking Bay 327 has both icons, so it is paid for although it stays at its end
+        final int x = Filters.countTopLocationsOnTable(game, Filters.and(Filters.interior_site, Filters.partOfSystem(Title.Death_Star)));
 
         // Check condition(s) - rearrange interior Death Star sites (DS1 only; Docking Bay 327 excluded by helper)
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
@@ -68,6 +70,10 @@ public class Card2_138 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new ChooseAndRearrangeRelatedSitesEffect(action, playerId, interiorDeathStarSites));
+                            // Laser Gates may be relocated between any two interior Death Star sites (Docking Bay 327 included)
+                            action.appendEffect(
+                                    new RelocateBetweenSitesCardsEffect(action, playerId,
+                                            Filters.and(Filters.interior_site, Filters.partOfSystem(Title.Death_Star))));
                         }
                     }
             );

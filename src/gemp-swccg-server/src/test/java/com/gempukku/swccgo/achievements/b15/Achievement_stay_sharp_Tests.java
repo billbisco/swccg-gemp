@@ -83,7 +83,7 @@ public class Achievement_stay_sharp_Tests {
         assertEquals("Stay Sharp!", row.name());
         assertEquals("Your Stay Sharp! makes an opponent's starship lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

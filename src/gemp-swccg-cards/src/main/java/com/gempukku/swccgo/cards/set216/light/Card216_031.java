@@ -58,7 +58,7 @@ public class Card216_031 extends AbstractCharacterDevice {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new EachTrainingDestinyModifier(self, Filters.jediTestTargetingApprentice(Filters.at(Filters.wherePresent(self))), new PresentCondition(self), 1));
         modifiers.add(new ForceDrainModifier(self, Filters.wherePresent(self, hasAttached), 1, self.getOwner()));
-        modifiers.add(new IncreaseAbilityRequiredForBattleDestinyModifier(self, Filters.here(self), new StackedEvaluator(self), game.getOpponent(self.getOwner())));
+        modifiers.add(new IncreaseAbilityRequiredForBattleDestinyModifier(self, Filters.wherePresent(self), new StackedEvaluator(self), game.getOpponent(self.getOwner())));
         return modifiers;
     }
 

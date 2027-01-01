@@ -17,8 +17,10 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.AbstractGameTextAction;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.FireWeaponEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
@@ -27,6 +29,7 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -42,7 +45,7 @@ public class Card2_057 extends AbstractLostInterrupt {
     public Card2_057() {
         super(Side.LIGHT, 4, Title.Sorry_About_The_Mess, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("'I've been looking forward to this for a long time.' 'Yes, I'll bet you have.' Han abruptly ended his conversation with Greedo and flipped Wuher a credit to pay for the cleanup.");
-        setGameText("During your control phase, fire one of your weapons. If Han firing, may add 1 to each weapon destiny draw. (A seeker may be targeted by a character weapon using defense value of 4.) Any 'hit' targets are immediately lost.");
+        setGameText("During your control phase, fire one of your weapons. If Han firing, may add 1 to each weapon destiny draw. (A seeker may be targeted by a character weapon, as if a character with defense value of 4.) Any 'hit' targets are immediately lost.");
         addIcons(Icon.A_NEW_HOPE);
     }
 
@@ -84,18 +87,28 @@ public class Card2_057 extends AbstractLostInterrupt {
                                                                 ActionProxy actionProxy = new AbstractActionProxy() {
                                                                     @Override
                                                                     public List<TriggerAction> getOptionalAfterTriggers(String playerId3, SwccgGame game, EffectResult effectResult) {
+                                                                        return !isDestinyBonusRequired() && playerId.equals(playerId3) ? getDestinyBonusTriggers(game, effectResult) : new LinkedList<TriggerAction>();
+                                                                    }
+                                                                    @Override
+                                                                    public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
+                                                                        return isDestinyBonusRequired() ? getDestinyBonusTriggers(game, effectResult) : null;
+                                                                    }
+                                                                    private List<TriggerAction> getDestinyBonusTriggers(SwccgGame game, EffectResult effectResult) {
                                                                         List<TriggerAction> actions = new LinkedList<TriggerAction>();
 
                                                                         // Check condition(s)
-                                                                        if (playerId.equals(playerId3)
-                                                                                && TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, playerId, weapon, Filters.Han)) {
+                                                                        if (TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, playerId, weapon, Filters.Han)
+                                                                                && isDestinyBonusAllowed((DestinyDrawnResult) effectResult)) {
 
-                                                                            final OptionalGameTextTriggerAction action1 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                                                                            final AbstractGameTextAction action1 = isDestinyBonusRequired()
+                                                                                    ? new RequiredGameTextTriggerAction(self, gameTextSourceCardId)
+                                                                                    : new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                                                                            action1.setPerformingPlayer(playerId);
                                                                             action1.setText("Add 1 to weapon destiny");
                                                                             // Perform result(s)
                                                                             action1.appendEffect(
                                                                                     new ModifyDestinyEffect(action1, 1));
-                                                                            actions.add(action1);
+                                                                            actions.add((TriggerAction) action1);
                                                                         }
                                                                         return actions;
                                                                     }
@@ -114,5 +127,15 @@ public class Card2_057 extends AbstractLostInterrupt {
             }
         }
         return null;
+    }
+
+    /** Whether the bonus to weapon destiny is added automatically instead of optionally (overridden by the printed text state). */
+    protected boolean isDestinyBonusRequired() {
+        return false;
+    }
+
+    /** Whether the bonus may be added to this weapon destiny draw: each draw (overridden by the printed text state). */
+    protected boolean isDestinyBonusAllowed(DestinyDrawnResult result) {
+        return true;
     }
 }

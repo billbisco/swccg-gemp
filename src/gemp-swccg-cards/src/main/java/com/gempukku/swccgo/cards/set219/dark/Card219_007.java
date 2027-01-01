@@ -69,7 +69,7 @@ public class Card219_007 extends AbstractImperial {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.ARIHNDA_PRYCE__UPLOAD_CARD;
 
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)
                 && (TriggerConditions.captured(game, effectResult, playerId, Filters.and(Filters.Rebel, Filters.here(self)))
                 || TriggerConditions.justStackedCardOn(game, effectResult, Filters.any, Filters.Thrawns_Art_Collection))) {
 

@@ -90,7 +90,7 @@ public class Card1105_019 extends AbstractNormalEffect {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(
-                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.not(Filters.character), true));
+                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.not(Filters.character), false));
             return Collections.singletonList(action);
         }
         return null;

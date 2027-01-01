@@ -101,8 +101,7 @@ public class Card1112_039 extends AbstractStarfighter {
 
     private List<OptionalGameTextTriggerAction> getPlaceInUsedPileAction(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__OBSIDIAN_10_V__PLACE_IN_USED_PILE;
-        if ((TriggerConditions.isAboutToLeaveTable(game, effectResult, self)
-                || TriggerConditions.isAboutToBeLostIncludingAllCardsSituation(game, effectResult, self)
+        if ((TriggerConditions.isAboutToBeLostIncludingAllCardsSituation(game, effectResult, self)
                 || TriggerConditions.isAboutToBeForfeitedToLostPile(game, effectResult, self))
                 && isAtEndorMobileSystemOrSector(game, self)) {
             final AboutToLeaveTableResult result = (AboutToLeaveTableResult) effectResult;

@@ -15,6 +15,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.PutCardsFromHandOnForcePileEffect;
 import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeckEffect;
@@ -63,6 +64,7 @@ public class Card2220_006 extends AbstractImperial {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Place 3 cards on Force Pile to draw 2");
+            action.setAskHint(AskHint.MOMENT);
             action.setActionMsg("Place three cards from hand on Force Pile to draw top two cards from Reserve Deck");
             action.appendUsage(
                     new TwicePerGameEffect(action));

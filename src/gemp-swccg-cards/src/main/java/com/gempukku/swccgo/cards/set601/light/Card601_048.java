@@ -25,7 +25,7 @@ import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitValueToUseWhenForfeitedModifier;
-import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
+import com.gempukku.swccgo.logic.modifiers.ImmuneToDeployCostModifiersToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -57,7 +57,7 @@ public class Card601_048 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.character, Filters.not(Filters.Jedi), Filters.not(Filters.character_with_permanent_character_weapon)), Title.Bad_Feeling_Have_I));
+        modifiers.add(new ImmuneToDeployCostModifiersToLocationModifier(self, Filters.and(Filters.character, Filters.not(Filters.Jedi), Filters.not(Filters.character_with_permanent_character_weapon)), Filters.Bad_Feeling_Have_I, Filters.any));
         return modifiers;
     }
 

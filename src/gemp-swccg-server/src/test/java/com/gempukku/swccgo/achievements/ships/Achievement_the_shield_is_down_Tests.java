@@ -22,7 +22,7 @@ public class Achievement_the_shield_is_down_Tests {
         assertEquals("The Shield Is Down", row.name());
         assertEquals("An opponent's Deactivate The Shield Generator blows away your Endor: Bunker.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

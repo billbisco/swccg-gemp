@@ -36,7 +36,7 @@ public class Card2_006 extends AbstractAlien {
     public Card2_006() {
         super(Side.LIGHT, 3, 1, 1, 1, 3, "Corellian", Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C2);
         setLore("Brindy Truchong is a typical female Corellian smuggler. Her goal in Mos Eisley is to find a quick means of providing supplies to the Rebellion.");
-        setGameText("Once per turn, one weapon or device is deploy -1 onto a Rebel at same site.");
+        setGameText("Once per turn, one weapon or device is deploy -1 (minimum zero) onto a Rebel at same site.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.FEMALE, Keyword.SMUGGLER);
         setSpecies(Species.CORELLIAN);

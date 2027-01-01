@@ -109,7 +109,7 @@ public class Card5_145 extends AbstractUsedOrLostInterrupt {
             }
         }
 
-        Filter yourCharacterEscortingACaptive = Filters.and(Filters.your(playerId), Filters.character, Filters.escorting(Filters.any));
+        Filter yourCharacterEscortingACaptive = Filters.and(Filters.your(playerId), Filters.character, Filters.presentInBattle, Filters.escorting(Filters.any));
 
         // Check condition(s)
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)

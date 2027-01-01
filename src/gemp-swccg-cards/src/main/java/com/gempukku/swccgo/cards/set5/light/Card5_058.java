@@ -40,7 +40,7 @@ public class Card5_058 extends AbstractUsedOrLostInterrupt {
     public Card5_058() {
         super(Side.LIGHT, 5, Title.NOOOOOOOOOOOO, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("Sometimes, the truth isn't very pretty.");
-        setGameText("USED: If you just answered 'no' to a Hypo question, opponent loses 3 Force. LOST: Cancel Why Didn't You Tell Me? or I Am Your Father. OR If Luke is about to cross to the Dark Side, he is lost instead.");
+        setGameText("USED: If you just answered 'no' to a Hypo question, opponent loses 3 Force. LOST: Cancel Why Didn't You Tell Me or I Am Your Father. OR If Luke is about to cross to the Dark Side, he is lost instead.");
         addIcons(Icon.CLOUD_CITY);
     }
 

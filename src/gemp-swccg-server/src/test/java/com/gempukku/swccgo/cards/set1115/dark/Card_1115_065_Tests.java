@@ -5,29 +5,38 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1115_065_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("revolution", "1_062");
+                    put("blaster2", "1_152");
                     put("blaster", "1_152");
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
+                    put("lost2", "1_194");
+                    put("lost1", "1_194");
+                    put("system", "1_289");
+                    put("craft2", "7_307");
+                    put("craft", "7_307");
                     put("mos", "1115_65");
                     put("stormtrooper", "1_194");
                 }},
@@ -64,7 +73,7 @@ public class Card_1115_065_Tests {
             add(Icon.SCOMP_LINK);
             add(Icon.DARK_FORCE);
             add(Icon.LIGHT_FORCE);
-}});
+        }});
         assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
         assertTrue(card.isImmuneToCardTitle(Title.Revolution));
@@ -87,5 +96,79 @@ public class Card_1115_065_Tests {
         float extra = scn.game().getModifiersQuerying().getExtraForceRequiredToDeployToTarget(
                 scn.gameState(), blaster, luke, null, blaster, false);
         assertEquals(2, extra, scn.epsilon);
+    }
+
+    /** Two Landing Craft and an ordinary starfighter at the Tatooine system, in your move phase. */
+    private VirtualTableScenario beforeLanding() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveLocationToTable(scn.GetDSCard("mos"));
+        scn.MoveCardsToLocation(scn.GetDSCard("system"), scn.GetDSCard("craft"), scn.GetDSCard("craft2"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("lost1"), scn.GetDSCard("lost2"));
+        scn.SkipToDSTurn();
+        scn.EnsureDSForcePile(4);
+        scn.SkipToPhase(Phase.MOVE);
+        return scn;
+    }
+
+    private void land(VirtualTableScenario scn, String key) {
+        scn.DSUseCardAction(scn.GetDSCard(key), "Land");
+        scn.DSChooseCard(scn.GetDSCard("mos"));
+    }
+
+    private boolean retrievalOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force")); i++) {
+            assertFalse(scn.LSDecisionAvailable("response") && scn.LSActionAvailable("Retrieve 1 Force"));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force");
+    }
+
+    @Test
+    public void TatooineMosEisleyPlayerMayRetrieveOneForceWhenTheirLandingCraftLandsHereOncePerTurn() {
+        var scn = beforeLanding();
+        land(scn, "craft");
+        assertTrue(retrievalOffered(scn));
+        scn.DSChooseAction("Retrieve 1 Force");
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("mos"), scn.GetDSCard("craft"));
+        assertEquals(1, scn.GetDSLostPileCount());
+        scn.LSPass();
+        land(scn, "craft2");
+        assertFalse(retrievalOffered(scn));
+        assertAtLocation(scn.GetDSCard("mos"), scn.GetDSCard("craft2"));
+    }
+
+    @Test
+    public void TatooineMosEisleyPlayerMayRetrieveWhenTheirLandingCraftTakesOffFromHere() {
+        var scn = beforeLanding();
+        scn.MoveCardsToLocation(scn.GetDSCard("mos"), scn.GetDSCard("craft"));
+        scn.SkipToLSTurn();
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSUseCardAction(scn.GetDSCard("craft"), "Take off");
+        scn.DSChooseCard(scn.GetDSCard("system"));
+        assertTrue(retrievalOffered(scn));
+    }
+
+    @Test
+    public void TatooineMosEisleyWeaponsDeployNormallyWithoutAStormtrooperHere() {
+        var scn = GetScenario();
+        var mos = scn.GetDSCard("mos");
+        var luke = scn.GetLSCard("luke");
+        scn.StartGame();
+        scn.MoveLocationToTable(mos);
+        scn.MoveCardsToLocation(mos, luke);
+        scn.MoveCardsToLSHand(scn.GetLSCard("blaster2"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(1);
+        scn.DrainLSForcePileTo(1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.LSDeployCard(scn.GetLSCard("blaster2"));
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(luke, scn.GetLSCard("blaster2")));
+        assertEquals(0, scn.GetLSForcePileCount());
     }
 }

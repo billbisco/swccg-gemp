@@ -9,7 +9,7 @@ import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import java.util.List;
 
 /**
- * A format played at a deck size chosen at setup (swccg-guild/work#90/#116): the base format's card pool and rules, with
+ * A format played at a deck size chosen at setup (ticket 90/116): the base format's card pool and rules, with
  * exactly {@link #getRequiredDeckSize()} cards. It is what validation and deck lists use for a game whose
  * {@link com.gempukku.swccgo.game.setup.GameSetup} chooses a deck size. Its code {@code <base>@<size>} is only a key for
  * deck lists and the deck-format index; what is stored and shown is the base code and name plus the setup.
@@ -65,6 +65,11 @@ public class DeckSizeSwccgFormat implements SwccgFormat {
     @Override
     public boolean isDeckSizeChosen() {
         return true;
+    }
+
+    @Override
+    public int getMinDeckSizeOption() {
+        return _base.getMinDeckSizeOption();
     }
 
     @Override
@@ -138,6 +143,11 @@ public class DeckSizeSwccgFormat implements SwccgFormat {
     @Override
     public boolean hasLoreHeroicRule() {
         return _base.hasLoreHeroicRule();
+    }
+
+    @Override
+    public boolean hasPackRule() {
+        return _base.hasPackRule();
     }
 
     @Override

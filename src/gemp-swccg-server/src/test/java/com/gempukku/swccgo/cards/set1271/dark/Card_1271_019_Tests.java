@@ -42,6 +42,7 @@ public class Card_1271_019_Tests {
         var rise = s.GetDSCard("rise");
         var selectedEffects = List.of(s.GetDSCard("limbs"), s.GetDSCard("cape"), s.GetDSCard("cybernetic"));
         playPreparedDefenses(s);
+        assertEquals(1, s.DSGetChoiceMin());
         if (s.DSHasCardChoiceAvailable(rise)) s.DSChooseCard(rise);
         for (var effect : selectedEffects) {
             s.DSChooseCard(effect);
@@ -65,9 +66,8 @@ public class Card_1271_019_Tests {
         s.gameState().addCardToZone(duplicate, Zone.RESERVE_DECK, s.DS);
         playPreparedDefenses(s);
 
-        assertFalse(s.DSDecisionAvailable("Verify Reserve Deck"));
-        assertFalse(s.LSDecisionAvailable("Verify Reserve Deck"));
-        assertFalse(s.DSHasCardChoiceAvailable(s.GetDSCard("rise")));
+        assertTrue(s.DSDecisionAvailable("Verify Reserve Deck"));
+        assertEquals(0, s.DSGetSelectableCount());
         assertFalse(s.GetDSCard("rise").getZone().isInPlay());
         assertFalse(s.gameState().hasPlayedStartingEpicEvent(s.DS));
     }

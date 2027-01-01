@@ -19,13 +19,12 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfBattleEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -44,7 +43,7 @@ public class Card1273_028 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Sullustan gunner. Pilot of Blue 5. Ordered to head a B-wing attack against Imperial command ships at the Battle Of Endor.");
         setGameText("Adds 2 to the power of anything he pilots. Rogue Squadron pilot. While piloting a B-wing or X-wing, draws one battle destiny if unable to otherwise and during battle (unless Outrider on table), may reduce the power of one opponent's starfighter at same system by 4.");
-        addIcons(Icon.PILOT);
+        addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.GUNNER, Keyword.BLUE_SQUADRON);
         setSpecies(Species.SULLUSTAN);
         setMatchingStarshipFilter(Filters.Blue_Squadron_5);
@@ -89,9 +88,7 @@ public class Card1273_028 extends AbstractRebel {
                                             PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new AddUntilEndOfBattleModifierEffect(action,
-                                                            new PowerModifier(self, Filters.sameCardId(finalTarget), -4),
-                                                            "Reduces power of " + GameUtils.getCardLink(finalTarget) + " by 4"));
+                                                    new ModifyPowerUntilEndOfBattleEffect(action, finalTarget, -4));
                                         }
                                     });
                         }

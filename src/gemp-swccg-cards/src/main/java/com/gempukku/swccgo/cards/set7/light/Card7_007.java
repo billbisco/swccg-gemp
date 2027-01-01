@@ -31,7 +31,7 @@ public class Card7_007 extends AbstractRebel {
     public Card7_007() {
         super(Side.LIGHT, 2, 2, 2, 2, 4, "Bren Quersey", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("Piloted Red 8 at the Battle of Yavin. Dreamed of attending the prestigious Raithal Academy. Trained on X-wings by Wedge Antilles.");
-        setGameText("Adds 2 to anything he pilots. When piloting Red 8 during battle, adds one destiny to total power only. When at Raithal system, adds 1 to each of your Force drains there.");
+        setGameText("Adds 2 to power of anything he pilots. When piloting Red 8 during battle, adds one destiny to total power only. When at Raithal system, adds 1 to each of your Force drains there.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT);
         addKeywords(Keyword.RED_SQUADRON);
         setMatchingStarshipFilter(Filters.Red_8);

@@ -37,7 +37,7 @@ public class Achievement_raid_instigator_Tests {
         assertEquals("Raid Instigator", row.name());
         assertEquals("You have Taym Dren-garen at the Audience Chamber and 2 or more Tusken Raiders on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

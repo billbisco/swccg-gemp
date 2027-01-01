@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -14,23 +15,26 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class Card_214_016_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("beaumont", "214_16");
+                    put("beaumont", "214_016");
+                    put("yavin", "1_136"); // Yavin 4: Docking Bay
                 }},
                 new HashMap<>() {{
-                    put("alert", "208_38");
-                    put("khurgee", "2_83");
-                    put("thunderflare", "219_22");
+                    put("alert", "208_038"); // Alert My Star Destroyer! (V)
+                    put("praji", "1_167"); // Commander Praji: matching pilot for Devastator
+                    put("devastator", "1_301");
                 }},
-                10,
-                10,
-                StartingSetup.DefaultLSGroundLocation,
-                StartingSetup.DefaultDSGroundLocation,
+                20,
+                20,
+                StartingSetup.LSStartingLocation("1_133"), // Tatooine: Mos Eisley
+                StartingSetup.DSStartingLocation("1_289"), // Tatooine
                 StartingSetup.NoLSStartingInterrupts,
                 StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields,
@@ -52,7 +56,9 @@ public class Card_214_016_Tests {
          * Ability: 2
          * Forfeit: 4
          * Icons: Warrior, Virtual Set 14, Episode VII, Resistance
-         * Game Text: Deploy cost of opponent's characters may not be modified at same and related locations.
+         * Game Text: At same and related locations, deploy cost of opponent's characters may not be modified. If you have
+         *         ten or more cards in Lost Pile, Force drain +1 here. Once during battle, may add Beaumont's power to
+         *         another character present; Beaumont is 'hit.'
          * Set: Set 14
          * Rarity: V
          */
@@ -82,51 +88,49 @@ public class Card_214_016_Tests {
     }
 
     @Test
-    public void BeaumontKinPreventsAlertMyStarDestroyerFromReducingCharacterDeployCost() {
+    public void BeaumontKinPreventsReducingCostOfPilotDeployedSimultaneouslyAtRelatedSystem() {
         var scn = GetScenario();
-
-        var beaumont = scn.GetLSCard("beaumont");
-        var alert = scn.GetDSCard("alert");
-        var khurgee = scn.GetDSCard("khurgee");
-        var site = scn.GetDSStartingLocation();
-
         scn.StartGame();
-        scn.MoveCardsToLocation(site, beaumont);
-        scn.MoveCardsToDSSideOfTable(alert);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("beaumont"));
 
-        float withBeaumont = scn.game().getModifiersQuerying().getDeployCost(
-                scn.gameState(), alert, khurgee, site, false, null, false, -1, null, false);
-        assertEquals(3, withBeaumont, scn.epsilon);
-
-        scn.MoveOutOfPlay(beaumont);
-
-        float withoutBeaumont = scn.game().getModifiersQuerying().getDeployCost(
-                scn.gameState(), alert, khurgee, site, false, null, false, -1, null, false);
-        assertEquals(2, withoutBeaumont, scn.epsilon);
+        // Devastator 8 - 1, Commander Praji 2
+        assertEquals(9, ForceUsedToDeployDevastatorAndPraji(scn));
     }
 
     @Test
-    public void BeaumontKinPreventsAlertMyStarDestroyerFromReducingSimultaneousPilotCost() {
+    public void BeaumontKinDoesNotPreventReducingPilotCostWhenElsewhere() {
         var scn = GetScenario();
-
-        var beaumont = scn.GetLSCard("beaumont");
-        var alert = scn.GetDSCard("alert");
-        var khurgee = scn.GetDSCard("khurgee");
-        var thunderflare = scn.GetDSCard("thunderflare");
-        var site = scn.GetDSStartingLocation();
-
         scn.StartGame();
-        scn.MoveCardsToLocation(site, beaumont);
+        scn.MoveLocationToTable(scn.GetLSCard("yavin"));
+        scn.MoveCardsToLocation(scn.GetLSCard("yavin"), scn.GetLSCard("beaumont"));
+
+        // Devastator 8 - 1, Commander Praji 2 - 1
+        assertEquals(8, ForceUsedToDeployDevastatorAndPraji(scn));
+    }
+
+    /** Uses Alert My Star Destroyer! (V) to deploy both cards simultaneously (each -1) to Tatooine. */
+    private int ForceUsedToDeployDevastatorAndPraji(VirtualTableScenario scn) {
+        var alert = scn.GetDSCard("alert");
+        var praji = scn.GetDSCard("praji");
+        var devastator = scn.GetDSCard("devastator");
+        var tatooine = scn.GetDSStartingLocation();
+
         scn.MoveCardsToDSSideOfTable(alert);
+        scn.MoveCardsToDSHand(praji);
+        scn.DSActivateForceCheat(12);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(devastator);
+        int forcePile = scn.GetDSForcePileCount();
 
-        float withBeaumont = scn.game().getModifiersQuerying().getSimultaneousDeployCost(
-                scn.gameState(), alert, thunderflare, false, -1, khurgee, false, -1, site, null, false);
-        assertEquals(9, withBeaumont, scn.epsilon);
+        scn.DSUseCardAction(alert, "Reveal pilot or Star Destroyer from hand");
+        scn.DSChooseCard(praji);
+        scn.DSChooseCard(devastator);
+        scn.PassAllResponses();
+        scn.DSChoose("Pilot");
+        scn.PassAllResponses();
 
-        scn.MoveOutOfPlay(beaumont);
-
-        float withoutBeaumont = scn.game().getModifiersQuerying().getSimultaneousDeployCost(
-                scn.gameState(), alert, thunderflare, false, -1, khurgee, false, -1, site, null, false);
-        assertEquals(8, withoutBeaumont, scn.epsilon);
+        assertAtLocation(tatooine, devastator);
+        assertTrue(scn.IsAboardAsPilot(devastator, praji));
+        return forcePile - scn.GetDSForcePileCount();
     }
 }

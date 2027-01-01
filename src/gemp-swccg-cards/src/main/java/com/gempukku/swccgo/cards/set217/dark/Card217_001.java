@@ -32,7 +32,7 @@ import java.util.List;
  */
 public class Card217_001 extends AbstractNormalEffect {
     public Card217_001() {
-        super(Side.DARK, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "An Effective Demonstration", Uniqueness.UNRESTRICTED, ExpansionSet.SET_17, Rarity.V);
+        super(Side.DARK, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "An Effective Demonstration", Uniqueness.UNIQUE, ExpansionSet.SET_17, Rarity.V);
         setLore("");
         setGameText("Deploy on table. Attempts to 'blow away' Alderaan are +5. If Alderaan has been 'blown away,' adds one [Light Side] icon at Death Star system. Once per game, may [upload] Superlaser. [Immune to Alter.]");
         addIcons(Icon.VIRTUAL_SET_17);

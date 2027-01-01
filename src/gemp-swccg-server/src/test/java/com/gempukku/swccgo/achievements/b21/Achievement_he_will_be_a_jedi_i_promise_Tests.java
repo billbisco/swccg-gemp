@@ -25,7 +25,7 @@ public class Achievement_he_will_be_a_jedi_i_promise_Tests {
         assertEquals("He Will Be A Jedi, I Promise", row.name());
         assertEquals("Your character takes up the lightsaber of a lost character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

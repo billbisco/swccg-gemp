@@ -29,7 +29,7 @@ public class Achievement_they_never_even_asked_me_any_questions_Tests {
         assertEquals("They Never Even Asked Me Any Questions", row.name());
         assertEquals("An opponent loses Force to your Interrogation Array or your Aiiii! Aaa! Agggggggggg!.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

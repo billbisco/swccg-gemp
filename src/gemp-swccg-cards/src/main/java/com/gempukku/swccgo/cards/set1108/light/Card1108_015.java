@@ -30,6 +30,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ReleaseCaptiveResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -116,9 +117,10 @@ public class Card1108_015 extends AbstractRebel {
                     new ModifyDestinyEffect(action, 1));
             actions.add(action);
         }
-        if (TriggerConditions.released(game, effectResult, self)) {
-            PhysicalCard escort = self.getAttachedTo();
-            if (escort != null && Filters.character.accepts(game, escort)) {
+        if (TriggerConditions.released(game, effectResult, self)
+                && effectResult.getType() == EffectResult.Type.RELEASED) {
+            PhysicalCard escort = ((ReleaseCaptiveResult) effectResult).getEscort();
+            if (escort != null && escort.getZone().isInPlay()) {
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Make escort lost");
                 action.appendEffect(
@@ -132,5 +134,16 @@ public class Card1108_015 extends AbstractRebel {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggersWhenInactiveInPlay(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    /** When released with the 'escape' option she is already in Used Pile. */
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextLeavesTableRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextLeavesTableOptionalTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getGameTextOptionalAfterTriggers(playerId, game, effectResult, self, gameTextSourceCardId);
     }
 }

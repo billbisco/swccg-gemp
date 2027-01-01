@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
  */
 public class MayNotHaveDeployCostIncreasedAtLocationModifier extends AbstractModifier {
     private final Filter _locationFilter;
+    private boolean _mayBeIncreasedBySource;
 
     /**
      * Creates the modifier.
@@ -38,6 +39,23 @@ public class MayNotHaveDeployCostIncreasedAtLocationModifier extends AbstractMod
         super(source, "May not have deploy cost increased here", affectFilter, condition, ModifierType.MAY_NOT_HAVE_DEPLOY_COST_INCREASED_AT_LOCATION, true);
         _locationFilter = Filters.and(locationFilter);
         _playerId = playerId;
+    }
+
+    /**
+     * Sets that the source card itself may still increase the deploy cost (e.g. "deploy +2 (cannot be further increased)").
+     * @return this modifier
+     */
+    public MayNotHaveDeployCostIncreasedAtLocationModifier exceptBySource() {
+        _mayBeIncreasedBySource = true;
+        return this;
+    }
+
+    /**
+     * Determines if the source card itself may still increase the deploy cost.
+     * @return true or false
+     */
+    public boolean isMayBeIncreasedBySource() {
+        return _mayBeIncreasedBySource;
     }
 
     /**

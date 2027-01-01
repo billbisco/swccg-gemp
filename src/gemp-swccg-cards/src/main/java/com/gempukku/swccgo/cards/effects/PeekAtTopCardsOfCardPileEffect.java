@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -43,6 +44,9 @@ public class PeekAtTopCardsOfCardPileEffect extends AbstractSuccessfulEffect {
 
     @Override
     protected void doPlayEffect(final SwccgGame game) {
+        if (LegacyPeekProhibited.check(game, _playerId))
+            return;
+
         GameState gameState = game.getGameState();
         String cardPileText = (_playerId.equals(_cardPileOwner) ? "" : (_cardPileOwner + "'s ")) + _cardPile.getHumanReadable();
 

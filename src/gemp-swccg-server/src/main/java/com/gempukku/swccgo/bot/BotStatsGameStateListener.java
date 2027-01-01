@@ -432,6 +432,10 @@ public class BotStatsGameStateListener implements GameStateListener {
         } else if (message.contains("Light side wins battle")) {
             _pendingBattleWinner = "light";
             LOG.debug("Battle winner detected: light");
+        } else if (message.endsWith(" wins battle") && _humanPlayerSide != null) {
+            // Two decks of the same side: the log names the player
+            boolean human = message.equals(_humanPlayerId + " wins battle");
+            _pendingBattleWinner = human ? _humanPlayerSide : "dark".equals(_humanPlayerSide) ? "light" : "dark";
         }
 
         // Parse battle damage from messages like "10 battle damage remaining"

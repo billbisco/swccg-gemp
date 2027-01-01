@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1283.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractSith;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -51,7 +52,7 @@ public class Card1283_004 extends AbstractSith {
         super(Side.DARK, 1, 6, 5, 5, 5, "Luuke", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Assassin and clone.");
         setGameText("Adds 2 to the power of anything he pilots. May use any stolen lightsaber. During battle, may steal a lightsaber from opponent's Lost Pile (return weapon to opponent's Lost Pile if it is about to leave table or at end of battle). May use 2 Force to cancel Luke's game text here for remainder of turn.");
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.ASSASSIN, Keyword.CLONE_TROOPER);
     }
 
@@ -79,10 +80,15 @@ public class Card1283_004 extends AbstractSith {
 
         // Check condition(s)
         if (GameConditions.isDuringBattleWithParticipant(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal lightsaber from Lost Pile");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.setActionMsg("Steal a lightsaber from opponent's Lost Pile");
             // Perform result(s)
             action.appendEffect(

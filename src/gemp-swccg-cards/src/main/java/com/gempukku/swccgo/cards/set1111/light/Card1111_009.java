@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -38,6 +39,7 @@ public class Card1111_009 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("To prepare for the inevitable conflict with Jabba's minions, Luke entered a calm state of mental preparation.");
         setGameText("Use 2 Force to deploy on table. Once per game, may use 1 Force to play an Interrupt (except Sense, Alter, or Control) from under your Starting Effect as if from hand (then place that card out of play). May place this Effect in Lost Pile to activate 1 Force.");
+        addIcon(Icon.SPECIAL_EDITION);
     }
 
     @Override
@@ -61,7 +63,6 @@ public class Card1111_009 extends AbstractNormalEffect {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, playInterruptId);
             action.setText("Play Interrupt from Starting Effect");
             action.appendUsage(new OncePerGameEffect(action));
-            action.appendCost(new UseForceEffect(action, playerId, 1));
             action.appendTargeting(
                     new ChooseStackedCardEffect(action, playerId, startingEffect, interruptFilter) {
                         @Override
@@ -70,6 +71,7 @@ public class Card1111_009 extends AbstractNormalEffect {
                             action.appendEffect(new PlayStackedInterruptEffect(action, selectedInterrupt, null, null, true));
                         }
                     });
+            action.appendCost(new UseForceEffect(action, playerId, 1));
             actions.add(action);
         }
 

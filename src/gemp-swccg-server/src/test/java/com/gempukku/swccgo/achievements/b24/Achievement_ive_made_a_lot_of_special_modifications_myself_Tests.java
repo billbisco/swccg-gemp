@@ -24,7 +24,7 @@ public class Achievement_ive_made_a_lot_of_special_modifications_myself_Tests {
         assertEquals("I've Made A Lot Of Special Modifications Myself", row.name());
         assertEquals("3 or more of your devices are on your starship at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

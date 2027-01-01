@@ -27,8 +27,8 @@ import java.util.List;
 public class Card215_008 extends AbstractSite {
     public Card215_008() {
         super(Side.LIGHT, Title.Death_Star_Hangar_327, Title.Death_Star, Uniqueness.UNIQUE, ExpansionSet.SET_15, Rarity.V);
-        setLocationDarkSideGameText("While Obi-Wan alone here, he is immune to attrition.");
-        setLocationLightSideGameText("While Obi-Wan alone here, Vader may not Force drain on Death Star.");
+        setLocationLightSideGameText("While Obi-Wan alone here, he is immune to attrition.");
+        setLocationDarkSideGameText("While Obi-Wan alone here, Vader may not Force drain on Death Star.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.INTERIOR_SITE, Icon.MOBILE, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_15);

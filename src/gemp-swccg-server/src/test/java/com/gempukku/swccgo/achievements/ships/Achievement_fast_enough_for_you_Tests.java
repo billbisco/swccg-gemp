@@ -23,7 +23,7 @@ public class Achievement_fast_enough_for_you_Tests {
         assertEquals("Fast Enough For You", row.name());
         assertEquals("You complete a Kessel Run and retrieve Force.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

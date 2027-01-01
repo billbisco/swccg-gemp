@@ -92,10 +92,12 @@ public class Card601_055 extends AbstractRepublic {
 
         GameTextActionId gameTextActionId2 = GameTextActionId.LEGACY__PADME__UPLOAD_LEIA_OR_LUKE;
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId2, Phase.CONTROL)
-            && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId2)) {
+            && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId2)
+            && GameConditions.canUseForce(game, playerId, 2)) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId2);
             action.setText("Take Leia or Luke into hand from Reserve Deck");
             action.setActionMsg("Take Leia or non-Jedi Luke into hand from Reserve Deck");
+            action.appendUsage(new OncePerPhaseEffect(action));
             action.appendCost(new UseForceEffect(action, playerId, 2));
             action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.or(Filters.Leia, Filters.and(Filters.not(Filters.Jedi), Filters.Luke)), true));
             actions.add(action);

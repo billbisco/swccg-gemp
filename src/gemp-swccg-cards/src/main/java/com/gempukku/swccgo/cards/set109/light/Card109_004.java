@@ -43,7 +43,7 @@ public class Card109_004 extends AbstractObjective {
     public Card109_004() {
         super(Side.LIGHT, 0, Title.Quiet_Mining_Colony, ExpansionSet.ENHANCED_CLOUD_CITY, Rarity.PM);
         setFrontOfDoubleSidedCard(true);
-        setGameText("Deploy Bespin system and one Cloud City battleground site. While this side up, once during each of your deploy phases, may use 1 Force to deploy a site (or cloud sector) to Bespin from Reserve Deck; reshuffle. Opponent loses no more than 1 Force from each of your Force drains at Bespin locations. Flip this card if opponent controls no Bespin locations and you control Bespin: Cloud City and at least two Cloud City sites (one if Lando or Lobot on Cloud City). Place out of play if Bespin is 'blown away'");
+        setGameText("Deploy Bespin system and one Cloud City battleground site. While this side up, once during each of your deploy phases, may use 1 Force to deploy a site (or cloud sector) to Bespin from your Reserve Deck; reshuffle. Opponent loses no more than 1 Force from each of your Force drains at Bespin locations. Flip this card if opponent controls no Bespin locations and you control Bespin: Cloud City and at least two Cloud City sites (one if Lando or Lobot on Cloud City). Place out of play if Bespin is 'blown away'");
         addIcons(Icon.PREMIUM);
     }
 
@@ -105,7 +105,6 @@ public class Card109_004 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (TriggerConditions.isBlownAwayLastStep(game, effectResult, Filters.and(CardSubtype.SYSTEM, Filters.title(Title.Bespin, true)))) {
@@ -122,7 +121,7 @@ public class Card109_004 extends AbstractObjective {
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)
-                && !GameConditions.controls(game, opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_location)
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_location))
                 && GameConditions.controls(game, playerId, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_Cloud_City)
                 && (GameConditions.controls(game, playerId, 2, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Cloud_City_site)
                 || (GameConditions.isOnCloudCity(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.or(Filters.Lando, Filters.Lobot))

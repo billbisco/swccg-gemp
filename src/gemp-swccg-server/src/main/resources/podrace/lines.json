@@ -1,0 +1,287 @@
+{"racers": {
+ "anakin": {
+  "grid": [
+   {"say": "Engines are warm, wires are tight. Let's see what she can do!", "mood": "happy"},
+   {"say": "I rebuilt the left turbine last night. Mostly.", "mood": "neutral"},
+   {"say": "If something falls off, just race around it, okay?", "mood": "happy"}
+  ],
+  "lead": [
+   {"say": "Whoa! I'm in front! Don't look down, don't look down!", "mood": "surprised"},
+   {"say": "She likes the straights. So do I!", "mood": "happy"},
+   {"say": "See you at the next bend!", "mood": "smug"}
+  ],
+  "behind": [
+   {"say": "It's okay, I still have two more switches I haven't tried.", "mood": "neutral"},
+   {"say": "Come on, come on, a little more thrust!", "mood": "angry"},
+   {"say": "You're quick! Did you build yours too?", "mood": "surprised"}
+  ],
+  "lap": [
+   {"say": "That's one more lap she's never done before!", "mood": "happy"},
+   {"say": "Still holding together. That's the hard part!", "mood": "happy"},
+   {"say": "Around again! My ears are ringing!", "mood": "surprised"}
+  ],
+  "hit": [
+   {"say": "Sorry! Was that part of yours important?", "mood": "surprised"},
+   {"say": "I've been saving that one since supper.", "mood": "smug"},
+   {"say": "I practiced that in my room. With a spoon.", "mood": "happy"}
+  ],
+  "gotHit": [
+   {"say": "Hey! That panel was still drying!", "mood": "angry"},
+   {"say": "Okay. That was pretty clever.", "mood": "surprised"},
+   {"say": "I can fix it. I can fix anything.", "mood": "neutral"}
+  ],
+  "damaged": [
+   {"say": "Red light. Two red lights. All the red lights!", "mood": "surprised"},
+   {"say": "Threepio would know what that noise is.", "mood": "neutral"},
+   {"say": "I need a spanner and about four more hands.", "mood": "angry"}
+  ],
+  "bigDraw": [
+   {"say": "Ha! Did you see her jump?", "mood": "happy"},
+   {"say": "So THAT'S what that lever does!", "mood": "surprised"},
+   {"say": "Hold on to your goggles!", "mood": "happy"}
+  ],
+  "badDraw": [
+   {"say": "Was that a cough? Engines shouldn't cough.", "mood": "surprised"},
+   {"say": "Small steps. Mom says small steps are fine.", "mood": "neutral"},
+   {"say": "Come on, girl, not now.", "mood": "bored"}
+  ],
+  "win": [
+   {"say": "I won? I won! Somebody tell my mom!", "mood": "happy"},
+   {"say": "Told you she'd fly!", "mood": "happy"},
+   {"say": "Can we go again? Please?", "mood": "happy"}
+  ],
+  "lose": [
+   {"say": "Good race! What fuel do you use?", "mood": "neutral"},
+   {"say": "Next time I'm adding a third engine.", "mood": "neutral"},
+   {"say": "She finished in one piece. I'm counting that.", "mood": "happy"}
+  ]
+ },
+ "sebulba": {
+  "grid": [
+   {"say": "Chowa pinka, sleemo noola.", "means": "Take a last look at my front side, slime.", "mood": "smug"},
+   {"say": "Ha! Boska toota da wompa?", "means": "Ha! You brought that to a race?", "mood": "smug"},
+   {"say": "Keesa moova, keesa bampa.", "means": "If it moves, I bump it.", "mood": "happy"}
+  ],
+  "lead": [
+   {"say": "Wanna bo! Dis da Sebulba roada!", "means": "Out! This is Sebulba's road!", "mood": "smug"},
+   {"say": "Eata mi sanda!", "means": "Eat my sand!", "mood": "happy"},
+   {"say": "Mi wava. Yu no wava?", "means": "I'm waving. Why don't you wave?", "mood": "smug"}
+  ],
+  "behind": [
+   {"say": "Poodoo! Who letta yu there?", "means": "Bantha fodder! Who let you up there?", "mood": "angry"},
+   {"say": "Enjoya da view, tinka shorta.", "means": "Enjoy the view. It will be short.", "mood": "angry"},
+   {"say": "Grrah! Mi flamers are itchy!", "means": "Grrah! My vents are getting itchy!", "mood": "angry"}
+  ],
+  "lap": [
+   {"say": "Da crowda sings mi nama!", "means": "The crowd is singing my name!", "mood": "smug"},
+   {"say": "Uno mo lap, uno mo wrecka.", "means": "One more lap, one more wreck.", "mood": "happy"},
+   {"say": "Yu still here? Bolla boring.", "means": "You are still here? How dull.", "mood": "bored"}
+  ],
+  "hit": [
+   {"say": "Oopa! Mi foota slip!", "means": "Oops! My foot slipped!", "mood": "happy"},
+   {"say": "Haha! Dat was loose anyway!", "means": "Haha! That part was loose anyway!", "mood": "happy"},
+   {"say": "Senda da bill to Watto.", "means": "Send the bill to Watto.", "mood": "smug"}
+  ],
+  "gotHit": [
+   {"say": "Bandita! Datsa mi trick!", "means": "Bandit! That is MY trick!", "mood": "angry"},
+   {"say": "Yu toucha mi Podracer?!", "means": "You touched my Podracer?!", "mood": "surprised"},
+   {"say": "Mi remember dis. Mi remember evryting.", "means": "I will remember this. I remember everything.", "mood": "angry"}
+  ],
+  "damaged": [
+   {"say": "Droida! Fixa, fixa, FIXA!", "means": "Droids! Fix it, fix it, FIX IT!", "mood": "angry"},
+   {"say": "Smoka? Dat's no smoka. Dat's style.", "means": "Smoke? That is not smoke. That is style.", "mood": "smug"},
+   {"say": "Who tightena dis bolta? WHO?", "means": "Who tightened this bolt? WHO?", "mood": "angry"}
+  ],
+  "bigDraw": [
+   {"say": "Hahaha! Hear dem roar!", "means": "Hahaha! Hear them roar!", "mood": "happy"},
+   {"say": "Too fasta for yu eyes!", "means": "Too fast for your eyes!", "mood": "smug"},
+   {"say": "Mi not even trying!", "means": "I am not even trying!", "mood": "smug"}
+  ],
+  "badDraw": [
+   {"say": "Bah! Sanda in da pipes.", "means": "Bah! Sand in the pipes.", "mood": "angry"},
+   {"say": "Dat... was on purposa.", "means": "That... was on purpose.", "mood": "bored"},
+   {"say": "Stoopa engine! Mi sell yu for scrap!", "means": "Stupid engine! I will sell you for scrap!", "mood": "angry"}
+  ],
+  "win": [
+   {"say": "Sebulba! SEBULBA! Louda!", "means": "Sebulba! SEBULBA! Louder!", "mood": "happy"},
+   {"say": "Anotha shiny ting for mi shelf.", "means": "Another shiny thing for my shelf.", "mood": "smug"},
+   {"say": "Yu may kissa da engine.", "means": "You may kiss the engine.", "mood": "smug"}
+  ],
+  "lose": [
+   {"say": "NO! Counta dem again!", "means": "NO! Count them again!", "mood": "angry"},
+   {"say": "Da track was crooked!", "means": "The track was crooked!", "mood": "angry"},
+   {"say": "Mi letta yu. Tell nobody.", "means": "I let you win. Tell nobody.", "mood": "bored"}
+  ]
+ },
+ "teemto": {
+  "grid": [
+   {"say": "Hoo-hoo! Ganna veeka tolo!", "means": "Hoo-hoo! What a fine day to go too fast!", "mood": "happy"},
+   {"say": "Yabba lunta? Nonna lunta.", "means": "Did I eat lunch? I should not have eaten lunch.", "mood": "surprised"},
+   {"say": "Vroota, vroota, Longtail.", "means": "Easy now, my Longtail. Easy.", "mood": "neutral"}
+  ],
+  "lead": [
+   {"say": "Wheeta! Teemto prima!", "means": "Look at that! Teemto is first!", "mood": "happy"},
+   {"say": "Nokka looka back-a!", "means": "I am not looking back!", "mood": "surprised"},
+   {"say": "Sola tu, sola sanda.", "means": "Just me and the sand. Lovely.", "mood": "happy"}
+  ],
+  "behind": [
+   {"say": "Hoy! Waita Teemto!", "means": "Hey! Wait for Teemto!", "mood": "surprised"},
+   {"say": "Mmm. Tu dusta, no tasty.", "means": "Mmm. Your dust is not tasty.", "mood": "bored"},
+   {"say": "Teemto loopa round, tu see.", "means": "Teemto is coming back around. You will see.", "mood": "neutral"}
+  ],
+  "lap": [
+   {"say": "Roonda roonda! Dizza!", "means": "Round and round! I am dizzy!", "mood": "happy"},
+   {"say": "Hoo! Same rocka, hello rocka!", "means": "Hoo! Same rock. Hello, rock!", "mood": "happy"},
+   {"say": "Tikka bolts, all homa.", "means": "I counted the bolts. All still home.", "mood": "neutral"}
+  ],
+  "hit": [
+   {"say": "Hoopa! Pardonna!", "means": "Whoops! Do pardon me!", "mood": "happy"},
+   {"say": "Tu droppa someting?", "means": "Did you drop something?", "mood": "smug"},
+   {"say": "Hoo-hoo! Teemto naughty!", "means": "Hoo-hoo! Naughty Teemto!", "mood": "happy"}
+  ],
+  "gotHit": [
+   {"say": "AIEE! Mi ringa!", "means": "AIEE! My lovely ring!", "mood": "surprised"},
+   {"say": "Rooda! Verra rooda!", "means": "Rude! Very rude!", "mood": "angry"},
+   {"say": "Shaka shaka... still alive-a.", "means": "Shaking, shaking... still alive.", "mood": "surprised"}
+  ],
+  "damaged": [
+   {"say": "Hotta! Hotta seat!", "means": "Hot! The seat is hot!", "mood": "surprised"},
+   {"say": "Bimma go BONK. No good-a.", "means": "It went BONK. That is not good.", "mood": "surprised"},
+   {"say": "Teemto smella toast.", "means": "Teemto smells toast.", "mood": "neutral"}
+  ],
+  "bigDraw": [
+   {"say": "WHEEEEEE-ta!", "means": "WHEEEEEE!", "mood": "happy"},
+   {"say": "Stomacha stay back dere!", "means": "My stomach is still back there!", "mood": "surprised"},
+   {"say": "Longtail go ZOOMBA!", "means": "The Longtail goes ZOOM!", "mood": "happy"}
+  ],
+  "badDraw": [
+   {"say": "Pffft. Tryda again, ya?", "means": "Pffft. Let us try that again, yes?", "mood": "neutral"},
+   {"say": "Longtail sleepa?", "means": "Is the Longtail asleep?", "mood": "bored"},
+   {"say": "Dat was da brake. Ooh.", "means": "That was the brake. Oh dear.", "mood": "surprised"}
+  ],
+  "win": [
+   {"say": "Teemto winna! Soup for evrybod!", "means": "Teemto wins! Soup for everybody!", "mood": "happy"},
+   {"say": "Hoo! Who saw? Evrybod saw?", "means": "Hoo! Who saw that? Did everybody see?", "mood": "surprised"},
+   {"say": "Good Longtail. Besta Longtail.", "means": "Good Longtail. Best Longtail.", "mood": "happy"}
+  ],
+  "lose": [
+   {"say": "Ah well-a. Soup now.", "means": "Ah well. Soup now.", "mood": "neutral"},
+   {"say": "Tu fasta! Teemto pretty.", "means": "You are fast! Teemto is pretty.", "mood": "smug"},
+   {"say": "Hoo. Next time, no lunta.", "means": "Hoo. Next time, no lunch.", "mood": "bored"}
+  ]
+ },
+ "dud": {
+  "grid": [
+   {"say": "Vulka tesh. Orra tesh.", "means": "I race. Then I nap.", "mood": "bored"},
+   {"say": "Nesh koro dull.", "means": "Same track. Same sand. Fine.", "mood": "bored"},
+   {"say": "Grukka steady, grukka home.", "means": "Steady gets you home.", "mood": "neutral"}
+  ],
+  "lead": [
+   {"say": "Hn. Prek.", "means": "Hm. First. All right.", "mood": "neutral"},
+   {"say": "Tesh ko varra.", "means": "No need to clap.", "mood": "smug"},
+   {"say": "Orlo steady, orlo prek.", "means": "Same speed as before. You slowed down.", "mood": "smug"}
+  ],
+  "behind": [
+   {"say": "Nakk. Lonka race.", "means": "No matter. It is a long race.", "mood": "neutral"},
+   {"say": "Zek too fassa. Zek boom.", "means": "Too fast, that one. It will go boom.", "mood": "smug"},
+   {"say": "Hrrn. Sanda in teeth.", "means": "Hrrn. Sand in my teeth.", "mood": "bored"}
+  ],
+  "lap": [
+   {"say": "Lappa. Nesh lappa.", "means": "A lap. Now another lap.", "mood": "bored"},
+   {"say": "Grukka on tima.", "means": "Right on time.", "mood": "neutral"},
+   {"say": "Korro count? Dud count.", "means": "Was somebody counting? I was.", "mood": "neutral"}
+  ],
+  "hit": [
+   {"say": "Tesh. Not personna.", "means": "There. Nothing personal.", "mood": "neutral"},
+   {"say": "Vek in da way.", "means": "You were in the way.", "mood": "bored"},
+   {"say": "Hrr hrr. Vek wobble.", "means": "Heh heh. You wobbled.", "mood": "smug"}
+  ],
+  "gotHit": [
+   {"say": "Hrn! Whozat?", "means": "Hrn! Who did that?", "mood": "surprised"},
+   {"say": "Vek make Dud awake.", "means": "Now you have woken me up.", "mood": "angry"},
+   {"say": "Bad mannas. Verra bad.", "means": "Bad manners. Very bad.", "mood": "angry"}
+  ],
+  "damaged": [
+   {"say": "Clunka. Dud know dat clunka.", "means": "A clunk. I know that clunk.", "mood": "neutral"},
+   {"say": "Nakk. One engina enough.", "means": "Never mind. One engine is enough.", "mood": "bored"},
+   {"say": "Pitta droids. Oh joya.", "means": "Pit droids. Oh, joy.", "mood": "bored"}
+  ],
+  "bigDraw": [
+   {"say": "Oh! Tesh VARRA!", "means": "Oh! That was QUICK!", "mood": "surprised"},
+   {"say": "Hrr hrr hrr!", "means": "Heh heh heh!", "mood": "happy"},
+   {"say": "Dud scare himself.", "means": "I scared myself a little.", "mood": "surprised"}
+  ],
+  "badDraw": [
+   {"say": "Hm. Nappa creepin in.", "means": "Hm. The nap is creeping in.", "mood": "bored"},
+   {"say": "Slow is also speed.", "means": "Slow is also a speed.", "mood": "neutral"},
+   {"say": "Nakk. Engina yawn.", "means": "Never mind. The engine yawned.", "mood": "bored"}
+  ],
+  "win": [
+   {"say": "Prek. Good. Nappa.", "means": "First. Good. Nap time.", "mood": "happy"},
+   {"say": "Steady, steady, winna.", "means": "Steady, steady, winner.", "mood": "smug"},
+   {"say": "Vek look tired.", "means": "You look tired.", "mood": "smug"}
+  ],
+  "lose": [
+   {"say": "Hrn. Nappa anyway.", "means": "Hrn. I will nap anyway.", "mood": "bored"},
+   {"say": "Vek racey good.", "means": "You raced well.", "mood": "neutral"},
+   {"say": "Dud was warmin up.", "means": "I was only warming up.", "mood": "neutral"}
+  ]
+ },
+ "ben": {
+  "grid": [
+   {"say": "Plib plib! Fobba on? Fobba on!", "means": "Are all four engines on? All four are on!", "mood": "surprised"},
+   {"say": "Plee no stalla, plee no stalla.", "means": "Please do not stall, please do not stall.", "mood": "surprised"},
+   {"say": "Four engina. Two brava.", "means": "Four engines. Courage for two.", "mood": "neutral"}
+  ],
+  "lead": [
+   {"say": "Benna front?! Benna FRONT!", "means": "I'm in front?! I'm in FRONT!", "mood": "surprised"},
+   {"say": "Eep! Nobod to follow!", "means": "Eep! There is nobody to follow!", "mood": "surprised"},
+   {"say": "Toong toong! Fastest Toong!", "means": "Toong, Toong! Fastest Toong alive!", "mood": "happy"}
+  ],
+  "behind": [
+   {"say": "Plib. Benna know dis place.", "means": "Oh. I know this spot well.", "mood": "bored"},
+   {"say": "Waita! Engina three is thinkin!", "means": "Wait! Engine three is thinking!", "mood": "surprised"},
+   {"say": "Benna be dere soon! Maybe!", "means": "I will be there soon! Maybe!", "mood": "neutral"}
+  ],
+  "lap": [
+   {"say": "A whola lap! Benna did a whola lap!", "means": "A whole lap! I did a whole lap!", "mood": "happy"},
+   {"say": "Oof. More of dis?", "means": "Oof. There is more of this?", "mood": "surprised"},
+   {"say": "Four engina! Still four!", "means": "Four engines! Still four!", "mood": "happy"}
+  ],
+  "hit": [
+   {"say": "Eep! Benna did dat?", "means": "Eep! Did I do that?", "mood": "surprised"},
+   {"say": "Sorra! Sorra! Bye-bye!", "means": "Sorry! Sorry! Bye-bye!", "mood": "happy"},
+   {"say": "Plib plib, tricksy Benna!", "means": "Heh heh, sneaky Ben!", "mood": "smug"}
+  ],
+  "gotHit": [
+   {"say": "Notta face! Notta face!", "means": "Not the face! Not the face!", "mood": "surprised"},
+   {"say": "Why evrybod so mean-a?", "means": "Why is everybody so mean?", "mood": "angry"},
+   {"say": "Benna only got one neck!", "means": "I only have one neck!", "mood": "surprised"}
+  ],
+  "damaged": [
+   {"say": "Fob... thrib... twob... oh no.", "means": "Four... three... two... oh no.", "mood": "surprised"},
+   {"say": "Dat engina went home!", "means": "That engine went home without me!", "mood": "surprised"},
+   {"say": "Plib. Biggo smoke.", "means": "Oh. Big smoke.", "mood": "bored"}
+  ],
+  "bigDraw": [
+   {"say": "TOOO FASTAAAAA!", "means": "TOO FAAAAST!", "mood": "surprised"},
+   {"say": "All fobba! All fobba at once!", "means": "All four! All four at once!", "mood": "happy"},
+   {"say": "Benna closed his eyes!", "means": "I had my eyes closed!", "mood": "surprised"}
+  ],
+  "badDraw": [
+   {"say": "Putt. Putt. Plib.", "means": "Putt. Putt. Nothing.", "mood": "bored"},
+   {"say": "Nonono, go! GO! ...Go?", "means": "No, no, go! GO! ...Go?", "mood": "angry"},
+   {"say": "Benna moved? A bitta?", "means": "Did I move? A little?", "mood": "neutral"}
+  ],
+  "win": [
+   {"say": "Is... is it over? Benna WON?", "means": "Is... is it over? I WON?", "mood": "surprised"},
+   {"say": "Kissa engina! Kissa all four!", "means": "Kiss the engine! Kiss all four!", "mood": "happy"},
+   {"say": "Tella mi mudda!", "means": "Somebody tell my mother!", "mood": "happy"}
+  ],
+  "lose": [
+   {"say": "Benna left da line! Dat counts!", "means": "I left the starting line! That counts!", "mood": "happy"},
+   {"say": "Next tima, five engina.", "means": "Next time, five engines.", "mood": "neutral"},
+   {"say": "Plib. Was closer dan last tima.", "means": "Oh. It was closer than last time.", "mood": "neutral"}
+  ]
+ }
+}}

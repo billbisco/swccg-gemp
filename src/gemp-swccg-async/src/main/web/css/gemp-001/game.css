@@ -2,6 +2,15 @@ body {
     font-size: 12px;
 }
 
+.pause-banner {
+    position: relative;
+    z-index: 20;
+    background: #5a1a1a;
+    color: #fff;
+    padding: 8px 12px;
+    font-weight: bold;
+}
+
 .lightHandsize {
     display: table-cell;
     text-align: center;
@@ -509,15 +518,8 @@ body.foil-none .foilOverlay {
     text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
 
-.alertButtons .ui-button-text-only .ui-button-text {
-    font-size: 70%;
-    padding: .2em .5em;
-}
-
-.ui-button-text-only.slimButton .ui-button-text {
-    font-size: 70%;
-    padding: .2em .5em;
-}
+/* jquery-ui-1.13-pages.css */
+.alertButtons, .slimButton { --button-text: .7; --button-room: .2em .5em; }
 
 .ui-tabs .ui-tabs-panel.slimPanel {
     padding: 4px;
@@ -646,7 +648,7 @@ div.playerStats {
     width: 25px;
     height: 20px;
     margin-top:-5px;
-    margin-right: -5px;
+    margin-right: 0;
 }
 
 ul.ui-tabs-nav {
@@ -778,7 +780,7 @@ ul.ui-tabs-nav {
     }
 }
 
-/* swccg-guild/work#89: a sabacc table, dressed as the dealer's lair */
+/* ticket 89: a sabacc table, dressed as the dealer's lair */
 .sabacc-dealer-card { position: absolute; top: 8px; right: 12px; z-index: 5;
     display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px;
     background: rgba(0, 0, 0, 0.7); border: 1px solid #e2b15a; color: #f3ecdc; font-size: 12px; }
@@ -794,3 +796,12 @@ ul.ui-tabs-nav {
 .sabacc-quick-bets button { background: #241536; color: #f3ecdc; border: 1px solid #b388ff; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
 .sabacc-bet-box { width: 90px; font-size: 14px; padding: 2px 4px; }
 .sabacc-bet-error { color: #ff8a80; min-height: 1.2em; margin-top: 4px; }
+
+/* The Classic table has a least size: in a small window of a computer, or a page made much larger, the page scrolls. On a
+   phone it is a wide page made small (phoneScreen.js), as before. */
+@media not all and (pointer: coarse) {
+    body:not(.new-table) > #main { min-width: 800px; min-height: 520px; }
+    body:not(.new-table) > .ui-dialog { box-sizing: border-box; max-width: calc(100vw - 4px); }
+}
+/* the handle of a slider is seen on its bar */
+body .ui-slider .ui-slider-handle { border-color: #dddddd; }

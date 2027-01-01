@@ -10,6 +10,8 @@ import java.util.List;
 public interface SwccgFormat {
     boolean hasDownloadBattlegroundRule();
     boolean hasLoreHeroicRule();
+    /** Whether packhunters attack as one pack: Advanced Rulebook 1.7.1 and 2.0 only, no longer in the 2023 edition. */
+    boolean hasPackRule();
     boolean hasJpSealedRule();
     boolean isPlaytesting();
     String getName();
@@ -41,8 +43,11 @@ public interface SwccgFormat {
     /** The code of the format this one is based on; differs from {@link #getCode()} only when a deck size was chosen. */
     default String getBaseCode() { return getCode(); }
 
-    /** Whether the deck size was chosen at setup instead of being the format's own (swccg-guild/work#90). */
+    /** Whether the deck size was chosen at setup instead of being the format's own (ticket 90). */
     default boolean isDeckSizeChosen() { return false; }
+
+    /** The smallest deck size that may be chosen at setup (#80). */
+    default int getMinDeckSizeOption() { return DeckSize.MIN_SUPPORTED; }
 
     /** The largest deck size a table, league or tournament may choose in this format (#120; Anything Goes allows more). */
     default int getMaxDeckSizeOption() { return DeckSize.MAX_SUPPORTED; }

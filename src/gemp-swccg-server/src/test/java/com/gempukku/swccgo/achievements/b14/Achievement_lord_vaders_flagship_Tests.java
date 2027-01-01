@@ -65,7 +65,7 @@ public class Achievement_lord_vaders_flagship_Tests {
         assertEquals("Lord Vader's Flagship", row.name());
         assertEquals("You deploy Flagship Operations on Executor.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

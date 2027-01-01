@@ -56,6 +56,7 @@ public class Card_1112_042_Tests {
             add(CardType.EFFECT);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
@@ -112,7 +113,6 @@ public class Card_1112_042_Tests {
         var effect = scn.GetDSCard("try");
         var room = scn.GetDSCard("room");
         var revolution = scn.GetLSCard("revolution");
-        var market = scn.GetDSStartingLocation();
 
         scn.StartGame();
         scn.MoveLocationToTable(room);
@@ -121,7 +121,7 @@ public class Card_1112_042_Tests {
         scn.SkipToLSTurn(com.gempukku.swccgo.common.Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(revolution));
         scn.LSPlayCard(revolution);
-        scn.LSChooseCard(market);
+        scn.LSChooseCard(room); // "canceled here"
         scn.PassAllResponses();
         assertTrue(revolution.getZone() == com.gempukku.swccgo.common.Zone.LOST_PILE
                 || revolution.getZone() == com.gempukku.swccgo.common.Zone.TOP_OF_LOST_PILE);
@@ -133,11 +133,10 @@ public class Card_1112_042_Tests {
         var effect = scn.GetDSCard("try");
         var room = scn.GetDSCard("room");
         var revolution = scn.GetLSCard("revolution");
-        var market = scn.GetDSStartingLocation();
 
         scn.StartGame();
         scn.MoveLocationToTable(room);
-        scn.AttachCardsTo(market, revolution);
+        scn.AttachCardsTo(room, revolution); // "canceled here"
         scn.MoveCardsToDSHand(effect);
         scn.SkipToDSTurn(com.gempukku.swccgo.common.Phase.DEPLOY);
         scn.DSPlayCard(effect);
@@ -296,5 +295,30 @@ public class Card_1112_042_Tests {
                 StartingSetup.NoDSShields,
                 VirtualTableScenario.Open
         );
+    }
+
+    @Test
+    public void ThereIsNoTryTakesOnlyOneCardIntoHandEachControlPhase() {
+        var scn = GetPlayScenario();
+        var effect = scn.GetDSCard("try");
+        var room = scn.GetDSCard("room");
+        var blown = scn.GetDSCard("blown");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(room);
+        scn.AttachCardsTo(room, effect);
+        scn.SkipToDSTurn(com.gempukku.swccgo.common.Phase.CONTROL);
+        scn.EnsureDSForcePile(4);
+        scn.MoveCardsToTopOfDSReserveDeck(blown);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertTrue(scn.DSCardActionAvailable(effect, "Take Laser Gate"));
+        scn.DSUseCardAction(effect, "Take Laser Gate");
+        scn.PassCardAndForceUseResponses();
+        scn.DSChooseCard(blown);
+        scn.PassAllResponses();
+        assertEquals(com.gempukku.swccgo.common.Zone.HAND, blown.getZone());
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(effect, "Take Laser Gate"));
     }
 }

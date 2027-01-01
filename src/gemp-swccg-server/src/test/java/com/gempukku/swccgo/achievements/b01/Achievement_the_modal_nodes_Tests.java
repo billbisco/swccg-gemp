@@ -49,7 +49,7 @@ public class Achievement_the_modal_nodes_Tests {
         assertEquals("The Modal Nodes", row.name());
         assertEquals("Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

@@ -38,7 +38,7 @@ public class Card225_018 extends AbstractImperial {
     public Card225_018() {
         super(Side.DARK, 2, 2, 3, 2, 4, Title.DS_61_3, Uniqueness.UNIQUE, ExpansionSet.SET_25, Rarity.V);
         setLore("Pilot DS-61-3. Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'");
-        setGameText("[Pilot] 3. While piloting a dreadnaught or starfighter, draws one battle destiny if unable to otherwise and opponent's immunity to attrition here is limited to < 7 (< 5 if piloting Black 3 or with Vader). Your non-[Coruscant] interrupts with 'Back' in the title are destiny +2.");
+        setGameText("[Pilot] 3. While piloting a dreadnaught or starfighter, draws one battle destiny if unable to otherwise and opponent's immunity to attrition here is limited to < 7 (< 5 if piloting Black 3 or with Vader). Your non-[Coruscant] Interrupts with 'back' in title are destiny +2.");
         addPersona(Persona.DS_61_3);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_25);
         addKeyword(Keyword.BLACK_SQUADRON);
@@ -53,7 +53,7 @@ public class Card225_018 extends AbstractImperial {
         Condition pilotingBlack3 = new PilotingCondition(self, Filters.Black_3);
         Condition withVader = new WithCondition(self, Filters.Vader);
         Condition pilotingBlack3OrWithVader = new OrCondition(pilotingBlack3, withVader);
-        Filter yourBackInterrupts = Filters.and(Filters.your(self), Filters.not(Icon.CORUSCANT), Filters.titleContains("Back"));
+        Filter yourBackInterrupts = Filters.and(Filters.your(self), Filters.Interrupt, Filters.not(Icon.CORUSCANT), Filters.titleContains("back"));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));

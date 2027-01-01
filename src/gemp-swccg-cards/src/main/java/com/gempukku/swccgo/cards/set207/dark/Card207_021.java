@@ -42,8 +42,8 @@ public class Card207_021 extends AbstractImperial {
     public Card207_021() {
         super(Side.DARK, 1, 4, 4, 4, 7, Title.Thrawn, Uniqueness.UNIQUE, ExpansionSet.SET_7, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The last remaining Grand Admiral. Found legendary Katana fleet of missing dreadnaughts. Military genius. Master of unorthodox tactics. Passionate collector of art. Leader.");
-        setGameText("[Pilot] 3. if a Rebel just moved from here, your Imperials present may follow that character (using landspeed). " +
+        setLore("The last remaining Grand Admiral. Found legendary Katana fleet of missing Dreadnaughts. Military genius. Master of unorthodox tactics. Passionate collector of art. Leader.");
+        setGameText("[Pilot] 3. If a Rebel just moved from here, your Imperials present may follow that character (using landspeed). " +
                     "While at a battleground site, functions as a general and game text of Admiral's Orders is canceled.");
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_7);
         addPersona(Persona.THRAWN);

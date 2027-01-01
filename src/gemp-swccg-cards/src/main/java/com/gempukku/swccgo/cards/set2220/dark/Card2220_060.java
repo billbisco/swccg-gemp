@@ -58,7 +58,9 @@ public class Card2220_060 extends AbstractUsedOrLostInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             Filter escortingCaptive = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.any));
-                            Filter escortingHan = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.Han));
+                            // only the two additional moves are for free, not the regular move
+                            Filter escortingHan = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.Han),
+                                    Filters.not(Filters.hasNotPerformedRegularMove));
                             action.appendEffect(
                                     new AddUntilEndOfTurnModifierEffect(action,
                                             new MayMakeAdditionalMovesModifier(self, escortingCaptive, 2),
@@ -66,7 +68,7 @@ public class Card2220_060 extends AbstractUsedOrLostInterrupt {
                             action.appendEffect(
                                     new AddUntilEndOfTurnModifierEffect(action,
                                             new MovesForFreeModifier(self, escortingHan),
-                                            "Moves for free if escorting Han"));
+                                            "Additional moves are for free if escorting Han"));
                         }
                     }
             );

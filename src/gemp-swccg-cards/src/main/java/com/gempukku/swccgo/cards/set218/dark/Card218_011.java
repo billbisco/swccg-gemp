@@ -67,18 +67,18 @@ public class Card218_011 extends AbstractLostInterrupt {
 
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.canSpot(game, self, Filters.Revenge_Of_The_Sith)
-                && GameConditions.canTarget(game, self, Filters.and(Filters.Sith_Apprentice, Filters.at(Filters.and(Icon.EPISODE_I, Filters.site)), Filters.canBeRelocatedToLocation(Filters.any, true, 2)))
+                && GameConditions.canTarget(game, self, Filters.and(Filters.your(self), Filters.Sith_Apprentice, Filters.at(Filters.and(Icon.EPISODE_I, Filters.site)), Filters.canBeRelocatedToLocation(Filters.site, false, 2)))
                 && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 2)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Relocate apprentice to another site");
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Choose apprentice", Filters.and(Filters.Sith_Apprentice, Filters.at(Filters.and(Icon.EPISODE_I, Filters.site)), Filters.canBeRelocatedToLocation(Filters.any, true, 2))) {
+                    new TargetCardOnTableEffect(action, playerId, "Choose apprentice", Filters.and(Filters.your(self), Filters.Sith_Apprentice, Filters.at(Filters.and(Icon.EPISODE_I, Filters.site)), Filters.canBeRelocatedToLocation(Filters.site, false, 2))) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, final PhysicalCard characterToRelocate) {
                             action.appendTargeting(
-                                    new TargetCardOnTableEffect(action, playerId, "Choose site to relocate " + GameUtils.getCardLink(characterToRelocate) + " to", Filters.locationCanBeRelocatedTo(characterToRelocate, true, 2)) {
+                                    new TargetCardOnTableEffect(action, playerId, "Choose site to relocate " + GameUtils.getCardLink(characterToRelocate) + " to", Filters.and(Filters.site, Filters.locationCanBeRelocatedTo(characterToRelocate, false, 2))) {
                                         @Override
                                         protected void cardTargeted(final int targetGroupId2, final PhysicalCard siteSelected) {
                                             action.addAnimationGroup(characterToRelocate);

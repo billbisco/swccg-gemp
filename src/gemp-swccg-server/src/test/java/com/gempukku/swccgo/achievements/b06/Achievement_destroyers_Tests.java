@@ -40,7 +40,7 @@ public class Achievement_destroyers_Tests {
         assertEquals("Destroyers!", row.name());
         assertEquals("You have 3 or more destroyer droids in one battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

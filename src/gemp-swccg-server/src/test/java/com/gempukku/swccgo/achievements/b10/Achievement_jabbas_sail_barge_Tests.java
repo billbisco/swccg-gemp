@@ -41,7 +41,7 @@ public class Achievement_jabbas_sail_barge_Tests {
         assertEquals("Jabba's Sail Barge", row.name());
         assertEquals("You have 5 or more characters aboard your Jabba's Sail Barge (its Passenger Deck counts).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

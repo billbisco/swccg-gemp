@@ -18,7 +18,7 @@ import java.util.List;
  * Set: Jabba's Palace
  * Type: Weapon
  * Title: Dengar's Modified Riot Gun
- * Text state: o (as printed, May 1998; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 29 April 1998; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Dengar's Modified Riot Gun]] and its Decipher archive scan (JP-D-dengarsmodifiedriotgun-decipher-archive.gif); superseded by
  * the Decipher Glossary Version 2.0 errata (November 1998).
@@ -29,8 +29,8 @@ public class Card6_175o extends Card6_175 {
         super();
         setGameText("Use 2 Force to deploy on Dengar, 5 on any other bounty hunter. May target a non-droid character using 3 Force. Draw destiny. Character immediately captured if destiny +3 > ability.");
         setTextState(new TextState("6_175", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

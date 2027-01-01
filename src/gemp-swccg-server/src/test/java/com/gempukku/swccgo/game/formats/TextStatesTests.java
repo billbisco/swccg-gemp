@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.collection.TextStateCardPool;
 import com.gempukku.swccgo.common.TextState;
@@ -11,6 +12,7 @@ import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.util.Map;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -41,7 +44,21 @@ public class TextStatesTests {
      * ai-team-skills RULINGS.md "printed-text readings" 6; SWCCG 2023 Advanced Rulebook Appendix A). The only text
      * states whose uniqueness differs from the bare card. Tests: UniquenessErrataTextStatesTests.
      */
-    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o");
+    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o", "54_123", "7_68o", "7_236o");
+    /** The Reflections Gold original printed without the dots of the remastered card (ReflectionsGoldOriginalsTests). */
+    private static final String REFLECTIONS_GOLD_NON_UNIQUE = "15_82o";
+
+    /**
+     * Printed text states of a card whose errata changed its type (one lineage, so still the same card):
+     * Working Much More Closely was a Lost Interrupt until its errata of 29 December 2024 made it an Effect.
+     */
+    public static final Set<String> PRINTED_WITH_ANOTHER_CARD_TYPE = Set.of("213_22o", "1109_15o" /* no Republic icon on the 2005 slip */);
+
+    /** Text states printed with another uniqueness than the current card (StatVersionsTests); the title is still the same. */
+    public static final Map<String, Uniqueness> PRINTED_WITH_ANOTHER_UNIQUENESS = Map.of(
+            "1_112o", Uniqueness.UNRESTRICTED, "1_255o", Uniqueness.UNRESTRICTED, "209_19o", Uniqueness.UNIQUE,
+            "223_20o", Uniqueness.UNIQUE, "224_21o", Uniqueness.UNIQUE, "225_59o", Uniqueness.UNIQUE,
+            "7_216o", Uniqueness.UNRESTRICTED, "2_66o", Uniqueness.UNIQUE, "2_149o", Uniqueness.UNIQUE);
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
@@ -90,7 +107,7 @@ public class TextStatesTests {
         // Blue Milk has no text states: these ids used to throw NumberFormatException in the loader
         assertNull(library.getSwccgoCardBlueprint("2_46o"));
         assertNull(library.getSwccgoCardBlueprint("2_46d"));
-        assertNull(library.getSwccgoCardBlueprint("15_2o"));
+        assertNull(library.getSwccgoCardBlueprint("15_2d"));
     }
 
     @Test
@@ -99,6 +116,12 @@ public class TextStatesTests {
         assertTrue(ids.toString(), ids.containsAll(List.of("2_45o", "2_45d")));
         for (String id : ids) {
             SwccgCardBlueprint state = library.getSwccgoCardBlueprint(id);
+            if (isAlias(id)) {
+                // An alias line in blueprintMapping.txt: the bare card's own class, listed for its own picture
+                assertEquals(id, TextState.currentIdOf(id), library.getBaseBlueprintId(id));
+                assertEquals(id, library.getSwccgoCardBlueprint(library.getBaseBlueprintId(id)).getClass(), state.getClass());
+                continue;
+            }
             TextState info = state.getTextState();
             assertNotNull(id + " has no setTextState", info);
             assertEquals(id, TextState.currentIdOf(id), info.currentId());
@@ -107,16 +130,25 @@ public class TextStatesTests {
             assertNull(current.getTextState());
             assertEquals(id, current.getTitle(), state.getTitle());
             assertEquals(id, current.getTitles(), state.getTitles());
-            if (PRINTED_NON_UNIQUE_BY_ERRATA.contains(id)) {
+            if (PRINTED_NON_UNIQUE_BY_ERRATA.contains(id) || id.equals(REFLECTIONS_GOLD_NON_UNIQUE)) {
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNIQUE, current.getUniqueness());
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNRESTRICTED, state.getUniqueness());
+            }
+            else if (PRINTED_WITH_ANOTHER_UNIQUENESS.containsKey(id)) {
+                assertNotEquals(id, current.getUniqueness(), state.getUniqueness());
+                assertEquals(id, PRINTED_WITH_ANOTHER_UNIQUENESS.get(id), state.getUniqueness());
             }
             else {
                 assertEquals(id, current.getUniqueness(), state.getUniqueness());
             }
             assertEquals(id, current.getSide(), state.getSide());
-            assertEquals(id, current.getCardCategory(), state.getCardCategory());
-            assertEquals(id, current.getCardTypes(), state.getCardTypes());
+            if (PRINTED_WITH_ANOTHER_CARD_TYPE.contains(id)) {
+                assertFalse(id, current.getCardTypes().equals(state.getCardTypes()));
+            }
+            else {
+                assertEquals(id, current.getCardCategory(), state.getCardCategory());
+                assertEquals(id, current.getCardTypes(), state.getCardTypes());
+            }
             assertEquals(id, current.getExpansionSet(), state.getExpansionSet());
             assertEquals(id, current.getRarity(), state.getRarity());
             assertEquals(id, current.getPersonas(), state.getPersonas());
@@ -124,6 +156,13 @@ public class TextStatesTests {
             assertTrue(id, com.gempukku.swccgo.logic.GameUtils.getFullName(state).endsWith(" [" + info.label() + "]"));
         }
     }
+
+    private static boolean isAlias(String id) {
+        return !library.getBaseBlueprintId(id).equals(id);
+    }
+
+    /** White-border reprints with a class of their own: no state letter (WhiteBorderReprintsTests). */
+    private static final Pattern WHITE_BORDER_CLASS = Pattern.compile("^Card(5[1-4]|6[1-3]|71)_(\\d+)\\.java$");
 
     @Test
     public void EveryTextStateClassIsListedForTheCardPool() throws IOException {
@@ -133,12 +172,16 @@ public class TextStatesTests {
         try (Stream<Path> files = Files.walk(cards)) {
             files.forEach(p -> {
                 Matcher m = className.matcher(p.getFileName().toString());
+                if (WHITE_BORDER_CLASS.matcher(p.getFileName().toString()).matches())
+                    classIds.add(p.getFileName().toString().replaceAll("^Card(\\d+)_0*(\\d+)\\.java$", "$1_$2"));
                 if (m.matches())
                     classIds.add(m.group(1) + "_" + Integer.parseInt(m.group(2)) + m.group(3));
             });
         }
         assertTrue(classIds.toString(), classIds.containsAll(List.of("2_45o", "2_45d")));
-        assertEquals(classIds, new TreeSet<>(TextStateCardPool.listedIds()));
+        Set<String> listedClasses = new TreeSet<>(TextStateCardPool.listedIds());
+        listedClasses.removeIf(TextStatesTests::isAlias);
+        assertEquals(classIds, listedClasses);
     }
 
     @Test
@@ -240,6 +283,37 @@ public class TextStatesTests {
                 assertTrue(expected.getMessage(), expected.getMessage().contains("more than one copy of an restricted card"));
             }
         }
+    }
+
+    @Test
+    public void AWhiteBorderReprintCountsAsTheBlackBorderCard() throws DeckInvalidException {
+        assertEquals("2_80", textStateFormat(null, null).sameCardBlueprintId("52_80"));
+        assertEquals("2_80", textStateFormat(null, null).sameCardBlueprintId("52_80*"));
+        var restricted = textStateFormat("2_80", null);
+        restricted.validateDeck(deck("52_80"));
+        for (String other : new String[]{"2_80", "2_80o", "52_80"}) {
+            try {
+                restricted.validateDeck(deck("52_80", other));
+                fail("Two copies of a restricted card: 52_80," + other);
+            } catch (DeckInvalidException expected) {
+                assertTrue(expected.getMessage(), expected.getMessage().contains("more than one copy of an restricted card"));
+            }
+        }
+        try {
+            textStateFormat(null, "2_80").validateCard("52_80", false);
+            fail("52_80 must be banned with 2_80");
+        } catch (DeckInvalidException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("banned card"));
+        }
+    }
+
+    @Test
+    public void WhiteBorderReprintsAreInTheDeckBuilderForAnythingGoesOnly() {
+        assertEquals(60, collections.getDefaultCollection(false).getItemCount("52_80"));
+        var all = collections.getDefaultCollection(false).getAll().values();
+        for (String filter : new String[]{"format:anything_goes", "set:" + SortAndFilterCards.TEXT_STATES_SET_FILTER})
+            assertTrue(filter, new SortAndFilterCards().process(filter, all, library, formats, Collections.emptyMap()).stream().anyMatch(item -> item.getBlueprintId().equals("52_80")));
+        assertFalse(new SortAndFilterCards().process("format:open", all, library, formats, Collections.emptyMap()).stream().anyMatch(item -> item.getBlueprintId().equals("52_80")));
     }
 
     @Test

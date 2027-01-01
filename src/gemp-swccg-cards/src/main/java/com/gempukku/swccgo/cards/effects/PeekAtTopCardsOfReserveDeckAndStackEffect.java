@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -60,6 +61,9 @@ public class PeekAtTopCardsOfReserveDeckAndStackEffect extends AbstractSubAction
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
+                        if (LegacyPeekProhibited.check(game, _playerId))
+                            return;
+
                         List<PhysicalCard> deck = gameState.getCardPile(_cardPileOwner, _cardPile);
                         int count = Math.min(deck.size(), _count);
                         final List<PhysicalCard> topCards = new LinkedList<PhysicalCard>(deck.subList(0, count));

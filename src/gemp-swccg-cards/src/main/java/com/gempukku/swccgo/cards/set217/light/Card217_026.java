@@ -18,6 +18,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
+import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
@@ -76,13 +77,16 @@ public class Card217_026 extends AbstractRepublic {
 
             Collection<PhysicalCard> possibleSites = new HashSet<>();
             for (PhysicalCard card : Filters.filterActive(game, self, aboardFilter)) {
-                possibleSites.addAll(Filters.filterTopLocationsOnTable(game, Filters.and(destinationFilter, Filters.locationCanBeRelocatedTo(card, 0))));
+                possibleSites.addAll(Filters.filterTopLocationsOnTable(game, Filters.and(destinationFilter, Filters.locationCanBeRelocatedTo(card, false, false, false, 0, false, true))));
             }
 
             if (!possibleSites.isEmpty()) {
 
-                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Relocate characters");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerGameEffect(action));
 
                 action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Choose site where characters will be relocated", Filters.in(possibleSites)) {
                     @Override
@@ -91,7 +95,7 @@ public class Card217_026 extends AbstractRepublic {
                             @Override
                             protected void performActionResults(Action targetingAction) {
                                 PhysicalCard destination = action.getPrimaryTargetCard(targetGroupId);
-                                Collection<PhysicalCard> toRelocate = Filters.filterActive(game, self, Filters.and(aboardFilter, Filters.canBeRelocatedToLocation(destination, 0)));
+                                Collection<PhysicalCard> toRelocate = Filters.filterActive(game, self, Filters.and(aboardFilter, Filters.canBeRelocatedToLocation(destination, false, false, false, 0, false, true)));
                                 action.appendEffect(new RelocateBetweenLocationsEffect(action, toRelocate, destination));
                             }
                         });

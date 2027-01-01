@@ -299,18 +299,20 @@ public interface Weapons extends BaseQuery, Icons {
             }
         }
 
+        // Check if firing at this target has its own cost
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST, weapon)) {
+            if (modifier.isAffectedTarget(gameState, query(), weapon)
+                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
+                result = modifier.getValue(gameState, query(), cardFiringWeapon);
+            }
+        }
+
         // Check if fire weapon cost is changed
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_COST, weapon)) {
             result += modifier.getValue(gameState, query(), weapon);
         }
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_BY_COST, cardFiringWeapon)) {
             if (modifier.isAffectedTarget(gameState, query(), weapon)) {
-                result += modifier.getValue(gameState, query(), cardFiringWeapon);
-            }
-        }
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST, weapon)) {
-            if (modifier.isAffectedTarget(gameState, query(), weapon)
-                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
                 result += modifier.getValue(gameState, query(), cardFiringWeapon);
             }
         }
@@ -343,16 +345,18 @@ public interface Weapons extends BaseQuery, Icons {
             }
         }
 
+        // Check if firing at this target has its own cost
+        for (Modifier modifier : getModifiers(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST)) {
+            if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)
+                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
+                result = modifier.getValue(gameState, query(), cardFiringWeapon);
+            }
+        }
+
         // Check if fire weapon cost is changed
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_BY_COST, cardFiringWeapon)) {
             if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)) {
                 result += modifier.getValue(gameState, query(), permanentWeapon);
-            }
-        }
-        for (Modifier modifier : getModifiers(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST)) {
-            if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)
-                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
-                result += modifier.getValue(gameState, query(), cardFiringWeapon);
             }
         }
 
@@ -413,7 +417,18 @@ public interface Weapons extends BaseQuery, Icons {
      * @return true or false
      */
     default boolean mayFireArtilleryWeaponWithoutWarriorPresent(GameState gameState, PhysicalCard artilleryWeapon) {
-        return (!getModifiersAffectingCard(gameState, ModifierType.MAY_FIRE_ARTILLERY_WEAPON_WITHOUT_WARRIOR_PRESENT, artilleryWeapon).isEmpty());
+        return (!getModifiersAffectingCard(gameState, ModifierType.MAY_FIRE_ARTILLERY_WEAPON_WITHOUT_WARRIOR_PRESENT, artilleryWeapon).isEmpty())
+                || artilleryWeaponMayFireByItself(gameState, artilleryWeapon);
+    }
+
+    /**
+     * Determines if the specified artillery weapon may fire even if no character is able to fire it.
+     * @param gameState the game state
+     * @param artilleryWeapon the artillery weapon
+     * @return true or false
+     */
+    default boolean artilleryWeaponMayFireByItself(GameState gameState, PhysicalCard artilleryWeapon) {
+        return !getModifiersAffectingCard(gameState, ModifierType.ARTILLERY_WEAPON_MAY_FIRE_BY_ITSELF, artilleryWeapon).isEmpty();
     }
 
     /**

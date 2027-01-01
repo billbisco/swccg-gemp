@@ -59,7 +59,7 @@ public class Card209_048 extends AbstractUsedInterrupt {
         super(Side.DARK, 4, "Lana Dobreed & Sacrifice", Uniqueness.UNIQUE, ExpansionSet.SET_9, Rarity.V);
         addComboCardTitles(Title.Lana_Dobreed, Title.Sacrifice);
         setGameText("If your character is about to be hit, use 1 Force (free if by a [Permanent Weapon] weapon); for remainder of turn, its forfeit may not be reduced and it may not be used to satisfy attrition. OR Cancel Disarmed. [Immune to Sense.] OR Cancel a 'react.' OR During your move phase, target any or all of your characters at one site to 'transport' (relocate) to an exterior or battleground site. Draw destiny. Use that much Force to 'transport,' or place Interrupt in Lost Pile.");
-        addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_9);
+        addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.VIRTUAL_SET_9);
     }
 
     @Override
@@ -289,8 +289,7 @@ public class Card209_048 extends AbstractUsedInterrupt {
             if (GameConditions.canTarget(game, self, cardAboutToBeHit)) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
 
-                action.setText("Prevent forfeit from being reduced and being used to satisfy attrition");
-                action.setImmuneTo(Title.Sense);
+                action.setText(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced and being used to satisfy attrition" : "Prevent forfeit from being reduced");
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose target", cardAboutToBeHit) {
                             @Override
@@ -301,7 +300,7 @@ public class Card209_048 extends AbstractUsedInterrupt {
                                         new UseForceEffect(action, playerId, TriggerConditions.isAboutToBeHitBy(game, effectResult, yourCharacter, Filters.character_with_permanent_character_weapon) ? 0 : 1));
 
                                 // Allow response(s)
-                                action.allowResponses("Prevent forfeit from being reduced and being used to satisfy attrition",
+                                action.allowResponses(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced and being used to satisfy attrition" : "Prevent forfeit from being reduced",
                                         new RespondablePlayCardEffect(action) {
                                             @Override
                                             protected void performActionResults(Action targetingAction) {
@@ -312,10 +311,12 @@ public class Card209_048 extends AbstractUsedInterrupt {
                                                         new AddUntilEndOfTurnModifierEffect(action,
                                                                 new MayNotHaveForfeitValueReducedModifier(self, finalTarget),
                                                                 "Makes " + GameUtils.getCardLink(finalTarget) + "'s forfeit not be able to be reduced"));
-                                                action.appendEffect(
-                                                        new AddUntilEndOfTurnModifierEffect(action,
-                                                                new MayNotBeUsedToSatisfyAttritionModifier(self, finalTarget),
-                                                                GameUtils.getCardLink(finalTarget) + " may not be used to satisfy attrition"));
+                                                if (preventsUseToSatisfyAttrition()) {
+                                                    action.appendEffect(
+                                                            new AddUntilEndOfTurnModifierEffect(action,
+                                                                    new MayNotBeUsedToSatisfyAttritionModifier(self, finalTarget),
+                                                                    GameUtils.getCardLink(finalTarget) + " may not be used to satisfy attrition"));
+                                                }
                                             }
                                         }
                                 );
@@ -331,5 +332,10 @@ public class Card209_048 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /** False for the text state (209_48o) that only keeps the character's forfeit from being reduced. */
+    protected boolean preventsUseToSatisfyAttrition() {
+        return true;
     }
 }

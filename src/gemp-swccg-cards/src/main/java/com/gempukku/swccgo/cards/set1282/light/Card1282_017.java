@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyCancelActions;
 import com.gempukku.swccgo.cards.LegacyIKnowThatLaugh;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -38,6 +39,7 @@ public class Card1282_017 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Accountant. Descended from a species of cliff boring worms. Reluctant assistant to Mosep. Purposefully mismanages funds to obstruct Jabba's nefarious activities.");
         setGameText("May lose 2 Force to cancel Cold Feet if targeting Bo Shuda. While four or more cards are stacked on I Know That Laugh and/or your Objective, your Force drain bonuses may not be canceled. If you just Force drained with an alien, may activate 1 Force.");
+        addIcon(Icon.JABBAS_PALACE);
         addKeywords(Keyword.ACCOUNTANT);
     }
 

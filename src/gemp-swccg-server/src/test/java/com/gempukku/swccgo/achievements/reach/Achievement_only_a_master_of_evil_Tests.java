@@ -31,7 +31,7 @@ public class Achievement_only_a_master_of_evil_Tests {
         assertEquals("Only A Master Of Evil", row.name());
         assertEquals("Your Obi-Wan wins a duel.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

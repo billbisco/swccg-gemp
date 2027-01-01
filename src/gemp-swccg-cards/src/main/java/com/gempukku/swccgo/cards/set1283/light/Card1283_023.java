@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.effects.MoveAsReactEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -40,13 +41,14 @@ public class Card1283_023 extends AbstractLostInterrupt {
         setVirtualSuffix(true);
         setLore("Wookiees are known to be creatures of great emotion and are very protective of family and friends. Chewbacca has come to treat Luke as a member of his own family.");
         setGameText("Use 2 Force to move one of your characters as a 'react' to a battle opponent just initiated. OR If Luke (or a Jedi) and your alien are in battle together, add one battle destiny. OR Once per game, activate X Force, where X = number of your aliens on table.");
+        addIcon(Icon.HOTH);
     }
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 2)) {
             Filter characterFilter = Filters.and(Filters.your(self), Filters.character, Filters.canMoveAsReactAsActionFromOtherCard(self, true, 0, false));
             if (GameConditions.canTarget(game, self, characterFilter)) {
@@ -126,7 +128,7 @@ public class Card1283_023 extends AbstractLostInterrupt {
         if (!GameConditions.isDuringBattle(game)) {
             return false;
         }
-        Filter lukeOrJedi = Filters.and(Filters.your(self), Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
+        Filter lukeOrJedi = Filters.and(Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
         for (PhysicalCard card : Filters.filterActive(game, self, lukeOrJedi)) {
             if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.alien, Filters.participatingInBattle, Filters.not(card)))) {
                 return true;

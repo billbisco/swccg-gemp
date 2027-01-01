@@ -113,7 +113,7 @@ public class Card218_016 extends AbstractLostOrStartingInterrupt {
 
                         // Perform result(s)
                         action.appendEffect(
-                                new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.mobile_site, Filters.iconCount(Icon.LIGHT_FORCE, 1), Filters.has_Scomp_link, Filters.in(locationsToDeployFromReserveDeck)), true, false));
+                                new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.mobile_site, Filters.forceIconCount(self, Icon.LIGHT_FORCE, 1), Filters.has_Scomp_link, Filters.in(locationsToDeployFromReserveDeck)), true, false));
                         action.appendEffect(
                                 new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.deploysForFree, Filters.always_immune_to_Alter), 2, 2, true, false));
                         action.appendEffect(

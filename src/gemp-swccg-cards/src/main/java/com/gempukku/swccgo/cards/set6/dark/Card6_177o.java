@@ -18,7 +18,7 @@ import java.util.List;
  * Set: Jabba's Palace
  * Type: Weapon
  * Title: Gamorrean Ax
- * Text state: o (as printed, May 1998; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 29 April 1998; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Gamorrean Ax]] and its Decipher archive scan (JabbasPalace-D-gamorreanax-decipher-archive.gif); superseded by
  * the Decipher Glossary Version 2.0 errata (November 1998).
@@ -29,8 +29,8 @@ public class Card6_177o extends Card6_177 {
         super();
         setGameText("Use 1 Force to deploy on any Gamorrean. Adds 1 to power. When present at a site, Gamorrean draws one battle destiny if not able to otherwise. May target for free. Draw destiny. Character hit if destiny > ability.");
         setTextState(new TextState("6_177", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

@@ -39,7 +39,7 @@ public class Card1_101 extends AbstractLostInterrupt {
     public Card1_101() {
         super(Side.LIGHT, 2, "On The Edge", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Luke and Leia nearly fell over the retracted bridge across the Death Star's central core while trying to elude stormtroopers. They were soon trapped on the precipice.");
-        setGameText("Use 1 Force and target one Rebel (on table) of ability > 2. Choose a number from 1 to 6. You may retrieve that amount from your Lost Pile if you now draw destiny > chosen number. If you fail, Rebel is lost.");
+        setGameText("Use 1 Force and target one Rebel (on table) of ability > 2. Choose a number from 1 to 6. You may retrieve that amount from your Lost Pile if you now draw one destiny > chosen number. If you fail, Rebel is lost.");
     }
 
     @Override

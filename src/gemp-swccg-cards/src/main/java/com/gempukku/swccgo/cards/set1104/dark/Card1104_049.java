@@ -104,8 +104,23 @@ public class Card1104_049 extends AbstractUsedInterrupt {
             );
             actions.add(action);
         }
+        // Check condition(s)
+        if (TriggerConditions.isAboutToPlaceRandomCardsFromOpponentsHandOnUsedPile(game, effect, game.getOpponent(playerId), Filters.not(Filters.Grimtaash))) {
+
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Cancel random removal from hand");
+            // Allow response(s)
+            action.allowResponses("Cancel opponent's attempt to randomly remove cards from hand",
+                    new RespondablePlayCardEffect(action) {
+                        @Override
+                        protected void performActionResults(Action targetingAction) {
+                            // Perform result(s)
+                            effect.cancel(self);
+                        }
+                    }
+            );
+            actions.add(action);
+        }
         return actions;
     }
-
-    //TODO Cancel opponent's attempt to randomly remove one or more cards from your hand (except with Grimtaash).
 }

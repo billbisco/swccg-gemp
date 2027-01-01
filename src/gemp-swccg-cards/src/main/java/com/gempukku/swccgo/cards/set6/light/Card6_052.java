@@ -46,7 +46,7 @@ public class Card6_052 extends AbstractImmediateEffect {
     public Card6_052() {
         super(Side.LIGHT, 4, PlayCardZoneOption.ATTACHED, Title.A_Gift, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("'As a token of my good will, I present to you a gift: these two droids. Both are hardworking and will serve you well.'");
-        setGameText("If you just moved a droid to Audience Chamber, deploy on the droid. Droid is an Undercover spy. Wherever opponent has an alien, opponent's battle destiny draws are -2 and Force drains are -1. Immediate Effect canceled if droid leaves Tatooine. (Immune to Control.)");
+        setGameText("If you just moved a droid to Audience Chamber, deploy on that droid. Droid is an Undercover spy. Wherever opponent has an alien, opponent's battle destiny draws are -2 and Force drains are -1. Immediate Effect canceled if droid leaves Tatooine. (Immune to Control.)");
         addIcons(Icon.JABBAS_PALACE);
         addImmuneToCardTitle(Title.Control);
     }

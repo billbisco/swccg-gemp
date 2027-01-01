@@ -23,11 +23,6 @@ assert.ok(PlayNow.errorText(503, "busy", null).indexOf("in use") > 0);
 assert.ok(PlayNow.errorText(503, "disabled", null).indexOf("not available") > 0);
 assert.ok(PlayNow.errorText(429, "rate_limited", null).indexOf("wait") > 0);
 
-//test4: the end of the game is spotted from the engine's message.
-assert.ok(PlayNow.isGameOverMessage("Light Side is the winner due to: Opponent conceded"));
-assert.ok(!PlayNow.isGameOverMessage("Light Side deploys Luke"));
-assert.ok(!PlayNow.isGameOverMessage(null));
-
 console.log("playNow ok");
 
 //test5: unfinished games are described for the Resume list.
@@ -35,3 +30,8 @@ assert.strictEqual(PlayNow.describeGame({side: "dark", bot: "yoda", saved: true,
 assert.strictEqual(PlayNow.describeGame({side: "light", bot: "ozzel", saved: false}), "Light Side vs OzzelBot (in progress)");
 assert.strictEqual(PlayNow.describeGame({side: "light", bot: "ozzel", saved: true, turn: 0}), "Light Side vs OzzelBot");
 console.log("playNow resume ok");
+
+//test6: "Create an account" goes straight to the sign-in page; the Test server has none.
+assert.strictEqual(PlayNow.accountUrl(), "index.html");
+PlayNow.SERVER = "/play/gemp-swccg-server";
+assert.strictEqual(PlayNow.accountUrl(), "https://swccg.com/login/signup");

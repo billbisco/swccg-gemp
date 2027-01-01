@@ -49,7 +49,8 @@ public class Card222_024 extends AbstractLostOrStartingInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.LONE_ROGUE__UPLOAD_DACK_OR_WES;
 
         // Check condition(s)
-        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.Objective))
+                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.LOST);
             action.setText("Take card into hand from Reserve Deck");

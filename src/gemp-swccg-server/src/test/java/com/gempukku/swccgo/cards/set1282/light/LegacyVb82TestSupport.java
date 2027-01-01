@@ -5,12 +5,12 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 /**
  * Test helpers shared by the Virtual Block 8.2 Light tests.
  */
-final class LegacyVb82TestSupport {
+public final class LegacyVb82TestSupport {
     private LegacyVb82TestSupport() {
     }
 
     /** Passes responses (either player) until the Light Side player is offered the card action, or nothing is pending. */
-    static boolean passUntilLSCardAction(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
+    public static boolean passUntilLSCardAction(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
         for (int i = 0; i < 20; i++) {
             if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().contains("action") && scn.LSCardActionAvailable(card, text)) {
                 return true;
@@ -32,7 +32,7 @@ final class LegacyVb82TestSupport {
     }
 
     /** Pays the Light Side player's pending Force loss from Reserve Deck, one Force at a time. */
-    static void lsPayForceLoss(VirtualTableScenario scn) {
+    public static void lsPayForceLoss(VirtualTableScenario scn) {
         for (int i = 0; i < 10; i++) {
             if (scn.AwaitingLSForceLossPayment()) {
                 scn.LSPayForceLossFromReserveDeck();

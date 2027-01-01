@@ -15,10 +15,10 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.MayNotMoveUntilEndOfTurnEffect;
+import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -41,10 +41,10 @@ public class Card4_057 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.starfighter, Filters.participatingInBattle);
+        Filter filter = Filters.and(getStarfighterFilter(self), Filters.participatingInBattle);
 
         // Check condition(s)
-        if (GameConditions.isDuringBattleAt(game, Filters.or(Filters.system, Filters.sector))
+        if (GameConditions.isDuringBattleAt(game, getLocationTypeFilter())
                 && GameConditions.canTarget(game, self, filter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -73,9 +73,7 @@ public class Card4_057 extends AbstractLostInterrupt {
                                                             "Makes " + GameUtils.getCardLink(finalTarget) + " immune to attrition"));
                                             if (Filters.hasPiloting(self, Filters.Corellian).accepts(game, finalTarget)) {
                                                 action.appendEffect(
-                                                        new AddUntilEndOfTurnModifierEffect(action,
-                                                                new PowerModifier(self, finalTarget, 2),
-                                                                "Makes " + GameUtils.getCardLink(finalTarget) + " power +2"));
+                                                        new ModifyPowerUntilEndOfTurnEffect(action, finalTarget, 2));
                                             }
                                         }
                                     }
@@ -86,5 +84,19 @@ public class Card4_057 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the starfighters that may be targeted.
+     */
+    protected Filter getStarfighterFilter(PhysicalCard self) {
+        return Filters.starfighter;
+    }
+
+    /**
+     * Gets the filter for the locations where the battle may be.
+     */
+    protected Filter getLocationTypeFilter() {
+        return Filters.or(Filters.system, Filters.sector);
     }
 }

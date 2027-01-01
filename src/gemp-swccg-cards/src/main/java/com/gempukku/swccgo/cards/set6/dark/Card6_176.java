@@ -35,7 +35,7 @@ public class Card6_176 extends AbstractVehicleWeapon {
     public Card6_176() {
         super(Side.DARK, 7, Title.Double_Laser_Cannon, Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Similar power output to the Atgar P-tower. Equipped with a hydraulic coolant system. Effective in dealing with raiding swoop gangs.");
-        setGameText("Use 4 Force to deploy on Jabba's Sail Barge or your sandcrawler; it is power +3 and immune to attrition < 5. Your warrior present, if aboard, may target a vehicle using 2 Force. Draw destiny. Target hit if destiny +2 > defense value.");
+        setGameText("Use 4 Force to deploy on Jabba's Sail Barge or your sandcrawler; it is power +3 and immune to attrition < 5. If your warrior aboard here, may target a vehicle using 2 Force. Draw destiny. Target hit if destiny +2 > defense value.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.LASER_CANNON);
     }

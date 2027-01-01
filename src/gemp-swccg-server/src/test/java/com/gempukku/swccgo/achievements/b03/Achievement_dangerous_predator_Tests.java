@@ -37,7 +37,7 @@ public class Achievement_dangerous_predator_Tests {
         assertEquals("Dangerous Predator", row.name());
         assertEquals("You have Dice Ibegon at the Audience Chamber and 2 or more other Florn Lamproids on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

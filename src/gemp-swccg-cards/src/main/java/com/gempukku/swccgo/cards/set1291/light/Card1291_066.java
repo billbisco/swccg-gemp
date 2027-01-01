@@ -150,18 +150,18 @@ public class Card1291_066 extends AbstractMission {
                     new AddUntilEndOfDuelModifierEffect(duelAction,
                             new MayNotCancelDestinyDrawsModifier(_self, null, true), null));
             duelAction.appendEffect(
-                    new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                    new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                         @Override
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, Float darkTotalDestiny) {
                             if (darkTotalDestiny != null) {
-                                duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                             }
                             duelAction.appendEffect(
-                                    new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                    new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                         @Override
                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                             if (lightTotalDestiny != null) {
-                                                duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                             }
                                         }
                                     });

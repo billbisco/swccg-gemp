@@ -5,14 +5,15 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerForceLossEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -44,11 +45,15 @@ import java.util.List;
  */
 public class Card2220_163_BACK extends AbstractObjective {
     public Card2220_163_BACK() {
-        super(Side.LIGHT, 7, Title.Liberation, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
-        setVirtualSuffix(true);
-        setGameText("While this side up, Wedge may not cancel battle destiny draws on Hoth. During your control phase: opponent loses 1 Force for each battleground marker site you control with both a T-47 and a Rebel, and you may use 2 Force to take any one card into hand from Reserve Deck; reshuffle. Whenever you must lose Force (except from your card, battle damage, or a Force drain at a battleground), reduce the loss (to a minimum of 1) by the number of Hoth locations you occupy. Flip this card if you do not control two exterior Hoth sites. Place out of play if Main Power Generators 'blown away.'");
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
         setLegacyVersion(new LegacyVersion("1220_163_BACK", "",
                 "Virtual Block 2 release sheet (2009-12-07), card #164", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 11, 19)));
+    }
+
+    protected Card2220_163_BACK(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 7, Title.Liberation, expansionSet, Rarity.V);
+        setVirtualSuffix(true);
+        setGameText("While this side up, Wedge may not cancel battle destiny draws on Hoth. During your control phase: opponent loses 1 Force for each battleground marker site you control with both a T-47 and a Rebel, and you may use 2 Force to take any one card into hand from Reserve Deck; reshuffle. Whenever you must lose Force (except from your card, battle damage, or a Force drain at a battleground), reduce the loss (to a minimum of 1) by the number of Hoth locations you occupy. Flip this card if you do not control two exterior Hoth sites. Place out of play if Main Power Generators 'blown away.'");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
@@ -59,6 +64,11 @@ public class Card2220_163_BACK extends AbstractObjective {
         return modifiers;
     }
 
+    /** Which marker sites count for the opponent's Force loss. */
+    protected Filter forceLossSites() {
+        return Filters.battleground_site;
+    }
+
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
@@ -67,7 +77,7 @@ public class Card2220_163_BACK extends AbstractObjective {
         GameTextActionId loseForceId = GameTextActionId.OTHER_CARD_ACTION_2;
         int numSites = Filters.countTopLocationsOnTable(game, Filters.and(
                 Filters.marker_site,
-                Filters.battleground_site,
+                forceLossSites(),
                 Filters.controlsWith(playerId, self, Filters.T_47),
                 Filters.controlsWith(playerId, self, Filters.Rebel)));
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, loseForceId, Phase.CONTROL)
@@ -128,7 +138,7 @@ public class Card2220_163_BACK extends AbstractObjective {
         GameTextActionId loseForceId = GameTextActionId.OTHER_CARD_ACTION_2;
         int numSites = Filters.countTopLocationsOnTable(game, Filters.and(
                 Filters.marker_site,
-                Filters.battleground_site,
+                forceLossSites(),
                 Filters.controlsWith(playerId, self, Filters.T_47),
                 Filters.controlsWith(playerId, self, Filters.Rebel)));
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.CONTROL, playerId)

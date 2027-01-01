@@ -1,29 +1,21 @@
 package com.gempukku.swccgo.cards.set1116.dark;
 
-import com.gempukku.swccgo.cards.AbstractDevice;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
-import com.gempukku.swccgo.game.SwccgCardBlueprint;
-import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.modifiers.InfluenceModifier;
 import org.junit.Test;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -48,6 +40,7 @@ public class Card_1116_053_Tests {
                     put("bay", "1_291");
                     put("visage", "4_135");
                     put("pcgate", "2_113");
+                    put("gate", "1112_36");
                     put("stun", "1_268");
                 }},
                 10,
@@ -89,7 +82,7 @@ public class Card_1116_053_Tests {
         assertEquals(0, card.getIconCount(Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
-        assertEquals("Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.",
+        assertEquals("Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Set 12] Laser Gate is Immune to Sabotage.",
                 card.getGameText());
     }
 
@@ -185,40 +178,17 @@ public class Card_1116_053_Tests {
     }
 
     @Test
-    public void VirtualBlock4LaserGateIsImmuneToSabotageAndPremiereLaserGateIsNot() throws Exception {
+    public void LaserGateOfVirtualSet12IsImmuneToSabotageAndPremiereLaserGateIsNot() {
         var scn = GetScenario();
         var room = scn.GetDSCard("room");
+        var gate = scn.GetDSCard("gate");
         var pcGate = scn.GetDSCard("pcgate");
 
         scn.StartGame();
         scn.MoveLocationToTable(room);
-        PhysicalCardImpl vbGate = virtualBlock4LaserGate(scn);
-        scn.MoveCardsToLocation(room, pcGate, vbGate);
+        scn.MoveCardsToLocation(room, pcGate, gate);
 
-        assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), vbGate, Title.Sabotage));
+        assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), gate, Title.Sabotage));
         assertFalse(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), pcGate, Title.Sabotage));
-    }
-
-    @SuppressWarnings("unchecked")
-    private PhysicalCardImpl virtualBlock4LaserGate(VirtualTableScenario scn) throws Exception {
-        String blueprintId = "2000_9002";
-        Field field = SwccgCardBlueprintLibrary.class.getDeclaredField("_blueprintMap");
-        field.setAccessible(true);
-        Map<String, SwccgCardBlueprint> map = (Map<String, SwccgCardBlueprint>) field.get(VirtualTableScenario._cardLibrary);
-        map.put(blueprintId, new TestVirtualBlock4LaserGate());
-        try {
-            PhysicalCardImpl gate = (PhysicalCardImpl) scn.gameState().createPhysicalCard(scn.DS, VirtualTableScenario._cardLibrary, blueprintId);
-            scn.gameState().addCardToZone(gate, Zone.HAND, scn.DS, true, false, false);
-            return gate;
-        } finally {
-            map.remove(blueprintId);
-        }
-    }
-
-    private static final class TestVirtualBlock4LaserGate extends AbstractDevice {
-        TestVirtualBlock4LaserGate() {
-            super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_LOCATION, Title.Laser_Gate, Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
-            setVirtualSuffix(true);
-        }
     }
 }

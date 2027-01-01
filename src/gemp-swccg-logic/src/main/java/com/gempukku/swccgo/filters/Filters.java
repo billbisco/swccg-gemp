@@ -347,6 +347,30 @@ public class Filters {
         };
     }
 
+    /**
+     * Filter that accepts cards of the player a card means by "Dark Side" or "Light Side": in a same-side game its own
+     * player for the side printed on it and the opponent for the other side, otherwise the player of that side.
+     *
+     * @param source the card with the text
+     * @param side the side of the Force it names
+     * @return Filter
+     */
+    public static Filter ofSideCalled(PhysicalCard source, final Side side) {
+        final Integer permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                if (gameState.isSameSideGame())
+                    return gameState.getPlayerCalled(side, gameState.findCardByPermanentId(permSourceCardId)).equals(physicalCard.getOwner());
+                return side(side).accepts(gameState, modifiersQuerying, physicalCard);
+            }
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
+                return accepts(gameState, modifiersQuerying, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
+            }
+        };
+    }
+
     // Gets a filter representing the cards owned by the specified player.
 
     /**
@@ -427,6 +451,22 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts cards of the other players in the team of the source card's owner (only with more than two
+     * players).
+     * @param sourceCard the source card
+     * @return Filter
+     */
+    public static Filter partners(PhysicalCard sourceCard) {
+        final Integer permSourceCardId = sourceCard.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return gameState.arePartners(gameState.findCardByPermanentId(permSourceCardId).getOwner(), physicalCard.getOwner());
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards owned by the opponent of the specified player.
      *
      * @param yourPlayerId the player
@@ -436,11 +476,11 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return !yourPlayerId.equals(physicalCard.getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
-                return !yourPlayerId.equals(builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -464,13 +504,13 @@ public class Filters {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
-                return !sourceCard.getOwner().equals(physicalCard.getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
 
-                return !sourceCard.getOwner().equals(builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -575,6 +615,46 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts locations with a Dark Side or Light Side Force icon, as named by the source card's game text.
+     * In a same-side game the source card's own side means its player's icons.
+     */
+    public static Filter forceIcon(PhysicalCard source, final Icon icon) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) > 0;
+            }
+        };
+    }
+
+    /**
+     * Filter that accepts locations with exactly the specified number of Force icons, as named by the source card.
+     */
+    public static Filter forceIconCount(PhysicalCard source, final Icon icon, final int count) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) == count;
+            }
+        };
+    }
+
+    /**
+     * Filter that accepts locations with fewer than the specified number of Force icons, as named by the source card.
+     */
+    public static Filter forceIconCountLessThan(PhysicalCard source, final Icon icon, final int count) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) < count;
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards that have a specified political agenda.
      *
      * @param agenda the agenda
@@ -664,6 +744,8 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                if (gameState.getBattleState() != null && gameState.getBattleState().countsAsSite(physicalCard))
+                    return (subtype == CardSubtype.SITE);
                 if (modifiersQuerying.getModifiedSubtype(gameState, physicalCard) != null)
                     return (modifiersQuerying.getModifiedSubtype(gameState, physicalCard) == subtype);
                 return (physicalCard.getBlueprint().getCardSubtype() == subtype);
@@ -1035,7 +1117,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                PhysicalCard source = gameState.findCardById(permSourceCardId);
+                PhysicalCard source = gameState.findCardByPermanentId(permSourceCardId);
 
                 Collection<PhysicalCard> cards = Filters.filterActive(gameState.getGame(), source, spotOverrides, filters);
                 for (PhysicalCard card : cards) {
@@ -2834,8 +2916,11 @@ public class Filters {
     public static final Filter unoccupied = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return !modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getDarkPlayer())
-                    && !modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getLightPlayer());
+            for (String player : gameState.getSeatedPlayers()) {
+                if (modifiersQuerying.occupiesLocation(gameState, physicalCard, player))
+                    return false;
+            }
+            return true;
         }
     };
     /**
@@ -2896,13 +2981,16 @@ public class Filters {
                 }
 
                 // Count the characters at the location
-                Filter opponentCharacterHere = Filters.and(Filters.character, Filters.opponents(playerId), Filters.here(physicalCard));
                 Filter playersCharactersHere = Filters.and(Filters.character, Filters.owner(playerId), Filters.here(physicalCard));
 
-                int opponentCharacterCount = Filters.countActive(gameState.getGame(), source, opponentCharacterHere);
                 int playerCharacterCount = Filters.countActive(gameState.getGame(), source, playersCharactersHere);
 
-                return playerCharacterCount < opponentCharacterCount;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    Filter opponentsCharactersHere = Filters.and(Filters.character, Filters.owner(opponent), Filters.here(physicalCard));
+                    if (playerCharacterCount < Filters.countActive(gameState.getGame(), source, opponentsCharactersHere))
+                        return true;
+                }
+                return false;
             }
         };
     }
@@ -2926,13 +3014,16 @@ public class Filters {
                 }
 
                 // Count the characters at the location
-                Filter opponentStarshipsHere = Filters.and(Filters.starship, Filters.opponents(playerId), Filters.here(physicalCard));
                 Filter playersStarshipsHere = Filters.and(Filters.starship, Filters.owner(playerId), Filters.here(physicalCard));
 
-                int opponentStarshipCount = Filters.countActive(gameState.getGame(), source, opponentStarshipsHere);
                 int playerStarshipCount = Filters.countActive(gameState.getGame(), source, playersStarshipsHere);
 
-                return playerStarshipCount < opponentStarshipCount;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    Filter opponentsStarshipsHere = Filters.and(Filters.starship, Filters.owner(opponent), Filters.here(physicalCard));
+                    if (playerStarshipCount < Filters.countActive(gameState.getGame(), source, opponentsStarshipsHere))
+                        return true;
+                }
+                return false;
             }
         };
     }
@@ -2984,8 +3075,10 @@ public class Filters {
                 if (modifiersQuerying.controlsLocation(gameState, physicalCard, playerId))
                     return true;
 
-                if (modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getOpponent(playerId)))
-                    return false;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    if (modifiersQuerying.occupiesLocation(gameState, physicalCard, opponent))
+                        return false;
+                }
 
                 if (Filters.canSpot(gameState.getGame(), null,
                         Filters.and(Filters.owner(playerId), Filters.mayForceDrain, Filters.at(physicalCard))))
@@ -5770,6 +5863,17 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts starships and vehicles that have just left play and were unpiloted when they did. The filter
+     * "unpiloted" can't tell, because the pilots leave with the starship.
+     */
+    public static final Filter wasUnpilotedInPlay = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return !physicalCard.wasPreviouslyPiloted();
+        }
+    };
+
+    /**
      * Filter that accepts cards transport vehicles that are driven.
      */
     public static final Filter driven = new Filter() {
@@ -6377,6 +6481,23 @@ public class Filters {
      */
     public static Filter movableAsAdditionalMove(final String playerId) {
         return movableAsRegularMove(playerId, false, 0, true, Filters.any);
+    }
+
+    /**
+     * Filter that accepts cards that can follow another card to a location accepted by the move target filter.
+     *
+     * @param playerId the player to move the card
+     * @param forFree true if the movement is to be free, otherwise false
+     * @param moveTargetFilter the move target filter
+     * @return Filter
+     */
+    public static Filter movableToFollow(final String playerId, final boolean forFree, final Filter moveTargetFilter) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return physicalCard.getBlueprint().getFollowMoveAction(playerId, gameState.getGame(), physicalCard, forFree, moveTargetFilter) != null;
+            }
+        };
     }
 
     /**
@@ -8572,8 +8693,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (physicalCard.getOwner().equals(gameState.getDarkPlayer())
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, physicalCard.getOwner(), modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
                 if (cardToMove.getBlueprint().getValidMoveTargetFilter(cardToMove.getOwner(), gameState.getGame(), cardToMove, false).accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -10291,24 +10411,6 @@ public class Filters {
         return mayFireRepeatedly;
     }
 
-    /**
-     * Filter that accepts weapons that may fire repeatedly at the same target (e.g. granted by Lieutenant Greeve).
-     * Distinct from {@link #mayFireRepeatedly}; uses ModifierType.MAY_FIRE_REPEATEDLY_AT_SAME_TARGET_FOR_COST.
-     */
-    public static final Filter mayFireRepeatedlyAtSameTarget = new Filter() {
-        @Override
-        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return modifiersQuerying.mayFireWeaponRepeatedlyAtSameTarget(gameState, physicalCard);
-        }
-    };
-    /**
-     * Wrapper method to allow other static filters to access the wrapped filter.
-     */
-    private static Filter mayFireRepeatedlyAtSameTarget() {
-        return mayFireRepeatedlyAtSameTarget;
-    }
-
-
     //
     //
     // Filters for targeting
@@ -10804,6 +10906,23 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts creatures that can be attacked by the specified player: at least one of that player's cards
+     * would participate in the attack.
+     *
+     * @param playerId the player to initiate the attack
+     * @return Filter
+     */
+    public static Filter creatureCanBeAttackedByPlayer(final String playerId) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return Filters.creature.accepts(gameState, modifiersQuerying, physicalCard)
+                        && Filters.canSpot(gameState.getGame(), null, Filters.initiallyParticipatesInAttackOnCreature(playerId, physicalCard, true));
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards that would participate in an attack on a specified creature.
      *
      * @param playerId the player to initiate the attack
@@ -11006,6 +11125,12 @@ public class Filters {
 
                     PhysicalCard cardLocation = modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard);
                     if (cardLocation == null || !Filters.sameCardId(location).accepts(gameState, modifiersQuerying, cardLocation))
+                        return false;
+
+                    if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
+                            && !physicalCard.getOwner().equals(playerInitiatingBattle)
+                            && (gameState.getBattleState() != null ? gameState.isBystanderOfBattle(physicalCard.getOwner())
+                                    : !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle))))
                         return false;
 
                     if (modifiersQuerying.hasParticipatedInBattleAtOtherLocation(physicalCard, location))
@@ -11468,6 +11593,15 @@ public class Filters {
         }
     };
 
+    /** With more than two players only the cards of the player whose turn it is: each has a stack of their own. */
+    public static final Filter bluffCardToFlip = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return physicalCard.isBluffCard()
+                    && (gameState.getSeatsInPlay() == null || physicalCard.getOwner().equals(gameState.getCurrentPlayerId()));
+        }
+    };
+
     public static final Filter buriedMine = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -11892,8 +12026,11 @@ public class Filters {
     public static final Filter topRaceDestiny = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return Filters.topRaceDestinyForPlayer(gameState.getDarkPlayer()).accepts(gameState, modifiersQuerying, physicalCard)
-                    || Filters.topRaceDestinyForPlayer(gameState.getLightPlayer()).accepts(gameState, modifiersQuerying, physicalCard);
+            for (String player : gameState.getSeatedPlayers()) {
+                if (Filters.topRaceDestinyForPlayer(player).accepts(gameState, modifiersQuerying, physicalCard))
+                    return true;
+            }
+            return false;
         }
     };
     /**
@@ -12285,7 +12422,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                if (physicalCard.getOwner().equals(gameState.getLightPlayer())
+                if (gameState.getDeckSide(physicalCard.getOwner()) == Side.LIGHT
                         || physicalCard.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
                     return false;
                 }
@@ -12295,6 +12432,8 @@ public class Filters {
                 // New escort needs to be able to move to transfer captive
                 if (!modifiersQuerying.mayNotMove(gameState, physicalCard)) {
                     for (PhysicalCard escort : Filters.filterActive(gameState.getGame(), source, Filters.escort())) {
+                        if (gameState.getSeatsInPlay() != null && !escort.getOwner().equals(physicalCard.getOwner()))
+                            continue;
                         // Old escort needs to be able to move to transfer captive
                         if (!modifiersQuerying.mayNotMove(gameState, escort)) {
                             Collection<PhysicalCard> captives = gameState.getCaptivesOfEscort(escort);
@@ -13246,8 +13385,7 @@ public class Filters {
                     return false;
 
                 // Check Hoth Energy Shield
-                if (playerId.equals(gameState.getDarkPlayer())
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard))
                     return false;
 
                 return true;
@@ -13323,8 +13461,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (playerId.equals(gameState.getDarkPlayer())
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard))
                     return false;
 
                 final List<PhysicalCard> lostCards = new LinkedList<PhysicalCard>();
@@ -13364,8 +13501,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (playerId.equals(gameState.getDarkPlayer())
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
                 final List<PhysicalCard> lostCards = new LinkedList<PhysicalCard>();
@@ -13918,6 +14054,20 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts locations under the Hoth Energy Shield. In a same-side game only those where the shield stops
+     * the player's cards.
+     */
+    public static Filter underHothEnergyShieldFor(final String playerId) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return underHothEnergyShield().accepts(gameState, modifiersQuerying, physicalCard)
+                        && (!gameState.isSameSideGame() || modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard));
+            }
+        };
+    }
+
+    /**
      * Filter that accepts locations that are shielded.
      */
     public static final Filter shielded_location = new Filter() {
@@ -14027,7 +14177,6 @@ public class Filters {
                 PhysicalCard cardToDeploy = gameState.findCardByPermanentId(permCardToDeployCardId);
 
                 String playerId = cardToDeploy.getOwner();
-                String opponent = gameState.getOpponent(playerId);
 
                 float deployCostForPlayer = modifiersQuerying.getDeployCost(gameState, sourceCard, cardToDeploy, targetCard, false, playCardOption, forFree, changeInCost, reactActionOption, true);
 
@@ -14045,9 +14194,9 @@ public class Filters {
                     return false;
                 }
 
-                if (useBothForcePiles
-                        && deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, opponent)) {
-                    return false;
+                if (useBothForcePiles) {
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;
@@ -14082,7 +14231,6 @@ public class Filters {
                 PhysicalCard pilot = gameState.findCardByPermanentId(permPilotCardId);
 
                 String playerId = starship.getOwner();
-                String opponent = gameState.getOpponent(playerId);
 
                 float deployCostForPlayer = modifiersQuerying.getSimultaneousDeployCost(gameState, sourceCard, starship, starshipForFree, starshipChangeInCost, pilot, pilotForFree, pilotChangeInCost, targetCard, reactActionOption, true);
 
@@ -14101,9 +14249,9 @@ public class Filters {
                     return false;
                 }
 
-                if (useBothForcePiles
-                        && deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, opponent)) {
-                    return false;
+                if (useBothForcePiles) {
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;
@@ -14124,12 +14272,8 @@ public class Filters {
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard effectToRelocate = gameState.findCardByPermanentId(permEffectToRelocateCardId);
 
-                // Leaf for effectCanBeRelocatedTo / canRelocateEffectTo(Filter) — keep checks here, not in the
-                // Filter overloads, to avoid circular recursion between those two helpers.
                 return Filters.and(Filters.Effect, Filters.zone(Zone.ATTACHED)).accepts(gameState, modifiersQuerying, effectToRelocate)
-                        && effectToRelocate.getBlueprint().getValidRelocateEffectTargetFilter(playerId, gameState.getGame(), effectToRelocate).accepts(gameState, modifiersQuerying, physicalCard)
-                        && !modifiersQuerying.isProhibitedFromDeployingTo(gameState, effectToRelocate, physicalCard, null)
-                        && modifiersQuerying.canBeTargetedBy(gameState, physicalCard, effectToRelocate);
+                        && effectToRelocate.getBlueprint().getValidRelocateEffectTargetFilter(playerId, gameState.getGame(), effectToRelocate).accepts(gameState, modifiersQuerying, physicalCard);
             }
         };
     }
@@ -18464,7 +18608,7 @@ public class Filters {
     public static final Filter Credits_Will_Do_Fine = Filters.title(Title.Credits_Will_Do_Fine);
     public static final Filter Crimson_Dawn = Filters.keyword(Keyword.CRIMSON_DAWN);
     public static final Filter Critical_Error_Revealed = Filters.title(Title.Critical_Error_Revealed);
-    public static final Filter cruiser = Filters.or(ModelType.CORELLIAN_REPUBLIC_CRUISER, Keyword.CRUISER, ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER, ModelType.MON_CALAMARI_STAR_CRUISER);
+    public static final Filter cruiser = Filters.or(ModelType.CORELLIAN_REPUBLIC_CRUISER, Keyword.CRUISER, ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER, ModelType.MON_CALAMARI_STAR_CRUISER, ModelType.VENATOR_CLASS_ATTACK_CRUISER);
     public static final Filter Cyborg_Construct = Filters.title(Title.Cyborg_Construct);
     public static final Filter Dagobah_Bog_Clearing = Filters.title(Title.Dagobah_Bog_Clearing);
     public static final Filter Dagobah_Cave = Filters.title(Title.Dagobah_Cave);
@@ -18487,6 +18631,7 @@ public class Filters {
     public static final Filter Dark_Jedi_Presence = Filters.title(Title.Dark_Jedi_Presence);
     public static final Filter Dark_Maneuvers = Filters.title(Title.Dark_Maneuvers);
     public static final Filter Dark_Side = Filters.side(Side.DARK);
+    public static final Filter Light_Side = Filters.side(Side.LIGHT);
     public static final Filter Dark_Strike = Filters.title(Title.Dark_Strike);
     public static final Filter Dark_Waters = Filters.title(Title.Dark_Waters);
     public static final Filter Darklighter_Spin = Filters.title(Title.Darklighter_Spin);
@@ -18609,7 +18754,7 @@ public class Filters {
     public static final Filter DQar_location = Filters.and(CardCategory.LOCATION, Filters.partOfSystem(Title.Dqar));
     public static final Filter Dqar_system = Filters.and(CardSubtype.SYSTEM, Filters.title(Title.Dqar));
     public static final Filter Dr_Evazan = Filters.title(Title.Dr_Evazan);
-    public static final Filter Dreadnaught = Filters.or(Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER), Filters.modelType(ModelType.MANDATOR_IV_CLASS_DREADNAUGHT), Filters.modelType(ModelType.MEGA_CLASS_DREADNAUGHT));
+    public static final Filter Dreadnaught = Filters.or(Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER), Filters.modelType(ModelType.MANDATOR_IV_CLASS_DREADNAUGHT), Filters.modelType(ModelType.MEGA_CLASS_DREADNAUGHT), Filters.modelType(ModelType.PROVIDENCE_CLASS_DREADNAUGHT));
     public static final Filter Dreadnaught_class_cruisers = Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER);
     public static final Filter droid = Filters.icon(Icon.DROID);
     public static final Filter droid_control_ship = Filters.keyword(Keyword.DROID_CONTROL_SHIP);

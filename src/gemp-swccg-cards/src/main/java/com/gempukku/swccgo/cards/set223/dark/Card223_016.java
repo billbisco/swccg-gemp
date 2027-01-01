@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set223.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.DuringWeaponsSegmentWithParticipantCondition;
+import com.gempukku.swccgo.cards.conditions.DuringWeaponsSegmentCondition;
 import com.gempukku.swccgo.cards.effects.PayRelocateBetweenLocationsCostEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -63,7 +63,7 @@ public class Card223_016 extends AbstractAlien {
         Filter abilityLTFiveAtSameCCSite = Filters.and(Filters.your(self), Filters.character, Filters.abilityLessThan(5), Filters.atSameLocation(self), Filters.at(Filters.Cloud_City_site));
 
         modifiers.add(new ImmuneToTitleModifier(self, abilityLTFiveAtSameCCSite, Title.Clash_Of_Sabers));
-        modifiers.add(new MayNotTargetToBeLostModifier(self, abilityLTFiveAtSameCCSite, new DuringWeaponsSegmentWithParticipantCondition(abilityLTFiveAtSameCCSite)));
+        modifiers.add(new MayNotTargetToBeLostModifier(self, abilityLTFiveAtSameCCSite, new DuringWeaponsSegmentCondition()));
         return modifiers;
     }
 

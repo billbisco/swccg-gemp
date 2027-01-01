@@ -1,8 +1,12 @@
 package com.gempukku.swccgo.logic.effects.choose;
 
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.timing.Action;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * An effect that causes the specified player to choose a player by choosing a side of the Force.
@@ -24,12 +28,15 @@ public class ChoosePlayerBySideEffect extends AbstractChoosePlayerEffect {
 
     @Override
     protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
+        GameState gameState = game.getGameState();
+        // Where "Dark side" and "Light side" do not tell who is meant, the players themselves are the answers
+        List<String> players = gameState.getSeatsInPlay() != null ? gameState.getPlayersFrom(_playerToMakeChoice) : Arrays.asList(game.getDarkPlayer(), game.getLightPlayer());
+        String[] answers = gameState.isNamedByPlayer() ? players.toArray(new String[0]) : new String[]{"Dark side", "Light side"};
         game.getUserFeedback().sendAwaitingDecision(_playerToMakeChoice,
-                new MultipleChoiceAwaitingDecision(getChoiceText(), new String[]{"Dark side", "Light side"}) {
+                new MultipleChoiceAwaitingDecision(getChoiceText(), answers) {
                     @Override
                     protected void validDecisionMade(int index, String result) {
-                        String playerChosen = (index == 0) ? game.getDarkPlayer() : game.getLightPlayer();
-                        setPlayerChosen(game, playerChosen);
+                        setPlayerChosen(game, players.get(index));
                     }
                 });
         return new FullEffectResult(true);

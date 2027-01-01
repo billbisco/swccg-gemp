@@ -3,26 +3,28 @@ package com.gempukku.swccgo.cards.set1230.dark;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.effects.FindMissingCharacterEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromLostPileEffect;
+import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.LinkedList;
 import java.util.List;
-import com.gempukku.swccgo.filters.Filter;
 
 /**
  * Set: Virtual Block 3
@@ -49,16 +51,24 @@ public class Card1230_047 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        GameTextActionId findId = GameTextActionId.LEGACY__SCOUT_RECON_V__FIND_CHARACTER;
-        if (GameConditions.canSearchLostPile(game, playerId, self, findId)) {
-            final PlayInterruptAction action = new PlayInterruptAction(game, self, findId);
+        Filter missingFilter = Filters.and(Filters.your(self), Filters.missing, Filters.character);
+        if (GameConditions.canTarget(game, self, SpotOverride.INCLUDE_MISSING, missingFilter)) {
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Find a missing character");
-            action.allowResponses("Take one of your missing characters into hand from Lost Pile",
-                    new RespondablePlayCardEffect(action) {
+            action.appendTargeting(
+                    new TargetCardOnTableEffect(action, playerId, "Choose missing character", SpotOverride.INCLUDE_MISSING, missingFilter) {
                         @Override
-                        protected void performActionResults(Action targetingAction) {
-                            action.appendEffect(
-                                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.and(Filters.your(self), Filters.character, Filters.missing), false));
+                        protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
+                            action.allowResponses("Find " + GameUtils.getCardLink(targetedCard),
+                                    new RespondablePlayCardEffect(action) {
+                                        @Override
+                                        protected void performActionResults(Action targetingAction) {
+                                            PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
+                                            action.appendEffect(
+                                                    new FindMissingCharacterEffect(action, finalTarget, false));
+                                        }
+                                    }
+                            );
                         }
                     }
             );

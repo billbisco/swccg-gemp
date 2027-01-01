@@ -73,7 +73,7 @@ public class Card1291_053 extends AbstractUsedInterrupt {
 
         final PhysicalCard luck = Filters.findFirstFromAllOnTable(game, Filters.title("Scoundrel's Luck"));
         Filter scoundrelEffect = Filters.and(Icon.SCOUNDREL, Filters.Effect);
-        if (luck != null && GameConditions.hasStackedCards(game, luck, scoundrelEffect)) {
+        if (luck != null && GameConditions.canDeployStackedCard(game, self, luck, scoundrelEffect, false, false)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Deploy a [Scoundrel] Effect from under Scoundrel's Luck");
             action.allowResponses(

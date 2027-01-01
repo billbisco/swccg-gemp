@@ -23,7 +23,7 @@ public class Achievement_sacrifice_Tests {
         assertEquals("Sacrifice", row.name());
         assertEquals("3 or more of your characters are out of play.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

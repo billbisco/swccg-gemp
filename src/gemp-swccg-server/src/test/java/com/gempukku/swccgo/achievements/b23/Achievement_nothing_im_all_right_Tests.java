@@ -29,7 +29,7 @@ public class Achievement_nothing_im_all_right_Tests {
         assertEquals("Nothing, I'm All Right", row.name());
         assertEquals("Your starship fires a weapon twice in one battle with Targeting Computer.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -36,7 +36,7 @@ public class ModifyPowerUntilEndOfPlayersNextTurnEffect extends AddUntilEndOfPla
         float modifierAmount = _modifier.getPowerModifier(gameState, modifiersQuerying, cardToModify);
 
         // Check if card's power may not be reduced
-        if (modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReduced(gameState, cardToModify, performingPlayerId)) {
+        if (modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReducedByModifier(gameState, cardToModify, performingPlayerId)) {
             gameState.sendMessage(GameUtils.getCardLink(cardToModify) + "'s power is prevented from being reduced");
             return;
         }

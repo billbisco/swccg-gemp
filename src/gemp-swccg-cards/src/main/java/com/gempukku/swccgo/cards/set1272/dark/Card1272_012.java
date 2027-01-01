@@ -54,6 +54,7 @@ public class Card1272_012 extends AbstractSite {
                 && Filters.countActive(game, self, Filters.and(Filters.owner(playerOnDarkSideOfLocation), Filters.Trandoshan, Filters.atLocation(self))) >= 2) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerOnDarkSideOfLocation));
             action.setText("Make opponent lose 1 Force");
             action.setActionMsg("Make opponent lose 1 Force");
             // Update usage limit(s)

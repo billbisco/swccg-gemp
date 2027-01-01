@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ExchangedCardsInCardPileResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -63,18 +65,26 @@ public class Card1261_115 extends AbstractDefensiveShield {
         if (effectResult.getType() != EffectResult.Type.EXCHANGE_WITH_CARD_PILE) {
             return null;
         }
-        String exchangingPlayer = effectResult.getPerformingPlayerId();
-        if (exchangingPlayer == null
-                || !GameConditions.canSpot(game, self, Filters.and(Filters.Ketwol, Filters.owner(exchangingPlayer)))) {
+        ExchangedCardsInCardPileResult exchangeResult = (ExchangedCardsInCardPileResult) effectResult;
+        if (exchangeResult.getSource() == null || !Filters.Ketwol.accepts(game, exchangeResult.getSource())) {
             return null;
         }
-        PhysicalCard top = game.getGameState().getTopOfCardPile(exchangingPlayer, Zone.LOST_PILE);
-        if (top == null || !Filters.docking_bay.accepts(game, top)) {
+        List<PhysicalCard> dockingBays = new LinkedList<PhysicalCard>();
+        for (PhysicalCard card : exchangeResult.getCardsPlacedInCardPile()) {
+            if (GameUtils.getZoneFromZoneTop(card.getZone()) == Zone.LOST_PILE && Filters.docking_bay.accepts(game, card)) {
+                dockingBays.add(card);
+            }
+        }
+        if (dockingBays.isEmpty()) {
             return null;
         }
+
         RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Place exchanged docking bay out of play");
-        action.appendEffect(new PlaceCardOutOfPlayFromOffTableEffect(action, top));
+        for (PhysicalCard dockingBay : dockingBays) {
+            action.appendEffect(
+                    new PlaceCardOutOfPlayFromOffTableEffect(action, dockingBay));
+        }
         return Collections.singletonList(action);
     }
 }

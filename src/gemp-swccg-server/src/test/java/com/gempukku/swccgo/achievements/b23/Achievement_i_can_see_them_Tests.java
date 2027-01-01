@@ -35,7 +35,7 @@ public class Achievement_i_can_see_them_Tests {
         assertEquals("I Can See Them", row.name());
         assertEquals("You peek at a card.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

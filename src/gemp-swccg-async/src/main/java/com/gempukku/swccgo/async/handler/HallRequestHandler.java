@@ -27,11 +27,14 @@ import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.DeckSize;
 import com.gempukku.swccgo.game.SwccgFormat;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.formats.FormatDefinitions;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.hall.Announcements;
 import com.gempukku.swccgo.hall.HallChannelVisitor;
 import com.gempukku.swccgo.hall.HallCommunicationChannel;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.hall.TableAccess;
 import com.gempukku.swccgo.league.LeagueSeriesData;
 import com.gempukku.swccgo.league.LeagueService;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -55,6 +58,11 @@ import org.w3c.dom.Element;
 public class HallRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private CollectionsManager _collectionManager;
     private SwccgoFormatLibrary _formatLibrary;
+    /** Card names for Help: Format Definitions, with and without the playtesting cards; made when first asked for. */
+    private final Map<Boolean, Map<String, List<String>>> _cardNames = new HashMap<>();
+    private final Map<Boolean, com.gempukku.swccgo.game.SetCatalog> _setCatalogs = new HashMap<>();
+    private Announcements _announcements;
+    private com.gempukku.swccgo.bugreport.PlayerNotices _notices;
     private HallServer _hallServer;
     private LeagueService _leagueService;
     private SwccgCardBlueprintLibrary _library;
@@ -66,6 +74,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         super(context);
         _collectionManager = extractObject(context, CollectionsManager.class);
         _formatLibrary = extractObject(context, SwccgoFormatLibrary.class);
+        _announcements = extractObject(context, Announcements.class);
+        _notices = extractObject(context, com.gempukku.swccgo.bugreport.PlayerNotices.class);
         _hallServer = extractObject(context, HallServer.class);
         _leagueService = extractObject(context, LeagueService.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
@@ -88,8 +98,22 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             draftPick(request, uri.substring(7, uri.length() - 5), responseWriter);
         } else if (uri.startsWith("/draft/") && request.method() == HttpMethod.GET) {
             getDraft(request, uri.substring(7), responseWriter);
+        } else if (uri.equals("/unfinished") && request.method() == HttpMethod.GET) {
+            unfinishedGames(request, responseWriter);
+        } else if (uri.equals("/unfinished/table") && request.method() == HttpMethod.POST) {
+            putUpSavedGame(request, responseWriter);
+        } else if (uri.equals("/unfinished/concede") && request.method() == HttpMethod.POST) {
+            concedeSavedGame(request, responseWriter);
+        } else if (uri.equals("/rules") && request.method() == HttpMethod.GET) {
+            getRules(request, responseWriter);
         } else if (uri.equals("/formats/html") && request.method() == HttpMethod.GET) {
             getFormats(request, responseWriter);
+        } else if (uri.equals("/formats/json") && request.method() == HttpMethod.GET) {
+            getFormatCatalog(request, responseWriter);
+        } else if (uri.equals("/sets/json") && request.method() == HttpMethod.GET) {
+            getSetCatalog(request, responseWriter);
+        } else if (uri.equals("/formats/cards") && request.method() == HttpMethod.GET) {
+            getFormatsOfCard(request, responseWriter);
         } else if (uri.startsWith("/format/") && request.method() == HttpMethod.GET) {
             getFormat(request, uri.substring(8), responseWriter);
         } else if (uri.equals("/players") && request.method() == HttpMethod.GET) {
@@ -114,6 +138,16 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             dropFromTournament(request, uri.substring(12, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/leave") && request.method() == HttpMethod.POST) {
             leaveTable(request, uri.substring(1, uri.length() - 6), responseWriter);
+        } else if (SEAT_URI.matcher(uri).matches() && request.method() == HttpMethod.POST) {
+            changeSeat(request, SEAT_URI.matcher(uri), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/again") && request.method() == HttpMethod.POST) {
+            playAgain(request, uri.substring(1, uri.length() - 6), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/rematch") && request.method() == HttpMethod.POST) {
+            rematch(request, uri.substring(1, uri.length() - 8), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/invite") && request.method() == HttpMethod.POST) {
+            invitePlayers(request, uri.substring(1, uri.length() - 7), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/start") && request.method() == HttpMethod.POST) {
+            startTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && request.method() == HttpMethod.POST) {
             joinTable(request, uri.substring(1), responseWriter);
         } else {
@@ -302,18 +336,125 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             String deckName = getFormParameterSafely(postDecoder, "deckName");
             String sampleDeckVal = getFormParameterSafely(postDecoder, "sampleDeck");
             boolean sampleDeck = sampleDeckVal != null ? Boolean.valueOf(sampleDeckVal) : false;
+            // the chosen seat, from 1, at a table for more than two players
+            String seatVal = getFormParameterSafely(postDecoder, "seat");
+            Integer seat = seatVal != null && seatVal.matches("[1-8]") ? Integer.valueOf(seatVal) : null;
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
             Player librarian = sampleDeck ? getLibrarian() : null;
 
             try {
-                _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian);
+                if ("true".equals(getFormParameterSafely(postDecoder, "offeredDeck")))
+                    _hallServer.joinTableWithOfferedDeck(tableId, resourceOwner);
+                else
+                    _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian, seat);
                 responseWriter.writeXmlResponse(null);
             } catch (HallException e) {
                 responseWriter.writeXmlResponse(marshalException(e));
             }
         }
         finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** {@code /<table>/seat/<number>/bot} puts a bot in a seat, {@code .../removeBot} and {@code .../removePerson} empty it (docs/multiplayer.md). */
+    private static final java.util.regex.Pattern SEAT_URI = java.util.regex.Pattern.compile("/([^/]+)/seat/([1-8])/(bot|removeBot|removePerson)");
+
+    private void changeSeat(HttpRequest request, java.util.regex.Matcher uri, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            uri.matches();
+            String tableId = uri.group(1);
+            int seat = Integer.parseInt(uri.group(2));
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                if ("removeBot".equals(uri.group(3))) {
+                    _hallServer.removeBotFromSeat(tableId, resourceOwner, seat);
+                } else if ("removePerson".equals(uri.group(3))) {
+                    _hallServer.removePersonFromSeat(tableId, resourceOwner, seat);
+                } else {
+                    boolean sampleDeck = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "sampleDeck"));
+                    _hallServer.addBotToSeat(tableId, resourceOwner, seat, getFormParameterSafely(postDecoder, "aiSkill"),
+                            getFormParameterSafely(postDecoder, "deckName"), sampleDeck, sampleDeck ? getLibrarian() : null);
+                }
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** The host of an invite-only table invites more players before the game starts. */
+    private void invitePlayers(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _hallServer.invitePlayers(tableId, resourceOwner, getFormParameterSafely(postDecoder, "invited"));
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** The host's Start button at a table for more than two players. The hall then opens the game for everyone in it. */
+    private void startTable(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _hallServer.startTable(tableId, resourceOwner);
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** {@code POST /hall/<game>/rematch} (wants=true|false): the same game again once both ask; JSON {gameId, opponentAsks, opponentLeft} or {gone: why}. */
+    private void rematch(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, null);
+            Map<String, Object> answer = new HashMap<>();
+            try {
+                HallServer.Rematch rematch = _hallServer.rematch(gameId, player, "true".equals(getFormParameterSafely(postDecoder, "wants")));
+                answer.put("gameId", rematch.gameId());
+                answer.put("opponentAsks", rematch.opponentAsks());
+                answer.put("opponentLeft", rematch.opponentLeft());
+            } catch (HallException exp) {
+                answer.put("gone", exp.getMessage());
+            }
+            responseWriter.writeJsonResponse(com.alibaba.fastjson.JSON.toJSONString(answer));
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** {@code POST /hall/<game>/again}: a table like that of a finished game for more than two players; answers with its id. */
+    private void playAgain(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                String tableId = _hallServer.playAgain(gameId, resourceOwner);
+                Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+                Element response = doc.createElement("response");
+                response.setAttribute("tableId", tableId);
+                doc.appendChild(response);
+                responseWriter.writeXmlResponse(doc);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
             postDecoder.destroy();
         }
     }
@@ -330,6 +471,20 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         finally {
             postDecoder.destroy();
         }
+    }
+
+    /** GET /hall/rules?tableId= or ?eventId= : all the rules of a table or an event, {format, options: {label: value}, pool: [lines]}. */
+    private void getRules(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        getResourceOwnerSafely(request, getQueryParameterSafely(query, "participantId"));
+        String tableId = getQueryParameterSafely(query, "tableId");
+        String eventId = getQueryParameterSafely(query, "eventId");
+        if ((tableId == null) == (eventId == null))
+            throw new HttpProcessingException(400);
+        String rules = _hallServer.getRulesSummary(tableId, eventId);
+        if (rules == null)
+            throw new HttpProcessingException(404);
+        responseWriter.writeJsonResponse(rules);
     }
 
     /** A {@code gameOptions} form value (a JSON object of option id to value) as a map; empty when absent (#116). */
@@ -367,6 +522,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             hall.appendChild(elem);
         }
         for (com.gempukku.swccgo.game.setup.GameOption option : com.gempukku.swccgo.game.setup.GameOptions.all()) {
+            if (isHidden(option))
+                continue;
             Element optionElem = doc.createElement("gameOption");
             optionElem.setAttribute("id", option.getId());
             optionElem.setAttribute("kind", option.getKind().name());
@@ -388,9 +545,17 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /** Where games for more than two players are off, the hall page hears nothing about them. */
+    private static boolean isHidden(com.gempukku.swccgo.game.setup.GameOption option) {
+        return option.getKind() == com.gempukku.swccgo.game.setup.GameOption.Kind.MODE
+                && !com.gempukku.swccgo.game.seats.Multiplayer.enabled();
+    }
+
     /** {@code opt-<id>-available / -default / -defaultLabel / -min / -max} for one format (#116). */
     static void addFormatOptionAttributes(Element formatElem, SwccgFormat format) {
         for (com.gempukku.swccgo.game.setup.GameOption option : com.gempukku.swccgo.game.setup.GameOptions.all()) {
+            if (isHidden(option))
+                continue;
             String prefix = "opt-" + option.getId() + "-";
             boolean available = option.isAvailable(format);
             formatElem.setAttribute(prefix + "available", String.valueOf(available));
@@ -414,8 +579,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             String deckName = getFormParameterSafely(postDecoder, "deckName");
             String sampleDeckVal = getFormParameterSafely(postDecoder, "sampleDeck");
             boolean sampleDeck = (sampleDeckVal != null ? Boolean.valueOf(sampleDeckVal) : false);
-            String isPrivateVal = getFormParameterSafely(postDecoder, "isPrivate");
-            boolean isPrivate = (isPrivateVal != null ? Boolean.valueOf(isPrivateVal) : false);
+            boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "isPrivate"));
             String isInviteOnlyVal = getFormParameterSafely(postDecoder, "isInviteOnly");
             boolean isInviteOnly = (isInviteOnlyVal != null ? Boolean.valueOf(isInviteOnlyVal) : false);
             String timer = getFormParameterSafely(postDecoder, "timer");
@@ -433,7 +597,21 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             String tableDesc = getFormParameterSafely(postDecoder, "tableDesc");
 
+            // who may join and who may watch; a page from before these sends the names as the description, and isPrivate
+            String invited = getFormParameterSafely(postDecoder, "invited");
+            String watch = getFormParameterSafely(postDecoder, "watch");
+            TableAccess access = invited == null && watch == null ? TableAccess.of(isInviteOnly, tableDesc, isPrivate)
+                    : new TableAccess(isInviteOnly, invited, TableAccess.watchOf(watch), getFormParameterSafely(postDecoder, "watchers"));
+            if (isInviteOnly && invited == null && watch == null)
+                tableDesc = "";
+
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
+            try {
+                _hallServer.refuseIfAtCap(resourceOwner);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+                return;
+            }
 
             // Librarian is needed for sample decks AND for AI decks (AI decks come from librarian)
             Player librarian = (sampleDeck || playVsAi) ? getLibrarian() : null;
@@ -445,7 +623,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 if (startingCredits != null && !startingCredits.isEmpty())
                     gameOptions.put(com.gempukku.swccgo.game.setup.GameOptions.STARTING_CREDITS, startingCredits);
                 gameOptions.putAll(parseGameOptions(gameOptionsJson));
-                var table = _hallServer.createNewTable(format, resourceOwner, deckName, sampleDeck, tableDesc, isPrivate, librarian, playVsAi, aiSkill, aiDeckName, aiDeckSample, isInviteOnly, gameOptions);
+                var table = _hallServer.createNewTable(format, resourceOwner, deckName, sampleDeck, tableDesc, access, librarian, playVsAi, aiSkill, aiDeckName, aiDeckSample, gameOptions);
 
                 // If this is a league that locks in the first deck used, then we will warn the player if
                 // A: they haven't locked in so that they can be aware that this will lock in, or
@@ -481,6 +659,16 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                     doc.appendChild(response);
                     responseWriter.writeXmlResponse(doc);
 
+                    return;
+                }
+
+                // a table for more than two waits for its seats to fill; the hall page opens its seats
+                if (table.getSeats() != null) {
+                    var doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+                    Element response = doc.createElement("response");
+                    response.setAttribute("tableId", table.getTableId());
+                    doc.appendChild(response);
+                    responseWriter.writeXmlResponse(doc);
                     return;
                 }
 
@@ -837,6 +1025,97 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
     } /* buildFormatHtml */
 
 
+    /**
+     * What the format picker shows: every format's code, name, family, one-line description and wiki page. Playtesting
+     * formats are listed only for those who may see them. With details=true: the whole definitions, for Help.
+     */
+    private String _publicDefinitions;
+    private long _publicDefinitionsUntil;
+
+    /** All formats without playtesting. They are the same for everybody and only change with the server's settings, so they are kept for a minute. */
+    private synchronized String publicDefinitions(FormatDefinitions definitions) {
+        long now = System.currentTimeMillis();
+        if (_publicDefinitions == null || now > _publicDefinitionsUntil) {
+            _publicDefinitions = definitions.all(false).toString();
+            _publicDefinitionsUntil = now + 60_000;
+        }
+        return _publicDefinitions;
+    }
+
+    private void getFormatCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        // A link to a format (formats.html) opens for anybody
+        Player resourceOwner = visitorOrPlayer(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner != null && (resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER));
+        FormatDefinitions definitions = new FormatDefinitions(_library, _formatLibrary);
+        if ("true".equals(getQueryParameterSafely(queryDecoder, "details"))) {
+            responseWriter.writeJsonResponse(playtester ? definitions.all(true).toString() : publicDefinitions(definitions));
+            return;
+        }
+        com.google.gson.JsonArray result = new com.google.gson.JsonArray();
+        for (Map.Entry<String, SwccgFormat> format : _formatLibrary.getAllFormats().entrySet()) {
+            if (format.getValue().isPlaytesting() && !playtester)
+                continue;
+            com.gempukku.swccgo.game.formats.FormatInfo info = _formatLibrary.getFormatInfo(format.getKey());
+            com.google.gson.JsonObject item = new com.google.gson.JsonObject();
+            item.addProperty("code", format.getKey());
+            item.addProperty("name", format.getValue().getName());
+            item.addProperty("family", info.family());
+            item.addProperty("description", info.description());
+            if (info.wiki() != null)
+                item.addProperty("wiki", info.wiki());
+            com.google.gson.JsonArray notes = new com.google.gson.JsonArray();
+            definitions.notes(format.getValue()).forEach(notes::add);
+            item.add("notes", notes);
+            com.google.gson.JsonArray formerCodes = new com.google.gson.JsonArray();
+            _formatLibrary.getRetiredCodes(format.getKey()).forEach(formerCodes::add);
+            item.add("formerCodes", formerCodes);
+            result.add(item);
+        }
+        responseWriter.writeJsonResponse(result.toString());
+    }
+
+    /** ?format=code: the choices of the Set filter, with the number of cards each finds in that format. */
+    private void getSetCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        String code = getQueryParameterSafely(queryDecoder, "format");
+        SwccgFormat format = code == null ? null : _formatLibrary.getAllFormats().get(code);
+        if (!"all".equals(code) && (format == null || (format.isPlaytesting() && !playtester)))
+            throw new HttpProcessingException(404);
+        com.gempukku.swccgo.game.SetCatalog catalog;
+        synchronized (_setCatalogs) {
+            catalog = _setCatalogs.computeIfAbsent(playtester, may -> new com.gempukku.swccgo.game.SetCatalog(_library, _formatLibrary, _collectionManager.getDefaultCollection(may).getAll().values()));
+        }
+        responseWriter.writeJsonResponse(catalog.json(code).toString());
+    }
+
+    /** ?q=typed: the card names that match. ?name=a whole name: what every format says about that card. */
+    private void getFormatsOfCard(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        FormatDefinitions definitions = new FormatDefinitions(_library, _formatLibrary);
+        Map<String, List<String>> names;
+        synchronized (_cardNames) {
+            names = _cardNames.computeIfAbsent(playtester, may -> definitions.names(_collectionManager.getDefaultCollection(may).getAll().values()));
+        }
+        String name = getQueryParameterSafely(queryDecoder, "name");
+        if (name != null) {
+            if (!names.containsKey(name))
+                throw new HttpProcessingException(404);
+            responseWriter.writeJsonResponse(definitions.verdicts(name, names.get(name), playtester).toString());
+            return;
+        }
+        String typed = getQueryParameterSafely(queryDecoder, "q");
+        if (typed == null || typed.length() > 100)
+            throw new HttpProcessingException(400);
+        com.google.gson.JsonArray result = new com.google.gson.JsonArray();
+        FormatDefinitions.search(names, typed).forEach(result::add);
+        responseWriter.writeJsonResponse(result.toString());
+    }
+
     /*
      * Displays a single format rule.
      * Content-wise, is VERY similar to getFormats.
@@ -954,8 +1233,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             addGameOptionElements(doc, hall);
             hall.setAttribute("minSupportedDeckSize", String.valueOf(DeckSize.MIN_SUPPORTED));
             hall.setAttribute("maxSupportedDeckSize", String.valueOf(DeckSize.MAX_SUPPORTED));
-            hall.setAttribute("privateGamesEnabledBoolean", String.valueOf(_hallServer.privateGamesAllowed()));
             hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
+            addForPlayer(hall, resourceOwner);
             doc.appendChild(hall);
 
 
@@ -965,6 +1244,16 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         } catch (Exception exp) {
             responseWriter.writeError(500);
         }
+    }
+
+    /** The id of the announcement and the number of new notices: the page asks for the words when it needs them. */
+    private void addForPlayer(Element hall, Player player) {
+        Announcements.Announcement announcement = _announcements == null ? null : _announcements.forPlayer(player.getId());
+        if (announcement != null)
+            hall.setAttribute("announcement", announcement.id());
+        int notices = _notices == null ? 0 : _notices.unseen(player.getId());
+        if (notices > 0)
+            hall.setAttribute("notices", String.valueOf(notices));
     }
 
     private void updateHall(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -979,7 +1268,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             try {
                 HallCommunicationChannel pollableResource = _hallServer.getCommunicationChannel(resourceOwner, channelNumber);
                 HallUpdateLongPollingResource polledResource = new HallUpdateLongPollingResource(pollableResource, request, resourceOwner, responseWriter);
-                _longPollingSystem.processLongPollingResource(polledResource, pollableResource);
+                _longPollingSystem.processLongPollingResource(polledResource, pollableResource, com.gempukku.polling.LongPollingSystem.QUIET_ROOM_WAIT_MS);
             } catch (SubscriptionExpiredException exp) {
                 responseWriter.writeError(410);
             } catch (SubscriptionConflictException exp) {
@@ -1023,8 +1312,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                     _hallCommunicationChannel.processCommunicationChannel(_hallServer, _resourceOwner, new SerializeHallInfoVisitor(doc, hall));
                     hall.setAttribute("currency", String.valueOf(_collectionManager.getPlayerCollection(_resourceOwner, "permanent").getCurrency()));
 
-                    hall.setAttribute("privateGamesEnabledBoolean", String.valueOf(_hallServer.privateGamesAllowed()));
                     hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
+                    addForPlayer(hall, _resourceOwner);
                     doc.appendChild(hall);
 
                     Map<String, String> headers = new HashMap<String, String>();
@@ -1079,6 +1368,42 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    private void unfinishedGames(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId"));
+        responseWriter.writeJsonResponse(JSON.toJSONString(_hallServer.unfinishedGames(player)));
+    }
+
+    private void putUpSavedGame(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String gameId = getFormParameterSafely(postDecoder, "gameId");
+            try {
+                responseWriter.writeJsonResponse("{\"tableId\":\"" + _hallServer.putUpSavedGame(player, gameId) + "\"}");
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    private void concedeSavedGame(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String gameId = getFormParameterSafely(postDecoder, "gameId");
+            try {
+                _hallServer.concedeSavedGame(player, gameId);
+                responseWriter.writeJsonResponse("{}");
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
     private class SerializeHallInfoVisitor implements HallChannelVisitor {
         private Document _doc;
         private Element _hall;
@@ -1113,6 +1438,11 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         @Override
         public void motdChanged(String motd) {
             _hall.setAttribute("motd", motd);
+        }
+
+        @Override
+        public void pauseChanged(String notice) {
+            _hall.setAttribute("pause", notice == null ? "" : notice);
         }
 
         @Override

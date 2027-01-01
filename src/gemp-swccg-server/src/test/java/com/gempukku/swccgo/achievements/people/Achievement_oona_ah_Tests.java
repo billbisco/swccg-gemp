@@ -24,7 +24,7 @@ public class Achievement_oona_ah_Tests {
         assertEquals("Oona, ah! Oooh la toova!", row.name());
         assertEquals("An opponent's Rancor is lost.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

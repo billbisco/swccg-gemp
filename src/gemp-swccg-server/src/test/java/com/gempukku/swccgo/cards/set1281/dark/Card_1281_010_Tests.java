@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1281.dark;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.legacy.MissionTestSupport;
 import com.gempukku.swccgo.common.CardSubtype;
@@ -87,6 +88,7 @@ public class Card_1281_010_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.HOTH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -237,5 +239,40 @@ public class Card_1281_010_Tests {
         MoveBaneToMarkDuringMovePhase(scn, 3, 1);
         assertInZone(Zone.LOST_PILE, luke);
         assertEquals(scn.DS, deathmark.getZoneOwner());
+    }
+
+    @Test
+    public void DeathMarkAssassinatesMarkWhenOpponentsDestinyDrawFails() {
+        var scn = DeployDeathMarkOn("luke", 98107);
+        var luke = scn.GetLSCard("luke");
+        int lsLost = scn.GetLSLostPileCount();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        // DS: 1 + 2 = 3, less than Luke's defense value 4
+        scn.PrepareDSDestiny(1);
+        scn.DSMoveCard(scn.GetDSCard("bane"), scn.GetLSCard("cantina"));
+        scn.PassAllResponses();
+        scn.LSPayForceLossFromForcePile();
+        scn.LSPayForceLossFromForcePile();
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, luke);
+        assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("deathmark").getZone());
+        assertEquals(lsLost + 1 + 2, scn.GetLSLostPileCount());
+    }
+
+    @Test
+    public void DeathMarkHasNoResultWhenBothDestinyDrawsFail() {
+        var scn = DeployDeathMarkOn("luke", 98108);
+        var deathmark = scn.GetDSCard("deathmark");
+        var luke = scn.GetLSCard("luke");
+        int lsLost = scn.GetLSLostPileCount();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        scn.DSActivateForceCheat(scn.GetDSReserveDeckCount());
+        scn.DSMoveCard(scn.GetDSCard("bane"), scn.GetLSCard("cantina"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(luke, deathmark));
+        assertAtLocation(scn.GetLSCard("cantina"), luke, scn.GetDSCard("bane"));
+        assertEquals(lsLost, scn.GetLSLostPileCount());
     }
 }

@@ -32,7 +32,7 @@ public class Card14_020 extends AbstractRepublic {
     public Card14_020() {
         super(Side.LIGHT, 3, 2, 2, 2, 4, Title.Dolphe, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Growing up in a small town outside of Theed, Porro became adept at speeder control and thrust. His decision to volunteer for Bravo Flight made Ric Olie a very happy man.");
-        setGameText("Adds 2 to power of anything he pilots. While aboard Bravo 2, draws one battle destiny if not able to otherwise, and opponent's battle destiny draws are -2 at same system.");
+        setGameText("Adds 2 to power of anything he pilots. While piloting Bravo 2, draws one battle destiny if unable to otherwise, and opponent's battle destiny draws are -2 at same system.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PILOT);
         addKeywords(Keyword.BRAVO_SQUADRON);
         setMatchingStarshipFilter(Filters.Bravo_2);

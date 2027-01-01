@@ -62,36 +62,8 @@ public class Card_1240_075_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("hiddenbase"));
-            }
-            for (int i = 0; i < 20; i++) {
-                boolean progressed = false;
-                if (scn.LSDecisionAvailable("battleground")
-                        || scn.LSDecisionAvailable("Choose card to deploy from Reserve Deck")) {
-                    scn.LSChooseCard(scn.GetLSCard("yavin"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Hidden Landing Site")) {
-                    scn.LSChooseCard(scn.GetLSCard("hls"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Uncharted Settlements")) {
-                    scn.LSChooseCard(scn.GetLSCard("uncharted"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Choose pair")) {
-                    scn.LSChoose("Alien / Independent starship");
-                    progressed = true;
-                }
-                if (!progressed) {
-                    break;
-                }
-            }
+            scn.LSExpectDecision("Choose pair");
+            scn.LSChoose("Alien / Independent starship");
         }
     };
 

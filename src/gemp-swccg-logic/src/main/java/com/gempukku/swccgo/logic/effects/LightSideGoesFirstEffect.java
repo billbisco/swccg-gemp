@@ -29,7 +29,7 @@ public class LightSideGoesFirstEffect extends AbstractSuccessfulEffect {
         // #176: the card names a player (FirstTurn); a second card naming the other player is kept, so the two tie (FirstTurn: coin toss)
         String beneficiary = FirstTurn.beneficiary(game, source);
         if (!FirstTurn.claims(game).contains(beneficiary)) {
-            if (game.getGameState().isSameSideGame())
+            if (game.getGameState().isNamedByPlayer())
                 game.getGameState().sendMessage(GameUtils.getCardLink(source) + " causes " + beneficiary + " to go first");
             else
                 game.getGameState().sendMessage(GameUtils.getCardLink(source) + " causes Light Side to go first");

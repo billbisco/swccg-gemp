@@ -31,7 +31,7 @@ public class Achievement_rogue_squadron_Tests {
         assertEquals("Rogue Squadron", row.name());
         assertEquals("You have Rogue 1, Rogue 2, Rogue 3 and Rogue 4 on table at once, each of them piloted.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

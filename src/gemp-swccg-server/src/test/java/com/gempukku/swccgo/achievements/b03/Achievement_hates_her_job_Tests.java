@@ -37,7 +37,7 @@ public class Achievement_hates_her_job_Tests {
         assertEquals("Hates Her Job", row.name());
         assertEquals("You have Shasa Tiel at the Audience Chamber and 2 or more other Ishi Tibs on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

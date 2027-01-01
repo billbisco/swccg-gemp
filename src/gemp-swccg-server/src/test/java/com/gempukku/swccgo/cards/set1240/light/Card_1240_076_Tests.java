@@ -43,7 +43,9 @@ public class Card_1240_076_Tests {
         assertEquals("Served for many years as a gunner with friend Jek Porkins in the Tierfon Yellow Aces. Expert marksmanship helped the Alliance earn some of its earliest victories.", bp.getLore());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.REBEL)));
         scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.PILOT, Icon.WARRIOR, Icon.HOTH, Icon.LEGACY_BLOCK_4)));
-        scn.BlueprintKeywordCheck(bp, new ArrayList<>());
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{
+            add(Keyword.GUNNER);
+        }});
         scn.BlueprintModelTypeCheck(bp, new ArrayList<ModelType>());
     }
 

@@ -127,7 +127,7 @@ public class Card221_025 extends AbstractImperial {
                                     if (TriggerConditions.justDeployed(game, effectResult, playerId, Filters.and(Filters.your(playerId), Filters.ISB_agent))) {
                                         PhysicalCard card = game.findCardByPermanentId(permanentCardId);
                                         for (String title : card.getTitles()) {
-                                            game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(title, GameTextActionId.OTHER_CARD_ACTION_DEFAULT).incrementToLimit(1, 1);
+                                            game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), GameTextActionId.OTHER_CARD_ACTION_DEFAULT).incrementToLimit(1, 1);
                                         }
                                     }
                                     return actions;
@@ -141,7 +141,7 @@ public class Card221_025 extends AbstractImperial {
                 public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                     PhysicalCard card = gameState.findCardByPermanentId(permanentCardId);
                     for (String title : card.getTitles()) {
-                        if (modifiersQuerying.getUntilEndOfTurnForCardTitleLimitCounter(title, GameTextActionId.OTHER_CARD_ACTION_DEFAULT).getUsedLimit() >= 1)
+                        if (modifiersQuerying.getUntilEndOfTurnForCardTitleLimitCounter(modifiersQuerying.getLimitTitle(card, title), GameTextActionId.OTHER_CARD_ACTION_DEFAULT).getUsedLimit() >= 1)
                             return false;
                     }
                     return true;

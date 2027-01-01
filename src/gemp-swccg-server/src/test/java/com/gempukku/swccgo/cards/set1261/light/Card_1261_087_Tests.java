@@ -48,8 +48,8 @@ public class Card_1261_087_Tests {
 
 
     // GEMP offers Strong Is Vader through the objective's deployment rather than from hand, so these check the
-    // printed deploy requirement ("If [Virtual] Mind What You Have Learned on table") directly.
-    @Test public void theSet25VirtualObjectiveSatisfiesTheDeployRequirement() { assertTrue(requirementWith("225_53")); }
+    // printed deploy requirement ("If [Virtual Block 6] Mind What You Have Learned on table") directly.
+    @Test public void theSet25VirtualObjectiveDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith("225_53")); }
     @Test public void theLegacyVirtualObjectiveSatisfiesTheDeployRequirement() { assertTrue(requirementWith("1261_108")); }
     @Test public void theOriginalSpecialEditionObjectiveDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith("7_138")); }
     @Test public void noObjectiveOnTableDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith(null)); }
@@ -73,14 +73,14 @@ public class Card_1261_087_Tests {
 
     @org.junit.Test
     public void CurrentTextIsTheLatestVersion() {
-        // PC card list (PC-E2, by 2012-07-21) is the latest text, printed slips included ("have", "chose"); same play.
+        // Virtual Cards Master List (2013-04-27), Light p31: Virtual Block 6 mark before Mind What You Have Learned.
         var scn = new com.gempukku.swccgo.framework.VirtualTableScenario(new java.util.HashMap<>(java.util.Map.of("c", "1261_87")), new java.util.HashMap<>(), 10, 10,
                 com.gempukku.swccgo.framework.StartingSetup.DefaultLSGroundLocation, com.gempukku.swccgo.framework.StartingSetup.DefaultDSGroundLocation,
                 com.gempukku.swccgo.framework.StartingSetup.NoLSStartingInterrupts, com.gempukku.swccgo.framework.StartingSetup.NoDSStartingInterrupts,
                 com.gempukku.swccgo.framework.StartingSetup.NoLSShields, com.gempukku.swccgo.framework.StartingSetup.NoDSShields,
                 com.gempukku.swccgo.framework.VirtualTableScenario.Open);
         var text = scn.GetLSCard("c").getBlueprint().getGameText();
-        org.junit.Assert.assertEquals("If [Virtual] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.", text);
+        org.junit.Assert.assertEquals("If [Virtual Block 6] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.", text);
         org.junit.Assert.assertNull(scn.GetLSCard("c").getBlueprint().getLegacyVersion());
     }
 }

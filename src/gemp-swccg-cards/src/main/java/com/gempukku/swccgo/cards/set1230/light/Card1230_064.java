@@ -32,7 +32,7 @@ public class Card1230_064 extends AbstractAlien {
     public Card1230_064() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, Title.Attark, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("From a mysterious species known as Hoovers. Possesses tremendous technical abilities. Small size allows him to easy manipulate detailed electronic equipment.");
+        setLore("From a mysterious species known only as Hoovers. Possesses tremendous technical abilities. Small size allows him to easily manipulate detailed electronic equipment.");
         setGameText("During your control phase, if No Love For The Empire on table, may retrieve a non-unique alien of a different species than your Rep.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.HOOVER);

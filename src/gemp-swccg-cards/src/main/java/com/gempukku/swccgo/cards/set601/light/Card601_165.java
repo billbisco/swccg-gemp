@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set601.light;
 
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -18,6 +19,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.ExchangeCardsInHandWithCardInLostPileEffect;
+import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
 import com.gempukku.swccgo.logic.modifiers.MayUseWeaponModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -50,7 +52,7 @@ public class Card601_165 extends AbstractRepublic {
         Filter jediLightsaber = Filters.and(Icon.LEGACY_BLOCK_5, Filters.title(Title.Jedi_Lightsaber));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-//        modifiers.add(new KeywordModifier(self, new WithCondition(self, Filters.and(Filters.Maul, Filters.presentAt(Filters.here(self)))), Keyword.HEROIC));
+        modifiers.add(new KeywordModifier(self, new WithCondition(self, Filters.and(Filters.Maul, Filters.presentAt(Filters.here(self)))), Keyword.HEROIC));
         modifiers.add(new MayDeployToTargetModifier(self, Filters.or(Filters.title("Obi-Wan's Cape"), Filters.ObiWans_Journal, jediLightsaber), self));
         modifiers.add(new MayUseWeaponModifier(self, jediLightsaber));
         return modifiers;

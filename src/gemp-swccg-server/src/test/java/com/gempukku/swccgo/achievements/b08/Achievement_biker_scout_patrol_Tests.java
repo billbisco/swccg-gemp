@@ -29,7 +29,7 @@ public class Achievement_biker_scout_patrol_Tests {
         assertEquals("Biker Scout Patrol", row.name());
         assertEquals("You have 4 or more speeder bikes piloted by biker scouts on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

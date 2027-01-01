@@ -192,7 +192,7 @@ public class EachWeaponDestinyModifier extends AbstractModifier {
      * @param targetFilter the target filter
      */
     protected EachWeaponDestinyModifier(PhysicalCard source, Filterable weaponFilter, Condition condition, Filterable weaponUserFilter, Evaluator evaluator, Filterable targetFilter) {
-        super(source, null, null, condition, ModifierType.EACH_WEAPON_DESTINY, true);
+        super(source, null, null, condition, ModifierType.EACH_WEAPON_DESTINY, false);
         _evaluator = evaluator;
         _weaponFilter = Filters.and(weaponFilter);
         _userFilter = Filters.and(weaponUserFilter);

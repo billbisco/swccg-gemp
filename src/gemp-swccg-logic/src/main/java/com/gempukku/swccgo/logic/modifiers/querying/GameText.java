@@ -240,8 +240,8 @@ public interface GameText extends BaseQuery, Piloting {
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.EXPAND_LOCATION_GAME_TEXT, expandedToLocation)) {
             PhysicalCard expandedLocation = modifier.includesGameTextFrom(gameState, query(), sideExpandedFrom);
             if (expandedLocation != null) {
-                boolean isExpandedLocationRotated = expandedLocation.isInverted();
-                boolean isAffectedLocationRotated = expandedToLocation.isInverted();
+                boolean isExpandedLocationRotated = expandedLocation.isInverted() != gameState.isOwnerInOppositeSeat(expandedLocation);
+                boolean isAffectedLocationRotated = expandedToLocation.isInverted() != gameState.isOwnerInOppositeSeat(expandedToLocation);
                 if ((isExpandedLocationRotated == isAffectedLocationRotated) == (sideExpandedFrom == sideExpandedTo)) {
                     return expandedLocation;
                 }

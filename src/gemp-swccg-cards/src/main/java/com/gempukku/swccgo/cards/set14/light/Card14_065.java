@@ -34,7 +34,7 @@ public class Card14_065 extends AbstractCharacterWeapon {
     public Card14_065() {
         super(Side.LIGHT, 5, "Electropole", Uniqueness.UNRESTRICTED, ExpansionSet.THEED_PALACE, Rarity.C);
         setLore("Gungan weapon that is very similar to the Force pike. Used to control crowds, wild animals, and the occasional battle droid.");
-        setGameText("Deploy on your Gungan. May target a character for free. Draw destiny. If destiny > defense value, character is power -4 for remainder of turn. At the end of battle here, may place this electropole on top of Reserve Deck.");
+        setGameText("Deploy on your Gungan. May target a character for free. Draw destiny. If destiny > defense value, character is power -4 for remainder of turn. At the end of a battle here, may place this electropole on top of Reserve Deck.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         addKeywords(Keyword.ELECTROPOLE);
     }

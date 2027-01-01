@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.modules;
 
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -15,22 +16,21 @@ import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.VehicleCrashedResult;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b01 (characters-and-factions): musicians and the Max Rebo Band, Ewoks, Gungans. swccg-guild/work#1678.
+ * Batch b01 (characters-and-factions): musicians and the Max Rebo Band, Ewoks, Gungans. ticket 1678.
  * <p>
- * Board rows (3 musicians at a site, 4 Ewoks on Endor, ...) are checked only when a card is deployed or a move
+ * Board rows (3 musicians on table, 3 Ewoks on table, ...) are checked only when a card is deployed or a move
  * completes, and only for the owners of the cards involved. Every row is earned at most once per player per game.
  */
 public final class Batch01Module implements AchievementListener {
     static final String LAPTI_NEK = "lapti-nek";
     static final String JEDI_ROCKS = "jedi-rocks";
     static final String MAD_ABOUT_ME = "mad-about-me";
+    static final String DEVARONIANS = "drunkards-gamblers-and-fools";
     static final String MODAL_NODES = "the-modal-nodes";
     static final String CANTINA_BAND = "cantina-band";
     static final String GALACTIC_DANCE = "galactic-dance";
@@ -48,8 +48,7 @@ public final class Batch01Module implements AchievementListener {
     static final String EXSQUEEZE_ME = "exsqueeze-me";
     static final String ENERGY_SHIELD = "energy-shield";
 
-    private static final Set<String> BOARD_ROWS = Set.of(LAPTI_NEK, JEDI_ROCKS, MAD_ABOUT_ME, PART_OF_THE_TRIBE, GRAND_ARMY, ENERGY_SHIELD);
-    private static final Set<String> BAND_LEADERS = Set.of("Max Rebo", "Greeata");
+    private static final Set<String> BOARD_ROWS = Set.of(LAPTI_NEK, JEDI_ROCKS, MAD_ABOUT_ME, DEVARONIANS, PART_OF_THE_TRIBE, GRAND_ARMY, ENERGY_SHIELD);
     private static final Set<String> DRAIN_CANCEL_GRANTERS = Set.of("Max Rebo", "Sy Snootles");
     private static final Set<String> WAGER_BITH = Set.of("Figrin D'an", "Barquin D'an");
     private static final Set<String> EWOK_VEHICLE_CARDS = Set.of("Ewok Log Jam", "Ewok And Roll", "Ewok Catapult");
@@ -188,43 +187,37 @@ public final class Batch01Module implements AchievementListener {
     private void checkBoard(SwccgGame game, String player) {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(player))
             return;
-        Map<PhysicalCard, Integer> musiciansAt = new HashMap<PhysicalCard, Integer>();
-        Map<PhysicalCard, Integer> bithAt = new HashMap<PhysicalCard, Integer>();
-        Set<PhysicalCard> leadersAt = new HashSet<PhysicalCard>();
-        int ewoksOnEndor = 0;
+        int musicians = 0;
+        int bith = 0;
+        int devaronians = 0;
+        int ewoks = 0;
         int gungans = 0;
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character))) {
-            PhysicalCard site = siteOf(game, card);
-            boolean musician = Filters.musician.accepts(game, card);
-            if (site != null && musician) {
-                musiciansAt.merge(site, 1, Integer::sum);
-                if (BAND_LEADERS.contains(card.getTitle()))
-                    leadersAt.add(site);
-            }
-            if (site != null && Filters.Bith.accepts(game, card))
-                bithAt.merge(site, 1, Integer::sum);
-            if (Filters.Ewok.accepts(game, card)) {
-                PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
-                if (location != null && Filters.Endor_location.accepts(game, location))
-                    ewoksOnEndor++;
-            }
+            if (Filters.musician.accepts(game, card))
+                musicians++;
+            if (Filters.Bith.accepts(game, card))
+                bith++;
+            // Devaronian (6_010) and Labria. Stakes won in sabacc are stolen and become the winner's, so Dark's Labria
+            // with 2 Devaronians it won counts (Bill, 23 Dec 2026).
+            if (Filters.species(Species.DEVARONIAN).accepts(game, card))
+                devaronians++;
+            if (Filters.Ewok.accepts(game, card))
+                ewoks++;
             if (Filters.Gungan.accepts(game, card))
                 gungans++;
         }
-        for (Map.Entry<PhysicalCard, Integer> entry : musiciansAt.entrySet()) {
-            if (entry.getValue() >= 3)
-                give(player, LAPTI_NEK, entry.getKey().getTitle());
-            // Max Rebo or Greeata plus 4 or more other musicians: 5 musicians there, one of them a band leader.
-            if (entry.getValue() >= 5 && leadersAt.contains(entry.getKey()) && Filters.Audience_Chamber.accepts(game, entry.getKey()))
-                give(player, JEDI_ROCKS, entry.getKey().getTitle());
-        }
-        for (Map.Entry<PhysicalCard, Integer> entry : bithAt.entrySet()) {
-            if (entry.getValue() >= 3)
-                give(player, MAD_ABOUT_ME, entry.getKey().getTitle());
-        }
-        if (ewoksOnEndor >= 4)
+        // Every count is anywhere on table (Bill 21 Dec 2026).
+        if (musicians >= 3)
+            give(player, LAPTI_NEK, null);
+        if (musicians >= 5)
+            give(player, JEDI_ROCKS, null);
+        if (bith >= 3)
+            give(player, MAD_ABOUT_ME, null);
+        if (devaronians >= 3)
+            give(player, DEVARONIANS, null);
+        if (ewoks >= 3)
             give(player, PART_OF_THE_TRIBE, null);
-        if (gungans >= 4)
+        if (gungans >= 3)
             give(player, GRAND_ARMY, null);
         if (!_given.contains(player + "#" + ENERGY_SHIELD) && fambaaCarriesTwoAtShield(game, player))
             give(player, ENERGY_SHIELD, null);

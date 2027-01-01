@@ -104,7 +104,7 @@ public class Card4_112 extends AbstractCreature {
             if (belly != null) {
                 final PhysicalCard victim = ((DefeatedResult) effectResult).getCardDefeated();
                 if (Filters.canBeRelocatedToLocation(belly, true, false, true, 0, false).accepts(game, victim)) {
-                    final String opponentOfVictim = game.getOpponent(victim.getOwner());
+                    final String choosingPlayer = getPlayerWhoChooses(game, self, victim);
 
                     final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                     action.skipInitialMessageAndAnimation();
@@ -112,18 +112,18 @@ public class Card4_112 extends AbstractCreature {
                     action.setActionMsg(null);
                     // Perform result(s)
                     action.appendEffect(
-                            new PlayoutDecisionEffect(action, opponentOfVictim,
+                            new PlayoutDecisionEffect(action, choosingPlayer,
                                     new YesNoDecision("Do you want " + GameUtils.getCardLink(victim) + " relocated to " + GameUtils.getCardLink(belly) + " instead of eaten?") {
                                         @Override
                                         protected void yes() {
-                                            game.getGameState().sendMessage(opponentOfVictim + " chooses to have " + GameUtils.getCardLink(victim) + " relocated to " + GameUtils.getCardLink(belly));
+                                            game.getGameState().sendMessage(choosingPlayer + " chooses to have " + GameUtils.getCardLink(victim) + " relocated to " + GameUtils.getCardLink(belly));
                                             action.appendEffect(
                                                     new RelocateBetweenLocationsEffect(action, victim, belly));
                                         }
 
                                         @Override
                                         protected void no() {
-                                            game.getGameState().sendMessage(opponentOfVictim + " chooses to not have " + GameUtils.getCardLink(victim) + " relocated to " + GameUtils.getCardLink(belly));
+                                            game.getGameState().sendMessage(choosingPlayer + " chooses to not have " + GameUtils.getCardLink(victim) + " relocated to " + GameUtils.getCardLink(belly));
                                         }
                                     }
                             )
@@ -133,5 +133,12 @@ public class Card4_112 extends AbstractCreature {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the player who chooses whether a defeated card is eaten or relocated to Belly.
+     */
+    protected String getPlayerWhoChooses(SwccgGame game, PhysicalCard self, PhysicalCard victim) {
+        return game.getOpponent(victim.getOwner());
     }
 }

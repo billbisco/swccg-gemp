@@ -21,7 +21,7 @@ public class Achievement_the_shield_will_be_down_in_moments_Tests {
         assertEquals("The Shield Will Be Down in Moments", row.name());
         assertEquals("You blow away Hoth: Main Power Generators (1st Marker); blowing away the Hoth system does not count.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

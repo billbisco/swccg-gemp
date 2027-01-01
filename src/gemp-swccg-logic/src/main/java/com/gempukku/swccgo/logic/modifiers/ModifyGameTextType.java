@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+
+
 /**
  * This enum represents the different modifications of game text the involve cards affecting other specific cards in
  * specific ways. Only use these if there is not a reasonable way to have the change be handled in a more general way by
@@ -104,6 +106,7 @@ public enum ModifyGameTextType {
     YOU_CAN_EITHER_PROFIT_BY_THIS__DO_NOT_DEPLOY_HAN_AT_START_OF_GAME("Do not deploy Han at start of game"),
     YOU_OVERESTIMATE_THEIR_CHANCES__TRIPLE_RESULT("Triple result"),
     YOURE_A_SLAVE__DRAW_TOP_CARD_OF_RESERVE_DECK_WHEN_PLACING_A_CARD_IN_USED_PILE("Draw top card of Reserve Deck when you place a card in Used Pile."),
+    LEGACY__YERKA_MIG__IGNORES_JEDI("Ignores Jedi"),
     LEGACY__YOURE_A_SLAVE__FREE_MAY_BE_TREATED_AS_2_FORCE("'Free' may be treated as '2 Force'"),
     REMOVE_TWO_MORE_CARDS("Remove two more cards"),
     REMOVE_THREE_MORE_CARDS("Remove three more cards"),
@@ -149,6 +152,7 @@ public enum ModifyGameTextType {
     LEGACY__LADY_VALARIAN__JABBA_MAY_BE_TREATED_AS_LADY_VALARIAN("'Jabba' may be treated as 'Lady Valarian'"),
     LEGACY__OMMNI_BOX__AT_SAME_SITE_MAY_BE_TREATED_AS_AT_BATTLEGROUND_SITES("'At same site' may be treated as 'at battleground sites'"),
     LEGACY__OMMNI_BOX__COVER_CHARGES_ONLY_OPPONENT_AND_LIMITED_TO_3("'Cover charges' only apply to opponent and are limited to 3"),
+    SCRAMBLED_TRANSMISSION_V__MAY_PEEK_AT_CARD_PLACED_BY_YOURE_A_SLAVE("Opponent may peek at the card placed face down"),
     SON_OF_SKYWALKER_V__LOSE_1_FORCE_TO_SUBSTITUTE_DESTINY("Must first lose 1 Force to substitute a destiny draw using Jedi Test #5"),
     LEGACY__SQUABBLING_DELEGATES__SENATORS_ARE_CORUSCANT_GUARDS("'Senators' treated as 'Coruscant Guards'"),
     LEGACY__INTERRUPTS__VADER_MAY_BE_MAUL_OR_MARA_JADE("'Vader' may be treated as 'Maul or Mara Jade'"),
@@ -162,6 +166,13 @@ public enum ModifyGameTextType {
     JEDI_TEST_2__MAY_DEPLOY_ON_JEDI_AS_IF_COMPLETED_APPLIES_ONLY_AT_THAT_SITE("May deploy on any Jedi (as if completed), but applies only at that site"),
     OCCUPY_IN_GAME_TEXT_IS_CONTROL("'Occupy' in game text is treated as 'control'"),
     LEGACY__ROYAL_ESCORT_V__EMPEROR_MAY_BE_TREATED_AS_SIDIOUS("'Emperor' may be treated as 'Sidious'"),
+    LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE("Ignores 'power -1' in its game text"),
+    LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE("Affects Force drains only at his site"),
+    LEGACY__TAWSS_KHAA_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HER_SITE("Affects Force drains only at her site"),
+    LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1("Each '2' treated as '1'"),
+    LEGACY__WALKER_BARRAGE__NEED_NOT_TARGET_WEAPON("Walker Barrage here need not target a weapon and may not randomly select Jedi"),
+    LEGACY__BOUNTY__MAY_DEPLOY_ON_CAPTIVES_AT_NON_PRISON_SITES("May deploy on captives at non-prison sites"),
+    LEGACY__DISARMED__CONTROL_PHASE_MAY_BE_TREATED_AS_MOVE_PHASE("'Control phase' may be treated as 'move phase'"),
     ;
 
 

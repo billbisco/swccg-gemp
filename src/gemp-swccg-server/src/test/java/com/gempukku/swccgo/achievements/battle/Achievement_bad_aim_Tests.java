@@ -49,7 +49,7 @@ public class Achievement_bad_aim_Tests {
         assertEquals("Bad Aim", row.name());
         assertEquals("Your Sniper or Sorry About The Mess misses.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

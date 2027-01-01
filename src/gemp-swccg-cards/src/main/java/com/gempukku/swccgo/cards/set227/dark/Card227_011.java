@@ -38,7 +38,7 @@ public class Card227_011 extends AbstractObjective {
     public Card227_011() {
         super(Side.DARK, 0, "More Systems Will Rally To Our Cause", ExpansionSet.SET_27, Rarity.V);
         setFrontOfDoubleSidedCard(true);
-        setGameText("Deploy [Separatist] Geonosis system, a Geonosis site, a [Clone Army] system, and Droid Racks. Stack six (••• •••) cards from outside your deck on here. For remainder of game, you may not deploy cards with ability except [Episode I] cards. If your [Episode I] system was just converted, raise it to the top. Your (••• •••) cards stacked on Droid Racks may deploy as if from hand. Once per turn, may [download] Invisible Hand: Bridge or a [Separatist] location. Flip this card at the end of turn if your [Clone Army] systems not on table.");
+        setGameText("Deploy [Separatist] Geonosis system, a Geonosis site, a [Clone Army] system, and Droid Racks. Stack six (••• •••) cards from outside your deck on here. For remainder of game, you may not deploy cards with ability except [Episode I] cards. If your [Episode I] system was just converted, raise it to the top. Your (••• •••) cards stacked on Droid Racks may deploy as if from hand. Once per turn, may [download] Invisible Hand: Bridge or a [Separatist] location. Flip this card at the end of turn if your [Clone Army] system not on table.");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_27);
     }
 

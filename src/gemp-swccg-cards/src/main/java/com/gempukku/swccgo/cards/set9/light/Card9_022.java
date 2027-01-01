@@ -36,7 +36,7 @@ import java.util.List;
 public class Card9_022 extends AbstractRebel {
     public Card9_022() {
         super(Side.LIGHT, 3, 2, 3, 1, 3, "Lieutenant s'Too Vees", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
-        setLore("Dock mechanic. Installs starfighters cannons. Gambler. Followed Lando from Cloud City. Turned down assignment in rear guard to work on General Calrissian's starship.");
+        setLore("Dock mechanic. Installs starfighter cannons. Gambler. Followed Lando from Cloud City. Turned down assignment in rear guard in order to work on General Calrissian's starship.");
         setGameText("When in battle at a site with Lando or Marmor, adds one destiny to total power only. When he is at a docking bay, once during each of your deploy phases, you may deploy one starship weapon from Reserve Deck on your starfighter present; reshuffle.");
         addIcons(Icon.DEATH_STAR_II, Icon.WARRIOR);
         addKeywords(Keyword.GAMBLER);

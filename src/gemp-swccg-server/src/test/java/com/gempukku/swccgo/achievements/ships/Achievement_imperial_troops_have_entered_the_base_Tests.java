@@ -22,7 +22,7 @@ public class Achievement_imperial_troops_have_entered_the_base_Tests {
         assertEquals("Imperial Troops Have Entered the Base", row.name());
         assertEquals("Your Hoth: Main Power Generators (1st Marker) is blown away.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

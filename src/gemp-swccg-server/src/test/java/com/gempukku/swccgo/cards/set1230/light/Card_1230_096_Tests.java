@@ -253,11 +253,7 @@ public class Card_1230_096_Tests {
         assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("attack"), "move again"));
         scn.LSUseCardAction(scn.GetLSCard("attack"), "move again");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose regular move action"))
-            scn.LSChooseOption("hyperspeed");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
-            scn.LSChooseCard(scn.GetLSCard("tatooine"));
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("tatooine"), scn.GetLSCard("ship").getAtLocation());
         assertEquals(force - 1, scn.GetLSForcePileCount());
@@ -280,11 +276,7 @@ public class Card_1230_096_Tests {
         returnToLightAction(scn);
         scn.LSUseCardAction(scn.GetLSCard("attack"), "move again");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose regular move action"))
-            scn.LSChooseOption("hyperspeed");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
-            scn.LSChooseCard(scn.GetLSCard("tatooine"));
         scn.PassAllResponses();
         scn.SkipToDSTurn(Phase.MOVE);
         scn.SkipToLSTurn(Phase.MOVE);
@@ -474,8 +466,6 @@ public class Card_1230_096_Tests {
         returnToLightAction(scn);
         scn.LSUseCardAction(scn.GetLSCard("attack"), "move again");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose regular move action"))
-            scn.LSChooseOption("hyperspeed");
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("tatooine"), scn.GetLSCard("ship").getAtLocation());
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("attack"));

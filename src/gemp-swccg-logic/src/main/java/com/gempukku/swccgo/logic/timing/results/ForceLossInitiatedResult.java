@@ -12,17 +12,24 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 public class ForceLossInitiatedResult extends EffectResult {
     private PhysicalCard _source;
     private float _amount;
+    private String _playerToLoseForce;
 
     /**
      * Creates an effect result that is triggered when Force loss is initiated.
      * @param action the action performing this effect result
      * @param source the source of the Force loss
      * @param amount the amount of Force to be lost
+     * @param playerToLoseForce the player who loses it
      */
-    public ForceLossInitiatedResult(Action action, PhysicalCard source, float amount) {
+    public ForceLossInitiatedResult(Action action, PhysicalCard source, float amount, String playerToLoseForce) {
         super(Type.FORCE_LOSS_INITIATED, action.getPerformingPlayer());
         _source = source;
         _amount = amount;
+        _playerToLoseForce = playerToLoseForce;
+    }
+
+    public String getPlayerToLoseForce() {
+        return _playerToLoseForce;
     }
 
     /**

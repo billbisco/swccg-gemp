@@ -23,7 +23,7 @@ public class Achievement_prepare_the_chamber_Tests {
         assertEquals("Prepare The Chamber", row.name());
         assertEquals("You freeze a character in carbonite while 2 or more of your Ugnaughts are at the Carbonite Chamber.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

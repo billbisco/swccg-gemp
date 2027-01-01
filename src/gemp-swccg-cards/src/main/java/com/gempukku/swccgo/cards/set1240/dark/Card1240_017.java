@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotInitiateAttacksAtLocationModifi
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ParasiteTargetModifier;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,13 +49,14 @@ public class Card1240_017 extends AbstractCreature {
         Condition attachedAndPresent = new AndCondition(new AttachedCondition(self, Filters.Imperial), new PresentCondition(self));
         Filter site = Filters.sameSite(self);
         Filter jedi = Filters.and(Filters.or(Filters.Dark_Jedi, Filters.Jedi), Filters.atSameSite(self));
-        return List.of(
+        List<Modifier> modifiers = new ArrayList<>(List.of(
                 new ParasiteTargetModifier(self, Filters.Imperial),
-                new GenerateNoForceModifier(self, site, attachedAndPresent, game.getGameState().getLightPlayer()),
-                new GenerateNoForceModifier(self, site, attachedAndPresent, game.getGameState().getDarkPlayer()),
                 new DefenseValueModifier(self, jedi, attachedAndPresent, -1),
                 new EachWeaponDestinyModifier(self, Filters.any, attachedAndPresent, jedi, -1),
                 new MayNotInitiateAttacksAtLocationModifier(self, site, attachedAndPresent),
-                new MayNotAttackModifier(self, attachedAndPresent, Filters.present(self)));
+                new MayNotAttackModifier(self, attachedAndPresent, Filters.present(self))));
+        for (String each : game.getGameState().getSeatedPlayers())
+            modifiers.add(new GenerateNoForceModifier(self, site, attachedAndPresent, each));
+        return modifiers;
     }
 }

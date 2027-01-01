@@ -26,7 +26,7 @@ public class Achievement_cried_out_in_terror_Tests {
         assertEquals("Cried Out In Terror", row.name());
         assertEquals("An opponent blows away 2 planet systems in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

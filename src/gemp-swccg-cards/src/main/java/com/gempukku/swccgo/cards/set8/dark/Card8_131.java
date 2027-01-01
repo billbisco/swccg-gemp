@@ -57,7 +57,7 @@ public class Card8_131 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DRAW)
-                && !GameConditions.occupiesWith(game, self, opponent, Filters.battleground_site, Filters.and(Filters.character, Filters.destinyLessThan(4)))) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupiesWith(game, self, each, Filters.battleground_site, Filters.and(Filters.character, Filters.destinyLessThan(4))))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose 1 Force");
@@ -84,7 +84,7 @@ public class Card8_131 extends AbstractNormalEffect {
         // Check if reached end of each draw phase and action was not performed yet.
         if (TriggerConditions.isEndOfEachPhase(game, effectResult, Phase.DRAW)
                 && GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DRAW)
-                && !GameConditions.occupiesWith(game, self, opponent, Filters.battleground_site, Filters.and(Filters.character, Filters.destinyLessThan(4)))) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupiesWith(game, self, each, Filters.battleground_site, Filters.and(Filters.character, Filters.destinyLessThan(4))))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose 1 Force");

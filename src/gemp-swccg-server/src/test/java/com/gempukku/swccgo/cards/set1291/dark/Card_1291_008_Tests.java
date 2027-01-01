@@ -61,7 +61,9 @@ public class Card_1291_008_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EPISODE_I);
             add(Icon.EFFECT);
@@ -154,6 +156,43 @@ public class Card_1291_008_Tests {
         var pillars = scn.GetDSCard("pillars");
         setUpCaptiveAtArena(scn);
         scn.SkipToDSTurn(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(pillars, "execute"));
+    }
+
+    @Test
+    public void ArenaPillarsExecutesWhenOnlyTheOpponentCannotDrawDestiny() {
+        var scn = GetScenario();
+        var pillars = scn.GetDSCard("pillars");
+        var petranaki = scn.GetDSCard("petranaki");
+        var luke = scn.GetLSCard("luke");
+        setUpCaptiveAtArena(scn);
+        // Dark: destiny 0; Light has no total, although the Rebel Trooper would add 1
+        scn.MoveCardsToLocation(petranaki, scn.GetLSCard("rebeltrooper"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        while (scn.GetLSReserveDeckCount() > 0) {
+            scn.MoveCardsToTopOfLSUsedPile(scn.GetTopOfLSReserveDeck());
+        }
+        scn.PrepareDSDestiny(0);
+        scn.DSUseCardAction(pillars, "execute");
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, luke);
+    }
+
+    @Test
+    public void ArenaPillarsTargetsOnlyOneCaptiveEachControlPhase() {
+        var scn = GetScenario();
+        var pillars = scn.GetDSCard("pillars");
+        setUpCaptiveAtArena(scn);
+        scn.gameState().imprisonCharacter(scn.game(), scn.GetLSCard("rebeltrooper"), scn.GetDSCard("petranaki"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.PrepareDSDestiny(1);
+        scn.PrepareLSDestiny(5);
+        scn.DSUseCardAction(pillars, "execute");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(pillars, "execute"));
     }
 }

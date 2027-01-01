@@ -49,6 +49,7 @@ final class ModifierQueryCache {
     private static final int QUERY_PRESENCE = 5;
     private static final Modifier[] NO_MODIFIERS = new Modifier[0];
     private static final int MAX_ENTRIES_PER_KEY = 8;
+    private static final int ANY = -1; // the answer is the same whoever is faced
 
     private static final int SCOPE_NONE = 0;
     private static final int SCOPE_OPENED = 1;
@@ -61,6 +62,18 @@ final class ModifierQueryCache {
      * The question asked: the kind of query and its arguments.
      */
     record Key(int kind, int a, int b, int cardId) {
+        // The generated one adds up small numbers: many questions about many cards got the same hash
+        @Override
+        public int hashCode() {
+            int hash = ((kind * 0x9E3779B1 + a) * 0x85EBCA77 + b) * 0xC2B2AE3D + cardId;
+            hash *= 0x27D4EB2F;
+            return hash ^ hash >>> 15;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Key key && cardId == key.cardId && b == key.b && a == key.a && kind == key.kind;
+        }
     }
 
     // The modifiers skipped by the queries in progress (owned and changed by ModifiersLogic, only read here). Iterated:
@@ -80,20 +93,22 @@ final class ModifierQueryCache {
         private final Object _subject; // the card, or the modifier whose condition was checked
         private final EnumSet<ModifierType> _typesQueried;
         private final Modifier[] _skippedOfTypesQueried; // the modifiers in the skip set with a type in _typesQueried
+        private final int _facing; // whom the actions gathered in this scope are against, or ANY (more than two players)
         private final Object _value;
         private Entry _next; // another answer to the same question, e.g. computed with other modifiers skipped
 
-        private Entry(long scopeId, GameState gameState, Object subject, EnumSet<ModifierType> typesQueried, Modifier[] skippedOfTypesQueried, Object value) {
+        private Entry(long scopeId, GameState gameState, Object subject, EnumSet<ModifierType> typesQueried, Modifier[] skippedOfTypesQueried, int facing, Object value) {
             _scopeId = scopeId;
             _gameState = gameState;
             _subject = subject;
             _typesQueried = typesQueried;
             _skippedOfTypesQueried = skippedOfTypesQueried;
+            _facing = facing;
             _value = value;
         }
 
         private boolean matches(long scopeId, GameState gameState, Object subject, Set<Modifier> skipSet) {
-            if (_scopeId != scopeId || _gameState != gameState || _subject != subject)
+            if (_scopeId != scopeId || _gameState != gameState || _subject != subject || (_facing != ANY && _facing != facing(gameState)))
                 return false;
             int relevant = 0;
             for (Modifier modifier : skipSet) {
@@ -112,6 +127,15 @@ final class ModifierQueryCache {
             }
             return relevant == _skippedOfTypesQueried.length;
         }
+    }
+
+    /** Grows when the computation in progress asks who faces whom; always 0 with two players. */
+    private static long facingReads(GameState gameState) {
+        return gameState == null || gameState.getSeatsInPlay() == null ? 0 : gameState.getSeatsInPlay().getFacingReads();
+    }
+
+    private static int facing(GameState gameState) {
+        return gameState == null || gameState.getSeatsInPlay() == null ? 0 : gameState.getSeatsInPlay().getFacingId();
     }
 
     /**
@@ -173,8 +197,13 @@ final class ModifierQueryCache {
             }
         }
         Entry entry = findEntry(key, gameState, subject);
-        if (entry != null)
+        if (entry != null) {
+            // Whoever reuses the answer depends on who faces whom, too
+            if (entry._facing != ANY && gameState != null && gameState.getSeatsInPlay() != null)
+                gameState.getSeatsInPlay().readsFacing();
             return copy == null ? (T) entry._value : copy.apply((T) entry._value);
+        }
+        long facingReads = facingReads(gameState);
         EnumSet<ModifierType> frame = openFrame();
         T result;
         try {
@@ -182,7 +211,8 @@ final class ModifierQueryCache {
         } finally {
             closeFrame(frame);
         }
-        storeEntry(key, gameState, subject, frame, copy == null ? result : copy.apply(result));
+        int facing = facingReads == facingReads(gameState) ? ANY : facing(gameState);
+        storeEntry(key, gameState, subject, frame, facing, copy == null ? result : copy.apply(result));
         return result;
     }
 
@@ -261,7 +291,7 @@ final class ModifierQueryCache {
             _frames.get(_frames.size() - 1).addAll(frame);
     }
 
-    private void storeEntry(Key key, GameState gameState, Object subject, EnumSet<ModifierType> frame, Object value) {
+    private void storeEntry(Key key, GameState gameState, Object subject, EnumSet<ModifierType> frame, int facing, Object value) {
         Modifier[] skipped = NO_MODIFIERS;
         if (!_skipSet.isEmpty()) {
             List<Modifier> relevant = new ArrayList<Modifier>(_skipSet.size());
@@ -271,7 +301,7 @@ final class ModifierQueryCache {
             }
             skipped = relevant.toArray(NO_MODIFIERS);
         }
-        Entry entry = new Entry(_scopeId, gameState, subject, frame, skipped, value);
+        Entry entry = new Entry(_scopeId, gameState, subject, frame, skipped, facing, value);
         // Keep up to MAX_ENTRIES_PER_KEY answers per question of this scope (newest first), drop the rest.
         Entry previous = _entries.put(key, entry);
         int kept = 1;

@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfCardPileEffect;
 import com.gempukku.swccgo.cards.effects.complete.ChooseExistingCardPileEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -66,6 +67,7 @@ public class Card1101_012 extends AbstractAlien {
                 || GameConditions.hasUsedPile(game, opponent))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setAskHint(AskHint.EACH_TURN_ANEW);
             action.setText("Peek at top card of a pile");
             action.setActionMsg("Peek at top card of opponent's Reserve Deck or Used Pile");
             // Update usage limit(s)

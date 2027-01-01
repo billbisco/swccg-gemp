@@ -17,7 +17,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.ForfeitCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RestoreCardToNormalEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
@@ -47,14 +47,15 @@ public class Card2_069 extends AbstractStarfighter {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.your(self), Filters.other(self), Filters.starfighter, Filters.here(self));
+        Filter targetFilter = Filters.and(Filters.your(self), Filters.other(self), Filters.hit, Filters.starfighter, Filters.here(self));
 
         // Check condition(s)
-        if (TriggerConditions.isAboutToBeHit(game, effectResult, targetFilter)
-                && GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)) {
+        if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
+                && GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)
+                && GameConditions.canTarget(game, self, targetFilter)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Lose to restore other 'hit' starfighter");
+            action.setText("Forfeit to restore other 'hit' starfighter");
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose 'hit' starfighter", targetFilter) {
@@ -63,7 +64,7 @@ public class Card2_069 extends AbstractStarfighter {
                             action.addAnimationGroup(cardTargeted);
                             // Pay cost(s)
                             action.appendCost(
-                                    new LoseCardFromTableEffect(action, self, true));
+                                    new ForfeitCardFromTableEffect(action, self));
                             // Allow response(s)
                             action.allowResponses("Restore " + GameUtils.getCardLink(cardTargeted) + " to normal",
                                     new UnrespondableEffect(action) {

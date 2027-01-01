@@ -34,7 +34,8 @@ public class Card223_033 extends AbstractDroid {
     public Card223_033() {
         super(Side.LIGHT, 3, 2, 1, 4, "CB-23", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("Female.");
-        setGameText("[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add a destiny to attrition. While with Kazuda, Poe or Rey, gains Resistance Agent.");
+        setGameText("[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add one destiny to attrition. While with Kazuda, Poe, or Rey, gains Resistance Agent.");
+        setForEveryPlayer();
         addIcons(Icon.EPISODE_VII, Icon.NAV_COMPUTER, Icon.VIRTUAL_SET_23);
         addKeyword(Keyword.FEMALE);
         addModelType(ModelType.ASTROMECH);
@@ -79,7 +80,7 @@ public class Card223_033 extends AbstractDroid {
         // Check condition(s)
         if (GameConditions.isInBattle(game, self)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
-                && GameConditions.isInBattleWith(game, self, 2, Filters.and(Filters.opponents(self), Filters.icon(Icon.EPISODE_VII), Filters.character))
+                && GameConditions.isInBattleWith(game, self, 2, Filters.and(Filters.your(playerId), Filters.icon(Icon.EPISODE_VII), Filters.character))
                 && GameConditions.canAddDestinyDrawsToAttrition(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);

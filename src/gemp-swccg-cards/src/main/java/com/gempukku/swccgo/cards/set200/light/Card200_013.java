@@ -16,12 +16,15 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromOffTableEffect;
+import com.gempukku.swccgo.logic.effects.StackActionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
-import com.gempukku.swccgo.logic.effects.choose.PlayInterruptFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -61,10 +64,11 @@ public class Card200_013 extends AbstractRebel {
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.canUseForce(game, playerId, 1)
-                && GameConditions.canPlayInterruptFromReserveDeck(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
-            action.setText("Play an Interrupt from Reserve Deck");
+            action.setText("Take an Interrupt into hand from Reserve Deck and play it");
+            action.setActionMsg("Take an Interrupt into hand from Reserve Deck, play it, then place it out of play");
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerBattleEffect(action));
@@ -73,7 +77,29 @@ public class Card200_013 extends AbstractRebel {
                     new UseForceEffect(action, playerId, 1));
             // Perform result(s)
             action.appendEffect(
-                    new PlayInterruptFromReserveDeckEffect(action, true, true));
+                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.Interrupt, true) {
+                        @Override
+                        protected void cardTakenIntoHand(final PhysicalCard interrupt) {
+                            // Play it from hand as any Interrupt there; it is placed out of play when it resolves or is canceled
+                            PlayCardAction playCardAction = interrupt.getBlueprint().getPlayCardAction(playerId, game, interrupt, interrupt, false, 0, null, null, null, null, null, false, 0, null, null);
+                            if (playCardAction != null) {
+                                playCardAction.setPlaceOutOfPlay(true);
+                                action.appendEffect(
+                                        new StackActionEffect(action, playCardAction));
+                            }
+                            // It could not be played (or its targeting was not completed): that card is still placed out of play
+                            action.appendEffect(
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            if (Filters.inHand(playerId).accepts(game, interrupt)) {
+                                                action.appendEffect(
+                                                        new PlaceCardOutOfPlayFromOffTableEffect(action, interrupt));
+                                            }
+                                        }
+                                    });
+                        }
+                    });
             actions.add(action);
         }
 

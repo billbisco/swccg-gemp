@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set15.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -59,7 +60,15 @@ public class Card15_030 extends AbstractNormalEffect {
                     new UseForceEffect(action, playerId, 2));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardFromLostPileEffect(action, Filters.blaster, true, false));
+                    new DeployCardFromLostPileEffect(action, Filters.blaster, true, false) {
+                        @Override
+                        protected void cardDeployed(PhysicalCard card) {
+                            // Achievements (Fast On The Draw): report only.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && card.getZone() != null && card.getZone().isInPlay())
+                                listener.onCardFact(game, playerId, "fast-on-the-draw", card);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

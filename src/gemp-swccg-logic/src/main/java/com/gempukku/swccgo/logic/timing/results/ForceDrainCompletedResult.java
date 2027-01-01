@@ -11,15 +11,18 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
  */
 public class ForceDrainCompletedResult extends EffectResult {
     private PhysicalCard _location;
+    private int _amount;
 
     /**
      * Creates an effect result that is triggered during a Force drain when the Force drain is completed.
      * @param action the action performing this effect result
      * @param location the Force drain location
+     * @param amount the amount of the Force drain
      */
-    public ForceDrainCompletedResult(Action action, PhysicalCard location) {
+    public ForceDrainCompletedResult(Action action, PhysicalCard location, int amount) {
         super(Type.FORCE_DRAIN_COMPLETED, action.getPerformingPlayer());
         _location = location;
+        _amount = amount;
     }
 
     /**
@@ -28,6 +31,14 @@ public class ForceDrainCompletedResult extends EffectResult {
      */
     public PhysicalCard getLocation() {
         return _location;
+    }
+
+    /**
+     * Gets the amount of the Force drain (the Force drain itself is already over when this result is responded to).
+     * @return the amount of Force
+     */
+    public int getAmount() {
+        return _amount;
     }
 
     /**

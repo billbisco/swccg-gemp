@@ -36,16 +36,18 @@ public class LeagueScheduleTests {
 
     @Test
     public void aShorterFieldDropsWeeksFromSeriesFive() {
-        assertSeries(18, 3, 3, 4, 4, 3);
-        assertSeries(16, 3, 3, 3, 3, 3);
+        // Round-robin weeks per Series; an even field keeps the season's last week for the final week.
+        assertSeries(18, 4, 4, 4, 3, 2);
+        assertSeries(16, 4, 3, 3, 3, 2);
         assertSeries(10, 2, 2, 2, 2, 1);
-        assertFalse(ChampionshipSchedule.hasOpenWeek(18));
+        assertTrue(ChampionshipSchedule.hasOpenWeek(18));
+        assertFalse(ChampionshipSchedule.hasOpenWeek(19));
         assertLightSplit(18, 8, 9);
         try {
             ChampionshipSchedule.schedule(players(21));
-            fail("odd field");
+            fail("21 players");
         } catch (IllegalArgumentException expected) {
-            assertTrue(expected.getMessage().contains("even"));
+            assertTrue(expected.getMessage().contains("20"));
         }
     }
 
@@ -98,8 +100,8 @@ public class LeagueScheduleTests {
         service.publishChampionship(championship, 1_000L);
 
         assertEquals(6, service.pairings(championship).size());
-        assertEquals(5, service.legs(championship).size());
-        assertEquals("premiere_reflections_gold", service.legs(championship).get(4).formatCode());
+        assertEquals("four players: Series 5 is cut (#1430)", 4, service.legs(championship).size());
+        assertEquals("classic_no_virtual", service.legs(championship).get(3).formatCode());
         int played = service.pairings(championship).get(0).id();
         int winner = service.pairings(championship).get(0).playerA();
         service.recordResult(played, winner, PairingState.PLAYED, RecordedBy.AUTO, "GEMP");
@@ -158,7 +160,7 @@ public class LeagueScheduleTests {
         assertEquals(1, restarted.standings(eventId).get(0).wins());
         int results = 0;
         for (EventAudit audit : restarted.audit(eventId)) {
-            if ("result".equals(audit.action()))
+            if ("game-result".equals(audit.action()))
                 results++;
         }
         assertEquals(1, results);
@@ -231,9 +233,9 @@ public class LeagueScheduleTests {
                 names(1, 2, 3, 4), names(5, 6));
 
         assertEquals(6, service.pairings(ids[0]).size());
-        assertEquals(5, service.legs(ids[0]).size());
+        assertEquals("four players play four weeks: Series 5 is cut", 4, service.legs(ids[0]).size());
         assertEquals(4, service.participants(ids[0]).size());
-        assertEquals(5, service.legs(ids[1]).size());
+        assertEquals("the Challenger follows the Championship's Series (#1430)", 4, service.legs(ids[1]).size());
         assertEquals(2, service.participants(ids[1]).size());
         assertEquals(0, service.pairings(ids[1]).size());
         assertTrue(service.isDirector(ids[0], "WormTime"));
@@ -302,13 +304,13 @@ public class LeagueScheduleTests {
         assertTrue(service.isDirector(eventId, "WormTime"));
         assertFalse(service.isDirector(eventId, "Bill"));
         for (int token = 0; token < 3; token++)
-            service.grantExtension(pairingId, seat1, "WormTime");
+            service.grantExtension(pairingId, seat1, "WormTime", "player asked", true);
         assertEquals(0, service.extensionsLeft(eventId, seat1));
         assertEquals(3, service.extensionsLeft(eventId, seat2));
         assertEquals(0L, service.pairing(pairingId).windowStart());
         assertEquals(4 * LongRunningEventService.WEEK_MS - 1, service.pairing(pairingId).windowEnd());
         try {
-            service.grantExtension(pairingId, seat1, "WormTime");
+            service.grantExtension(pairingId, seat1, "WormTime", "player asked", true);
             fail("fourth token");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("tokens"));

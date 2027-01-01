@@ -49,7 +49,7 @@ public class Card216_045 extends AbstractUsedInterrupt {
 
         //If opponent just initiated battle at an Endor or Kashyyyk site (or any forest), move your non-unique Wookiee there as a 'react.'
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.or(Filters.Endor_site, Filters.Kashyyyk_site, Filters.forest))) {
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.or(Filters.Endor_site, Filters.Kashyyyk_site, Filters.forest))) {
             Filter nonuniqueWookieeFilter = Filters.and(Filters.your(self), Filters.and(Filters.non_unique, Filters.Wookiee), Filters.canMoveAsReactAsActionFromOtherCard(self, false, 0, false));
             if (GameConditions.canTarget(game, self, nonuniqueWookieeFilter)) {
 

@@ -32,7 +32,7 @@ import java.util.List;
 public class Card2_094 extends AbstractAlien {
     public Card2_094() {
         super(Side.DARK, 3, 2, 1, 1, 3, Title.Lirin_Carn, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
-        setLore("Bith mercenary. Male back-up to Kloo Horn player in Figrin D'an's band. Only musician, besides Doikk, who has not lost ownership of his instrument to Figrin.");
+        setLore("Bith mercenary. Male back-up Kloo Horn player in Figrin D'an's band. Only musician, besides Doikk, who has not lost ownership of his instrument to Figrin.");
         setGameText("For each other musician present, adds a 'cover charge' of 1 to the Force required to move or deploy each character to same site.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.MERCENARY, Keyword.MUSICIAN);

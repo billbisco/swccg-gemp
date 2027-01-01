@@ -22,7 +22,7 @@ public class Achievement_search_your_feelings_Tests {
         assertEquals("Search Your Feelings", row.name());
         assertEquals("Your I Am Your Father deploys on an opponent's Luke.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

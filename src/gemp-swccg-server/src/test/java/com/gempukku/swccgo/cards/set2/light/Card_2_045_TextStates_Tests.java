@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2.light;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -192,8 +193,8 @@ public class Card_2_045_TextStates_Tests {
         var errata = GetScenario("2_45d").GetLSCard("blast").getBlueprint();
         assertEquals(bare.getTitle(), printed.getTitle());
         assertEquals(bare.getTitle(), errata.getTitle());
-        assertEquals(bare.getUniqueness(), printed.getUniqueness());
-        assertEquals(bare.getUniqueness(), errata.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, printed);
+        BaseCardPrintTests.assertPrintedUniqueness(bare, errata);
         assertEquals(bare.getPersonas(), printed.getPersonas());
         assertEquals(bare.getPersonas(), errata.getPersonas());
     }

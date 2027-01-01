@@ -140,12 +140,8 @@ public class Card10_046 extends AbstractUsedOrLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
-
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 3)
-                && GameConditions.hasHand(game, playerId)
-                && GameConditions.hasHand(game, opponent)
                 && !GameConditions.hasGameTextModification(game, self, ModifyGameTextType.UNCERTAIN_IS_THE_FUTURE__MAY_NOT_BE_PLAYED_EXCEPT_TO_CANCEL_INTERRUPT)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
@@ -170,15 +166,17 @@ public class Card10_046 extends AbstractUsedOrLostInterrupt {
                                         new DrawCardsIntoHandFromReserveDeckEffect(action, playerId, numCardsToDraw));
                             }
                             if(canRemoveCardsFromOpponentsHand){
-                                int numOpponentsCardsToDraw = game.getGameState().getHand(opponent).size();
-                                action.appendEffect(
-                                        new ShuffleHandAndUsedPileIntoReserveDeckEffect(action, opponent));
-                                if (numOpponentsCardsToDraw > 0) {
+                                for (String each : gameState.getOtherPlayers(playerId)) {
+                                    int numOpponentsCardsToDraw = game.getGameState().getHand(each).size();
                                     action.appendEffect(
-                                            new DrawCardsIntoHandFromReserveDeckEffect(action, opponent, numOpponentsCardsToDraw));
+                                            new ShuffleHandAndUsedPileIntoReserveDeckEffect(action, each));
+                                    if (numOpponentsCardsToDraw > 0) {
+                                        action.appendEffect(
+                                                new DrawCardsIntoHandFromReserveDeckEffect(action, each, numOpponentsCardsToDraw));
+                                    }
                                 }
                             }else{
-                                game.getGameState().sendMessage(opponent + " is not allowed to remove cards from " + opponent + "'s hand");
+                                game.getGameState().sendMessage(game.getOpponent(playerId) + " is not allowed to remove cards from " + game.getOpponent(playerId) + "'s hand");
                             }
                         }
                     }

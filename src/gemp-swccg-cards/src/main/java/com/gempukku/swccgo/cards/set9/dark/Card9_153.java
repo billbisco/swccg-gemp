@@ -66,6 +66,7 @@ public class Card9_153 extends AbstractStarfighter {
             if (currentPower > 0) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setAboutSideOfBattle();
                 action.setText("Reduce opponent's total power");
                 // Perform result(s)
                 action.appendEffect(

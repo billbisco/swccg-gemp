@@ -92,7 +92,7 @@ public class CaveRule implements Rule {
                         String newCardLink = GameUtils.getCardLink(cardToChange);
                         gameState.sendMessage(oldCardLink + " is changed to " + newCardLink);
                         gameState.cardAffectsCard(null, cardToChange, cardToChange);
-                        _actionsEnvironment.emitEffectResult(new ChangeAsteroidCaveOrSpaceSlugBellyResult(null, cardToChange));
+                        game.getActionsEnvironment().emitEffectResult(new ChangeAsteroidCaveOrSpaceSlugBellyResult(null, cardToChange));
                     }
                 });
         return action;

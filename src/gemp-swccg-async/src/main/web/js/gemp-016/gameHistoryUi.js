@@ -1,7 +1,8 @@
 /**
  * My Account > My Game History: the logged-in player's games, newest first, a page at a time, with server-side filters
  * (format, opponent, event, side, result, date range).  Data comes from GET /gameHistory (XML; see
- * GameHistoryRequestHandler) and the filter suggestions from GET /gameHistory/filters.
+ * GameHistoryRequestHandler) and the filter suggestions from GET /gameHistory/filters.  Games for more than two players
+ * (docs/multiplayer.md) have their own list underneath, from GET /gameHistory/big (JSON); the filters are not for it.
  *
  *   new GameHistoryUI(url, {container: $("#gameHistory"), comm: optionalCommunication, pageSize: 20, link: "#account/history?..."})
  *   ui.refresh();        // re-fetch the page shown, with the filters last applied (the Account tab calls it when the
@@ -23,6 +24,8 @@ var GameHistoryUI = Class.extend({
     total:0,
     filters:null,
     requestNumber:0,
+    bigDiv:null,
+    bigCount:20,
 
     formSelect:null,
     opponentInput:null,
@@ -115,6 +118,82 @@ var GameHistoryUI = Class.extend({
             .append(this.statusDiv)
             .append(this.tableDiv)
             .append(this.pagers[1].element);
+        this.bigDiv = $("<div class='game-history-big'></div>").hide();
+        this.container.append(this.bigDiv);
+        this.loadBigGames();
+    },
+
+    // ---- games for more than two players: their own list under the other one, there when the player has any ----
+
+    loadBigGames:function () {
+        var that = this;
+        if (!this.communication.getBigGames)
+            return;
+        var none = function () {};
+        this.communication.getBigGames(0, this.bigCount, function (json) {
+            that.loadedBigGames(json);
+        }, {"0": none, "400": none, "401": none, "404": none, "500": none});
+    },
+
+    loadedBigGames:function (json) {
+        var that = this;
+        var games = (json && json.games) || [];
+        this.bigDiv.empty().toggle(games.length > 0);
+        if (games.length === 0)
+            return;
+        this.bigDiv.append($("<h3></h3>").text("Games for more than two players"))
+            .append($("<p></p>").text("These do not count for ratings, leagues or statistics."))
+            .append($("<div class='game-history-table'></div>").append(this.renderBigGames(games, json.playerId)));
+        if (json.total > games.length && this.bigCount < 100)
+            this.bigDiv.append($("<button type='button'></button>").text("Show older games").button().on("click", function () {
+                that.bigCount = Math.min(100, that.bigCount + 20);
+                that.loadBigGames();
+            }));
+    },
+
+    /** Opens the rules this game was played with, which are in its replay. */
+    rulesButton:function (playerId, recordingId) {
+        var that = this;
+        if (!recordingId || !window.GameRules || !this.communication.getReplayRules)
+            return $();
+        return $("<button type='button' class='gh-rules' title='The options this game was played with'>rules</button>").on("click", function () {
+            GameRules.open("Rules of this game", function (found, failed) {
+                that.communication.getReplayRules("~game$" + recordingId, found, GameRules.failures(failed));
+            });
+        });
+    },
+
+    renderBigGames:function (games, playerId) {
+        var that = this;
+        return GameHistoryUI.withLabels(renderTable([
+            {key: "end", title: "Date", className: "gh-when",
+                headerTitle: "The day the game ended, in server time (UTC)",
+                render: function (game) {
+                    return $("<span></span>").text(GameHistoryUI.serverDate({endMs: game.end, startMs: game.start}))
+                        .attr("title", "Ended " + formatTime(game.end) + " your time");
+                }},
+            {key: "length", title: "Length", className: "gh-duration",
+                render: function (game) { return formatDuration(game.end - game.start); }},
+            {key: "place", title: "Place", className: "gh-result",
+                render: function (game) {
+                    return $("<span></span>").addClass(game.place === 1 ? "gh-win" : "gh-loss").text(game.place + " of " + game.places);
+                }},
+            {key: "mode", title: "Players", className: "gh-mode gh-left",
+                render: function (game) { return $("<span></span>").text(game.mode); }},
+            {key: "players", title: "Order of finish", className: "gh-finish gh-left",
+                render: function (game) { return GameHistoryUI.finishList(game.players); }},
+            {key: "format", title: "Format", className: "gh-format gh-left",
+                render: function (game) { return $("<span></span>").text(game.format || "—").add(that.rulesButton(playerId, game.recordingId)); }},
+            {key: "deckName", title: "My Deck", className: "gh-deck gh-left",
+                render: function (game) { return $("<div class='gh-deck-name'></div>").text(game.deckName || "—"); }},
+            {key: "recordingId", title: "Replay", className: "gh-replay",
+                render: function (game) {
+                    if (!game.recordingId)
+                        return $("<i></i>").text("not stored");
+                    return $("<a target='_blank' rel='noopener'></a>").text("Replay").attr("title", "Opens the replay in a new tab")
+                        .attr("href", GameHistoryUI.replayLink(playerId, game.recordingId));
+                }}
+        ], games, {sortable: false, className: "gameHistory", emptyText: ""}));
     },
 
     createPager:function () {
@@ -329,6 +408,7 @@ var GameHistoryUI = Class.extend({
     // keeps the page shown.  Suggestions for the filters are fetched again too (the typed values stay).
     refresh:function () {
         this.loadFilterOptions();
+        this.loadBigGames();
         this.loadHistory(true);
     },
 
@@ -529,7 +609,7 @@ var GameHistoryUI = Class.extend({
                 render: function (row) {
                     if (!row.format)
                         return "—";
-                    return that.filterLink(row.format, {format: row.format});
+                    return that.filterLink(row.format, {format: row.format}).add(that.rulesButton(playerId, row.recordingId));
                 }},
             {key: "event", title: "Event", className: "gh-event gh-left",
                 render: function (row) {
@@ -549,17 +629,52 @@ var GameHistoryUI = Class.extend({
                         return $("<i></i>").text("not stored");
                     return $("<a target='_blank' rel='noopener'></a>").text("Replay")
                         .attr("title", "Opens the replay in a new tab")
-                        .attr("href", "game.html?replayId=" + playerId + "$" + row.recordingId);  // same link as before
+                        .attr("href", GameHistoryUI.replayLink(playerId, row.recordingId));
                 }}
         ];
         // Pages come from the server newest first; sorting inside one page would only mislead, so no sort headers.
-        return renderTable(columns, rows, {
+        return GameHistoryUI.withLabels(renderTable(columns, rows, {
             sortable: false,
             className: "gameHistory",
             emptyText: this.hasFilters() ? "No games match these filters." : "No games yet."
-        });
+        }));
     }
 });
+
+// "1. Leia" / "2. Han and Chewie": one line a place, the reason someone went out in the tooltip
+GameHistoryUI.finishList = function (players) {
+    var list = $("<ol class='gh-order'></ol>");
+    var item = null, place = null;
+    $.each(players || [], function (i, player) {
+        if (player.place !== place) {
+            place = player.place;
+            item = $("<li></li>").attr("value", place).appendTo(list);
+        } else {
+            item.append(document.createTextNode(" and "));
+        }
+        item.append($(player.me ? "<b></b>" : "<span></span>").text(playerNameText(player.name))
+            .attr("title", player.outBecause ? "Out: " + player.outBecause : "In to the end"));
+    });
+    return list;
+};
+
+/** Each cell knows its column's title: on a phone a row becomes a card and the cells show it (hall.css). */
+/**
+ * The game link of a history row, opened from the player's own seat. A recording is named by its game, so the
+ * recording id is the game id. The page's View list switches to the other seats and the spectator view.
+ */
+GameHistoryUI.replayLink = function (playerId, recordingId) {
+    if (recordingId.indexOf("$") >= 0)
+        return "game.html?replayId=" + encodeURIComponent(recordingId);
+    return "game.html?replayId=" + encodeURIComponent("~game$" + recordingId) + "&view=" + encodeURIComponent(playerId);
+};
+GameHistoryUI.withLabels = function (table) {
+    var titles = table.find("thead th").map(function () { return $(this).text(); }).get();
+    table.find("tbody tr").each(function () {
+        $(this).children("td:not(.gemp-table-empty)").each(function (i) { $(this).attr("data-label", titles[i]); });
+    });
+    return table;
+};
 
 /** The day a game ended, "yyyy-MM-dd" in server time (UTC), from its epoch ms. */
 GameHistoryUI.serverDate = function (row) {

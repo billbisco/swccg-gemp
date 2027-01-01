@@ -22,7 +22,7 @@ public class Achievement_stolen_Tests {
         assertEquals("Stolen", row.name());
         assertEquals("You take a card from the other side of the Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

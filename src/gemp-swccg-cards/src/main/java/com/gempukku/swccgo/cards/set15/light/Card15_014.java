@@ -9,6 +9,7 @@ public class Card15_014 extends AbstractRebel {
         setLore("\"I’m captain of the Millennium Falcon. Chewie tells me you’re looking for passage to the Alderaan system.\"");
         setGameText("");
         addIcons(Icon.REFLECTIONS_GOLD);
+        addKeywords(Keyword.CAPTAIN);
         addPersonas(Persona.HAN);
     }
 }

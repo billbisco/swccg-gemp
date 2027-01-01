@@ -81,10 +81,8 @@ public class Card_1261_047_Tests {
         assertFalse(selectable(scn, scn.GetDSCard("admiral")));
         assertFalse(selectable(scn, scn.GetDSCard("alien")));
         scn.DSChooseCard(crew);
-        if (scn.DSHasCardChoiceAvailable(ship))
-            scn.DSChooseCard(ship);
         scn.PassAllResponses();
-        assertEquals("Aboard deployment must resolve; decision: " + scn.GetCurrentDecision(), ship, crew.getAttachedTo());
+        assertEquals(ship, crew.getAttachedTo());
         assertEquals(before - 2, scn.GetDSForcePileCount());
         assertEquals(Zone.TOP_OF_USED_PILE, combo.getZone());
         assertTrue(scn.GetDSReserveDeck().contains(revealed));
@@ -187,8 +185,7 @@ public class Card_1261_047_Tests {
         scn.PassPowerSegmentActions();
         scn.PassAllResponses();
         scn.PassDamageSegmentActions();
-        assertTrue("Expected the observed LS payment decision: " + scn.GetCurrentDecision(),
-                scn.AwaitingLSAttritionPayment() || scn.AwaitingLSBattleDamagePayment());
+        assertTrue(scn.AwaitingLSAttritionPayment() || scn.AwaitingLSBattleDamagePayment());
         scn.LSChooseCard(luke);
         reachInterrupt(scn, combo, "Capture");
         scn.DSPlayCard(combo, "Capture");
@@ -209,23 +206,22 @@ public class Card_1261_047_Tests {
             else if (scn.gameState().isDuringBattle())
                 passOptional(scn);
         }
-        assertFalse("Finish the battle before changing turns", scn.gameState().isDuringBattle());
+        assertFalse(scn.gameState().isDuringBattle());
         String battleTurn = scn.GetCurrentPlayer();
         scn.SkipToPhase(Phase.DRAW);
         for (int i = 0; i < 12 && battleTurn.equals(scn.GetCurrentPlayer()); i++) {
             var decision = scn.GetCurrentDecision();
-            assertNotNull("Turn ended without reaching the next player", decision);
+            assertNotNull(decision);
             String prompt = decision.getText();
             if (prompt.contains("Do you want to Pass?"))
                 scn.ChooseOption(scn.GetDecidingPlayer(), "Yes");
             else {
-                assertTrue("Unexpected turn-end decision: " + prompt,
-                        prompt.toLowerCase().contains("optional") || prompt.contains("action")
+                assertTrue(prompt.toLowerCase().contains("optional") || prompt.contains("action")
                                 || prompt.toLowerCase().contains("draw"));
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        assertNotEquals("The actual turn must end before checking expiry", battleTurn, scn.GetCurrentPlayer());
+        assertNotEquals(battleTurn, scn.GetCurrentPlayer());
         assertFalse(bountyProhibited(scn, luke));
     }
 
@@ -271,8 +267,7 @@ public class Card_1261_047_Tests {
     }
 
     private void passOptional(VirtualTableScenario scn) {
-        assertTrue("Expected an optional response: " + scn.GetCurrentDecision(),
-                scn.DSDecisionAvailable("Optional response") || scn.LSDecisionAvailable("Optional response"));
+        assertTrue(scn.DSDecisionAvailable("Optional response") || scn.LSDecisionAvailable("Optional response"));
         scn.PlayerPass(scn.GetDecidingPlayer());
     }
 }

@@ -27,6 +27,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
 import java.util.Collection;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -40,7 +41,7 @@ import java.util.List;
 public class Card6_016 extends AbstractAlien {
     public Card6_016() {
         super(Side.LIGHT, 4, 2, 0, 2, 4, "Ghoel", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Wol Cabbasshite. Immobile. Species evolved from parasites. Mistakenly left in Jabba's palace. No one suspects its intelligence. Often tries to lick passersby.");
+        setLore("Wol Cabasshite. Immobile. Species evolved from parasites. Mistakenly left in Jabba's palace. No one suspects his intelligence. Often tries to lick passersby.");
         setGameText("Deploys only at interior sites. Cannot move. During a battle at same site, may target one character present. Draw destiny. If destiny +3 > ability, target may not use ability toward drawing battle destiny this turn.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.WOL_CABBASSHITE);
@@ -98,8 +99,12 @@ public class Card6_016 extends AbstractAlien {
                                                             gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                             gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
 
-                                                            if (((totalDestiny != null ? totalDestiny : 0) + 3) > ability) {
+                                                            if (totalDestiny != null && (totalDestiny + 3) > ability) {
                                                                 gameState.sendMessage("Result: Succeeded");
+                                                                // Achievements (report only): Ghoel's target may not use ability toward battle destiny.
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null)
+                                                                    listener.onCardFact(game, playerId, "ghoel", targetedCard);
                                                                 action.appendEffect(
                                                                         new MayNotUseAbilityTowardDrawingBattleDestinyUntilEndOfTurnEffect(action, targetedCard));
                                                             }

@@ -64,11 +64,11 @@ public class Card210_022 extends AbstractAlien {
             final PhysicalCard paploo = Filters.findFirstActive(game, self, Filters.title(Title.Paploo));
 
             GameTextActionId gameTextActionId = GameTextActionId.PAPLOO__RELOCATE;
-            final Filter validSitesToMoveTo = Filters.adjacentSite(self);
+            final Filter validSitesToMoveTo = Filters.and(Filters.adjacentSite(self), Filters.locationCanBeRelocatedTo(paploo, true, 0));
             int numValidSitesToMoveTo = Filters.countActive(game, self, validSitesToMoveTo);
             int numScoutsInBattle = Filters.countActive(game, self, Filters.and(Filters.scout, Filters.inBattleWith(self)));
-            Filter validCharactersToMoveFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityLessThan(4), Filters.presentWith(paploo), Filters.not(Filters.hit));
-            Collection<PhysicalCard> validCharactersToMoveCollection = Filters.filterActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.abilityLessThan(4), Filters.presentWith(paploo), Filters.not(Filters.hit)));
+            Filter validCharactersToMoveFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityLessThan(4), Filters.presentWith(paploo), Filters.not(Filters.hit), Filters.canBeRelocatedToLocation(validSitesToMoveTo, true, 0));
+            Collection<PhysicalCard> validCharactersToMoveCollection = Filters.filterActive(game, self, validCharactersToMoveFilter);
 
             // Check condition(s)
             // so the conditions that need to be met are:
@@ -90,7 +90,8 @@ public class Card210_022 extends AbstractAlien {
                             @Override
                             protected void cardTargeted(final int targetGroupId, final PhysicalCard opponentsCharacterSelected) {
                                 action.appendTargeting(
-                                        new ChooseCardOnTableEffect(action, playerId, "Choose site to relocate " + GameUtils.getCardLink(opponentsCharacterSelected) + " to", validSitesToMoveTo) {
+                                        new ChooseCardOnTableEffect(action, playerId, "Choose site to relocate " + GameUtils.getCardLink(opponentsCharacterSelected) + " to",
+                                                Filters.and(validSitesToMoveTo, Filters.locationCanBeRelocatedTo(opponentsCharacterSelected, true, 0))) {
                                             @Override
                                             protected void cardSelected(final PhysicalCard siteSelected) {
                                                 action.allowResponses("Make " + GameUtils.getCardLink(paploo) + " and " + GameUtils.getCardLink(opponentsCharacterSelected) + " move to adjacent site", new RespondableEffect(action) {

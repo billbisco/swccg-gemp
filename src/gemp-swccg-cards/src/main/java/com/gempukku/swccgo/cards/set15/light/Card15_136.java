@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_136 extends Card13_043 {
     public Card15_136() {
         setLore("");
-        setCredits(2);
+        setCredits(3);
         setGameText("Take top card of Force Pile into hand. OR If opponent just revealed a combat card, it is canceled (place in opponent's Used Pile) and opponent must draw destiny instead (that destiny is reduced by 1). OR Cancel Maul Strikes, Dark Strike, or You Are Beaten.");
         setAlternateDestiny(3);
         setAsHorizontal(true);

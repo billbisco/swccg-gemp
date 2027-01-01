@@ -52,14 +52,15 @@ public class IconicAwardsTests {
     }
 
     @Test
-    public void anEpicDuelAgainstVaderNamesBothSeats() {
-        List<EarnedAchievement> awards = IconicAwards.epicDuel(
-                FormatLadder.CLOUD_CITY, "Luke", "Vader", "Luke", "Darth Vader", false);
+    public void aDuelAgainstVaderNamesBothSeats() {
+        List<EarnedAchievement> awards = IconicAwards.duel("Luke", "Vader", "Darth Vader");
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.FULL_OF_SURPRISES));
         assertTrue(ids(awards, "Vader").contains(IconicAwards.OBI_WAN_HAS_TAUGHT_YOU_WELL));
         assertFalse(ids(awards, "Luke").contains(IconicAwards.NOW_I_AM_THE_MASTER));
-        assertTrue(ids(IconicAwards.epicDuel("Open", "Luke", "Vader", "Luke", "Vader", false), "Luke").contains(IconicAwards.FULL_OF_SURPRISES));
+        assertTrue(ids(IconicAwards.duel("Vader", "Obi", "Obi-Wan"), "Vader").contains(IconicAwards.NOW_I_AM_THE_MASTER));
+        // The duel rows are not repeated by the Epic Duel rows.
+        assertTrue(IconicAwards.epicDuel("Open", "Luke", "Vader", "Luke", "Vader", false).isEmpty());
     }
 
     @Test

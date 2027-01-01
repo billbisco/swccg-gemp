@@ -332,6 +332,8 @@ public class Card_1281_024_Tests {
         scn.SkipToDSTurn(Phase.ACTIVATE);
         int lsLife = scn.GetLSLifeForceRemaining();
         scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(killers, "Make opponent lose 1 Force");
+        scn.PassAllResponses();
         Vb81RestTestSupport.payForceLossFromReserveDeck(scn);
         assertEquals(lsLife - 1, scn.GetLSLifeForceRemaining());
     }

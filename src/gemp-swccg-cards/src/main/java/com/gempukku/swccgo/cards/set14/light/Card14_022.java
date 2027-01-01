@@ -75,7 +75,7 @@ public class Card14_022 extends AbstractRepublic {
                                     action.appendCost(
                                             new PayRelocateBetweenLocationsCostEffect(action, playerId, self, selectedCard, 1));
                                     // Allow response(s)
-                                    action.allowResponses("Relocate " + GameUtils.getCardLink(selectedCard) + " to " + GameUtils.getCardLink(selectedCard),
+                                    action.allowResponses("Relocate " + GameUtils.getCardLink(perosei) + " to " + GameUtils.getCardLink(selectedCard),
                                             new UnrespondableEffect(action) {
                                                 @Override
                                                 protected void performActionResults(Action targetingAction) {

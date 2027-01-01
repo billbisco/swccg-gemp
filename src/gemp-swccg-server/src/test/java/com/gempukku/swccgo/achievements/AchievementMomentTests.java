@@ -7,6 +7,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class AchievementMomentTests {
@@ -43,5 +44,20 @@ public class AchievementMomentTests {
         assertEquals(1, event.getPoints().intValue());
         assertEquals("silver", event.getMetal());
         assertTrue(vader.consumeGameEvents().isEmpty());
+    }
+
+    @Test
+    public void theEventCarriesTheCatalogDescriptionForThePopup() {
+        GameCommunicationChannel luke = new GameCommunicationChannel("Luke", 1);
+        String description = AchievementCatalog.description("location-location-location");
+        assertFalse(description.isEmpty());
+
+        luke.achievementEarned("Luke", "location-location-location", AchievementCatalog.name("location-location-location"),
+                description, 1, "silver");
+
+        GameEvent event = luke.consumeGameEvents().get(0);
+        assertEquals("Location, Location, Location", event.getAchievementName());
+        assertEquals(description, event.getAchievementDescription());
+        assertEquals("", AchievementCatalog.description("not-in-the-catalog"));
     }
 }

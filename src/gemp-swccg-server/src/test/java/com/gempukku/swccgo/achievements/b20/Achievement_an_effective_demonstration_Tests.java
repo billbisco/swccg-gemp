@@ -24,7 +24,7 @@ public class Achievement_an_effective_demonstration_Tests {
         assertEquals("An Effective Demonstration", row.name());
         assertEquals("An opponent blows away Dantooine.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

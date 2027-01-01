@@ -42,7 +42,7 @@ public class Achievement_prepare_to_open_shield_Tests {
         assertEquals("Prepare To Open Shield", row.name());
         assertEquals("Your Planet Defender Ion Cannon hits a capital starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

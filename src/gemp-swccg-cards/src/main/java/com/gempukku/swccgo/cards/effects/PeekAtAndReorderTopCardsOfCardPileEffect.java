@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -59,6 +60,9 @@ abstract class PeekAtAndReorderTopCardsOfCardPileEffect extends AbstractSubActio
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
+                        if (LegacyPeekProhibited.check(game, _playerId))
+                            return;
+
                         final int numCardsToPeekAt = Math.min(_numCards, gameState.getCardPileSize(_cardPileOwner, _cardPile));
                         if (numCardsToPeekAt == 0) {
                             return;

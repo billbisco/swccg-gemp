@@ -43,12 +43,6 @@ public class Card_1282_020_Tests {
                 else if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("junkyard"))) {
                     scn.LSChooseCard(scn.GetLSCard("junkyard"));
                 }
-                else if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("outskirts"))) {
-                    scn.LSChooseCard(scn.GetLSCard("outskirts"));
-                }
-                else if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("credits"))) {
-                    scn.LSChooseCard(scn.GetLSCard("credits"));
-                }
                 else {
                     return;
                 }
@@ -122,6 +116,7 @@ public class Card_1282_020_Tests {
             add(Icon.EPISODE_I);
             add(Icon.SETUP);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.REFLECTIONS_III);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_2, card.getExpansionSet());
@@ -183,9 +178,8 @@ public class Card_1282_020_Tests {
         scn.MoveCardsToLSHand(planet);
         toDeployPhase(scn);
         scn.LSDeployCard(planet);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(hyperdrive)) {
-            scn.LSChooseCard(hyperdrive);
-        }
+        assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(hyperdrive));
+        scn.LSChooseCard(hyperdrive);
         scn.PassAllResponses();
     }
 

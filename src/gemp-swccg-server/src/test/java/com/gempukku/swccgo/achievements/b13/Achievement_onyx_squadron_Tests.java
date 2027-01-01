@@ -41,7 +41,7 @@ public class Achievement_onyx_squadron_Tests {
         assertEquals("Onyx Squadron", row.name());
         assertEquals("You win a battle at a system or sector in which all your starships are TIE Defenders.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

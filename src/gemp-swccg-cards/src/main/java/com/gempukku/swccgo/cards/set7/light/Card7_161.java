@@ -42,7 +42,7 @@ public class Card7_161 extends AbstractCharacterWeapon {
     public Card7_161() {
         super(Side.LIGHT, 3, "Leia's Blaster Rifle", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Standard production blaster rifle issued at Echo Base. Modified by Rebel engineers for Leia's use. Has less recoil and a higher recharge rate.");
-        setGameText("Deploy on your Leia or use 3 Force to deploy on your other warrior. May target a character, creature or vehicle using 1 Force. Draw destiny. Target hit if destiny +1 > defense value. If hit by Leia, target is lost.");
+        setGameText("Deploy on Leia or use 3 Force to deploy on your other warrior. May target a character, creature or vehicle using 1 Force. Draw destiny. Target hit if destiny +1 > defense value. If hit by Leia, target is lost.");
         addPersona(Persona.LEIAS_BLASTER_RIFLE);
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.BLASTER_RIFLE);

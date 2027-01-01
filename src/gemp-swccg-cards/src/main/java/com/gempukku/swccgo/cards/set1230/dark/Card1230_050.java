@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.InsteadOfForceDrainingEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerCaptiveEffect;
+import com.gempukku.swccgo.common.CaptureOption;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -27,6 +28,7 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
 import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
 
 import java.util.Collection;
@@ -46,6 +48,7 @@ public class Card1230_050 extends AbstractSite {
         setGameText("Dark: May not deploy to Bespin, Dagobah, or a Rebel Base. Whenever you imprison a captive (without a bounty) here, may retrieve 2 Force (once per captive). Light: If you control, instead of Force draining, may release one imprisoned captive here.");
         setLocationDarkSideGameText("May not deploy to Bespin, Dagobah, or a Rebel Base. Whenever you imprison a captive (without a bounty) here, may retrieve 2 Force (once per captive).");
         setLocationLightSideGameText("If you control, instead of Force draining, may release one imprisoned captive here.");
+        addIcon(Icon.JABBAS_PALACE);
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.INTERIOR_SITE, Icon.PLANET);
@@ -56,11 +59,19 @@ public class Card1230_050 extends AbstractSite {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextDarkSideOptionalAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__DUNGEON_V__RETRIEVE_FORCE;
-        if (TriggerConditions.captiveDeliveredToPrison(game, effectResult, Filters.not(Filters.hasAttached(Filters.title(Title.Bounty))), self)
-                && effectResult instanceof DeliveredCaptiveToPrisonResult) {
-            final PhysicalCard captive = ((DeliveredCaptiveToPrisonResult) effectResult).getCaptive();
-            if (captive != null
-                    && GameConditions.isOncePerCaptive(game, self, captive, gameTextActionId)) {
+        // Delivered here by an escort, or captured and imprisoned here directly
+        PhysicalCard imprisoned = null;
+        if (TriggerConditions.captiveDeliveredToPrison(game, effectResult, Filters.any, self)) {
+            imprisoned = ((DeliveredCaptiveToPrisonResult) effectResult).getCaptive();
+        } else if (effectResult.getType() == EffectResult.Type.CAPTURED
+                && playerOnDarkSideOfLocation.equals(effectResult.getPerformingPlayerId())
+                && ((CaptureCharacterResult) effectResult).getOption() == CaptureOption.IMPRISONMENT
+                && Filters.sameCardId(self).accepts(game, ((CaptureCharacterResult) effectResult).getPrison())) {
+            imprisoned = ((CaptureCharacterResult) effectResult).getCapturedCard();
+        }
+        if (imprisoned != null && Filters.filter(game.getGameState().getAttachedCards(imprisoned), game, Filters.any_bounty).isEmpty()) {
+            final PhysicalCard captive = imprisoned;
+            if (GameConditions.isOncePerCaptive(game, self, captive, gameTextActionId)) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId);
                 action.setText("Retrieve 2 Force");
                 action.appendUsage(

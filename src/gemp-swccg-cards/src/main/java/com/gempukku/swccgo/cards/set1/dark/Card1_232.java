@@ -39,7 +39,7 @@ public class Card1_232 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.opponents(self), Filters.warrior), 1));
+        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.owner(game.getOpponent(self.getOwner())), Filters.warrior), 1));
         return modifiers;
     }
 }

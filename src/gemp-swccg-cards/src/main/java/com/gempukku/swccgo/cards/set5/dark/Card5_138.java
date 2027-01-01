@@ -102,7 +102,7 @@ public class Card5_138 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringYourPhase(game, self, Phase.BATTLE)) {
 
             Filter yourDroids = Filters.and(Filters.your(self), Filters.droid);
-            Filter opponentDroids = Filters.and(Filters.opponents(self), Filters.droid);
+            Filter opponentDroids = Filters.and(Filters.owner(opponent), Filters.droid);
 
             Filter locationsWithYourDroid = Filters.sameLocationAs(self, yourDroids);
             Filter locationsWithOpponentDroid = Filters.sameLocationAs(self, opponentDroids);

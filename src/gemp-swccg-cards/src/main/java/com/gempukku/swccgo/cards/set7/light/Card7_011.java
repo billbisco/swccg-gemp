@@ -34,7 +34,7 @@ public class Card7_011 extends AbstractRebel {
     public Card7_011() {
         super(Side.LIGHT, 2, 3, 2, 3, 4, "Colonel Feyn Gospic", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("One of General Dodonna's chief strategic advisors. Planned the Rebel fleet's approach to the Death Star.");
-        setGameText("Adds 2 to power of anything he pilots. Power +2 on Yavin 4. When at Massassi War Room, doubles Rebel Tech bonus to Attack Run. While present with Rebel Planners, that Effect applies separately to every system and immune to Alter.");
+        setGameText("Adds 2 to power of anything he pilots. Power +2 on Yavin 4. When at Massassi War Room, doubles Rebel Tech bonus to Attack Run. While present with Rebel Planners, that Effect applies separately to every system and is immune to Alter.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR);
     }
 

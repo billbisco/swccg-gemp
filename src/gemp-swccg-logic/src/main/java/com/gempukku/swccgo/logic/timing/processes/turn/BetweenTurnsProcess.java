@@ -10,7 +10,7 @@ public class BetweenTurnsProcess implements GameProcess {
 
     @Override
     public void process(SwccgGame game) {
-        String nextPlayer = game.getOpponent(game.getGameState().getCurrentPlayerId());
+        String nextPlayer = game.getGameState().getNextPlayer(game.getGameState().getCurrentPlayerId());
 
         // Take game snapshot for start of turn
         game.takeSnapshot("Start of " + nextPlayer + "'s turn #" + (game.getGameState().getPlayersLatestTurnNumber(nextPlayer) + 1));

@@ -40,7 +40,7 @@ public class Card14_040 extends AbstractLostInterrupt {
     public Card14_040() {
         super(Side.LIGHT, 5, Title.Ascension_Guns, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Modified S-5 security blasters can be used for a wide array of purposes");
-        setGameText("During your move phase, target any number of your characters at Theed Palace Hallway. Draw destiny. If destiny +2 > number of characters targeted, relocate those characters to one other interior Naboo site. Otherwise targets are lost.");
+        setGameText("During your move phase, target any number of your characters at Theed Palace Hallway. Draw destiny. If destiny +2 > number of characters targeted, relocate those characters to one other interior Naboo site. Otherwise, targets are lost.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
     }
 
@@ -101,7 +101,7 @@ public class Card14_040 extends AbstractLostInterrupt {
                                                                                 final GameState gameState = game.getGameState();
                                                                                 if (totalDestiny == null) {
                                                                                     gameState.sendMessage("Result: Failed due to failed destiny draw");
-                                                                                    action.appendCost(
+                                                                                    action.appendEffect(
                                                                                             new LoseCardsFromTableEffect(action, finalCharacters));
                                                                                     return;
                                                                                 }

@@ -81,10 +81,6 @@ public class Card_1210_123_Tests {
                     scn.LSChooseCard(scn.GetLSCard("rendezvous"));
                     continue;
                 }
-                if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    continue;
-                }
                 if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(scn.GetLSCard("hothsys"))) {
                     scn.LSChooseCard(scn.GetLSCard("hothsys"));
                     continue;
@@ -123,10 +119,7 @@ public class Card_1210_123_Tests {
                 }
                 break;
             }
-            assertTrue("Hidden Base start did not reach DS activate; DS="
-                    + (scn.DSGetDecision() != null ? scn.DSGetDecision().getText() : "null")
-                    + " LS=" + (scn.LSGetDecision() != null ? scn.LSGetDecision().getText() : "null"),
-                    scn.AwaitingDSActivatePhaseActions());
+            assertTrue(scn.AwaitingDSActivatePhaseActions());
         }
     };
 
@@ -150,6 +143,8 @@ public class Card_1210_123_Tests {
                     put("fortress", "1210_123");
                     put("tatooine", "1_127");
                     put("rendezvous", "7_123");
+                    put("coruscant", "12_73");
+                    put("coruscantOnTable", "12_73");
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -258,19 +253,12 @@ public class Card_1210_123_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
 
         String[] texts = scn.LSGetDecision() != null ? scn.LSGetADParam("actionText") : null;
-        assertTrue("OPG deploy missing; actions=" + java.util.Arrays.toString(texts)
-                + " hiddenBase zone=" + scn.GetLSCard("hiddenBase").getZone()
-                + " complete=" + scn.GetLSCard("hiddenBase").isObjectiveDeploymentComplete(),
-                scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
+        assertTrue(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
         scn.LSUseCardAction(fortress, "Deploy system and/or exchange indicator");
-        if (scn.LSDecisionAvailable("Choose")) {
-            scn.LSChoose("Deploy a system");
-        }
+        scn.LSExpectDecision("Choose");
+        scn.LSChoose("Deploy a system");
         if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(tatooine)) {
             scn.LSChooseCard(tatooine);
-        }
-        if (scn.LSDecisionAvailable("On which side")) {
-            scn.LSChoose("Left");
         }
         if (scn.LSGetDecision() != null || scn.DSGetDecision() != null) {
             scn.PassAllResponses();
@@ -295,14 +283,10 @@ public class Card_1210_123_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
 
         String[] texts = scn.LSGetDecision() != null ? scn.LSGetADParam("actionText") : null;
-        assertTrue("OPG exchange missing; actions=" + java.util.Arrays.toString(texts)
-                + " hiddenBase zone=" + hiddenBase.getZone()
-                + " stacked=" + scn.gameState().getStackedCards(hiddenBase).size(),
-                scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
+        assertTrue(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
         scn.LSUseCardAction(fortress, "Deploy system and/or exchange indicator");
-        if (scn.LSDecisionAvailable("Choose")) {
-            scn.LSChoose("Exchange Hidden Base indicator");
-        }
+        scn.LSExpectDecision("Choose");
+        scn.LSChoose("Exchange Hidden Base indicator");
         if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(tatooine)) {
             scn.LSChooseCard(tatooine);
         }
@@ -315,12 +299,6 @@ public class Card_1210_123_Tests {
     }
 
     private void passStartingInterrupts(VirtualTableScenario scn) {
-        if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-            scn.DSPass();
-        }
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            scn.LSPass();
-        }
     }
 
     private void resolvePendingChoices(VirtualTableScenario scn) {
@@ -358,5 +336,20 @@ public class Card_1210_123_Tests {
             }
             break;
         }
+    }
+
+    @Test
+    public void HiddenFortressOffersNoUniqueSystemThatIsAlreadyOnTable() {
+        var scn = GetOpgScenario();
+        var fortress = scn.GetLSCard("fortress");
+        scn.StartGame();
+        passStartingInterrupts(scn);
+        scn.MoveCardsToLSSideOfTable(fortress);
+        scn.StackCardsFaceDownOn(fortress, scn.GetLSCard("coruscant")); // parsec 0, so there is no exchange either
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
+        scn.MoveLocationToTable(scn.GetLSCard("coruscantOnTable"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
     }
 }

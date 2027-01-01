@@ -41,7 +41,7 @@ public class Achievement_prepare_for_ground_assault_Tests {
         assertEquals("Prepare For Ground Assault", row.name());
         assertEquals("You have a general, a vehicle and a trooper at the same site at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

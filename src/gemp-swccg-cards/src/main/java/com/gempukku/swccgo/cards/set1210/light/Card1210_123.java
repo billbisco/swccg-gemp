@@ -78,7 +78,7 @@ public class Card1210_123 extends AbstractNormalEffect {
 
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && hiddenBase != null) {
-            final boolean canDeploy = !game.getGameState().getStackedCards(self).isEmpty();
+            final boolean canDeploy = GameConditions.canDeployStackedCard(game, self, self, stackedSystem, true, false);
             final boolean canExchange = !game.getGameState().getStackedCards(hiddenBase).isEmpty()
                     && hasStackedMatching(game, self, parsecSystem);
 

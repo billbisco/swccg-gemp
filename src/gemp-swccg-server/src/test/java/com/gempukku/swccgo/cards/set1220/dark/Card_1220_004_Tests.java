@@ -240,4 +240,36 @@ public class Card_1220_004_Tests {
                 VirtualTableScenario.Open
         );
     }
+
+    @Test
+    public void CaptainBewilTakesOnlyOneInterruptEachTurn() throws DecisionResultInvalidException {
+        var scn = GetScenario();
+        var bewil = scn.GetDSCard("bewil");
+        var aloo = scn.GetDSCard("aloo");
+        var evax = scn.GetDSCard("evax");
+        var room = scn.GetDSCard("room");
+        var interrupt = scn.GetDSCard("interrupt");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(room);
+        scn.MoveCardsToLocation(room, bewil);
+        scn.SkipToDSTurn(Phase.ACTIVATE);
+        scn.MoveCardsToTopOfDSForcePile(interrupt);
+
+        assertTrue(scn.game().getModifiersQuerying().hasAgenda(scn.gameState(), bewil, Agenda.LOGISTICS));
+        assertFalse(scn.DSCardActionAvailable(bewil, "Take Interrupt into hand from Force Pile"));
+
+        scn.MoveCardsToLocation(room, aloo, evax);
+        assertTrue(scn.game().getModifiersQuerying().getTotalInfluenceAtLocation(scn.gameState(), scn.DS, room) > 3);
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.DSCardActionAvailable(bewil, "Take Interrupt into hand from Force Pile"));
+
+        scn.DSUseCardAction(bewil, "Take Interrupt into hand from Force Pile");
+        scn.DSChooseCard(interrupt);
+        scn.PassAllResponses();
+        assertEquals(Zone.HAND, interrupt.getZone());
+        scn.LSPass();
+        assertTrue(scn.DSAnyDecisionsAvailable());
+        assertFalse(scn.DSCardActionAvailable(bewil, "Take Interrupt"));
+    }
 }

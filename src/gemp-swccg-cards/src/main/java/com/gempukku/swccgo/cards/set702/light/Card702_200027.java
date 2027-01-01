@@ -28,7 +28,7 @@ public class Card702_200027 extends AbstractDefensiveShield {
     public Card702_200027() {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Goldenrod, ExpansionSet.VIRTUAL_MODERN_BLANKED, Rarity.V);
         setGameText("Plays on table. For opponent to deploy a character, starship, or vehicle for free (except by that card's own game text), opponent must first use 2 Force. They Must Never Again Leave This City is suspended during opponent's first turn.");
-        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
+        addIcons(Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }
 
     @Override

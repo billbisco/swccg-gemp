@@ -87,9 +87,14 @@ public class Card210_034 extends AbstractCapitalStarship {
             action.setActionMsg("Deploy an alien leader aboard " + GameUtils.getCardLink(self) + " from Reserve Deck");
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardAboardFromReserveDeckEffect(action, Filters.alien_leader, Filters.sameCardId(self), false, true));
+                    new DeployCardAboardFromReserveDeckEffect(action, Filters.alien_leader, Filters.sameCardId(self), deploysLeaderForFree(), true));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** True for the text state (210_34o) that deploys the alien leader for free. */
+    protected boolean deploysLeaderForFree() {
+        return false;
     }
 }

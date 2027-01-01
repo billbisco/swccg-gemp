@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1107.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
@@ -18,6 +19,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -28,6 +30,7 @@ import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromBottomOfForc
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotHaveGameTextCanceledModifier;
+import com.gempukku.swccgo.logic.modifiers.MayUseWeaponModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.LinkedList;
@@ -54,30 +57,35 @@ public class Card1107_001 extends AbstractRebel {
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
+        List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new DeploysFreeToLocationModifier(self, Filters.Coruscant_location));
         return modifiers;
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
+        List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new KeywordModifier(self, new AtCondition(self, Filters.Coruscant_location), Keyword.SPY));
-        modifiers.add(new MayNotHaveGameTextCanceledModifier(self, Filters.Leia, new WithCondition(self, Filters.Leia)));
+        modifiers.add(new MayNotHaveGameTextCanceledModifier(self, Filters.and(Filters.Leia, Filters.with(self)),
+                new WithCondition(self, Filters.Leia)));
+        modifiers.add(new MayUseWeaponModifier(self, Filters.and(Filters.Vibro_Ax, Filters.attachedTo(self))));
         return modifiers;
     }
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
+        List<TopLevelGameTextAction> actions = new LinkedList<>();
         GameTextActionId gameTextActionId = GameTextActionId.OVS__CHEWBACCA_PROTECTOR__DEPLOY_BOUSHH_OR_VIBRO_AX;
 
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             Filter boushh = Filters.title(Title.Boushh);
             final TopLevelGameTextAction boushhAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             boushhAction.setText("Deploy Boushh from Reserve Deck");
+            // Update usage limit(s)
+            boushhAction.appendUsage(
+                    new OncePerPhaseEffect(boushhAction));
             boushhAction.setActionMsg("Deploy Boushh from Reserve Deck");
             boushhAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(boushhAction, boushh, true));
@@ -85,9 +93,13 @@ public class Card1107_001 extends AbstractRebel {
 
             final TopLevelGameTextAction axAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             axAction.setText("Deploy Vibro-Ax on Chewie");
+            // Update usage limit(s)
+            axAction.appendUsage(
+                    new OncePerPhaseEffect(axAction));
             axAction.setActionMsg("Deploy a Vibro-Ax on " + GameUtils.getCardLink(self) + " from Reserve Deck");
             axAction.appendEffect(
-                    new DeployCardToTargetFromReserveDeckEffect(axAction, Filters.Vibro_Ax, Filters.sameCardId(self), true));
+                    new DeployCardToTargetFromReserveDeckEffect(axAction, Filters.and(Filters.weapon, Filters.Vibro_Ax),
+                            Filters.sameCardId(self), false, DeploymentRestrictionsOption.ignoreLocationDeploymentRestrictions(), true));
             actions.add(axAction);
         }
 

@@ -41,7 +41,7 @@ public class Achievement_landing_craft_Tests {
         assertEquals("Landing Craft", row.name());
         assertEquals("Your Trade Federation Landing Craft carries 3 or more vehicles at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -35,7 +35,10 @@ public class Card_6_046_Tests {
                 put("garindan", "1_177"); //spy
                 put("e3", "5_097"); //E-3PO (protocol droid)
                 put("eChuTa", "5_138"); //to cancel game text
-            }},
+                    put("sabacc", "6_156"); //to win a Yarkora
+                    put("chamber", "6_162");
+                    put("klaatu", "6_112"); //gambler
+                }},
             20,
             20,
             StartingSetup.DefaultLSGroundLocation,
@@ -425,4 +428,142 @@ public class Card_6_046_Tests {
         assertTrue(scn.LSCardActionAvailable(yarkora2, "Subtract 1")); //(even though own game text canceled)
     }
 
+    @Test
+    public void YarkoraCannotTargetDuringOpponentsControlPhase() {
+        var scn = GetScenario();
+
+        var yarkora = scn.GetLSCard("yarkora");
+        var garindan = scn.GetDSCard("garindan");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), yarkora, garindan);
+        scn.MakeCardGoUndercover(garindan);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(yarkora, "Break a spy's cover"));
+    }
+
+    @Test
+    public void YarkoraEachDrawsOncePerPhaseAndSubtractsFromEveryDraw() {
+        //test1: a Yarkora that has drawn may not draw again this phase
+        //test2: another Yarkora at the same site still may
+        //test3: both may subtract again from the second draw
+        var scn = GetScenario();
+
+        var yarkora = scn.GetLSCard("yarkora");
+        var yarkora2 = scn.GetLSCard("yarkora2");
+        var garindan = scn.GetDSCard("garindan");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), yarkora, yarkora2, garindan);
+        scn.MakeCardGoUndercover(garindan);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(5);
+        scn.LSUseCardAction(yarkora, "Break a spy's cover");
+        scn.LSChooseCard(garindan);
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        scn.DSPass();
+        scn.LSUseCardAction(yarkora, "Subtract 1");
+        scn.DSPass();
+        scn.LSUseCardAction(yarkora2, "Subtract 1");
+        scn.PassAllResponses();
+        assertTrue(garindan.isUndercover()); //5 - 2 = 3
+        scn.DSPass();
+
+        assertFalse(scn.LSCardActionAvailable(yarkora, "Break a spy's cover")); //test1
+        assertTrue(scn.LSCardActionAvailable(yarkora2, "Break a spy's cover")); //test2
+        scn.PrepareLSDestiny(3);
+        scn.LSUseCardAction(yarkora2, "Break a spy's cover");
+        scn.LSChooseCard(garindan);
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        scn.DSPass();
+        scn.LSUseCardAction(yarkora, "Subtract 1");
+        scn.DSPass();
+        scn.LSUseCardAction(yarkora2, "Subtract 1");
+        scn.PassAllResponses();
+        assertFalse(garindan.isUndercover()); //test3: 3 - 2 = 1
+    }
+
+    @Test
+    public void YarkoraMissingDoesNotSubtract() {
+        var scn = GetScenario();
+
+        var yarkora = scn.GetLSCard("yarkora");
+        var yarkora2 = scn.GetLSCard("yarkora2");
+        var garindan = scn.GetDSCard("garindan");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), yarkora, yarkora2, garindan);
+        scn.MakeCardGoUndercover(garindan);
+        scn.MakeCardGoMissing(yarkora2);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(2);
+        scn.LSUseCardAction(yarkora, "Break a spy's cover");
+        scn.LSChooseCard(garindan);
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(yarkora, "Subtract 1"));
+        assertFalse(scn.LSCardActionAvailable(yarkora2, "Subtract 1"));
+    }
+
+    @Test
+    public void YarkoraWonByOpponentDoesNotSubtract() {
+        //test1: a Yarkora the opponent won at sabacc subtracts for nobody
+        //test2: nor may its new owner use it against your draw
+        var scn = GetScenario();
+
+        var yarkora = scn.GetLSCard("yarkora");
+        var yarkora2 = scn.GetLSCard("yarkora2");
+        var garindan = scn.GetDSCard("garindan");
+        var sabacc = scn.GetDSCard("sabacc");
+        var chamber = scn.GetDSCard("chamber");
+        var klaatu = scn.GetDSCard("klaatu");
+        var trooper = scn.GetLSFiller(1);
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, klaatu);
+        scn.MoveCardsToLocation(site, yarkora, garindan);
+        scn.MakeCardGoUndercover(garindan);
+        scn.MoveCardsToDSHand(sabacc);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        var five = scn.GetDSDestiny(5);
+        scn.MoveCardsToTopOfDSReserveDeck(five, scn.GetDSDestiny(3));
+        scn.MoveCardsToTopOfLSReserveDeck(yarkora2, trooper);
+        scn.DSPlayCard(sabacc);
+        scn.DSChooseCard(klaatu);
+        scn.PassAllResponsesUntil("Do you want to draw another sabacc card?");
+        scn.LSChooseNo();
+        scn.DSChooseNo();
+        scn.LSChooseCard(yarkora2); //clone card
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponsesUntil("Choose card to place in Used Pile");
+        scn.DSChooseCard(five);
+        scn.PassAllResponsesUntil("Choose Control action");
+        assertEquals(scn.DS, yarkora2.getOwner());
+        scn.MoveCardsToLocation(site, yarkora2);
+
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.PrepareLSDestiny(2);
+        scn.LSUseCardAction(yarkora, "Break a spy's cover");
+        scn.LSChooseCard(garindan);
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        assertFalse(scn.DSCardActionAvailable(yarkora2, "Subtract 1")); //test2
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(yarkora, "Subtract 1"));
+        assertFalse(scn.LSCardActionAvailable(yarkora2, "Subtract 1")); //test1
+    }
 }

@@ -142,7 +142,7 @@ public class Card2_042 extends AbstractEpicEventDeployable {
                                                                                                         gameState.sendMessage("Z: " + GuiUtils.formatAsString(valueForZ));
                                                                                                         gameState.sendMessage("Epic Event Total: " + GuiUtils.formatAsString(total));
 
-                                                                                                        if (total > 15) {
+                                                                                                        if (totalDestiny != null && total > 15) {
                                                                                                             gameState.sendMessage("Result: Succeeded");
                                                                                                             PhysicalCard deathStar = Filters.findFirstFromTopLocationsOnTable(game, Filters.Death_Star_system);
                                                                                                             if (deathStar != null) {

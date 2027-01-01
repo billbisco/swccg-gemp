@@ -21,13 +21,13 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
-import com.gempukku.swccgo.logic.effects.MoveUsingLandspeedEffect;
+import com.gempukku.swccgo.logic.effects.MoveArtilleryWeaponUsingLandspeedEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -143,10 +143,6 @@ public class Card3_159 extends AbstractArtilleryWeapon {
                                     protected void cardTargeted(final int targetGroupId, PhysicalCard secondWarrior) {
                                         action.addAnimationGroup(secondWarrior);
 
-                                        /// see comment block Medium Repeating Blaster Cannon 'normal' carry action above about using MoveArtilleryWeaponUsingLandspeedEffect / Action
-
-                                        /// until the above is implemented, section below accomplishes a very similar effect
-
                                         // Pay cost(s)
                                         action.appendCost(new PayMoveUsingLandspeedCostEffect(action, playerId, firstWarrior, toSite, false, 0));
                                         action.appendCost(new PayMoveUsingLandspeedCostEffect(action, playerId, secondWarrior, toSite, false, 0));
@@ -159,11 +155,7 @@ public class Card3_159 extends AbstractArtilleryWeapon {
                                                     protected void performActionResults(Action targetingAction) {
                                                         // Perform result(s)
                                                         action.appendEffect(
-                                                                new MoveUsingLandspeedEffect(action, firstWarrior, fromSite, toSite, false, false));
-                                                        action.appendEffect(
-                                                                new MoveUsingLandspeedEffect(action, secondWarrior, fromSite, toSite, false, false));
-                                                        action.appendEffect(
-                                                                new AttachCardFromTableEffect(action, self, toSite));
+                                                                new MoveArtilleryWeaponUsingLandspeedEffect(action, self, Arrays.asList(firstWarrior, secondWarrior), fromSite, toSite));
                                                     }
                                                 }
                                         );

@@ -1,0 +1,22 @@
+/* card.html (js/gemp-016/cardPage.js). The colors are tokens; html[data-theme="light"] turns them, as on the page of an event. */
+:root { --cp-back: #000; --cp-text: #ddd; --cp-head: #fc6; --cp-link: #8ac6f2; --cp-line: #555; --cp-box: #1b1b1b; --cp-button: #333; --cp-chosen: #540; --cp-focus: #ffd24a; color-scheme: dark; }
+html[data-theme="light"] { --cp-back: #fff; --cp-text: #222; --cp-head: #7a4b00; --cp-link: #0b5394; --cp-line: #bbb; --cp-box: #f2f2f2; --cp-button: #e4e4e4; --cp-chosen: #ffe9a8; --cp-focus: #0b5394; color-scheme: light; }
+body { margin: 0; background: var(--cp-back); color: var(--cp-text); font: 16px/1.5 Arial, Helvetica, sans-serif; }
+.card-page { box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 16px; }
+.card-page h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; color: var(--cp-head); }
+.card-page h2 { margin: 20px 0 6px; font-size: 18px; color: var(--cp-head); }
+.card-page a { color: var(--cp-link); }
+.card-page p > a, .card-page nav a, .card-page .card-detail-versions a { display: inline-flex; align-items: center; min-height: 40px; }
+.card-page nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 16px; }
+.card-page #card { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.card-page #card:not(:has(.card-detail)) { display: block; }
+.card-page-pictures { flex: 1 1 300px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.card-page-pictures:empty { display: none; }
+.card-page-pictures img { max-width: 100%; width: 360px; height: auto; border-radius: 12px; }
+.card-page-pictures img.card-page-wide { width: 500px; }
+.card-page .card-detail { flex: 2 1 340px; min-width: 0; font-size: 16px; }
+.card-page .card-detail-text { background: var(--cp-box); border-color: var(--cp-line); }
+.card-page .card-detail button { min-height: 40px; color: var(--cp-text); background: var(--cp-button); border-color: var(--cp-line); }
+.card-page .card-detail-versions button[aria-pressed=true] { background: var(--cp-chosen); border-color: var(--cp-head); }
+.card-page :is(a, button, input):focus-visible { outline: 2px solid var(--cp-focus); outline-offset: 2px; }
+@media (max-width: 600px) { .card-page { padding: 10px; } .card-page h1 { font-size: 22px; } .card-page-pictures img { width: 260px; } .card-page-pictures img.card-page-wide { width: 100%; } }

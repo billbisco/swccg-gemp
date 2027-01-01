@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.decisions;
 
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.List;
  */
 public abstract class CardActionSelectionDecision extends AbstractAwaitingDecision {
     private List<Action> _actions;
+    private transient Happening _happening;
+    private transient Runnable _whenPassed;
 
     /**
      * Creates a decision that involves choosing a card from the table (or hand) on the User Interface to perform an action.
@@ -38,6 +41,35 @@ public abstract class CardActionSelectionDecision extends AbstractAwaitingDecisi
         setParam("noPass", String.valueOf(noPass));
         setParam("noLongDelay", String.valueOf(noLongDelay));
         setParam("revertEligible", String.valueOf(revertEligible));
+    }
+
+    /** Tells why the player has these options, so that a pass given in advance can count (AskingRule). Without it the player is asked. */
+    public CardActionSelectionDecision about(Happening happening) {
+        _happening = happening;
+        return this;
+    }
+
+    /** What this is about; only once, so that a player whose answer was refused is asked again. */
+    public Happening takeHappening() {
+        Happening happening = _happening;
+        _happening = null;
+        return happening;
+    }
+
+    public void setWhenPassed(Runnable whenPassed) {
+        _whenPassed = whenPassed;
+    }
+
+    public List<Action> getActions() {
+        return _actions;
+    }
+
+    /** @param standing for each action whether it could be used at every such moment */
+    public void setStanding(boolean[] standing) {
+        String[] values = new String[standing.length];
+        for (int i = 0; i < values.length; i++)
+            values[i] = String.valueOf(standing[i]);
+        setParam("standing", values);
     }
 
     /**
@@ -165,8 +197,11 @@ public abstract class CardActionSelectionDecision extends AbstractAwaitingDecisi
      * @throws DecisionResultInvalidException
      */
     protected Action getSelectedAction(String result) throws DecisionResultInvalidException {
-        if (result.isEmpty())
+        if (result.isEmpty()) {
+            if (_whenPassed != null)
+                _whenPassed.run();
             return null;
+        }
 
         try {
             int actionIndex = Integer.parseInt(result);

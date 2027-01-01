@@ -1,8 +1,9 @@
 package com.gempukku.swccgo.cards.set7.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
-import com.gempukku.swccgo.cards.conditions.OnCondition;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.cards.conditions.IsOnlyExcludedCondition;
+import com.gempukku.swccgo.cards.conditions.OnCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -31,7 +32,6 @@ import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import java.util.LinkedList;
 import java.util.List;
 
-
 /**
  * Set: Special Edition
  * Type: Character
@@ -42,7 +42,7 @@ public class Card7_018 extends AbstractRebel {
     public Card7_018() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "General McQuarrie", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Commander from Ralltiir. Fled from his homeworld after its occupation by the Empire. Was instrumental in the establishment of the new Rebel base on Hoth.");
-        setGameText("While McQuarrie is on Hoth, your Hoth Sentry is not unique (•), is doubled, deploys free, applies all of its modifiers and is immune to Alter. Power -1 when not on Hoth.");
+        setGameText("While McQuarrie is on Hoth, your Hoth Sentry is not unique (•), is doubled, deploys free, applies all three of its modifiers and is immune to Alter. Power -1 when not on Hoth.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.GENERAL, Keyword.COMMANDER);
         addPersona(Persona.MCQUARRIE);
@@ -59,7 +59,8 @@ public class Card7_018 extends AbstractRebel {
         modifiers.add(new DeploysFreeModifier(self, hothSentryFilter, onHothCondition));
         modifiers.add(new ModifyGameTextModifier(self, hothSentryFilter, onHothCondition, ModifyGameTextType.HOTH_SENTRY__APPLIES_ALL_MODIFIERS));
         modifiers.add(new ImmuneToTitleModifier(self, hothSentryFilter, onHothCondition, Title.Alter));
-        modifiers.add(new PowerModifier(self, new NotCondition(onHothCondition), -1));
+        modifiers.add(new PowerModifier(self, new AndCondition(new NotCondition(onHothCondition),
+                new NotCondition(new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE))), -1));
         return modifiers;
     }
 

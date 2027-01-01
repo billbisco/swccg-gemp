@@ -1,0 +1,47 @@
+/* The announcement pop-up of the Game Hall and its form in General Admin (js/gemp-016/announcement.js). */
+.announcement-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.announcement-text a {
+    color: #8cc4ff;
+}
+
+.announcement-dialog.ui-dialog .ui-dialog-titlebar .ui-dialog-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.announcement-dialog.ui-dialog .ui-dialog-buttonpane .ui-button {
+    min-height: 2.6em;
+    font-size: 100%;
+}
+
+#announcement-admin p,
+#announcement-admin label {
+    max-width: min(40em, 94vw);
+    overflow-wrap: anywhere;
+}
+
+#announcement-admin label {
+    display: block;
+    margin: 0.5em 0;
+}
+
+#announcement-admin input,
+#announcement-admin textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#announcement-admin input[type="datetime-local"] {
+    width: 15em;
+    max-width: 100%;
+}
+
+#announcement-admin textarea {
+    height: 8em;
+}

@@ -8,11 +8,13 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.*;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -35,7 +37,12 @@ public class Card1271_023 extends AbstractSite {
 
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String darkPlayer, SwccgGame game, PhysicalCard self) {
-        Condition alderaanBlownAway = (state, modifiers) -> GameConditions.isBlownAway(game, Filters.Alderaan_system);
+        Condition alderaanBlownAway = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return GameConditions.isBlownAway(game, Filters.Alderaan_system);
+            }
+        };
         return List.of(
             new MovesFreeFromLocationModifier(self, Filters.owner(darkPlayer), alderaanBlownAway, Filters.Death_Star_system),
             new MovesFreeToLocationModifier(self, Filters.owner(darkPlayer), alderaanBlownAway, Filters.Death_Star_system),

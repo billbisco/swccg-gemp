@@ -29,7 +29,7 @@ public class Card1116_037 extends AbstractDefensiveShield {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Simple Tricks And Nonsense", ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setLore("'Et tu taka bu Jabba now.'");
         setGameText("Plays on table. While you occupy a battleground and opponent occupies less than two battlegrounds, cancel opponent's Force drains at non-battleground locations and opponent's Force retrieval.");
-        addIcons(Icon.REFLECTIONS_III);
+        addIcons(Icon.JABBAS_PALACE, Icon.EPISODE_I);
     }
 
     @Override
@@ -43,7 +43,7 @@ public class Card1116_037 extends AbstractDefensiveShield {
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)
                 && GameConditions.canCancelForceDrain(game, self)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force drain");
@@ -55,7 +55,7 @@ public class Card1116_037 extends AbstractDefensiveShield {
         // Check condition(s)
         if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force retrieval");

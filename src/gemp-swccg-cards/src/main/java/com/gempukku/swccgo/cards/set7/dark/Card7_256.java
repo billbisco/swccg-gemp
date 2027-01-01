@@ -32,8 +32,8 @@ import java.util.List;
 public class Card7_256 extends AbstractLostInterrupt {
     public Card7_256() {
         super(Side.DARK, 6, "Jabba's Twerps", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
-        setLore("'Look, Jabba, next time you want to see me, come see me yourself. Don't send one of these twerps.'");
-        setGameText("If opponent just initiated battle where your alien leader is present, deploy up to three non-unique aliens to that location from Reserve Deck; reshuffle. OR Once per game, retrieve 1 Force for each of your alien leaders present at any battleground sites.");
+        setLore("'Look, Jabba, next time you want to talk to me, come see me yourself. Don't send one of these twerps.'");
+        setGameText("If opponent just initiated a battle where your alien leader is present, deploy up to three non-unique aliens to that location from Reserve Deck; reshuffle. OR Once per game, retrieve 1 Force for each of your alien leaders present at any battleground sites.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

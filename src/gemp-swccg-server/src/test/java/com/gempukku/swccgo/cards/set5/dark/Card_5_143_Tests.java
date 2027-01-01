@@ -22,43 +22,41 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.*;
 
-/**
- * Tests for Heart Of The Chasm (5_143).
- * Relies on RearrangeSites helper from #1017.
- */
 public class Card_5_143_Tests {
 
-    private static final String REARRANGE_TEXT = "Rearrange interior Cloud City sites";
+    private static final String REARRANGE_TEXT = "Rearrange Cloud City sites";
     private static final String UPLOAD_TEXT = "Take card into hand from Reserve Deck";
 
     private HashMap<String, String> lsCards() {
         return new HashMap<>() {{
-            put("off-the-edge", "5_59"); // Off The Edge
-            put("skywalkers", "1_110"); // Skywalkers
-            put("sense", "12_68"); // Sense (Light Lost)
-            put("platform-327", "5_83"); // Cloud City: Platform 327 (Docking Bay)
+            put("off-the-edge", "5_59");
+                    put("luke", "1_19");
+            put("platform-327", "5_83");
         }};
     }
 
     private HashMap<String, String> dsCards() {
         return new HashMap<>() {{
-            put("heart", "5_143"); // Heart Of The Chasm
-            put("chamber", "5_166"); // Cloud City: Carbonite Chamber
-            put("dining", "5_168"); // Cloud City: Dining Room
-            put("corridor", "5_171"); // Cloud City: Lower Corridor
-            put("plaza", "5_173"); // Cloud City: Upper Plaza Corridor
-            put("east-platform", "5_169"); // Cloud City: East Platform (Docking Bay)
-            put("bespin", "5_164"); // Bespin system
-            put("weather-vane", "5_127"); // Weather Vane
-            put("bewil", "5_92"); // Captain Bewil
-            put("ds-corridor", "1_284"); // Death Star: Detention Block Corridor
-            put("expand", "1_215"); // Expand The Empire (BETWEEN_SITES dummy)
+            put("heart", "5_143");
+            put("chamber", "5_166");
+            put("dining", "5_168");
+            put("corridor", "5_171");
+            put("plaza", "5_173");
+            put("east-platform", "5_169");
+            put("bespin", "5_164");
+            put("weather-vane", "5_127");
+            put("bewil", "5_92");
+            put("ds-corridor", "1_284");
+            put("expand", "1_215");
+            put("exterior", "7_269");
         }};
     }
 
@@ -206,8 +204,26 @@ public class Card_5_143_Tests {
         assertInLostPile(heart);
     }
 
+    private List<PhysicalCard> cloudCityTops(VirtualTableScenario scn) {
+        List<PhysicalCard> tops = new ArrayList<PhysicalCard>();
+        for (PhysicalCard location : scn.gameState().getTopLocations()) {
+            if (Filters.Cloud_City_site.accepts(scn.game(), location)) tops.add(location);
+        }
+        tops.sort(Comparator.comparingInt(PhysicalCard::getLocationZoneIndex));
+        return tops;
+    }
+
+    private void rearrange(VirtualTableScenario scn, PhysicalCardImpl heart, PhysicalCardImpl... order) {
+        scn.DSPlayCard(heart, REARRANGE_TEXT);
+        scn.PassAllResponses();
+        for (int i = 0; i < order.length - 1; i++) {
+            scn.DSChooseCard(order[i]);
+        }
+        scn.PassAllResponses();
+    }
+
     @Test
-    public void HeartOfTheChasmCostsThreeForceCardsRideDockingBaysAndUnrelatedNotChoosable() {
+    public void HeartOfTheChasmRearrangesDockingBaysAndInteriorSitesInAnyOrder() {
         var scn = GetScenarioNoCloudCityStart();
         var heart = scn.GetDSCard("heart");
         var chamber = scn.GetDSCard("chamber");
@@ -222,65 +238,68 @@ public class Card_5_143_Tests {
         scn.StartGame();
         putLocation(scn, chamber);
         putLocation(scn, dining);
-        putLocation(scn, corridor);
         putLocation(scn, eastPlatform);
         putLocation(scn, platform327);
         putLocation(scn, dsCorridor);
-        scn.MoveCardsToLocation(dining, trooper);
-
+        scn.MoveCardsToLocation(eastPlatform, trooper);
         prepareDeployWithForce(scn, heart);
-
-        List<PhysicalCard> interiors = interiorTops(scn);
-        assertEquals(3, interiors.size());
-        PhysicalCardImpl left = (PhysicalCardImpl) interiors.get(0);
-        PhysicalCardImpl mid = (PhysicalCardImpl) interiors.get(1);
-        PhysicalCardImpl right = (PhysicalCardImpl) interiors.get(2);
-        int eastIndex = eastPlatform.getLocationZoneIndex();
-        int platform327Index = platform327.getLocationZoneIndex();
-        int dsIndex = dsCorridor.getLocationZoneIndex();
-        int marketIndex = marketplace.getLocationZoneIndex();
+        assertEquals(4, cloudCityTops(scn).size());
 
         int forceBefore = scn.GetDSForcePileCount();
-        assertTrue(forceBefore >= 3);
-        assertTrue(scn.DSCardPlayAvailable(heart, REARRANGE_TEXT));
         scn.DSPlayCard(heart, REARRANGE_TEXT);
         scn.PassAllResponses();
-
-        assertTrue(scn.DSDecisionAvailable(ChooseAndRearrangeRelatedSitesEffect.CHOICE_TEXT));
-        assertTrue(scn.DSHasCardChoicesAvailable(left, mid, right));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(eastPlatform));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(platform327));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(dsCorridor));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(marketplace));
-
-        scn.DSChooseCard(right);
-        assertTrue(scn.DSDecisionAvailable(ChooseAndRearrangeRelatedSitesEffect.NEXT_CHOICE_TEXT));
-        scn.DSChooseCard(mid);
+        //test1: every Cloud City site may be chosen, and no other site
+        assertTrue(scn.DSHasCardChoicesAvailable(chamber, dining, eastPlatform, platform327)); //test1
+        assertTrue(scn.DSHasCardChoicesNotAvailable(dsCorridor, marketplace)); //test1
+        //test2: both docking bays may even go between interior sites
+        scn.DSChooseCard(dining);
+        scn.DSChooseCard(eastPlatform);
+        scn.DSChooseCard(platform327);
         scn.PassAllResponses();
-
-        assertEquals(forceBefore - 3, scn.GetDSForcePileCount());
-        assertEquals(Arrays.asList(right, mid, left), interiorTops(scn));
-        assertTrue(scn.CardsAtLocation(dining, trooper));
-        assertEquals(dining, trooper.getAtLocation());
-        assertEquals(eastIndex, eastPlatform.getLocationZoneIndex());
-        assertEquals(platform327Index, platform327.getLocationZoneIndex());
-        assertEquals(dsIndex, dsCorridor.getLocationZoneIndex());
-        assertEquals(marketIndex, marketplace.getLocationZoneIndex());
+        assertEquals(Arrays.<PhysicalCard>asList(dining, eastPlatform, platform327, chamber), cloudCityTops(scn)); //test2
+        //test3: X = 4, and cards move along
+        assertEquals(forceBefore - 4, scn.GetDSForcePileCount()); //test3
+        assertAtLocation(eastPlatform, trooper); //test3
         assertInLostPile(heart);
+
+        //test4: a site deployed later may go anywhere in the new row
+        scn.MoveCardsToDSHand(corridor);
+        if (scn.LSDecisionAvailable("Choose Deploy action or Pass")) scn.LSPass();
+        assertTrue(scn.DSDeployAvailable(corridor)); //test4
+        scn.DSDeployCard(corridor);
+        assertTrue(scn.DSHasCardChoicesAvailable(dining, eastPlatform, platform327, chamber)); //test4
     }
 
     @Test
-    public void HeartOfTheChasmCannotPlayRearrangeWithZeroInteriorCloudCitySites() {
+    public void HeartOfTheChasmWithDockingBayAndExteriorSiteLeavesRoomForMoreSites() {
         var scn = GetScenarioNoCloudCityStart();
         var heart = scn.GetDSCard("heart");
         var eastPlatform = scn.GetDSCard("east-platform");
+        var vane = scn.GetDSCard("exterior");
+        var chamber = scn.GetDSCard("chamber");
 
         scn.StartGame();
         putLocation(scn, eastPlatform);
+        putLocation(scn, vane);
         prepareDeployWithForce(scn, heart);
+        var tops = cloudCityTops(scn);
+        assertEquals(2, tops.size());
+        rearrange(scn, heart, (PhysicalCardImpl) tops.get(1), (PhysicalCardImpl) tops.get(0));
+        assertEquals(Arrays.asList(tops.get(1), tops.get(0)), cloudCityTops(scn));
 
-        assertEquals(0, Filters.countTopLocationsOnTable(scn.game(), RearrangeSites.interiorSitesOfSystem(Title.Bespin)));
-        assertFalse(RearrangeSites.canRearrangeInteriorSites(scn.game(), Title.Bespin));
+        scn.MoveCardsToDSHand(chamber);
+        if (scn.LSDecisionAvailable("Choose Deploy action or Pass")) scn.LSPass();
+        assertTrue(scn.DSDeployAvailable(chamber));
+    }
+
+    @Test
+    public void HeartOfTheChasmCannotPlayRearrangeWithoutCloudCitySites() {
+        var scn = GetScenarioNoCloudCityStart();
+        var heart = scn.GetDSCard("heart");
+
+        scn.StartGame();
+        putLocation(scn, scn.GetDSCard("ds-corridor"));
+        prepareDeployWithForce(scn, heart);
         assertFalse(scn.DSCardPlayAvailable(heart, REARRANGE_TEXT));
     }
 
@@ -302,23 +321,31 @@ public class Card_5_143_Tests {
     }
 
     @Test
-    public void HeartOfTheChasmCancelOffTheEdgeWiringIsAsserted() {
-        // Interactive Off The Edge / Sense / Skywalkers response windows are brittle in VTS;
-        // assert cancel filter wiring (known gap: full interactive cancel).
+    public void HeartOfTheChasmCancelsOffTheEdgeBeingPlayed() {
         var scn = GetScenario();
         var heart = scn.GetDSCard("heart");
         var offTheEdge = scn.GetLSCard("off-the-edge");
-        var skywalkers = scn.GetLSCard("skywalkers");
-        var sense = scn.GetLSCard("sense");
+        var luke = scn.GetLSCard("luke");
+        var dining = scn.GetDSCard("dining");
 
         scn.StartGame();
+        scn.MoveLocationToTable(dining);
+        scn.MoveCardsToLocation(dining, luke);
+        scn.MoveCardsToDSHand(heart);
+        scn.MoveCardsToLSHand(offTheEdge);
+        scn.SkipToLSTurn(Phase.CONTROL);
 
-        assertEquals("Off The Edge", offTheEdge.getBlueprint().getTitle());
-        assertEquals("Skywalkers", skywalkers.getBlueprint().getTitle());
-        assertEquals("Sense", sense.getBlueprint().getTitle());
-        assertTrue(Filters.Heart_Of_The_Chasm.accepts(scn.game(), heart));
-        assertTrue(Filters.Off_The_Edge.accepts(scn.game(), offTheEdge));
-        assertEquals(CardSubtype.LOST, heart.getBlueprint().getCardSubtype());
+        int lifeForce = scn.GetLSLifeForceRemaining();
+        scn.LSPlayCard(offTheEdge);
+        scn.LSChooseCard(luke);
+        assertTrue(scn.DSCardPlayAvailable(heart));
+        scn.DSPlayCard(heart);
+        scn.PassAllResponses();
+
+        assertInLostPile(offTheEdge);
+        assertInLostPile(heart);
+        assertEquals(lifeForce, scn.GetLSLifeForceRemaining());
+        assertTrue(scn.CardsAtLocation(dining, luke));
     }
 
     @Test
@@ -344,18 +371,23 @@ public class Card_5_143_Tests {
     }
 
     @Test
-    public void HeartOfTheChasmMatchesCaptainBewilUploadFilter() {
-        // Doc: Captain Bewil can pull Heart Of The Chasm. Filter wiring; full upload interactive is known gap.
+    public void HeartOfTheChasmMayBeTakenIntoHandByCaptainBewil() {
         var scn = GetScenario();
         var heart = scn.GetDSCard("heart");
         var bewil = scn.GetDSCard("bewil");
+        var dining = scn.GetDSCard("dining");
 
         scn.StartGame();
-
-        assertEquals("Captain Bewil", bewil.getBlueprint().getTitle());
-        assertTrue(Filters.Heart_Of_The_Chasm.accepts(scn.game(), heart));
-        assertTrue(Filters.or(Filters.Laser_Gate, Filters.Heart_Of_The_Chasm, Filters.Rite_Of_Passage)
-                .accepts(scn.game(), heart));
+        scn.MoveLocationToTable(dining);
+        scn.MoveCardsToLocation(dining, bewil);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(heart);
+        scn.DSUseCardAction(bewil, "Take card into hand from Reserve Deck");
+        scn.PassAllResponses();
+        assertTrue(scn.DSHasCardChoicesAvailable(heart));
+        scn.DSChooseCard(heart);
+        scn.PassAllResponses();
+        assertInHand(heart);
     }
 
     @Test

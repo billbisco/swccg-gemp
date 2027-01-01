@@ -24,7 +24,7 @@ public class Achievement_eaten_Tests {
         assertEquals("Eaten", row.name());
         assertEquals("Your character is eaten by a creature.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

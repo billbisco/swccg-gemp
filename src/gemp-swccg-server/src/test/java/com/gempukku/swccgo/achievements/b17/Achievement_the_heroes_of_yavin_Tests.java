@@ -22,7 +22,7 @@ public class Achievement_the_heroes_of_yavin_Tests {
         assertEquals("The Heroes Of Yavin", row.name());
         assertEquals("Luke, Leia, Han, Chewbacca, C-3PO and R2-D2 are all on table for you at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -10,6 +10,7 @@ import java.util.*;
  * A decision that involves choosing a card type on the User Interface.
  */
 public abstract class CardTypeAwaitingDecision extends MultipleChoiceAwaitingDecision {
+    private final SwccgGame _game;
     private String[] _cardTypes;
     private Map<String, CardType> _cardTypeMap;
 
@@ -20,12 +21,19 @@ public abstract class CardTypeAwaitingDecision extends MultipleChoiceAwaitingDec
      */
     public CardTypeAwaitingDecision(SwccgGame game, String text) {
         super(text, (String[]) null);
+        _game = game;
+    }
+
+    @Override
+    protected void preparePossibleResults() {
+        if (_cardTypes != null)
+            return;
 
         // Get all the possible card types
         Set<CardType> cardTypeSet = new HashSet<CardType>();
 
         // Get all the possible card types for the game format
-        List<SwccgCardBlueprint> blueprints = game.getFormat().getAllCardBlueprintsValidInFormat();
+        List<SwccgCardBlueprint> blueprints = _game.getFormat().getAllCardBlueprintsValidInFormat();
         for (SwccgCardBlueprint blueprint : blueprints) {
             for (CardType cardType : blueprint.getCardTypes()) {
                 cardTypeSet.add(cardType);

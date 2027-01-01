@@ -33,7 +33,7 @@ public class Card216_005 extends AbstractDefensiveShield {
         setBasePrintingDisplayTitle("Crossfire (Reflections III)");
         setLore("Scout walker pilots are trained to set up a deadly heavy fire zone. This tactic can be disrupted by enemy weapons fire.");
         setGameText("Plays on table. S-foils and Maneuvering Flaps are suspended where you have either a weapon present or a starship (or vehicle) with maneuver > 3 present. Your Force generation at opponent's Endor system may not be canceled unless opponent's [Endor] objective on table.");
-        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_SET_16);
+        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }
 
     @Override

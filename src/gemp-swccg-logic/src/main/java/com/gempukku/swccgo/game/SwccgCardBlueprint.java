@@ -90,6 +90,15 @@ public interface SwccgCardBlueprint {
     }
 
     /**
+     * The uniqueness symbol this card prints for one of its title components. A text state may print another symbol than
+     * the bare card whose title it keeps (docs/legacy-versions.md "Text states"); every other card prints the component's.
+     */
+    default Uniqueness getPrintedComponentUniqueness(TitleComponent component) {
+        return getTextState() != null && getTitleComponents().size() == 1 && getUniqueness() != null
+                ? getUniqueness() : component.uniqueness();
+    }
+
+    /**
      * Gets the lore.
      * @return the lore
      */
@@ -927,6 +936,19 @@ public interface SwccgCardBlueprint {
      * @return the action
      */
     Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter);
+
+    /**
+     * Gets the action for the card to follow another card to a location accepted by the move target filter.
+     * @param playerId the player
+     * @param game the game
+     * @param self the card
+     * @param forFree true if moving for free, otherwise false
+     * @param moveTargetFilter the filter for where the card can move
+     * @return the action, or null
+     */
+    default Action getFollowMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, 0, true, false, moveTargetFilter);
+    }
 
     /**
      * Gets the move using landspeed action for the card if it can move using landspeed.
@@ -1819,6 +1841,11 @@ public interface SwccgCardBlueprint {
      * @return true if this is a legacy card
      */
     boolean isLegacy();
+
+    /**
+     * Whether what this card offers an opponent is for "each player" or "any player", so for the owner's teammates too.
+     */
+    boolean isForEveryPlayer();
 
     /**
      * Gets the historical (pre-errata) version information when this blueprint is an older version of a

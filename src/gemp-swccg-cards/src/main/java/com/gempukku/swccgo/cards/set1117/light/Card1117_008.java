@@ -33,7 +33,7 @@ public class Card1117_008 extends AbstractRepublic {
     public Card1117_008() {
         super(Side.LIGHT, 1, 5, 5, 6, 6, "Jedi Guardian", Uniqueness.RESTRICTED_3, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("");
+        setLore("A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.");
         setGameText("Deploys +3 unless your [Virtual Set 17] objective on table. Whenever this Jedi uses a lightsaber to hit a character, opponent loses 1 Force. Immune to attrition < 4.");
         addIcons(Icon.DAGOBAH, Icon.EPISODE_I, Icon.WARRIOR);
     }
@@ -65,6 +65,7 @@ public class Card1117_008 extends AbstractRepublic {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.lightsaber, Filters.sameCardId(self))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Opponent loses 1 Force");
             action.appendEffect(new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1));
             return Collections.singletonList(action);

@@ -60,7 +60,7 @@ public class Card_1104_041_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.HOTH);
+            add(Icon.A_NEW_HOPE);
             add(Icon.EFFECT);
         }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_4, card.getExpansionSet());

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1200_011_Tests {
@@ -76,7 +77,7 @@ public class Card_1200_011_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(0, card.getDestiny(), scn.epsilon);
-        assertEquals("Blank", card.getLore());
+        assertNull(card.getLore());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEFENSIVE_SHIELD);
         }});

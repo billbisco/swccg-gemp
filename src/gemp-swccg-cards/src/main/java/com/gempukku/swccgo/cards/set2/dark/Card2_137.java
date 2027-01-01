@@ -42,7 +42,7 @@ import java.util.List;
 public class Card2_137 extends AbstractUsedInterrupt {
     public Card2_137() {
         super(Side.DARK, 5, Title.Oota_Goota_Solo, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
-        setLore("Greedo cheskopokuta klees ruya Solo. Hoko yanee boopa gush Cantina. Cheeco wa Solo's anye nyuma Greedo vakee. Jabba kul steeka et en anpaw.");
+        setLore("Greedo cheskopokuta klees ruya Solo. Hoko yanee boopa gush Cantina. Cheeco wa Solo's anye nyuma Greedo vakee. Jabba kul steeka et an anpaw.");
         setGameText("If Nabrun Leids just completed a transport, use 2 Force. Nabrun is lost and all Rebels transported are captured. (Immune to Sense.) OR Prevent a just-deployed smuggler from moving this turn. OR Cancel a Kessel Run.");
         addIcons(Icon.A_NEW_HOPE);
     }

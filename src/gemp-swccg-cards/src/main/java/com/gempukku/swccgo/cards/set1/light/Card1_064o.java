@@ -14,9 +14,10 @@ import java.time.LocalDate;
  * Title: Sai'torr Kal Fas
  * Text state: o (as printed, December 1995; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Sai'torr Kal Fas]] (Decipher archive scan); the current text is [[Sai'torr Kal Fas (PC Errata)]]
- * (Players Committee errata, Advanced Rulebook 2023 Appendix A). As printed it says "any" character, so it may also deploy on an opponent's character; the PC errata limits it to your own. This state keeps "any".
- * supersededOn is an upper bound (Advanced Rulebook 2023 Appendix A, PDF dated 30 July 2023).
+ * Printed text from wiki.swccg.com [[Sai'torr Kal Fas]] (Decipher archive scan); the current text is [[Sai'torr Kal
+ * Fas (PC Errata)]] (Players Committee errata, Advanced Rulebook 2023 Appendix A). As printed it says "any"
+ * character, so it may also deploy on an opponent's character; the PC errata limits it to your own. This state keeps
+ * "any". Superseded by the Players Committee rules post 1036946 (31 May 2016).
  */
 public class Card1_064o extends Card1_064 {
     public Card1_064o() {
@@ -24,7 +25,7 @@ public class Card1_064o extends Card1_064 {
         setGameText("Deploy on any non-warrior character (except droids) to give that character warrior skill. OR Deploy on any warrior. That character is power +1. (Immune to Alter.)");
         setTextState(new TextState("1_64", "Printed",
                 "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(2016, 5, 31)));
     }
 
     /** As printed: "any" non-warrior / warrior, so it may also deploy on an opponent's character. */

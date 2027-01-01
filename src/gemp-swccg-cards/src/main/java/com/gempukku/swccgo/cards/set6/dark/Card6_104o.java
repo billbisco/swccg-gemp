@@ -23,8 +23,8 @@ public class Card6_104o extends Card6_104 {
         super();
         setGameText("Deploys free to same site as Mosep. Adds 2 to power of any starship he pilots. While at Audience Chamber, adds 1 to your Force drains at Jabba's Palace sites.");
         setTextState(new TextState("6_104", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

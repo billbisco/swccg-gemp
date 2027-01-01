@@ -47,12 +47,13 @@ public class DbTournamentMatchDAO implements TournamentMatchDAO {
         try {
             Connection conn = _dbAccess.getDataSource().getConnection();
             try {
-                PreparedStatement statement = conn.prepareStatement("update tournament_match set winner=? where tournament_id=? and (player_one=? or player_two=?)");
+                PreparedStatement statement = conn.prepareStatement("update tournament_match set winner=? where tournament_id=? and (player_one=? or player_two=?) and round=?");
                 try {
                     statement.setString(1, winner);
                     statement.setString(2, tournamentId);
                     statement.setString(3, winner);
                     statement.setString(4, winner);
+                    statement.setInt(5, round); // a player is in a match of every round
                     statement.executeUpdate();
                 } finally {
                     statement.close();

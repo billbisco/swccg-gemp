@@ -8,6 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents a specified player from modifying a specified player's Force drains at specified locations.
  */
@@ -45,15 +47,20 @@ public class ForceDrainsMayNotBeModifiedModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         if (_playerModifying == null) {
-            return (_playerDraining == null ? "" : ((gameState.getSide(_playerDraining)== Side.DARK) ? "Dark side's " : "Light side's ")) + "Force drains may not be modified";
+            return (_playerDraining == null ? "" : gameState.getSideOrPlayer(_playerDraining) + "'s ") + "Force drains may not be modified";
         }
-        String sideCancelingText = (gameState.getSide(_playerModifying)== Side.DARK) ? "Dark side " : "Light side ";
-        String sideDrainingText = (_playerDraining == null ? "" : ((gameState.getSide(_playerDraining)== Side.DARK) ? " dark side's " : "light side's "));
+        String sideCancelingText = gameState.getSideOrPlayer(_playerModifying) + " ";
+        String sideDrainingText = (_playerDraining == null ? "" : gameState.isNamedByPlayer() ? _playerDraining + "'s " : gameState.getSide(_playerDraining) == Side.DARK ? " dark side's " : "light side's ");
         return sideCancelingText + "may not modify " + sideDrainingText + "Force drain";
     }
 
     @Override
     public boolean cantModifyForceDrain(GameState gameState, ModifiersQuerying modifiersQuerying, String playerModifying, String playerDraining) {
         return (_playerModifying == null || playerModifying.equals(_playerModifying)) && (_playerDraining == null || playerDraining.equals(_playerDraining));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerModifying, _playerDraining);
     }
 }

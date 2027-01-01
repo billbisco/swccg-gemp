@@ -21,8 +21,11 @@ import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.RecirculateEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToCompleteDrawingDestinyResult;
 import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardInCardPileFromOffTableResult;
+import com.gempukku.swccgo.logic.timing.results.UseForceResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -45,7 +48,7 @@ public class Card4_020 extends AbstractImmediateEffect {
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (mayDeployNow(game, playerId)
                 && justPlacedCardInAUsedPile(game, effectResult)) {
 
             PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, null, null);
@@ -97,10 +100,25 @@ public class Card4_020 extends AbstractImmediateEffect {
      * Card-local Used Pile placement check (does not broaden shared TriggerConditions).
      * Covers from-table, from-off-table (including played Used Interrupts), and forfeit-to-Used.
      */
-    private boolean justPlacedCardInAUsedPile(SwccgGame game, EffectResult effectResult) {
+    protected boolean justPlacedCardInAUsedPile(SwccgGame game, EffectResult effectResult) {
         // Using Force places the top Force Pile card into Used Pile (emits FORCE_USED, not PutInUsedPile).
+        // An amount of Force used together is placed there together, so only its last Force counts.
         if (effectResult.getType() == EffectResult.Type.FORCE_USED) {
-            return true;
+            return ((UseForceResult) effectResult).isLastUsed();
+        }
+        // A drawn destiny card is placed in Used Pile once the draw is finished.
+        if (effectResult.getType() == EffectResult.Type.DRAWING_DESTINY_COMPLETE) {
+            PhysicalCard card = ((AboutToCompleteDrawingDestinyResult) effectResult).getDrawnDestinyCard();
+            return card != null && GameUtils.getZoneFromZoneTop(card.getZone()) == Zone.USED_PILE;
+        }
+        // Retrieved Force is placed on Used Pile (unless a card sends it elsewhere); the retrieval is finished first.
+        if (effectResult.getType() == EffectResult.Type.FORCE_RETRIEVAL_COMPLETED) {
+            for (PhysicalCard card : ((ForceRetrievalCompletedResult) effectResult).getCardsRetrieved()) {
+                if (GameUtils.getZoneFromZoneTop(card.getZone()) == Zone.USED_PILE) {
+                    return true;
+                }
+            }
+            return false;
         }
         if (TriggerConditions.justPlacedInUsedPileFromTable(game, effectResult, Filters.any)) {
             return true;
@@ -117,5 +135,12 @@ public class Card4_020 extends AbstractImmediateEffect {
             }
         }
         return false;
+    }
+
+    /**
+     * Determines if this is a turn during which this card may deploy.
+     */
+    protected boolean mayDeployNow(SwccgGame game, String playerId) {
+        return GameConditions.isDuringYourTurn(game, playerId);
     }
 }

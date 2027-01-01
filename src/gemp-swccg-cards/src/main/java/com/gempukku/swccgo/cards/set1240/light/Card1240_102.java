@@ -43,6 +43,7 @@ public class Card1240_102 extends AbstractSite {
         setLocationLightSideGameText("Your starfighters may deploy here (for -1 Force), and take off and land here for free. Incom Corporation may deploy here (once per game, may use 2 Force to deploy it here from Reserve Deck; reshuffle).");
         setLocationDarkSideGameText("May not deploy to Bespin, Coruscant, Dagobah, Dantooine, Endor, Hoth, or Subjugated Planet. Rebel Cell sites are immune to Revolution and [Premium] No Escape. Limit one copy on table.");
         setGameText("Light: Your starfighters may deploy here (for -1 Force), and take off and land here for free. Incom Corporation may deploy here (once per game, may use 2 Force to deploy it here from Reserve Deck; reshuffle). Dark: May not deploy to Bespin, Coruscant, Dagobah, Dantooine, Endor, Hoth, or Subjugated Planet. Rebel Cell sites are immune to Revolution and [Premium] No Escape. Limit one copy on table.");
+        addIcon(Icon.EPISODE_I);
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.TATOOINE);

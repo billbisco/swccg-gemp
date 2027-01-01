@@ -31,7 +31,7 @@ public class Card204_019 extends AbstractLostInterrupt {
     public Card204_019() {
         super(Side.LIGHT, 5, "I'm Getting Pretty Good At This", Uniqueness.UNIQUE, ExpansionSet.SET_4, Rarity.V);
         setLore("Starship blaster, often slung in turret mounts to take advantage of light weight and quick targeting motions. Installed on many starships including the Millennium Falcon.");
-        setGameText("If Finn and either Poe or Rey are in battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.");
+        setGameText("If Finn and either Poe or Rey are in a battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.");
         addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_4);
     }
 

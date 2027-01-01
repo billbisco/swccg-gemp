@@ -56,7 +56,7 @@ public class Achievement_outflanked_Tests {
         assertEquals("Outflanked", row.name());
         assertEquals("An opponent's Admiral's Order makes you lose Force.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 }

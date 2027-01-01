@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
@@ -56,7 +57,7 @@ public class Card3_019 extends AbstractRebel {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         Filter adjacentSiteFilter = Filters.adjacentSite(self);
-        Filter troopersAtAdjacentSites = Filters.and(Filters.at(adjacentSiteFilter), Filters.trooper, Filters.your(playerId), Filters.hasNotPerformedRegularMove);
+        Filter troopersAtAdjacentSites = Filters.and(Filters.at(adjacentSiteFilter), Filters.trooper, Filters.your(playerId), getTrooperMoveFilter());
         Filter troopersAtSitesNotAboardSomething = Filters.and(troopersAtAdjacentSites, Filters.not(Filters.aboardAnyStarship), Filters.not(Filters.aboardAnyVehicle));
 
         if(GameConditions.canSpot(game, self, Filters.Shawn)) {
@@ -118,7 +119,7 @@ public class Card3_019 extends AbstractRebel {
             for (PhysicalCard trooper : troopers) {
 
                 boolean hasParticipatedInBattle = GameConditions.hasParticipatedInBattleThisTurn(game, trooper);
-                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, false, currentLocationFilter).accepts(game, trooper);
+                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(game, trooper), currentLocationFilter).accepts(game, trooper);
                 if (!hasParticipatedInBattle && movableAsRegularMove) {
                     validTroopers.add(trooper);
                 }
@@ -134,7 +135,7 @@ public class Card3_019 extends AbstractRebel {
      * Build a new action which allows us to move troopers. If no additional troopers are available
      * then just return null.
      */
-    private static ChooseCardOnTableEffect buildAnotherChooseCardEffect(final SwccgGame game, final PhysicalCard self, final Filter troopersAtSitesNotAboardSomething, final OptionalGameTextTriggerAction action, final String playerId, final PhysicalCard currentLocation) {
+    private ChooseCardOnTableEffect buildAnotherChooseCardEffect(final SwccgGame game, final PhysicalCard self, final Filter troopersAtSitesNotAboardSomething, final OptionalGameTextTriggerAction action, final String playerId, final PhysicalCard currentLocation) {
 
         // Figure out which of the troopers can actually battle and move (if any)
         Collection<PhysicalCard> troopers = Filters.filterActive(game, self, Filters.and(Filters.your(self), troopersAtSitesNotAboardSomething));
@@ -143,7 +144,7 @@ public class Card3_019 extends AbstractRebel {
             for (PhysicalCard trooper : troopers) {
 
                 boolean hasParticipatedInBattle = GameConditions.hasParticipatedInBattleThisTurn(game, trooper);
-                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, false, Filters.sameCardId(currentLocation)).accepts(game, trooper);
+                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(game, trooper), Filters.sameCardId(currentLocation)).accepts(game, trooper);
                 if (!hasParticipatedInBattle && movableAsRegularMove) {
                     validTroopers.add(trooper);
                 }
@@ -160,8 +161,9 @@ public class Card3_019 extends AbstractRebel {
                         action.setActionMsg("Have " + GameUtils.getCardLink(trooperToMove) + " make a regular move");
 
                         // Perform result(s)
+                        beforeTrooperMoves(action, game, self, trooperToMove);
                         action.appendEffect(
-                                new MoveCardAsRegularMoveEffect(action, playerId, trooperToMove, false, false, currentLocation));
+                                new MoveCardAsRegularMoveEffect(action, playerId, trooperToMove, false, isAdditionalMove(game, trooperToMove), currentLocation));
 
                         // The rules team has ruled that each of the "move" actions is a separate action.
                         // However, all of these actions occur sequentially (without giving the opponent the chance to
@@ -175,6 +177,10 @@ public class Card3_019 extends AbstractRebel {
                                 new PassthruEffect(action) {
                                     @Override
                                     protected void doPlayEffect(SwccgGame game) {
+                                        // Report only (achievements): Shawn just moved this trooper into his battle.
+                                        AchievementListener listener = game.getAchievementListener();
+                                        if (listener != null)
+                                            listener.onCardFact(game, playerId, "shawn-valdez", trooperToMove);
                                         // Optionally, add on another "choose card" instance
                                         ChooseCardOnTableEffect bonusEffect = buildAnotherChooseCardEffect(game, self, troopersAtSitesNotAboardSomething, action, playerId, currentLocation);
                                         if (bonusEffect != null) {
@@ -195,4 +201,17 @@ public class Card3_019 extends AbstractRebel {
         return null;
     }
 
+    /** The troopers that may still move: those that have not performed their regular move (overridden by the printed text state). */
+    protected Filter getTrooperMoveFilter() {
+        return Filters.hasNotPerformedRegularMove;
+    }
+
+    /** Whether the move is an additional move instead of the trooper's regular move (overridden by the printed text state). */
+    protected boolean isAdditionalMove(SwccgGame game, PhysicalCard trooper) {
+        return false;
+    }
+
+    /** Called before a trooper moves (overridden by the printed text state). */
+    protected void beforeTrooperMoves(OptionalGameTextTriggerAction action, SwccgGame game, PhysicalCard self, PhysicalCard trooper) {
+    }
 }

@@ -43,7 +43,7 @@ import java.util.List;
 public class Card213_044 extends AbstractJediMaster {
     public Card213_044() {
         super(Side.LIGHT, 4, 4, 3, 7, 7, "Yoda, Master Of The Force", Uniqueness.UNIQUE, ExpansionSet.SET_13, Rarity.V);
-        setLore("Jedi Council Member. 'More to say have you?'");
+        setLore("Jedi Council member. 'More to say have you?'");
         setGameText("Power +3 while defending a battle (or while exactly two Jedi on table). Once per game, during your move phase, may relocate to an [Episode I] battleground site as a regular move (for free). Immune to attrition.");
         addPersona(Persona.YODA);
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.VIRTUAL_SET_13);
@@ -55,7 +55,7 @@ public class Card213_044 extends AbstractJediMaster {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         Condition defendingBattleCondition = new DefendingBattleCondition(self);
-        Condition exactlyTwoJediOnTable = new OnTableCondition(self, 2, true, Filters.and(Filters.your(self.getOwner()), Filters.Jedi));
+        Condition exactlyTwoJediOnTable = new OnTableCondition(self, 2, true, Filters.Jedi);
         modifiers.add(new PowerModifier(self, new OrCondition(defendingBattleCondition, exactlyTwoJediOnTable), 3));
         modifiers.add(new ImmuneToAttritionModifier(self));
         return modifiers;

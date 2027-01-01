@@ -25,16 +25,21 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private int _requiredDeckSize = 60;
     private int _minDeckSize = 60;
     private int _maxDeckSize = 60;
+    private int _minDeckSizeOption = com.gempukku.swccgo.game.DeckSize.MIN_SUPPORTED;
     private int _maxDeckSizeOption = com.gempukku.swccgo.game.DeckSize.MAX_SUPPORTED;
     private boolean _skipFormatPool;
     // Older text states of printings (2_45o, 2_45d; docs/legacy-versions.md "Text states") are legal here
     private boolean _textStates;
-    // swccg-guild/work#141: Anything Goes decks may hold several Objectives; the player chooses one at game start
+    private boolean _packRule;
+    // ticket 141: Anything Goes decks may hold several Objectives; the player chooses one at game start
     private boolean _multipleObjectives;
     private int _defaultGameTimerMinutes = 60;
     private boolean _startingCredits;
     // Virtual Modern occupancy: former PC ids rewrite to 701/702 when this date is strictly before until
     private LocalDate _occupancyDate;
+    // A dated pool: its first and last day. Older texts that were in force on one of them are legal; no last day = still open
+    private LocalDate _textsFrom;
+    private LocalDate _textsUntil;
     private CardTextSelection _cardTexts;
 
     @Override
@@ -51,7 +56,8 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private List<Integer> _validSets = new ArrayList<Integer>();
     private List<String> _bannedRarity = new ArrayList<String>();
     private Map<Integer, SetRarity> _rarity = new HashMap<Integer, SetRarity>();
-    private List<SwccgCardBlueprint> _allCardBlueprints;
+    private volatile List<SwccgCardBlueprint> _allCardBlueprints;
+    private final Object _allCardBlueprintsLock = new Object();
     private String _tenetsLink;
 
     public DefaultSwccgFormat(SwccgCardBlueprintLibrary library, String name, boolean downloadBattlegroundRule, boolean loreHeroicRule, boolean jpSealedRule, boolean playtesting) {
@@ -168,6 +174,16 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         _maxDeckSize = requiredDeckSize;
     }
 
+    /** The smallest deck size that may be chosen at setup (#80); swccgFormats.json {@code minDeckSizeOption}. */
+    protected void setMinDeckSizeOption(int minDeckSizeOption) {
+        _minDeckSizeOption = minDeckSizeOption;
+    }
+
+    @Override
+    public int getMinDeckSizeOption() {
+        return _minDeckSizeOption;
+    }
+
     /** The largest deck size that may be chosen at setup (#120); swccgFormats.json {@code maxDeckSizeOption}. */
     protected void setMaxDeckSizeOption(int maxDeckSizeOption) {
         _maxDeckSizeOption = maxDeckSizeOption;
@@ -185,6 +201,15 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     }
 
     /** Allows older text states of printings (e.g. 2_45o, 2_45d); Anything Goes only (docs/legacy-versions.md). */
+    protected void setPackRule(boolean packRule) {
+        _packRule = packRule;
+    }
+
+    @Override
+    public boolean hasPackRule() {
+        return _packRule;
+    }
+
     protected void setTextStates(boolean textStates) {
         _textStates = textStates;
     }
@@ -201,6 +226,23 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         _multipleObjectives = multipleObjectives;
     }
 
+    protected void setTextsInForce(LocalDate from, LocalDate until) {
+        _textsFrom = from;
+        _textsUntil = until;
+    }
+
+    /** Whether this older text was in force on a day of this format's period. Without a period (every format but the dated pools): no. */
+    private boolean isTextOfPeriod(String blueprintId) {
+        if (_textsFrom == null)
+            return false;
+        SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(blueprintId);
+        TextState state = card == null ? null : card.getTextState();
+        if (state == null || state.supersededOn() == null || !state.supersededOn().isAfter(_textsFrom))
+            return false;
+        // The first text of a card was there from its set on; the day GEMP has for it can be that of the oldest picture that was found
+        return TextState.ORIGINAL.equals(TextState.stateOf(blueprintId)) || _textsUntil == null || state.printedOn() != null && !state.printedOn().isAfter(_textsUntil);
+    }
+
     protected void setOccupancyDate(LocalDate occupancyDate) {
         _occupancyDate = occupancyDate;
     }
@@ -213,6 +255,11 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     @Override
     public SwccgDeck applyOccupancy(SwccgDeck deck) {
         return OccupancyRewriter.applyDeck(deck, _occupancyDate);
+    }
+
+    /** The cards that are played with another text here than their current one: {card id: id of the text}. */
+    public Map<String, String> getCardTextOverrides() {
+        return _cardTexts == null ? Map.of() : _cardTexts.choices();
     }
 
     protected void setCardTextOverrides(Map<String, String> choices) {
@@ -350,11 +397,13 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
             throw new DeckInvalidException("Deck contains card type, from card <span class=\"validate-invalid-card-type\">" + fullName + "</span>, not permitted in this format.");
 
         // An older text state (2_45o, 2_45d) is legal only where the format allows text states (docs/legacy-versions.md)
-        if (TextState.isTextStateBlueprint(blueprintId) && !_textStates
-                && (_cardTexts == null || !_cardTexts.selects(blueprintId)))
+        // (an aliased state, 15_1o, is checked by the id in the deck: its base id is the bare card)
+        if (TextState.isTextStateBlueprint(listedBlueprintId) && !_textStates && !isTextOfPeriod(listedBlueprintId)
+                && (_cardTexts == null || !_cardTexts.selects(listedBlueprintId)))
             throw new DeckInvalidException("Deck contains an older text of a card, <span class=\"validate-invalid-card-set\">" + fullName + "</span>, not permitted in this format.");
 
-        if (_validCards.contains(blueprintId) || _validCards.contains(listedBlueprintId))
+        if (_validCards.contains(blueprintId) || _validCards.contains(listedBlueprintId)
+                || (_textsFrom != null && TextState.isTextStateBlueprint(listedBlueprintId) && _validCards.contains(TextState.currentIdOf(listedBlueprintId))))
             return;
 
         if (!validSets.isEmpty() && !isValidInSets(listedBlueprintId, validSets) && !isValidInSets(blueprintId, validSets))
@@ -419,8 +468,10 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
                 .append(_minDeckSize).append('|').append(_maxDeckSize).append('|')
                 .append(_skipFormatPool).append('|')
                 .append(_textStates ? "textStates|" : "")
+                .append(_packRule ? "packRule|" : "")
                 .append(_multipleObjectives ? "multipleObjectives|" : "")
                 .append(_occupancyDate != null ? _occupancyDate.toString() + "|" : "")
+                .append(_textsFrom != null ? _textsFrom + "/" + _textsUntil + "|" : "")
                 .append(_downloadBattlegroundRule).append('|')
                 .append(_loreHeroicRule).append('|')
                 .append(_jpSealedRule).append('|')
@@ -456,6 +507,9 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     }
 
     private boolean isValidInSets(String blueprintId, List<Integer> validSets) {
+        // A white-border reprint with its own text (53_44) belongs to the set it reprints
+        if (TextState.isTextStateBlueprint(blueprintId))
+            blueprintId = TextState.currentIdOf(blueprintId);
         for (int validSet : validSets)
             if (blueprintId.startsWith(validSet + "_")
                     || _library.hasAlternateInSet(blueprintId, validSet))
@@ -465,7 +519,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
 
     /*
-     * swccg-guild/work#1514 (Bill, 7 Dec 2026): deck validation no longer caps the Defensive Shields outside the deck
+     * ticket 1514 (Bill, 7 Dec 2026): deck validation no longer caps the Defensive Shields outside the deck
      * at the Starting Effect's number (10 / 15 / 12, added by PR #235). A deck may hold any number of shields there;
      * the Starting Effect's own number is enforced in game, where the player chooses which shields go under it
      * (StackCardsFromOutsideDeckEffect). The 50-card outside-of-deck limit below still applies.
@@ -640,26 +694,36 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
     @Override
     public List<SwccgCardBlueprint> getAllCardBlueprintsValidInFormat() {
-        if (_allCardBlueprints != null) {
+        List<SwccgCardBlueprint> known = _allCardBlueprints;
+        if (known != null)
+            return known;
+        // Games of one format share it: nobody may see the list before it is complete
+        synchronized (_allCardBlueprintsLock) {
+            if (_allCardBlueprints == null)
+                _allCardBlueprints = findAllCardBlueprintsValidInFormat();
             return _allCardBlueprints;
         }
-        _allCardBlueprints = new ArrayList<SwccgCardBlueprint>();
+    }
+
+    private List<SwccgCardBlueprint> findAllCardBlueprintsValidInFormat() {
+        List<SwccgCardBlueprint> blueprints = new ArrayList<SwccgCardBlueprint>();
 
         // Add cards valid for the format
-        addCardsToDefaultCollection(_library, CardCounts.FULL_SETS_CARD_COUNTS, 1, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.PREMIUM_SETS_CARD_COUNTS, 101, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_SETS_CARD_COUNTS, 200, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.ORIGINAL_VIRTUAL_SETS_CARD_COUNTS, 1100, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_PREMIUM_SETS_CARD_COUNTS, 301, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, _allCardBlueprints);
-        LegacyCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
-        com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
+        addCardsToDefaultCollection(_library, CardCounts.FULL_SETS_CARD_COUNTS, 1, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.PREMIUM_SETS_CARD_COUNTS, 101, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_SETS_CARD_COUNTS, 200, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.ORIGINAL_VIRTUAL_SETS_CARD_COUNTS, 1100, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_PREMIUM_SETS_CARD_COUNTS, 301, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, blueprints);
+        LegacyCardPool.appendValidBlueprints(_library, this, blueprints);
+        com.gempukku.swccgo.collection.ReplacedCardPool.appendValidBlueprints(_library, this, blueprints);
+        com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, blueprints);
 
         if (_cardTexts != null)
-            _cardTexts.selectPool(_allCardBlueprints);
+            _cardTexts.selectPool(blueprints);
 
-        return _allCardBlueprints;
+        return blueprints;
     }
 
     /**

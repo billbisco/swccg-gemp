@@ -18,6 +18,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ApplyAbilityToDrawBattleDestinyEffect;
 import com.gempukku.swccgo.logic.modifiers.CancelsGameTextOnSideOfLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -58,6 +60,16 @@ public class Card4_163 extends AbstractUniqueStarshipSite {
                     // Perform result(s)
                     action.appendEffect(
                             new ApplyAbilityToDrawBattleDestinyEffect(action, playerOnDarkSideOfLocation, vader));
+                    action.appendEffect(
+                            new PassthruEffect(action) {
+                                @Override
+                                protected void doPlayEffect(SwccgGame game) {
+                                    // Report only (achievements): Vader alone here applied his ability to draw battle destiny.
+                                    AchievementListener listener = game.getAchievementListener();
+                                    if (listener != null)
+                                        listener.onCardFact(game, playerOnDarkSideOfLocation, "meditation-chamber-ability", vader);
+                                }
+                            });
                     return Collections.singletonList(action);
                 }
             }

@@ -23,7 +23,7 @@ public class Achievement_dantooine_is_not_too_remote_Tests {
         assertEquals("Dantooine Is Not Too Remote", row.name());
         assertEquals("You blow away Dantooine with Commence Primary Ignition.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

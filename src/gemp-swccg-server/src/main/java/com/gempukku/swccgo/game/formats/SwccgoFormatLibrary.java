@@ -27,7 +27,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SwccgoFormatLibrary {
     private Map<String, SwccgFormat> _allFormats = new LinkedHashMap<String, SwccgFormat>();
+    /** Formats with {@code "listed": false}: found by their code only, and in no list a player sees. */
+    private Map<String, SwccgFormat> _unlistedFormats = new LinkedHashMap<String, SwccgFormat>();
     private Map<String, SwccgFormat> _hallFormats = new LinkedHashMap<String, SwccgFormat>();
+    private final Map<String, FormatInfo> _formatInfos = new HashMap<String, FormatInfo>();
     private Map<String, String> _formatStamps = new HashMap<String, String>();
     /** Retired size-only format codes and the {@code <format>@<size>} code each now means (#90). */
     private Map<String, String> _aliases = new HashMap<String, String>();
@@ -75,11 +78,18 @@ public class SwccgoFormatLibrary {
                     if (skipFormatPool != null && skipFormatPool)
                         format.setSkipFormatPool(true);
                     format.setMultipleObjectives(Boolean.TRUE.equals(formatDef.get("multipleObjectives")));
+                    format.setPackRule(Boolean.TRUE.equals(formatDef.get("packRule")));
                     format.setTextStates(Boolean.TRUE.equals(formatDef.get("textStates")));
                     JSONObject cardTexts = (JSONObject) formatDef.get("cardTextOverrides");
-                    if (cardTexts != null) {
+                    // Sets played only with their texts as first published: a bare id in a deck plays its o state
+                    JSONArray originalTextSets = (JSONArray) formatDef.get("originalTextSets");
+                    if (cardTexts != null || originalTextSets != null) {
                         Map<String, String> choices = new HashMap<>();
-                        for (Object key : cardTexts.keySet()) {
+                        if (originalTextSets != null) {
+                            for (Object set : originalTextSets)
+                                choices.putAll(CardTextSelection.originalTexts(((Number) set).intValue()));
+                        }
+                        if (cardTexts != null) for (Object key : cardTexts.keySet()) {
                             if (!(key instanceof String) || !(cardTexts.get(key) instanceof String))
                                 throw new IllegalArgumentException("Card text selections must be string ids");
                             choices.put((String) key, (String) cardTexts.get(key));
@@ -89,6 +99,9 @@ public class SwccgoFormatLibrary {
                     String occupancyDate = (String) formatDef.get("occupancyDate");
                     if (occupancyDate != null)
                         format.setOccupancyDate(java.time.LocalDate.parse(occupancyDate));
+                    String textsFrom = (String) formatDef.get("textsFrom"), textsUntil = (String) formatDef.get("textsUntil");
+                    if (textsFrom != null)
+                        format.setTextsInForce(java.time.LocalDate.parse(textsFrom), textsUntil == null ? null : java.time.LocalDate.parse(textsUntil));
 
                     Long minDeckSize = (Long) formatDef.get("minDeckSize");
                     Long maxDeckSize = (Long) formatDef.get("maxDeckSize");
@@ -100,6 +113,10 @@ public class SwccgoFormatLibrary {
                             deckSize = 60L;
                         format.setRequiredDeckSize(deckSize.intValue());
                     }
+
+                    Long minDeckSizeOption = (Long) formatDef.get("minDeckSizeOption");
+                    if (minDeckSizeOption != null)
+                        format.setMinDeckSizeOption(minDeckSizeOption.intValue());
 
                     Long maxDeckSizeOption = (Long) formatDef.get("maxDeckSizeOption");
                     if (maxDeckSizeOption != null)
@@ -184,12 +201,15 @@ public class SwccgoFormatLibrary {
                         _deckSizeVariants.put(formatCode, bySize);
                     }
 
-                    _allFormats.put(formatCode, format);
+                    boolean listed = !Boolean.FALSE.equals(formatDef.get("listed"));
+                    (listed ? _allFormats : _unlistedFormats).put(formatCode, format);
+                    _formatInfos.put(formatCode, new FormatInfo((String) formatDef.get("family"),
+                            (String) formatDef.get("description"), (String) formatDef.get("wiki")));
 
                     Boolean hallFormat = (Boolean) formatDef.get("hall");
                     if (hallFormat == null)
                         hallFormat = true;
-                    if (hallFormat)
+                    if (hallFormat && listed)
                         _hallFormats.put(formatCode, format);
 
                     _formatStamps.put(formatCode, hashRules(format.rulesStampSource()));
@@ -228,10 +248,36 @@ public class SwccgoFormatLibrary {
         }
     }
 
+    /** What the format picker shows about a format of {@code swccgFormats.json}; {@code null} for any other code. */
+    public FormatInfo getFormatInfo(String formatCode) {
+        return _formatInfos.get(formatCode);
+    }
+
+    /** Whether the code is an older name of another format, such as {@code open_no_shields}. */
+    public boolean isRetiredCode(String formatCode) {
+        return _aliases.containsKey(formatCode) || _optionAliasBase.containsKey(formatCode);
+    }
+
+    /** The older codes that now mean this format, with a setting: {@code open_no_shields} is Open. */
+    public List<String> getRetiredCodes(String formatCode) {
+        List<String> codes = new java.util.ArrayList<>();
+        _aliases.forEach((old, now) -> {
+            if (now.equals(formatCode) || now.startsWith(formatCode + "@"))
+                codes.add(old);
+        });
+        _optionAliasBase.forEach((old, now) -> {
+            if (now.equals(formatCode))
+                codes.add(old);
+        });
+        java.util.Collections.sort(codes);
+        return codes;
+    }
+
     public Map<String, SwccgFormat> getHallFormats() {
         return Collections.unmodifiableMap(_hallFormats);
     }
 
+    /** Every format but the unlisted ones, which {@link #getFormat} still finds. */
     public Map<String, SwccgFormat> getAllFormats() {
         return Collections.unmodifiableMap(_allFormats);
     }
@@ -245,6 +291,8 @@ public class SwccgoFormatLibrary {
         if (formatCode == null)
             return null;
         SwccgFormat format = _allFormats.get(formatCode);
+        if (format == null)
+            format = _unlistedFormats.get(formatCode);
         if (format != null)
             return format;
         String alias = _aliases.get(formatCode);
@@ -455,6 +503,8 @@ public class SwccgoFormatLibrary {
         if (query == null || query.trim().length() < 2)
             return result;
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
+        if (q.matches("\\d+_\\d+[*^~]+"))
+            q = _cardLibrary.stripBlueprintModifiers(q);
         if (q.matches("\\d+_\\d+") && _cardLibrary.getSwccgoCardBlueprint(q) != null) {
             result.add(q);
             return result;

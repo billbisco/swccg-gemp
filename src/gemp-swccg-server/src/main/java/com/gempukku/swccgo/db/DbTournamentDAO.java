@@ -93,7 +93,7 @@ public class DbTournamentDAO implements TournamentDAO {
         try {
             Connection connection = _dbAccess.getDataSource().getConnection();
             try {
-                PreparedStatement statement = connection.prepareStatement("select tournament_id, draft_type, name, format, collection, stage, pairing, round, prizes from tournament where stage <> '"+ Tournament.Stage.FINISHED.name()+"'");
+                PreparedStatement statement = connection.prepareStatement("select " + EventQuery.TOURNAMENT_COLUMNS + " from tournament where stage <> '"+ Tournament.Stage.FINISHED.name()+"'");
                 try {
                     ResultSet rs = statement.executeQuery();
                     try {
@@ -121,7 +121,7 @@ public class DbTournamentDAO implements TournamentDAO {
         try {
             Connection connection = _dbAccess.getDataSource().getConnection();
             try {
-                PreparedStatement statement = connection.prepareStatement("select tournament_id, draft_type, name, format, collection, stage, pairing, round, prizes from tournament where stage = '"+ Tournament.Stage.FINISHED.name()+"' and start>?");
+                PreparedStatement statement = connection.prepareStatement("select " + EventQuery.TOURNAMENT_COLUMNS + " from tournament where stage = '"+ Tournament.Stage.FINISHED.name()+"' and start>?");
                 try {
                     statement.setLong(1, time);
                     ResultSet rs = statement.executeQuery();
@@ -187,7 +187,7 @@ public class DbTournamentDAO implements TournamentDAO {
         }
     }
 
-    /** One row of {@link EventQuery#TOURNAMENT_COLUMNS} (also the column order of the older selects above). */
+    /** One row of {@link EventQuery#TOURNAMENT_COLUMNS} (also of the two selects above). */
     private static TournamentInfo readTournament(ResultSet rs) throws SQLException {
         String collection = rs.getString(5);
         String[] collectionTypeStr = (collection == null ? "" : collection).split(":", 2);

@@ -11,7 +11,6 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -19,6 +18,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1103_026_Tests {
@@ -93,182 +93,63 @@ public class Card_1103_026_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, disturbance);
     }
 
+    /** Light Side fails a search of its Reserve Deck with its search Interrupt and Dark Side verifies that Reserve Deck. */
+    private VirtualTableScenario DSVerifiedLSReserveDeck() {
+        var scn = GetScenario();
+        var signal = scn.GetLSCard("signal");
+        scn.StartGame();
+        // Light Side declines to use its search Interrupt as a Starting Interrupt
+        scn.LSExpectDecision("Choose starting interrupt");
+        scn.LSPass();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("disturbance"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.MoveCardsToLSHand(signal);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(3);
+        assertTrue(scn.LSCardPlayAvailable(signal));
+        scn.LSPlayCard(signal);
+        scn.PassAllResponses();
+        assertTrue(scn.LSDecisionAvailable("Verify Reserve Deck"));
+        scn.LSPass();
+        assertTrue(scn.DSDecisionAvailable("Verify Reserve Deck"));
+        scn.DSPass();
+        scn.LSPass();
+        assertTrue(scn.DSDecisionAvailable("Just verified"));
+        return scn;
+    }
+
     @Test
     public void ADisturbanceInTheForceRetrievesOneForceAfterVerifyingOpponentsReserveDeck() {
-        var scn = GetScenario();
+        var scn = DSVerifiedLSReserveDeck();
         var disturbance = scn.GetDSCard("disturbance");
-        var lost = scn.GetDSFiller(1);
+        var lost = scn.GetTopOfDSLostPile();
+        assertTrue(scn.DSCardActionAvailable(disturbance, "Retrieve 1 Force"));
+        scn.DSUseCardAction(disturbance, "Retrieve 1 Force");
+        scn.PassResponses("FORCE_RETRIEVAL_INITIATED");
+        scn.PassResponses("FORCE_RETRIEVAL_ABOUT_TO_RETRIEVE");
+        scn.PassResponses("RETRIEVED_FORCE");
+        scn.PassResponses("FORCE_RETRIEVAL_COMPLETED");
 
-        scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(disturbance);
-        scn.MoveCardsToTopOfDSLostPile(lost);
-        int lostBefore = scn.GetDSLostPileCount();
-        int usedBefore = scn.GetDSUsedPileCount();
-
-        lsFailsOwnReserveSearchSoDsVerifies(scn);
-        chooseDsOptionalAction(scn, "Retrieve 1 Force");
-        scn.PassAllResponses();
-
-        assertEquals(lostBefore - 1, scn.GetDSLostPileCount());
-        assertEquals(usedBefore + 1, scn.GetDSUsedPileCount());
-        assertInZone(Zone.USED_PILE, lost);
+        assertEquals(1, scn.GetDSLostPileCount());
+        assertTrue(scn.GetDSUsedPile().contains(lost));
+        //test1: "or": after the retrieval the other choice is not offered in the same window
+        scn.LSPass();
+        assertTrue(scn.DSDecisionAvailable("VERIFY_CARD_PILE"));
+        assertFalse(scn.DSCardActionAvailable(disturbance));
     }
 
     @Test
     public void ADisturbanceInTheForcePlacesAPodracerGameTextCardOutOfPlayFromOpponentsReserveDeck() {
-        var scn = GetScenario();
+        var scn = DSVerifiedLSReserveDeck();
         var disturbance = scn.GetDSCard("disturbance");
         var podracer = scn.GetLSCard("podracer");
-
-        scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(disturbance);
-
-        lsFailsOwnReserveSearchSoDsVerifies(scn);
         scn.MoveCardsToTopOfLSReserveDeck(podracer);
-        chooseDsOptionalAction(scn, "Place podracer card out of play");
-        for (int i = 0; i < 10; i++) {
-            if (podracer.getZone() == Zone.OUT_OF_PLAY) {
-                break;
-            }
-            if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(podracer)) {
-                scn.DSChooseCard(podracer);
-                continue;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
+        assertTrue(scn.DSCardActionAvailable(disturbance, "Place podracer card out of play"));
+        scn.DSUseCardAction(disturbance, "Place podracer card out of play");
+        assertTrue(scn.DSHasCardChoiceAvailable(podracer));
+        scn.DSChooseCard(podracer);
         scn.PassAllResponses();
-
         assertEquals(Zone.OUT_OF_PLAY, podracer.getZone());
-    }
-
-    private void lsFailsOwnReserveSearchSoDsVerifies(VirtualTableScenario scn) {
-        var signal = scn.GetLSCard("signal");
-        scn.MoveCardsToLSHand(signal);
-        passStartingInterrupts(scn);
-        scn.SkipToLSTurn(Phase.CONTROL);
-        if (scn.DSGetDecision() != null && !dsHasCardActions(scn)) {
-            scn.DSPass();
-        }
-        scn.EnsureLSForcePile(1);
-        assertTrue(scn.LSPlayUsedInterruptAvailable(signal) || scn.LSCardPlayAvailable(signal));
-        if (scn.LSPlayUsedInterruptAvailable(signal)) {
-            scn.LSPlayUsedInterrupt(signal);
-        } else {
-            scn.LSPlayCard(signal);
-        }
-        scn.PassCardAndForceUseResponses();
-        for (int i = 0; i < 24; i++) {
-            if (dsHasDisturbanceOptional(scn)) {
-                break;
-            }
-            if (scn.LSDecisionAvailable("Verify")) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSDecisionAvailable("Verify")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && !dsHasDisturbanceOptional(scn)) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
-    }
-
-    private void chooseDsOptionalAction(VirtualTableScenario scn, String text) {
-        PhysicalCardImpl disturbance = scn.GetDSCard("disturbance");
-        for (int i = 0; i < 20; i++) {
-            if (dsHasCardActions(scn)) {
-                try {
-                    if (scn.DSCardActionAvailable(disturbance, text)) {
-                        scn.DSUseCardAction(disturbance, text);
-                        return;
-                    }
-                    var actions = scn.DSGetADParamAsList("actionText");
-                    if (actions != null) {
-                        for (String a : actions) {
-                            if (a != null && a.toLowerCase().contains(text.toLowerCase())) {
-                                scn.DSChooseAction(text);
-                                return;
-                            }
-                        }
-                    }
-                } catch (IllegalStateException ignored) {
-                }
-            }
-            String dt = decisionText(scn);
-            if (dt.toLowerCase().contains(text.toLowerCase())) {
-                if (scn.DSChoiceAvailable("Yes")) {
-                    scn.DSChooseYes();
-                    return;
-                }
-                scn.DSChooseAction(text);
-                return;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && !dsHasDisturbanceOptional(scn)) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue(dsHasDisturbanceOptional(scn) || dsHasCardActions(scn));
-        if (dsHasCardActions(scn) && scn.DSCardActionAvailable(disturbance, text)) {
-            scn.DSUseCardAction(disturbance, text);
-        } else if (scn.DSChoiceAvailable("Yes")) {
-            scn.DSChooseYes();
-        } else {
-            scn.DSChooseAction(text);
-        }
-    }
-
-    private boolean dsHasDisturbanceOptional(VirtualTableScenario scn) {
-        if (dsHasCardActions(scn)) {
-            PhysicalCardImpl disturbance = scn.GetDSCard("disturbance");
-            try {
-                return scn.DSCardActionAvailable(disturbance, "Retrieve")
-                        || scn.DSCardActionAvailable(disturbance, "Place podracer")
-                        || scn.DSCardActionAvailable(disturbance, "podracer");
-            } catch (IllegalStateException ignored) {
-                return false;
-            }
-        }
-        String text = decisionText(scn).toLowerCase();
-        return text.contains("retrieve") || text.contains("podracer") || text.contains("disturbance");
-    }
-
-    private String decisionText(VirtualTableScenario scn) {
-        var decision = scn.DSGetDecision();
-        return decision != null && decision.getText() != null ? decision.getText() : "";
-    }
-
-    private boolean dsHasCardActions(VirtualTableScenario scn) {
-        return scn.DSGetDecision() != null && scn.DSGetADParam("cardId") != null;
-    }
-
-    private void passStartingInterrupts(VirtualTableScenario scn) {
-        if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-            scn.DSPass();
-        }
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            scn.LSPass();
-        }
+        assertEquals(2, scn.GetDSLostPileCount());
     }
 }

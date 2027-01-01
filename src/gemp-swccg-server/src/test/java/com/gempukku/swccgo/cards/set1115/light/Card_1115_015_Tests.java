@@ -34,6 +34,7 @@ public class Card_1115_015_Tests {
                 new HashMap<>() {{
                     put("darkLando", "5_99");
                     put("trooper", "1_194");
+                    put("trooper2", "1_194");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -157,5 +158,29 @@ public class Card_1115_015_Tests {
         scn.LSChooseCard(trooper);
         scn.PassAllResponses();
         assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), trooper));
+    }
+
+    @Test
+    public void LandoCalrissianCancelsGameTextOnlyOnceEachBattle() {
+        var scn = GetScenario();
+        var lando = scn.GetLSCard("lando");
+        var trooper = scn.GetDSCard("trooper");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, lando, trooper, scn.GetDSCard("trooper2"));
+        scn.EnsureLSForcePile(5);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertTrue(scn.LSCardActionAvailable(lando, "Cancel a character's game text"));
+        scn.LSUseCardAction(lando, "Cancel a character's game text");
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
+        assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), trooper));
+        scn.DSPass();
+        assertTrue(scn.LSAnyDecisionsAvailable());
+        assertFalse(scn.LSCardActionAvailable(lando, "Cancel a character's game text"));
     }
 }

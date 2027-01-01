@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.cards.actions.PlayChoiceAction;
 import com.gempukku.swccgo.cards.effects.CancelForceDrainEffect;
 import com.gempukku.swccgo.common.CardCategory;
@@ -39,6 +41,7 @@ import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.StandardEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -351,6 +354,8 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
 
                     final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
                     action.setText("Cancel Force drain");
+                    action.appendCost(
+                            notePlayedToCancelForceDrain(action, grantedBy));
                     // Allow response(s)
                     action.allowResponses(
                             new RespondablePlayCardEffect(action) {
@@ -371,6 +376,8 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
 
                     final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
                     action.setText("Cancel Force drain");
+                    action.appendCost(
+                            notePlayedToCancelForceDrain(action, grantedBy));
                     // Allow response(s)
                     action.allowResponses(
                             new RespondablePlayCardEffect(action) {
@@ -394,18 +401,32 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
 
     /**
      * The cards whose game text lets this Interrupt be played to cancel a Force drain at the location (Max Rebo's
-     * Bith Shuffle, Sy Snootles' Ommni Box). Read only for achievements.
+     * Bith Shuffle, Sy Snootles' Ommni Box).
      */
     private static List<PhysicalCard> cardsGrantingDrainCancel(SwccgGame game, PhysicalCard self, PhysicalCard location) {
         List<PhysicalCard> sources = new LinkedList<PhysicalCard>();
-        if (game.getAchievementListener() == null)
-            return sources;
         for (Modifier modifier : game.getModifiersQuerying().getModifiersAffectingCard(game.getGameState(), ModifierType.MAY_PLAY_TO_CANCEL_FORCE_DRAIN, self)) {
             PhysicalCard source = modifier.getSource(game.getGameState());
             if (source != null && modifier.isAffectedTarget(game.getGameState(), game.getModifiersQuerying(), location))
                 sources.add(source);
         }
         return sources;
+    }
+
+    /**
+     * Notes on the card that allows it that this Interrupt was played to cancel a Force drain, for cards that allow it
+     * only once per turn.
+     */
+    private static StandardEffect notePlayedToCancelForceDrain(Action action, final List<PhysicalCard> grantedBy) {
+        return new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                if (!grantedBy.isEmpty()) {
+                    PhysicalCard source = grantedBy.get(0);
+                    game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(source, source.getOwner(), source.getCardId(), GameTextActionId.PLAY_INTERRUPT_TO_CANCEL_FORCE_DRAIN).incrementToLimit(1, 1);
+                }
+            }
+        };
     }
 
     /**

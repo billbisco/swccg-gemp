@@ -41,7 +41,7 @@ public class Card1220_056 extends AbstractUsedInterrupt {
         super(Side.DARK, 4, Title.ComScan_Detection, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Imperial Navy boasts the best communications network in the galaxy. Sophisticated control technology allows the Empire to dispatch armed forces without delay.");
-        setGameText("Peek at the top card of opponent's Force Pile. OR Raise your converted Mos Espa to the top. OR If opponent just deployed a planet site deploy a related location from Reserve Deck; reshuffle. OR Once per game, deploy Death Star: War Room, Meditation Chamber, or Wampa Cave from Reserve Deck; reshuffle.");
+        setGameText("Peek at the top card of opponent's Force Pile. OR Raise your converted Mos Espa to the top. OR If opponent just deployed a planet site, deploy a related location from Reserve Deck; reshuffle. OR Once per game, deploy Death Star: War Room, Meditation Chamber, or Wampa Cave from Reserve Deck; reshuffle.");
         addIcons(Icon.HOTH);
     }
 
@@ -116,9 +116,9 @@ public class Card1220_056 extends AbstractUsedInterrupt {
         String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__COMSCAN_DETECTION_V__DEPLOY_RELATED_LOCATION;
         if (TriggerConditions.justDeployed(game, effectResult, opponent, Filters.planet_site)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, false)) {
             PhysicalCard site = ((PlayCardResult) effectResult).getPlayedCard();
-            final Filter relatedFilter = Filters.relatedLocation(site);
+            final Filter relatedFilter = Filters.relatedLocationEvenWhenNotInPlay(site);
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Deploy a related location");
             action.allowResponses("Deploy a related location from Reserve Deck",

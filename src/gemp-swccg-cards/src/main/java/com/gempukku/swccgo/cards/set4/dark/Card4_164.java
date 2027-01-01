@@ -29,7 +29,7 @@ import java.util.List;
 public class Card4_164 extends AbstractSystem {
     public Card4_164() {
         super(Side.DARK, Title.Raithal, 3, ExpansionSet.DAGOBAH, Rarity.U);
-        setLocationDarkSideGameText("All your troopers are destiny +1 (+2 if you control). Tactical support is used interrupt.");
+        setLocationDarkSideGameText("All your troopers are destiny +1 (+2 if you control). Tactical Support is a Used Interrupt.");
         setLocationLightSideGameText("If you occupy, opponent's Raithal game text is canceled.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);

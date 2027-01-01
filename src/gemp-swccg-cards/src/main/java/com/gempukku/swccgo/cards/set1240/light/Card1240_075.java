@@ -14,20 +14,22 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.OrCondition;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
-import com.gempukku.swccgo.logic.modifiers.IgnoresDeploymentRestrictionsFromCardModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
 import com.gempukku.swccgo.logic.modifiers.MayRetrieveForceWithCardOnlyOncePerTurnModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -39,7 +41,12 @@ import java.util.List;
  */
 public class Card1240_075 extends AbstractAlien {
     public Card1240_075() {
-        super(Side.LIGHT, 3, 3, 2, 3, 4, "Talon Karrde", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1240_075(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, 3, 2, 3, 4, "Talon Karrde", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Smuggler and information broker. Operates intelligence network. Pragmatic businessman. Strong sense of personal honor. Bounty placed on his head by Grand Admiral Thrawn.");
         setGameText("Adds 2 to power of anything he pilots. If your [Virtual Block 4] objective on table: aliens are forfeit +2 at Rebel Cell sites; Yerka Mig may deploy on a Rebel Cell site, ignores Jedi, is immune to Alter, and for remainder of game, you retrieve Force with it only once per turn.");
@@ -47,19 +54,14 @@ public class Card1240_075 extends AbstractAlien {
         addKeywords(Keyword.SMUGGLER, Keyword.INFORMATION_BROKER);
     }
 
-    private Filter block4Objective(PhysicalCard self) {
+    /** Your objective that turns on the rest of the game text. */
+    protected Filter yourObjective(PhysicalCard self) {
         return Filters.and(Filters.your(self), Filters.Objective, Icon.LEGACY_BLOCK_4);
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        Condition objectiveOnTable = new OnTableCondition(self, block4Objective(self));
-        Condition retrieveLimit = new OrCondition(objectiveOnTable, new Condition() {
-            @Override
-            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return self.getWhileInPlayData() != null;
-            }
-        });
+        Condition objectiveOnTable = new OnTableCondition(self, yourObjective(self));
         Filter yerka = Filters.title(Title.Yerka_Mig);
         Filter aliensAtRebelCell = Filters.and(Filters.alien, Filters.at(Filters.titleContains("Rebel Cell")));
 
@@ -68,16 +70,25 @@ public class Card1240_075 extends AbstractAlien {
         modifiers.add(new ForfeitModifier(self, aliensAtRebelCell, objectiveOnTable, 2));
         modifiers.add(new MayDeployToTargetModifier(self, yerka, objectiveOnTable, Filters.and(Filters.site, Filters.titleContains("Rebel Cell"))) {
         });
-        modifiers.add(new IgnoresDeploymentRestrictionsFromCardModifier(self, yerka, objectiveOnTable, self.getOwner(), Filters.Jedi));
+        modifiers.add(new ModifyGameTextModifier(self, yerka, objectiveOnTable, ModifyGameTextType.LEGACY__YERKA_MIG__IGNORES_JEDI));
         modifiers.add(new ImmuneToTitleModifier(self, yerka, objectiveOnTable, Title.Alter));
-        modifiers.add(new MayRetrieveForceWithCardOnlyOncePerTurnModifier(self, yerka, retrieveLimit));
         return modifiers;
     }
 
     @Override
-    protected List<com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (self.getWhileInPlayData() == null && GameConditions.canSpot(game, self, block4Objective(self))) {
-            self.setWhileInPlayData(new WhileInPlayData(Boolean.TRUE));
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        // The retrieval limit is for the remainder of the game, even if Talon or the objective leaves table
+        if (!GameConditions.cardHasWhileInPlayDataSet(self)
+                && TriggerConditions.isTableChanged(game, effectResult)
+                && GameConditions.canSpot(game, self, yourObjective(self))) {
+            self.setWhileInPlayData(new WhileInPlayData());
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.skipInitialMessageAndAnimation();
+            action.appendEffect(
+                    new AddUntilEndOfGameModifierEffect(action,
+                            new MayRetrieveForceWithCardOnlyOncePerTurnModifier(self, Filters.and(Filters.your(self), Filters.title(Title.Yerka_Mig)), null),
+                            "Limits Force retrieval with Yerka Mig to once per turn"));
+            return Collections.singletonList(action);
         }
         return null;
     }

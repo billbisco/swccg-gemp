@@ -65,7 +65,7 @@ public class Card12_168 extends AbstractSystem {
                 && GameConditions.canUseForce(game, playerOnLightSideOfLocation, 4)
                 && GameConditions.controls(game, playerOnLightSideOfLocation, self)) {
 
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerOnLightSideOfLocation, gameTextSourceCardId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect, 4);
             return Collections.singletonList(action);
@@ -80,7 +80,7 @@ public class Card12_168 extends AbstractSystem {
                 && GameConditions.canTargetToCancel(game, self, Filters.Wattos_Box)
                 && GameConditions.controls(game, playerOnLightSideOfLocation, self)) {
 
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Wattos_Box, Title.Wattos_Box, 4);
             return Collections.singletonList(action);

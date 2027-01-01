@@ -50,8 +50,8 @@ public class Card210_019 extends AbstractJediMaster {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        Filter  EP1_UNDERWATER = Filters.and(Icon.EPISODE_I, Icon.UNDERWATER);
-        Filter  EP1_NOT_UNDERWATER = Filters.and(Icon.EPISODE_I, Filters.not(Icon.UNDERWATER));
+        Filter  EP1_UNDERWATER = Filters.and(Icon.EPISODE_I, Filters.site, Icon.UNDERWATER);
+        Filter  EP1_NOT_UNDERWATER = Filters.and(Icon.EPISODE_I, Filters.site, Filters.not(Icon.UNDERWATER));
         modifiers.add(new DeployCostToLocationModifier(self, -1, EP1_NOT_UNDERWATER));
         modifiers.add(new DeployCostToLocationModifier(self, -2, EP1_UNDERWATER));
         return modifiers;

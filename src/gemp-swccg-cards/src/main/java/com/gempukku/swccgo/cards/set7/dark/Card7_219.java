@@ -42,7 +42,7 @@ public class Card7_219 extends AbstractNormalEffect {
     public Card7_219() {
         super(Side.DARK, 6, PlayCardZoneOption.ATTACHED, "A Day Long Remembered", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("'It has seen the end of Kenobi and will soon see the end of the Rebellion.'");
-        setGameText("If Obi-Wan not on table, deploy on Yavin 4 or Hoth system. If system 'Blown away,' relocate to opponent's side of table. Rebels and Rebel starships are deploy +8 and lost immunity to attrition. Canceled if Obi-Wan is deployed. (Immune to Alter.)");
+        setGameText("If Obi-Wan not on table, deploy on Yavin 4 or Hoth system. If system 'blown away,' relocate to opponent's side of table: Rebels and Rebel starships are deploy +8 and lose immunity to attrition. Canceled if Obi-Wan is deployed. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         addImmuneToCardTitle(Title.Alter);

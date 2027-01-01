@@ -39,7 +39,7 @@ public class Card4_046 extends AbstractUsedInterrupt {
     public Card4_046() {
         super(Side.LIGHT, 5, "Blasted Varmints", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("'I just got this bucket back together. I'm not gonna let something tear it apart.'");
-        setGameText("Use 1 Force to cause all Mynocks or Vine Snakes to detach from one starfighter or character. OR Cause one Mynock attached to any starfighter to be lost. OR After creature has selected a target character, cancel that selection and select again.");
+        setGameText("Use 1 Force to cause all Mynocks or Vine Snakes to detach from one starfighter or character. OR Cause one Mynock attached to any starfighter to be lost. OR After a creature has selected a target character, cancel that selection and select again.");
         addIcons(Icon.DAGOBAH);
     }
 

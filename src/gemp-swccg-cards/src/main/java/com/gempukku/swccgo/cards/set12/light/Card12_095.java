@@ -34,7 +34,7 @@ public class Card12_095 extends AbstractCharacterWeapon {
     public Card12_095() {
         super(Side.LIGHT, 5, "Naboo Security Officer Blaster", Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.C);
         setLore("Used primarily by high-ranking Naboo security officers, and known for its precision targeting.");
-        setGameText("Use 1 Force to deploy on your warrior. May target a character, creature, vehicle for free. Draw destiny. Add 1 if fired by a leader. Target hit if total destiny > defense value.");
+        setGameText("Use 1 Force to deploy on your warrior. May target a character, creature, or vehicle for free. Draw destiny. Add 1 if fired by a leader. Target hit if total destiny > defense value.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.BLASTER);
     }

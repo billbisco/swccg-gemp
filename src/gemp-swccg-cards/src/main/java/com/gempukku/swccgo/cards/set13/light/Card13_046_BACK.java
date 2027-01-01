@@ -114,18 +114,18 @@ public class Card13_046_BACK extends AbstractObjective {
                                                                         @Override
                                                                         public void performLightsaberCombatDirections(final Action lightsaberCombatAction, SwccgGame game, final LightsaberCombatState lightsaberCombatState) {
                                                                             lightsaberCombatAction.appendEffect(
-                                                                                    new DrawDestinyEffect(lightsaberCombatAction, game.getLightPlayer(), game.getModifiersQuerying().getNumLightsaberCombatDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.LIGHTSABER_COMBAT_DESTINY) {
+                                                                                    new DrawDestinyEffect(lightsaberCombatAction, lightsaberCombatState.getLightPlayer(), game.getModifiersQuerying().getNumLightsaberCombatDestinyDraws(game.getGameState(), lightsaberCombatState.getLightPlayer()), DestinyType.LIGHTSABER_COMBAT_DESTINY) {
                                                                                         @Override
                                                                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                                                             if (lightTotalDestiny != null) {
-                                                                                                lightsaberCombatState.increaseTotalLightsaberCombatDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                                                                lightsaberCombatState.increaseTotalLightsaberCombatDestinyFromDraws(lightsaberCombatState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                                                             }
                                                                                             lightsaberCombatAction.appendEffect(
-                                                                                                    new DrawDestinyEffect(lightsaberCombatAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumLightsaberCombatDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.LIGHTSABER_COMBAT_DESTINY) {
+                                                                                                    new DrawDestinyEffect(lightsaberCombatAction, lightsaberCombatState.getDarkPlayer(), game.getModifiersQuerying().getNumLightsaberCombatDestinyDraws(game.getGameState(), lightsaberCombatState.getDarkPlayer()), DestinyType.LIGHTSABER_COMBAT_DESTINY) {
                                                                                                         @Override
                                                                                                         protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                                                                                             if (darkTotalDestiny != null) {
-                                                                                                                lightsaberCombatState.increaseTotalLightsaberCombatDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                                                                                                lightsaberCombatState.increaseTotalLightsaberCombatDestinyFromDraws(lightsaberCombatState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                                                                                             }
                                                                                                         }
                                                                                                     }

@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** swccg-guild/work#1447: a finished two-human game stores silver or gold, once. */
+/** ticket 1447: a finished two-human game stores silver or gold, once. */
 public class AchievementGrantTests {
     private static final Set<String> KNOWN = Set.of("test-got-him");
     private static final Map<String, Integer> ACCOUNTS = Map.of("Luke", 10, "Vader", 20);

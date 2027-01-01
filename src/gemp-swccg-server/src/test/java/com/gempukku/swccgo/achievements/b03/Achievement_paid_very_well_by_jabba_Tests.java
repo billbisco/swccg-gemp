@@ -37,7 +37,7 @@ public class Achievement_paid_very_well_by_jabba_Tests {
         assertEquals("Paid Very Well By Jabba", row.name());
         assertEquals("You have Geezum at the Audience Chamber and 2 or more other Snivvians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

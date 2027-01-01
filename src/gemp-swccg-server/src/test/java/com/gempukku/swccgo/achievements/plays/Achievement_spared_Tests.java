@@ -24,7 +24,7 @@ public class Achievement_spared_Tests {
         assertEquals("Spared", row.name());
         assertEquals("An opponent's Houjix or Ghhhk cancels 10 or more of your battle damage.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 

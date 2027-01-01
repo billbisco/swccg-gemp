@@ -23,15 +23,13 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Issue #291: Sabine Wren shares may-fire-for-free path with Jodo Kast; free+2 must be optional.
- */
 public class Card_207_009_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("sabine", "207_009"); // Sabine Wren
                     put("blaster", "1_152"); // Blaster
+                    put("blaster2", "1_152");
                     put("satm", "2_057"); // Sorry About The Mess
                 }},
                 new HashMap<>() {{
@@ -108,7 +106,7 @@ public class Card_207_009_Tests {
     }
 
     @Test
-    public void SabineWrenBattleFireAsksMayPrompt() {
+    public void SabineWrenMayDeclineToFireForFreeAndAddTwoInBattle() {
         var scn = GetScenario();
         var sabine = scn.GetLSCard("sabine");
         var blaster = scn.GetLSCard("blaster");
@@ -134,7 +132,7 @@ public class Card_207_009_Tests {
     }
 
     @Test
-    public void SorryAboutTheMessOffersSabineMayDuringControlPhase() {
+    public void SabineWrenMayFireForFreeWithSorryAboutTheMess() {
         var scn = GetScenario();
         var sabine = scn.GetLSCard("sabine");
         var blaster = scn.GetLSCard("blaster");
@@ -156,15 +154,12 @@ public class Card_207_009_Tests {
         scn.PassAllResponses();
         assertTrue(scn.LSDecisionAvailable("fire for free and add 2"));
         scn.LSChooseOption("Yes");
-        if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(trooper)) {
-            scn.LSChooseCard(trooper);
-        }
         scn.PassAllResponses();
         assertNotNull(sabine.getWhileInPlayData());
     }
 
     @Test
-    public void SabineWrenWeaponAvailableWithNoForceWhileMayUnused() {
+    public void SabineWrenMayFireForFreeWithoutForce() {
         var scn = GetScenario();
         var sabine = scn.GetLSCard("sabine");
         var blaster = scn.GetLSCard("blaster");
@@ -177,10 +172,7 @@ public class Card_207_009_Tests {
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(site);
-        int leftoverForce = scn.GetLSForcePileCount();
-        if (leftoverForce > 0) {
-            scn.LSUseForceCheat(leftoverForce);
-        }
+        scn.LSUseForceCheat(scn.GetLSForcePileCount());
         assertEquals(0, scn.GetLSForcePileCount());
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertTrue(scn.LSCardActionAvailable(blaster, "Fire"));
@@ -192,5 +184,35 @@ public class Card_207_009_Tests {
         scn.PassAllResponses();
         assertNotNull(sabine.getWhileInPlayData());
         assertEquals(0, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void SabineWrenMayFireForFreeAndAddTwoOnlyOncePerTurn() {
+        //has two warrior icons, so may fire two weapons in one battle
+        var scn = GetScenario();
+
+        var sabine = scn.GetLSCard("sabine");
+        var blaster = scn.GetLSCard("blaster");
+        var blaster2 = scn.GetLSCard("blaster2");
+        var trooper = scn.GetDSCard("trooper");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, sabine, trooper);
+        scn.AttachCardsTo(sabine, blaster, blaster2);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.PrepareLSDestiny(0);
+        scn.LSInitiateBattle(site);
+        scn.LSUseCardAction(blaster, "Fire");
+        assertTrue(scn.LSDecisionAvailable("fire for free and add 2"));
+        scn.LSChooseOption("Yes");
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
+
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(blaster2, "Fire"));
+        scn.LSUseCardAction(blaster2, "Fire");
+        assertFalse(scn.LSDecisionAvailable("fire for free and add 2"));
     }
 }

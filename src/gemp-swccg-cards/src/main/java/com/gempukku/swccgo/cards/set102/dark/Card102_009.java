@@ -16,7 +16,7 @@ public class Card102_009 extends AbstractSwccgCardBlueprint {
     public Card102_009() {
         super(Side.DARK, null, "Hyperoute Navigation Chart", null, ExpansionSet.JEDI_PACK, Rarity.PM);
         setCardCategory(CardCategory.GAME_AID);
-        setGameText("[0] Coruscant [1] Carida, Corellia, Eriadu, Kirdo III, Kuat [2] Alderaan, Bothawui, Kiffex, Rendili, Tibrin, Wakeelmui [3] Malastare, Nal Hutta, Raithal, Ralltiir [4] Aquaris, Chandrila, Corulag, Yavin 4* [5] Anoat, Dantooine, Hoth*, Naboo [6] Bespin, Fondor, Kashyyyk, Mon Calamari [7] Clak'dor VII, Ord Mantell, Roche, Sullust, Tatooine [8] Endor, Kessel [9] Dagobah, Gall * Known Rebel Base");
+        setGameText("0 CORUSCANT 1 CORELLIA, ERIADU 2 ALDERAAN, KIFFEX, BOTHUWUI 3 RALLTIIR, NAL HUTTA, RAITHAL 4 YAVIN*, CHANDRILA 5 HOTH*, ANOAT, DANTOOINE 6 BESPIN, KASHYYYK, MON CALAMARI 7 TATOOINE, SULLUST, ORD MANTELL 8 ENDOR, KESSEL 9 DAGOBAH * Known Rebel bases");
         addIcon(Icon.PREMIUM);
     }
 }

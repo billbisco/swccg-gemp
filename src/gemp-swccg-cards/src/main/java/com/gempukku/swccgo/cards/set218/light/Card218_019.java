@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
@@ -37,8 +38,9 @@ public class Card218_019 extends AbstractUsedInterrupt {
     public Card218_019() {
         super(Side.LIGHT, 6, "Fall Of The Legend", Uniqueness.UNIQUE, ExpansionSet.SET_18, Rarity.V);
         setVirtualSuffix(true);
+        setLore("Luke had a falling out with his estranged father.");
         setGameText("If opponent just lost a Dark Jedi or leader, take a card into hand from Used Pile; reshuffle. OR If opponent just retrieved Force, opponent loses 1 Force. OR If lightsaber combat or a duel was just initiated, lose 2 Force (3 if during your move phase) to cancel it.");
-        addIcons(Icon.VIRTUAL_SET_18);
+        addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_18);
     }
 
     @Override
@@ -55,6 +57,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
             if (justLostCharacter != null) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
                 action.setText("Take card into hand from Used Pile");
+                action.setAskHint(AskHint.GAIN);
 
                 action.allowResponses(new RespondablePlayCardEffect(action) {
                     @Override
@@ -69,7 +72,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
+        if (TriggerConditions.justFinishedRetrievingForce(game, effectResult, opponent)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make opponent lose 1 Force");

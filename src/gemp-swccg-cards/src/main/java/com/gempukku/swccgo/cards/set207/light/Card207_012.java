@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set207.light;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.AddBattleDestinyEffect;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
@@ -42,6 +43,7 @@ public class Card207_012 extends AbstractLostInterrupt {
         setLore("Leia sent a hologram plea, 'General Kenobi, years ago you served my father in the Clone Wars. Now he begs you to help him in his struggle against the Empire.'");
         setGameText("During battle, target an opponent's character of ability < 2 present with your Jedi; target is excluded from battle. OR Cancel a 'react.' OR If Obi-Wan is at a battleground site, and your Rebel or Republic character (or Leia) is in battle at another location, add one battle destiny.");
         addKeywords(Keyword.HOLOGRAM);
+        addIcon(Icon.VIRTUAL_SET_7);
     }
 
     @Override

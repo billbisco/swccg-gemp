@@ -27,12 +27,13 @@ public class Card_1104_049_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("thrown", "12_49"); // Thrown Back (removes cards at random)
                 }},
                 new HashMap<>() {{
                     put("stopmotion", "1104_49");
                     put("coldfeet", "3_117");
                 }},
-                10, 10,
+                10, 25,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -85,5 +86,25 @@ public class Card_1104_049_Tests {
         scn.PassAllResponses();
         assertInHand(coldfeet);
         assertInZone(Zone.USED_PILE, stopmotion);
+    }
+
+    @Test
+    public void StopMotionCancelsRandomRemovalOfCardsFromYourHand() {
+        var scn = GetScenario();
+        var stopmotion = scn.GetDSCard("stopmotion");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(stopmotion);
+        scn.DrawCardsFromReserve(VirtualTableScenario.DS, 14 - scn.GetDSHandCount());
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("thrown"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSUseCardAction(scn.GetLSCard("thrown"), "opponent's hand");
+        for (int i = 0; i < 10 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(stopmotion, "random removal")); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.DSPlayCard(stopmotion, "random removal");
+        scn.PassAllResponses();
+        assertEquals(13, scn.GetDSHandCount());
     }
 }

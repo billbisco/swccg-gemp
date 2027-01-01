@@ -39,7 +39,6 @@ public class Card206_006 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
@@ -50,7 +49,8 @@ public class Card206_006 extends AbstractNormalEffect {
                 && GameConditions.canReduceForceLoss(game)
                 && GameConditions.isOncePerForceLoss(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             int numToReduce = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.occupies(playerId)));
-            if (numToReduce > 0 && numToReduce >= Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.occupies(opponent)))) {
+            if (numToReduce > 0 && GameConditions.isTrueForNoOpponent(game, playerId, opponent ->
+                    Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.occupies(opponent))) > numToReduce)) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Reduce Force loss by " + numToReduce);

@@ -41,7 +41,7 @@ public class Achievement_koensayr_line_Tests {
         assertEquals("Koensayr Line", row.name());
         assertEquals("You retrieve a Y-wing with Koensayr Manufacturing.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

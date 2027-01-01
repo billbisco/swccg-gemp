@@ -56,6 +56,24 @@ public class PlayOrder implements Snapshotable<PlayOrder> {
         return nextPlayer;
     }
 
+    /** The same order, with the same player next. */
+    public PlayOrder copy() {
+        PlayOrder copy = new PlayOrder(_playOrder, _looped);
+        copy._nextPlayerIndex = _nextPlayerIndex;
+        return copy;
+    }
+
+    /** The players in this order. */
+    public List<String> getPlayers() {
+        return new ArrayList<String>(_playOrder);
+    }
+
+    /** Makes the player who was returned last the next one again (only in an order that repeats). */
+    public void askSamePlayerAgain() {
+        for (int i = 1; i < getPlayerCount(); i++)
+            getNextPlayer();
+    }
+
     /**
      * Gets the number of players in the order
      * @return the number of players in the order

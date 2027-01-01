@@ -4,9 +4,10 @@ import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.BattleDestinyMayNotBeReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -83,13 +84,22 @@ public class ModifyDestinyEffect extends AbstractSuccessfulEffect {
                     return;
                 }
 
+                if (_modifierAmount < 0
+                        && drawDestinyEffect.getDestinyType() == DestinyType.BATTLE_DESTINY
+                        && BattleDestinyMayNotBeReducedModifier.appliesTo(modifiersQuerying, gameState, drawDestinyEffect.getPlayerDrawingDestiny())) {
+                    gameState.sendMessage(playerId + " may not reduce the " + drawDestinyEffect.getDestinyType().getHumanReadable());
+                    return;
+                }
+
                 if (_action.getActionSource() == null) {
                     drawDestinyEffect.modifyDestiny(_modifierAmount);
                 }
                 else {
                     drawDestinyEffect.modifyDestiny(_action.getActionSource().getTitles(), _action.getGameTextActionId(), _modifierAmount, _cumulative);
                 }
+                drawDestinyEffect.setLastModifiedByPlayer(playerId);
 
+                drawDestinyEffect.setDrawnDestinyModifiedBy(playerId);
                 if (_modifierAmount > 0) {
                     gameState.sendMessage(playerId + " adds " + GuiUtils.formatAsString(_modifierAmount)
                             + " to make the " + drawDestinyEffect.getDestinyType().getHumanReadable() + " " + GuiUtils.formatAsString(drawDestinyEffect.getDestinyDrawValue()));

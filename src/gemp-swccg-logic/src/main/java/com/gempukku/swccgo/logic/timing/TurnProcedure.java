@@ -1,9 +1,12 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -13,9 +16,22 @@ import com.gempukku.swccgo.logic.decisions.ActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
+import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
+import com.gempukku.swccgo.logic.timing.processes.asteroid.AsteroidGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.odds.OddsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.pregame.StartStoryGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.lightsaber.LightsaberGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.senate.SenateGameProcess;
+import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
+import com.gempukku.swccgo.logic.timing.processes.senatebattle.PrintedSenateBattleProcess;
+import com.gempukku.swccgo.logic.timing.processes.senatebattle.SenateBattleProcess;
+import com.gempukku.swccgo.logic.timing.processes.podrace.PodraceGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.turn.EndOfTurnGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.turn.StartOfTurnGameProcess;
 
 import java.util.*;
 
@@ -46,8 +62,11 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
         snapshot._game = _game;
         snapshot._userFeedback = _userFeedback;
         snapshot._actionStack = snapshotData.getDataForSnapshot(_actionStack);
-        snapshot._gameProcess = _gameProcess;
-        snapshot._playedGameProcess = _playedGameProcess;
+        // A player has answered a question of the game process and nothing came of it yet. The snapshot cannot share that
+        // process: when the action is over, it tells the process whom to ask next, and that would be true of the undo too.
+        GameProcess askingAgain = _playedGameProcess && _actionStack.isEmpty() ? _gameProcess.askingAgain() : null;
+        snapshot._gameProcess = askingAgain != null ? askingAgain : _gameProcess;
+        snapshot._playedGameProcess = askingAgain == null && _playedGameProcess;
         snapshot._gameStats = _gameStats;
     }
 
@@ -82,9 +101,26 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             // Take game snapshot for start of game
             _game.takeSnapshot("Start of game");
             // Create the first game process of the game, which is "Playing Starting Effects"
-            // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
-            _gameProcess = _game.getSabaccTable() != null
+            // ... or, at a sabacc table (ticket 89), the table's hands in place of the whole game
+            // ... or a single Podrace, a lightsaber match, a Senate debate, or an asteroid dogfight
+            _gameProcess = _game.getPodraceTable() != null
+                    ? new PodraceGameProcess(_game.getPodraceTable())
+                    : _game.getLightsaberTable() != null
+                    ? new LightsaberGameProcess(_game.getLightsaberTable())
+                    : _game.getSenateTable() != null
+                    ? new SenateGameProcess(_game.getSenateTable())
+                    : _game.getSenateBattleTable() != null
+                    ? _game.getSenateBattleTable() instanceof PrintedSenateBattleTable printed ? new PrintedSenateBattleProcess(printed) : new SenateBattleProcess(_game.getSenateBattleTable())
+                    : _game.getAsteroidTable() != null
+                    ? new AsteroidGameProcess(_game.getAsteroidTable())
+                    : _game.getOddsTable() != null
+                    ? new OddsGameProcess(_game.getOddsTable())
+                    : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
+                    : _game.getGameState().getStory() != null
+                    ? new StartStoryGameProcess()
+                    : _game.getGameState().getSeatsInPlay() != null
+                    ? new StartSeatsGameProcess()
                     : new PlayStartingEffectsGameProcess(_game);
         }
 
@@ -98,6 +134,10 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                 _actionStack.stackAction(new PlayOutEffectResults(effectResults));
             }
             else {
+                // If the action stack is empty, players who are out leave before anything else happens
+                if (_actionStack.isEmpty() && playersLeave()) {
+                    continue;
+                }
                 // If the action stack is empty, get the game process to be processed.
                 if (_actionStack.isEmpty()) {
                     // If the game process has already been processed, then get the next game process to be
@@ -131,6 +171,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
 
             // Check if a winner of the game can be declared.
             _game.checkLifeForceDepleted();
+            if (_game.getGameState().getStory() != null && _actionStack.isEmpty())
+                StoryRules.afterStep(_game);
 
             // Check if an unusually large number loops since user decision, which means game is probably in a loop
             if (numSinceDecision >= 5000) {
@@ -162,8 +204,34 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
         // cannot observe the intermediate values in any case: the game's write lock is held for
         // the whole loop, so a polling client cannot consume any of the events the loop produces
         // until the loop has exited and this call has run.
+        //
+        // A run of bot answers in a game with more than two players holds the lock for all of them, so it waits
+        // with this until the last one (SwccgGame.holdGameStats).
+        if (!_game.isHoldingGameStats())
+            refreshGameStats();
+    }
+
+    /** Works out the numbers of the status bar and sends them if any changed. */
+    void refreshGameStats() {
         if (_gameStats.updateGameStats(_game))
             _game.getGameState().sendGameStats(_gameStats);
+    }
+
+    /** Takes players who are out off the table (more than two players only). A turn of one of them ends. */
+    private boolean playersLeave() {
+        GameState gameState = _game.getGameState();
+        if (gameState.getSeatsInPlay() == null || gameState.getSeatsInPlay().getLeaving().isEmpty())
+            return false;
+        Phase phase = gameState.getCurrentPhase();
+        // At the start of the turn the phase is still the one between turns
+        boolean turnGoesOn = _gameProcess instanceof StartOfTurnGameProcess || phase.compareTo(Phase.ACTIVATE) >= 0 && phase.compareTo(Phase.DRAW) <= 0;
+        boolean turnEnds = turnGoesOn && gameState.getSeatsInPlay().isLeaving(gameState.getCurrentPlayerId());
+        _actionStack.stackAction(new PlayersLeaveAction(_game));
+        if (turnEnds) {
+            _gameProcess = new EndOfTurnGameProcess();
+            _playedGameProcess = false;
+        }
+        return true;
     }
 
     /**
@@ -190,8 +258,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
 
                 // Opponent of player that performed the effect gets the first response or current player if system-generated effect.
                 String playerCausingEffect = _effect.getAction().getPerformingPlayer();
-                String playerWithFirstResponse = playerCausingEffect != null ? game.getOpponent(playerCausingEffect) : game.getGameState().getCurrentPlayerId();
-                appendEffect(new PlayoutOptionalBeforeResponsesEffect(this, new HashSet<String>(), _game.getGameState().getPlayerOrder().getPlayOrder(playerWithFirstResponse, true), 0, _effect));
+                appendEffect(new PlayoutOptionalBeforeResponsesEffect(this, new HashSet<String>(), _game.getGameState().getResponseOrder(playerCausingEffect, false), 0, _effect));
 
                 appendEffect(new PlayEffect(this, _effect));
             }
@@ -257,9 +324,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             if (requiredBeforeTriggers.size() == 1 || areAllTriggerActionsTheSame(requiredBeforeTriggers)) {
                 // Add the action to the action stack, mark trigger as used, and play out required
                 // "before" responses again in case there are more triggers after this trigger is processed.
-                _game.getActionsEnvironment().addActionToStack(requiredBeforeTriggers.get(0));
-                markTriggerUsed(_triggersUsed, requiredBeforeTriggers.get(0));
-                _action.insertEffect(new PlayoutRequiredBeforeResponsesEffect(_action, _triggersUsed, _effect));
+                play(requiredBeforeTriggers.get(0));
             }
             // Otherwise, ask the player whose turn it is, which action to perform first.
             else if (requiredBeforeTriggers.size() > 1) {
@@ -273,13 +338,19 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                                 if (action != null) {
                                     // Add the action to the action stack, mark trigger as used, and play out required
                                     // "before" responses again in case there are more triggers after this trigger is processed.
-                                    _game.getActionsEnvironment().addActionToStack(action);
-                                    markTriggerUsed(_triggersUsed, action);
-                                    _action.insertEffect(new PlayoutRequiredBeforeResponsesEffect(_action, _triggersUsed, _effect));
+                                    play(action);
                                 }
                             }
                         });
             }
+        }
+
+        private void play(TriggerAction trigger) {
+            OpponentChoice.choose(_game, trigger, action -> {
+                _game.getActionsEnvironment().addActionToStack(action);
+                markTriggerUsed(_triggersUsed, trigger);
+                _action.insertEffect(new PlayoutRequiredBeforeResponsesEffect(_action, _triggersUsed, _effect));
+            });
         }
     }
 
@@ -342,27 +413,29 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                         new CardActionSelectionDecision(1, actionDesc, possibleActions, activePlayer.equals(game.getGameState().getCurrentPlayerId()), false, false, true, false) {
                             @Override
                             public void decisionMade(String result) throws DecisionResultInvalidException {
-                                final Action action = getSelectedAction(result);
-                                if (action != null) {
-                                    // Add the action to the action stack, mark (if a trigger action) as used, and play
-                                    // out optional "before" responses again for other player with passCount set to 0.
-                                    action.appendAfterEffect(new PassthruEffect(action) {
-                                         @Override
-                                         protected void doPlayEffect(SwccgGame game) {
-                                             if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                                 if (action instanceof TriggerAction) {
-                                                     TriggerAction triggerAction = (TriggerAction) action;
-                                                     _triggersUsed.add(triggerAction.getTriggerIdentifier(false));
+                                final Action picked = getSelectedAction(result);
+                                if (picked != null) {
+                                    OpponentChoice.choose(game, picked, action -> {
+                                        // Add the action to the action stack, mark (if a trigger action) as used, and play
+                                        // out optional "before" responses again for other player with passCount set to 0.
+                                        action.appendAfterEffect(new PassthruEffect(action) {
+                                             @Override
+                                             protected void doPlayEffect(SwccgGame game) {
+                                                 if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                     if (action instanceof TriggerAction) {
+                                                         TriggerAction triggerAction = (TriggerAction) action;
+                                                         _triggersUsed.add(triggerAction.getTriggerIdentifier(false));
+                                                     }
+                                                     _thatAction.insertEffect(new PlayoutOptionalBeforeResponsesEffect(_thatAction, _triggersUsed, _playOrder, 0, _effect));
+                                                 } else {
+                                                     // Action was aborted, check with same player again
+                                                     _playOrder.askSamePlayerAgain();
+                                                     _thatAction.insertEffect(new PlayoutOptionalBeforeResponsesEffect(_thatAction, _triggersUsed, _playOrder, 0, _effect));
                                                  }
-                                                 _thatAction.insertEffect(new PlayoutOptionalBeforeResponsesEffect(_thatAction, _triggersUsed, _playOrder, 0, _effect));
-                                             } else {
-                                                 // Action was aborted, check with same player again
-                                                 _playOrder.getNextPlayer();
-                                                 _thatAction.insertEffect(new PlayoutOptionalBeforeResponsesEffect(_thatAction, _triggersUsed, _playOrder, 0, _effect));
                                              }
-                                         }
-                                     });
-                                    _game.getActionsEnvironment().addActionToStack(action);
+                                         });
+                                        _game.getActionsEnvironment().addActionToStack(action);
+                                    });
                                 } else {
                                     // Player passed, so check if all players have consecutively passed. If not, then play
                                     // out optional "before" responses again for other player with passCount incremented.
@@ -371,7 +444,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                                     }
                                 }
                             }
-                        });
+                        }.about(Happening.before(_effect)));
             }
             else {
                 // Player had no possible actions, so treat as player passed and check if all players have consecutively

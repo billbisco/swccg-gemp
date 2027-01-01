@@ -84,7 +84,7 @@ public class Achievement_man_your_ships_Tests {
         assertEquals("Man Your Ships", row.name());
         assertEquals("You deploy 3 starfighters with their matching pilots in one game using Squadron Assignments, Get To Your Ships! or Combat Response.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

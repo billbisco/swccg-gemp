@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -79,6 +81,16 @@ public class Card1_015 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new ResetTotalBattleDestinyFromDrawsEffect(action, opponent, 0));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Kal'Falnl C'ndros reset the opponent's total battle destiny to 0.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "kalfalnl-reset", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

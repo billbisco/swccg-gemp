@@ -1,14 +1,20 @@
 package com.gempukku.swccgo.game.state.actions;
 
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.*;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BlowAwayState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
+import com.gempukku.swccgo.logic.effects.choose.LegacyFreeSearchCost;
+import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
@@ -22,6 +28,9 @@ import java.util.*;
  * The implementation of the actions environment interface, which keeps track of action-related information for the game.
  */
 public class DefaultActionsEnvironment implements ActionsEnvironment {
+    private boolean _gatheringResponses;
+    // Game text actions noted as Reserve Deck searches while gathering actions, so only needed until those are returned
+    private final Map<Integer, Set<GameTextActionId>> _reserveDeckSearchesNoted = new HashMap<Integer, Set<GameTextActionId>>();
     private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(DefaultActionsEnvironment.class);
     private SwccgGame _swccgGame;
     private ActionStack _actionStack;
@@ -105,6 +114,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         }
         stampCause(effectResult);
         _effectResults.add(effectResult);
+        if (_swccgGame.getGameState() != null && _swccgGame.getGameState().getStory() != null)
+            StoryRules.happened(_swccgGame, effectResult);
         AchievementListener listener = _swccgGame.getAchievementListener();
         if (listener == null)
             return;
@@ -171,7 +182,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Move actionProxies in "until end of player's next turn" list for the next player
         // to the "until end of turn" list since that player's turn is about to start
-        String nextPlayer = _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId());
+        String nextPlayer = _swccgGame.getGameState().getNextPlayer(_swccgGame.getGameState().getCurrentPlayerId());
         List<ActionProxy> nextTurnActionProxies = _untilEndOfPlayersNextTurnActionProxies.get(nextPlayer);
         if (nextTurnActionProxies != null) {
             _untilEndOfTurnActionProxies.addAll(nextTurnActionProxies);
@@ -296,9 +307,62 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     }
 
     @Override
+    public boolean isGatheringResponses() {
+        return _gatheringResponses;
+    }
+
+    @Override
+    public void noteReserveDeckSearch(PhysicalCard card, GameTextActionId gameTextActionId) {
+        _reserveDeckSearchesNoted.computeIfAbsent(card.getCardId(), cardId -> EnumSet.noneOf(GameTextActionId.class)).add(gameTextActionId);
+    }
+
+    private <T extends Action> List<T> withoutUnaffordableSearches(String playerId, List<T> actions) {
+        actions.removeIf(action -> isUnaffordableSearch(playerId, action));
+        _reserveDeckSearchesNoted.clear();
+        return actions;
+    }
+
+    private Map<TriggerAction, EffectResult> withoutUnaffordableSearches(String playerId, Map<TriggerAction, EffectResult> actions) {
+        actions.keySet().removeIf(action -> isUnaffordableSearch(playerId, action));
+        _reserveDeckSearchesNoted.clear();
+        return actions;
+    }
+
+    private boolean isUnaffordableSearch(String playerId, Action action) {
+        return (LegacyFreeSearchCost.isSearchByRule(action) || isReserveDeckSearchByGameText(action))
+                && LegacyFreeSearchCost.isUnaffordable(_swccgGame, action, playerId);
+    }
+
+    private boolean isReserveDeckSearchByGameText(Action action) {
+        if (_reserveDeckSearchesNoted.isEmpty() || action.getActionSource() == null
+                || !(action.isFromGameText() || action.isFromPlayingInterrupt()))
+            return false;
+
+        Set<GameTextActionId> noted = _reserveDeckSearchesNoted.get(action.getActionSource().getCardId());
+        if (noted == null || !noted.contains(action.getGameTextActionId()))
+            return false;
+
+        // Some cards use one id for "from Reserve Deck" and for the alternative "from Lost Pile" or "retrieve"
+        String text = action.getText();
+        return text == null || text.contains("Reserve Deck")
+                || !(text.startsWith("Retrieve") || text.contains("Lost Pile") || text.contains("Used Pile") || text.contains("Force Pile"));
+    }
+
+    private <T> T gatherResponses(java.util.function.Supplier<T> gathering) {
+        boolean wasGatheringResponses = _gatheringResponses;
+        _gatheringResponses = true;
+        try {
+            return gathering.get();
+        }
+        finally {
+            _gatheringResponses = wasGatheringResponses;
+        }
+    }
+
+    @Override
     public List<TriggerAction> getRequiredBeforeTriggers(Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredBeforeTriggersImpl(effect));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> gatherResponses(() -> getRequiredBeforeTriggersImpl(effect)));
     }
 
     private List<TriggerAction> getRequiredBeforeTriggersImpl(Effect effect) {
@@ -340,10 +404,22 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         return actionList;
     }
 
+    /** Whose card this is for its required triggers; null for a location, which has game text for the players on its sides. */
+    private static String getPlayerOf(PhysicalCard card) {
+        return card.getBlueprint().getCardCategory() == CardCategory.LOCATION ? null : card.getOwner();
+    }
+
+    /** Responses are against the opponent the player faces now: the one who does what is responded to. */
+    private <T> T facingOpponent(String playerId, java.util.function.Supplier<T> gather) {
+        GameState gameState = _swccgGame.getGameState();
+        SeatsInPlay seats = gameState.getSeatsInPlay();
+        return seats == null ? gather.get() : seats.facing(playerId, gameState.getOpponent(playerId), gather);
+    }
+
     @Override
     public List<TriggerAction> getOptionalBeforeTriggers(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeTriggersImpl(playerId, effect));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalBeforeTriggersImpl(playerId, effect)))));
     }
 
     private List<TriggerAction> getOptionalBeforeTriggersImpl(String playerId, Effect effect) {
@@ -356,7 +432,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponent's cards
         GatherOpponentsCardOptionalBeforeTriggers gatherOpponentsActions = new GatherOpponentsCardOptionalBeforeTriggers(playerId, effect);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, false);
         actionList.addAll(gatherOpponentsActions.getActions());
 
         return actionList;
@@ -365,7 +441,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalBeforeActions(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeActionsImpl(playerId, effect));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalBeforeActionsImpl(playerId, effect)))));
     }
 
     private List<Action> getOptionalBeforeActionsImpl(String playerId, Effect effect) {
@@ -382,7 +458,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public Map<TriggerAction, EffectResult> getRequiredAfterTriggers(Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredAfterTriggersImpl(effectResults));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> gatherResponses(() -> getRequiredAfterTriggersImpl(effectResults)));
     }
 
     private Map<TriggerAction, EffectResult> getRequiredAfterTriggersImpl(Collection<? extends EffectResult> effectResults) {
@@ -473,7 +549,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public Map<TriggerAction, EffectResult> getOptionalAfterTriggers(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterTriggersImpl(playerId, effectResults));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalAfterTriggersImpl(playerId, effectResults)))));
     }
 
     private Map<TriggerAction, EffectResult> getOptionalAfterTriggersImpl(String playerId, Collection<? extends EffectResult> effectResults) {
@@ -484,7 +560,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponents cards
         GatherOpponentsCardOptionalAfterTriggers gatherOpponentsActions = new GatherOpponentsCardOptionalAfterTriggers(playerId, effectResults);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, true);
 
         Map<TriggerAction, EffectResult> allActions = new LinkedHashMap<TriggerAction, EffectResult>();
         allActions.putAll(gatherActions.getActions());
@@ -614,7 +690,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalAfterActions(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterActionsImpl(playerId, effectResults));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalAfterActionsImpl(playerId, effectResults)))));
     }
 
     private List<Action> getOptionalAfterActionsImpl(String playerId, Collection<? extends EffectResult> effectResults) {
@@ -634,7 +710,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getTopLevelActions(String playerId) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getTopLevelActionsImpl(playerId));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> withoutUnaffordableSearches(playerId, getTopLevelActionsImpl(playerId)));
     }
 
     private List<Action> getTopLevelActionsImpl(String playerId) {
@@ -647,7 +723,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponents cards
         GatherOpponentsCardPhaseActionsVisitor gatherOpponentsActions = new GatherOpponentsCardPhaseActionsVisitor(playerId);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, true);
         allActions.addAll(gatherOpponentsActions.getActions());
 
         // Gather actions from card piles
@@ -655,7 +731,22 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         _swccgGame.getGameState().iterateCardsWithCardPileActions(cardPileVisitor, playerId);
         allActions.addAll(cardPileVisitor.getActions());
 
+        if (_swccgGame.getGameState() != null && _swccgGame.getGameState().getStory() != null)
+            allActions.addAll(StoryRules.getTopLevelActions(_swccgGame, playerId));
+
         return allActions;
+    }
+
+    @Override
+    public void passOnNextTurnActionProxies(String playerId, String nextPlayerId) {
+        List<ActionProxy> passedOn = _untilEndOfPlayersNextTurnActionProxies.remove(playerId);
+        if (passedOn != null)
+            _untilEndOfPlayersNextTurnActionProxies.computeIfAbsent(nextPlayerId, player -> new LinkedList<ActionProxy>()).addAll(passedOn);
+    }
+
+    @Override
+    public List<Action> getActionsInProgress() {
+        return _actionStack.getActions();
     }
 
     @Override
@@ -682,7 +773,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         @Override
         public void doVisitPhysicalCard(PhysicalCard physicalCard) {
             // Checking if game text is cancelled is done within the getRequiredBeforeTriggers method.
-            List<TriggerAction> actions = physicalCard.getBlueprint().getRequiredBeforeTriggers(_swccgGame, _effect, physicalCard);
+            List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, getPlayerOf(physicalCard), physicalCard, OpponentChoice.causedBy(_effect),
+                    () -> physicalCard.getBlueprint().getRequiredBeforeTriggers(_swccgGame, _effect, physicalCard));
             if (actions != null) {
                 _actions.addAll(actions);
             }
@@ -714,7 +806,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         @Override
         public void doVisitPhysicalCard(PhysicalCard physicalCard) {
-            List<TriggerAction> actions = physicalCard.getBlueprint().getRequiredOutsideOfDeckBeforeTriggers(_swccgGame, _effect, physicalCard);
+            List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, getPlayerOf(physicalCard), physicalCard, OpponentChoice.causedBy(_effect),
+                    () -> physicalCard.getBlueprint().getRequiredOutsideOfDeckBeforeTriggers(_swccgGame, _effect, physicalCard));
             if (actions != null) {
                 _actions.addAll(actions);
             }
@@ -751,7 +844,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         @Override
         protected void doVisitPhysicalCard(PhysicalCard physicalCard) {
             // Checking if game text is cancelled is done within the getOptionalBeforeTriggers method.
-            List<TriggerAction> actions = physicalCard.getBlueprint().getOptionalBeforeTriggers(_playerId, _swccgGame, _effect, physicalCard);
+            List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_effect),
+                    () -> physicalCard.getBlueprint().getOptionalBeforeTriggers(_playerId, _swccgGame, _effect, physicalCard));
             if (actions != null) {
                 for (Action action : actions) {
                     action.setAllowAbort(true);
@@ -792,7 +886,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         @Override
         public void doVisitPhysicalCard(PhysicalCard physicalCard) {
             // Checking if game text is cancelled is done within the getOptionalAfterTriggers method.
-            List<TriggerAction> actions = physicalCard.getBlueprint().getOpponentsCardOptionalBeforeTriggers(_playerId, _swccgGame, _effect, physicalCard);
+            List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_effect),
+                    () -> physicalCard.getBlueprint().getOpponentsCardOptionalBeforeTriggers(_playerId, _swccgGame, _effect, physicalCard));
             if (actions != null) {
                 for (Action action : actions) {
                     action.setAllowAbort(true);
@@ -830,7 +925,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         @Override
         public void doVisitPhysicalCard(PhysicalCard physicalCard) {
-                List<Action> actions = physicalCard.getBlueprint().getOptionalBeforeActions(_playerId, _swccgGame, _effect, physicalCard);
+                List<Action> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_effect),
+                    () -> physicalCard.getBlueprint().getOptionalBeforeActions(_playerId, _swccgGame, _effect, physicalCard));
                 if (actions != null) {
                     for (Action action : actions) {
                         action.setAllowAbort(true);
@@ -868,7 +964,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             // Checking if game text is cancelled is done within the getRequiredAfterTriggers method.
             for (EffectResult effectResult : _effectResults) {
                 if (effectResult.isAcceptingResponses()) {
-                    List<TriggerAction> actions = physicalCard.getBlueprint().getRequiredOutsideOfDeckAfterTriggers(_swccgGame, effectResult, physicalCard);
+                    List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, getPlayerOf(physicalCard), physicalCard, OpponentChoice.causedBy(_swccgGame, effectResult),
+                    () -> physicalCard.getBlueprint().getRequiredOutsideOfDeckAfterTriggers(_swccgGame, effectResult, physicalCard));
                     if (actions != null) {
                         for (TriggerAction action : actions) {
                             if (action.isRepeatableTrigger() || !effectResult.wasTriggerUsed(action)) {
@@ -925,7 +1022,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             // Checking if game text is cancelled is done within the getRequiredAfterTriggers method.
             for (EffectResult effectResult : _effectResults) {
                 if (effectResult.isAcceptingResponses()) {
-                    List<TriggerAction> actions = physicalCard.getBlueprint().getRequiredAfterTriggers(_swccgGame, effectResult, physicalCard);
+                    List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, getPlayerOf(physicalCard), physicalCard, OpponentChoice.causedBy(_swccgGame, effectResult),
+                    () -> physicalCard.getBlueprint().getRequiredAfterTriggers(_swccgGame, effectResult, physicalCard));
                     if (actions != null) {
                         for (TriggerAction action : actions) {
                             if (action.isRepeatableTrigger() || !effectResult.wasTriggerUsed(action)) {
@@ -987,7 +1085,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             // Checking if game text is cancelled is done within the getOptionalAfterTriggers method.
             for (EffectResult effectResult : _effectResults) {
                 if (effectResult.isAcceptingResponses()) {
-                    List<TriggerAction> actions = physicalCard.getBlueprint().getOptionalAfterTriggers(_playerId, _swccgGame, effectResult, physicalCard);
+                    List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_swccgGame, effectResult),
+                    () -> physicalCard.getBlueprint().getOptionalAfterTriggers(_playerId, _swccgGame, effectResult, physicalCard));
                     if (actions != null) {
                         for (TriggerAction action : actions) {
                             action.setAllowAbort(true);
@@ -1050,7 +1149,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             // Checking if game text is cancelled is done within the getOpponentsCardOptionalAfterTriggers method.
             for (EffectResult effectResult : _effectResults) {
                 if (effectResult.isAcceptingResponses()) {
-                    List<TriggerAction> actions = physicalCard.getBlueprint().getOpponentsCardOptionalAfterTriggers(_playerId, _swccgGame, effectResult, physicalCard);
+                    List<TriggerAction> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_swccgGame, effectResult),
+                    () -> physicalCard.getBlueprint().getOpponentsCardOptionalAfterTriggers(_playerId, _swccgGame, effectResult, physicalCard));
                     if (actions != null) {
                         for (TriggerAction action : actions) {
                             action.setAllowAbort(true);
@@ -1111,7 +1211,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         @Override
         protected void doVisitPhysicalCard(PhysicalCard physicalCard) {
             for (EffectResult effectResult : _effectResults) {
-                List<Action> actions = physicalCard.getBlueprint().getOptionalAfterActions(_playerId, _swccgGame, effectResult, physicalCard);
+                List<Action> actions = OpponentChoice.responses(_swccgGame, _playerId, physicalCard, OpponentChoice.causedBy(_swccgGame, effectResult),
+                    () -> physicalCard.getBlueprint().getOptionalAfterActions(_playerId, _swccgGame, effectResult, physicalCard));
                 if (actions != null) {
                     for (Action action : actions) {
                         action.setAllowAbort(true);
@@ -1159,7 +1260,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             }
             else {
                 // Checking if game text is cancelled is done within the getTopLevelActions method.
-                List<Action> actions = physicalCard.getBlueprint().getTopLevelActions(_playerId, _swccgGame, physicalCard);
+                List<Action> actions = OpponentChoice.topLevelActions(_swccgGame, _playerId, physicalCard,
+                        () -> physicalCard.getBlueprint().getTopLevelActions(_playerId, _swccgGame, physicalCard));
                 if (actions != null) {
                     for (Action action : actions) {
                         action.setAllowAbort(true);
@@ -1197,7 +1299,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         protected void doVisitPhysicalCard(PhysicalCard physicalCard) {
             if (!_swccgGame.getGameState().isDuringAttackRun()) {
                 // Checking if game text is cancelled is done within the getOpponentsCardTopLevelActions method.
-                List<Action> actions = physicalCard.getBlueprint().getOpponentsCardTopLevelActions(_playerId, _swccgGame, physicalCard);
+                List<Action> actions = OpponentChoice.topLevelActions(_swccgGame, _playerId, physicalCard,
+                        () -> physicalCard.getBlueprint().getOpponentsCardTopLevelActions(_playerId, _swccgGame, physicalCard));
                 if (actions != null) {
                     for (Action action : actions) {
                         action.setAllowAbort(true);

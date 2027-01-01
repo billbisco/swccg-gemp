@@ -42,7 +42,7 @@ public class Achievement_double_agents_Tests {
         assertEquals("Double Agents", row.name());
         assertEquals("You have 3 or more spies on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

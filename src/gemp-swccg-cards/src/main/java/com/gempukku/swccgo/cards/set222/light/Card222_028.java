@@ -43,7 +43,7 @@ public class Card222_028 extends AbstractNormalEffect {
                 "Your personal Force generation = 2. " +
                 "Once per turn, may [download] a mobile docking bay. " +
                 "Your total power everywhere is +1 for each [Endor] or [Death Star II] battleground you occupy (limit +2). [Immune to Alter.]");
-        addIcons(Icon.DEATH_STAR_II);
+        addIcons(Icon.DEATH_STAR_II, Icon.VIRTUAL_SET_22);
         addImmuneToCardTitle(Title.Alter);
     }
 

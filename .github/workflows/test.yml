@@ -35,8 +35,19 @@ jobs:
           cache: maven
 
       - name: mvn build
-        run: mvn clean verify -Dsurefire.rerunFailingTestsCount=1
+        # It takes 20 to 35 minutes. One that hangs is stopped, after its threads were written out twice.
+        timeout-minutes: 50
+        run: |
+          (for minutes in 43 3; do
+            sleep $((minutes * 60)) > /dev/null
+            for pid in $(pgrep -x java); do echo "::group::threads of java $pid"; jstack -l "$pid" || true; echo "::endgroup::"; done
+          done) &
+          trap "kill $! 2> /dev/null || true" EXIT
+          mvn clean verify -Dsurefire.rerunFailingTestsCount=1
         working-directory: src
+
+      - name: Every test class has run
+        run: python3 tools/check_tests_ran.py
 
       - name: Upload packaged app jar
         uses: actions/upload-artifact@v4
@@ -132,7 +143,9 @@ jobs:
           set -a
           source .env
           set +a
-          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests \
+          # merge and close account copy the live tables into a database of their own, so they need root
+          export SWCCG_TEST_GEMP_JDBC="jdbc:mysql://127.0.0.1:${DB_PORT}/?user=root&password=${MYSQL_ROOT_PASSWORD}"
+          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests,DbSeatsSaveTests,DbBigGameDAOTests,DbPassingSettingsTests,DbPlayerDAOMergeTests,DbPlayerDAOEraseTests \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dgemp.test.dbUrl=jdbc:mysql://127.0.0.1:${DB_PORT}/${MYSQL_DATABASE}" \
             "-Dgemp.test.dbUser=${MYSQL_USER}" "-Dgemp.test.dbPassword=${MYSQL_PASSWORD}"
@@ -142,6 +155,18 @@ jobs:
           metrics=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.metrics.DbMetricsDAOTests.xml
           grep -q 'tests="1"' "$metrics"
           grep -q 'skipped="0"' "$metrics"
+          seats=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.hall.DbSeatsSaveTests.xml
+          grep -q 'tests="1"' "$seats"
+          grep -q 'skipped="0"' "$seats"
+          big=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.DbBigGameDAOTests.xml
+          grep -q 'tests="2"' "$big"
+          grep -q 'skipped="0"' "$big"
+          passing=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.DbPassingSettingsTests.xml
+          grep -q 'tests="1"' "$passing"
+          grep -q 'skipped="0"' "$passing"
+          for account in DbPlayerDAOMergeTests DbPlayerDAOEraseTests; do
+            grep -q 'skipped="0"' "gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.$account.xml"
+          done
 
       - name: Run integration tests
         working-directory: src

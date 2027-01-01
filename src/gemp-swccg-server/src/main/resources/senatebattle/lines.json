@@ -1,0 +1,1245 @@
+{
+ "speakers": {
+  "MON_MOTHMA": {"deploy": ["Many speeches died to bring us this senator.", "I left this building once in a hurry. Nobody has watered the plants."], "battle": ["I have a plan. It has a small weakness, two meters wide.", "We have no time for this, and it is on the agenda for three days.", "I dress in white so that they can see whom they are ignoring."], "whipped": ["I shall stay. Somebody has to be reasonable."], "cross": ["I have founded an alliance for less than this.", "I cross the floor with great sadness and very good posture."], "lobbied": ["You may not buy me. You may join me."], "forfeit": ["I go into hiding again. Yavin is lovely in the rain.", "I retire. Please tell nobody where."], "win": ["A victory for the people! They will read about it in four days.", "Freedom has carried it, by a show of hands."], "lose": ["We have lost a vote, not the war. The war is on Thursday.", "Then we shall have to rebel. I have the forms here."]},
+  "TARKIN": {"deploy": ["You may vote when ready.", "I have come to shorten this debate."], "battle": ["Fear will keep the local delegates in line.", "I grow tired of asking this, so it will be the last motion.", "Charming. Order the next speaker to be briefer."], "whipped": ["I stay where I have the better view."], "cross": ["I change sides in my own good time, which is now.", "Leave? In our moment of triumph? Only to the other side of the room."], "lobbied": ["You are far too trusting."], "forfeit": ["Evacuate? I think you overestimate their chances.", "I shall watch the rest from a greater distance."], "win": ["This chamber is now the ultimate power in procedure.", "The Senate will no longer be of any concern to us. Lunch."], "lose": ["Who designed this voting system, and where does he live?", "A small exhaust port in the standing orders, they tell me."]},
+  "MOTTI": {"deploy": ["Any vote they make against us would be a useless gesture.", "I have read the standing orders. They are ours now."], "battle": ["Don't try to frighten us with your sorcerer's ways of counting.", "I suggest we use this majority.", "I find nothing disturbing here. I breathe quite freely."], "whipped": ["I shall stay. My throat is a little dry."], "cross": ["I cross the floor, and I do it without choking up.", "They offered me a chair with a high collar."], "lobbied": ["Your sad devotion to that ancient budget has not helped you."], "forfeit": ["I leave. Somebody is pinching two fingers at me.", "Excuse me, I need some air."], "win": ["What did I tell them? I told them, and for once nobody interrupted.", "The finest majority in the universe."], "lose": ["I find the lack of votes disturbing.", "This is no time for a meeting. I said so in the last one."]},
+  "GUARD_LIGHT": {"deploy": ["Nothing to see here. Move along to your pods.", "The guard is here. Please leave your blasters in the basket."], "battle": ["No running on the balconies.", "One speaker at a time. That means you, all of you.", "I only work here."], "whipped": ["I stay at my post."], "cross": ["I was told to stand over there.", "New orders. Same hat."], "lobbied": ["I cannot accept gifts on duty."], "forfeit": ["My shift is over.", "Somebody else can hold the door."], "win": ["All in order.", "Nobody fell off a pod. A good day."], "lose": ["I shall write a report.", "It was like that when I came in."]},
+  "GUARD_DARK": {"deploy": ["Nothing to see here. Move along to your pods.", "The guard is here. Please leave your blasters in the basket."], "battle": ["No running on the balconies.", "One speaker at a time. That means you, all of you.", "I only work here."], "whipped": ["I stay at my post."], "cross": ["I was told to stand over there.", "New orders. Same hat."], "lobbied": ["I cannot accept gifts on duty."], "forfeit": ["My shift is over.", "Somebody else can hold the door."], "win": ["All in order.", "Nobody fell off a pod. A good day."], "lose": ["I shall write a report.", "It was like that when I came in."]},
+  "AMIDALA": {
+   "deploy": [
+    "The Queen will speak. The headdress may need a second pod.",
+    "Naboo is here, and Naboo has notes.",
+    "I came a long way to say this, and I dressed for it."
+   ],
+   "battle": [
+    "My people are suffering, and you are discussing the seating!",
+    "I have changed clothes four times today. This Senate has not changed its mind once.",
+    "I was elected at fourteen. What took you so long?",
+    "I am young, not deaf. I heard what the last speaker avoided."
+   ],
+   "whipped": [
+    "The Queen votes as agreed. The handmaiden on the left is furious.",
+    "I vote with my side. Under this paint, I am making a face."
+   ],
+   "cross": [
+    "That was my decoy who agreed with you. I never did.",
+    "I am switching sides. Six people will now lift the dress.",
+    "My conscience went over there an hour ago. It travels lighter than I do."
+   ],
+   "lobbied": [
+    "You have been bribing a handmaiden all this time. She says thank you.",
+    "I live in a palace. Your gift basket is adorable."
+   ],
+   "forfeit": [
+    "I am going home to my people. They let me finish a sentence.",
+    "The Queen withdraws. Allow forty minutes for the hem.",
+    "I leave this chamber as I found it: sitting down."
+   ],
+   "win": [
+    "We won. Somebody tell my face, it was painted for a defeat.",
+    "The Senate acted within my term of office. Have it framed."
+   ],
+   "lose": [
+    "I have lost to a chamber that applauds its own lunch break.",
+    "I shall change into something black. It was packed on top."
+   ]
+  },
+  "PALPATINE": {
+   "deploy": [
+    "I was just passing by. For the third time today.",
+    "Do go on. Pretend that I am not here.",
+    "I am a simple senator, with a simple chart of the succession."
+   ],
+   "battle": [
+    "I am shocked! Look how shocked I am!",
+    "I take no pleasure in this. I have practiced not taking pleasure in it.",
+    "A sad day for the Republic. I had it in my calendar.",
+    "I speak only as a humble friend of everybody who votes with me."
+   ],
+   "whipped": [
+    "I obey the party for now. The last two words are the important ones.",
+    "So this is what being told feels like. Fascinating. I am taking notes."
+   ],
+   "cross": [
+    "I have been on both sides all along. It saves walking.",
+    "How it pains me to cross. Step, pain. Step, pain. Ah, here we are.",
+    "I leave my old friends with regret, and with a list of their weaknesses."
+   ],
+   "lobbied": [
+    "A bribe? For me? My friend, I own the company you work for.",
+    "I want nothing. It is a very specific kind of nothing."
+   ],
+   "forfeit": [
+    "I shall retire to my quiet home, and from there to my other one.",
+    "My departure was foreseen. By me. The luggage is at the door.",
+    "Do not miss me. There will not be time."
+   ],
+   "win": [
+    "Oh, I never expected this. The speech is on the seats, under the flags.",
+    "You honor me. I have already had it engraved."
+   ],
+   "lose": [
+    "Defeat. Splendid. That was the longer of the two plans.",
+    "I forgive all who voted against me. I have them in alphabetical order."
+   ]
+  },
+  "VALORUM": {
+   "deploy": [
+    "I came down from the podium. It took eleven signatures.",
+    "The Chancellor is present, in triplicate.",
+    "I have the floor. I also have the form for the floor."
+   ],
+   "battle": [
+    "There is a procedure for this. There is also a procedure for finding the procedure.",
+    "I am the Chancellor! It says so on the door! It used to!",
+    "The rules allow me one outburst a session, and this is it!",
+    "I refer the delegates to the document that nobody has read."
+   ],
+   "whipped": [
+    "Under rule twelve I must agree. Under rule thirteen I may sigh.",
+    "I vote with my party, subject to a footnote longer than the motion."
+   ],
+   "cross": [
+    "I have crossed the floor. Kindly initial the floor.",
+    "I may change my mind once a term. I had been saving it.",
+    "This is not treason. Treason is a different window."
+   ],
+   "lobbied": [
+    "Bribes go in the blue tray. The blue tray was abolished.",
+    "I cannot take this without a receipt, and you cannot give me one."
+   ],
+   "forfeit": [
+    "I resign, pending my approval.",
+    "I go. My successor will find the key under the constitution.",
+    "The Chancellor is leaving. The motion to say goodbye has failed."
+   ],
+   "win": [
+    "We won on a point of order. It was a beautiful point.",
+    "A decision! I must look up what one does with those."
+   ],
+   "lose": [
+    "I lost by the book. I would like the book back.",
+    "This defeat is void until it is stamped. I have hidden the stamp."
+   ]
+  },
+  "YARUA": {
+   "deploy": [
+    "RRAWGH! (Good morning.)",
+    "Hrrn. (The delegate had to stoop in the corridor.)",
+    "Aarrgh. (He was told to leave all arms in the cloakroom. He has kept both.)"
+   ],
+   "battle": [
+    "RRRAAAARGH! (The delegate disputes the accounting.)",
+    "HRRRAAAAAH! (The translator has asked for a moment.)",
+    "Wrrau, wrrau hrrn. (A long and moving story about a tree.)",
+    "Rrrawgh, hrrn. (The delegate has read the budget, and has a question about page six.)"
+   ],
+   "whipped": [
+    "Hrrrmf. (Yes.) HRRRMF. (He wants it known that he said it like that.)",
+    "Grrn. (The delegate votes with his side. The bench did not survive it.)"
+   ],
+   "cross": [
+    "Rrroawgh. (The delegate is changing sides. Please let him.)",
+    "Hwaargh. (He has always felt this way. The translator's notes have been eaten.)",
+    "Rrrn-rrn. (The delegate has moved over there. So has the railing.)"
+   ],
+   "lobbied": [
+    "Hrrrawgh? (The lobbyist may come down from the lamp now.)",
+    "Rrrgh. (The delegate cannot be bought. He can be brushed, by appointment.)"
+   ],
+   "forfeit": [
+    "Aaaawrrr. (He is going home. Home has been told to strengthen the branches.)",
+    "HRRAWGH. (He is leaving by the door. He is also leaving with the door.)",
+    "Hrrooo. (The delegate resigns. Nobody has dared to accept.)"
+   ],
+   "win": [
+    "Wrroooah! (Hug the person beside you. Gently. Gently. Medic.)",
+    "Rrrawr. (The delegate is purring. Nobody is to mention it.)"
+   ],
+   "lose": [
+    "Grrrawgh. (The delegate accepts the defeat. The microphone did not.)",
+    "Rrrrhh. (He is quite calm. This was translated from under the bench.)"
+   ]
+  },
+  "HOROX_RYYDER": {
+   "deploy": [
+    "I set out for this debate last week.",
+    "Please mind the neck.",
+    "I will sit at the back. I can see from there. I can see from the next building."
+   ],
+   "battle": [
+    "We have time. My speech has four parts, and each part has parts.",
+    "In my language there is no word for hurry. There are eleven for wait.",
+    "This is me shouting! It takes a while to arrive!",
+    "Do not mistake my patience for sleep! That was yesterday!"
+   ],
+   "whipped": [
+    "I will vote with my side. By spring I may even agree.",
+    "The party line is long, but I have stood in longer."
+   ],
+   "cross": [
+    "I began this thought on your side. It has ended on theirs.",
+    "My feet are still over there. My head has joined the opposition.",
+    "You call it sudden. I have been leaving you since the last census."
+   ],
+   "lobbied": [
+    "An interesting offer. Your grandchildren will have my answer.",
+    "You speak so fast. Was that money? I took it for weather."
+   ],
+   "forfeit": [
+    "I am leaving. You will be able to watch me leave for some days.",
+    "I retire to look at a mountain. I believe it has started to move.",
+    "Goodbye. I had a farewell speech, but you have only the one lifetime."
+   ],
+   "win": [
+    "We have won. I will be excited about it in the autumn.",
+    "A quick victory. I had brought clothes for three seasons."
+   ],
+   "lose": [
+    "I saw this defeat coming, from a long way up.",
+    "I will mourn this properly. Please clear the month."
+   ]
+  },
+  "MAS_AMEDDA": {
+   "deploy": [
+    "Order! I have only just come in, but order!",
+    "Everybody sit down. Those who are sitting, sit better.",
+    "I have a staff, and it is not a decoration."
+   ],
+   "battle": [
+    "ORDER! I said ORDER! Not you, you are doing fine!",
+    "The record will show that I was right. I keep the record.",
+    "The next delegate to bang on a pod will pay for the pod!",
+    "Row nine is whispering. There will be no more row nine."
+   ],
+   "whipped": [
+    "I once gave the order to obey orders. I see now that it was a trap.",
+    "I vote as instructed. Quietly, which is more than some."
+   ],
+   "cross": [
+    "Silence while I betray you. Thank you.",
+    "I have not crossed. The seating plan was wrong, and I have corrected it.",
+    "My old side chewed. I am not a complicated person."
+   ],
+   "lobbied": [
+    "You may bribe me when you are called. You were not called.",
+    "Put the purse down. Not there. Square with the edge."
+   ],
+   "forfeit": [
+    "I am leaving. The shouting may now form an orderly line.",
+    "I go home, where all the chairs face the same way.",
+    "I leave you my staff. No, I do not. Let go of it."
+   ],
+   "win": [
+    "Order has won. You may cheer for four seconds.",
+    "A victory, and nobody ran in the corridor."
+   ],
+   "lose": [
+    "We lost, but we lost in rows.",
+    "The vote was improper. Somebody had a sandwich."
+   ]
+  },
+  "SEI_TARIA": {
+   "deploy": [
+    "I brought copies for everybody. They will be ignored in color.",
+    "Excuse me. Sorry. Those are my notes you are sitting on.",
+    "I am not here. I am at three other meetings."
+   ],
+   "battle": [
+    "Page forty! Read page forty! Somebody, once, read page forty!",
+    "I run this building, and it is one coffee away from collapse!",
+    "I would like to correct eleven of the previous numbers.",
+    "It is all in the memorandum. I also wrote the memorandum."
+   ],
+   "whipped": [
+    "I wrote the party line. At four in the morning. It shows.",
+    "I will vote as told. I have also drafted the apology."
+   ],
+   "cross": [
+    "I have your secrets, your calendar and your keys. Good afternoon.",
+    "I am changing sides. I put it between two meetings.",
+    "They offered me a chair. With a back."
+   ],
+   "lobbied": [
+    "I could be bribed on the ninth, but I would have to move a war.",
+    "Money? When would I spend it?"
+   ],
+   "forfeit": [
+    "I am resigning to sleep. Do not wake me for the scandal.",
+    "I am leaving. None of you know how the doors work.",
+    "My replacement will be four people. They are already crying."
+   ],
+   "win": [
+    "We won. I have two minutes for joy, then the budget.",
+    "Victory. File it under V. It will have the drawer to itself."
+   ],
+   "lose": [
+    "I knew the result yesterday. I had to print it.",
+    "We lost. I also wrote the winning speech. We are short of staff."
+   ]
+  },
+  "TENDAU_BENDON": {
+   "deploy": [
+    "We are here. There is only one of me, it just sounds like more.",
+    "My people voted for me. I voted for somebody else.",
+    "Good morning. And from the other mouth: is it?"
+   ],
+   "battle": [
+    "On the one mouth, yes. On the other mouth, also yes.",
+    "I am outraged in stereo!",
+    "I second my own remark, in harmony.",
+    "I would rather be in a garden. So would the garden."
+   ],
+   "whipped": [
+    "The left mouth votes as told. The right one has been asked to hum.",
+    "One of me agrees with the party. It was close."
+   ],
+   "cross": [
+    "I gave you my word. I have a second one.",
+    "I contradicted myself, and I was very convincing.",
+    "The other mouth has won. We apologize for the first one."
+   ],
+   "lobbied": [
+    "No. Maybe. No. Sorry, we had to talk it over.",
+    "You bribed the left mouth. The right one has told everybody."
+   ],
+   "forfeit": [
+    "Farewell. Good riddance. We wrote the speech separately.",
+    "I leave politics to those with only one thing to say.",
+    "I am returning to my plants. They are used to both of me."
+   ],
+   "win": [
+    "We won. One of me would like to gloat. Cover your left ear.",
+    "I congratulate me. I thank me. After me, please."
+   ],
+   "lose": [
+    "I told me so.",
+    "We concede. We do not. We do, he is just upset."
+   ]
+  },
+  "LIANA_MERIAN": {
+   "deploy": [
+    "Good morning, everybody. I mean that, unlike some.",
+    "I brought a treaty. It is mostly blank, so that you can add your names.",
+    "Alderaan takes the long view. We have ordered curtains for a century."
+   ],
+   "battle": [
+    "Alderaan has no weapons, and very long lunches. I recommend both.",
+    "I am a very peaceful person, and I am running out of it!",
+    "We settled a war last spring with soup. I can send the recipe.",
+    "On Alderaan we would call that a tantrum! We would also have cake!"
+   ],
+   "whipped": [
+    "I will hold hands with my party, and wash them after.",
+    "For the sake of peace, yes. Peace owes me one."
+   ],
+   "cross": [
+    "I still love you all. I will do it from over there.",
+    "Think of it as peace breaking out, away from you.",
+    "I reached across the aisle, and fell in."
+   ],
+   "lobbied": [
+    "I gave your bribe to the poor, and your name to the guards.",
+    "I do not take money. I do take it personally."
+   ],
+   "forfeit": [
+    "I am going home to Alderaan. Nothing ever happens there.",
+    "I leave without bitterness. I left it in your tea.",
+    "I forgive you all. It may take me the whole flight."
+   ],
+   "win": [
+    "Everybody wins. We win slightly more.",
+    "No gloating, please. We gloat at home, with the blinds down."
+   ],
+   "lose": [
+    "I am breathing in. I am breathing out. I am breathing at you.",
+    "A fair defeat. I will send you a lovely, cold note."
+   ]
+  },
+  "SIO_BIBBLE": {
+   "deploy": [
+    "Governor of Naboo. For the moment.",
+    "I am here to support the Queen. She did not ask, but I am here.",
+    "The communications of Naboo are down, so I came to complain in person."
+   ],
+   "battle": [
+    "This is an invasion! I know one when it is parked on my lawn!",
+    "I shall write to somebody about this! At length!",
+    "With respect, and there is very little left, I disagree.",
+    "I am an old man, and I have never been so cross in such a nice robe!"
+   ],
+   "whipped": [
+    "I vote with my side, in a tone that I hope the record captures.",
+    "Overruled again. I keep a drawer for it."
+   ],
+   "cross": [
+    "I wrote to my side three times. The other side wrote back.",
+    "I was against it, then for it, and now I am here.",
+    "I warned them that I would cross. They were not listening, which is why."
+   ],
+   "lobbied": [
+    "Keep your money, and answer my letter of last spring.",
+    "I refuse, and a copy of my refusal goes to your mother."
+   ],
+   "forfeit": [
+    "I am going home, to see who is living in my house.",
+    "I leave under protest. The protest is attached.",
+    "You will beg me to come back. I have drafted it for you."
+   ],
+   "win": [
+    "We won? But I had prepared six pages of grievance.",
+    "I was right. I intend to be unbearable until dinner."
+   ],
+   "lose": [
+    "I said this would happen. I said it in the lift, to strangers.",
+    "A catastrophe! At last! I have been predicting one for years!"
+   ]
+  },
+  "LEIA": {
+   "deploy": [
+    "This is a diplomatic mission. I am being diplomatic. You will know when I stop.",
+    "I got lost on the way to Alderaan. By a few decades.",
+    "If this is a rescue, it is my turn to do it."
+   ],
+   "battle": [
+    "I am the youngest senator here, and somehow the only adult.",
+    "Somebody has to save this debate, and it will not be you!",
+    "You have a plan, I assume? No? Then you may have mine.",
+    "I argue with a smuggler every day before breakfast. You are a holiday."
+   ],
+   "whipped": [
+    "I will follow the party line until I find out who drew it.",
+    "Fine. I vote with you, and I am taking over the committee."
+   ],
+   "cross": [
+    "I did not switch sides. I am rescuing this one.",
+    "You needed somebody over here who reads. Move over.",
+    "My diplomatic mission has just been extended to the other bench."
+   ],
+   "lobbied": [
+    "I have been threatened with a moon. Put your purse away.",
+    "Do I look as if I need money? I need a better class of enemy."
+   ],
+   "forfeit": [
+    "I am off to join a rebellion. The meetings are shorter.",
+    "I am leaving. Do try to be a government while I am out.",
+    "My mission is over. The droid has everything you said."
+   ],
+   "win": [
+    "You are welcome. Now clean up after yourselves.",
+    "We won. Try not to look so surprised, it is bad for morale."
+   ],
+   "lose": [
+    "Good. Now I am annoyed, and things get done.",
+    "I have had worse days, with worse hair."
+   ]
+  },
+  "LOTT_DOD": {
+   "deploy": [
+    "I object to my own late arrival.",
+    "The Trade Federation is present, and denies it.",
+    "Before I say anything, I take it back."
+   ],
+   "battle": [
+    "I object! I object to being asked what I object to!",
+    "This is slander, and it is also confidential!",
+    "There is no proof of that. We looked everywhere we put it.",
+    "The Trade Federation regrets that you feel invaded."
+   ],
+   "whipped": [
+    "I object to my vote, but I have cast it.",
+    "The Viceroy agrees with the party. I have been told that I am delighted."
+   ],
+   "cross": [
+    "The Federation has moved its position. It now surrounds yours.",
+    "I was never on that side. There are pictures, and I object to them.",
+    "My loyalty was only ever passing through your system."
+   ],
+   "lobbied": [
+    "You cannot bribe the Trade Federation. We are the bribe.",
+    "I object to this amount."
+   ],
+   "forfeit": [
+    "I am called home for a medal or a trial. They would not say which.",
+    "I leave as we leave every planet: denying that we were on it.",
+    "I am not resigning. I am being absent, aggressively."
+   ],
+   "win": [
+    "I object! Oh. We won. I withdraw it.",
+    "We deny cheating. Nobody had asked, but we like to be early."
+   ],
+   "lose": [
+    "We dispute the count, the counting, and numbers in general.",
+    "That was not a defeat. It was a victory held up at customs."
+   ]
+  },
+  "ORN_FREE_TAA": {
+   "deploy": [
+    "Do not get up. I certainly will not again.",
+    "I was told that there would be refreshments.",
+    "Kindly tilt the pod. I enter reclining."
+   ],
+   "battle": [
+    "I speak for the poor. I have met one.",
+    "Let us be generous, with each other's money.",
+    "This vote is not for sale! It is sold!",
+    "I am a simple servant of the people, and the people carry my chair."
+   ],
+   "whipped": [
+    "I will vote with you lying down, as a protest.",
+    "Very well, I will swallow it. Is there a sauce?"
+   ],
+   "cross": [
+    "The cushions on this side speak to my conscience.",
+    "I followed my heart. It followed the buffet.",
+    "I was carried away by the argument. By four servants, to be exact."
+   ],
+   "lobbied": [
+    "Is that all? I have found more than that in my sofa. And under me.",
+    "No, thank you. I am full."
+   ],
+   "forfeit": [
+    "Wrap up the rest of the Senate. I will have it at home.",
+    "I leave with nothing but what I took.",
+    "I retire to a cottage. It is the one with the towers."
+   ],
+   "win": [
+    "To the people! May they bring it on a tray.",
+    "I am deeply moved. Not physically."
+   ],
+   "lose": [
+    "I am crushed. Somebody peel me something.",
+    "Defeat tastes of nothing. Send it back."
+   ]
+  },
+  "AKS_MOE": {
+   "deploy": [
+    "I move that my arrival be examined by a committee.",
+    "Three eyes, two horns, one demand.",
+    "Malastare has arrived. A report on the journey will follow."
+   ],
+   "battle": [
+    "Let a commission look into it. Let a second one look into the first.",
+    "I can glare at three of you at once, and I am doing it now!",
+    "Malastare has spoken! Malastare will go on speaking!",
+    "You have no figures, no facts and no commission!"
+   ],
+   "whipped": [
+    "I vote with my side, pending an inquiry into why.",
+    "My commission advised against this. I have commissioned another."
+   ],
+   "cross": [
+    "Two eyes were for you. The third had the deciding vote.",
+    "I had my loyalty studied at great cost. It was inconclusive.",
+    "A commission found me on the wrong side. I went quietly."
+   ],
+   "lobbied": [
+    "That is not the kind of commission I demanded.",
+    "I looked your offer in the eye three times. It blinked."
+   ],
+   "forfeit": [
+    "I demand to know where I am going.",
+    "I leave in order to chair an inquiry into my leaving.",
+    "Malastare recalls me. There is a Podrace, and they are short of an obstacle."
+   ],
+   "win": [
+    "The commission was unanimous. I was alone in the room.",
+    "Malastare wins, and demands to know who allowed it."
+   ],
+   "lose": [
+    "I reject this result until it has been studied to death.",
+    "I saw it three ways, and lost in all of them."
+   ]
+  },
+  "PASSEL_ARGENTE": {
+   "deploy": [
+    "I came in by the other door. You did not see me.",
+    "If anybody asks, I was here all along.",
+    "I speak for a company with no name, no address and a seat in the Senate."
+   ],
+   "battle": [
+    "Mistakes were made. I can give you names. Not mine.",
+    "My consultants assure me that my consultants are independent.",
+    "This is not a scandal! A scandal has photographs!",
+    "I was not there, and it was not that bad."
+   ],
+   "whipped": [
+    "My vote is with the party. My subsidiary strongly disagrees.",
+    "Write that I was forced. Write that it was him. The one with the hat."
+   ],
+   "cross": [
+    "I have merged with the other side. Some of you will be let go.",
+    "I have donated to both sides of this argument. This one sent a card.",
+    "That was never me over there. That was a holding company."
+   ],
+   "lobbied": [
+    "I cannot be bribed. I can be acquired, but the paperwork is dreadful.",
+    "I never take money directly. I am hurt that you did not research this."
+   ],
+   "forfeit": [
+    "I am stepping down to spend more time with my lawyers.",
+    "I leave with a modest farewell package. It will need a freighter.",
+    "I was never a senator. Check the records. Not today, tomorrow."
+   ],
+   "win": [
+    "Record results. Do not ask how they were recorded.",
+    "This was a team effort, by me."
+   ],
+   "lose": [
+    "This defeat belongs to a separate legal entity.",
+    "Somebody must answer for this. I nominate the pod driver."
+   ]
+  },
+  "TOONBUCK_TOORA": {
+   "deploy": [
+    "Nobody rise. Well, one or two of you.",
+    "I am late because I matter.",
+    "I know everybody here. For a small fee, so could you."
+   ],
+   "battle": [
+    "Darling, everybody is corrupt. Some of us are simply on time.",
+    "I had ideals once. I sold them at the top of the market.",
+    "How dare you! How much, and how dare you!",
+    "I know what everybody in this row did last summer, and I sent the invitations!"
+   ],
+   "whipped": [
+    "I shall vote with you, darling. Tell nobody that it was free.",
+    "The party line? With a name like that, I expected music."
+   ],
+   "cross": [
+    "Have you met my new side? That will be forty credits.",
+    "It was never you, darlings. It was your guest list.",
+    "I introduced myself to the opposition. I waived my fee, I was in tears."
+   ],
+   "lobbied": [
+    "A bribe? But we have not been introduced. That is a separate bill.",
+    "Cash? In daylight? Who raised you?"
+   ],
+   "forfeit": [
+    "I am writing my memoirs. You may each buy back your chapter.",
+    "I leave you my address book. I have torn out the useful half.",
+    "Do not see me out, darling. Somebody might see you."
+   ],
+   "win": [
+    "Naturally we won. I had introduced the votes to each other.",
+    "Victory suits me. It is borrowed, but it suits me."
+   ],
+   "lose": [
+    "I have been snubbed by better chambers.",
+    "A defeat? Put it in the small salon, with my former husbands."
+   ]
+  },
+  "BASKOL_YEESRIM": {
+   "deploy": [
+    "I second the motion. Is there a motion?",
+    "Malastare again. There are more of us in the corridor.",
+    "I came with Aks Moe. If he is not here, I came with you."
+   ],
+   "battle": [
+    "I agree with Aks Moe. What did he say?",
+    "Yes! What he said! Louder!",
+    "I support the suggestion, and I support supporting it.",
+    "I had an opinion of my own once. It was a very lonely lunch."
+   ],
+   "whipped": [
+    "The party line? I thought that was my personality.",
+    "I obey. I would have obeyed sooner, but nobody had ordered it."
+   ],
+   "cross": [
+    "Somebody said follow me. I did not catch who.",
+    "I agree with the last person who spoke. You should have kept talking.",
+    "I second the other side. I have used up this one."
+   ],
+   "lobbied": [
+    "I would love to take it, but nobody has taken it first.",
+    "I must ask Aks Moe whether I am offended."
+   ],
+   "forfeit": [
+    "After you. Oh. Just me?",
+    "I go home to my mirror. We agree on most things.",
+    "I am leaving to be with my supporter."
+   ],
+   "win": [
+    "We won! I knew it as soon as somebody told me!",
+    "Hear, hear! And hear again, for those with only one pair of ears!"
+   ],
+   "lose": [
+    "I blame whoever I was agreeing with.",
+    "I am as sad as the person next to me. How sad are you?"
+   ]
+  },
+  "EDCEL_BAR_GANE": {
+   "deploy": [
+    "Do not touch the pod. I had it cleaned.",
+    "I sit alone. It is a policy.",
+    "Roona greets those of you who have washed."
+   ],
+   "battle": [
+    "Roona is not prejudiced. Roona simply dislikes everybody.",
+    "I do not trust you! Any of you! You, twice!",
+    "Somebody in this chamber is breathing at me!",
+    "I say what others think. They have asked me to stop."
+   ],
+   "whipped": [
+    "I will vote beside you. Not near you.",
+    "I dislike the party line, but it is at least a line and not a person."
+   ],
+   "cross": [
+    "I had no confidence in that side. It had me on it.",
+    "I could not stand my own side. Now I cannot stand yours.",
+    "They hummed. Nobody warned me that there would be humming."
+   ],
+   "lobbied": [
+    "Where has this money been?",
+    "I do not shake hands. I have seen where lobbyists keep them."
+   ],
+   "forfeit": [
+    "I leave. Burn the chair.",
+    "Nobody wave. I can feel it from here.",
+    "I am going to live among rocks. I already have a complaint about one."
+   ],
+   "win": [
+    "We won. Do not hug. That was the only warning.",
+    "I am pleased. I shall have it looked at."
+   ],
+   "lose": [
+    "I knew that we would lose as soon as there was a we.",
+    "Let me be alone with this. I mean all of you. Out."
+   ]
+  },
+  "TIKKES": {
+   "deploy": [
+    "I will be brief. My time is billed.",
+    "Is this pod a rental? I would like to buy it.",
+    "I was elected by the people of Mon Calamari. I have the receipt."
+   ],
+   "battle": [
+    "Every deal is good for somebody. Ask me who.",
+    "My patience is not deductible!",
+    "The tide lifts all boats. I own the harbor.",
+    "Money is not everything. There is also real estate."
+   ],
+   "whipped": [
+    "I will lend you my vote, at my usual interest.",
+    "Loyalty, then. Put it down as a marketing expense."
+   ],
+   "cross": [
+    "My principles are unchanged. They are under new ownership.",
+    "You had an option on my vote. It expired at noon.",
+    "Nothing personal. The other side offered free shipping."
+   ],
+   "lobbied": [
+    "I do not take bribes at retail.",
+    "Not one of my tentacles is reaching for that."
+   ],
+   "forfeit": [
+    "I am selling my seat. The cushion is extra.",
+    "I will spend more time with my money. We have grown apart.",
+    "Do not call it resigning. Call it taking profits."
+   ],
+   "win": [
+    "A fine return on a very small truth.",
+    "Sold!"
+   ],
+   "lose": [
+    "I am writing you all off.",
+    "I had insured this defeat. Lose again, I beg you."
+   ]
+  },
+  "YEB_YEB_ADEMTHORN": {
+   "deploy": [
+    "Sorry I am late. The housewarming ran long.",
+    "Do sit down. Not on that, it is a gift.",
+    "You are all admiring my shoes. I have no idea who sent them."
+   ],
+   "battle": [
+    "My new apartment has nothing to do with this vote. It has a lovely view of it.",
+    "I oppose taxes of any kind, on me of any kind.",
+    "My hands are clean! All of them! Look!",
+    "I will not be called corrupt by somebody who rents!"
+   ],
+   "whipped": [
+    "I vote with my side. The other side only sent a plant.",
+    "I shall be loyal today. The fountain does not arrive until next week."
+   ],
+   "cross": [
+    "I have always believed this, ever since the wallpaper.",
+    "I have seen the light. It came with a matching lamp.",
+    "I changed my mind on the balcony. It has two, one for each opinion."
+   ],
+   "lobbied": [
+    "A gift is not a bribe if it is wrapped. That is not wrapped.",
+    "Thank you, but I already have one in marble."
+   ],
+   "forfeit": [
+    "I am leaving with my head high. The new ceilings allow for it.",
+    "Careful with my seat, it is an antique. It was a present.",
+    "I am moving out. Two hundred crates, all of them innocent."
+   ],
+   "win": [
+    "The people have won! I can see them from the terrace, very small!",
+    "Open the good bottle. Take the card off first."
+   ],
+   "lose": [
+    "This will lower the value of my building.",
+    "I have lost the vote, but I am keeping the chandelier."
+   ]
+  },
+  "RUNE_HAAKO": {
+   "deploy": [
+    "Is this legal? Am I? Let us begin.",
+    "Nobody say anything. That includes me.",
+    "I represent everybody on this side. It saves time."
+   ],
+   "battle": [
+    "The invasion is legal. The word invasion is not.",
+    "Strike that from the record! Strike the record!",
+    "As a lawyer, I must ask you to forget what you saw.",
+    "Is that a Jedi in the gallery? The one in brown? All the ones in brown?"
+   ],
+   "whipped": [
+    "I vote with my side. My knees abstain.",
+    "Is it legal to make me? It is? I was afraid of that."
+   ],
+   "cross": [
+    "I asked which side had fewer Jedi. Good afternoon.",
+    "Legally, I have been over here since yesterday. Please sign for yesterday.",
+    "I advised my client to switch sides. I am my client."
+   ],
+   "lobbied": [
+    "A bribe? Put it in writing. No! Do not put it in writing!",
+    "I would accept, but then I would have to testify against me."
+   ],
+   "forfeit": [
+    "I am not fleeing. I am appealing at speed.",
+    "You never saw me. I was a chair.",
+    "I leave for reasons of health. I would like to keep it."
+   ],
+   "win": [
+    "We won? What do they want from us?",
+    "Quick, let us go before they read it."
+   ],
+   "lose": [
+    "I warned the Viceroy about this, very clearly, in my head.",
+    "Do we go to prison now, or do they send somebody?"
+   ]
+  }
+ },
+ "leaders": {
+  "amidala": {
+   "start": [
+    "I have come for justice. I will also accept a majority.",
+    "I will not leave until this chamber has done something. Anything.",
+    "My delegation is ready. One of them may be me."
+   ],
+   "ahead": [
+    "Naboo thanks the chamber. Naboo is as surprised as you are.",
+    "My handmaidens are keeping count. They do not blink.",
+    "Please hold your applause. The collar picks it up."
+   ],
+   "behind": [
+    "I have been invaded by better arguments than that.",
+    "Then I will plead again, and in a bigger headdress.",
+    "My chin is still up. It is wired that way."
+   ],
+   "win": [
+    "The Senate has acted! Write down the date, it may be the only one.",
+    "My people are saved. Somebody unlace me.",
+    "Peace, justice, and I never once scratched my nose."
+   ],
+   "lose": [
+    "Then this is your arena. I shall go home and win there.",
+    "I will tell my people that you listened. A queen may lie once a year.",
+    "History will remember this day. I will see to it personally."
+   ],
+   "bribe": [
+    "Naboo would like to name a waterfall after you.",
+    "My handmaiden has dropped a purse near you. She is very clumsy, and very accurate.",
+    "This is not a bribe. It is a gesture, with a second gesture inside."
+   ]
+  },
+  "palpatine": {
+   "start": [
+    "Let us have a civil debate. I am sure that I can live with any outcome.",
+    "I ask for nothing. It usually comes to me.",
+    "May the better side win. I took the liberty of choosing it."
+   ],
+   "ahead": [
+    "How kind of you. How predictable, and how kind.",
+    "A small step for the Republic. I have mapped the others.",
+    "Am I ahead? I never look. It is by exactly how much?"
+   ],
+   "behind": [
+    "A setback. I do so enjoy a setback.",
+    "Well played. I will remember it, and you.",
+    "You are doing so well. I always say that at this point."
+   ],
+   "win": [
+    "I accept this with great reluctance. Bring me the other thing too.",
+    "I shall give this power back as soon as I have run out of uses for it.",
+    "Such a burden. No, no, put it here, where I can reach it."
+   ],
+   "lose": [
+    "Everything is going as I have foreseen. Mostly. Excuse me.",
+    "You have beaten a harmless old man. Do sleep well.",
+    "A pity. Now we must do it the loud way."
+   ],
+   "bribe": [
+    "Think of me as an uncle, with files.",
+    "I have seen your future. It has a larger office in it.",
+    "A tiny favor, my friend. You will not even learn what it was."
+   ]
+  },
+  "valorum": {
+   "start": [
+    "The session is open. The minutes of the last session run to nine volumes.",
+    "Let us keep this short. Is there a motion to keep this short?",
+    "Item one: a vote on whether there is an item one."
+   ],
+   "ahead": [
+    "Carried by the rules. I wrote some of them.",
+    "Thank you. You may applaud in alphabetical order.",
+    "We lead under article sixty. I hope that nobody reads article sixty-one."
+   ],
+   "behind": [
+    "This Chair has been wobbly for some time.",
+    "I shall appeal to myself, and I expect a fair hearing.",
+    "A clerical error. We appear to be losing."
+   ],
+   "win": [
+    "The Chair wins. The Chair is as astonished as anybody.",
+    "A triumph for procedure. Both of its supporters are weeping.",
+    "I have won! Quick, before somebody seconds something!"
+   ],
+   "lose": [
+    "No confidence? I had so much of it this morning.",
+    "I was only a caretaker. Please take care.",
+    "The minutes will remember me. Page nine thousand, near the bottom."
+   ],
+   "bribe": [
+    "Would you like a subcommittee of your own? It has a kettle.",
+    "I may not bribe you. I may leave the room and forget my wallet.",
+    "Here is a form. Behind the form, you will find a better form."
+   ]
+  },
+  "yarua": {
+   "start": [
+    "Rrrawgh. (The delegate wishes everybody a fair and quiet debate.)",
+    "HRRN. (The delegate has already won an argument with the door.)",
+    "WRRAGH. (The delegate has agreed to the rules. The rules were trembling.)"
+   ],
+   "ahead": [
+    "Rraugh-rraugh-rraugh! (The delegate is laughing. We think.)",
+    "Hrrrn. (The delegate offers his opponent a hug. Decline.)",
+    "Rrrah! (He is winning, and asks why nobody will look at him.)"
+   ],
+   "behind": [
+    "Grrrrrr. (The translator would like to go home.)",
+    "Aaaawgh. (The delegate is not angry. He is disappointed, and angry.)",
+    "HRRAGH. (He proposes that you let him win. There is a precedent.)"
+   ],
+   "win": [
+    "RRRAAAAAWWWRGH! (Hooray.)",
+    "Hrrawr-rawr. (He thanks his voters, his mother, and a tree by name.)",
+    "Wraaaugh! (Drinks are on the delegate. So is the last opponent.)"
+   ],
+   "lose": [
+    "Hrrnnn. (The delegate congratulates the winner, and is keeping the pod.)",
+    "Rrrrmmm. (The delegate needs a moment. The floor below has been cleared.)",
+    "Hraaawn. (He is not crying. It is raining, on his face, indoors.)"
+   ],
+   "bribe": [
+    "Grrawgh-hrr. (There is no bribe. There is only him, standing here.)",
+    "Rrawgh. (The delegate offers you a fish. It is a very good fish.)",
+    "Hrrn. (He asked for your vote nicely. That was nicely.)"
+   ]
+  },
+  "horox": {
+   "start": [
+    "Good morning. I expect to finish by the end of the season.",
+    "I have brought a cushion.",
+    "Let us begin. I will tell you when I have begun."
+   ],
+   "ahead": [
+    "You see? One only has to wait.",
+    "That went quickly. It has only been a day.",
+    "We lead. From up here you are already quite small."
+   ],
+   "behind": [
+    "There is always another session. And another. And another.",
+    "I am in no hurry to be upset.",
+    "You are winning the morning. I brought a calendar."
+   ],
+   "win": [
+    "Patience wins. Tell me again in a year, slowly.",
+    "I am jumping for joy. Look again around midnight.",
+    "The slow side has won. Please do not run to tell people."
+   ],
+   "lose": [
+    "Ah well. I shall outlive the decision.",
+    "I concede. Be seated, it has a prologue.",
+    "Over already? I was coming to my first point."
+   ],
+   "bribe": [
+    "Take my gift. It is an acorn. Be patient with it.",
+    "Let us have tea. By the ninth pot, they all come round.",
+    "I will talk to you until you agree. I have until winter."
+   ]
+  },
+  "lottdod": {
+   "start": [
+    "The Trade Federation is here in peace, and in formation.",
+    "Before we begin: we did nothing, and it was legal.",
+    "We have no hidden agenda. It is over there, under the sheet."
+   ],
+   "ahead": [
+    "We accept this victory without admitting to the debate.",
+    "The Federation thanks you. The invoice will follow.",
+    "We are ahead, and we have a permit for it."
+   ],
+   "behind": [
+    "I object to the result!",
+    "This will be appealed, blockaded, or both.",
+    "We are not behind. We are surrounding you from the back."
+   ],
+   "win": [
+    "Justice, at a very reasonable price!",
+    "I object to nothing. How strange. I feel unwell.",
+    "We did not do it, and we did it very well."
+   ],
+   "lose": [
+    "We were never here. There was never a debate.",
+    "The Federation will now sulk, in orbit.",
+    "I have been misquoted by the result."
+   ],
+   "bribe": [
+    "The Federation is lifting its blockade of your pockets.",
+    "This is no bribe. It is cargo that fell toward you.",
+    "Sign here. It says that we never met, and how much you enjoyed it."
+   ]
+  },
+  "orn": {
+   "start": [
+    "Shall we skip to the part where I am right and you are paid?",
+    "Every vote counts. I count them, and then I pay.",
+    "Start without me. I am here, but start without me."
+   ],
+   "ahead": [
+    "Worth every credit.",
+    "Democracy! I should buy more of it.",
+    "Another helping, please. Of winning, and of that."
+   ],
+   "behind": [
+    "That was expensive. Somebody will be skipping dessert. Not I.",
+    "I paid for that row! All of it!",
+    "Wake me when we are winning."
+   ],
+   "win": [
+    "To the victor go the canapés.",
+    "A victory for the common people. Keep them off the rug.",
+    "I should make a speech. Somebody make it for me."
+   ],
+   "lose": [
+    "I want my money back. All right, their money.",
+    "I have lost my appetite. No, there it is.",
+    "History will judge me. Find out what it drinks."
+   ],
+   "bribe": [
+    "Have a pastry. The filling is credits.",
+    "Everybody has a price, and I adore shopping.",
+    "Name a figure. Now add lunch."
+   ]
+  },
+  "aksmoe": {
+   "start": [
+    "Malastare moves that we begin by postponing this.",
+    "I demand a commission, and good day to you.",
+    "I demand! I shall tell you what in a moment."
+   ],
+   "ahead": [
+    "The commission reports that I was right.",
+    "Let the record show that Malastare smiled. With some of it.",
+    "Preliminary findings: splendid."
+   ],
+   "behind": [
+    "I demand a recount, by a commission, of the commission!",
+    "Three eyes, and I did not see that coming.",
+    "The interim report on my defeat is premature, and very well written."
+   ],
+   "win": [
+    "The commission is dissolved. It is a very moving moment.",
+    "I demand a statue. Three profiles.",
+    "Malastare has won. The inquiry will take years, and a villa."
+   ],
+   "lose": [
+    "We shall study this defeat. Report due in nine years.",
+    "I accept nothing. Not even that.",
+    "My final report is one word long, and the chair has forbidden it."
+   ],
+   "bribe": [
+    "Join my commission. It never meets, and it pays weekly.",
+    "I demand that you accept this.",
+    "Look me in the eye. No, the third one. That one has the money."
+   ]
+  },
+  "passel": {
+   "start": [
+    "I would like it noted that whatever happens was their idea.",
+    "I am only here to observe, and to vote eleven times.",
+    "I have two speeches. The second one blames the first."
+   ],
+   "ahead": [
+    "I take full credit. That, I take.",
+    "Yes, that was me. For once, write it down.",
+    "Buy now. Sell just before my next speech."
+   ],
+   "behind": [
+    "Do not look at me.",
+    "That was my predecessor. In that sentence.",
+    "The figures are excellent. It is the numbers that are bad."
+   ],
+   "win": [
+    "I always believed in me.",
+    "I could not have done it alone, but nobody can prove that.",
+    "The shareholders will be told. Some of them."
+   ],
+   "lose": [
+    "I blame the acoustics, the seating, and everybody in it.",
+    "There will be consequences. We have outsourced them.",
+    "Shred the speech. Then shred the shredder."
+   ],
+   "bribe": [
+    "Congratulations, you have won a contest that you did not enter.",
+    "Call it a consulting fee. You were consulted just now.",
+    "My foundation helps the needy. How needy could you be by noon?"
+   ]
+  },
+  "toonbuck": {
+   "start": [
+    "Do let us be quick, I have a party. You are not invited.",
+    "I know a secret about everybody here. Vote wisely.",
+    "Allow me to introduce the winner. I usually charge for this."
+   ],
+   "ahead": [
+    "Too easy, darling. Somebody fetch me a challenge.",
+    "I would thank my supporters, but they have been thanked. In cash.",
+    "Do keep losing, darling. It brings out your eyes."
+   ],
+   "behind": [
+    "I shall remember every face. That one will take some time.",
+    "How disappointing. How very middle-class.",
+    "One must never lead too early. It looks like effort."
+   ],
+   "win": [
+    "Drinks at my house. Bring your votes.",
+    "I came, I was seen, I was painted from the left.",
+    "Send the flowers to somebody who needs them, such as you."
+   ],
+   "lose": [
+    "I never cared for this chamber. The curtains are dreadful.",
+    "Power is so last season.",
+    "Invite the winner to dinner. Seat them by the kitchen."
+   ],
+   "bribe": [
+    "Let me introduce you to money. You will get on so well.",
+    "There is a table by the window with your name on it, and a price.",
+    "Your secret is safe with me, darling. It is safer if you vote."
+   ]
+  }
+ },
+ "chair": {
+  "opening": [
+   "The Senate is in session. Delegates will kindly stop throwing things.",
+   "Welcome to the nine-hundredth session. The caterer has resigned.",
+   "The Chair calls this debate to order, more in hope than in experience.",
+   "Please return your pods to their upright position.",
+   "The exits are behind you. Several delegates have already found them."
+  ],
+  "rollCall": [
+   "The Chair calls the vote. No voting for neighbors who are asleep.",
+   "Votes, please. One each. I am looking at you, section four.",
+   "Delegates who have been bought will vote in the order of purchase.",
+   "Those crossing the floor will please wipe their feet.",
+   "Roll call. Consciences may be collected from the cloakroom afterwards.",
+   "Stand up and be counted. Those who have been counted twice, sit down once."
+  ],
+  "tie": [
+   "A tie. The motion falls, and nobody is happy. That is called balance.",
+   "A dead heat. The Senate has agreed on nothing, to the exact vote.",
+   "A tie. The Chair has counted twice, and is going to lie down.",
+   "It is a draw. Both sides may claim victory outside, by the bins."
+  ],
+  "attrition": [
+   "Some careers will now end. Please form a line, by ambition.",
+   "Somebody must resign over this. Delegates may now point at each other.",
+   "Departing senators will leave their nameplates. We only need new stickers.",
+   "The Chair has a farewell card. It is signed, only the name is blank.",
+   "Those leaving in disgrace, use the left exit. It has the photographers."
+  ],
+  "last": [
+   "This is the last motion. After it, you must be nice to each other.",
+   "Final motion. The cleaners are waiting, and they are armed.",
+   "One motion left. If you have a conscience, this is its last stop.",
+   "Last item. Bribes still unspent expire at midnight."
+  ],
+  "extra": [
+   "Still level. One more motion. The Chair now dislikes both sides equally.",
+   "No winner yet. The Chair had dinner plans. The Chair had dinner.",
+   "Tied again. We go on until somebody wins, or retires."
+  ],
+  "landslide": [
+   "That was not a vote. That was weather.",
+   "A landslide! Somebody check who was under it!",
+   "Would the losing side like a blanket?",
+   "The Chair has seen evictions with more dignity.",
+   "So many votes! The Chair did not know that we had so many!"
+  ]
+ },
+ "ticker": [
+  "Traffic on Coruscant: yes",
+  "Senate cafeteria apologizes for the soup, and for last week's soup",
+  "Poll: 4 in 10 citizens believe that the Senate is a restaurant",
+  "Trade Federation denies the blockade, and the sun",
+  "Weather on Coruscant: scheduled",
+  "Kamino tourist board reports a record dry minute",
+  "Podracing: safety inspector retires early, in several places",
+  "Moisture prices fall. Farmers damp with joy",
+  "Missing: one thermal detonator, section twelve. Please do not press anything",
+  "Study finds that studies take too long",
+  "Hutt gives to charity. Charity gives it back",
+  "Jedi Council has a bad feeling, declines to say about what",
+  "Lost and found: three hats, one treaty, one senator",
+  "Naboo handmaidens deny being each other",
+  "Protocol droids vote to strike, politely",
+  "Outer Rim still there, say scouts",
+  "Sabacc: man wins a cloud city, loses it before lunch",
+  "Blue milk recalled. It was the wrong blue",
+  "Senator caught reading the bill. Colleagues shaken",
+  "Senator denies owning a moon. Moon declines to comment",
+  "Lobbyists demand a bigger lobby",
+  "Ethics committee cannot meet: nobody qualifies",
+  "Transparency act passed behind closed doors",
+  "Correction: yesterday's bribe was larger than reported. We regret the insult",
+  "Tax on taxes passes. Tax on that one expected by spring",
+  "Bantha wins local election, keeps most of its promises",
+  "Forest moon elects a chief, eats the runner-up",
+  "Cantina band learns a second song. Order restored by dawn",
+  "Dagobah: luxury resort opens. Dagobah: luxury resort sinks",
+  "Kessel Run organizers still arguing over what it measures",
+  "Garbage masher closed for feeding",
+  "Tauntaun rentals: please return them empty",
+  "Sarlacc finishes thousand-year meal, asks to see the dessert menu",
+  "Jawas deny selling the Senate its own doors",
+  "Hoth property boom: eleven huts sold, nine found again",
+  "Tusken Raiders open a visitor center. Visitors wanted",
+  "Poll: asteroids more trusted than senators. Asteroids flattered",
+  "Nerf herders' union objects to the tone",
+  "Mynocks in your cables? Read more, if the screen still works",
+  "Bacta shortage: doctors recommend not being hit",
+  "Escape pod lands empty. Nobody looks into it",
+  "Party whip retires with sore wrist",
+  "Bounty hunters' picnic ends early. Nobody was told who had paid",
+  "Holonet down. Citizens forced to meet their families",
+  "Tatooine: second sunset cancelled after complaints about the first"
+ ]
+}

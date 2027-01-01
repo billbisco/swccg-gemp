@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Variable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -56,21 +57,21 @@ public class Card3_090 extends AbstractDroid {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
+        if (isPeekAvailable(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.hasHand(game, opponent)
                 && GameConditions.isAtLocation(game, self, Filters.site)) {
             int forceIcons = GameConditions.getNumForceIconsHere(game, self, false, true);
-            if (forceIcons > 0
-                    && GameConditions.numCardsInHand(game, opponent) >= forceIcons) {
+            final int valueForX = (int) game.getModifiersQuerying().getVariableValue(game.getGameState(), self, Variable.X, forceIcons);
+            if (valueForX > 0
+                    && GameConditions.numCardsInHand(game, opponent) >= valueForX) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
-                action.setText("Peek at " + forceIcons + " random cards in opponents hand");
+                action.setText("Peek at " + valueForX + " random cards in opponents hand");
                 // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerPhaseEffect(action));
+                appendPeekUsageLimit(action);
                 // Perform result(s)
                 action.appendEffect(
-                        new PeekAtRandomCardsInOpponentsHandEffect(action, playerId, forceIcons));
+                        new PeekAtRandomCardsInOpponentsHandEffect(action, playerId, valueForX));
                 action.appendEffect(
                         new PassthruEffect(action) {
                             @Override
@@ -85,6 +86,16 @@ public class Card3_090 extends AbstractDroid {
             }
         }
         return null;
+    }
+
+    /** The printed text (Card3_090o) has no "once". */
+    protected boolean isPeekAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL);
+    }
+
+    protected void appendPeekUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
     }
 
     @Override

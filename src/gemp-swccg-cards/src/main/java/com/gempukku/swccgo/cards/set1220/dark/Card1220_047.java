@@ -2,7 +2,9 @@ package com.gempukku.swccgo.cards.set1220.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -22,7 +24,6 @@ import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.modifiers.AttritionModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -45,11 +46,15 @@ public class Card1220_047 extends AbstractNormalEffect {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         String opponent = game.getOpponent(playerId);
 
+        // "During battle, if you just drew a destiny, may lose that card": once per battle (Advanced Rulebook, the One Rule).
+        GameTextActionId redrawActionId = GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY;
         if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isDuringBattle(game)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, redrawActionId)
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, redrawActionId);
             action.setText("Lose destiny card to cancel and redraw");
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendCost(
                     new LoseDestinyCardEffect(action));
             action.appendEffect(
@@ -57,17 +62,17 @@ public class Card1220_047 extends AbstractNormalEffect {
             actions.add(action);
         }
 
-        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.canUseForce(game, playerId, 1)) {
+        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Lose X Force to add attrition");
             action.appendCost(
                     new PlayoutDecisionEffect(action, playerId,
-                            new IntegerAwaitingDecision("Choose X (Force to lose)", 1, Math.min(3, game.getModifiersQuerying().getForceAvailableToUse(game.getGameState(), playerId)), 1) {
+                            new IntegerAwaitingDecision("Choose X (Force to lose)", 1, 3, 1) {
                                 @Override
                                 public void decisionMade(int x) {
                                     action.appendCost(
-                                            new LoseForceEffect(action, playerId, x));
+                                            new LoseForceEffect(action, playerId, x, true));
                                     action.appendEffect(
                                             new AddUntilEndOfBattleModifierEffect(action,
                                                     new AttritionModifier(self, x, opponent),

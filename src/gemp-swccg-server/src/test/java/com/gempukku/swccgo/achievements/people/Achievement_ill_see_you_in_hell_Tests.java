@@ -23,7 +23,7 @@ public class Achievement_ill_see_you_in_hell_Tests {
         assertEquals("I'll See You In Hell", row.name());
         assertEquals("Your Ice Storm makes an opponent's character missing.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

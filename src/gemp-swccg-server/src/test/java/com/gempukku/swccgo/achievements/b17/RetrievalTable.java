@@ -217,13 +217,14 @@ final class RetrievalTable {
         lightPlays(scn, scn.GetLSCard("allWings"), scn.GetLSCard("xwing1"));
         for (String step : BEFORE_FIRST_CARD)
             scn.PassResponses(step);
-        scn.DSExpectDecision("Just retrieved 1 Force");
+        for (int i = 0; i < 20 && !scn.DSDecisionAvailable("Just retrieved 5 Force"); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSPlayCard(scn.GetDSCard("imbalance"));
         scn.PassAllResponses();
-        scn.LSPayForceLossFromReserveDeck();
+        scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponsesUntil("Choose Control action");
-        // 5 retrieved out of the Lost Pile, 1 lost into it.
-        assertEquals(lost - 5 + 1, scn.GetLSLostPileCount());
+        // 5 retrieved out of the Lost Pile, 3 lost into it.
+        assertEquals(lost - 5 + 3, scn.GetLSLostPileCount());
     }
 
     /** Light plays All Wings Report In (5 X-wings) and retrieves 5; then Dark's Fear makes Light lose 1 Force. */

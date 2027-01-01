@@ -15,6 +15,9 @@ import com.gempukku.swccgo.guest.PlayNowGames;
 import com.gempukku.swccgo.guest.PlayNowSide;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.metrics.GameMetrics;
+import com.gempukku.swccgo.metrics.MetricsEventType;
+import com.gempukku.swccgo.metrics.MetricsRecorder;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
@@ -35,6 +38,7 @@ import java.util.Map;
  * and 302s to game.html. {@code difficulty=beginner} is OzzelBot; {@code harder} (or {@code advanced}) is YodaBot.
  * {@code bot=ozzel|yoda} is also accepted. Chat is on.</li>
  * <li>{@code POST /start} (side, bot): starts a game for a guest or the logged-in player and returns its id as JSON.</li>
+ * <li>{@code POST /visit}: who plays the minigames in this browser; gives a visitor a guest id (ticket 1988).</li>
  * <li>{@code GET /status}: whether Play now is on, and the caller's unfinished games (in memory or saved).</li>
  * <li>{@code POST /resume} (gameId): puts one of the caller's games back in play.</li>
  * <li>{@code POST /mute} (gameId, muted): the player mutes or unmutes spectator chat in their game.</li>
@@ -55,6 +59,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
     private final ChatServer _chatServer;
     private final GuestSettings _settings;
     private final GuestLimits _limits;
+    private final GameMetrics _gameMetrics;
+    private final MetricsRecorder _metrics;
 
     public GuestRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -64,6 +70,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
         GuestSettings settings = extractObject(context, GuestSettings.class);
         _settings = settings != null ? settings : GuestSettings.defaults();
         _limits = new GuestLimits(_settings, System::currentTimeMillis);
+        _gameMetrics = extractObject(context, GameMetrics.class);
+        _metrics = extractObject(context, MetricsRecorder.class);
     }
 
     @Override
@@ -73,6 +81,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
             start(request, responseWriter, remoteIp);
         } else if (path.equals("/status") && request.method() == HttpMethod.GET) {
             status(request, responseWriter);
+        } else if (path.equals("/visit") && request.method() == HttpMethod.POST) {
+            visit(request, responseWriter);
         } else if (path.equals("/resume") && request.method() == HttpMethod.POST) {
             resume(request, responseWriter, remoteIp);
         } else if (path.equals("/mute") && request.method() == HttpMethod.POST) {
@@ -137,6 +147,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
                     GuestIdentity.COOKIE_DAYS * 24L * 60 * 60, CookieHeaderNames.SameSite.Lax));
         }
 
+        if (_gameMetrics != null && account == null)
+            _gameMetrics.guestAsked(owner, MetricsRequestHandler.asksNotToTrack(request));
         String gameId;
         try {
             gameId = _hallServer.startPlayNowGame(owner, account, side, bot, remoteIp);
@@ -146,6 +158,11 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
         } catch (HallException exp) {
             error(responseWriter, 503, "unavailable", exp.getMessage(), 0);
             return;
+        }
+        if (_metrics != null) {
+            // The buttons on swccg.com open /guest/start; guest.html posts to it
+            _metrics.record(MetricsEventType.PLAY_CLICK, account == null ? GameMetrics.anonymousId(owner) : null, null, account != null,
+                    MetricsRequestHandler.asksNotToTrack(request), Map.of("source", redirectToGame ? "frontpage" : "direct"));
         }
         String seatId = _playNowGames.get(gameId).getSeatId();
         if (redirectToGame) {
@@ -167,6 +184,36 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
 
     private static String encodeQuery(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private void visit(HttpRequest request, ResponseWriter responseWriter) {
+        String loggedUser = getLoggedUser(request);
+        Map<String, String> headers = baseHeaders();
+        boolean guest = loggedUser == null && guestMinigamesOpen();
+        String name = loggedUser;
+        if (guest) {
+            String token = getCookieValue(request, GuestIdentity.COOKIE);
+            if (!GuestIdentity.isToken(token))
+                token = GuestIdentity.newToken();
+            name = GuestIdentity.guestIdFor(token);
+            headers.put(HttpHeaderNames.SET_COOKIE.toString(), encodeProtectedCookie(GuestIdentity.COOKIE, token,
+                    GuestIdentity.COOKIE_DAYS * 24L * 60 * 60, CookieHeaderNames.SameSite.Lax));
+        }
+        json(responseWriter, "{\"loggedIn\":" + (loggedUser != null) + ",\"guest\":" + guest + ",\"name\":" + quote(name)
+                + ",\"days\":" + GuestIdentity.COOKIE_DAYS + ",\"earned\":" + (guest ? waiting(name) : "[]") + "}", headers);
+    }
+
+    /** The names of the achievements that wait for this visitor's account. */
+    private String waiting(String guestId) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        try {
+            if (_awards != null)
+                for (String id : _awards.waitingForGuest(guestId))
+                    names.add(com.gempukku.swccgo.achievements.AchievementCatalog.name(id));
+        } catch (RuntimeException exp) {
+            org.apache.logging.log4j.LogManager.getLogger(GuestRequestHandler.class).warn("Couldn't read a visitor's achievements", exp);
+        }
+        return com.alibaba.fastjson.JSON.toJSONString(names);
     }
 
     private void status(HttpRequest request, ResponseWriter responseWriter) {
@@ -245,6 +292,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
             error(responseWriter, 429, "too_many_games", "You already have the most games going at once. Finish one first.", 0);
             return;
         }
+        if (_gameMetrics != null && guest)
+            _gameMetrics.guestAsked(owner, MetricsRequestHandler.asksNotToTrack(request));
         String resumed;
         try {
             resumed = _hallServer.resumePlayNowGame(owner, gameId, remoteIp);

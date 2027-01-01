@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set7;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Zone;
@@ -29,6 +30,8 @@ import static org.junit.Assert.assertTrue;
  * Fleet Systems have their own Card_7_NNN_TextStates_Tests.
  */
 public class SpecialEditionTextStatesTests {
+    private static final java.util.Set<String> SAME_WORDS_AS_BARE = java.util.Set.of("7_12o");
+
 
     /** id -> printed game text (for a location: "DARK|LIGHT", an empty part where that side keeps the bare text). */
     private static final Map<String, String> PRINTED = new HashMap<>() {{
@@ -92,20 +95,22 @@ public class SpecialEditionTextStatesTests {
                 assertEquals(id, sides[1].isEmpty() ? bare.getLocationLightSideGameText() : sides[1], card.getLocationLightSideGameText());
             } else {
                 assertEquals(id, text, card.getGameText());
-                assertFalse(id + " differs from the bare text", text.equals(bare.getGameText()));
+                // A card without errata shows the printed words itself
+                if (!SAME_WORDS_AS_BARE.contains(id))
+                    assertFalse(id + " differs from the bare text", text.equals(bare.getGameText()));
             }
             assertEquals(id, bare.getTitle(), card.getTitle());
-            assertEquals(id, bare.getUniqueness(), card.getUniqueness());
+            BaseCardPrintTests.assertPrintedUniqueness(bare, card);
             assertEquals(id, bare.getSide(), card.getSide());
             assertEquals(id, bare.getCardCategory(), card.getCardCategory());
             assertEquals(id, bare.getExpansionSet(), card.getExpansionSet());
             assertEquals(id, bare.getRarity(), card.getRarity());
-            assertEquals(id, bare.getLore(), card.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, card);
             TextState state = card.getTextState();
             assertNotNull(id, state);
             assertEquals(id, bareId, state.currentId());
             assertEquals(id, "Printed", state.label());
-            assertEquals(id, LocalDate.of(1999, 11, 1), state.printedOn());
+            assertEquals(id, LocalDate.of(1998, 11, 1), state.printedOn());
             assertEquals(id, bare.getTitle() + " [Printed]", GameUtils.getFullName(card));
             assertNull(bareId, bare.getTextState());
             assertEquals(bareId, bare.getTitle(), GameUtils.getFullName(bare));

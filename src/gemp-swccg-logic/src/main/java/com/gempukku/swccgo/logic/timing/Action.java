@@ -4,8 +4,10 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +21,14 @@ public interface Action extends Snapshotable<Action> {
      */
     enum Type {
         GAME_PROCESS, RULE_TOP_LEVEL, RULE_TRIGGER, PLAY_CARD, GAME_TEXT_FIRE_WEAPON, GAME_TEXT_TOP_LEVEL, GAME_TEXT_TRIGGER, GAME_TEXT_MOVE_AS_REACT
+    }
+
+    /** Whether a player who is asked only about what concerns them is offered this all the same; null for the usual rule. */
+    default AskHint getAskHint() {
+        return null;
+    }
+
+    default void setAskHint(AskHint askHint) {
     }
 
     /**
@@ -72,6 +82,38 @@ public interface Action extends Snapshotable<Action> {
      * @return the player, or null
      */
     String getPerformingPlayer();
+
+    /**
+     * In a game with more than two players: the opponent this action is played against, when the player chose one.
+     * @return the opponent, or null
+     */
+    default String getChosenOpponent() {
+        return null;
+    }
+
+    default void setChosenOpponent(String opponent) {
+    }
+
+    /**
+     * In a game with more than two players: this action against each opponent it can be played against, when the player has
+     * to say which one. Empty otherwise.
+     */
+    default Map<String, Action> getActionsByOpponent() {
+        return Collections.emptyMap();
+    }
+
+    default void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
+    }
+
+    /** The player who chooses, or chose, the opponent for this action, or null. */
+    default String getOpponentChooser() {
+        return null;
+    }
+
+    /** Whether the rules make this action one against one opponent, whatever the card says: a battle, a Force drain. */
+    default boolean isAlwaysAgainstOneOpponent() {
+        return false;
+    }
 
     /**
      * Determines if the action is from game text.

@@ -37,7 +37,7 @@ public class Card11_056 extends AbstractAlien {
     public Card11_056() {
         super(Side.DARK, 2, 2, 4, 2, 3, Title.Gamall_Wironicc, Uniqueness.UNIQUE, ExpansionSet.TATOOINE, Rarity.U);
         setLore("Strange wanderer. Rumored to have sacrificed himself in battle so that his comrades could live on. Survived and now stranded on Tatooine. He misses everything he'll never be.");
-        setGameText("Adds 1 to power of anything he pilots. While Gamall is in battle, your other characters present with him may not be targeted by opponent's weapons. Place Gamall in Used Pile if he was just 'hit'. Power -2 while on Tatooine.");
+        setGameText("Adds 1 to power of anything he pilots. While Gamall is in battle, your other characters present with him may not be targeted by opponent's weapons. Place Gamall in Used Pile if he was just 'hit.' Power -2 while on Tatooine.");
         addIcons(Icon.TATOOINE, Icon.PILOT, Icon.WARRIOR);
     }
 

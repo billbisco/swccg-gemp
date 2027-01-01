@@ -113,7 +113,6 @@ public class Card601_098 extends AbstractUsedOrLostInterrupt {
                         }
                     }
             );
-            action.setImmuneTo(Title.Sense);
 
             actions.add(action);
         }
@@ -139,7 +138,7 @@ public class Card601_098 extends AbstractUsedOrLostInterrupt {
                         protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
                             action.appendEffect(new ShowCardOnScreenEffect(action, selectedCard));
                             action.appendEffect(new SendMessageEffect(action, playerId + " reveals " + GameUtils.getCardLink(selectedCard) + " from Used Pile using " + GameUtils.getCardLink(self)));
-                            float destiny = game.getModifiersQuerying().getDestiny(game.getGameState(), selectedCard);
+                            float destiny = selectedCard.getBlueprint().getDestiny();
                             action.appendEffect(
                                     new ModifyTotalPowerUntilEndOfBattleEffect(action, destiny, playerId,
                                             "Adds " + GuiUtils.formatAsString(destiny) + " to total power"));

@@ -34,7 +34,7 @@ public class Card200_069 extends AbstractCharacterWeapon {
         super(Side.LIGHT, 3, "Blaster Rifle", Uniqueness.UNRESTRICTED, ExpansionSet.SET_0, Rarity.V);
         setVirtualSuffix(true);
         setLore("BlasTech E-11 blaster rifle. Standard issue for Imperial forces. So numerous that many have been stolen by Rebels. Extendable stock. Carries energy for 100 shots.");
-        setGameText("Deploy on your Republic warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny; add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.");
+        setGameText("Deploy on your Republic warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny. Add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.");
         addKeywords(Keyword.BLASTER_RIFLE);
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_0);
     }

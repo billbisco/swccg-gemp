@@ -52,7 +52,7 @@ import java.util.List;
 public class Card7_138_BACK extends AbstractObjective {
     public Card7_138_BACK() {
         super(Side.LIGHT, 7, Title.Save_You_It_Can, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setGameText("Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Test are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.");
+        setGameText("Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Tests are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
@@ -78,7 +78,7 @@ public class Card7_138_BACK extends AbstractObjective {
         // Check condition(s)
         final Filter lukeOrLeia = GameConditions.hasGameTextModification(game, self, ModifyGameTextType.MIND_WHAT_YOU_HAVE_LEARNED_SAVE_YOU_IT_CAN__TARGETS_LEIA_INSTEAD_OF_LUKE) ? Filters.Leia : Filters.Luke;
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, Filters.Dagobah_location)
-                || TriggerConditions.justPlacedOutOfPlayFromTable(game, effectResult, lukeOrLeia)) {
+                || TriggerConditions.justPlacedOutOfPlay(game, effectResult, lukeOrLeia)) {
             Collection<PhysicalCard> jediTests = Filters.filterAllOnTable(game, Filters.jediTestTargetingApprentice(lukeOrLeia));
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -103,8 +103,8 @@ public class Card7_138_BACK extends AbstractObjective {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
 
         // Check condition(s)
-        if ((GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.MOVE)
-                || (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.DEPLOY)
+        if ((GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
+                || (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                     && GameConditions.hasGameTextModification(game, self, ModifyGameTextType.SAVE_YOU_IT_CAN__MOVE_PHASE_MAY_BE_TREATED_AS_DEPLOY_PHASE)))
                 && GameConditions.canUseForce(game, playerId, 3)
                 && GameConditions.canTarget(game, self, filter)) {

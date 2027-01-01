@@ -34,7 +34,7 @@ public class Achievement_fire_in_the_hole_Tests {
         assertEquals("Fire In The Hole", row.name());
         assertEquals("Your Concussion Grenade or Bossk's Mortar Gun makes 1 or more of an opponent's cards lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

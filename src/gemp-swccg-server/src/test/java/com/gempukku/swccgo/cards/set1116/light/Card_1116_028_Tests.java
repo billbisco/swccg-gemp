@@ -177,7 +177,7 @@ public class Card_1116_028_Tests {
         scn.MoveCardsToLSSideOfTable(cec);
         scn.MoveCardsToLocation(city, commander);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, trooper);
+        scn.MoveCardsToLocation(dsStart, trooper);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
@@ -226,7 +226,7 @@ public class Card_1116_028_Tests {
         scn.MoveOutOfPlay(falcon);
         scn.MoveOutOfPlay(han);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, trooper);
+        scn.MoveCardsToLocation(dsStart, trooper);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
@@ -335,11 +335,11 @@ public class Card_1116_028_Tests {
         scn.MoveCardsToLSSideOfTable(bones);
         scn.MoveCardsToLocation(city, commander);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, vader);
+        scn.MoveCardsToLocation(dsStart, vader);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
-        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(0); // Vader adds 1
         scn.SkipToEndOfPowerSegment(true);
         scn.PassResponses("optional");
         scn.PassResponses("FORCE_LOSS_INITIATED");
@@ -357,32 +357,9 @@ public class Card_1116_028_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("wys"));
-            }
             for (int i = 0; i < 20; i++) {
                 boolean progressed = false;
-                if (scn.LSDecisionAvailable("Choose Corellia system")) {
-                    scn.LSChooseCard(scn.GetLSCard("corellia"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("unpiloted freighter")) {
-                    scn.LSChooseCard(scn.GetLSCard("falcon"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Corellian pilot")) {
-                    scn.LSChooseCard(scn.GetLSCard("han"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Spaceport City")) {
-                    scn.LSChooseCard(scn.GetLSCard("city"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("capacity slot")) {
+                if (scn.LSDecisionAvailable("capacity slot")) {
                     scn.LSChoose("Pilot");
                     progressed = true;
                 }

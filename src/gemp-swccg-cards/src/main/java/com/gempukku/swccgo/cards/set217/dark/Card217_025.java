@@ -45,7 +45,7 @@ public class Card217_025 extends AbstractRepublic {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new MayNotBeTargetedByWeaponsModifier(self, Filters.and(Filters.your(self), Filters.Republic_character, Filters.presentWith(self, Filters.and(Filters.not(Filters.hit), Filters.and(Icon.PRESENCE, Filters.droid))))));
+        modifiers.add(new MayNotBeTargetedByWeaponsModifier(self, Filters.and(Filters.your(self), Filters.Republic_character, Filters.presentWith(self, Filters.and(Filters.your(self), Filters.not(Filters.hit), Icon.PRESENCE, Filters.droid)))));
         modifiers.add(new ModifyGameTextModifier(self, Filters.and(Icon.VIRTUAL_SET_8, Filters.Where_Are_Those_Droidekas), ModifyGameTextType.WAT_TAMBOR__IGNORED_BY_WHERE_ARE_THOSE_DROIDEKAS));
         return modifiers;
     }

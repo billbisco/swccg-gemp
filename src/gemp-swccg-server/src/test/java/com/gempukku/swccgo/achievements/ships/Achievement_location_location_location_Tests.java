@@ -22,7 +22,7 @@ public class Achievement_location_location_location_Tests {
         assertEquals("Location, Location, Location", row.name());
         assertEquals("You deploy 3 locations in one turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

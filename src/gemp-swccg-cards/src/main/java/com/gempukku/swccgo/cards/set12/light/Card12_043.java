@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set12.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractPoliticalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.ClearForRemainderOfGameDataEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.ForRemainderOfGameData;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -95,7 +96,7 @@ public class Card12_043 extends AbstractPoliticalEffect {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasStackedCards(game, self, Filters.peace_agenda)
                 && GameConditions.canActivateForce(game, playerId)) {
             int maxForceToActivate = Math.min(2, game.getGameState().getReserveDeckSize(playerId));
@@ -103,9 +104,10 @@ public class Card12_043 extends AbstractPoliticalEffect {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Activate up to 2 Force");
+                action.setAskHint(AskHint.GAIN);
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Pay cost(s)
                 action.appendCost(
                         new PlayoutDecisionEffect(action, playerId,

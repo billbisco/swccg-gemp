@@ -24,7 +24,7 @@ public class Achievement_the_host_Tests {
         assertEquals("The Host", row.name());
         assertEquals("Your character is eaten by a Vine Snake.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -46,11 +46,25 @@ var GempSwccgDeckBuildingUI = Class.extend({
     
     autoZoom: null,
     cardInfoDialog: null,
+    cardDetails: null,
 
     // work#221: set when the page is the join screen's deck editor (deckBuild.html?joinFix=1&deckName=..&format=..)
     _joinFix: null,
     _joinFixState: null,
 
+    // The deck opened from the wiki (deckBuild.html?wikideck=<file name>) until it is saved or replaced: {name, title}
+    _wikiDeck: null,
+    _unsavedChanges: false,
+    // Undo and redo of the deck being worked on; the join editor has its own (deckDraftHistory.js)
+    history: null,
+    _restoredFromStash: false,
+    // The Maybe pile, notes, earlier versions and compare (deckExtras.js); none in the join editor
+    extras: null,
+    // "Find in this deck", and the search on top of "My decks" (deckSearch.js); none in the join editor
+    findInDeck: null,
+    myDeckSearch: null,
+    // The Defensive Shields that were legal on a day (deckShields.js); none in the join editor
+    dayShields: null,
 
     init:function () {
         var that = this;
@@ -58,7 +72,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (typeof Card !== "undefined" && Card.applyFoilPresentation)
             Card.applyFoilPresentation();
 
-        this.comm = new GempSwccgCommunication(GEMP_SERVER, that.processError);
+        this.comm = new GempSwccgCommunication(GEMP_SERVER, function (xhr, ajaxOptions, thrownError) {
+            that.processError(xhr, ajaxOptions, thrownError);
+        });
         this.installSessionRestoreHook();
 
         this.collectionType = "default";
@@ -68,9 +84,14 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this._deepLinkCollection = deepLinkParams.collection || null;
         this._deepLinkProduct = deepLinkParams.product || null;
         this._collectionFetchGen = 0;
-        this._joinFix = (deepLinkParams.joinFix === "1" && deepLinkParams.deckName) ? deepLinkParams : null;
+        this._joinFix = (deepLinkParams.joinFix === "1" && (deepLinkParams.deckName || deepLinkParams.newDeck === "1")) ? deepLinkParams : null;
+        this._wikiDeckLink = this._joinFix == null && deepLinkParams.wikideck != null ? deepLinkParams.wikideck : null;
+        // The same for a deck from the page decks.html: deckBuild.html?finddeck=<id>
+        this._foundDeckLink = this._joinFix == null && this._wikiDeckLink == null && deepLinkParams.finddeck ? deepLinkParams.finddeck : null;
+        // Someone who follows a wiki link without being signed in goes to the sign-in page, and comes back to this deck.
+        window.swccgAskToSignIn = this._wikiDeckLink != null || this._foundDeckLink != null;
 
-        var deferInitialCollection = !!this._deepLinkCollection;
+        var deferInitialCollection = !!this._deepLinkCollection || (!!window.DeckStartFormat && this._joinFix == null);
 
         this.cardFilter = new CardFilter($("#collectionDiv"), $("#collectionDiv"),
                 function (filter, start, count, callback) {
@@ -78,10 +99,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that._collectionFetchGen += 1;
                     var fetchGen = that._collectionFetchGen;
                     var requestedType = that.collectionType;
+                    that.sayCards("Loading the cards…");
                     that.comm.getCollection(requestedType, filter, start, count, function (xml) {
                         if (fetchGen !== that._collectionFetchGen) {
                             return;
                         }
+                        var found = parseInt(xml.documentElement.getAttribute("count"), 10);
+                        that.sayCards(!found ? "No card fits these filters." : found === 1 ? "1 card." : found + " cards.");
                         that.updateOpenAllPacksButton(xml, requestedType);
                         callback(xml);
                     }, {
@@ -104,14 +128,28 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.finishCollection();
                 },
                 deferInitialCollection);
+        if (window.FormatPicker)
+            FormatPicker.attach($("#formatSelect"), this.comm);
+        this.setPicker = window.SetPicker ? new SetPicker(this.comm, function () { return that.collectionType === "default"; }, function () { that.layoutUI(true); }) : null;
+        // The format it opens on. A table's join screen has a format of its own, so nothing is chosen or kept there.
+        this.startFormat = window.DeckStartFormat && this._joinFix == null ? new DeckStartFormat(this.comm) : null;
+        if (this.startFormat == null && window.PickerSettings)
+            PickerSettings.of(this.comm).refresh();
         
+        // What is searched here, and what came of it. In the list of cards the same is said when there are none
+        this.cardsHeading = $("<h2></h2>");
+        this.cardsSaid = $("<span role='status'></span>");
+        this.cardsNone = $("<p id='cardsNone' aria-hidden='true'></p>");
+        this.cardsScope = $("<div id='cardsScope'></div>").append(this.cardsHeading, this.cardsSaid);
+        this.cardFilter.fullFilterDiv.prepend(this.cardsScope);
+
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
         this.deckDiv = $("#deckDiv");
 
         this.manageDecksDiv = $("<div id='manageDecks'></div>");
 
-        var collectionSelect = $("<select id='collectionSelect'></select>");
+        var collectionSelect = $("<select id='collectionSelect' aria-label='Cards to choose from'></select>");
         collectionSelect.append("<option value='default'>All cards</option>");
         collectionSelect.append("<option value='permanent'>My cards</option>");
         this.manageDecksDiv.append(collectionSelect);
@@ -128,6 +166,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var saveDeckBut = $("<button title='Save deck'><span class='ui-icon ui-icon-disk'></span></button>").button();
         this.manageDecksDiv.append(saveDeckBut);
 
+        if (this._joinFix == null) {
+            this.history = new DeckDraftHistory({deck: [], outside: []});
+            this.undoBut = $("<button type='button' title='Undo'><span class='ui-icon ui-icon-arrowreturnthick-1-w'></span></button>").button();
+            this.redoBut = $("<button type='button' title='Redo'><span class='ui-icon ui-icon-arrowreturnthick-1-e'></span></button>").button();
+            this.undoBut.click(function () { that.showDraft(that.history.undo()); });
+            this.redoBut.click(function () { that.showDraft(that.history.redo()); });
+            this.manageDecksDiv.append(this.undoBut, this.redoBut);
+            this.showHistory();
+        }
+
         var renameDeckBut = $("<button title='Rename deck'><span class='ui-icon ui-icon-tag'></span></button>").button();
         this.manageDecksDiv.append(renameDeckBut);
 
@@ -143,6 +191,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var importDeckBut = $("<button title='Import Deck'><span class='ui-icon ui-icon-script'></span></button>").button();
         this.manageDecksDiv.append(importDeckBut);
 
+        var exportDeckBut = $("<button title='Export deck'><span class='ui-icon ui-icon-arrowthickstop-1-s'></span></button>").button();
+        this.manageDecksDiv.append(exportDeckBut);
+        this.exportDeckBut = exportDeckBut;
+
         var validateDeckBut = $("<button title='Validate Deck'><span class='ui-icon ui-icon-check'></span></button>").button();
         this.manageDecksDiv.append(validateDeckBut);
         
@@ -154,6 +206,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var addDarkShieldsBut = $("<button title='Add Dark Shields'><span class='ui-icon ui-icon-circlesmall-plus'></span></button>").button();
         this.manageDecksDiv.append(addDarkShieldsBut);
 
+        if (this._joinFix == null)
+            this.extras = new DeckExtras(this);
+        if (this._joinFix == null) {
+            this.dayShields = new DeckShields(this);
+            this.findInDeck = new FindInDeck(this);
+        }
+
         if(this.autoZoom.autoZoomToggle != null) {
             this.autoZoom.autoZoomToggle.appendTo(this.manageDecksDiv);
         }
@@ -163,6 +222,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.manageDecksDiv.append(browseInputDeckInput);
         this.manageDecksDiv.append("<span id='editingDeck'>New deck</span>");
         this.deckDiv.append(this.manageDecksDiv);
+        if (this.findInDeck != null)
+            this.deckDiv.append(this.findInDeck.bar);
 
         if (this._joinFix != null) {
             // The join editor edits one deck and saves only through its own Save changes / Save as new deck buttons.
@@ -174,26 +235,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         newDeckBut.click(
                 function () {
+                    if (!that.okToReplaceDeck())
+                        return;
                     that.deckName = null;
                     that.sampleDeck = false;
-                    $("#editingDeck").text("New deck");
+                    that.forgetWikiDeck();
                     that.clearDeck();
+                    that.startHistory();
+                    that.deckModified(false);
                 });
 
         saveDeckBut.click(
                 function () {
                     if (that.deckName == null || that.sampleDeck) {
-                        var newDeckName = prompt("Enter the name of the deck", "");
+                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name, that._wikiDeck.title)
+                            : that.sampleDeck && that.deckName != null ? that.deckName.slice(0, 40) : "");
                         if (newDeckName == null)
                             return;
                         if (newDeckName.length < 3 || newDeckName.length > 40)
                             alert("Deck name has to have at least 3 characters and at most 40 characters.");
-                        else {
-                            that.deckName = newDeckName;
-                            that.sampleDeck = false;
-                            $("#editingDeck").text(newDeckName);
-                            that.saveDeck(true);
-                        }
+                        else
+                            that.saveDeckAs(newDeckName, false);
                     } else {
                         that.saveDeck(false);
                     }
@@ -211,32 +273,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     if (newDeckName.length < 3 || newDeckName.length > 40) {
                         alert("Deck name has to have at least 3 characters and at most 40 characters.");
                     }
-                    else if (that.sampleDeck) {
-                        that.deckName = newDeckName;
-                        that.sampleDeck = false;
-                        $("#editingDeck").text(newDeckName);
-                        that.saveDeck(true);
-                    }
-                    else {
-                        var oldDeckName = that.deckName;
-                        that.deckName = newDeckName;
-                        $("#editingDeck").text(newDeckName);
-                        that.comm.renameDeck(oldDeckName, newDeckName,
-                                function () {
-                                    if (confirm("Do you wish to save this deck?"))
-                                        that.saveDeck(false);
-                                }, {
-                            "404":function () {
-                                alert("Couldn't find the deck to rename on the server.");
-                            }
-                        });
-                    }
+                    else if (that.sampleDeck)
+                        that.saveDeckAs(newDeckName, false);
+                    else if (newDeckName != that.deckName)
+                        that.renameDeckTo(newDeckName);
                 });
 
         copyDeckBut.click(
                 function () {
                     that.deckName = null;
                     that.sampleDeck = false;
+                    that.forgetWikiDeck();
                     $("#editingDeck").text("New deck");
                 });
 
@@ -252,7 +299,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         importDeckBut.click(
                 function () {
-                    that.importDeck();
+                    if (that.okToReplaceDeck())
+                        that.importDeck();
+                });
+
+        exportDeckBut.click(
+                function () {
+                    that.exportOpenDeck();
                 });
 
         validateDeckBut.click(
@@ -281,6 +334,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.collectionType = that.getCollectionType();
                     if (that.collectionType === "default" || that.collectionType === "permanent")
                         that.setOpenAllPacksVisible(false);
+                    that.nameCardsScope();
                     that.cardFilter.getCollection();
                 });
 
@@ -289,9 +343,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return true;
         });
         this.normalCollectionGroup.maxCardHeight = 200;
-        this.collectionDiv.append(this.normalCollectionDiv);
+        this.collectionDiv.append(this.normalCollectionDiv.append(this.cardsNone));
+        this.nameCardsScope();
 
-        this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck</div>");
+        this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck <span class='card-details-hint'></span></div>");
+        $(".card-details-hint", this.drawDeckLabelDiv).text(onTouchDevice() ? "(hold a card for its details)" : "(right-click a card for its details)");
         this.drawDeckDiv = $("<div id=\"cards-in-deck\"></div>");
         this.drawDeckDiv.click(
                 function () {
@@ -324,6 +380,12 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.deckDiv.append(this.outsideDeckDiv);
 
         this.selectionFunc = this.addCardToDeckAndLayout;
+        if (this.extras != null)
+            this.extras.place();
+
+        // The list view, the numbers and the test hand (deckWorkbench.js); the join screen's editor goes without on a computer
+        if (this._joinFix == null || window.deckPhone || window.deckTablet)
+            this.workbench = new DeckWorkbench(this);
 
         $("body").click(
                 function (event) {
@@ -376,36 +438,311 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        this.cardDetails = new CardDetailsPanel(this.cardInfoDialog, {
+            load:function (blueprintId, callback, failed) {
+                that.comm.getCardDetails(blueprintId, that.getDeckFormatCode(), callback, {
+                    "0":failed, "400":failed, "404":failed, "500":failed, "502":failed, "503":failed, "504":failed
+                });
+            },
+            // A league's cards come from its own list: only All cards and My cards can add any version
+            canAdd:function () {
+                return that.collectionType === "default" || that.collectionType === "permanent";
+            },
+            addLabel:function () {
+                if (that.extras != null && that.extras.chosen())
+                    return "Add to the Maybe pile";
+                return that.selectionFunc === that.addCardToOutsideDeckAndLayout ? "Add outside of deck" : "Add to deck";
+            },
+            add:function (card) {
+                that.addShownCard(card);
+            },
+            other:function (card) {
+                return that.extras == null ? null : [that.extras.action(card), {text: "My decks with this card", said: "", run: function () {
+                    that.cardInfoDialog.close();
+                    that.loadDeckList(card);
+                    return true;
+                }}];
+            },
+            feedback:function () {
+                return {signedIn: true};
+            }
+        });
+        CardAccess.install($("body"), function (cardElem) {
+            that.showCardDetails(cardElem.data("card"));
+        });
 
         // #1713: put a stashed deck back before the collection fetch counts copies.
         this.takeSessionRestore();
 
         // Product-only deep-link: apply now. Collection deep-link: defer product+collection
         // until getCollectionTypes → applyDeepLinkCollection (avoids default-fetch race).
-        if (!this._deepLinkCollection) {
+        var firstCards = function () {
+            if (!that._deepLinkCollection)
+                that.cardFilter.getCollection();
+        };
+        if (!this._deepLinkCollection)
             this.applyDeckBuildDeepLinkProduct();
-            this.cardFilter.getCollection();
-        }
+        if (this.startFormat != null)
+            this.startFormat.open(firstCards);
+        else
+            firstCards();
 
         this.getCollectionTypes(false);
 
         this.checkDeckStatsDirty();
-        this.startSessionKeepalive();
 
         if (this._joinFix != null)
             this.initJoinFix(this._joinFix);
+        else if (this._wikiDeckLink != null)
+            this.openWikiDeckLink(this._wikiDeckLink);
+        else if (this._foundDeckLink != null)
+            this.openFoundDeckLink(this._foundDeckLink);
+    },
+
+    /** The page was opened from a wiki deck page. A deck put back after a silent sign-in is this same deck, with edits. */
+    openWikiDeckLink:function (fileName) {
+        if (this._restoredFromStash) {
+            if (this.deckName == null && SwccgWikiDeck.isValidName(fileName)) {
+                this._wikiDeck = {name: fileName, title: SwccgWikiDeck.title(fileName)};
+                this.deckModified(true);
+            }
+            return;
+        }
+        this.openWikiDeck(fileName);
+    },
+
+    openFoundDeckLink:function (id) {
+        var that = this;
+        // A deck put back after signing in again is this same deck, with edits
+        if (this._restoredFromStash) {
+            if (this.deckName == null)
+                this.deckModified(true);
+            return;
+        }
+        var failed = function (text) {
+            return function () { that.showWikiDeckNotice([text]); };
+        };
+        var later = failed("The deck could not be loaded. Reload the page to try again.");
+        this.comm.getFoundDeck(id, function (xml) {
+            that.showFoundDeck(xml, xml.documentElement.getAttribute("name"));
+        }, {
+            "404": failed("This deck is not there any more. Look for it again with \"Find a deck\"."), "0": later, "500": later, "502": later, "503": later, "504": later,
+            "401": function () { that.showSignInNotice(); }
+        });
+    },
+
+    /** A deck that was found, as an unsaved one. The answer says whether it was opened: the player may want to keep the deck here. */
+    showFoundDeck:function (xml, name) {
+        return this.showWikiDeck(name + ".txt", xml, "not saved");
+    },
+
+    /** Find a deck, in a window. */
+    openDeckFinder:function (likeThis) {
+        var that = this;
+        $(".ui-dialog-content:visible").dialog("close");
+        if (this.finderDialog == null) {
+            this.finderDialog = $("<div id='deckFinderDialog'></div>").dialog({title:"Find a deck", autoOpen:false, closeOnEscape:true, resizable:true, modal:true});
+            this.finder = new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
+                mine: true,
+                intro: "Searches the public decks and your own.",
+                own: function () { return that.getDeckContents(); },
+                buttons: function (deck) {
+                    return deck.listed ? [] : [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
+                        if (deck.kind !== "mine") {
+                            if (that.showFoundDeck(deck.xml, deck.name))
+                                that.finderDialog.dialog("close");
+                        } else if (that.okToReplaceDeck())
+                            that.comm.getDeck(deck.name, function (xml) {
+                                that.setupDeck(xml, deck.name, false);
+                                that.finderDialog.dialog("close");
+                            }, null, true);
+                    }}, {text: "Compare with the deck here", run: function () {
+                        that.finderDialog.dialog("close");
+                        that.extras.compareWith(deck.xml, deck.name);
+                    }}];
+                }
+            });
+        }
+        this.finderDialog.dialog("option", {width:Math.min(900, $(window).width() - 20), height:Math.min(720, $(window).height() - 20)});
+        this.finderDialog.dialog("open");
+        if (likeThis)
+            this.finder.likeMine();
+    },
+
+    /** Shows a deck file from the wiki as an unsaved deck. The saved decks are not touched. */
+    openWikiDeck:function (fileName) {
+        var that = this;
+        if (!SwccgWikiDeck.isValidName(fileName)) {
+            this.showWikiDeckNotice([SwccgWikiDeck.problem(400)]);
+            return;
+        }
+        var failed = function (status) {
+            return function () { that.showWikiDeckNotice([SwccgWikiDeck.problem(status)]); };
+        };
+        this.comm.getWikiDeck(fileName, function (xml) {
+            that.showWikiDeck(fileName, xml);
+        }, {
+            "0": failed(0), "400": failed(400), "404": failed(404), "422": failed(422),
+            "500": failed(500), "502": failed(502), "503": failed(503), "504": failed(504),
+            "401": function () { that.showSignInNotice(); }
+        });
+    },
+
+    /** from: what stands behind the deck's name; false when the player keeps the deck that is here */
+    showWikiDeck:function (fileName, xml, from) {
+        var root = xml != null ? xml.documentElement : null;
+        if (root == null || root.tagName !== "deck") {
+            this.showWikiDeckNotice([SwccgWikiDeck.problem(422)]);
+            return false;
+        }
+        var title = root.getAttribute("name") || SwccgWikiDeck.title(fileName);
+        if (this._unsavedChanges && !confirm("The deck you're working on has unsaved changes. Replace it with \"" + title + "\" and lose them?"))
+            return false;
+        this._wikiDeck = {name: fileName, title: title, from: from || "from the wiki, not saved"};
+        this.setupDeck(xml, null, false);
+        var standIns = [], i;
+        var leftOut = function (tag) {
+            return $.map($.makeArray(root.getElementsByTagName(tag)), function (card) {
+                return {title: card.getAttribute("title"), count: parseInt(card.getAttribute("count"), 10) || 1};
+            });
+        };
+        var standInCards = root.getElementsByTagName("standIn");
+        for (i = 0; i < standInCards.length; i++)
+            standIns.push({title: standInCards[i].getAttribute("title"), played: standInCards[i].getAttribute("played")});
+        this.showWikiDeckNotice(SwccgWikiDeck.lines({
+            title: this._wikiDeck.title,
+            missing: leftOut("missingCard"),
+            unread: leftOut("unreadCard"),
+            otherSide: leftOut("otherSideCard"),
+            standIns: standIns,
+            newerTexts: $.map($.makeArray(root.getElementsByTagName("newerText")), function (card) { return card.getAttribute("title"); }),
+            outside: root.getElementsByTagName("cardOutsideDeck").length
+        }));
+        this.dayShields.offer(this.wikiDeckNotice, root);
+        this.layoutUI(true);
+        return true;
+    },
+
+    /** False when the deck being worked on has unsaved changes and the player wants to keep it. */
+    okToReplaceDeck:function () {
+        return !this._unsavedChanges || confirm("The deck you're working on has unsaved changes. Continue and lose them?");
+    },
+
+    /** The new name shows once the server has it. Another deck that already has the name is left alone. */
+    renameDeckTo:function (newDeckName) {
+        var that = this;
+        this.comm.renameDeck(this.deckName, newDeckName, function () {
+            if (that.startFormat != null)
+                that.startFormat.renamed(that.deckName, newDeckName);
+            that.deckName = newDeckName;
+            that.extras.renamed(newDeckName);
+            that.deckModified(!!that._unsavedChanges);
+            if (that._unsavedChanges && confirm("Do you wish to save the changes to this deck?"))
+                that.saveDeck(false);
+        }, {
+            "404":function () {
+                alert("Couldn't find the deck to rename on the server.");
+            },
+            "409":function () {
+                alert("You already have a deck of this name. Choose another name.");
+            }
+        });
+    },
+
+    /** Saves the deck under a new name. A deck the player already has under that name is replaced only after asking. */
+    saveDeckAs:function (deckName, overwrite) {
+        var that = this;
+        var deckContents = this.getDeckContents(), draft = DeckDraftHistory.contentsOf(this.snapshotDeck()), now = this.extras.now();
+        var history = this.history;
+        if (deckContents == null) {
+            alert("Deck has no cards");
+            return;
+        }
+        this.comm.saveDeck(deckName, deckContents, function (xml) {
+            var all = true;
+            // Another deck was opened since: its name stays
+            if (history === that.history) {
+                that.deckName = deckName;
+                that.sampleDeck = false;
+                that.forgetWikiDeck();
+                all = that.deckSaved(draft, deckName, now, xml);
+            }
+            that.sayDeckSaved(all);
+        }, {
+            "400":function () {
+                alert("Invalid deck format.");
+            },
+            "409":function () {
+                if (confirm("You already have a deck of this name. Do you want to overwrite it?"))
+                    that.saveDeckAs(deckName, true);
+            }
+        }, this.collectionType, $.extend({createOnly: !overwrite}, this.extras.toSend(deckName, overwrite)));
+    },
+
+    /**
+     * This draft is on the server now. Changes made since it was sent stay unsaved.
+     * @return false when the server could not store its Maybe pile and notes
+     */
+    deckSaved:function (draft, deckName, now, xml) {
+        var all = this.extras.saved(deckName, now, xml);
+        this.history.markSaved(draft);
+        this.deckModified(this.history.isDirty() || this.extras.notesChanged());
+        this.hideWikiDeckNotice();
+        if (this.startFormat != null)
+            this.startFormat.deckSaved(deckName);
+        return all;
+    },
+
+    sayDeckSaved:function (all) {
+        alert(all ? "Deck was saved" : "Deck was saved, but not its Maybe pile and notes. Keep a copy of the notes, and try again later.");
+    },
+
+    forgetWikiDeck:function () {
+        this._wikiDeck = null;
+        this.hideWikiDeckNotice();
+    },
+
+    /** A short notice between the buttons and the deck. The lines are plain text. */
+    showWikiDeckNotice:function (lines) {
+        var that = this;
+        this.hideWikiDeckNotice();
+        var close = $("<button type='button' class='wikiDeckNoticeClose' aria-label='Close'>&times;</button>").click(function () {
+            that.hideWikiDeckNotice();
+            return false;
+        });
+        this.wikiDeckNotice = $("<div id='wikiDeckNotice' role='status'></div>").append(close);
+        for (var i = 0; i < lines.length; i++)
+            this.wikiDeckNotice.append($("<p></p>").text(lines[i]));
+        this.deckDiv.append(this.wikiDeckNotice);
+        this.layoutUI(true);
+        return this.wikiDeckNotice;
+    },
+
+    hideWikiDeckNotice:function () {
+        if (this.wikiDeckNotice == null)
+            return;
+        this.wikiDeckNotice.remove();
+        this.wikiDeckNotice = null;
+        this.layoutUI(true);
+    },
+
+    showSignInNotice:function () {
+        var link = $("<a>Sign in</a>").attr("href", SwccgWikiDeck.signInHref(GEMP_UI_ROOT, window.location.search));
+        this.showWikiDeckNotice([]).append($("<p></p>").append(link).append(document.createTextNode(" to open this deck in GEMP. You'll come straight back to it.")));
+        this.layoutUI(true);
     },
 
     /*
      * work#221: the deck editor opened from a failed join (in a frame over the hall's join screen). It edits the
      * player's saved deck with the Deckbuilder's own search, filter and card editing, keeps undo/redo of unsaved edits,
      * shows legality for the table's format, and saves as changes (checked against the revision it opened) or as a new
-     * deck. The hall is told through postMessage: {type:"gemp-join-fix", action:"saved"|"cancel", deckName}.
+     * deck. With newDeck=1 it starts empty, for a player who has no deck for the table: a deck is built or imported, and
+     * saved under a new name. The hall is told through postMessage: {type:"gemp-join-fix", action:"saved"|"cancel", deckName}.
      */
     initJoinFix:function (params) {
         var that = this;
         var fix = {
-            deckName: params.deckName,
+            deckName: params.deckName || null,
             format: params.format || "",
             formatName: params.formatName || "",
             revision: null,
@@ -426,13 +763,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
         fix.reasonDiv = $("<div id='joinFixReason' class='deckstats-format-invalid'></div>");
         if (params.reason)
             fix.reasonDiv.text("Join failed: " + params.reason);
+        else if (params.problem)
+            fix.reasonDiv.text(params.problem);
         fix.legalityDiv = $("<div id='joinFixLegality'></div>");
         fix.statusDiv = $("<div id='joinFixStatus'></div>");
-        var hint = $("<div style='opacity:0.8'></div>").text(
+        var hint = $("<div class='joinFixHint' style='opacity:0.8'></div>").text(
             "Click a card in the collection to add it; click a deck card to remove it; Alt+click a deck card to move it between the deck and outside of deck. Saving does not need the deck to be legal for this table.");
         bar.append(buttons, fix.reasonDiv, fix.legalityDiv, fix.statusDiv, hint);
         this.manageDecksDiv.append(bar);
         this.manageDecksDiv.css({overflow:"auto"});
+        if (fix.deckName == null) {
+            fix.saveBut.hide();
+            fix.saveAsBut.button("option", "label", "Save deck");
+            var importBut = $("<button type='button'>Import a deck file</button>").button().insertBefore(fix.cancelBut);
+            importBut.click(function () {
+                if (!fix.history.isDirty() || confirm("Replace the cards you have here with the deck from a file?"))
+                    that.importDeck();
+            });
+            fix.cancelBut.button("option", "label", "Back");
+            $("<div class='joinFixNew'></div>").text("New deck for " + (fix.formatName || "this table") + ". Your table settings are kept while you are here.").insertAfter(buttons);
+            hint.text("Click a card in the collection to add it; click a deck card to remove it. Undo takes back an import too.");
+        }
 
         fix.undoBut.click(function () { that.joinFixRestore(fix.history.undo()); });
         fix.redoBut.click(function () { that.joinFixRestore(fix.history.redo()); });
@@ -444,6 +795,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
             that.joinFixNotify("cancel", fix.deckName);
         });
 
+        if (fix.deckName == null) {
+            // what was on the page before the browser signed in again is already back
+            fix.history.reset({deck: [], outside: []});
+            if (this._sessionRestore) {
+                fix.history.record(this.snapshotDeck());
+                this._sessionRestore = null;
+            }
+            fix.loaded = true;
+            this.joinFixRefresh();
+            return;
+        }
         this.comm.getDeck(fix.deckName, function (xml) {
             var root = xml.documentElement;
             var serverCards = root == null ? [] : root.getElementsByTagName("card");
@@ -490,7 +852,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 blueprintId: nodes[i].getAttribute("blueprintId"),
                 testingText: nodes[i].getAttribute("testingText"),
                 backSideTestingText: nodes[i].getAttribute("backSideTestingText"),
-                horizontal: nodes[i].getAttribute("horizontal")
+                horizontal: nodes[i].getAttribute("horizontal"),
+                title: nodes[i].getAttribute("title")
             });
         }
         return cards;
@@ -504,8 +867,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
     installSessionRestoreHook:function () {
         var that = this;
         window.swccgDeckBuilderBeforeSessionRestore = function () {
+            that._leavingToSignIn = true;
             that.stashSessionRestore();
         };
+        // Leaving with unsaved changes: the browser asks first. Not when the page reloads by itself to sign in again.
+        window.addEventListener("beforeunload", function (event) {
+            if (!that._unsavedChanges || that._leavingToSignIn || that._joinFix != null)
+                return;
+            event.preventDefault();
+            event.returnValue = "";
+        });
     },
 
     stashSessionRestore:function () {
@@ -515,7 +886,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var payload = SwccgDeckSessionRestore.payload(this.snapshotDeck(), {
                 deckName: this.deckName,
                 sampleDeck: this.sampleDeck,
-                path: window.location.pathname + window.location.search
+                path: window.location.pathname + window.location.search,
+                notes: this.extras != null ? this.extras.notes : null
             }, Date.now());
             if (payload == null)
                 window.sessionStorage.removeItem(SwccgDeckSessionRestore.KEY);
@@ -539,6 +911,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (payload == null)
             return;
         this.applySessionRestore(payload);
+        if (this.workbench != null && this.workbench.wasSaved())
+            this.deckModified(false);
+        this._restoredFromStash = true;
         if (this._joinFix != null)
             this._sessionRestore = payload;
     },
@@ -556,52 +931,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var outside = payload.outside[i];
             this.addCardToContainer(outside.blueprintId, outside.testingText, outside.backSideTestingText, outside.horizontal, "outsideDeck", this.outsideDeckDiv, false).addClass("cardOutsideDeck");
         }
+        if (this.extras != null)
+            this.extras.restore(payload.maybe, payload.notes);
         this.layoutUI(false);
         this.deckDirty = true;
+        this.startHistory();
+        if (this.history != null)
+            this.history.forgetSaved();
         this.deckModified(true);
     },
 
-    /**
-     * Play drops a session after 10 minutes without a request. Editing a deck does not
-     * always reach the server, so touch the session on a shorter timer. A 401 still uses
-     * the silent sign-in (and the stash). Any other failure stays on the page. A 401 that
-     * does not navigate does not keep trying from this timer.
-     */
-    startSessionKeepalive:function () {
-        var that = this;
-        var gap = 4 * 60 * 1000;
-        this._lastSessionTouch = Date.now();
-        this._keepaliveGaveUp = false;
-        var touch = function () {
-            if (that._keepaliveGaveUp)
-                return;
-            that._lastSessionTouch = Date.now();
-            $.ajax({
-                type:"GET",
-                url:that.comm.url + "/collection",
-                cache:false,
-                data:{participantId:getUrlParam("participantId")},
-                success:function () {
-                },
-                error:function (xhr) {
-                    if (("" + xhr.status) !== "401" || that._keepaliveGaveUp)
-                        return;
-                    if (!swccgSilentSignIn())
-                        that._keepaliveGaveUp = true;
-                }
-            });
-        };
-        this._sessionKeepalive = setInterval(touch, gap);
-        document.addEventListener("visibilitychange", function () {
-            if (document.visibilityState !== "visible")
-                return;
-            if (Date.now() - that._lastSessionTouch < 60 * 1000)
-                return;
-            touch();
-        });
-    },
-
-    /** The deck as shown: cards in the deck and outside of it, in display order. */
+    /** The deck as shown: cards in the deck, outside of it and in its Maybe pile, in display order. */
     snapshotDeck:function () {
         var collect = function (container) {
             var cards = [];
@@ -609,11 +949,71 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 var data = $(this).data("card");
                 cards.push({blueprintId: data.blueprintId, testingText: data.testingText,
                     backSideTestingText: data.backSideTestingText,
-                    horizontal: data.blueprintHorizontal != null ? data.blueprintHorizontal : data.horizontal});
+                    horizontal: data.blueprintHorizontal != null ? data.blueprintHorizontal : data.horizontal, title: data.cardTitle});
             });
             return cards;
         };
-        return {deck: collect(this.drawDeckDiv), outside: collect(this.outsideDeckDiv)};
+        return {deck: collect(this.drawDeckDiv), outside: collect(this.outsideDeckDiv), maybe: this.extras != null ? collect(this.extras.pile) : []};
+    },
+
+    /** Puts the cards of a draft in the place of those on the page. */
+    placeCards:function (state) {
+        this.removeCards();
+        for (var i = 0; i < state.deck.length; i++)
+            this.addCardToDeck(state.deck[i].blueprintId, state.deck[i].testingText, state.deck[i].backSideTestingText, state.deck[i].horizontal, state.deck[i].title);
+        for (var j = 0; j < state.outside.length; j++)
+            this.addCardToContainer(state.outside[j].blueprintId, state.outside[j].testingText, state.outside[j].backSideTestingText, state.outside[j].horizontal, "outsideDeck", this.outsideDeckDiv, false, state.outside[j].title).addClass("cardOutsideDeck");
+        if (this.extras != null) {
+            for (var k = 0; k < state.maybe.length; k++)
+                this.extras.add(state.maybe[k].blueprintId, state.maybe[k].testingText, state.maybe[k].backSideTestingText, state.maybe[k].horizontal, state.maybe[k].title);
+            this.extras.tell();
+            this.layoutUI(true);
+        }
+        this.layoutDeck();
+        this.deckDirty = true;
+    },
+
+    /** Another deck is on the page: undo ends here. */
+    startHistory:function () {
+        if (this.history != null)
+            this.history = new DeckDraftHistory(this.snapshotDeck());
+    },
+
+    /** After undo or redo: shows that draft. */
+    showDraft:function (state) {
+        if (state == null)
+            return;
+        // "is back on the page. ... Undo takes this back"
+        if (this.wikiDeckNotice != null && this.wikiDeckNotice.hasClass("versionBack"))
+            this.hideWikiDeckNotice();
+        this.placeCards(state);
+        this.countCopiesLeft();
+        this.deckModified(this.history.isDirty() || this.extras.notesChanged());
+    },
+
+    /** On the cards in the search results: how many are left when those in the deck are taken away. */
+    countCopiesLeft:function () {
+        var copies = {}, deck = this.snapshotDeck();
+        $.each(deck.deck.concat(deck.outside), function (i, card) { copies[card.blueprintId] = (copies[card.blueprintId] || 0) + 1; });
+        $(".cardInCollection", this.normalCollectionDiv).each(function () {
+            var card = $(this).data("card"), left = card.owned - (copies[card.blueprintId] || 0);
+            if (left !== parseInt(card.tokens["count"])) {
+                card.tokens = {count:left};
+                layoutTokens($(this));
+            }
+        });
+    },
+
+    /** Undo and redo can be pressed when there is something to undo or redo. */
+    showHistory:function () {
+        var had = document.activeElement;
+        this.undoBut.button(this.history.canUndo() ? "enable" : "disable");
+        this.redoBut.button(this.history.canRedo() ? "enable" : "disable");
+        // The keyboard does not stay on a button that can't be pressed any more
+        if (had === this.undoBut[0] && !this.history.canUndo())
+            this.redoBut.focus();
+        else if (had === this.redoBut[0] && !this.history.canRedo())
+            this.undoBut.focus();
     },
 
     joinFixRestore:function (state) {
@@ -621,15 +1021,12 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (state == null || fix == null)
             return;
         fix.restoring = true;
-        this.clearDeck();
-        for (var i = 0; i < state.deck.length; i++)
-            this.addCardToDeck(state.deck[i].blueprintId, state.deck[i].testingText, state.deck[i].backSideTestingText, state.deck[i].horizontal);
-        for (var j = 0; j < state.outside.length; j++)
-            this.addCardToContainer(state.outside[j].blueprintId, state.outside[j].testingText, state.outside[j].backSideTestingText, state.outside[j].horizontal, "outsideDeck", this.outsideDeckDiv, false).addClass("cardOutsideDeck");
-        this.layoutUI(false);
+        this.placeCards(state);
         this.cardFilter.getCollection();
         this.deckDirty = true;
         fix.restoring = false;
+        if (this.workbench != null)
+            this.workbench.changed();
         this.joinFixRefresh();
     },
 
@@ -641,7 +1038,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         fix.redoBut.button(fix.history.canRedo() ? "enable" : "disable");
         fix.saveBut.button(fix.loaded ? "enable" : "disable");
         fix.saveAsBut.button(fix.loaded ? "enable" : "disable");
-        $("#editingDeck").text(fix.deckName + (fix.history.isDirty() ? " - modified (unsaved)" : ""));
+        $("#editingDeck").text((fix.deckName || "New deck") + (fix.history.isDirty() ? " - modified (unsaved)" : ""));
     },
 
     /** Legality for the table's format, read from the Deckbuilder's own validation of the current draft. */
@@ -671,7 +1068,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return;
         var targetName = fix.deckName;
         if (asNew) {
-            targetName = prompt("Name for the new deck (the original \"" + fix.deckName + "\" stays unchanged)", fix.deckName + " (copy)");
+            targetName = fix.deckName == null ? prompt("Name of the deck", fix.importedName || "")
+                : prompt("Name for the new deck (the original \"" + fix.deckName + "\" stays unchanged)", fix.deckName + " (copy)");
             if (targetName == null)
                 return;
             var problem = DeckDraftHistory.deckNameProblem(targetName, fix.deckName);
@@ -733,7 +1131,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     parseDeckBuildQueryParams:function () {
-        // jQuery 1.6-safe query parse (no URLSearchParams)
         var params = {};
         var search = window.location.search;
         if (!search || search.length < 2) {
@@ -946,35 +1343,52 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }
     },
 
-    loadDeckList:function () {
+    /** card: from its details, to show the decks with it */
+    loadDeckList:function (card) {
         var that = this;
+        if (this.deckListDialog == null)
+            this.deckListDialog = $("<div id='myDecks'></div>").dialog({
+                title:"My decks",
+                autoOpen:false,
+                closeOnEscape:true,
+                resizable:true,
+                width:Math.min(480, $(window).width() - 20),
+                height:Math.min(560, $(window).height() - 20),
+                modal:true
+            });
+        // After a deck was deleted the search is still there
+        if (this.myDeckSearch == null || card || !this.deckListDialog.dialog("isOpen")) {
+            this.deckListDialog.empty();
+            this.myDeckSearch = new MyDeckSearch(this, this.deckListDialog);
+            this.deckListDialog.append(this.myDeckSearch.box);
+            this.addDeckFinders(this.deckListDialog);
+        }
+        var search = this.myDeckSearch;
+        search.set("loading");
+        if (card)
+            search.startWith(card);
+        this.deckListDialog.dialog("open");
+        var failed = function () { search.set("failed"); };
         this.comm.getDecks(function (xml) {
-            if (that.deckListDialog == null) {
-                that.deckListDialog = $("<div></div>")
-                        .dialog({
-                    title:"Your decks",
-                    autoOpen:false,
-                    closeOnEscape:true,
-                    resizable:true,
-                    width:400,
-                    height:400,
-                    modal:true
-                });
-            }
-            that.deckListDialog.html("");
-
+            if (search !== that.myDeckSearch)
+                return;
+            that.deckListDialog.find(".deckItem").remove();
             var root = xml.documentElement;
             if (root.tagName == "decks") {
-                var darkDecks = root.getElementsByTagName("darkDeck");
-                that.generateDeckRow(darkDecks, "[DARK] ", false);
-                var lightDecks = root.getElementsByTagName("lightDeck");
-                that.generateDeckRow(lightDecks, "[LIGHT] ", false);
-                var otherDecks = root.getElementsByTagName("otherDeck");
-                that.generateDeckRow(otherDecks, "[UNKNOWN] ", false);
+                that.generateDeckRow(root.getElementsByTagName("darkDeck"), "[DARK] ", false);
+                that.generateDeckRow(root.getElementsByTagName("lightDeck"), "[LIGHT] ", false);
+                that.generateDeckRow(root.getElementsByTagName("otherDeck"), "[UNKNOWN] ", false);
             }
+            search.set("ready");
+        }, {"0": failed, "401": failed, "500": failed, "502": failed, "503": failed, "504": failed});
+    },
 
-            that.deckListDialog.dialog("open");
-        });
+    /** The deck is there to see; a list that covers it on a phone, or that was only opened for a start, is in the way. */
+    closeDeckList:function (sampleDeck) {
+        if (sampleDeck)
+            this.libraryDeckListDialog.dialog("close");
+        else if ($("body").hasClass("deckPhone"))
+            this.deckListDialog.dialog("close");
     },
 
     loadLibraryDeckList:function () {
@@ -993,6 +1407,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
             }
             that.libraryDeckListDialog.html("");
+            that.addDeckSearch(that.libraryDeckListDialog);
 
             var root = xml.documentElement;
             if (root.tagName == "decks") {
@@ -1002,6 +1417,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 that.generateDeckRow(lightDecks, "[LIGHT] ", true);
                 var otherDecks = root.getElementsByTagName("otherDeck");
                 that.generateDeckRow(otherDecks, "[UNKNOWN] ", true);
+            }
+            // Those made for a first game come first, under a heading of their own
+            var rows = that.libraryDeckListDialog.find(".deckItem");
+            var first = rows.filter(function () { return /beginner/i.test($(this).attr("data-deck")); });
+            if (first.length > 0 && first.length < rows.length) {
+                var others = $("<h3 class='deckKind'>All other decks</h3>").insertBefore(rows.first());
+                $("<h3 class='deckKind'>For a first game</h3>").insertBefore(others).after(first);
             }
 
             that.libraryDeckListDialog.dialog("open");
@@ -1029,15 +1451,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         that.validateDeckDialog.dialog("open");
 
         var deckContents = this.getDeckContents();
-        console.log("deckContents: [",deckContents,"] (",typeof deckContents,")");
         if ((deckContents != null) && (deckContents != "|")) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
                         $("#validate-deck-dialog").html(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
                     $("#validate-deck-dialog").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
@@ -1045,10 +1462,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
             });
         } else {
             $("#validate-deck-dialog").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
 
 
@@ -1057,6 +1470,76 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     }, // validateDeck function
 
+
+    /** A field on top of the sample decks: only those whose name has the typed words stay. */
+    addDeckSearch:function (dialog) {
+        var that = this;
+        var field = $("<input type='text' class='deckSearch' id='sampleDeckWords' maxlength='60' autocomplete='off'>");
+        field.bind("input", function () {
+            var words = $.trim(field.val()).toLowerCase().split(/\s+/);
+            dialog.find(".deckItem").each(function () {
+                var text = $(this).text().toLowerCase();
+                $(this).toggle($.grep(words, function (word) { return text.indexOf(word) < 0; }).length === 0);
+            });
+            dialog.find(".deckKind").toggle($.trim(field.val()) === "");
+        });
+        dialog.append($("<h3>Search the sample decks</h3>"), $("<label for='sampleDeckWords'>Name or side</label>"), field);
+        this.addDeckFinders(dialog);
+    },
+
+    addDeckFinders:function (dialog) {
+        var that = this;
+        if (this._joinFix == null)
+            dialog.append($("<button type='button' class='deckFindMore'>Search public decks by card, event or player</button>").click(function () { that.openDeckFinder(); }),
+                $("<button type='button' class='deckFindMore'>Decks like the one you are building</button>").click(function () { that.openDeckFinder(true); }));
+    },
+
+    /** The tags of one of my decks, as chips, and the button that changes them where they stand. */
+    addDeckTags:function (deckElem, deckName, saved) {
+        var that = this;
+        var chips = $("<span class='deckTags'></span>");
+        var show = function (tags) {
+            saved = tags || "";
+            chips.empty();
+            $.each(saved ? saved.split(",") : [], function (i, tag) {
+                chips.append($("<span class='deckTag'></span>").text(tag)).append(" ");
+            });
+        };
+        show(saved);
+        var button = $("<button title='Tags'><span class='ui-icon ui-icon-tag'></span></button>").button();
+        button.click(function () {
+            if (deckElem.find(".deckTagEdit").length)
+                return;
+            var form = $("<form class='deckTagEdit'></form>");
+            var field = $("<input type='text' maxlength='200'>").val(saved.split(",").join(", ")).attr("aria-label", "Tags of " + deckName + ", separated by commas");
+            var note = $("<div class='deckTagNote' role='status'></div>").text("Separate tags with commas, for example: control, tournament");
+            var cancel = $("<button type='button'>Cancel</button>");
+            var close = function () {
+                form.remove();
+                button.focus();
+            };
+            form.append(field).append($("<button type='submit'>Save tags</button>")).append(" ").append(cancel).append(note);
+            cancel.click(close);
+            form.keydown(function (event) {
+                if (event.which === 27) {
+                    event.stopPropagation();
+                    close();
+                }
+            });
+            form.submit(function (event) {
+                event.preventDefault();
+                var failed = function () { note.text("The tags could not be saved. Try again."); };
+                that.comm.setDeckTags(deckName, field.val(), function (answer) {
+                    show(answer.tags);
+                    close();
+                }, {"0": failed, "400": failed, "401": failed, "404": failed, "500": failed});
+            });
+            deckElem.append(form);
+            field.focus();
+        });
+        deckElem.find(".ui-button").last().after(button);
+        deckElem.append(chips);
+    },
 
     generateDeckRow:function (decks, prefix, sampleDeck) {
         var that = this;
@@ -1078,7 +1561,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var exportDeckBut = $("<button title='Export deck'><span class='ui-icon ui-icon-arrowthickstop-1-s'></span></button>").button();
             var hiddenDeckDownloadLink = $('<a style="height: 0px; width: 0px; display: inline-block"></a>');
 
-            var deckElem = $("<div class='deckItem'></div>");
+            var deckElem = $("<div class='deckItem'></div>").attr({"data-deck": deckName, "data-words": prefix + deckName});
             deckElem.append(openDeckBut);
             deckElem.append(deckListBut);
             deckElem.append(exportDeckBut);
@@ -1086,7 +1569,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
             if (!sampleDeck) {
                 deckElem.append(deleteDeckBut);
             }
-            deckElem.append($("<div/>").text(prefix + deckName).html());
+            deckElem.append($("<button type='button' class='deckOpen'></button>").text(prefix + deckName).click((function (open) {
+                return function () { open.click(); };
+            })(openDeckBut)));
+            if (!sampleDeck)
+                this.addDeckTags(deckElem, deckName, deck.getAttribute("tags"));
 
             // Set up deck download button
             var deckLink = this.comm.getPrettyDeckLink(encodeURIComponent(deckName));
@@ -1103,17 +1590,21 @@ var GempSwccgDeckBuildingUI = Class.extend({
             openDeckBut.click(
                     (function (deckName) {
                         return function () {
+                            if (!that.okToReplaceDeck())
+                                return;
                             if (sampleDeck) {
                                 that.comm.getLibraryDeck(deckName,
                                         function (xml) {
                                             that.setupDeck(xml, deckName, sampleDeck);
+                                            that.closeDeckList(sampleDeck);
                                         });
                             }
                             else {
                                 that.comm.getDeck(deckName,
                                         function (xml) {
                                             that.setupDeck(xml, deckName, sampleDeck);
-                                        });
+                                            that.closeDeckList(sampleDeck);
+                                        }, null, true);
                             }
                         };
                     })(deckName));
@@ -1148,8 +1639,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
                                             function () {
                                                 if (that.deckName == deckName) {
                                                     that.deckName = null;
-                                                    $("#editingDeck").text("New deck");
                                                     that.clearDeck();
+                                                    that.startHistory();
+                                                    that.deckModified(false);
                                                 }
 
                                                 that.loadDeckList();
@@ -1168,6 +1660,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (tar.length == 1 && tar[0].tagName == "A")
             return true;
 
+        // The details are for reading and pressing; a click anywhere else closes them
+        if (this.cardInfoDialog.isOpen() && tar.closest(".card-info-detailed #cardEffects").length > 0)
+            return true;
+
         if (!this.successfulDrag && this.cardInfoDialog.isOpen()) {
             this.cardInfoDialog.mouseUp();
             event.stopPropagation();
@@ -1179,13 +1675,15 @@ var GempSwccgDeckBuildingUI = Class.extend({
             if (event.which >= 1) {
                 if (!this.successfulDrag) {
                     if (event.shiftKey || event.which > 1) {
-                        this.cardInfoDialog.showCard(selectedCardElem.data("card"));
+                        this.showCardDetails(selectedCardElem.data("card"));
                         return false;
                     } else if (selectedCardElem.hasClass("cardInCollection")) {
                         var cardData = selectedCardElem.data("card");
                         this.selectionFunc(cardData.blueprintId, cardData.testingText, cardData.backSideTestingText, cardData.horizontal, cardData.cardTitle);
-                        cardData.tokens = {count:(parseInt(cardData.tokens["count"]) - 1)};
-                        layoutTokens(selectedCardElem);
+                        if (this.extras == null || !this.extras.chosen()) {
+                            cardData.tokens = {count:(parseInt(cardData.tokens["count"]) - 1)};
+                            layoutTokens(selectedCardElem);
+                        }
                     } else if (selectedCardElem.hasClass("packInCollection")) {
                         if (confirm("Would you like to open this pack/box?")) {
                             this.comm.openPack(this.getCollectionType(), selectedCardElem.data("card").blueprintId, function () {
@@ -1246,6 +1744,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
                         selectionDialogResize();
                     } else if (this._joinFix != null && event.altKey && (selectedCardElem.hasClass("cardInDeck") || selectedCardElem.hasClass("cardOutsideDeck"))) {
                         this.moveCardBetweenZones(selectedCardElem);
+                    } else if (selectedCardElem.hasClass("cardInMaybe")) {
+                        this.extras.use(selectedCardElem);
                     } else if (selectedCardElem.hasClass("cardInDeck") || selectedCardElem.hasClass("cardOutsideDeck")) {
                         this.removeCardFromDeckOrOutsideDeck(selectedCardElem);
                     }
@@ -1255,6 +1755,33 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return false;
         }
         return true;
+    },
+
+    showCardDetails:function (card) {
+        if (card != null)
+            this.cardDetails.show(card);
+    },
+
+    /** The format the deck is built for: the table's in the join editor, otherwise the Format filter's; null for All. */
+    getDeckFormatCode:function () {
+        if (this._joinFixState != null && this._joinFixState.format)
+            return this._joinFixState.format;
+        var format = $("#formatSelect").val();
+        return format && format !== "all" ? format : null;
+    },
+
+    /** Adds the card shown in the details, as a click on it in the collection does. */
+    addShownCard:function (card) {
+        this.selectionFunc(card.blueprintId, card.testingText, card.backSideTestingText, card.blueprintHorizontal, card.cardTitle);
+        if (this.extras != null && this.extras.chosen())
+            return;
+        $(".cardInCollection", this.normalCollectionDiv).each(function () {
+            var cardData = $(this).data("card");
+            if (cardData.blueprintId === card.blueprintId) {
+                cardData.tokens = {count:(parseInt(cardData.tokens["count"]) - 1)};
+                layoutTokens($(this));
+            }
+        });
     },
 
     dragCardData:null,
@@ -1280,7 +1807,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     dragStopCardFunction:function (event) {
         if (this.dragCardData != null) {
             if (this.dragStartY - event.clientY >= 20) {
-                this.cardInfoDialog.showCard(this.dragCardData);
+                this.showCardDetails(this.dragCardData);
                 this.successfulDrag = true;
             }
             this.dragCardData = null;
@@ -1314,20 +1841,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
     saveDeck:function (reloadList) {
         var that = this;
 
-        var deckContents = this.getDeckContents();
+        var deckContents = this.getDeckContents(), draft = DeckDraftHistory.contentsOf(this.snapshotDeck()), now = this.extras.now(), deckName = this.deckName;
+        var history = this.history;
         if (deckContents == null)
             alert("Deck must contain 60 cards");
         else if(this.deckName.length > 45)
             alert("Deck name cannot be longer than 45 characters.");
         else 
             this.comm.saveDeck(this.deckName, deckContents, function (xml) {
-                that.deckModified(false);
-                alert("Deck was saved");
+                that.sayDeckSaved(history !== that.history || that.deckSaved(draft, deckName, now, xml));
             }, {
                 "400":function () {
                     alert("Invalid deck format.");
                 }
-            }, this.collectionType);
+            }, this.collectionType, this.extras.toSend(deckName, false));
     },
 
     addCardToContainer:function (blueprintId, testingText, backSideTestingText, horizontal, zone, container, tokens, title) {
@@ -1335,6 +1862,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         card.cardTitle = title;
         var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), tokens, card.isPack(), card.incomplete);
         cardDiv.data("card", card);
+        CardAccess.describe(cardDiv, card);
         container.append(cardDiv);
         return cardDiv;
     },
@@ -1357,12 +1885,22 @@ var GempSwccgDeckBuildingUI = Class.extend({
         that.deckModified(true);
     },
 
+    addCardToMaybeAndLayout:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
+        if (this.extras.add(blueprintId, testingText, backSideTestingText, horizontal, title))
+            this.extras.changed();
+        else
+            this.extras.full();
+    },
+
     // Charlie Code
     loadShields: function (side) {
-        $(".cardOutsideDeck").remove();
+        var outside = $(".cardOutsideDeck").length;
+        if (outside > 0 && !confirm("This replaces the " + outside + " card" + (outside == 1 ? "" : "s") + " outside the deck with all " + (side === "LIGHT" ? "Light" : "Dark") + " Defensive Shields. Continue?"))
+            return;
         var that = this;
         var shieldUrl = GEMP_SERVER + "/collection/default?participantId=null&filter=side%3A" + side + "+format%3Aall+cardType%3ADEFENSIVE_SHIELD+sort%3Aname%2Cset%2CcardType+product%3Acard&start=0&count=100&_=1726509590294"
         this.comm.loadShields(shieldUrl, function (xml) {
+              $(".cardOutsideDeck").remove();
               var $xml = $(xml);
               $xml.find('card').each(function() {
                   var cardDiv = that.addCardToContainer($(this).attr('blueprintId'), null, null, false, "outsideDeck", that.outsideDeckDiv, false, $(this).attr('title'));
@@ -1373,6 +1911,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 addMythrol.addClass("cardOutsideDeck");
               };
               that.outsideDeckGroup.layoutCards();
+              that.countCopiesLeft();
               that.deckDirty = true;
               that.deckModified(true);
           }, {
@@ -1388,10 +1927,33 @@ var GempSwccgDeckBuildingUI = Class.extend({
             // Every Deckbuilder edit ends here; each call is one undo step (work#221).
             if (value)
                 fix.history.record(this.snapshotDeck());
+            if (this.workbench != null)
+                this.workbench.changed();
             this.joinFixRefresh();
             return;
         }
+        if (this.dayShields != null)
+            this.dayShields.changed();
+        if (this.history != null) {
+            // One edit is one step. Back at the deck that was opened or saved last, nothing is unsaved.
+            if (value) {
+                this.history.record(this.snapshotDeck());
+                // Notes have the undo of their own field; here they only count as unsaved
+                value = this.history.isDirty() || this.extras.notesChanged();
+            } else {
+                this.history.markSaved();
+                this.extras.savedNotes = this.extras.notes;
+            }
+            this.showHistory();
+        }
+        this._unsavedChanges = value;
+        if (this.workbench != null)
+            this.workbench.changed();
+        if (this.findInDeck != null)
+            this.findInDeck.mark();
         var name = (this.deckName == null) ? "New deck" : this.deckName;
+        if (this.deckName == null && this._wikiDeck != null)
+            name = this._wikiDeck.title + " (" + (this._wikiDeck.from || "from the wiki, not saved") + ")";
         if (this.sampleDeck) {
             name = "[Sample Deck] " + name;
         }
@@ -1404,6 +1966,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     addCardToDeck:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
         var that = this;
+        blueprintId = Card.NormalizeBlueprintId(blueprintId);
         var added = false;
         $(".card.cardInDeck", this.drawDeckDiv).each(
                 function () {
@@ -1438,30 +2001,32 @@ var GempSwccgDeckBuildingUI = Class.extend({
     updateDeckStats:function () {
         var that = this;
         var deckContents = this.getDeckContents();
+        // Checking goes on whatever the server answers. An answer for an earlier state of the deck is dropped.
+        var request = this._statsRequest = (this._statsRequest || 0) + 1;
+        setTimeout(
+                function () {
+                    that.checkDeckStatsDirty();
+                }, that.checkDirtyInterval);
         if (deckContents != null) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
+                        if (request != that._statsRequest)
+                            return;
                         $("#deckStats").html(html);
                         that.joinFixShowLegality(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
-                    $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
+                    if (request == that._statsRequest)
+                        $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
                 }
             });
         } else {
             $("#deckStats").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
     },
 
-    removeCardFromDeckOrOutsideDeck:function (cardDiv) {
+    /** One copy of the card leaves the deck, or the cards outside of it. */
+    takeOut:function (cardDiv) {
         var cardData = cardDiv.data("card");
         if (cardData.attachedCards.length > 0) {
             cardData.attachedCards[0].remove();
@@ -1469,6 +2034,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
         } else {
             cardDiv.remove();
         }
+    },
+
+    removeCardFromDeckOrOutsideDeck:function (cardDiv) {
+        var cardData = cardDiv.data("card");
+        this.takeOut(cardDiv);
         var cardInCollectionElem = null;
         $(".card", this.normalCollectionDiv).each(
                 function () {
@@ -1487,7 +2057,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.deckModified(true);
     },
 
-    clearDeck:function () {
+    removeCards:function () {
         $(".cardInDeck").each(
                 function () {
                     var cardData = $(this).data("card");
@@ -1496,6 +2066,15 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
         $(".cardInDeck").remove();
         $(".cardOutsideDeck").remove();
+        $(".cardInMaybe").remove();
+    },
+
+    clearDeck:function () {
+        this.removeCards();
+        if (this.extras != null)
+            this.extras.clear();
+        if (this.workbench != null)
+            this.workbench.opened();
 
         this.layoutUI(false);
 
@@ -1508,6 +2087,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.clearDeck();
             this.deckName = deckName;
             this.sampleDeck = sampleDeck;
+            if (deckName != null)
+                this.forgetWikiDeck();
             if (sampleDeck) {
                 $("#editingDeck").text("[Sample Deck] " + deckName);
             }
@@ -1522,11 +2103,32 @@ var GempSwccgDeckBuildingUI = Class.extend({
             for (var i = 0; i < cardsOutsideDeck.length; i++)
                 this.addCardToContainer(cardsOutsideDeck[i].getAttribute("blueprintId"), cardsOutsideDeck[i].getAttribute("testingText"), cardsOutsideDeck[i].getAttribute("backSideTestingText"), cardsOutsideDeck[i].getAttribute("horizontal"), "outsideDeck", this.outsideDeckDiv, false, cardsOutsideDeck[i].getAttribute("title")).addClass("cardOutsideDeck");
 
+            if (this.extras != null) {
+                this.extras.read(root, sampleDeck ? null : deckName);
+                this.layoutUI(true);
+            }
             this.layoutUI(false);
 
-            this.cardFilter.getCollection();
+            // the format that goes with the deck; choosing it asks for its cards
+            if (this.startFormat == null || !this.startFormat.deck(sampleDeck ? null : deckName, root.getAttribute("format")))
+                this.cardFilter.getCollection();
+            this.startHistory();
         }
         this.deckModified(false);
+    },
+
+    sayCards:function (text) {
+        this.cardsText = text;
+        if (this.cardsSaid == null)
+            return;
+        this.cardsSaid.text(text);
+        this.cardsNone.text(text);
+    },
+
+    /** "Search all cards", "Search my cards", or the cards of a league. */
+    nameCardsScope:function () {
+        var type = this.getCollectionType();
+        this.cardsHeading.text(type === "default" || type == null ? "Search all cards" : type === "permanent" ? "Search my cards" : "Search the cards of " + $("#collectionSelect option:selected").text());
     },
 
     clearCollection:function () {
@@ -1554,21 +2156,24 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var card = new Card(blueprintId, testingText, backSideTestingText, horizontal, "card", "collection", "player");
             card.cardTitle = title;
             var countInDeck = 0;
-            $(".card", this.deckDiv).each(
+            $(".card", this.deckDiv).not(".cardInMaybe").each(
                     function () {
                         var tempCardData = $(this).data("card");
                         if (blueprintId == tempCardData.blueprintId)
                             countInDeck++;
                     });
+            card.owned = count;
             card.tokens = {"count":count - countInDeck};
             var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), true, false, card.incomplete);
             cardDiv.data("card", card);
             cardDiv.addClass("cardInCollection");
+            CardAccess.describe(cardDiv, card);
             this.normalCollectionDiv.append(cardDiv);
         }
     },
 
     finishCollection:function () {
+        this.cardsNone.toggle($(".card", this.normalCollectionDiv).length === 0);
         this.normalCollectionGroup.layoutCards();
     },
 
@@ -1581,26 +2186,55 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var collectionHeight = this.collectionDiv.height();
 
             var deckWidth = this.deckDiv.width();
+
+            this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:(this.workbench != null ? this.workbench.seenWidth(deckWidth) : deckWidth) - 2 * padding, height:manageHeight});
+            if (this.workbench != null)
+                manageHeight = this.workbench.toolbarHeight(manageHeight);
+
+            // The notice about a wiki deck takes its room from the deck below it
+            if (this.wikiDeckNotice != null) {
+                this.wikiDeckNotice.css({left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding});
+                manageHeight += this.wikiDeckNotice.outerHeight() + padding;
+            }
+
+            if (this.findInDeck != null) {
+                var seenWidth = this.workbench != null ? this.workbench.seenWidth(deckWidth) : deckWidth;
+                manageHeight += this.findInDeck.place(padding * 2, manageHeight + 2 * padding, seenWidth - 3 * padding);
+            }
+
+            if (this.workbench != null)
+                deckWidth -= this.workbench.sideWidth(deckWidth);
+
             var deckHeight = this.deckDiv.height() - (manageHeight + padding);
-
             var rowHeight = Math.floor((deckHeight - 6 * padding) / 10);
-
-            this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:deckWidth, height:manageHeight});
 
             this.drawDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + 10, width:deckWidth - 2 * padding - 10, height:10 });
             this.drawDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding, height:(5 * (deckHeight - 2 * padding - 50) / 6) - padding });
             this.deckGroup.setBounds(0, 0, deckWidth - padding, (5 * (deckHeight - 2 * padding - 50) / 6) - padding);
 
-            this.outsideDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding + 10, width:deckWidth - 2 * padding - 10, height:10 });
-            this.outsideDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding, width:deckWidth - 2 * padding, height:((deckHeight - 2 * padding - 50) / 6) - padding });
-            this.outsideDeckGroup.setBounds(0, 0, deckWidth - padding, ((deckHeight - 2 * padding - 50) / 6) - padding);
+            // The Maybe pile shares the row with the cards outside the deck, while there is one
+            var outsideWidth = deckWidth - 2 * padding;
+            if (this.extras != null && this.workbench != null)
+                outsideWidth = this.extras.layout(padding * 2, manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding, outsideWidth, ((deckHeight - 2 * padding - 50) / 6) - padding);
+
+            this.outsideDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding + 10, width:outsideWidth - 10, height:10 });
+            this.outsideDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding, width:outsideWidth, height:((deckHeight - 2 * padding - 50) / 6) - padding });
+            this.outsideDeckGroup.setBounds(0, 0, outsideWidth + padding, ((deckHeight - 2 * padding - 50) / 6) - padding);
 
             this.bottomBarDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + padding + deckHeight - 50, width:deckWidth - 2 * padding, height:50 });
 
-            this.cardFilter.layoutUi(padding, 0, collectionWidth - padding, 335);
+            // On a low window the filters scroll, so there is always room for a row of cards
+            var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight() + this.cardsScope.outerHeight(), collectionHeight - 40 - 180));
+            if (this.workbench != null)
+                filtersHeight = this.workbench.filtersHeight(filtersHeight, collectionHeight);
+            var cardsTop = 40 + filtersHeight;
+            this.cardFilter.layoutUi(padding, 0, collectionWidth - padding, filtersHeight);
 
-            this.normalCollectionDiv.css({ position:"absolute", left:padding, top:375, width:collectionWidth - padding, height:collectionHeight - 375 });
-            this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - 375);
+            this.normalCollectionDiv.css({ position:"absolute", left:padding, top:cardsTop, width:collectionWidth - padding, height:collectionHeight - cardsTop });
+            this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - cardsTop);
+
+            if (this.workbench != null)
+                this.workbench.place(padding * 2, manageHeight + 2 * padding, deckWidth - 2 * padding, deckHeight - 50 - 2 * padding);
 
         } else {
             this.layoutDeck();
@@ -1611,11 +2245,29 @@ var GempSwccgDeckBuildingUI = Class.extend({
     layoutDeck:function () {
         this.outsideDeckGroup.layoutCards();
         this.deckGroup.layoutCards();
+        if (this.extras != null)
+            this.extras.group.layoutCards();
     },
 
     processError:function (xhr, ajaxOptions, thrownError) {
+        if (this.cardsText === "Loading the cards…")
+            this.sayCards("The cards could not be loaded. Change a filter to try again.");
+        if (xhr != null && xhr.status === 401 && (this._wikiDeckLink != null || this._foundDeckLink != null)) {
+            this.showSignInNotice();
+            return;
+        }
         if (thrownError != "abort")
             alert("There was a problem during communication with server");
+    },
+
+    /** Puts the cards of a deck file on the page, as if the deck had come from the server. */
+    showImportedDeck:function (xml, deckName) {
+        var xmlDocument = jQuery.parseXML(xml);
+        // The overlay text of a playtest card is HTML that only the server may supply, never a file.
+        $("card, cardOutsideDeck, maybeCard", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
+            this.setAttribute("blueprintId", Card.CurrentBlueprintId(this.getAttribute("blueprintId") || ""));
+        });
+        this.setupDeck(xmlDocument, deckName, false);
     },
 
     importDeck:function() {
@@ -1629,12 +2281,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
             $('#browseInputDeckInput').unbind('change', onInputChangeHandler);
         }
 
-        function saveImportedNewDeck(xml, deckName) {
-            var sampleDeck = false;
-
-            // Load the deck locally, just as if we had gotten it from the server
-            var xmlDocument = jQuery.parseXML(xml);
-            that.setupDeck(xmlDocument, deckName, sampleDeck);
+        // existing: the deck of this name that is replaced. The file's Maybe pile is kept; notes stay unless the file has them.
+        function saveImportedNewDeck(xml, deckName, existing) {
+            that.showImportedDeck(xml, deckName);
+            if (existing != null && that.extras != null) {
+                var fileNotes = jQuery.parseXML(xml).documentElement.getElementsByTagName("notes")[0];
+                var savedNotes = existing.documentElement.getElementsByTagName("notes")[0];
+                if (fileNotes == null && savedNotes != null) {
+                    that.extras.notes = that.extras.savedNotes = $(savedNotes).text();
+                    that.extras.stored = $.extend({name: deckName}, that.extras.now());
+                }
+                that.layoutUI(true);
+                that.startHistory();
+                that.deckModified(false);
+            }
 
             // Give the screen a chance to re-layout before importing the deck
             setTimeout(function(){
@@ -1674,18 +2334,31 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     }
 
 
+                    // In the editor over a table nothing is saved before "Save deck": the cards are put on the page only
+                    if (that._joinFixState != null) {
+                        that._joinFixState.importedName = deckName.substr(0, 40);
+                        try {
+                            that.showImportedDeck(importedXml, null);
+                            that.deckModified(true);
+                            that._joinFixState.statusDiv.text("Imported. Save the deck to use it.");
+                        } catch (e) {
+                            that._joinFixState.statusDiv.text("This file is not a deck that GEMP can read.");
+                        }
+                        return;
+                    }
+
                     // See if we already have a deck with this name. Ask if they want to overwrite
                     that.comm.getDeck(deckName, function (deckFromServerXml) {
                         // See if we have a deck with that name with any cards in it
                         if (deckFromServerXml.firstChild && deckFromServerXml.firstChild.childNodes.length > 0) {
                             var result = confirm("You already have a deck of this name. Do you want to overwrite it?");
                             if (result) {
-                                saveImportedNewDeck(importedXml, deckName);
+                                saveImportedNewDeck(importedXml, deckName, deckFromServerXml);
                             }
                         } else {
                             saveImportedNewDeck(importedXml, deckName);
                         }
-                    });
+                    }, null, true);
 
                 }
                 reader.onerror = function (evt) {
@@ -1700,5 +2373,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
         // After we have registered, click on the hidden file-input element
         $('#browseInputDeckInput').get(0).click();
 
+    },
+
+    /** The open deck as a file, including unsaved cards and the Maybe pile. */
+    exportOpenDeck:function () {
+        var xml = DeckFile.xml(this.snapshotDeck());
+        var name = (this.deckName || "deck") + ".txt";
+        var blob = new Blob([xml], {type: "text/plain;charset=UTF-8"});
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     }
 });

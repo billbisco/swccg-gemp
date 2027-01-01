@@ -95,6 +95,33 @@ public class GuestGameAccessTests {
     }
 
     @Test
+    public void ThePageAsksWhetherItsQuestionIsStillOpen() throws Exception {
+        //test9: the open question of the player's own seat, and nothing (out of the game) once it is gone
+        SwccgGameMediator mediator = mediator("g1");
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(new SwccgGameMediator.QuestionStatus(7, true, false));
+        Element open = question();
+        assertEquals("7", open.getAttribute("question"));
+        assertEquals("true", open.getAttribute("in"));
+        assertEquals("false", open.getAttribute("again"));
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(new SwccgGameMediator.QuestionStatus(null, false, true));
+        Element gone = question();
+        assertEquals("", gone.getAttribute("question"));
+        assertEquals("false", gone.getAttribute("in"));
+        assertEquals("true", gone.getAttribute("again"));
+        //test10: a busy game says nothing about the question
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(null);
+        Element busy = question();
+        assertEquals("true", busy.getAttribute("busy"));
+        assertFalse(busy.hasAttribute("question"));
+    }
+
+    private Element question() throws Exception {
+        RecordingResponseWriter rw = new RecordingResponseWriter();
+        gameHandler.handleRequest("/g1/question", Requests.get("/gemp-swccg-server/game/g1/question?participantId=whoever", guestCookie), f.context, rw, "1.2.3.4");
+        return rw.xml.getDocumentElement();
+    }
+
+    @Test
     public void AMemberIsStillThemselvesWithAGuestCookieToo() throws Exception {
         //test5: a login wins over a guest cookie (a member never acts as a guest seat).
         mediator("g1");

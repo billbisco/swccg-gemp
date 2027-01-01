@@ -5,6 +5,8 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.conditions.Condition;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents total battle destiny from being increased.
  */
@@ -97,5 +99,10 @@ public class MayNotIncreaseTotalBattleDestinyModifier extends AbstractModifier {
     public boolean mayNotIncreaseBattleDestiny(String playerDrawing, String playerToIncrease) {
         return (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToIncrease == null || _playerToIncrease.equals(playerToIncrease));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToIncrease);
     }
 }

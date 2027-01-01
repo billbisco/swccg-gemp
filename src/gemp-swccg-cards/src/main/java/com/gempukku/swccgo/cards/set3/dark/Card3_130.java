@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.TurnOffBinaryDroidUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeStolenModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotTargetToBeCapturedModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotTargetToBeHitModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotTargetToBeLostModifier;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -52,10 +53,11 @@ public class Card3_130 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalBeforeActions(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self) {
         String opponent = game.getOpponent(playerId);
         Filter filter = Filters.and(Filters.your(self), Filters.droid);
-        Collection<TargetingReason> targetingReasons = Arrays.asList(TargetingReason.TO_BE_STOLEN, TargetingReason.TO_BE_HIT, TargetingReason.TO_BE_LOST);
+        Collection<TargetingReason> targetingReasons = getTargetingReasons();
 
         // Check condition(s)
-        if (TriggerConditions.isTargetedForReason(game, effect, opponent, filter, targetingReasons)) {
+        if (TriggerConditions.isTargetedForReason(game, effect, opponent, filter, targetingReasons)
+                || (isAttemptByEitherPlayer() && TriggerConditions.isTargetedForReason(game, effect, playerId, filter, targetingReasons))) {
             final RespondableEffect respondableEffect = (RespondableEffect) effect;
             final List<PhysicalCard> cardsTargeted = TargetingActionUtils.getCardsTargetedForReason(game, respondableEffect.getTargetingAction(), targetingReasons, filter);
 
@@ -91,6 +93,11 @@ public class Card3_130 extends AbstractUsedInterrupt {
                                                     action.appendEffect(
                                                             new AddUntilEndOfTurnModifierEffect(action,
                                                                     new MayNotTargetToBeLostModifier(self, droid), null));
+                                                    if (targetingReasons.contains(TargetingReason.TO_BE_CAPTURED)) {
+                                                        action.appendEffect(
+                                                                new AddUntilEndOfTurnModifierEffect(action,
+                                                                        new MayNotTargetToBeCapturedModifier(self, droid), null));
+                                                    }
                                                 }
                                             }
                                         }
@@ -140,5 +147,19 @@ public class Card3_130 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the attempts that may be canceled, and that the droid is then protected from.
+     */
+    protected Collection<TargetingReason> getTargetingReasons() {
+        return Arrays.asList(TargetingReason.TO_BE_STOLEN, TargetingReason.TO_BE_HIT, TargetingReason.TO_BE_LOST);
+    }
+
+    /**
+     * Determines if an attempt by either player may be canceled, or only an attempt by opponent.
+     */
+    protected boolean isAttemptByEitherPlayer() {
+        return false;
     }
 }

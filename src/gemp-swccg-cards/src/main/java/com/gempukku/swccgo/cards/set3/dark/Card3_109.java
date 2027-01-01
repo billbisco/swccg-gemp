@@ -70,7 +70,7 @@ public class Card3_109 extends AbstractUtinniEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String opponent = game.getOpponent(self.getOwner());
         PhysicalCard target = self.getTargetedCard(game.getGameState(), TargetId.UTINNI_EFFECT_TARGET_1);
-        Filter locationFilter = target == null ? Filters.none : Filters.sameLocation(target);
+        Filter locationFilter = target == null ? Filters.none : getTargetsLocationFilter(target);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotForceDrainAtLocationModifier(self, locationFilter, opponent));
@@ -98,5 +98,12 @@ public class Card3_109 extends AbstractUtinniEffect {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the location where opponent may not initiate a battle or Force drain.
+     */
+    protected Filter getTargetsLocationFilter(PhysicalCard target) {
+        return Filters.sameLocation(target);
     }
 }

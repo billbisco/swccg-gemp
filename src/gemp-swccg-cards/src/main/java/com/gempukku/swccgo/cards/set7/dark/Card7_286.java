@@ -30,7 +30,7 @@ import java.util.List;
 public class Card7_286 extends AbstractSystem {
     public Card7_286() {
         super(Side.DARK, Title.Kuat, 1, ExpansionSet.SPECIAL_EDITION, Rarity.U);
-        setLocationDarkSideGameText("Your starships move as a 'react' (for free) to a battle here.");
+        setLocationDarkSideGameText("Your starships may move as a 'react' (for free) to a battle here.");
         setLocationLightSideGameText("If you occupy, all Star Destroyers are deploy +1 (+3 if you control). Your movement to here requires +1 Force.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.SPECIAL_EDITION, Icon.PLANET);

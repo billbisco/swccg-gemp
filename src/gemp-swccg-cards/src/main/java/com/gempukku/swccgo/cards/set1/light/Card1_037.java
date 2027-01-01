@@ -24,7 +24,6 @@ import com.gempukku.swccgo.logic.modifiers.MayNotMoveModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
-import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.ActivatedForceResult;
 
@@ -70,9 +69,9 @@ public class Card1_037 extends AbstractLocationDevice {
         // Check condition(s)
         if (TriggerConditions.forceActivated(game, effectResult, playerId)
                 && GameConditions.canUseDevice(game, self, self)
-                && GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId)
-                && (GameConditions.forceActivatedThisPhase(game, playerId) == 1
-                    || (GameConditions.forceActivatedThisPhase(game, playerId) == 2)
+                && mayDrawForceActivatedNow(game, playerId)
+                && (getForceActivatedCount(game, playerId) == 1
+                    || (getForceActivatedCount(game, playerId) == 2)
                     && GameConditions.canSpot(game, self, Filters.Vaporator))) {
             PhysicalCard cardActivated = ((ActivatedForceResult) effectResult).getCard();
             if (cardActivated.getZone() == Zone.TOP_OF_FORCE_PILE) {
@@ -84,18 +83,19 @@ public class Card1_037 extends AbstractLocationDevice {
                         new UseDeviceEffect(action, self, self));
                 // Perform result(s)
                 action.appendEffect(
-                        new DrawCardIntoHandFromForcePileEffect(action, playerId) {
-                            @Override
-                            protected void cardDrawnIntoHand(PhysicalCard card) {
-                                // Achievements (report only): Hydroponics Station drew this activated Force into hand.
-                                AchievementListener listener = game.getAchievementListener();
-                                if (listener != null)
-                                    listener.onCardFact(game, playerId, "hydroponics-draw", self);
-                            }
-                        });
+                        new DrawCardIntoHandFromForcePileEffect(action, playerId));
                 return Collections.singletonList(action);
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean mayDrawForceActivatedNow(SwccgGame game, String playerId) {
+        return GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId);
+    }
+
+    protected int getForceActivatedCount(SwccgGame game, String playerId) {
+        return GameConditions.forceActivatedThisPhase(game, playerId);
     }
 }

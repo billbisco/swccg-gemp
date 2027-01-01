@@ -24,7 +24,7 @@ public class Achievement_a_close_race_Tests {
         assertEquals("A Close Race", row.name());
         assertEquals("You lose a Podrace to the dark side.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Light Side", row.side());
     }
 

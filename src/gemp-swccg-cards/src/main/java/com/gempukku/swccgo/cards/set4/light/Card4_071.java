@@ -40,7 +40,7 @@ public class Card4_071 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(String playerId, final SwccgGame game, EffectResult effectResult, PhysicalCard self) {
-        if(TriggerConditions.justDefeatedBy(game, effectResult, Filters.character, Filters.or(Filters.Dragonsnake, Filters.Rancor, Filters.Sarlacc, Filters.Dianoga, Keyword.WAMPA))){
+        if(TriggerConditions.justDefeatedBy(game, effectResult, Filters.and(Filters.your(self), Filters.character), Filters.or(Filters.Dragonsnake, Filters.Rancor, Filters.Sarlacc, Filters.Dianoga, Keyword.WAMPA))){
             DefeatedResult defeatedResult = (DefeatedResult) effectResult;
             final PhysicalCard characterDefeated = defeatedResult.getCardDefeated();
             Collection<PhysicalCard> siteToRelocateTo = Filters.filterTopLocationsOnTable(game,

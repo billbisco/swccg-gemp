@@ -53,6 +53,7 @@ public class Card1210_065 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canSpot(game, self, yourAlienBountyHunterExceptBobaFett)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
+            action.setAboutSideOfBattle();
             action.setText("Limit opponent to one battle destiny");
             // Allow response(s)
             action.allowResponses("Make opponent draw no more than one battle destiny",

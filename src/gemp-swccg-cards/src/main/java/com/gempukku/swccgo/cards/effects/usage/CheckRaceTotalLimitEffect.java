@@ -37,7 +37,7 @@ class CheckRaceTotalLimitEffect extends AbstractUsageLimitEffect {
         int incrementedBy = 1;
         List<String> titles = _card.getTitles();
         for (String title : titles) {
-            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getPerRaceTotalLimitCounter(title, _gameTextActionId, _raceTotal).incrementToLimit(_limit, 1));
+            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getPerRaceTotalLimitCounter(game.getModifiersQuerying().getLimitTitle(_card, title), _gameTextActionId, _raceTotal).incrementToLimit(_limit, 1));
         }
         return new FullEffectResult(incrementedBy > 0);
     }

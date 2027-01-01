@@ -12,11 +12,16 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.effects.ExcludeFromBattleEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -27,63 +32,26 @@ public class Card_4_65_Tests {
                 new HashMap<>() {{
                     put("squeeze", "4_65");
                     put("ywing", "1_147");
+                    put("xwing", "1_146");
                     put("kessel", "1_126");
-                    put("asteroid", "4_081");
-                }},
-                new HashMap<>() {{
-                    put("tie1", "1_304");
-                    put("tie2", "1_304");
-                }},
-                10,
-                10,
-                StartingSetup.DefaultLSGroundLocation,
-                StartingSetup.DefaultDSGroundLocation,
-                StartingSetup.NoLSStartingInterrupts,
-                StartingSetup.NoDSStartingInterrupts,
-                StartingSetup.NoLSShields,
-                StartingSetup.NoDSShields,
-                VirtualTableScenario.Open
-        );
-    }
-
-    protected VirtualTableScenario GetTrenchBattleScenario() {
-        return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("squeeze", "4_65");
-                    put("ywing", "1_147");
-                    put("deathstar", "7_117");
-                    put("trench", "2_62");
-                }},
-                new HashMap<>() {{
-                    put("tie1", "1_304");
-                    put("tie2", "1_304");
-                }},
-                10,
-                10,
-                StartingSetup.DefaultLSSpaceSystem,
-                StartingSetup.DefaultDSSpaceSystem,
-                StartingSetup.NoLSStartingInterrupts,
-                StartingSetup.NoDSStartingInterrupts,
-                StartingSetup.NoLSShields,
-                StartingSetup.NoDSShields,
-                VirtualTableScenario.Open
-        );
-    }
-
-    protected VirtualTableScenario GetAttackRunScenario() {
-        return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("squeeze", "4_65");
-                    put("red2", "2_70");
+                    put("asteroid", "4_81");
+                    put("bespin", "5_76");
+                    put("clouds", "5_77");
                     put("biggs", "1_3");
+                    put("red2", "2_70");
                     put("torpedoes", "1_158");
-                    put("deathstar", "7_117");
+                    put("deathStar", "7_117");
                     put("trench", "2_62");
-                    put("attackrun", "2_42");
+                    put("attackRun", "2_42");
+                    put("canyon", "7_130");
+                    put("speeder", "3_69");
                 }},
                 new HashMap<>() {{
                     put("tie1", "1_304");
                     put("tie2", "1_304");
+                    put("tie3", "1_304");
+                    put("walker1", "8_171");
+                    put("walker2", "8_171");
                 }},
                 10,
                 10,
@@ -120,160 +88,255 @@ public class Card_4_65_Tests {
         assertEquals(Rarity.R, card.getRarity());
     }
 
-    @Test
-    public void TightSqueezeNotPlayableWithOnlyOneOpposingStarfighter() {
-        var scn = GetScenario();
+    /** Light Side starts a battle at the location with the given ships and has Tight Squeeze in hand. */
+    private void StartBattle(VirtualTableScenario scn, PhysicalCardImpl location, PhysicalCardImpl... ships) {
+        scn.MoveCardsToLSHand(scn.GetLSCard("squeeze"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(location, ships);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(location);
+        scn.PassBattleStartResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
 
+    @Test
+    public void TightSqueezeOpponentForfeitsTwoOfTheirChoiceAtEndOfBattle() {
+        var scn = GetScenario();
         var squeeze = scn.GetLSCard("squeeze");
         var ywing = scn.GetLSCard("ywing");
-        var kessel = scn.GetLSCard("kessel");
         var asteroid = scn.GetLSCard("asteroid");
         var tie1 = scn.GetDSCard("tie1");
+        var tie2 = scn.GetDSCard("tie2");
+        var tie3 = scn.GetDSCard("tie3");
 
         scn.StartGame();
-        scn.MoveCardsToLSHand(squeeze);
-        scn.MoveLocationToTable(kessel);
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
         scn.MoveLocationToTable(asteroid);
-        scn.MoveCardsToLocation(asteroid, ywing, tie1);
+        StartBattle(scn, asteroid, ywing, tie1, tie2, tie3);
 
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(asteroid);
+        //test1: costs 1 Force
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(squeeze);
         scn.PassAllResponses();
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        assertInZone(Zone.LOST_PILE, squeeze);
+        assertAtLocation(asteroid, tie1, tie2, tie3);
 
+        //test2: at the end of the battle the opponent must forfeit exactly two
+        scn.SkipToDamageSegment(false);
+        scn.LSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassDamageSegmentActions();
+        scn.DSExpectDecision("Choose vehicle or starfighter to forfeit");
+        assertEquals(2, scn.DSGetChoiceMin());
+        assertEquals(2, scn.DSGetChoiceMax());
+        assertFalse(scn.DSHasCardChoiceAvailable(ywing));
+        scn.DSChooseCards(tie1, tie3);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, tie1, tie3);
+        assertAtLocation(asteroid, tie2, ywing);
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void TightSqueezePlayableInBattleAtCloudCity() {
+        var scn = GetScenario();
+        var squeeze = scn.GetLSCard("squeeze");
+        var clouds = scn.GetLSCard("clouds");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+        scn.MoveLocationToTable(clouds);
+        StartBattle(scn, clouds, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(squeeze));
+    }
+
+    @Test
+    public void TightSqueezeNotPlayableInBattleAtOtherLocation() {
+        var scn = GetScenario();
+        var squeeze = scn.GetLSCard("squeeze");
+        var bespin = scn.GetLSCard("bespin");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(bespin);
+        StartBattle(scn, bespin, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
         assertFalse(scn.LSCardPlayAvailable(squeeze));
     }
 
     @Test
-    public void TightSqueezePlayableWithLoneStarfighterAndTwoOpposingInAsteroidBattle() {
+    public void TightSqueezeNotPlayableWithOnlyOneOpposingStarfighter() {
         var scn = GetScenario();
-
         var squeeze = scn.GetLSCard("squeeze");
-        var ywing = scn.GetLSCard("ywing");
-        var kessel = scn.GetLSCard("kessel");
+        var asteroid = scn.GetLSCard("asteroid");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"));
+        assertFalse(scn.LSCardPlayAvailable(squeeze));
+    }
+
+    @Test
+    public void TightSqueezeNotPlayableWhenYourStarfighterIsNotAlone() {
+        var scn = GetScenario();
+        var squeeze = scn.GetLSCard("squeeze");
+        var asteroid = scn.GetLSCard("asteroid");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), scn.GetLSCard("xwing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertFalse(scn.LSCardPlayAvailable(squeeze));
+    }
+
+    @Test
+    public void TightSqueezeOpponentForfeitsTwoOfTheirChoiceAtEndOfAttackRun() {
+        var scn = GetScenario();
+        var squeeze = scn.GetLSCard("squeeze");
+        var red2 = scn.GetLSCard("red2");
+        var deathStar = scn.GetLSCard("deathStar");
+        var trench = scn.GetLSCard("trench");
+        var tie1 = scn.GetDSCard("tie1");
+        var tie2 = scn.GetDSCard("tie2");
+        var tie3 = scn.GetDSCard("tie3");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(squeeze);
+        scn.MoveLocationToTable(deathStar);
+        scn.MoveLocationToTable(trench);
+        scn.AttachCardsTo(trench, scn.GetLSCard("attackRun"));
+        scn.MoveCardsToLocation(deathStar, red2, tie1, tie2, tie3);
+        scn.BoardAsPilot(red2, scn.GetLSCard("biggs"));
+        scn.AttachCardsTo(red2, scn.GetLSCard("torpedoes"));
+
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.PrepareLSDestiny(1);
+        scn.PrepareLSDestiny(1);
+        scn.LSChooseAction("Attempt to 'blow away' Death Star");
+        scn.PassAllResponses();
+        for (PhysicalCardImpl tie : new PhysicalCardImpl[] {tie1, tie2, tie3}) {
+            scn.DSChooseCard(tie);
+            scn.PassAllResponses();
+        }
+        assertAtLocation(trench, red2, tie1, tie2, tie3);
+
+        scn.LSPlayCard(squeeze);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, squeeze);
+        scn.DSPass();
+        scn.LSPass();
+        scn.PassAllResponses();
+
+        //test1: the opponent chooses two while the TIEs are still in the trench
+        scn.DSExpectDecision("Choose vehicle or starfighter to forfeit");
+        assertEquals(2, scn.DSGetChoiceMin());
+        scn.DSChooseCards(tie1, tie2);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, tie1, tie2);
+
+        //test2: only once; the last TIE pulls up
+        assertAtLocation(deathStar, red2, tie3);
+    }
+
+    /** Plays the battle to its end; the Dark Side pays with Reserve Deck and forfeits the given cards only for Tight Squeeze. */
+    private void FinishBattle(VirtualTableScenario scn, PhysicalCardImpl... forfeited) {
+        scn.SkipToDamageSegment(false);
+        for (int i = 0; i < 30 && scn.IsActiveBattle(); i++) {
+            if (scn.AwaitingLSBattleDamagePayment())
+                scn.LSPayRemainingBattleDamageFromReserveDeck();
+            else if (scn.AwaitingDSBattleDamagePayment())
+                scn.DSPayRemainingBattleDamageFromReserveDeck();
+            else if (scn.DSDecisionAvailable("Choose vehicle or starfighter to forfeit"))
+                scn.DSChooseCards(forfeited);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
+
+    @Test
+    public void TightSqueezeNotPlayableWithoutForce() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        scn.MoveCardsToLSHand(scn.GetLSCard("squeeze"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureLSForcePile(1);
+        scn.DrainLSForcePileTo(1); // initiating the battle uses it
+        scn.LSInitiateBattle(asteroid);
+        assertEquals(0, scn.GetLSForcePileCount());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+    }
+
+    @Test
+    public void TightSqueezeMakesOpponentForfeitTheOnlyStarfighterLeft() {
+        var scn = GetScenario();
         var asteroid = scn.GetLSCard("asteroid");
         var tie1 = scn.GetDSCard("tie1");
         var tie2 = scn.GetDSCard("tie2");
 
         scn.StartGame();
-        scn.MoveCardsToLSHand(squeeze);
-        scn.MoveLocationToTable(kessel);
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
         scn.MoveLocationToTable(asteroid);
-
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.MoveCardsToLocation(asteroid, ywing, tie1, tie2);
-        scn.SkipToPhase(Phase.BATTLE);
-        scn.LSInitiateBattle(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), tie1, tie2);
+        scn.LSPlayCard(scn.GetLSCard("squeeze"));
         scn.PassAllResponses();
-
-        assertTrue(scn.LSCardPlayAvailable(squeeze));
-        int forceBefore = scn.GetLSForcePileCount();
-        scn.LSPlayCard(squeeze);
-        scn.PassAllResponses();
-
-        assertEquals(forceBefore - 1, scn.GetLSForcePileCount());
-        assertEquals(Zone.TOP_OF_LOST_PILE, squeeze.getZone());
+        scn.MoveCardsToTopOfDSLostPile(tie1);
+        FinishBattle(scn, tie2);
+        assertInZone(Zone.LOST_PILE, tie1, tie2);
+        assertFalse(scn.IsActiveBattle());
     }
 
     @Test
-    public void TightSqueezeAtEndOfBattleOpponentForfeitsTwoParticipatingStarfighters() {
-        var scn = GetTrenchBattleScenario();
-
-        var squeeze = scn.GetLSCard("squeeze");
-        var ywing = scn.GetLSCard("ywing");
-        var deathstar = scn.GetLSCard("deathstar");
-        var trench = scn.GetLSCard("trench");
-        var tie1 = scn.GetDSCard("tie1");
-        var tie2 = scn.GetDSCard("tie2");
+    public void TightSqueezeMakesOpponentForfeitTwoVehiclesAtBeggarsCanyon() {
+        var scn = GetScenario();
+        var canyon = scn.GetLSCard("canyon");
+        var speeder = scn.GetLSCard("speeder");
+        var bike1 = scn.GetDSCard("walker1");
+        var bike2 = scn.GetDSCard("walker2");
 
         scn.StartGame();
-        scn.MoveCardsToLSHand(squeeze);
-        scn.MoveLocationToTable(deathstar);
-        scn.MoveLocationToTable(trench);
-        scn.MoveCardsToLocation(trench, ywing, tie1, tie2);
-
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(trench);
+        scn.MoveLocationToTable(canyon);
+        StartBattle(scn, canyon, speeder, bike1, bike2);
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+        scn.LSPlayCard(scn.GetLSCard("squeeze"));
         scn.PassAllResponses();
-
-        assertTrue(scn.LSCardPlayAvailable(squeeze));
-        scn.LSPlayCard(squeeze);
-        scn.PassAllResponses();
-
-        scn.PassWeaponsSegmentActions();
-        scn.SkipBattleDestinyDraws(false);
-        scn.PassResponses("INITIAL_ATTRITION_CALCULATED");
-        if (scn.AwaitingDSDamageSegmentActions() || scn.AwaitingLSDamageSegmentActions()) {
-            scn.PassDamageSegmentActions();
-        }
-
-        // Exactly two legal targets often auto-selects; otherwise choose both TIEs
-        if (scn.DSDecisionAvailable("Choose vehicle or starfighter to forfeit")) {
-            assertTrue(scn.DSHasCardChoiceAvailable(tie1));
-            assertTrue(scn.DSHasCardChoiceAvailable(tie2));
-            scn.DSChooseCards(tie1, tie2);
-        }
-        // Finish leave-table responses for both forfeited ships
-        for (int i = 0; i < 10; i++) {
-            if (tie1.getZone() != Zone.AT_LOCATION && tie2.getZone() != Zone.AT_LOCATION) {
-                break;
-            }
-            if (scn.DSAnyDecisionsAvailable() || scn.LSAnyDecisionsAvailable()) {
-                scn.PassAllResponses();
-                scn.PassResponses("ABOUT_TO_BE_LOST_FROM_TABLE");
-                scn.PassResponses("LOST_FROM_TABLE");
-                scn.PassCardLeavingTable();
-            } else {
-                break;
-            }
-        }
-
-        assertTrue(tie1.getZone() == Zone.LOST_PILE || tie1.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertTrue(tie2.getZone() == Zone.LOST_PILE || tie2.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertTrue(scn.CardsAtLocation(trench, ywing));
+        FinishBattle(scn, bike1, bike2);
+        assertInZone(Zone.LOST_PILE, bike1, bike2);
+        assertAtLocation(canyon, speeder);
     }
 
     @Test
-    public void TightSqueezePlayableDuringAttackRunWithLoneStarfighterAndTwoOpposingAtTrench() {
-        var scn = GetAttackRunScenario();
-
-        var squeeze = scn.GetLSCard("squeeze");
-        var attackrun = scn.GetLSCard("attackrun");
-        var red2 = scn.GetLSCard("red2");
-        var biggs = scn.GetLSCard("biggs");
-        var torpedoes = scn.GetLSCard("torpedoes");
-        var deathstar = scn.GetLSCard("deathstar");
-        var trench = scn.GetLSCard("trench");
-        var tie1 = scn.GetDSCard("tie1");
-        var tie2 = scn.GetDSCard("tie2");
-
+    public void TightSqueezePlayableInBattleAtTheTrench() {
+        var scn = GetScenario();
         scn.StartGame();
-        scn.MoveCardsToLSHand(squeeze);
-        scn.MoveLocationToTable(deathstar);
-        scn.MoveLocationToTable(trench);
-        scn.AttachCardsTo(trench, attackrun);
-        scn.MoveCardsToLocation(deathstar, red2, tie1, tie2);
-        scn.BoardAsPilot(red2, biggs);
-        scn.AttachCardsTo(red2, torpedoes);
+        scn.MoveLocationToTable(scn.GetLSCard("deathStar"));
+        scn.MoveLocationToTable(scn.GetLSCard("trench"));
+        StartBattle(scn, scn.GetLSCard("trench"), scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+    }
 
-        scn.SkipToLSTurn(Phase.MOVE);
-
-        assertTrue(scn.LSActionAvailable("Attempt to 'blow away' Death Star"));
-        scn.PrepareLSDestiny(1);
-        scn.PrepareLSDestiny(1);
-        scn.LSChooseAction("Attempt to 'blow away' Death Star");
-        scn.PassResponses("MOVING_AT_START_OF_ATTACK_RUN");
-        scn.PassResponses("MOVED_AT_START_OF_ATTACK_RUN");
-
-        scn.DSChooseCard(tie1);
-        scn.PassResponses("MOVING_AT_START_OF_ATTACK_RUN");
-        scn.PassResponses("MOVED_AT_START_OF_ATTACK_RUN");
-        scn.DSChooseCard(tie2);
-        scn.PassResponses("MOVING_AT_START_OF_ATTACK_RUN");
-        scn.PassResponses("MOVED_AT_START_OF_ATTACK_RUN");
-
-        assertTrue(scn.LSCardPlayAvailable(squeeze));
-        scn.LSPlayCard(squeeze);
-        scn.PassAllResponses();
-        assertEquals(Zone.TOP_OF_LOST_PILE, squeeze.getZone());
+    @Test
+    public void TightSqueezeDoesNotCountStarfighterExcludedFromBattle() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+        scn.LSPass();
+        var tie2 = scn.GetDSCard("tie2");
+        var exclude = new TopLevelGameTextAction(tie2, VirtualTableScenario.DS, tie2.getCardId());
+        exclude.appendEffect(new ExcludeFromBattleEffect(exclude, tie2));
+        scn.carryOutEffectInPhaseActionByPlayer(VirtualTableScenario.DS, exclude);
+        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
     }
 }

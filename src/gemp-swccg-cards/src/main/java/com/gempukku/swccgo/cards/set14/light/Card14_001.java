@@ -54,6 +54,7 @@ public class Card14_001 extends AbstractAdmiralsOrder {
             if (GameConditions.canTarget(game, self, yourN1Starfighter)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Target N-1 starfighter and opponent's starfighter");
                 // Update usage limit(s)
                 action.appendUsage(

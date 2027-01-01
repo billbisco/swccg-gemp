@@ -2,6 +2,8 @@ class Card {
     blueprintId = null;
     bareBlueprint = null;
     foil = null;
+    // An oversized card (~), drawn at twice the size of a regular one
+    large = false;
     alternateImage = null;
     blueprintHorizontal = null
     horizontal = null;
@@ -20,6 +22,8 @@ class Card {
     sideways = false;
     onSide = false;
     inBattle = false;
+    // Besieged: this character fights from aboard a captured starship, so it is drawn in the battle and not with the ship
+    battlesFromAboard = false;
     attackingInAttack = false;
     defendingInAttack = false;
     inDuelOrLightsaberCombat = false;
@@ -29,15 +33,63 @@ class Card {
     collapsed = null;
     
     static CardCache = {};
+    // Whether this page has shown a large card: until then nobody has to look for one
+    static anyLarge = false;
     static CardScale = 350 / 490;
     
+    // Markers after an id: ^ alternate image, * foil, ~ large. This is their canonical order (BlueprintModifiers.java).
     static StripBlueprintId(blueprintId) {
-        var stripped = blueprintId;
-        
-        stripped = stripped.replace("*", "");
-        stripped = stripped.replace("^", "");
+        return blueprintId.replace(/[\^*~]/g, "");
+    }
 
-        return stripped;
+    /**
+     * Card ids the Players Committee retired. GEMP has these cards under a new id, so a deck file from that time still
+     * finds them. The same table as occupancy-virtual-modern.json ("blanked") on the server; a test compares the two.
+     */
+    static FormerBlueprintIds = {
+        "200_25": "702_200025",
+        "200_27": "702_200027",
+        "200_30": "702_200030",
+        "200_31": "702_200031",
+        "200_37": "702_200037",
+        "200_68": "702_200068",
+        "200_93": "702_200093",
+        "200_94": "702_200094",
+        "200_96": "702_200096",
+        "200_97": "702_200097",
+        "200_98": "702_200098",
+        "200_102": "702_200102",
+        "203_16": "702_203016",
+        "203_30": "702_203030",
+        "208_12": "702_208012",
+        "210_37": "702_210037",
+        "210_42": "702_210042",
+        "213_45": "702_213045",
+        "213_48": "702_213048",
+        "213_52": "702_213052",
+        "217_43": "702_217043",
+        "218_14": "702_218014",
+        "225_4": "702_225004"
+    };
+
+    /** "200_93*" -> "702_200093*"; any other id stays as it is. */
+    static CurrentBlueprintId(blueprintId) {
+        var id = Card.StripBlueprintId(blueprintId);
+        var now = Card.FormerBlueprintIds[id];
+        return now ? now + blueprintId.substring(id.length) : blueprintId;
+    }
+
+    /** "7_297~*" -> "7_297*~". A name that is not a card id stays as it is. */
+    static NormalizeBlueprintId(blueprintId) {
+        if (!/^\d+_[^/]*[\^*~]/.test(blueprintId))
+            return blueprintId;
+        return Card.StripBlueprintId(blueprintId) + ["^", "*", "~"].filter(function (marker) {
+            return blueprintId.includes(marker);
+        }).join("");
+    }
+
+    static GetLarge(bpid) {
+        return /^\d+_/.test(bpid) && bpid.includes("~");
     }
     
     static GetFoil(bpid) {
@@ -60,7 +112,8 @@ class Card {
     }
 
     static getFoilOverlaySrc() {
-        return Card.getFoilPresentation() === "animated" ? Card.FoilAnimatedImage : Card.FoilStaticImage;
+        var still = typeof SimpleGraphics !== "undefined" && SimpleGraphics.on;
+        return Card.getFoilPresentation() === "animated" && !still ? Card.FoilAnimatedImage : Card.FoilStaticImage;
     }
 
     static applyFoilPresentation() {
@@ -75,10 +128,12 @@ class Card {
     }
 
     constructor (blueprintId, testingText, backSideTestingText, horizontal, zone, cardId, owner, locationIndex, upsideDown, onSide, frozen, suspended, collapsed) {
-        this.blueprintId = blueprintId;
+        this.blueprintId = blueprintId = Card.NormalizeBlueprintId(blueprintId);
         this.bareBlueprint = Card.StripBlueprintId(this.blueprintId);
         
         this.foil = Card.GetFoil(blueprintId);
+        this.large = Card.GetLarge(blueprintId);
+        Card.anyLarge = Card.anyLarge || this.large;
         this.alternateImage = Card.GetAlternateImage(blueprintId);
         
         if (this.alternateImage) {
@@ -151,14 +206,41 @@ class Card {
         }
     }
 
-    // LOTR GEMP shows "Go to Wiki Page" from CardInfoDialog. SWCCG pages are titled
-    // by the card name, so the link uses the blueprint title sent with the card.
-    getWikiLink() {
-        return "https://swccg.com/wiki/index.php?title=" + encodeURIComponent(this.cardTitle);
+    /**
+     * The id of this card's article on the wiki. The wiki has one permanent address per GEMP card id, Card:<id>, that
+     * forwards to the article of exactly this version. Never build the link from the title: article names carry the
+     * set, side and errata version ("Artoo (Jabba's Palace)"), and articles get renamed.
+     * Foils share the plain card's article, a back side its front's; an alternate image has its own id, <id>ai.
+     * It is the id of the side now on the screen (bareBlueprint). blueprintId stays what it was when the card was
+     * created, so it can still name a card that has been turned face down since.
+     */
+    getWikiCardId() {
+        var id = String(this.bareBlueprint).replace(/_BACK$/, "");
+        if (this.alternateImage && fixedImages[id + "ai"] != null)
+            id += "ai";
+        return id;
     }
 
+    getWikiLink() {
+        return "https://swccg.com/wiki/index.php?title=Card:" + encodeURIComponent(this.getWikiCardId());
+    }
+
+    /** Not for a card back (a card this player may not see), the rules card, a pack, or a playtest card (few have an article). */
     hasWikiInfo() {
-        return this.cardTitle != null && this.cardTitle.length > 0;
+        var id = this.getWikiCardId();
+        return /^\d+_\d+\w*$/.test(id) && !Card.isIncomplete(id);
+    }
+
+    // Stays at the bottom of the popup while longer content scrolls under it; the shadow covers the popup's own padding
+    static WikiFooterCss = { position: "sticky", bottom: 0, "z-index": 10, clear: "both", background: "#000", "box-shadow": "0 10px 0 #000" };
+
+    /** The "Go to Wiki Page" line for a popup that shows this card large, or null when the card has no link. */
+    createWikiFooter() {
+        if (!this.hasWikiInfo())
+            return null;
+        // Set the address as an attribute. Pasted into HTML, an apostrophe in it would cut the link short.
+        return $("<div>").addClass("card-wiki-link").css(Card.WikiFooterCss).css({ padding: 5, "text-align": "center" }).append(
+            $("<a>").attr({ href: this.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page"));
     }
 
     flipOverCard() {
@@ -189,7 +271,7 @@ class Card {
     }
 
     turnCardOver(tempBlueprintId) {
-        this.bareBlueprint = tempBlueprintId;
+        this.bareBlueprint = Card.StripBlueprintId(tempBlueprintId);
         var tempText = this.testingText;
         this.testingText = this.backSideTestingText;
         this.backSideTestingText = tempText;
@@ -219,8 +301,13 @@ class Card {
         return this.foil;
     }
 
+    /** A booster pack's picture, or null. The game table has no packs, so it does not load PackImages.js. */
+    static packPicture(blueprintId) {
+        return typeof packBlueprints === "undefined" ? null : packBlueprints[blueprintId];
+    }
+
     isPack() {
-        return packBlueprints[this.blueprintId] != null;
+        return Card.packPicture(this.blueprintId) != null;
     }
 
     /**
@@ -346,16 +433,69 @@ class Card {
                 node.removeAttribute("data-full");
                 node.onerror = null;
             }
+            if (Card.fitsPictures)
+                node.loading = "lazy";
             node.src = thumb;
+            if (node.shortSide)
+                Card.fitPicture(node, node.shortSide);
         }
+    }
+
+    // The game page sets this: pictures there get the size of their place (fitPicture) and load when they are on the screen
+    static fitsPictures = false;
+    // Scans that this page has already loaded: address -> [who waits for it], true when it is there, false when there is none
+    static scans = {};
+
+    /** Whether the small picture (200 pixels) looks blurred at this size in CSS pixels. Never on a connection that is slow or paid by the byte. */
+    static isTooSmall(shortSide) {
+        var net = typeof navigator !== "undefined" && navigator.connection || {};
+        return shortSide * Math.min(2, window.devicePixelRatio || 1) > 260 && !net.saveData && !/2g|3g/.test(net.effectiveType || "");
+    }
+
+    /** Loads the whole scan, and calls done when it can be shown at once. */
+    static loadScan(url, done) {
+        if (Card.scans[url] === true)
+            return done();
+        if (Card.scans[url] === false) // there is none: the small picture stays
+            return;
+        if (Card.scans[url])
+            return void Card.scans[url].push(done);
+        Card.scans[url] = [done];
+        var picture = new Image();
+        picture.onload = function () {
+            var waiting = Card.scans[url];
+            Card.scans[url] = true;
+            waiting.forEach(function (one) { one(); });
+        };
+        picture.onerror = function () { Card.scans[url] = false; };
+        picture.src = url;
+    }
+
+    /** A card's picture gets a place this large: when the small one is not enough, the scan takes over once it is loaded. */
+    static fitPicture(img, shortSide) {
+        img.shortSide = shortSide;
+        var scan = img.getAttribute("data-full");
+        if (!scan || img.getAttribute("src") === scan || !Card.isTooSmall(shortSide))
+            return;
+        Card.loadScan(scan, function () {
+            if (img.getAttribute("data-full") === scan)
+                img.src = scan;
+        });
+    }
+
+    getCardsDrawnWithThis() {
+        return this.attachedCards.filter(function (attached) {
+            return !attached.data("card").battlesFromAboard;
+        });
     }
 
     static getImageUrl(blueprintId) {
         if (fixedImages[blueprintId] != null)
             return Card.resUrl(fixedImages[blueprintId]);
 
-        if (packBlueprints[blueprintId] != null)
-            return Card.resUrl(packBlueprints[blueprintId]);
+        var pack = Card.packPicture(blueprintId);
+        if (pack != null)
+            return Card.resUrl(pack);
 
         return null;
     }
@@ -418,29 +558,30 @@ class Card {
     
     static CreateCardDiv(image, testingText, text, foil, tokens, noBorder, incomplete) {
         var cardDiv = $("<div class='card'></div>");
-        var face = $("<img width='100%' height='100%'>");
+        var face = $("<img alt='' width='100%' height='100%'>");
         Card.setFaceSrc(face, image);
         cardDiv.append(face);
         if (text != null)
             cardDiv.append(text);
 
         if (incomplete) {
-            var incompleteDiv = $("<div class='incompleteOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
+            var incompleteDiv = $("<div class='incompleteOverlay'><img alt='' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
             cardDiv.append(incompleteDiv);
         }
 
         if (foil) {
-            var foilDiv = $("<div class='foilOverlay'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+            var foilDiv = $("<div class='foilOverlay'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
             cardDiv.append(foilDiv);
         }
 
-        var frozenDiv = $("<div class='frozenOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
+        // These three load their picture when it is first shown (layoutCardElem)
+        var frozenDiv = $("<div class='frozenOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
         cardDiv.append(frozenDiv);
 
-        var suspendedDiv = $("<div class='suspendedOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
+        var suspendedDiv = $("<div class='suspendedOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(suspendedDiv);
 
-        var collapsedDiv = $("<div class='collapsedOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
+        var collapsedDiv = $("<div class='collapsedOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(collapsedDiv);
 
         if (tokens === undefined || tokens) {
@@ -460,7 +601,7 @@ class Card {
             cardDiv.append(testingTextDiv);
         }
 
-        var borderDiv = $("<div class='borderOverlay'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+        var borderDiv = $("<div class='borderOverlay'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
         if (noBorder)
             borderDiv.addClass("noBorder");
         cardDiv.append(borderDiv);
@@ -474,10 +615,10 @@ class Card {
     static CreateFullCardDiv(image, testingText, foil, horizontal, noBorder) {
         if (horizontal) {
             var cardDiv = $("<div style='position: relative;width:497px;height:357px;'></div>");
-            cardDiv.append("<div class='fullcard' style='position:absolute'><img src='" + image + "' width='497' height='357'></div>");
+            cardDiv.append("<div class='fullcard' style='position:absolute'><img alt='' src='" + image + "' width='497' height='357'></div>");
 
             if (foil) {
-                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:497px;height:357px'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:497px;height:357px'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
                 cardDiv.append(foilDiv);
             }
 
@@ -488,19 +629,19 @@ class Card {
             }
 
             if (noBorder) {
-                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:497px;height:357px;border-width:0px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:497px;height:357px;border-width:0px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             } else {
-                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:465px;height:325px;border-width:16px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:465px;height:325px;border-width:16px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             }
 
         } else {
             var cardDiv = $("<div style='position: relative;width:357px;height:497px;'></div>");
-            cardDiv.append("<div class='fullcard' style='position:absolute'><img src='" + image + "' width='357' height='497'></div>");
+            cardDiv.append("<div class='fullcard' style='position:absolute'><img alt='' src='" + image + "' width='357' height='497'></div>");
 
             if (foil) {
-                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:357px;height:497px'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:357px;height:497px'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
                 cardDiv.append(foilDiv);
             }
 
@@ -511,10 +652,10 @@ class Card {
             }
 
             if (noBorder) {
-                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:357px;height:497px;border-width:0px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:357px;height:497px;border-width:0px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             } else {
-                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:325px;height:465px;border-width:16px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:325px;height:465px;border-width:16px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             }
         }

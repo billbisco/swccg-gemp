@@ -1,15 +1,6 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -17,9 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1105_035_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -30,8 +20,14 @@ public class Card_1105_035_Tests {
                 new HashMap<>() {{
                     put("tattoo", "1105_35");
                     put("boba", "5_91");
+                    put("bobaPermanent", "108_5");
+                    put("rifle", "1_312");
+                    put("trooper", "1_194");
+                    put("stinger", "10_49");
+                    put("tie", "1_304");
+                    put("system", "1_282");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -93,5 +89,67 @@ public class Card_1105_035_Tests {
         scn.MoveCardsToDSSideOfTable(tattoo);
         assertEquals(defense + 1, scn.GetDefense(boba));
         assertEquals(forfeit + 2, scn.GetForfeit(boba));
+    }
+
+    @Test
+    public void DesilijicTattooRaisesYourIndependentStarships() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveCardsToLocation(scn.GetDSCard("system"), scn.GetDSCard("stinger"), scn.GetDSCard("tie"));
+        int defense = scn.GetDefense(scn.GetDSCard("stinger"));
+        int tieDefense = scn.GetDefense(scn.GetDSCard("tie"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("tattoo"));
+        assertEquals(defense + 1, scn.GetDefense(scn.GetDSCard("stinger")));
+        assertEquals(6, scn.GetForfeit(scn.GetDSCard("stinger")));
+        assertEquals(tieDefense, scn.GetDefense(scn.GetDSCard("tie")));
+        assertEquals(2, scn.GetForfeit(scn.GetDSCard("tie")));
+    }
+
+    private VirtualTableScenario HitLuke(String shooter, boolean weaponCard) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("tattoo"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard(shooter));
+        if (weaponCard)
+            scn.AttachCardsTo(scn.GetDSCard(shooter), scn.GetDSCard("rifle"));
+        scn.DSActivateForceCheat(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(weaponCard ? scn.GetDSCard("rifle") : scn.GetDSCard(shooter), "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        return scn;
+    }
+
+    /** The shot is resolved; does Desilijic Tattoo reduce Luke's forfeit and take a card from Reserve Deck? */
+    private boolean Punishes(VirtualTableScenario scn) {
+        var luke = scn.GetLSCard("luke");
+        int forfeit = scn.GetForfeit(luke);
+        int lost = scn.GetLSLostPileCount();
+        var top = scn.GetTopOfLSReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(luke.isHit());
+        if (scn.GetLSLostPileCount() == lost)
+            return false;
+        assertEquals(lost + 1, scn.GetLSLostPileCount());
+        assertInZone(Zone.LOST_PILE, top);
+        assertEquals(forfeit - 2, scn.GetForfeit(luke));
+        return true;
+    }
+
+    @Test
+    public void DesilijicTattooPunishesCharacterHitByBountyHuntersWeapon() {
+        assertTrue(Punishes(HitLuke("boba", true)));
+    }
+
+    @Test
+    public void DesilijicTattooIgnoresHitByPermanentWeapon() {
+        assertFalse(Punishes(HitLuke("bobaPermanent", false)));
+    }
+
+    @Test
+    public void DesilijicTattooIgnoresHitByCharacterWhoIsNotBountyHunter() {
+        assertFalse(Punishes(HitLuke("trooper", true)));
     }
 }

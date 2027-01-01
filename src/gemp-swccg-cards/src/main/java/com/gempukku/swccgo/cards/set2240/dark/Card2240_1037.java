@@ -67,11 +67,16 @@ import java.util.Map;
  */
 public class Card2240_1037 extends AbstractEpicEventDeployable {
     public Card2240_1037() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Deep_Hatred, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
-        setVirtualSuffix(true);
-        setGameText("Unless your [Reflections III] Objective on table, deploy on table. Vader's Obsession may be played to initiate an epic duel as follows: If Mara is present with Luke, each player draws two destiny (if armed with a lightsaber, each destiny is +1). Add character's ability. If Karrde on table, your total is -1. Higher total wins. If Luke loses, place him out of play and you may retrieve 5 Force. If Mara loses, cross her to the Light Side (she is now Mara Skywalker). Unless duel canceled or tied, for remainder of game any Mara is ability = 6, adds one battle destiny, and once per battle involving her, may cancel one just drawn destiny.");
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
         setLegacyVersion(new LegacyVersion("1240_37", "PC-E1",
                 "PC website card list (by 2012-07-21; the 2006 Virtual Set 11 wording)", LocalDate.of(2012, 7, 21), LocalDate.of(2013, 2, 25)));
+    }
+
+    /** For the other printings of this card. */
+    protected Card2240_1037(ExpansionSet expansionSet) {
+        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Deep_Hatred, Uniqueness.UNIQUE, expansionSet, Rarity.V);
+        setVirtualSuffix(true);
+        setGameText("Unless your [Reflections III] Objective on table, deploy on table. Vader's Obsession may be played to initiate an epic duel as follows: If Mara is present with Luke, each player draws two destiny (if armed with a lightsaber, each destiny is +1). Add character's ability. If Karrde on table, your total is -1. Higher total wins. If Luke loses, place him out of play and you may retrieve 5 Force. If Mara loses, cross her to the Light Side (she is now Mara Skywalker). Unless duel canceled or tied, for remainder of game any Mara is ability = 6, adds one battle destiny, and once per battle involving her, may cancel one just drawn destiny.");
         addIcons(Icon.EPISODE_I, Icon.REFLECTIONS_III);
     }
 
@@ -127,7 +132,7 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
 
             @Override
             public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
-                duelAction.appendEffect(drawDuelDestiny(duelAction, game, duelState, game.getDarkPlayer(), game.getLightPlayer()));
+                duelAction.appendEffect(drawDuelDestiny(duelAction, game, duelState, duelState.getDarkPlayer(), duelState.getLightPlayer()));
             }
 
             @Override
@@ -137,11 +142,11 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
                     return;
                 }
 
-                PhysicalCard mara = duelState.getCharacter(game.getDarkPlayer());
-                if (loser.equals(game.getLightPlayer())) {
+                PhysicalCard mara = duelState.getCharacter(duelState.getDarkPlayer());
+                if (loser.equals(duelState.getLightPlayer())) {
                     action.appendEffect(new PlaceCardOutOfPlayFromTableEffect(action, duelState.getLosingCharacter()));
-                    if (GameConditions.hasLostPile(game, game.getDarkPlayer())) {
-                        String darkPlayer = game.getDarkPlayer();
+                    if (GameConditions.hasLostPile(game, duelState.getDarkPlayer())) {
+                        String darkPlayer = duelState.getDarkPlayer();
                         action.appendEffect(new PlayoutDecisionEffect(action, darkPlayer, new YesNoDecision("Retrieve 5 Force?") {
                             @Override
                             protected void yes() {
@@ -234,7 +239,7 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
         @Override
         public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
             float ability = new AbilityEvaluator(_duelState.getCharacter(_playerId)).evaluateExpression(gameState, modifiersQuerying, cardAffected);
-            if (_playerId.equals(_game.getDarkPlayer())
+            if (_playerId.equals(_duelState.getDarkPlayer())
                     && GameConditions.canSpot(_game, _duelState.getCharacter(_playerId), Filters.title("Talon Karrde"))) {
                 return ability - 1;
             }

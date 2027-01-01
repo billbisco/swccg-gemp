@@ -79,7 +79,7 @@ public class Card213_018 extends AbstractUsedOrLostInterrupt {
         }
 
         // Check condition(s)
-        if (GameConditions.isDuringBattleWithParticipant(game, Filters.inquisitor)
+        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.inquisitor))
                 && (GameConditions.isDuringBattleWithParticipant(game, Filters.or(Filters.Jedi, Filters.padawan, Filters.hasStacked(Filters.hatredCard)))
                 || GameConditions.isDuringBattleAt(game, Filters.hasStacked(Filters.hatredCard)))) {
 

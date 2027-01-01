@@ -51,7 +51,7 @@ public class Card1_271 extends AbstractLostInterrupt {
         if (side == Side.DARK)
             return InterruptPersonaReferences.vader(game, self);
         else
-            return Filters.ObiWan;
+            return Filters.or(Filters.ObiWan, Filters.grantedMayBeTargetedBy(self));
     }
 
     @Override
@@ -60,8 +60,9 @@ public class Card1_271 extends AbstractLostInterrupt {
 
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)) {
             final Filter darkSideFilter = game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.DARK);
-            Filter lightSideFilter = game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.LIGHT);
-            Filter lightSideToTargetFilter = Filters.and(lightSideFilter, Filters.presentAt(Filters.site), Filters.presentWith(self, darkSideFilter));
+            // Another participant is only ever granted for an epic duel
+            Filter lightSideFilter = Filters.and(Filters.ObiWan, game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.LIGHT));
+            Filter lightSideToTargetFilter = Filters.and(lightSideFilter, getTogetherAtSiteFilter(self, darkSideFilter));
             if (GameConditions.canTarget(game, self, TargetingReason.TO_BE_DUELED, lightSideToTargetFilter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -71,7 +72,7 @@ public class Card1_271 extends AbstractLostInterrupt {
                             @Override
                             protected void cardTargeted(final int targetGroupId1, final PhysicalCard targetedCard1) {
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose Dark Side character", Filters.and(darkSideFilter, Filters.presentWith(targetedCard1))) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose Dark Side character", Filters.and(darkSideFilter, getTogetherWithFilter(targetedCard1))) {
                                             @Override
                                             protected void cardTargeted(final int targetGroupId2, PhysicalCard targetedCard2) {
                                                 action.addAnimationGroup(targetedCard1, targetedCard2);
@@ -125,18 +126,18 @@ public class Card1_271 extends AbstractLostInterrupt {
                                                                                     @Override
                                                                                     public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
                                                                                         duelAction.appendEffect(
-                                                                                                new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                                                                                                new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                                                                                                     @Override
                                                                                                     protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                                                                                         if (darkTotalDestiny != null) {
-                                                                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                                                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                                                                                         }
                                                                                                         duelAction.appendEffect(
-                                                                                                                new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                                                                                                new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                                                                                                     @Override
                                                                                                                     protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                                                                                         if (lightTotalDestiny != null) {
-                                                                                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                                                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                                                                                         }
                                                                                                                     }
                                                                                                                 }
@@ -167,5 +168,14 @@ public class Card1_271 extends AbstractLostInterrupt {
             }
         }
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getTogetherAtSiteFilter(PhysicalCard self, Filter otherFilter) {
+        return Filters.and(Filters.presentAt(Filters.site), Filters.presentWith(self, otherFilter));
+    }
+
+    protected Filter getTogetherWithFilter(PhysicalCard other) {
+        return Filters.presentWith(other);
     }
 }

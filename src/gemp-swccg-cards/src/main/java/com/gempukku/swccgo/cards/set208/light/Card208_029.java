@@ -38,7 +38,7 @@ public class Card208_029 extends AbstractCharacterWeapon {
     public Card208_029() {
         super(Side.LIGHT, 3, "Luke's Blaster Pistol", Uniqueness.UNIQUE, ExpansionSet.SET_8, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as a backup for his father's lightsaber.");
+        setLore("Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as backup for his father's lightsaber.");
         setGameText("Deploy on non-Jedi Luke. May target a character for free. Target loses any immunity to attrition for remainder of turn. Draw destiny. Target hit, and its forfeit = 0, if destiny +2 > defense value. If about to be lost, may lose 1 Force to place on bottom of Used Pile.");
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_8);
         addKeywords(Keyword.BLASTER);

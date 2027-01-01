@@ -35,7 +35,7 @@ public class Card1_313 extends AbstractStarshipWeapon {
         super(Side.DARK, 4, Title.Boosted_TIE_Cannon, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U1);
         setLore("Enhanced TIE blaster cannon prototype. Greater range and power. Improved targeting software. Requires more powerful energy cells. Tested by elite TIE squadrons.");
         setGameText("Use 1 Force to deploy on your TIE Advanced x1. May target a starship using 1 Force. Draw destiny. Subtract 1 if targeting a capital starship. Add 1 if targeting a starfighter. Target hit if total destiny > defense value.");
-        addKeywords(Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);
+        addKeywords(Keyword.CANNON, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);
     }
 
     @Override

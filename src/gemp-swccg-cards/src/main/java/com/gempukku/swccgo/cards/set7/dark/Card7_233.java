@@ -16,7 +16,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
@@ -38,7 +37,7 @@ public class Card7_233 extends AbstractNormalEffect {
     public Card7_233() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.No_Bargain, Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("'Zeet tu seet. Jabba no tuzindy honkabee.'");
-        setGameText("Deploy on your side of table. While no imperials are at any Jabba's Palace sites: Rebels are deploy +2, Revolution is canceled and your non-unique aliens are each forfeit +1. (Immune to Alter.)");
+        setGameText("Deploy on your side of table. While no Imperials are at any Jabba's Palace sites, at all such sites: Rebels are deploy +2, Revolution is canceled and your non-unique aliens are each forfeit +1. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -56,13 +55,13 @@ public class Card7_233 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Revolution, Filters.Jabbas_Palace_site)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.Imperial, Filters.at(Filters.Jabbas_Palace_site)))) {
 
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             return Collections.singletonList(action);

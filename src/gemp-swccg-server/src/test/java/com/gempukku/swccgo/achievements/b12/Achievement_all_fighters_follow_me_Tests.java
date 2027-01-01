@@ -40,7 +40,7 @@ public class Achievement_all_fighters_follow_me_Tests {
         assertEquals("All Fighters Follow Me", row.name());
         assertEquals("You win a battle at a system or sector in which your starships include 3 or more different snub fighter classes (A-wing, B-wing, X-wing, Y-wing, Z-95); a squadron counts as its class.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

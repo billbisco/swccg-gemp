@@ -2,12 +2,16 @@
  * My Account > Achievements. GET /achievements returns every catalog row and the earns for one player.
  * Black is not earned, silver is a casual game, gold is a league or tournament game.
  * The replay link is the earliest earn that still has a recording (game.html?replayId=Name$recording).
+ * Another player's board: hall.html#account/achievements?player=Name (hallLinks.js, PlayerMenu.achievementsAction). It
+ * is the same page, read-only, and without the replays of that player's casual games.
  * Clicking a plaque opens the explanation on that plaque. Side and category filter the grid.
  */
 var AchievementsUI = Class.extend({
     url: null,
     container: null,
     board: null,
+    player: "",          // whose board; "" is the viewer's own
+    request: 0,
     metalFilter: "all",
     sideFilter: "",
     groupFilter: "",
@@ -18,6 +22,9 @@ var AchievementsUI = Class.extend({
     init: function (url, options) {
         this.url = url;
         this.container = options.container;
+        // A link opened in a new tab names the player before this page is there to be told by the router
+        this.player = AchievementsUI.linkedPlayer(window.location.hash);
+        this.request = 0;
         this.metalFilter = "all";
         this.sideFilter = "";
         this.groupFilter = "";
@@ -45,18 +52,50 @@ var AchievementsUI = Class.extend({
 
     refresh: function () {
         var that = this;
+        var request = ++this.request;       // an answer for a board that is no longer wanted is dropped
+        var data = {participantId: getUrlParam("participantId")};
+        if (this.player)
+            data.player = this.player;
         this.container.html("<p class='ach-status'>Loading achievements…</p>");
         $.ajax({
             type: "GET",
             url: this.url + "/achievements",
             cache: false,
             dataType: "json",
-            data: {participantId: getUrlParam("participantId")},
-            success: function (board) { that.show(board); },
-            error: function () {
-                that.container.html("<p class='ach-status'>Achievements could not be loaded.</p>");
+            data: data,
+            success: function (board) {
+                if (request === that.request)
+                    that.show(board);
+            },
+            error: function (xhr) {
+                if (request !== that.request)
+                    return;
+                that.board = null;
+                that.container.empty();
+                if (that.player && xhr && xhr.status === 404)
+                    that.container.append($("<p class='ach-status'></p>").text("There is no player called " + that.player + "."));
+                else
+                    that.container.append("<p class='ach-status'>Achievements could not be loaded.</p>");
+                if (that.player)
+                    that.container.append(that.ownLink());
             }
         });
+    },
+
+    // A hall link (hallLinks.js): ?player=Name shows that player's board, no name the viewer's own.
+    applyLink: function (params) {
+        var player = params && params.player ? String(params.player).trim() : "";
+        if (player === this.player)
+            return;
+        this.player = player;
+        this.eventFilter = "";
+        this.selectedId = null;
+        this.selectedView = null;
+        this.refresh();
+    },
+
+    ownLink: function () {
+        return $("<p class='ach-own'></p>").append($("<a class='ach-event-page'></a>").attr("href", "#account/achievements").text("My achievements"));
     },
 
     show: function (board) {
@@ -163,6 +202,8 @@ var AchievementsUI = Class.extend({
         else
             summary.text(earned + " of " + inView + " earned · " + gold + " gold");
 
+        if (this.player && board.self === false)
+            root.append($("<h2 class='ach-player'></h2>").text(board.player)).append(this.ownLink());
         root.append(bar).append(grid);
         this.container.empty().append(root);
 
@@ -272,8 +313,7 @@ var AchievementsUI = Class.extend({
             button.addClass("ach-selected");
         var plaque = $("<span class='ach-plaque'></span>");
         plaque.append("<span class='ach-fallback'></span>");
-        var img = $("<img alt=''>").attr("src", AchievementsUI.fileUrl(tile.name, view.metal));
-        img.on("error", function () { $(this).hide(); });
+        var img = AchievementsUI.fileImg(tile.name, view.metal);
         plaque.append(img);
         button.append(plaque);
         button.append($("<span class='ach-name'></span>").text(tile.name));
@@ -326,7 +366,7 @@ var AchievementsUI = Class.extend({
                     .attr("href", "game.html?replayId=" + view.replay)
                     .attr("title", "Opens the replay in a new tab"));
             } else {
-                replay.append($("<i></i>").text("not stored"));
+                replay.append($("<i></i>").text(this.board && this.board.self === false ? "not shown" : "not stored"));
             }
             facts.append("<dt>Replay</dt>").append(replay);
         }
@@ -334,9 +374,26 @@ var AchievementsUI = Class.extend({
     }
 });
 
+// Direct wiki picture URLs (achievementImages.js). Same builder as in-game unlocks.
+AchievementsUI.fileUrls = function (name, metal) {
+    return AchievementImages.urls(name, metal);
+};
+
 AchievementsUI.fileUrl = function (name, metal) {
-    var file = ("Achievement " + name + " " + metal + ".png").replace(/ /g, "_");
-    return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
+    var urls = AchievementsUI.fileUrls(name, metal);
+    return urls.length ? urls[0] : "";
+};
+
+/** An <img> for the achievement's picture that falls back to the other wiki name if the first is missing. */
+AchievementsUI.fileImg = function (name, metal) {
+    return AchievementImages.fileImg(name, metal);
+};
+
+/** The player named by a link to somebody's board (#account/achievements?player=Name), else "". */
+AchievementsUI.linkedPlayer = function (hash) {
+    var query = /^#account\/achievements\/?\?(.*)$/.exec(hash || "");
+    var player = query && typeof GempLinks !== "undefined" ? GempLinks.parseQuery(query[1]).player : "";
+    return player ? player.trim() : "";
 };
 
 AchievementsUI.formatWhen = function (ms) {

@@ -9,14 +9,19 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1107_022_Tests {
@@ -31,6 +36,9 @@ public class Card_1107_022_Tests {
                     put("tatooine", "1_289");
                     put("fourlom", "4_91");
                     put("vigo", "10_53");
+                    put("rifleLom", "109_6");
+                    put("cantina", "1_290");
+                    put("stormtrooper", "1_194");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -62,6 +70,7 @@ public class Card_1107_022_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.BOUNTY_HUNTER);
+            add(Keyword.SCOUT);
         }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.ZUCKUSS);
@@ -70,7 +79,8 @@ public class Card_1107_022_Tests {
             add(Icon.ALIEN);
             add(Icon.PILOT);
             add(Icon.WARRIOR);
-            add(Icon.DAGOBAH);        }});
+            add(Icon.DAGOBAH);
+        }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_7, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
@@ -132,5 +142,88 @@ public class Card_1107_022_Tests {
         scn.DSChooseCard(fourlom);
         scn.PassAllResponses();
         assertEquals(site, fourlom.getAtLocation());
+    }
+
+    @Test
+    public void ZuckussKeepsForfeitOfYourBlackSunAgentsAtSameAndRelatedSites() {
+        var scn = GetScenario();
+        var vigo = scn.GetDSCard("vigo");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var cantina = scn.GetDSCard("cantina");
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("zuckuss"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.ApplyAdHocModifier(new ForfeitModifier(scn.GetLSCard("luke"), Filters.or(Filters.Black_Sun_agent, Filters.stormtrooper), -1));
+        for (var site : List.of(scn.GetDSStartingLocation(), cantina)) {
+            scn.MoveCardsToLocation(site, vigo, stormtrooper);
+            assertEquals(vigo.getBlueprint().getForfeit(), scn.GetForfeit(vigo), scn.epsilon);
+            assertEquals(stormtrooper.getBlueprint().getForfeit() - 1, scn.GetForfeit(stormtrooper), scn.epsilon);
+        }
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), vigo);
+        assertEquals(vigo.getBlueprint().getForfeit() - 1, scn.GetForfeit(vigo), scn.epsilon);
+    }
+
+    @Test
+    public void ZuckussDoesNotDeployPermanentWeapon4LOMAndSearchesOncePerGame() {
+        var scn = GetScenario();
+        var zuckuss = scn.GetDSCard("zuckuss");
+        var fourlom = scn.GetDSCard("fourlom");
+        var rifleLom = scn.GetDSCard("rifleLom");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), zuckuss);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(fourlom, rifleLom);
+        scn.DSUseCardAction(zuckuss, "Deploy 4-LOM from Reserve Deck");
+        scn.PassAllResponses();
+        int i = scn.DSGetADParamAsList("blueprintId").indexOf(rifleLom.getBlueprintId(true));
+        assertTrue(i < 0 || scn.DSGetADParamAsList("selectable").get(i).equals("false"));
+        scn.DSChooseCard(fourlom);
+        scn.PassAllResponses();
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(zuckuss, "Deploy 4-LOM from Reserve Deck"));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("tunnel", "7_112");
+                    put("corridor", "5_82");
+                }},
+                new HashMap<>() {{
+                    put("zuckuss", "1107_22");
+                    put("mist", "4_170");
+                    put("tatooine", "1_289");
+                    put("fourlom", "4_91");
+                    put("vigo", "10_53");
+                    put("riflelom", "109_6");
+                    put("trooper", "1_194");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario VigoAtCoreTunnel(String zuckussAt) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("tunnel"));
+        scn.MoveLocationToTable(scn.GetLSCard("corridor"));
+        scn.MoveCardsToLocation(scn.GetLSCard("tunnel"), scn.GetDSCard("vigo"));
+        scn.MoveCardsToLocation(zuckussAt.equals("start") ? scn.GetDSStartingLocation() : scn.GetLSCard(zuckussAt), scn.GetDSCard("zuckuss"));
+        return scn;
+    }
+
+    @Test
+    public void ZuckussDoesNotProtectForfeitAtUnrelatedSite() {
+        var scn = VigoAtCoreTunnel("start");
+        assertEquals(4 - 1, scn.GetForfeit(scn.GetDSCard("vigo")));
     }
 }

@@ -34,7 +34,7 @@ public class Card6_160 extends AbstractUsedOrStartingInterrupt {
     public Card6_160() {
         super(Side.DARK, 5, "Twi'lek Advisor", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("'He's no Jedi.'");
-        setGameText("USED: Use 3 Force to search your Reserve Deck and take one Effect of any kind into hand; reshuffle. STARTING: Deploy from your Reserve Deck one Effect which has no deploy cost; reshuffle. Place Interrupt in the Lost Pile.");
+        setGameText("USED: Use 3 Force to search your Reserve Deck and take one Effect of any kind into hand; reshuffle. STARTING: Deploy from your Reserve Deck one Effect which has no deploy cost; reshuffle. Place Interrupt in Lost Pile.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

@@ -1,14 +1,18 @@
 package com.gempukku.swccgo.logic.effects.choose;
 
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.game.DeployAsCaptiveOption;
 import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.effects.TriggeringResultEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
+import com.gempukku.swccgo.logic.timing.results.LegacyRepeatedReserveDeckSearchResult;
 import com.gempukku.swccgo.logic.timing.results.LegacySearchNotFoundResult;
 
 import java.util.Collection;
@@ -26,6 +30,21 @@ import java.util.Collection;
 public final class LegacySearchNotFound {
 
     private LegacySearchNotFound() {
+    }
+
+    /**
+     * Counts a finished attempt to take a card into hand or deploy a card from own Reserve Deck, found or not. Reports
+     * attempts after the player's first in a turn while a card on table responds to them.
+     */
+    static void searchFinished(SwccgGame game, SubAction subAction, String playerId, Zone zone, String cardPileOwner) {
+        if (zone != Zone.RESERVE_DECK || !playerId.equals(cardPileOwner) || game.getGameState().getCurrentPhase() == Phase.PLAY_STARTING_CARDS)
+            return;
+
+        if (game.getModifiersQuerying().reserveDeckSearched(playerId) > 1
+                && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.LEGACY__REPORT_REPEATED_RESERVE_DECK_SEARCHES)) {
+            subAction.appendEffect(
+                    new TriggeringResultEffect(subAction, new LegacyRepeatedReserveDeckSearchResult(playerId)));
+        }
     }
 
     /**

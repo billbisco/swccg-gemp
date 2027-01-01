@@ -27,7 +27,7 @@ import java.util.List;
 public class Card9_142 extends AbstractMobileSystem {
     public Card9_142() {
         super(Side.DARK, Title.Death_Star_II, 8, Title.Endor, ExpansionSet.DEATH_STAR_II, Rarity.R);
-        setLocationDarkSideGameText("X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to revolution. Opponent's Force Drains +3 here unless That Thing's Operational on table.");
+        setLocationDarkSideGameText("X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to Revolution. Opponent's Force drains +3 here unless That Thing's Operational on table.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.DEATH_STAR_II);
     }

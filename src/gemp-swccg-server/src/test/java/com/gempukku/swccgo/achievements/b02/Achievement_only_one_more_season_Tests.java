@@ -40,7 +40,7 @@ public class Achievement_only_one_more_season_Tests {
         assertEquals("Only One More Season", row.name());
         assertEquals("Your Harvest retrieves 4 cards.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Force", row.group());
         assertEquals("Light Side", row.side());
     }
 

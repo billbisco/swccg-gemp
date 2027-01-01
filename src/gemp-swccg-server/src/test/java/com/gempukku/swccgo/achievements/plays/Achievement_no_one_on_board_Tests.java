@@ -34,7 +34,7 @@ public class Achievement_no_one_on_board_Tests {
         assertEquals("No One On Board", row.name());
         assertEquals("Your Scanning Crew moves a Rebel from an opponent's hand to that player's Used Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

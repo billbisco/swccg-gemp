@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.conditions.NotCondition;
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.evaluators.OnTableEvaluator;
@@ -14,6 +17,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -42,22 +46,26 @@ import java.util.List;
  */
 public class Card1240_023 extends AbstractNormalEffect {
     public Card1240_023() {
-        super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Dreaded_Imperial_Starfleet, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1240_023(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Dreaded_Imperial_Starfleet, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Empire uses short-range fighters and patrol craft to maintain a presence in every system within its scope of power.");
         setGameText("Deploy on table. While you have more systems on table than opponent, your capital starships may deploy at -2 (to a maximum of -3) to battlegrounds. When you deploy an Imperial-class Star Destroyer, may deploy (for free) a [Death Star II] or [A New Hope] squadron there (no replacement necessary) from Reserve Deck; reshuffle. (Immune to Alter.)");
-        addIcons(Icon.SPECIAL_EDITION, Icon.LEGACY_BLOCK_4);
+        addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         Evaluator yourSystems = new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(playerId)));
-        Evaluator opponentSystems = new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(opponent)));
-        Condition moreSystemsThanOpponent = new GreaterThanCondition(yourSystems, opponentSystems);
+        Condition moreSystemsThanOpponent = new NoOpponentCondition(game, playerId, opponent -> new NotCondition(
+                new GreaterThanCondition(yourSystems, new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(opponent))))));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.capital_starship), moreSystemsThanOpponent, -2, Filters.battleground));
@@ -85,7 +93,12 @@ public class Card1240_023 extends AbstractNormalEffect {
                 final boolean[] downloading = {false};
                 MayDeployToTargetModifier allowSquadron = new MayDeployToTargetModifier(self, squadrons,
                         Filters.sameLocation(starDestroyer));
-                allowSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
+                allowSquadron.appendCondition(new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                        return downloading[0];
+                    }
+                });
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, allowSquadron, null));
                 action.appendEffect(
                         new PassthruEffect(action) {

@@ -107,7 +107,7 @@ public class Card601_174 extends AbstractUsedOrStartingInterrupt {
                                 Collection<PhysicalCard> myLocations = Filters.filterTopLocationsOnTable(game, Filters.your(self));
                                 if(myLocations.size()==1) {
                                     PhysicalCard location = myLocations.iterator().next();
-                                    if (!Filters.Massassi_Throne_Room.accepts(game, location) && game.getModifiersQuerying().getIconCount(game.getGameState(), location, Icon.LIGHT_FORCE) < 3) {
+                                    if (!Filters.Massassi_Throne_Room.accepts(game, location) && game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.LIGHT_FORCE) < 3) {
                                         action.appendEffect(new DeployCardsFromReserveDeckEffect(action, Filters.and(Icon.CLOUD_CITY, Filters.site), 0, 1, true,true));
                                     }
                                 }

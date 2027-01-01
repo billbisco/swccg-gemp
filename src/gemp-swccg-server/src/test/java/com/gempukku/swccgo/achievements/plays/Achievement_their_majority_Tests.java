@@ -29,7 +29,7 @@ public class Achievement_their_majority_Tests {
         assertEquals("Their Majority", row.name());
         assertEquals("An opponent is in a senate majority.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

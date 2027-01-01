@@ -22,7 +22,7 @@ public class Achievement_fully_armed_and_operational_Tests {
         assertEquals("Fully Armed and Operational", row.name());
         assertEquals("An opponent blows away your Death Star II.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

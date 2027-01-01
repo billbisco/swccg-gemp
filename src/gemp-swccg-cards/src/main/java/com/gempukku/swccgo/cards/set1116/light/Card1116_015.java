@@ -13,11 +13,12 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToSystemFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.AbilityRequiredForBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeConvertedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -32,9 +33,10 @@ public class Card1116_015 extends AbstractSystem {
         super(Side.LIGHT, Title.Kashyyyk, 6, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setVirtualSuffix(true);
         setLocationLightSideGameText("If this was your starting location, once per turn may deploy one Grrrghrrrgh! and/or a site to Kashyyyk from Reserve Deck; reshuffle. May not be converted.");
+        setLocationDarkSideGameText("Total ability of 6 or more required for you to draw battle destiny here.");
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 1);
-        addIcons(Icon.A_NEW_HOPE, Icon.PLANET);
+        addIcons(Icon.A_NEW_HOPE, Icon.PLANET, Icon.EPISODE_I);
     }
 
     @Override
@@ -46,16 +48,48 @@ public class Card1116_015 extends AbstractSystem {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__THERON_NETT_V__DEPLOY_ABOARD;
-        if (GameConditions.isOncePerTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)) {
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
-            action.setText("Deploy to Kashyyyk");
-            action.appendUsage(new OncePerTurnEffect(action));
-            action.appendEffect(new DeployCardToSystemFromReserveDeckEffect(action,
-                    Filters.or(Filters.title("Grrrghrrrgh!"), Filters.site), Title.Kashyyyk, true));
-            return Collections.singletonList(action);
+        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
+
+        // Check condition(s)
+        if (GameConditions.isStartingLocation(game, self)) {
+
+            GameTextActionId gameTextActionId = GameTextActionId.OVS__KASHYYYK__DEPLOY_GRRRGHRRRGH;
+            if (GameConditions.isOncePerTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
+                    && GameConditions.canDeployCardFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)) {
+
+                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
+                action.setText("Deploy Grrrghrrrgh! from Reserve Deck");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerTurnEffect(action));
+                // Perform result(s)
+                action.appendEffect(
+                        new DeployCardFromReserveDeckEffect(action, Filters.title("Grrrghrrrgh!"), true));
+                actions.add(action);
+            }
+
+            gameTextActionId = GameTextActionId.OVS__KASHYYYK__DEPLOY_SITE;
+            if (GameConditions.isOncePerTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
+                    && GameConditions.canDeployCardFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)) {
+
+                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
+                action.setText("Deploy a site to Kashyyyk from Reserve Deck");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerTurnEffect(action));
+                // Perform result(s)
+                action.appendEffect(
+                        new DeployCardToSystemFromReserveDeckEffect(action, Filters.site, Title.Kashyyyk, true));
+                actions.add(action);
+            }
         }
-        return null;
+        return actions;
+    }
+
+    @Override
+    protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
+        List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new AbilityRequiredForBattleDestinyModifier(self, self, 6, playerOnDarkSideOfLocation));
+        return modifiers;
     }
 }

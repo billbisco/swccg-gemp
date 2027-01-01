@@ -87,6 +87,7 @@ public class Card14_011 extends AbstractAlien {
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make a droid lost");
             // Update usage limit(s)
             action.appendUsage(

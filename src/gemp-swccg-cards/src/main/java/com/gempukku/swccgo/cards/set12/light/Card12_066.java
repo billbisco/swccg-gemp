@@ -31,7 +31,7 @@ import java.util.List;
 public class Card12_066 extends AbstractUsedInterrupt {
     public Card12_066() {
         super(Side.LIGHT, 7, "Rebel Artillery", Uniqueness.RESTRICTED_2, ExpansionSet.CORUSCANT, Rarity.R);
-        setLore("The Rebel Alliance utilizes every piece of equipment, ammunition and personnel it can muster.");
+        setLore("The Rebel Alliance utilizes every piece of equipment, ammunition, and personnel it can muster.");
         setGameText("During your control phase, if you have a weapon (except a lightsaber or [Permanent Weapon]) at a battleground you control, opponent loses 1 Force. OR If you just used a weapon (except a lightsaber or [Permanent Weapon]) to 'hit' a character or starship, opponent loses 1 Force. (Immune to Sense.)");
         addIcons(Icon.CORUSCANT);
     }

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -35,9 +36,10 @@ public class Card223_009 extends AbstractNormalEffect {
     public Card223_009() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Dark_Deal, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("'Perhaps you think you're being treated unfairly?' 'No.' 'Good. It would be unfortunate if I had to leave a garrison here.'");
-        setGameText("If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any one card into hand from Used Pile; reshuffle.");
+        setGameText("If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin system. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any card into hand from Used Pile; reshuffle. [Immune to Alter.]");
         addImmuneToCardTitle(Title.Alter);
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_23);
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         setVirtualSuffix(true);
     }
 
@@ -49,7 +51,7 @@ public class Card223_009 extends AbstractNormalEffect {
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return GameConditions.controls(game, playerId, 2, Filters.Cloud_City_site)
-            && !GameConditions.controls(game, game.getOpponent(playerId), Filters.Cloud_City_site);
+            && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.Cloud_City_site));
     }
 
     @Override

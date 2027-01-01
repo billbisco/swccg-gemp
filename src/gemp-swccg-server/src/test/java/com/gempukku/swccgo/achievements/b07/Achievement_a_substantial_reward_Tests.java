@@ -37,7 +37,7 @@ public class Achievement_a_substantial_reward_Tests {
         assertEquals("A Substantial Reward", row.name());
         assertEquals("You have 3 or more bounty hunters on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -42,7 +42,7 @@ public class Card10_013 extends AbstractUsedInterrupt {
     public Card10_013() {
         super(Side.LIGHT, 4, "Nar Shaddaa Wind Chimes & Out Of Somewhere", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         addComboCardTitles(Title.Nar_Shaddaa_Wind_Chimes, Title.Out_Of_Somewhere);
-        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X equals the number of copies of that card you have on table (Immune to Sense). OR Take one non-unique alien into hand from Reserve Deck; reshuffle. OR If opponent just initiated a battle with more than double your total power, search your Reserve Deck. Any one character you find there may immediately deploy as a 'react;' reshuffle.");
+        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X equals the number of copies of that card you have on table (Immune to Sense). OR Take one non-unique alien into hand from Reserve Deck; reshuffle. OR If opponent just initiated a battle with more than double your total power, search your Reserve Deck. Any one character you find there may deploy as a 'react;' reshuffle.");
         addIcons(Icon.REFLECTIONS_II);
     }
 
@@ -141,7 +141,7 @@ public class Card10_013 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.OUT_OF_SOMEWHERE__DEPLOY_CHARACTER_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)
                 && (GameConditions.getBattlePower(game, playerId) * 2) < GameConditions.getBattlePower(game, opponent)) {
 

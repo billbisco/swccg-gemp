@@ -29,6 +29,7 @@ import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.effects.ChooseArbitraryCardsEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeOneCardIntoHandFromOffTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
@@ -36,8 +37,9 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ScumAndVillainyMayDeployAttachedModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
 
+import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -137,7 +139,7 @@ public class Card601_029_BACK extends AbstractObjective {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<>();
 
         //during battle add or subtract from your just drawn destiny
@@ -187,18 +189,33 @@ public class Card601_029_BACK extends AbstractObjective {
         }
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_4;
-        //during battle if you just retrieved a slaver, starship, or vehicle
+        // Check condition(s)
         if (GameConditions.isDuringBattle(game)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && TriggerConditions.justRetrievedForce(game, effectResult, playerId)) {
-            PhysicalCard retrievedCard = ((RetrieveForceResult)effectResult).getMostRecentCardRetrieved();
-            if (Filters.or(Filters.slaver, Filters.starship, Filters.vehicle).accepts(game, retrievedCard)) {
-                OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+                && TriggerConditions.justFinishedRetrievingForce(game, effectResult, playerId)) {
+            Collection<PhysicalCard> cardsToTake = Filters.filter(((ForceRetrievalCompletedResult) effectResult).getCardsRetrieved(), game,
+                    Filters.and(Filters.or(Filters.slaver, Filters.starship, Filters.vehicle), Filters.not(Filters.inHand(playerId))));
+            if (!cardsToTake.isEmpty()) {
+                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Take retrieved card into hand");
-                action.appendUsage(new OncePerTurnEffect(action));
-                action.appendEffect(new TakeOneCardIntoHandFromOffTableEffect(action, playerId, retrievedCard, "Take "+ GameUtils.getCardLink(retrievedCard)+" into hand") {
-                    protected void afterCardTakenIntoHand() {}
-                });
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerTurnEffect(action));
+                // Perform result(s)
+                action.appendEffect(
+                        new ChooseArbitraryCardsEffect(action, playerId, "Choose card to take into hand", cardsToTake, 1, 1) {
+                            @Override
+                            protected void cardsSelected(SwccgGame game, Collection<PhysicalCard> selectedCards) {
+                                for (PhysicalCard selectedCard : selectedCards) {
+                                    action.appendEffect(
+                                            new TakeOneCardIntoHandFromOffTableEffect(action, playerId, selectedCard, "Take " + GameUtils.getCardLink(selectedCard) + " into hand") {
+                                                @Override
+                                                protected void afterCardTakenIntoHand() {
+                                                }
+                                            });
+                                }
+                            }
+                        });
                 actions.add(action);
             }
         }

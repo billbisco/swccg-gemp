@@ -37,7 +37,7 @@ public class Card4_100 extends AbstractAlien {
     public Card4_100() {
         super(Side.DARK, 1, 4, 2, 2, 3, "Dengar", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLore("Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.");
-        setGameText("Adds 2 to power of anything he pilots. Power +1 for each opponent's character present. While present, may reduce Han's forfeit to zero.");
+        setGameText("Adds 2 to power of anything he pilots. Power +1 for each opponent's character present. While present, may reduce Han's forfeit to zero here.");
         addPersona(Persona.DENGAR);
         addIcons(Icon.DAGOBAH, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.BOUNTY_HUNTER, Keyword.ASSASSIN);

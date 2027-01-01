@@ -8,8 +8,12 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.ReturnCardToHandFromTableEffect;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -38,6 +42,7 @@ public class Card_4_122_Tests {
                     put("bigOne","4_156"); //(asteroid sector)
                     put("hoth","3_143"); //parsec 5
                     put("hoth_db","3_147");
+                    put("executor", "15_309"); //Star Destroyer Executor
                     put("deflectorV","203_029"); //Deflector Shield Generators (V) (armor +2)
                 }},
                 10,
@@ -379,6 +384,112 @@ public class Card_4_122_Tests {
 
     //no effective way to test for free react move to a force drain?
 
+    @Test
+    public void FlagshipCostsNothingWhenAlteredBeforeTheStarshipIsLost() {
+        var scn = GetScenario();
+
+        var flagship = scn.GetDSCard("flagship");
+        var vcsd = scn.GetDSCard("vcsd");
+        var alter = scn.GetLSCard("alter_ls");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToHand(alter);
+        scn.MoveCardsToLocation(system, vcsd);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("homeone"));
+        scn.BoardAsPassenger(scn.GetLSCard("homeone"), scn.GetLSFiller(1));
+        scn.AttachCardsTo(vcsd, flagship);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(0);
+        scn.LSPlayCard(alter);
+        scn.LSChooseCard(flagship);
+        scn.LSChooseCard(scn.GetLSFiller(1));
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_LOST_PILE, flagship.getZone());
+
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.DSExecuteAdHocEffect(vcsd, new LoseCardFromTableEffect(new TopLevelGameTextAction(vcsd, vcsd.getCardId()), vcsd));
+        scn.PassAllResponses();
+        assertEquals(lost + 1, scn.GetDSLostPileCount());
+        assertFalse(scn.AwaitingDSForceLossPayment());
+    }
+
+    @Test
+    public void FlagshipForceIsLostOnceWhenStarshipIsLostOutsideBattle() {
+        var scn = GetScenario();
+
+        var flagship = scn.GetDSCard("flagship");
+        var vcsd = scn.GetDSCard("vcsd");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(system, vcsd);
+        scn.AttachCardsTo(vcsd, flagship);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        int armor = scn.GetArmor(vcsd);
+        scn.DSExecuteAdHocEffect(vcsd, new LoseCardFromTableEffect(new TopLevelGameTextAction(vcsd, vcsd.getCardId()), vcsd));
+        scn.PassAllResponses();
+        for (int i = 0; i < armor; ++i) {
+            assertTrue(scn.AwaitingDSForceLossPayment());
+            scn.DSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        scn.ChooseCardBPFromSelection(scn.DS, vcsd); //order in Lost Pile
+        scn.PassAllResponses();
+
+        assertEquals(lost + armor + 2, scn.GetDSLostPileCount());
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.AwaitingDSForceLossPayment());
+    }
+
+    @Test
+    public void FlagshipCostsNothingWhenStarshipReturnsToHand() {
+        var scn = GetScenario();
+
+        var flagship = scn.GetDSCard("flagship");
+        var vcsd = scn.GetDSCard("vcsd");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(system, vcsd);
+        scn.AttachCardsTo(vcsd, flagship);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.DSExecuteAdHocEffect(vcsd, new ReturnCardToHandFromTableEffect(new TopLevelGameTextAction(vcsd, vcsd.getCardId()), vcsd));
+        scn.PassAllResponses();
+
+        assertEquals(Zone.HAND, vcsd.getZone());
+        assertEquals(lost + 1, scn.GetDSLostPileCount()); //Flagship itself
+    }
+
+    @Test
+    public void FlagshipShipsMayMoveAsReactToForceDrain() {
+        var scn = GetScenario();
+        var flagship = scn.GetDSCard("flagship");
+        var executor = scn.GetDSCard("executor"); //no permanent pilot, so the Light Side controls the system
+        var dreadnaught = scn.GetDSCard("dreadnaught");
+        var hoth = scn.GetDSCard("hoth");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(hoth);
+        scn.MoveCardsToLocation(hoth, executor, scn.GetLSCard("homeone"));
+        scn.AttachCardsTo(executor, flagship);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), dreadnaught);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int force = scn.GetDSForcePileCount();
+        scn.LSForceDrainAt(hoth);
+        assertTrue(scn.DSCardActionAvailable(flagship, "Move starship"));
+        scn.DSUseCardAction(flagship, "Move starship");
+        if (scn.DSHasCardChoiceAvailable(dreadnaught))
+            scn.DSChooseCard(dreadnaught);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(hoth, executor, dreadnaught));
+        assertEquals(force, scn.GetDSForcePileCount());
+        assertFalse(scn.IsActiveForceDrain());
+        assertFalse(scn.AwaitingDSForceLossPayment());
+    }
 }
-
-

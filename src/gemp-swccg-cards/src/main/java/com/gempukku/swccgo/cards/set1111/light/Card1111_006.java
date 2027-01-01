@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractDevice;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -31,6 +32,7 @@ public class Card1111_006 extends AbstractDevice {
         setVirtualSuffix(true);
         setLore("Experienced pilots keep a well equipped toolkit. Horizontal boosters, alluvial dampers and hydrospanners aid in performing high-tech repairs aboard starships.");
         setGameText("Deploy on Falcon or Han. While Han piloting Falcon at a battleground, non-immune to Alter Effects (except Emperor's Power, Presence of the Force, and Search And Destroy) are suspended.");
+        addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addIcons(Icon.DAGOBAH);
     }
 

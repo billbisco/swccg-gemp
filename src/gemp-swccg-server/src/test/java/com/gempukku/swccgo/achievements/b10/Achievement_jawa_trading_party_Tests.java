@@ -47,7 +47,7 @@ public class Achievement_jawa_trading_party_Tests {
         assertEquals("Jawa Trading Party", row.name());
         assertEquals("You win a battle at a Tatooine site with your sandcrawler and 3 or more of your Jawas.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

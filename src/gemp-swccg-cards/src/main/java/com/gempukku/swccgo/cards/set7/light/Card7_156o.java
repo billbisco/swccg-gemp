@@ -21,7 +21,7 @@ public class Card7_156o extends Card7_156 {
         setGameText("May add 1 pilot or passenger. Permanent pilot provides ability of 1. May move as a 'react' only to Tatooine or desert sites.");
         // Superseded by Decipher's Glossary Supplement (29 January 2002), which has the bare card's wording.
         setTextState(new TextState("7_156", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2002, 1, 29)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 }

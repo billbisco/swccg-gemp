@@ -126,7 +126,7 @@ public class Achievement_second_shot_Tests {
         assertEquals("Second Shot", row.name());
         assertEquals("You cancel and redraw your starship weapon destiny with Concentrate All Fire or Fighter Cover, and that weapon hits.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

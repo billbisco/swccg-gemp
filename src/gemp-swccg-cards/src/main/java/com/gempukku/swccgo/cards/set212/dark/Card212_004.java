@@ -51,7 +51,7 @@ public class Card212_004 extends AbstractStartingInterrupt {
         }
 
         final Filter validStartingLocationFilter = Filters.and(Filters.owner(playerId),
-                Filters.and(Filters.iconCount(Icon.DARK_FORCE, 2), Filters.site));
+                Filters.and(Filters.forceIconCount(self, Icon.DARK_FORCE, 2), Filters.site));
 
         if (startingLocations.size() == 1 && validStartingLocationFilter.accepts(game, startingLocations.get(0))) {
 

@@ -22,7 +22,7 @@ public class Achievement_gamblers_folly_Tests {
         assertEquals("Gambler's Folly", row.name());
         assertEquals("You lose to perfect sabacc.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

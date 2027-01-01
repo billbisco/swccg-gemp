@@ -91,7 +91,7 @@ public class Achievement_rolling_out_Tests {
         assertEquals("Rolling Out", row.name());
         assertEquals("You deploy a combat vehicle from your Reserve Deck with Combined Fleet Action or Battle Deployment.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 }

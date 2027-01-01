@@ -10,8 +10,10 @@ import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
-public interface Destiny extends BaseQuery {
+public interface Destiny extends BattleSideQuery {
 
 
     /**
@@ -51,11 +53,14 @@ public interface Destiny extends BaseQuery {
             result *= 2;
         }
 
+        Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DESTINY, physicalCard)) {
             float modifierValue = modifier.getDestinyModifier(gameState, query(), physicalCard);
             result += modifierValue;
+            addIncreaseByPlayer(gameState, increasesByPlayer, modifier, modifierValue);
             modifierCollector.addModifier(modifier);
         }
+        result -= getIncreaseAboveLimitByPlayer(gameState, physicalCard, increasesByPlayer, modifierCollector);
 
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.UNMODIFIABLE_DESTINY, physicalCard)) {
             result = modifier.getValue(gameState, query(), physicalCard);
@@ -469,8 +474,8 @@ public interface Destiny extends BaseQuery {
             return 0;
 
         int result = 0;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation()))
-            result += modifier.getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player)))
+            result += forSide.modifier().getNumDestinyDrawsToPowerOnlyModifier(forSide.player(), gameState, query());
 
         if (isGetLimit) {
             // Limit is the "may not add more than X destiny to power" cap, less destiny already added to power in this battle
@@ -481,6 +486,26 @@ public interface Destiny extends BaseQuery {
         }
 
         return Math.max(0, result);
+    }
+
+    /** The destinies to total power that this player's own cards add; the player draws them. */
+    default int getNumDestinyToTotalPowerAddedBy(GameState gameState, String player) {
+        int added = 0;
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, gameState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            if (forSide.player().equals(player))
+                added += forSide.modifier().getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+        }
+        return Math.max(0, added);
+    }
+
+    /** The destinies to attrition that this player's own cards add; the player draws them. */
+    default int getNumDestinyToAttritionAddedBy(GameState gameState, String player) {
+        int added = 0;
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, gameState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            if (forSide.player().equals(player))
+                added += forSide.modifier().getNumDestinyDrawsToAttritionOnlyModifier(player, gameState, query());
+        }
+        return Math.max(0, added);
     }
 
     /**
@@ -513,12 +538,10 @@ public interface Destiny extends BaseQuery {
             return null;
 
         Integer cap = null;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, modifierType, battleState.getBattleLocation())) {
-            if (modifier.isForPlayer(player)) {
-                int limit = (int) modifier.getValue(gameState, query(), battleState.getBattleLocation());
-                if (cap == null || limit < cap)
-                    cap = limit;
-            }
+        for (SideModifier forSide : getModifiersForSide(gameState, modifierType, battleState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            int limit = (int) forSide.modifier().getValue(gameState, query(), battleState.getBattleLocation());
+            if (cap == null || limit < cap)
+                cap = limit;
         }
         return cap;
     }
@@ -577,15 +600,18 @@ public interface Destiny extends BaseQuery {
 
         float bonus = 0;
         int drawsLeft = numDestinyDrawn;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation())) {
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player))) {
             if (drawsLeft <= 0)
                 break;
-            int numFromSource = modifier.getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+            Modifier modifier = forSide.modifier();
+            if (!forSide.player().equals(player))
+                continue;
+            int numFromSource = modifier.getNumDestinyDrawsToPowerOnlyModifier(forSide.player(), gameState, query());
             if (numFromSource <= 0)
                 continue;
             int numDrawnForSource = Math.min(numFromSource, drawsLeft);
             drawsLeft -= numDrawnForSource;
-            bonus += numDrawnForSource * modifier.getBonusForEachDestinyDrawToPowerOnly(player, gameState, query());
+            bonus += numDrawnForSource * modifier.getBonusForEachDestinyDrawToPowerOnly(forSide.player(), gameState, query());
         }
         return bonus;
     }
@@ -596,8 +622,8 @@ public interface Destiny extends BaseQuery {
             return 0;
 
         int result = 0;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, battleState.getBattleLocation()))
-            result += modifier.getNumDestinyDrawsToAttritionOnlyModifier(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player)))
+            result += forSide.modifier().getNumDestinyDrawsToAttritionOnlyModifier(forSide.player(), gameState, query());
 
         if (isGetLimit) {
             // Limit is the "may not add more than X destiny to attrition" cap, less destiny already added to attrition in this battle
@@ -678,7 +704,9 @@ public interface Destiny extends BaseQuery {
                 cardFiringWeapon = weapon.getAttachedTo();
             }
 
-            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_WEAPON_DESTINY)) {
+            PhysicalCard firedBy = cardFiringWeapon;
+            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_WEAPON_DESTINY, m ->
+                    m.getWeaponDestinyModifier(gameState, query(), firedBy, weapon, permanentWeapon, weaponTargets) != 0)) {
                 if (!mayNotModifyDestinyDraw(gameState, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     result += modifier.getWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets);
                 }
@@ -907,7 +935,7 @@ public interface Destiny extends BaseQuery {
 
         PhysicalCard targetedStarship = gameState.getStarshipDrawingAsteroidDestinyAgainst();
         if (targetedStarship != null) {
-            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_ASTEROID_DESTINY)) {
+            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_ASTEROID_DESTINY, m -> m.isAffectedTarget(gameState, query(), targetedStarship))) {
                 if (!mayNotModifyDestinyDraw(gameState, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     if (modifier.isAffectedTarget(gameState, query(), targetedStarship)) {
                         result += modifier.getValue(gameState, query(), physicalCard);
@@ -939,7 +967,7 @@ public interface Destiny extends BaseQuery {
 
         PhysicalCard targetedStarship = gameState.getStarshipDrawingAsteroidDestinyAgainst();
         if (targetedStarship != null) {
-            for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_ASTEROID_DESTINY)) {
+            for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_ASTEROID_DESTINY, m -> m.isAffectedTarget(gameState, query(), targetedStarship))) {
                 if (modifier.isAffectedTarget(gameState, query(), targetedStarship)) {
                     result += modifier.getValue(gameState, query(), targetedStarship);
                 }
@@ -1294,10 +1322,34 @@ public interface Destiny extends BaseQuery {
                                         SwccgBuiltInCardBlueprint permanentWeapon, Collection<PhysicalCard> weaponTargets,
                                         float baseTotalDestiny) {
         float result = baseTotalDestiny;
-        for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_WEAPON_DESTINY)) {
+        for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_WEAPON_DESTINY, m ->
+                m.getTotalWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets) != 0)) {
             result += modifier.getTotalWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets);
         }
         return Math.max(0, result);
+    }
+
+    /**
+     * Determines if every one of the specified weapon targets is immune to the total weapon destiny, so that the weapon
+     * has no result ("immunity to weapon destiny < X").
+     * @param gameState the game state
+     * @param weaponTargets the weapon targets
+     * @param totalWeaponDestiny the total weapon destiny
+     * @return true or false
+     */
+    default boolean isImmuneToTotalWeaponDestiny(GameState gameState, Collection<PhysicalCard> weaponTargets, float totalWeaponDestiny) {
+        if (weaponTargets == null || weaponTargets.isEmpty())
+            return false;
+
+        for (PhysicalCard weaponTarget : weaponTargets) {
+            boolean isImmune = false;
+            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.IMMUNE_TO_WEAPON_DESTINY_LESS_THAN, weaponTarget)) {
+                isImmune |= ((ImmuneToWeaponDestinyLessThanModifier) modifier).isImmuneTo(totalWeaponDestiny);
+            }
+            if (!isImmune)
+                return false;
+        }
+        return true;
     }
 
     default float getTotalWeaponDestinyForCombinedFiring(GameState gameState, String playerId, PhysicalCard weaponTarget, float baseTotalDestiny) {

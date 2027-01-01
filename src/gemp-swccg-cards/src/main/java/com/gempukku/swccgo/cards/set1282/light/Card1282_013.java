@@ -45,7 +45,7 @@ public class Card1282_013 extends AbstractAlien {
         super(Side.LIGHT, 3, 3, 3, 2, 3, "Vilmarh 'Villie' Grahrk", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setLore("Devaronian gambler. Smuggler.");
         setGameText("Adds 2 to the power of anything he pilots. While present at Audience Chamber or stacked on your Objective: non-unique Devaronians are deploy -1, power and forfeit +1, and if Yerka Mig is about to be lost, may place it in Used Pile instead.");
-        addIcons(Icon.PILOT, Icon.EPISODE_I);
+        addIcons(Icon.JABBAS_PALACE, Icon.PILOT, Icon.EPISODE_I);
         addKeywords(Keyword.GAMBLER, Keyword.SMUGGLER);
         setSpecies(Species.DEVARONIAN);
     }

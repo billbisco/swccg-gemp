@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 16 (swccg-guild/work#1693): admirals and fleet command, and the 16 Admiral's Orders.
+ * Batch 16 (ticket 1693): admirals and fleet command, and the 16 Admiral's Orders.
  * Each row is earned at most once per player per game.
  */
 public final class Batch16Module implements AchievementListener {

@@ -53,7 +53,7 @@ public class Card1115_048 extends AbstractUsedInterrupt {
                             action.addAnimationGroup(targetedCard);
                             // Pay cost(s)
                             action.appendCost(
-                                    new LoseForceEffect(action, playerId, 1));
+                                    new LoseForceEffect(action, playerId, 1, true));
                             // Allow response(s)
                             action.allowResponses("Cancel all immunity to attrition at " + GameUtils.getCardLink(targetedCard),
                                     new RespondablePlayCardEffect(action) {

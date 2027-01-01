@@ -1,6 +1,8 @@
 package com.gempukku.swccgo.game.save;
 
 import com.esotericsoftware.kryo.KryoException;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,7 +33,7 @@ public final class SaveRecorder {
 
     /** Records an answer that was just applied (see {@link DecisionApplier}). */
     public void answered(SaveRoot root, String player, String answer) {
-        _log.add(player, answer, GameStateHash.of(root.game()));
+        _log.add(player, answer, _log.isNextHashed() ? GameStateHash.of(root.game()) : null);
     }
 
     /**
@@ -59,9 +61,33 @@ public final class SaveRecorder {
     public GameSave toSave(SaveRoot root, long now) {
         _log.markLast(GameStateHash.of(root.game()));
         _header.updatedAt = now;
-        _header.turn = root.game().getGameState().getPlayersLatestTurnNumber(root.game().getDarkPlayer())
-                + root.game().getGameState().getPlayersLatestTurnNumber(root.game().getLightPlayer());
+        _header.turn = turnsPlayed(root.game());
+        SeatsInPlay seats = root.game().getGameState().getSeatsInPlay();
+        java.util.Map<String, String> passing = new java.util.TreeMap<>();
+        String nothingSet = new com.gempukku.swccgo.game.asking.AskingSettings().toText();
+        for (GameSaveHeader.Seat seat : _header.seats) {
+            String text = seat.bot != null ? nothingSet : root.feedback().getAsking(seat.playerId).toText();
+            if (!text.equals(nothingSet) || seats != null && seat.bot == null)
+                passing.put(seat.playerId, text);
+        }
+        _header.passing = passing.isEmpty() ? null : passing;
+        _header.clocks = new java.util.TreeMap<>(root.game().getPlayerClocks());
+        if (seats != null) {
+            // the move log can't rebuild these
+            _header.extendedMinutes = root.game().getGameTimerExtendedInMinutes();
+            _header.actionTimerOff = root.game().isActionTimerDisabled();
+            _header.out = new java.util.ArrayList<>(seats.getPlan().getPlayers());
+            _header.out.removeAll(seats.getPlayersIn());
+        }
         return new GameSave(_header, _log, _snapshot, _snapshotLogSize, _snapshotFingerprint);
+    }
+
+    /** The turns of everyone at the table together. */
+    static int turnsPlayed(DefaultSwccgGame game) {
+        int turns = 0;
+        for (String player : GameStateHash.players(game))
+            turns += game.getGameState().getPlayersLatestTurnNumber(player);
+        return turns;
     }
 
     public DecisionLog getLog() {

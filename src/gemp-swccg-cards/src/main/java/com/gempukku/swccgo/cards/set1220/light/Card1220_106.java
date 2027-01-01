@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -34,6 +35,7 @@ public class Card1220_106 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Rebel spy. Served undercover as a sensor specialist aboard the Star Destroyer Avenger. Assigned to scan for Imperial ships through the meteor activity of the Hoth system.");
         setGameText("Once per game, may take an Immediate Effect into hand from Reserve Deck; reshuffle. If just forfeited from an opponent's starship site, may satisfy all remaining attrition and battle damage against you.");
+        addKeyword(Keyword.SPY);
         addIcons(Icon.HOTH);
     }
 

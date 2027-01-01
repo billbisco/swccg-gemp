@@ -22,7 +22,7 @@ public class Achievement_they_do_not_concern_me_Tests {
         assertEquals("They Do Not Concern Me", row.name());
         assertEquals("An opponent's starship is lost to asteroid destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

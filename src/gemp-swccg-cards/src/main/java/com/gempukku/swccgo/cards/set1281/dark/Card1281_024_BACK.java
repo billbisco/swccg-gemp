@@ -1,10 +1,11 @@
 package com.gempukku.swccgo.cards.set1281.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyReputation;
 import com.gempukku.swccgo.cards.effects.AddToForceDrainEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -22,6 +23,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
@@ -77,7 +79,7 @@ public class Card1281_024_BACK extends AbstractObjective {
         // Once per turn, if opponent just lost a character, an assassin there may gain 'reputation'
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__FEARED_THROUGHOUT_THE_GALAXY__GAIN_REPUTATION;
         if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.owner(opponent), Filters.character), Filters.any)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasLostPile(game, playerId)) {
             final PhysicalCard location = ((LostFromTableResult) effectResult).getFromLocation();
             final Filter assassinThere = Filters.and(Filters.your(playerId), Filters.assassin, Filters.at(location));
@@ -87,7 +89,7 @@ public class Card1281_024_BACK extends AbstractObjective {
                 action.setText("Have an assassin gain 'reputation'");
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new ChooseCardOnTableEffect(action, playerId, "Choose assassin to gain 'reputation'", assassinThere) {
@@ -157,15 +159,38 @@ public class Card1281_024_BACK extends AbstractObjective {
     }
 
     @Override
+    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        // You choose when during your control phase; otherwise it happens at the end of the phase
+        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
+            TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setText("Make opponent lose 1 Force");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
+            // Perform result(s)
+            action.appendEffect(
+                    new LoseForceEffect(action, game.getOpponent(playerId), 1));
+            return List.of(action);
+        }
+        return null;
+    }
+
+    @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
 
         // During your control phase, opponent loses 1 Force
-        if (TriggerConditions.isStartOfYourPhase(game, effectResult, Phase.CONTROL, playerId)) {
-            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
+        if (TriggerConditions.isEndOfYourPhase(game, self, effectResult, Phase.CONTROL)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make opponent lose 1 Force");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new LoseForceEffect(action, opponent, 1));

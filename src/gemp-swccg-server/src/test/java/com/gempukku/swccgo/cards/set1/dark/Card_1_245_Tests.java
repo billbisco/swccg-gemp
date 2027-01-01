@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -1751,5 +1753,70 @@ public class Card_1_245_Tests {
 
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(executor,pilot)); //test1
+    }
+
+    @Test
+    public void EvacuateDeclinedMeansCharactersAreLostWithTheShip() {
+        var scn = GetScenario();
+
+        var ls_cantina = scn.GetLSCard("ls_cantina");
+        var homeone = scn.GetLSCard("homeone");
+        var evac = scn.GetDSCard("evac");
+        var vcsd = scn.GetDSCard("vcsd");
+        var pilot = scn.GetDSCard("pilot");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToDSHand(evac);
+        scn.MoveLocationToTable(ls_cantina);
+        scn.MoveCardsToLocation(system, vcsd, homeone);
+        scn.BoardAsPilot(vcsd, pilot);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(system);
+        scn.SkipToDamageSegment(false);
+        scn.DSPayBattleDamageFromCardInPlay(vcsd);
+        scn.DSChooseYes();
+
+        assertTrue(scn.DSCardPlayAvailable(evac));
+        scn.PassAllResponses();
+        scn.ChooseCardBPFromSelection(scn.DS, vcsd);
+
+        assertEquals(Zone.HAND, evac.getZone());
+        assertEquals(Zone.LOST_PILE, vcsd.getZone());
+        assertEquals(Zone.TOP_OF_LOST_PILE, pilot.getZone());
+    }
+
+    @Test
+    public void EvacuateSavesCharactersWhenShipIsLostOutsideBattle() {
+        var scn = GetScenario();
+
+        var ls_cantina = scn.GetLSCard("ls_cantina");
+        var evac = scn.GetDSCard("evac");
+        var vcsd = scn.GetDSCard("vcsd");
+        var pilot = scn.GetDSCard("pilot");
+        var guard = scn.GetDSCard("guard"); //may not move, so it is left behind
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToDSHand(evac);
+        scn.MoveLocationToTable(ls_cantina);
+        scn.MoveCardsToLocation(system, vcsd);
+        scn.BoardAsPilot(vcsd, pilot);
+        scn.BoardAsPassenger(vcsd, guard);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSExecuteAdHocEffect(vcsd, new LoseCardFromTableEffect(new TopLevelGameTextAction(vcsd, vcsd.getCardId()), vcsd));
+        scn.LSPass();
+        scn.DSPlayCard(evac);
+        scn.DSChooseCard(ls_cantina);
+        scn.PassAllResponses();
+        scn.ChooseCardBPFromSelection(scn.DS, vcsd);
+
+        assertTrue(scn.CardsAtLocation(ls_cantina, pilot));
+        assertEquals(Zone.LOST_PILE, vcsd.getZone());
+        assertEquals(Zone.TOP_OF_LOST_PILE, guard.getZone());
     }
 }

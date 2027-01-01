@@ -20,7 +20,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
+import com.gempukku.swccgo.logic.effects.choose.MoveCardUsingLandspeedEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotHaveGameTextCanceledModifier;
@@ -86,18 +86,18 @@ public class Card225_010 extends AbstractAlien {
 
         // Check condition(s)
         if (GameConditions.isDuringEitherPlayersPhase(game, Phase.DEPLOY)
-            && Filters.movableAsRegularMove(playerOnLightSideOfLocation, false, 0, false, Filters.and(Filters.adjacentSite(self), Filters.sameSiteAs(self, Filters.Imperial))).accepts(game, self)) {
+            && Filters.movableAsRegularMoveUsingLandspeed(playerOnLightSideOfLocation, false, false, false, 0, null, Filters.and(Filters.adjacentSite(self), Filters.sameSiteAs(self, Filters.Imperial))).accepts(game, self)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Move Wuta to an Imperial");
             action.appendTargeting(
-                new ChooseCardOnTableEffect(action, playerOnLightSideOfLocation, "Choose site to move to", Filters.and(Filters.adjacentSite(self), Filters.sameSiteAs(self, Filters.Imperial))) {
+                new ChooseCardOnTableEffect(action, playerOnLightSideOfLocation, "Choose site to move to", Filters.and(Filters.adjacentSite(self), Filters.sameSiteAs(self, Filters.Imperial), Filters.canMoveToUsingLandspeed(playerOnLightSideOfLocation, self, false, false, false, 0, null))) {
                     @Override
                     protected void cardSelected(PhysicalCard targetSite) {
                         action.addAnimationGroup(self);
                         action.setActionMsg("Move " + GameUtils.getCardLink(self) + " to an adjacent site where there is an Imperial");
                                 // Perform result(s)
                         action.appendEffect(
-                        new MoveCardAsRegularMoveEffect(action, playerOnLightSideOfLocation, self, false, false, Filters.sameTitle(targetSite)));
+                        new MoveCardUsingLandspeedEffect(action, playerOnLightSideOfLocation, self, false, Filters.sameTitle(targetSite)));
                     }
                 }
             );

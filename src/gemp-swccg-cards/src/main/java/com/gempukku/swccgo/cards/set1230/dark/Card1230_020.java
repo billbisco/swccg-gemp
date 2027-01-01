@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
@@ -45,6 +46,7 @@ public class Card1230_020 extends AbstractAlien {
                 && GameConditions.canActivateForce(game, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Activate 2 Force");
+            action.setAskHint(AskHint.GAIN);
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 2));
             return Collections.singletonList(action);

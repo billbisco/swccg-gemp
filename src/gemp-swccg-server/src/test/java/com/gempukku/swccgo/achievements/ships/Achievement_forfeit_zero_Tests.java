@@ -68,7 +68,7 @@ public class Achievement_forfeit_zero_Tests {
         assertEquals("Forfeit Zero", row.name());
         assertEquals("Your Tarn Mison makes the characters aboard a starship forfeit = 0.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

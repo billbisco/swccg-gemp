@@ -45,6 +45,23 @@ public interface SwccgGame {
     GameStats getGameStats();
 
     /**
+     * Whoever runs a game with more than two players may answer several bots in a row before anybody can look at the
+     * game. The numbers of the status bar, which nothing in the rules reads, are then worked out once, at the end.
+     * @param hold true to wait with them, false to work out and send what is due and go on as usual
+     */
+    default void holdGameStats(boolean hold) {
+    }
+
+    /** Stops waiting without working anything out: the game broke. */
+    default void dropHeldGameStats() {
+    }
+
+    /** Asked when the numbers would be worked out: true when they wait. */
+    default boolean isHoldingGameStats() {
+        return false;
+    }
+
+    /**
      * Gets the modifiers environment.
      * @return the modifiers environment
      */
@@ -62,7 +79,7 @@ public interface SwccgGame {
      */
     ActionsEnvironment getActionsEnvironment();
 
-    /** Award listener. Null on a game that is not recording achievements. swccg-guild/work#1578. */
+    /** Award listener. Null on a game that is not recording achievements. ticket 1578. */
     default AchievementListener getAchievementListener() {
         return null;
     }
@@ -82,7 +99,7 @@ public interface SwccgGame {
     void checkLifeForceDepleted();
 
     /**
-     * The sabacc table this game is played as (swccg-guild/work#89), or null for a normal game of the card game.
+     * The sabacc table this game is played as (ticket 89), or null for a normal game of the card game.
      * @return the sabacc table, or null
      */
     default com.gempukku.swccgo.logic.sabacc.SabaccTable getSabaccTable() {
@@ -96,6 +113,112 @@ public interface SwccgGame {
      */
     default void endSabaccTable(String winner, String reason) {
         throw new UnsupportedOperationException("Not a sabacc table");
+    }
+
+    /**
+     * The Podrace this game is played as, or null for a normal game of the card game.
+     * @return the Podrace table, or null
+     */
+    default com.gempukku.swccgo.logic.podrace.PodraceTable getPodraceTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a single Podrace.
+     * @param winner the player who won the race
+     * @param reason how it ended, shown to the players
+     */
+    default void endPodraceTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Podrace table");
+    }
+
+    /**
+     * The lightsaber match this game is played as, or null for a normal game of the card game.
+     * @return the match, or null
+     */
+    default com.gempukku.swccgo.logic.lightsaber.LightsaberTable getLightsaberTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a lightsaber match.
+     * @param winner the player who won the match
+     * @param reason how it ended, shown to the players
+     */
+    default void endLightsaberTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a lightsaber match");
+    }
+
+    /**
+     * The Senate debate this game is played as, or null for a normal game of the card game.
+     * @return the debate, or null
+     */
+    default com.gempukku.swccgo.logic.senate.SenateTable getSenateTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a Senate debate.
+     * @param winner the player who won the debate
+     * @param reason how it ended, shown to the players
+     */
+    default void endSenateTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Senate debate");
+    }
+
+    /** Ends a story campaign's game by one of the story's own rules. */
+    default void endStoryGame(String winner, String reason) {
+    }
+
+    /**
+     * The Senate Battle this game is played as, or null for a normal game of the card game.
+     * @return the battle, or null
+     */
+    default com.gempukku.swccgo.logic.senatebattle.SenateBattleTable getSenateBattleTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a Senate Battle.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endSenateBattleTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Senate Battle");
+    }
+
+    /**
+     * The asteroid dogfight this game is played as, or null for a normal game of the card game.
+     * @return the dogfight, or null
+     */
+    default com.gempukku.swccgo.logic.asteroid.AsteroidTable getAsteroidTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is an asteroid dogfight.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endAsteroidTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not an asteroid dogfight");
+    }
+
+    /**
+     * The game of Never Tell Me The Odds this game is played as, or null for a normal game of the card game.
+     * @return the table, or null
+     */
+    default com.gempukku.swccgo.logic.odds.OddsTable getOddsTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is Never Tell Me The Odds.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endOddsTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not Never Tell Me The Odds");
     }
 
     /**
@@ -132,6 +255,14 @@ public interface SwccgGame {
     Side getSide(String playerId);
 
     /**
+     * Gets the side of the Force of both decks in a same-side game.
+     * @return the side, or null if the decks are of different sides
+     */
+    default Side getSameSideDeckSide() {
+        return null;
+    }
+
+    /**
      * Gets the opponent of the specified player.
      * @param playerId the player
      * @return the opponent
@@ -143,6 +274,12 @@ public interface SwccgGame {
      * @return the winning player, or null if no player has won yet
      */
     String getWinner();
+
+    /**
+     * Gets everyone who won: the winner, or the whole winning team (players still in the game first).
+     * @return the winners, empty until the game is won
+     */
+    List<String> getWinners();
 
     /**
      * Gets a card by the permanent card ID.
@@ -266,6 +403,12 @@ public interface SwccgGame {
     Collection<GameStateListener> getAllGameStateListeners();
 
     /**
+     * Whether the player may still ask to take the game back (game option "Reverts: limit"). Only reverts that were made
+     * count; asking in vain does not.
+     */
+    boolean mayRevert(String playerId);
+
+    /**
      * A player has requested a revert, which will then go through the snapshot selection process and offer the
      * revert to their opponent, who may reject it.
      * @param playerId The player requesting a revert.
@@ -310,6 +453,8 @@ public interface SwccgGame {
     void takeSnapshot(String description);
 
     String getDeckString(Side side);
+
+    String getDeckString(String playerId);
 
 
     /**

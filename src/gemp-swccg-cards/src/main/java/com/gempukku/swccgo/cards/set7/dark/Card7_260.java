@@ -12,6 +12,8 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -72,6 +74,16 @@ public class Card7_260 extends AbstractLostInterrupt {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ResetPowerEffect(action, finalTarget, 0));
+                                            action.appendEffect(
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            // Report only (achievements): this Interrupt just reset the starship's power to 0.
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "starship-power-reset-to-zero", finalTarget);
+                                                        }
+                                                    });
                                         }
                                     }
                             );

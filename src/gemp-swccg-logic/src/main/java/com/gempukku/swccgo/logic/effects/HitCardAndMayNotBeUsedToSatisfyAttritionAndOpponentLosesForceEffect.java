@@ -125,7 +125,7 @@ public class HitCardAndMayNotBeUsedToSatisfyAttritionAndOpponentLosesForceEffect
                                             actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHit));
 
 
-                                            String opponent = game.getOpponent(_action.getPerformingPlayer());
+                                            String opponent = game.getGameState().getOpponentWithCard(_action.getPerformingPlayer(), _cardHit);
                                             if(_forceLossFilter!=null&&_forceLossFilter.accepts(game,_cardHit)&&_forceLossAmount>0) {
                                                 subAction.appendEffect(
                                                         new LoseForceEffect(subAction, opponent, _forceLossAmount));

@@ -20,9 +20,9 @@ import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PutStackedCardInLostPileEffect;
 import com.gempukku.swccgo.logic.effects.StackCardFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.HyperspeedModifier;
-import com.gempukku.swccgo.logic.modifiers.ImmunityToAttritionChangeModifier;
 import com.gempukku.swccgo.logic.modifiers.ManeuverModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
@@ -61,7 +61,6 @@ public class Card213_038 extends AbstractDroid {
         modifiers.add(new PowerModifier(self, starshipStackedOn, 1));
         modifiers.add(new ManeuverModifier(self, starshipStackedOn, 1));
         modifiers.add(new HyperspeedModifier(self, starshipStackedOn, 1));
-        modifiers.add(new ImmunityToAttritionChangeModifier(self, starshipStackedOn, 1));
         return modifiers;
     }
 
@@ -73,7 +72,6 @@ public class Card213_038 extends AbstractDroid {
         modifiers.add(new PowerModifier(self, starshipAboard, 1));
         modifiers.add(new ManeuverModifier(self, starshipAboard, 1));
         modifiers.add(new HyperspeedModifier(self, starshipAboard, 1));
-        modifiers.add(new ImmunityToAttritionChangeModifier(self, starshipAboard, 1));
         return modifiers;
     }
 
@@ -114,6 +112,22 @@ public class Card213_038 extends AbstractDroid {
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             action.appendCost(new LoseCardFromTableEffect(action, self, false));
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggersWhenStacked(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
+        // Check condition(s)
+        if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.and(Filters.Interrupt, Filters.not(Filters.immune_to_Sense)),
+                Filters.and(Filters.freighter, Filters.hasStacked(self)))
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
+
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            // Build action using common utility
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            action.appendCost(new PutStackedCardInLostPileEffect(action, playerId, self, false));
             return Collections.singletonList(action);
         }
         return null;

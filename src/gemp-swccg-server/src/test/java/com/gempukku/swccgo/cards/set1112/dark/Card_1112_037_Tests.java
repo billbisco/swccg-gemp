@@ -1,15 +1,6 @@
 package com.gempukku.swccgo.cards.set1112.dark;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -17,11 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1112_037_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -34,7 +22,7 @@ public class Card_1112_037_Tests {
                     put("alderaan", "1_281");
                     put("scout", "1_305");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.LSStartingLocation("1_127"),
                 StartingSetup.DSStartingLocation("2_143"),
                 StartingSetup.NoLSStartingInterrupts,
@@ -151,5 +139,34 @@ public class Card_1112_037_Tests {
 
         scn.SkipToPhase(Phase.MOVE);
         assertTrue(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), scout));
+    }
+
+    @Test
+    public void ManeuverCheckSubjugationIsSuspendedWhileOpponentsCapitalStarshipIsThere() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var maneuver = scn.GetDSCard("maneuver");
+        var alderaan = scn.GetDSCard("alderaan");
+        var tatooine = scn.GetLSStartingLocation();
+        scn.MoveCardsToDSSideOfTable(maneuver);
+        scn.MoveLocationToTable(alderaan);
+        scn.game().getModifiersQuerying().blownAway(alderaan);
+        alderaan.setBlownAway(true);
+        scn.MoveCardsToLSHand(scn.GetLSCard("corvette"));
+        scn.LSActivateForceCheat(5);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSUseCardAction(maneuver, "Target a system as Subjugated");
+        scn.DSChooseCard(tatooine);
+        scn.PassAllResponses();
+        assertEquals("Tatooine", scn.gameState().getSubjugatedPlanet());
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(scn.GetLSCard("corvette"));
+        scn.LSChooseCard(tatooine);
+        scn.PassAllResponses();
+        assertNull(scn.gameState().getSubjugatedPlanet());
+        scn.MoveOutOfPlay(scn.GetLSCard("corvette"));
+        scn.SkipToPhase(Phase.MOVE);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertEquals("Tatooine", scn.gameState().getSubjugatedPlanet());
     }
 }

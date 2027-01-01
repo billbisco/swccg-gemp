@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
@@ -22,7 +23,7 @@ import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.MayNotMoveOrBattleUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
-import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -52,23 +53,24 @@ public class Card1109_018 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
-        Filter siteFilter = Filters.site;
-        if (GameConditions.canSpotLocation(game, siteFilter)) {
+        Filter siteFilter = Filters.and(Filters.site, Filters.canBeTargetedBy(self));
+        if (GameConditions.canTarget(game, self, siteFilter)) {
             final PlayInterruptAction discount = new PlayInterruptAction(game, self);
             discount.setText("Reduce Rebel scout deploy cost");
             discount.appendTargeting(
-                    new ChooseCardOnTableEffect(discount, playerId, "Choose site", siteFilter) {
+                    new TargetCardOnTableEffect(discount, playerId, "Choose site", siteFilter) {
                         @Override
-                        protected void cardSelected(final PhysicalCard site) {
-                            discount.addAnimationGroup(site);
-                            final Filter sameAndRelated = Filters.or(Filters.sameCardId(site), Filters.relatedSite(site));
-                            discount.allowResponses("Make Rebel scouts deploying from hand to " + GameUtils.getCardLink(site) + " and related sites deploy -2",
+                        protected void cardTargeted(final int targetGroupId, final PhysicalCard originalSite) {
+                            discount.addAnimationGroup(originalSite);
+                            discount.allowResponses("Make Rebel scouts deploying from hand to " + GameUtils.getCardLink(originalSite) + " and related sites deploy -2",
                                     new RespondablePlayCardEffect(discount) {
                                         @Override
                                         protected void performActionResults(Action targetingAction) {
+                                            PhysicalCard site = targetingAction.getPrimaryTargetCard(targetGroupId);
+                                            final Filter sameAndRelated = Filters.or(Filters.sameCardId(site), Filters.relatedSite(site));
                                             discount.appendEffect(
                                                     new AddUntilEndOfTurnModifierEffect(discount,
-                                                            new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.Rebel, Filters.scout, Filters.inHand(playerId)), -2, sameAndRelated),
+                                                            new DeployCostToLocationModifier(self, Filters.and(Filters.Rebel, Filters.scout, Zone.HAND), -2, sameAndRelated),
                                                             "Rebel scouts deploying from hand to same and related sites are deploy -2"));
                                             discount.appendEffect(
                                                     new AddUntilEndOfTurnActionProxyEffect(discount,
@@ -76,7 +78,7 @@ public class Card1109_018 extends AbstractLostInterrupt {
                                                                 @Override
                                                                 public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
                                                                     if (TriggerConditions.justDeployedFromHandToLocation(game, effectResult,
-                                                                            Filters.and(Filters.your(self), Filters.Rebel, Filters.scout), sameAndRelated)) {
+                                                                            Filters.and(Filters.Rebel, Filters.scout), sameAndRelated)) {
                                                                         PhysicalCard deployed = ((PlayCardResult) effectResult).getPlayedCard();
                                                                         final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, self.getCardId());
                                                                         action.setText("Prevent scout from battling or moving");

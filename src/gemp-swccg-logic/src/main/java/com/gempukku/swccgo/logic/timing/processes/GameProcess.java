@@ -18,4 +18,12 @@ public interface GameProcess {
      * @return the next game process
      */
     GameProcess getNextProcess();
+
+    /**
+     * Gets what to go on with after an undo to the question that this game process asked a player.
+     * @return a game process, not performed yet, that asks the same question again, or null if this one asks none
+     */
+    default GameProcess askingAgain() {
+        return null;
+    }
 }

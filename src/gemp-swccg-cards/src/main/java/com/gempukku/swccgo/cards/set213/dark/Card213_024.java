@@ -43,7 +43,7 @@ public class Card213_024 extends AbstractUniqueStarshipSite {
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.icon(Icon.DAGOBAH), Filters.Executor), new HereCondition(self, Filters.Imperial), -7, Filters.not(Filters.Fondor)));
+        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.icon(Icon.DAGOBAH), Filters.Executor), new HereCondition(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.Imperial)), -7, Filters.not(Filters.Fondor)));
         return modifiers;
     }
 

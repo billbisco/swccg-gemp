@@ -57,6 +57,7 @@ public class Card8_111 extends AbstractImperial {
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setAboutSideOfBattle();
                 action.setText("Reduce opponent's attrition and total power");
                 // Perform result(s)
                 action.appendEffect(

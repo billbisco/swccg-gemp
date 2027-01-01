@@ -94,7 +94,7 @@ public class SuspendCardRule implements Rule {
                         gameState.sendMessage(GameUtils.getCardLink(sourceCard) + " suspends " + GameUtils.getCardLink(affectedCard));
                         gameState.cardAffectsCard(null, sourceCard, affectedCard);
                         gameState.suspendCard(affectedCard);
-                        _actionsEnvironment.emitEffectResult(new SuspendCardResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new SuspendCardResult(null, affectedCard));
                     }
                 });
         return action;
@@ -116,7 +116,7 @@ public class SuspendCardRule implements Rule {
                     protected void doPlayEffect(SwccgGame game) {
                         gameState.sendMessage(GameUtils.getCardLink(affectedCard) + " is no longer suspended");
                         gameState.resumeCard(affectedCard);
-                        _actionsEnvironment.emitEffectResult(new ResumeCardResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new ResumeCardResult(null, affectedCard));
                     }
                 });
         return action;

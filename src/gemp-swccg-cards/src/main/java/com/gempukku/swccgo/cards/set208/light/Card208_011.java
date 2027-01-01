@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -59,7 +60,9 @@ public class Card208_011 extends AbstractResistance {
             PhysicalCard justLostBattleDroid = ((LostFromTableResult) effectResult).getCard();
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal " + GameUtils.getFullName(justLostBattleDroid) + " into hand");
+            action.setAskHint(AskHint.GAIN);
             action.setActionMsg("Steal " + GameUtils.getCardLink(justLostBattleDroid) + " into hand");
             // Update usage limit(s)
             action.appendUsage(

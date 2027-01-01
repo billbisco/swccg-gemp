@@ -9,6 +9,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents weapon destiny draws from being canceled.
  */
@@ -82,5 +84,10 @@ public class MayNotCancelWeaponDestinyModifier extends AbstractModifier {
                 && ((weaponCard != null && Filters.and(_weaponFilter).accepts(gameState, modifiersQuerying, weaponCard))
                 || (permanentWeapon != null && Filters.and(_weaponFilter).accepts(gameState, modifiersQuerying, permanentWeapon)))
                 && (_noSpecifiedUser || (weaponUser != null && Filters.and(_weaponUserFilter).accepts(gameState, modifiersQuerying, weaponUser)));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToModify);
     }
 }

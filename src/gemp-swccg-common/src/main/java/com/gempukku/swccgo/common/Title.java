@@ -370,7 +370,7 @@ public interface Title {
     String Do_Or_Do_Not = "Do, Or Do Not";
     String Do_They_Have_A_Code_Clearance = "Do They Have A Code Clearance?";
     String Doallyn = "Sergeant Doallyn";
-    String Dobra_Doompa = "Dopra Doompa";
+    String Dobra_Doompa = "Dobra Doompa";
     String Docking_And_Repair_Facilities = "Docking And Repair Facilities";
     String Docking_Bay_327 = "Death Star: Docking Bay 327";
     String Docking_Bay_94 = "Tatooine: Docking Bay 94";
@@ -1313,7 +1313,7 @@ public interface Title {
     String The_Result_Is_Often_Resentment = "The Result Is Often Resentment";
     String The_Rise_Of_Skywalker = "The Rise Of Skywalker";
     String The_Shield_Doors_Must_Be_Closed = "The Shield Doors Must Be Closed";
-    String The_Shield_Will_Be_Down_In_Moments = "The Shield Will Be Down in Moments";
+    String The_Shield_Will_Be_Down_In_Moments = "The Shield Will Be Down In Moments";
     String The_Time_To_Fight_Is_Now = "The Time To Fight Is Now";
     String The_Ultimate_Power_In_The_Universe = "The Ultimate Power In The Universe";
     String The_Way_Of_Things = "The Way Of Things";

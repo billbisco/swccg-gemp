@@ -75,7 +75,7 @@ public class Card_1263_029_Tests {
     @Test public void RescueYouActuallyStartsWithCellAndAnAlwaysImmuneEffectThenGoesToHand() {
         var scn = scenario(true); scn.StartGame(false);
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("rescue"), scn.GetLSCard("cell"), scn.GetLSCard("immune"));
-        assertInHand(scn.GetLSCard("rescueInterrupt"));
+        assertStartingInterruptInHand(scn);
         assertFalse(scn.GetLSCard("ordinary").getZone().isInPlay());
     }
 
@@ -83,8 +83,13 @@ public class Card_1263_029_Tests {
         var scn = scenario(false, true); scn.MoveOutOfPlay(scn.GetLSCard("objective")); scn.StartGame(false);
         assertEquals(Zone.OUT_OF_PLAY, scn.GetLSCard("objective").getZone());
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("immune"));
-        assertInHand(scn.GetLSCard("rescueInterrupt"));
+        assertStartingInterruptInHand(scn);
         assertFalse(scn.GetLSCard("ordinary").getZone().isInPlay());
+    }
+
+    /** The deck has two copies of the Interrupt, and either of them may be the one that was chosen. */
+    private void assertStartingInterruptInHand(VirtualTableScenario scn) {
+        assertTrue(scn.GetLSHand().contains(scn.GetLSCard("rescueInterrupt")) || scn.GetLSHand().contains(scn.GetLSCard("otherCopy")));
     }
 
     private VirtualTableScenario setup(boolean objective, boolean alone, String droid) {

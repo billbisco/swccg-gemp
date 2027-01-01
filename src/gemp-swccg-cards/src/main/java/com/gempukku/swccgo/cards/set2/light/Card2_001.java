@@ -30,7 +30,7 @@ import java.util.List;
 public class Card2_001 extends AbstractAlien {
     public Card2_001() {
         super(Side.LIGHT, 3, 2, 1, 1, 2, "Arcona", Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C2);
-        setLore("Unut Poll is a typical male Arcona. Unlike many other Arcona, he has avoided salt. Scout known to cooperate with Alliance operatives.");
+        setLore("Unut Poll is a typical male Arcona. Unlike many other Arconas, he has avoided salt. Scout known to cooperate with Alliance operatives.");
         setGameText("Power +1 under 'nighttime conditions.' May move away from a battle at same site as a 'react.'");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.SCOUT);

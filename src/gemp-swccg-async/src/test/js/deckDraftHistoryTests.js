@@ -56,6 +56,24 @@ h.reset(start);
 assert.strictEqual(h.canUndo(), false);
 assert.strictEqual(h.isDirty(), false);
 
+//test7b: what was sent to the server counts as saved, not what changed since; and nothing does when that is not known
+h.record(removed);
+h.markSaved(H.contentsOf(start));
+assert.strictEqual(h.isDirty(), true);
+h.undo();
+assert.strictEqual(h.isDirty(), false);
+h.forgetSaved();
+assert.strictEqual(h.isDirty(), true);
+h.reset(start);
+
+//test7c: the Maybe pile is a part of the draft, and no part of what the server takes as the deck
+var parked = Object.assign({}, start, {maybe: [{blueprintId: "1_9"}]});
+assert.strictEqual(H.contentsOf(Object.assign({}, start, {maybe: []})), H.contentsOf(start));
+assert.strictEqual(H.contentsOf(parked), H.contentsOf(start) + "|1_9");
+assert.strictEqual(h.record(parked), true);
+assert.strictEqual(h.isDirty(), true);
+h.reset(start);
+
 //test8: deck-specific join failures are told apart from table problems
 assert.ok(H.isDeckJoinFailure("Your selected deck is not valid for this format: Deck must contain 60 cards"));
 assert.ok(!H.isDeckJoinFailure("Table is already taken or was removed"));

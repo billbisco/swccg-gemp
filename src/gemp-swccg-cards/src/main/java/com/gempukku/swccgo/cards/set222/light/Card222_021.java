@@ -35,7 +35,7 @@ import java.util.List;
 public class Card222_021 extends AbstractResistance {
     public Card222_021() {
         super(Side.LIGHT, 1, 4, 3, 3, 6, "General Poe Dameron", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
-        setGameText("Adds 3 to anything he pilots. Draws battle destiny if unable to otherwise. " +
+        setGameText("[Pilot] 3. Draws one battle destiny if unable to otherwise. " +
                 "During battle, if opponent has a greater total number of characters and piloted starships here than you, may add one destiny to attrition. " +
                 "Immune to attrition < 3.");
         addIcons(Icon.EPISODE_VII, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_22);

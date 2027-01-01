@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -26,7 +27,7 @@ import com.gempukku.swccgo.logic.timing.AchievementListener;
 /**
  * An effect for peeking at the top card of card piles and choosing card to return to each.
  */
-class PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect extends AbstractSubActionEffect {
+public class PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect extends AbstractSubActionEffect {
     private String _playerId;
     private String _cardPileOwner;
     private List<Zone> _cardPiles;
@@ -38,7 +39,7 @@ class PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect extends AbstractSubAc
      * @param cardPileOwner the owner of the card piles
      * @param cardPiles the card piles
      */
-    protected PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect(Action action, String cardPileOwner, List<Zone> cardPiles) {
+    public PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect(Action action, String cardPileOwner, List<Zone> cardPiles) {
         super(action);
         _playerId = action.getPerformingPlayer();
         _cardPileOwner = cardPileOwner;
@@ -60,6 +61,9 @@ class PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect extends AbstractSubAc
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
+                        if (LegacyPeekProhibited.check(game, _playerId))
+                            return;
+
                         final Map<PhysicalCard, String> topCardsMap = new HashMap<PhysicalCard, String>();
                         final List<PhysicalCard> topCards = new ArrayList<PhysicalCard>();
                         StringBuilder cardPileText = new StringBuilder(_playerId.equals(_cardPileOwner) ? "" : (_cardPileOwner + "'s "));

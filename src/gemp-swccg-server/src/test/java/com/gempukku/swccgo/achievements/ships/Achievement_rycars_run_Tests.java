@@ -22,7 +22,7 @@ public class Achievement_rycars_run_Tests {
         assertEquals("Rycar's Run", row.name());
         assertEquals("You complete Rycar's Run and retrieve Force.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

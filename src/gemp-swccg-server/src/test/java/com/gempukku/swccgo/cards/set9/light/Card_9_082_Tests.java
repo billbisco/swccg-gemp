@@ -16,6 +16,9 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static org.junit.Assert.assertFalse;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -118,5 +121,72 @@ public class Card_9_082_Tests {
         assertEquals("Red Squadron 4 option uses 2 Force", forceBefore - 2, scn.GetLSForcePileCount());
         assertTrue("X=3 must lose the TIE (destiny 1 + X 3 > maneuver 3)",
                 tie.getZone() == Zone.LOST_PILE || tie.getZone() == Zone.TOP_OF_LOST_PILE);
+    }
+
+    @Test
+    public void RedSquadron4MayUseTwoForceToMakeXwingLaserCannonXEqualThree() {
+        var scn = GetScenario();
+
+        var rs4 = scn.GetLSCard("rs4");
+        var hobbie = scn.GetLSCard("hobbie");
+        var xwlc = scn.GetLSCard("xwlc");
+        var tie = scn.GetDSCard("tie");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToLocation(system, rs4, tie);
+        scn.BoardAsPilot(rs4, hobbie);
+        scn.AttachCardsTo(rs4, xwlc);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(system);
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        scn.PrepareLSDestiny(1);
+        int forcePile = scn.GetLSForcePileCount();
+
+        scn.LSUseCardAction(xwlc, "Fire");
+        scn.LSChooseCard(tie);
+        scn.LSDecided(0); //X = 0
+        scn.PassForceUseResponses();
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(rs4, "Make X = 3"));
+        scn.LSUseCardAction(rs4, "Make X = 3");
+        scn.PassAllResponses();
+
+        assertEquals(forcePile - 2, scn.GetLSForcePileCount());
+        assertInZone(Zone.LOST_PILE, tie); //destiny 1 + 3 > maneuver of 3, and lost instead of hit since X = 3
+    }
+
+    @Test
+    public void RedSquadron4DoesNotHaveToMakeXwingLaserCannonXEqualThree() {
+        var scn = GetScenario();
+
+        var rs4 = scn.GetLSCard("rs4");
+        var hobbie = scn.GetLSCard("hobbie");
+        var xwlc = scn.GetLSCard("xwlc");
+        var tie = scn.GetDSCard("tie");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToLocation(system, rs4, tie);
+        scn.BoardAsPilot(rs4, hobbie);
+        scn.AttachCardsTo(rs4, xwlc);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(system);
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        scn.PrepareLSDestiny(1);
+        int forcePile = scn.GetLSForcePileCount();
+
+        scn.LSUseCardAction(xwlc, "Fire");
+        scn.LSChooseCard(tie);
+        scn.LSDecided(0); //X = 0
+        scn.PassAllResponses();
+
+        assertEquals(forcePile, scn.GetLSForcePileCount());
+        assertAtLocation(system, tie);
+        assertFalse(tie.isHit());
     }
 }

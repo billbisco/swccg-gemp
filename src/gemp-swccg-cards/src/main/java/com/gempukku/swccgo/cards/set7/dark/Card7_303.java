@@ -30,10 +30,10 @@ public class Card7_303 extends AbstractSquadron {
     public Card7_303() {
         super(Side.DARK, 1, 12, 3, null, 3, null, 10, "Death Star Assault Squadron", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Notoriety gained during the assaults on Ralltiir and Mon Calamari makes this the most feared squadron in the Empire. Defended the Death Star during the Battle of Yavin.");
-        setGameText("Permanent pilots aboard are •Darth Vader, •DS-61-2 and •DS-61-3, who provide total ability of 10 and add 9 to total power of •Vader's Custom TIE, •Black 2 and •Black 3.");
+        setGameText("Permanent pilots are •Darth Vader, •DS-61-2 and •DS-61-3, who provide total ability of 10 and add 9 to total power of •Vader's Custom TIE, •Black 2 and •Black 3.");
         addIcons(Icon.SPECIAL_EDITION);
         addIcon(Icon.PILOT, 3);
-        addKeywords(Keyword.NO_HYPERDRIVE);
+        addKeywords(Keyword.BLACK_SQUADRON, Keyword.NO_HYPERDRIVE);
         addModelTypes(ModelType.TIE_ADVANCED_X1, ModelType.TIE_LN, ModelType.TIE_LN);
         addPersonas(Persona.VADERS_CUSTOM_TIE, Persona.BLACK_2, Persona.BLACK_3);
     }

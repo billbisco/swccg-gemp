@@ -245,7 +245,7 @@ public class Card_1273_043_Tests {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        assertEquals("decision=" + (scn.GetCurrentDecision() == null ? null : scn.GetCurrentDecision().getText()), "Garrison Destroyed", rst.getBlueprint().getTitle());
+        assertEquals("Garrison Destroyed", rst.getBlueprint().getTitle());
     }
 
     @Test
@@ -298,10 +298,7 @@ public class Card_1273_043_Tests {
         assertTrue(scn.LSCardActionAvailable(rst, "Deploy Rebel starship from hand"));
         scn.LSUseCardAction(rst, "Deploy Rebel starship from hand");
         for (int i = 0; i < 10 && !redone.getZone().isInPlay(); ++i) {
-            if (scn.LSHasCardChoiceAvailable(redone)) {
-                scn.LSChooseCard(redone);
-            }
-            else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yavin"))) {
+            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yavin"))) {
                 scn.LSChooseCard(scn.GetLSCard("yavin"));
             }
             else {
@@ -312,5 +309,21 @@ public class Card_1273_043_Tests {
         assertTrue(redone.getZone().isInPlay());
         assertEquals(force - printed / 2, scn.GetLSForcePileCount());
         assertFalse(Vb81RestTestSupport.lsCardActionAvailable(scn, rst, "Deploy Rebel starship from Reserve Deck"));
+    }
+
+    @Test
+    public void GarrisonDestroyedVDoesNotOfferAStarshipInHandWithoutHalfItsDeployCost() {
+        var scn = GetScenario();
+        var rst = scn.GetLSCard("rst");
+        var bwing = scn.GetLSCard("bwing");
+        scn.StartGame();
+        flip(scn);
+        scn.MoveLocationToTable(scn.GetLSCard("yavin"));
+        scn.MoveCardsToLSHand(bwing);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int half = (int) (float) bwing.getBlueprint().getDeployCost() / 2;
+        scn.DrainLSForcePileTo(half - 1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(Vb81RestTestSupport.lsCardActionAvailable(scn, rst, "Deploy Rebel starship from hand"));
     }
 }

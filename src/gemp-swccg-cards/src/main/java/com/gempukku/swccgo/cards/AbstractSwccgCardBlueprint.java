@@ -57,6 +57,7 @@ public abstract class AbstractSwccgCardBlueprint implements SwccgCardBlueprint {
     private boolean _doesNotCountTowardDeckLimit;
     private int _startingEffectCapacityReduction;
     private boolean _isLegacy;
+    private boolean _isForEveryPlayer;
     private LegacyVersion _legacyVersion;
     private com.gempukku.swccgo.common.TextState _textState;
     private String _displayTitle;
@@ -2780,7 +2781,7 @@ public abstract class AbstractSwccgCardBlueprint implements SwccgCardBlueprint {
             // Choose target(s)
             action.appendTargeting(
                     new ChooseCardOnTableEffect(action, playerId, "Choose card to move as a 'react'",
-                            reactActionOption.includesUndercoverSpies() ? com.gempukku.swccgo.common.SpotOverride.INCLUDE_UNDERCOVER : null,
+                            reactActionOption.includesUndercoverSpies() ? SpotOverride.INCLUDE_UNDERCOVER : null,
                             reactActionOption.getCardToReactFilter()) {
                         @Override
                         protected void cardSelected(PhysicalCard selectedCard) {
@@ -3067,6 +3068,16 @@ public abstract class AbstractSwccgCardBlueprint implements SwccgCardBlueprint {
     @Override
     public boolean isLegacy() {
         return _isLegacy;
+    }
+
+    @Override
+    public boolean isForEveryPlayer() {
+        return _isForEveryPlayer;
+    }
+
+    /** For cards that say "each player may ..." or "any player may ...". */
+    protected final void setForEveryPlayer() {
+        _isForEveryPlayer = true;
     }
 
     /**

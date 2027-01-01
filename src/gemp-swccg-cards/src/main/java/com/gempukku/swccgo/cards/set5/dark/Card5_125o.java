@@ -34,10 +34,10 @@ import java.util.List;
  * Title: Vader's Bounty
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Vader's Bounty]] (Decipher archive scan). The Players Committee errata (Advanced Rulebook Appendix A; supersededOn is an upper bound, the exact date is not on
- * the wiki) reworded the capture as
+ * Printed text from wiki.swccg.com [[Vader's Bounty]] (Decipher archive scan). The Players Committee errata (Advanced Rulebook Appendix A) reworded the capture as
  * "captured, seized by a bounty hunter", the same capture, so this state reuses the current card's (Card5_125) game
  * text code and differs only in its text and text-state information.
+ * The errata: Players Committee rules post 1119161 (18 May 2017).
  */
 public class Card5_125o extends Card5_125 {
     public Card5_125o() {
@@ -45,6 +45,6 @@ public class Card5_125o extends Card5_125 {
         setGameText("Deploy on a Rebel of ability > 2. If subsequently captured by a bounty hunter and then transferred to a prison where Vader is present, retrieve Force equal to character's forfeit (+4 if Luke) and lose Effect. (Immune to Alter.)");
         setTextState(new TextState("5_125", "Printed",
                 "Cloud City printing (Decipher, November 1997)",
-                LocalDate.of(1997, 11, 1), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1997, 11, 1), LocalDate.of(2017, 5, 18)));
     }
 }

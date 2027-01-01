@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -102,6 +103,19 @@ public class Card2220_145 extends AbstractLostInterrupt {
         }
 
         return actions;
+    }
+
+    @Override
+    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
+        // Check condition(s)
+        if (GameConditions.canTargetToCancel(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.All_Too_Easy)) {
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            // Build action using common utility
+            CancelCardActionBuilder.buildCancelCardAction(action, SpotOverride.INCLUDE_CAPTIVE, Filters.All_Too_Easy, Title.All_Too_Easy);
+            action.setImmuneTo(Title.Sense);
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 
     @Override

@@ -30,7 +30,7 @@ public class Achievement_operate_Tests {
         assertEquals("Operate", row.name());
         assertEquals("You make a character that was just hit or just Disarmed be lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

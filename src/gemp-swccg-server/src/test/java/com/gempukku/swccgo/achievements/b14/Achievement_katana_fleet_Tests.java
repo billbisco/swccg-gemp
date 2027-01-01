@@ -61,7 +61,7 @@ public class Achievement_katana_fleet_Tests {
         assertEquals("Katana Fleet", row.name());
         assertEquals("You win a battle at a system in which your Dreadnaught-Class Heavy Cruiser participates.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

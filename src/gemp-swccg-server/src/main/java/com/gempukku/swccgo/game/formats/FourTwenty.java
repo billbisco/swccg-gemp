@@ -4,7 +4,7 @@ import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 
 /**
- * The "Deck: 420" deck rule (swccg-guild/work#224), created by Clayton Moore (cmoore89): every card must have printed
+ * The "Deck: 420" deck rule (ticket 224), created by Clayton Moore (cmoore89): every card must have printed
  * destiny 0, 2 or 4, and Objectives are not allowed. Bill (2026-11): locations count as destiny 0 even with no printed
  * number; every other card needs a printed 0, 2 or 4. Bill (12 Nov): Defensive Shields have a destiny number (most are
  * 0), so they are judged by their stored destiny like any other card. Only the card's printed (base) destiny counts:

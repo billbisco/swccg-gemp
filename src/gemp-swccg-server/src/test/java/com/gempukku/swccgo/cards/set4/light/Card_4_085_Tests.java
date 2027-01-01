@@ -21,7 +21,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_4_085_Tests {
-
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
@@ -44,11 +43,7 @@ public class Card_4_085_Tests {
         );
     }
 
-    /**
-     * Activate Force before Deploy so the Falcon Deploy action is built with
-     * enough Force for Falcon + Captain Han (7). Cheating after SkipTo leaves
-     * a stale empty-ship-only action.
-     */
+    /** Force is activated before the deploy phase so the Deploy action offered can afford both cards. */
     private void setupFalconAndPilotReadyToDeploy(VirtualTableScenario scn, PhysicalCardImpl... extraLocations) {
         var falcon = scn.GetLSCard("falcon");
         var captainHan = scn.GetLSCard("captainHan");
@@ -61,9 +56,6 @@ public class Card_4_085_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
     }
 
-    /**
-     * Drive the real UI: Deploy Falcon → Yes to simultaneous pilot → choose pilot.
-     */
     private void beginFalconSimultaneousDeployWithPilot(VirtualTableScenario scn, PhysicalCardImpl falcon, PhysicalCardImpl pilot) {
         assertTrue(scn.LSDeployAvailable(falcon));
         scn.LSDeployCard(falcon);
@@ -74,7 +66,7 @@ public class Card_4_085_Tests {
     }
 
     @Test
-    public void BogClearingStatsAndKeywordsAreCorrect() {
+    public void DagobahBogClearingStatsAndKeywordsAreCorrect() {
         /**
          * Title: Dagobah: Bog Clearing
          * Uniqueness: Unique
@@ -111,8 +103,8 @@ public class Card_4_085_Tests {
     }
 
     @Test
-    public void BogClearingDoesNotAllowCaptainHanToRideFalconThere() {
-        // #760: Falcon may land here, but Captain Han must not deploy to Dagobah with it
+    public void DagobahBogClearingDoesNotAllowCaptainHanToRideFalconThere() {
+        // Captain Han deploys only on Falcon, Hoth or Cloud City; riding Falcon does not take him to Dagobah
         var scn = GetScenario();
 
         var bogClearing = scn.GetLSCard("bogClearing");
@@ -136,7 +128,7 @@ public class Card_4_085_Tests {
     }
 
     @Test
-    public void BogClearingStillAllowsEmptyFalconToDeployThere() {
+    public void DagobahBogClearingStillAllowsEmptyFalconToDeployThere() {
         // Legal contrast: empty Falcon may still land at Bog Clearing
         var scn = GetScenario();
 

@@ -33,6 +33,7 @@ import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextForfeitModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.StandardEffect;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
 
@@ -50,7 +51,7 @@ import java.util.List;
 public class Card3_134 extends AbstractUsedInterrupt {
     public Card3_134() {
         super(Side.DARK, 4, "Self-Destruct Mechanism", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U1);
-        setLore("''Fraid there's not much left...I didn't hit it that hard. It musta had a self-destruct.'");
+        setLore("''Fraid there's not much left...I didn't hit it that hard; it musta had a self-destruct.'");
         setGameText("Lose a droid to cancel all attrition against you at same site this turn. OR Re-target an opponent's weapon to one of your droids at same site as target. If droid is 'hit', use original target's forfeit number.");
         addIcons(Icon.HOTH);
     }
@@ -61,11 +62,11 @@ public class Card3_134 extends AbstractUsedInterrupt {
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
                 && GameConditions.isAttritionRemaining(game, playerId)) {
             TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
-            Filter filter = Filters.and(Filters.your(self), Filters.droid, Filters.at(Filters.and(Filters.site, Filters.battleLocation)));
+            Filter filter = Filters.and(Filters.your(self), Filters.droid, Filters.at(Filters.and(Filters.site, Filters.battleLocation)), getDroidToSacrificeFilter());
             if (GameConditions.canTarget(game, self, targetingReason, filter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
-                action.setText("Lose droid to cancel all attrition");
+                action.setText(getSacrificeText());
                 // Choose target(s)
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose droid", targetingReason, filter) {
@@ -73,7 +74,7 @@ public class Card3_134 extends AbstractUsedInterrupt {
                             protected void cardTargeted(int targetGroupId, PhysicalCard targetedCard) {
                                 // Pay cost(s)
                                 action.appendCost(
-                                        new LoseCardFromTableEffect(action, targetedCard, true));
+                                        getSacrificeDroidCost(action, targetedCard));
                                 // Allow response(s)
                                 action.allowResponses("Cancel all attrition",
                                         new RespondablePlayCardEffect(action) {
@@ -162,6 +163,7 @@ public class Card3_134 extends AbstractUsedInterrupt {
                                                                                             }
                                                                                             action2.appendEffect(new TriggeringResultEffect(action2,
                                                                                                     new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), finalTarget)));
+                                                                                            actions.add(action2);
                                                                                         }
                                                                                         return actions;
                                                                                     }
@@ -181,5 +183,26 @@ public class Card3_134 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets an additional filter for the droid used to cancel attrition.
+     */
+    protected Filter getDroidToSacrificeFilter() {
+        return Filters.any;
+    }
+
+    /**
+     * Gets the text of the action that cancels attrition.
+     */
+    protected String getSacrificeText() {
+        return "Lose droid to cancel all attrition";
+    }
+
+    /**
+     * Gets the cost paid with the droid to cancel attrition.
+     */
+    protected StandardEffect getSacrificeDroidCost(Action action, PhysicalCard droid) {
+        return new LoseCardFromTableEffect(action, droid, true);
     }
 }

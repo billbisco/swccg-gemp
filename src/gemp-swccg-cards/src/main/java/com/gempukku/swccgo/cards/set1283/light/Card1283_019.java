@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
@@ -17,6 +18,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -43,6 +45,7 @@ public class Card1283_019 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Experienced Jawa thief. Pilfers equipment and hijacks vehicles from unwary bystanders in Mos Eisley. Het Nkik's ugliest cousin.");
         setGameText("During your move phase, may target a device here. Draw destiny. Device 'pilfered' (lost) if destiny > 4. Once per game, if present at a battleground during opponent's turn, may steal a device, weapon, or transport vehicle from opponent's Lost pile into hand.");
+        addIcon(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.THIEF);
         setSpecies(Species.JAWA);
     }
@@ -103,7 +106,9 @@ public class Card1283_019 extends AbstractAlien {
                 && GameConditions.canStealCardsFromLostPile(game, playerId, self, stealId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, stealId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal from opponent's Lost Pile");
+            action.setAskHint(AskHint.MOMENT);
             action.setActionMsg("Steal a device, weapon, or transport vehicle into hand from opponent's Lost Pile");
             action.appendUsage(
                     new OncePerGameEffect(action));

@@ -49,7 +49,7 @@ public class Card221_018 extends AbstractNormalEffect {
 
         if (GameConditions.isDuringOpponentsPhase(game, self, Phase.DRAW)
                 && GameConditions.occupies(game, playerId, Filters.battleground_site)
-                && !GameConditions.occupies(game, opponent, Filters.battleground_site)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, Filters.battleground_site))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Place in Used Pile");

@@ -38,7 +38,7 @@ import java.util.List;
 public class Card2_023 extends AbstractRebel {
     public Card2_023() {
         super(Side.LIGHT, 4, 2, 2, 2, 6, "Wedge Antilles", Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.R1);
-        setLore("Highly decorated Corellian. Piloted Red 2 at the Battle of Yavin. A wealthy orphan, he bought a freighter with his inheritance. First joined the Alliance as a weapons smuggler.");
+        setLore("Highly decorated Corellian. Piloted Red 2 at the Battle of Yavin. A wealthy orphan, he bought a freighter with his inheritance. First joined the Alliance as weapons smuggler.");
         setGameText("Adds 3 to power of anything he pilots. When piloting Red 2, also adds 2 to maneuver and draws one battle destiny if not able to otherwise. May use 1 Force to take one Corellian Slip into hand from Reserve Deck; reshuffle.");
         addPersona(Persona.WEDGE);
         addIcons(Icon.A_NEW_HOPE, Icon.PILOT, Icon.WARRIOR);

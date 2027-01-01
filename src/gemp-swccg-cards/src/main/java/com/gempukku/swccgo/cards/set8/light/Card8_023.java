@@ -50,6 +50,7 @@ public class Card8_023 extends AbstractRebel {
                 && GameConditions.isInBattleWith(game, self, Filters.and(Filters.opponents(self), Filters.Imperial))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Perform result(s)
             action.appendEffect(

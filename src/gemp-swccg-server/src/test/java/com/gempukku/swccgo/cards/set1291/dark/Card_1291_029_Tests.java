@@ -53,10 +53,8 @@ public class Card_1291_029_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            assertFalse("Objective could not find Separatist Council Room in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Separatist Council Room to deploy'"));
-            assertFalse("Objective could not find War Has Begun in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose War Has Begun to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Separatist Council Room to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose War Has Begun to deploy'"));
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("uprising"));
             assertInZone(Zone.LOCATIONS, scn.GetDSCard("council"));
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("war"));
@@ -72,6 +70,7 @@ public class Card_1291_029_Tests {
                     put("defense", "1291_27"); // Defense Of Muunilinst ([Separatist] Mission, deploys on War Has Begun)
                     put("junk", "12_181"); // any card to stack on the Mission to make it 'complete'
                     put("vader", "1_168"); // Darth Vader (Imperial)
+                    put("galen", "1117_13"); // Galen
                     put("tie", "1_304"); // Black 2 (Imperial starship)
                     put("geonosis", "1291_15"); // Geonosis system ([Episode I] battleground)
                     put("muunilinst", "1291_20"); // Muunilinst system ([Episode I] battleground)
@@ -112,6 +111,7 @@ public class Card_1291_029_Tests {
             add(Icon.EPISODE_I);
             add(Icon.OBJECTIVE);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.THEED_PALACE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -135,6 +135,7 @@ public class Card_1291_029_Tests {
             add(Icon.EPISODE_I);
             add(Icon.OBJECTIVE);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.THEED_PALACE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -216,8 +217,7 @@ public class Card_1291_029_Tests {
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertInZone(Zone.LOST_PILE, card);
         String title = card.getBlueprint().getTitle();
-        assertTrue("Expected the objective's required trigger to make " + title + " lost",
-                messageSent(scn, "Separatist Uprising required response is initiated"));
+        assertTrue(messageSent(scn, "Separatist Uprising required response is initiated"));
         assertTrue(messageSent(scn, "causes", title, "on table to be lost using Separatist Uprising"));
     }
 
@@ -291,6 +291,21 @@ public class Card_1291_029_Tests {
         EndActivatePhaseAndLoseToObjective(scn, vader);
 
         assertInZone(Zone.LOST_PILE, vader);
+        assertEquals(1, scn.GetDSLostPileCount());
+    }
+
+    @Test
+    public void SeparatistUprisingMakesGalenLost() {
+        var scn = GetScenario();
+        var galen = scn.GetDSCard("galen");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSCard("council"), galen);
+        assertTrue(scn.IsCardActive(galen));
+
+        EndActivatePhaseAndLoseToObjective(scn, galen);
+
+        assertInZone(Zone.LOST_PILE, galen);
         assertEquals(1, scn.GetDSLostPileCount());
     }
 
@@ -601,6 +616,7 @@ public class Card_1291_029_Tests {
         assertTrue(scn.LSDecisionAvailable("RETRIEVED_FORCE"));
         scn.PassResponses("RETRIEVED_FORCE");
         assertInHand(lost1);
+        scn.PassResponses("FORCE_RETRIEVAL_COMPLETED");
 
         assertEquals(0, scn.GetDSLostPileCount());
         assertTrue(scn.LSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED"));

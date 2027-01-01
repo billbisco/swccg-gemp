@@ -1,4 +1,4 @@
-// Test server only (swccg-guild/work#1476): a simple name + password form so agents and testers can
+// Test server only (ticket 1476): a simple name + password form so agents and testers can
 // create an account and sign in on test.swccg.com. index.html loads this file only when the server
 // answers /testAccounts, which it does only when TEST_ACCOUNTS_ENABLED=true (never on Play).
 (function () {
@@ -11,7 +11,7 @@
         $.ajax({
             type: "POST", url: GEMP_SERVER + path, cache: false,
             data: {login: name.val(), password: pass.val()},
-            success: function () { window.location.replace("hall.html"); },
+            success: function () { window.location.replace(returnPath() || "hall.html"); },
             error: function (xhr) {
                 msg.text(path === "/register"
                     ? "Couldn't create that account (" + xhr.status + "): " + (xhr.responseText || "name taken or password too short.")

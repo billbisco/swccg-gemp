@@ -106,9 +106,9 @@
   {
     "id": "point-five-past-lightspeed",
     "name": "Point Five Past Lightspeed",
-    "description": "You win the game in your 10th turn or earlier.",
+    "description": "Your starship moves to a system 6 or more parsecs away in one move.",
     "points": 3,
-    "group": "Game",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -117,7 +117,8 @@
     "description": "You lose the game in an opponent's 10th turn or earlier.",
     "points": 1,
     "group": "Game",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "quicker-easier-more-seductive",

@@ -52,13 +52,22 @@ public class MoveCardAsRegularMoveEffect extends AbstractSubActionEffect {
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        Action moveCardAction =  _cardToMove.getBlueprint().getRegularMoveAction(_playerId, game, _cardToMove, _forFree, _changeInCost, true, _asAdditionalMove, _targetFilter);
+                        Action moveCardAction = getMoveAction(game);
                         subAction.appendEffect(
                                 new StackActionEffect(subAction, moveCardAction));
                     }
                 }
         );
         return subAction;
+    }
+
+    /**
+     * Gets the action that moves the card.
+     * @param game the game
+     * @return the action
+     */
+    protected Action getMoveAction(SwccgGame game) {
+        return _cardToMove.getBlueprint().getRegularMoveAction(_playerId, game, _cardToMove, _forFree, _changeInCost, true, _asAdditionalMove, _targetFilter);
     }
 
     @Override

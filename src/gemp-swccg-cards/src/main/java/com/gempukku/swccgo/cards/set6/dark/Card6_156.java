@@ -36,7 +36,7 @@ public class Card6_156 extends AbstractLostInterrupt {
     public Card6_156() {
         super(Side.DARK, 3, "Jabba's Palace Sabacc", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Jabba has won the service of many of his guards and other henchbeings through games of chance.");
-        setGameText("Requirements: A gambler, gangster, smuggler or information broker at a Jabba's Palace site. Wild cards (1-6): Passenger Deck and deserts. Clone cards: Aliens and Jabba's Palace sites (gamblers and Jabba may use clone cards as 4's.) Stakes: One character weapon or non-unique alien.");
+        setGameText("Requirements: A gambler, gangster, smuggler or information broker at a Jabba's Palace site. Wild cards (1-6): Passenger Deck and deserts. Clone cards: Aliens and Jabba's Palace sites. (Gamblers and Jabba may use clone cards as 4's.) Stakes: One character weapon or non-unique alien.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

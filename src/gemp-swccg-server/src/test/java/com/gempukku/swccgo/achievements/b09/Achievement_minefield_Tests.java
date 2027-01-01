@@ -44,7 +44,7 @@ public class Achievement_minefield_Tests {
         assertEquals("Minefield", row.name());
         assertEquals("Your mine makes an opponent's character, vehicle or starship lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

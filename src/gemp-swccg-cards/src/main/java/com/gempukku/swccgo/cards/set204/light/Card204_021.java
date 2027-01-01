@@ -99,7 +99,7 @@ public class Card204_021 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
-            action.setText("Add add battle destiny");
+            action.setText("Add one battle destiny");
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

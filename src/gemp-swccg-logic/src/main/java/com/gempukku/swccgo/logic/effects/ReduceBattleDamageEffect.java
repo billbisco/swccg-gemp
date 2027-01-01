@@ -33,6 +33,10 @@ public class ReduceBattleDamageEffect extends AbstractSuccessfulEffect {
     protected void doPlayEffect(SwccgGame game) {
         if (_amount > 0) {
             GameState gameState = game.getGameState();
+            if (game.getModifiersQuerying().mayNotIgnoreBattleDamageUsingCard(gameState, _playerId, _action.getActionSource())) {
+                gameState.sendMessage(_playerId + " may not use an Effect's game text to ignore battle damage");
+                return;
+            }
             ModifiersEnvironment modifiersEnvironment = game.getModifiersEnvironment();
 
             ForceLossState forceLossState = gameState.getTopForceLossState();

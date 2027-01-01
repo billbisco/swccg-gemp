@@ -14,6 +14,7 @@ public class TournamentGameScore {
     private final int loserLostPile;
     private final int loserHand;
     private final boolean timeoutOrConcede;
+    private String winReason;
 
     public TournamentGameScore(int winnerDifferential, int winnerLostPile, int winnerHand,
                                int loserLostPile, int loserHand, boolean timeoutOrConcede) {
@@ -65,12 +66,19 @@ public class TournamentGameScore {
     public static TournamentGameScore fromPiles(int winnerLifeForce, int winnerHand, int winnerLostPile,
                                                 int loserHand, int loserLostPile, String winReason) {
         boolean timeoutOrConcede = isTimeoutOrConcedeReason(winReason);
-        return new TournamentGameScore(
+        TournamentGameScore score = new TournamentGameScore(
                 differentialFor(winnerLifeForce, winnerHand, timeoutOrConcede),
                 Math.max(0, winnerLostPile),
                 Math.max(0, winnerHand),
                 Math.max(0, loserLostPile),
                 Math.max(0, loserHand),
                 timeoutOrConcede);
+        score.winReason = winReason;
+        return score;
+    }
+
+    /** As the game says it, or {@code null}. */
+    public String getWinReason() {
+        return winReason;
     }
 }

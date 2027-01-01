@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotDrawMoreThanBattleDestinyModifi
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -54,9 +55,11 @@ public class Card1261_089 extends AbstractNormalEffect {
                 return GameConditions.canSpot(state.getGame(), self, Filters.and(pairMember, Filters.at(location)));
             }
         };
-        return Arrays.asList(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, pairMember, 1),
-                new MayNotDrawMoreThanBattleDestinyModifier(self, pairLocation, 1, game.getLightPlayer()),
-                new MayNotDrawMoreThanBattleDestinyModifier(self, pairLocation, 1, game.getDarkPlayer()));
+        List<Modifier> modifiers = new ArrayList<>();
+        modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, pairMember, 1));
+        for (String each : game.getGameState().getSeatedPlayers())
+            modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, pairLocation, 1, each));
+        return modifiers;
     }
 
     @Override

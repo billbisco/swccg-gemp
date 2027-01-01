@@ -74,7 +74,7 @@ public class Card601_046 extends AbstractNewRepublic {
                 // Pay cost(s)
                 // Perform result(s)
                 action.appendEffect(
-                        new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Filters.non_unique, Filters.or(Filters.X_wing, Filters.Rogue_Squadron_pilot)), true));
+                        new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.or(Filters.and(Filters.non_unique, Filters.X_wing), Filters.Rogue_Squadron_pilot), true));
                 return Collections.singletonList(action);
 
         }

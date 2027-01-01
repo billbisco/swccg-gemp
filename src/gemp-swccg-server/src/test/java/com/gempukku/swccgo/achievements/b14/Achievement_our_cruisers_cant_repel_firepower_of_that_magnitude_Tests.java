@@ -75,7 +75,7 @@ public class Achievement_our_cruisers_cant_repel_firepower_of_that_magnitude_Tes
         assertEquals("Our Cruisers Can't Repel Firepower Of That Magnitude", row.name());
         assertEquals("Your Star Cruiser is lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

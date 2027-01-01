@@ -52,6 +52,17 @@ public class InMemoryMetricsDAO implements MetricsDAO {
         return counts == null ? Map.of() : new LinkedHashMap<>(counts);
     }
 
+    @Override
+    public synchronized Map<LocalDate, Map<String, Integer>> getDailyCounts(LocalDate first, LocalDate last) {
+        Map<LocalDate, Map<String, Integer>> result = new LinkedHashMap<>();
+        for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
+            if (_daily.containsKey(day)) {
+                result.put(day, getDailyCounts(day));
+            }
+        }
+        return result;
+    }
+
     public synchronized List<MetricsEvent> allEvents() {
         return new ArrayList<>(_events);
     }

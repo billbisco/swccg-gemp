@@ -33,7 +33,7 @@ public class Card_8_078_TextStates_Tests {
         TextState state = card.getTextState();
         assertEquals("8_78", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 6, 1), state.printedOn());
+        assertEquals(LocalDate.of(1999, 6, 30), state.printedOn());
         assertEquals(LocalDate.of(2002, 1, 29), state.supersededOn());
         assertEquals(GameUtils.getFullName(library.getSwccgoCardBlueprint("8_78")) + " [Printed]", GameUtils.getFullName(card));
     }

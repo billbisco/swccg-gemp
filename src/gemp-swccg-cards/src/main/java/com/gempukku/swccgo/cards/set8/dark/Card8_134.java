@@ -59,7 +59,7 @@ public class Card8_134 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.your(self), Filters.or(Filters.and(Filters.speeder_bike, Filters.hasPiloting(self, Filters.biker_scout)), Filters.and(Filters.swoop, Filters.piloted)));
+        Filter filter = Filters.and(Filters.your(self), Filters.or(Filters.and(Filters.speeder_bike, Filters.hasPiloting(self, Filters.biker_scout)), Filters.and(Filters.swoop, Filters.driven)));
 
         // Check condition(s)
         if (TriggerConditions.isDestinyJustDrawnTargetingAbilityManeuverOrDefenseValue(game, effectResult, filter)) {

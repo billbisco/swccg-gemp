@@ -6,7 +6,7 @@ import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -37,10 +37,10 @@ import java.util.List;
 public class Card1115_013 extends AbstractDroid {
     public Card1115_013() {
         super(Side.LIGHT, 4, 1, 2, 3, "IL-19", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setLore("Spy.");
+        setLore("Pretentious hydroponics droid. Specializes in working with binary load lifters and vaporators. Proficient in a number of languages but prefers to converse only in binary.");
         setGameText("May deploy without presence or Force icons. While at a non-Hoth site, adds one [Light Side Force]. If just forfeited, may use 1 Force to place this droid in Used Pile.");
         addIcons(Icon.A_NEW_HOPE);
-        addKeywords(Keyword.SPY);
+        addModelType(ModelType.BINARY_HYDROPONICS);
     }
 
     @Override

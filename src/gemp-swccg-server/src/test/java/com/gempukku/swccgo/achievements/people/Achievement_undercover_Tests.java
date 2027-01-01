@@ -22,7 +22,7 @@ public class Achievement_undercover_Tests {
         assertEquals("Undercover", row.name());
         assertEquals("You put a spy Undercover.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

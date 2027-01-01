@@ -39,6 +39,15 @@ public interface Modifier {
     boolean isEvenIfUnpilotedInPlay();
     String getLocationSidePlayer();
     void setLocationSidePlayer(String player);
+
+    /**
+     * With more than two players a card's effect is made once for each opponent. Copies made by the same line of the same
+     * card have the same mark; null for all other modifiers.
+     */
+    Object getSameLineMark();
+    void setSameLineMark(Object mark);
+    /** The players the effect depends on: copies with the same mark count once only if these are the same, too. */
+    Object getPlayersNamed();
     void setFromPermanentPilot(boolean value);
     boolean isFromPermanentPilot();
     void setFromPermanentAstromech(boolean value);
@@ -85,6 +94,12 @@ public interface Modifier {
     void applyClauseIdentityFromAction(Action action);
 
     String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self);
+
+    /** The text for the card details, with the player's name where "Dark side" does not tell who it is. */
+    default String getTextWithNames(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
+        return gameState.nameSide(getForPlayer(), getText(gameState, modifiersQuerying, self));
+    }
+
     ModifierType getModifierType();
     Condition getCondition();
     Condition getAdditionalCondition(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self);

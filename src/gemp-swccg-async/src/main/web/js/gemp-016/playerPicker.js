@@ -56,6 +56,8 @@ var PlayerPicker = Class.extend({
                 if (ui.item && ui.item.value != null && ui.item.value !== "") {
                     that.input.val(ui.item.value);
                     that.changed();
+                    if (typeof that.options.onPick == "function")
+                        that.options.onPick(that.val());
                 }
                 return false;
             }
@@ -174,8 +176,9 @@ var PlayerPicker = Class.extend({
         var inHall = PlayerPicker.rank(this.online, term);
         var filteredHall = [];
         var i;
+        var chosen = typeof this.options.chosen == "function" ? this.options.chosen() : [];
         for (i = 0; i < inHall.length; i++) {
-            if (!that.isSelf(inHall[i]))
+            if (!that.isSelf(inHall[i]) && !PlayerPicker.contains(chosen, inHall[i]))
                 filteredHall.push(inHall[i]);
         }
         for (i = 0; i < filteredHall.length; i++)
@@ -187,7 +190,7 @@ var PlayerPicker = Class.extend({
             names = names || [];
             for (n = 0; n < names.length; n++) {
                 var name = names[n];
-                if (name == null || that.isSelf(name) || PlayerPicker.contains(filteredHall, name) || PlayerPicker.contains(list, name))
+                if (name == null || that.isSelf(name) || PlayerPicker.contains(chosen, name) || PlayerPicker.contains(filteredHall, name) || PlayerPicker.contains(list, name))
                     continue;
                 list.push(String(name));
             }

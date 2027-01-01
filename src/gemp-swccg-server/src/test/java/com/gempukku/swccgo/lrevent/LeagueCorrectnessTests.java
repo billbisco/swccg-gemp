@@ -18,7 +18,7 @@ import static org.junit.Assert.fail;
 
 /**
  * Batch 1 of the league rebuild: the faults in section A of the 12 Dec 2026 review
- * (swccg-guild/work#1426, #1428, #1430, #1434).
+ * (ticket 1426, #1428, #1430, #1434).
  */
 public class LeagueCorrectnessTests {
 
@@ -80,7 +80,7 @@ public class LeagueCorrectnessTests {
         int seatB = service.addParticipant(eventId, 32, null);
         int pairingId = service.addPublishedPairing(eventId, legId, seatA, seatB, 0L, LongRunningEventService.WEEK_MS - 1);
 
-        service.grantExtension(pairingId, seatA, "TD");
+        service.grantExtension(pairingId, seatA, "TD", "player asked", true);
 
         LongRunningEventService restarted = new LongRunningEventService(repository);
         assertEquals(2, restarted.extensionsLeft(eventId, seatA));

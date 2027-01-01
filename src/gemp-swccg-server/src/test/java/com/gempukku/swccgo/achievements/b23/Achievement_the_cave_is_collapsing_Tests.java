@@ -25,7 +25,7 @@ public class Achievement_the_cave_is_collapsing_Tests {
         assertEquals("The Cave Is Collapsing", row.name());
         assertEquals("Your starfighter is eaten by an opponent's Space Slug or relocated to the Belly.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

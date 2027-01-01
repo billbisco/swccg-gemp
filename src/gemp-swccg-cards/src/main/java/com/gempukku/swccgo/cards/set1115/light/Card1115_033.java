@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotHaveDeployCostIncreasedAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -37,7 +38,7 @@ import java.util.List;
 public class Card1115_033 extends AbstractNormalEffect {
     public Card1115_033() {
         super(Side.LIGHT, 2, PlayCardZoneOption.ATTACHED, "Uncharted Settlements", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setGameText("Deploy on [Virtual Set 15] Hidden Base. [Virtual Set 8] Ellorrs Madak, Organized Attack, S-foils, and Your Destiny (unless you chose Rebel/Rebel Starship) are canceled. You may not deploy operatives or [Virtual Set 6] Rebel Planners. Opponent's combat vehicles, droids, Imperials, and Maul are deploy +2 to Rebel Cell sites. (Immune to Alter.)");
+        setGameText("Deploy on [Virtual Set 15] Hidden Base. [Virtual Set 8] Ellorrs Madak, Organized Attack, S-foils, and Your Destiny (unless you chose Rebel/Rebel Starship) are canceled. You may not deploy operatives or [Virtual Set 6] Rebel Planners. Opponent's combat vehicles, droids, Imperials, and Maul are deploy +2 (cannot be further increased by your cards) to Rebel Cell sites. (Immune to Alter.)");
         addIcons(Icon.REFLECTIONS_II);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -82,6 +83,9 @@ public class Card1115_033 extends AbstractNormalEffect {
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.opponents(self),
                 Filters.or(Filters.combat_vehicle, Filters.droid, Filters.Imperial, Filters.Maul)),
                 2, rebelCellSites));
+        modifiers.add(new MayNotHaveDeployCostIncreasedAtLocationModifier(self, Filters.and(Filters.opponents(self),
+                Filters.or(Filters.combat_vehicle, Filters.droid, Filters.Imperial, Filters.Maul)),
+                rebelCellSites, playerId).exceptBySource());
         return modifiers;
     }
 

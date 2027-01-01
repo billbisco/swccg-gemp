@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfCardPileEffect;
 import com.gempukku.swccgo.cards.effects.complete.ChooseExistingCardPileEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -52,16 +53,15 @@ public class Card2273_034 extends AbstractUsedInterrupt {
         super(Side.LIGHT, 4, "Use The Force", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_3, Rarity.V);
         setLore("'Use the Force. Yes... Now, the stone. Feel it.'");
         setGameText("Choose up to X of the following in any order, where X = number of cards stacked on Communing: Peek at the top card of any deck or pile; may then shuffle it. OR Draw 2 cards from Reserve Deck. OR Retrieve 1 Force. OR Activate X Force. OR Your next destiny draw this turn is +X.");
+        addIcon(Icon.DAGOBAH);
         setLegacyVersion(new LegacyVersion("1273_34", "",
                 "Virtual Block 7.3 release sheet (2011-06-03)", LocalDate.of(2011, 6, 3), LocalDate.of(2012, 7, 21)));
     }
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        final PhysicalCard communing = Filters.findFirstActive(game, self, Filters.and(Filters.your(playerId), Filters.Communing));
-        if (communing == null)
-            return null;
-        final int x = game.getGameState().getStackedCards(communing).size();
+        // Everybody's Communing: the text does not say "your"
+        final int x = Filters.countStacked(game, Filters.stackedOn(self, Filters.Communing));
         if (x < 1)
             return null;
 

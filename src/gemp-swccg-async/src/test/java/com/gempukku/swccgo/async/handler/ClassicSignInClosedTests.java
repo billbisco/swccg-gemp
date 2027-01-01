@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Play's own password sign-in and sign-up are closed (swccg-guild/work#264): everyone uses swccg.com/login. */
+/** Play's own password sign-in and sign-up are closed (ticket 264): everyone uses swccg.com/login. */
 public class ClassicSignInClosedTests {
     private static final Path MAIN = Paths.get("src", "main");
 
@@ -51,7 +51,7 @@ public class ClassicSignInClosedTests {
         String index = read("web/index.html");
         int probe = index.indexOf("GEMP_SERVER + \"/testAccounts\"");
         assertTrue(probe > 0, "index.html must ask /testAccounts first");
-        assertTrue(index.indexOf("$.getScript(\"js/test-accounts.js\")", probe) > probe, "form must load only after the check");
+        assertTrue(index.indexOf("\"js/test-accounts.js\"", probe) > probe, "form must load only after the check");
         assertTrue(Files.exists(MAIN.resolve("web/js/test-accounts.js")));
     }
 

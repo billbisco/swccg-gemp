@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1112.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AttachedCondition;
@@ -56,6 +57,7 @@ public class Card1112_042 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         addComboCardTitles(Title.There_Is_No_Try, Title.Oppressive_Enforcement);
         setGameText("Deploy on Conference Room. Revolution is canceled here. You may not deploy aliens (except Mara Jade and bounty hunters), [Episode I] cards, or Luke? Luuuuke!. Emperor and your admirals, generals, and moffs are Imperial Council Members and influence +1. While present, each Imperial Council Member adds one [Dark Side Force]. During your control phase, may use 2 Force to take one Laser Gate, an Imperial Council Member, or a Political Effect into hand from Reserve Deck; reshuffle. Your cards may deploy to table from Political Effects. May place your canceled Political Effect in Used Pile. (Immune to Alter.)");
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.REFLECTIONS_II);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -100,12 +102,15 @@ public class Card1112_042 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, GameTextActionId.LEGACY__THERE_IS_NO_TRY_V__DEPLOY_LASER_GATE_OR_POLITICAL_EFFECT)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Take Laser Gate, council member, or Political Effect into hand");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendCost(
                     new UseForceEffect(action, playerId, 2));
             action.appendEffect(
@@ -115,7 +120,7 @@ public class Card1112_042 extends AbstractNormalEffect {
         }
 
         GameTextActionId deployStackedId = GameTextActionId.LEGACY__THERE_IS_NO_TRY_V__DEPLOY_CARD_FROM_POLITICAL_EFFECT;
-        Filter yourPoliticalEffectWithStacked = Filters.and(Filters.your(self), Filters.Political_Effect, Filters.hasStacked(Filters.any));
+        Filter yourPoliticalEffectWithStacked = Filters.and(Filters.your(self), Filters.Political_Effect, Filters.hasStacked(Filters.deployable(self, null, false, 0)));
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
                 && GameConditions.canSpot(game, self, yourPoliticalEffectWithStacked)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, deployStackedId);
@@ -141,7 +146,7 @@ public class Card1112_042 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.Revolution)
+        if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Revolution, Filters.hasAttached(self))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
@@ -153,10 +158,11 @@ public class Card1112_042 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
+        Filter revolutionHere = Filters.and(Filters.Revolution, Filters.attachedTo(Filters.hasAttached(self)));
         if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canTargetToCancel(game, self, Filters.Revolution)) {
+                && GameConditions.canTargetToCancel(game, self, revolutionHere)) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardAction(action, Filters.Revolution, Title.Revolution);
+            CancelCardActionBuilder.buildCancelCardAction(action, revolutionHere, Title.Revolution);
             actions.add(action);
         }
         return actions;

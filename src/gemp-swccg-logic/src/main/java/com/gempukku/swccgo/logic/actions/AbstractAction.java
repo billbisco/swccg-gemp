@@ -1,11 +1,15 @@
 package com.gempukku.swccgo.logic.actions;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
+import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.timing.*;
 
 import java.util.*;
@@ -32,7 +36,16 @@ public abstract class AbstractAction implements Action {
     private LinkedList<StandardEffect> _afterEffects = new LinkedList<StandardEffect>();
     private LinkedList<StandardEffect> _processedAfterEffects = new LinkedList<StandardEffect>();
 
+    // Read only while the action is offered or answered, so it is not in saves
+    private transient AskHint _askHint = OpponentsMoment.take();
     private String _performingPlayer;
+    private String _chosenOpponent;
+    private String _opponentMeant;
+    private boolean _aboutSideOfBattle;
+    private String _opponentChooser;
+    // Only between offering the action and the player picking it, so not part of a revert snapshot; a saved game can stop
+    // there, so it is written into saves (not transient)
+    private Map<String, Action> _actionsByOpponent;
     private boolean _virtualCardAction;
     private boolean _allowAbort;
     private boolean _choosingTargetsComplete;
@@ -77,6 +90,10 @@ public abstract class AbstractAction implements Action {
         snapshot._afterEffects.addAll(_afterEffects);
         snapshot._processedAfterEffects.addAll(_processedAfterEffects);
         snapshot._performingPlayer = _performingPlayer;
+        snapshot._chosenOpponent = _chosenOpponent;
+        snapshot._opponentMeant = _opponentMeant;
+        snapshot._aboutSideOfBattle = _aboutSideOfBattle;
+        snapshot._opponentChooser = _opponentChooser;
         snapshot._virtualCardAction = _virtualCardAction;
         snapshot._allowAbort = _allowAbort;
         snapshot._choosingTargetsComplete = _choosingTargetsComplete;
@@ -177,6 +194,74 @@ public abstract class AbstractAction implements Action {
     @Override
     public String getPerformingPlayer() {
         return _performingPlayer;
+    }
+
+    @Override
+    public AskHint getAskHint() {
+        return _askHint;
+    }
+
+    @Override
+    public void setAskHint(AskHint askHint) {
+        _askHint = askHint;
+    }
+
+    @Override
+    public String getChosenOpponent() {
+        return _chosenOpponent;
+    }
+
+    @Override
+    public void setChosenOpponent(String opponent) {
+        _chosenOpponent = opponent;
+    }
+
+    @Override
+    public Map<String, Action> getActionsByOpponent() {
+        return _actionsByOpponent == null ? Collections.<String, Action>emptyMap() : _actionsByOpponent;
+    }
+
+    @Override
+    public String getOpponentChooser() {
+        return _opponentChooser;
+    }
+
+    @Override
+    public void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
+        _opponentChooser = chooser;
+        _actionsByOpponent = actionsByOpponent.isEmpty() ? null : new LinkedHashMap<>(actionsByOpponent);
+    }
+
+    /**
+     * For a card whose action asks for the opponent only while it is carried out: with several opponents its player has to
+     * choose one before that.
+     */
+    public final void setOpponentMeant(String opponent) {
+        _opponentMeant = opponent;
+    }
+
+    /**
+     * For a card whose action changes a value of the battle (total power, battle destiny, attrition, battle damage): that
+     * belongs to the whole other side, so it is the same whoever of it is "opponent" and nobody has to be chosen.
+     */
+    public final void setAboutSideOfBattle() {
+        _aboutSideOfBattle = true;
+    }
+
+    public final boolean isAboutSideOfBattle() {
+        return _aboutSideOfBattle;
+    }
+
+    /** The next step in which a player chooses, if nothing else comes before it. */
+    public final TargetingEffect getNextTargeting() {
+        return _preTargetingCosts.isEmpty() ? _targetingCosts.peek() : null;
+    }
+
+    /** Takes that step out of the action: it is carried out ahead. */
+    public final void takeNextTargeting() {
+        TargetingEffect targeting = _targetingCosts.remove();
+        targeting.setAction(this);
+        _processedTargetingCosts.add(targeting);
     }
 
     /**
@@ -432,6 +517,25 @@ public abstract class AbstractAction implements Action {
         for (StandardEffect processedCost : _processedStandardCosts) {
             if (!processedCost.wasCarriedOut())
                 return true;
+        }
+        return false;
+    }
+
+    /**
+     * Determines if using or losing Force by the player is a cost of this action, paid already or not.
+     * @param playerId the player
+     * @return true or false
+     */
+    public final boolean hasForceCost(String playerId) {
+        for (List<StandardEffect> costs : Arrays.<List<StandardEffect>>asList(_preTargetingCosts, _processedPreTargetingCosts,
+                _beforeStandardCosts, _processedBeforeStandardCosts, _standardCosts, _processedStandardCosts)) {
+            for (StandardEffect cost : costs) {
+                if (cost instanceof UseForceEffect && ((UseForceEffect) cost).getPlayerId().equals(playerId)
+                        && ((UseForceEffect) cost).getTotalAmountOfForceToUse() > 0)
+                    return true;
+                if (cost instanceof LoseForceEffect && playerId.equals(((LoseForceEffect) cost).getPlayerToLoseForce()))
+                    return true;
+            }
         }
         return false;
     }

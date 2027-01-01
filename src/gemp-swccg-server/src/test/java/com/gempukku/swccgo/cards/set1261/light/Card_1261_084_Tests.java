@@ -91,8 +91,11 @@ public class Card_1261_084_Tests {
         var scn = lost("talz", "garrison"); chooseCost(scn, "talz"); chooseRetrieved(scn, "garrison");
     }
     @Test public void RepublicLogisticsCostMustHaveAbilityAndBeNonUnique() {
-        var scn = lost("traffic", "xwing", "luke"); scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("trooper"));
+        var scn = lost("traffic", "luke"); scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("trooper"));
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("logistics"), "Place a lost card"));
+    }
+    @Test public void RepublicLogisticsCostMayBeANonUniqueStarshipWithAPermanentPilotWithAbility() {
+        var scn = lost("xwing", "luke"); chooseCost(scn, "xwing"); chooseRetrieved(scn, "luke");
     }
     @Test public void RepublicLogisticsRetrievalExcludesAbilityFiveWeaponMaintenanceAndNonUnique() {
         var scn = lost("jawa", "luke", "red1", "leia", "han", "falcon", "xwing", "traffic");

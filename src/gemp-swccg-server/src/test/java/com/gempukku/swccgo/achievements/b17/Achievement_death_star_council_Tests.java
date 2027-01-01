@@ -23,7 +23,7 @@ public class Achievement_death_star_council_Tests {
         assertEquals("Death Star Council", row.name());
         assertEquals("Vader, Tarkin, Motti and Tagge are all on table for you at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

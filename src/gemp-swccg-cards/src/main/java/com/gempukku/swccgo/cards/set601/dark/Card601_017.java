@@ -31,7 +31,7 @@ public class Card601_017 extends AbstractAlien {
         super(Side.DARK, 3, 3, 4, 2, 4, "Ket Maliss, Shadow Killer", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setLore("Highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's “shadow killer,” has unknown but undoubtedly lethal business in Mos Eisley. Assassin.");
         setGameText("Adds 2 to power of anything he pilots. While with opponent's character of ability > 2, Ket Maliss is power +1, defense value +2, and draws one battle destiny if unable to otherwise. Whenever an opponent's character is lost from same site, opponent loses 1 Force.");
-        addIcons(Icon.A_NEW_HOPE, Icon.LEGACY_BLOCK_8, Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.LEGACY_BLOCK_8, Icon.PILOT, Icon.WARRIOR);
         addKeyword(Keyword.ASSASSIN);
         setAsLegacy(true);
     }
@@ -47,8 +47,8 @@ public class Card601_017 extends AbstractAlien {
     }
 
     @Override
-    protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, final PhysicalCard self) {
-        Condition withCharacterCondition = new WithCondition(self, Filters.and(Filters.opponents(self), Filters.character, Filters.abilityMoreThanOrEqualTo(2)));
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        Condition withCharacterCondition = new WithCondition(self, Filters.and(Filters.opponents(self), Filters.character, Filters.abilityMoreThan(2)));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));

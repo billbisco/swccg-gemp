@@ -43,7 +43,7 @@ import java.util.List;
 public class Card221_061 extends AbstractUsedInterrupt {
     public Card221_061() {
         super(Side.LIGHT, 4, "Generation One Armor Always Holds Up", Uniqueness.UNRESTRICTED, ExpansionSet.SET_21, Rarity.V);
-        setGameText("Your clones are armor +2 for remainder of turn. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny draw.");
+        setGameText("For remainder of turn, your clones are armor +2. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny.");
         addIcons(Icon.EPISODE_I, Icon.CLONE_ARMY, Icon.VIRTUAL_SET_21);
     }
 

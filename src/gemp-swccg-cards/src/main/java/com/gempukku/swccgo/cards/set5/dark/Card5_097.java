@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set5.dark;
 import com.gempukku.swccgo.cards.AbstractDroid;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.cards.evaluators.DivideEvaluator;
 import com.gempukku.swccgo.cards.evaluators.MinEvaluator;
 import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -49,8 +50,10 @@ public class Card5_097 extends AbstractDroid {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new TotalPowerModifier(self, Filters.sameSite(self),
-                new MinEvaluator(new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.alien)),
-                        new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.Imperial))), self.getOwner()));
+                new MinEvaluator(new MinEvaluator(new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.alien)),
+                        new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.Imperial))),
+                        // a character who is both an alien and an Imperial still needs a partner
+                        new DivideEvaluator(new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.or(Filters.alien, Filters.Imperial))), 2, false)), self.getOwner()));
         return modifiers;
     }
 

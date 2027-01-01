@@ -35,7 +35,7 @@ public class Card12_130 extends AbstractNormalEffect {
     public Card12_130() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Begin Landing Your Troops", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setLore("Once begun, the occupation of Naboo was swift, and devastatingly effective.");
-        setGameText("Deploy on table. Your unique (•) Republicans are forfeit +2 and immune to Goo Nee Tay. Unless Imperial Arrest Order on table, once during your deploy phase, may deploy one docking bay from Reserve Deck; reshuffle. (Immune to Alter.)");
+        setGameText("Deploy on table. Your unique (•) Republic characters are forfeit +2 and immune to Goo Nee Tay. Unless Imperial Arrest Order on table, once during your deploy phase, may deploy one docking bay from Reserve Deck; reshuffle. (Immune to Alter.)");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }

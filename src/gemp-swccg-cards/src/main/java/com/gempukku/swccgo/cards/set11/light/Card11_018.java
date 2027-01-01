@@ -39,7 +39,7 @@ public class Card11_018 extends AbstractNormalEffect {
     public Card11_018() {
         super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Great Shot, Kid!", Uniqueness.UNIQUE, ExpansionSet.TATOOINE, Rarity.R);
         setLore("With the destruction of the Death Star, the Rebel Alliance received new-found support throughout the galaxy.");
-        setGameText("Deploy on table. If Death Star 'blown away': Whenever you deploy a unique (•) starship to a system location, retrieve 3 Force; Once per during each of your turns you may deploy (for free) a starship from hand or Reserve Deck and reshuffle. (Immune to Alter.)");
+        setGameText("Deploy on table. If Death Star 'blown away': Whenever you deploy a unique (•) starship to a system location, retrieve 3 Force; Once during each of your turns you may deploy (for free) a starship from hand or Reserve Deck and reshuffle. (Immune to Alter.)");
         addIcons(Icon.TATOOINE);
         addImmuneToCardTitle(Title.Alter);
     }

@@ -28,7 +28,7 @@ public class Achievement_mindscan_Tests {
         assertEquals("Mindscan", row.name());
         assertEquals("Your Bane Malar mindscans an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

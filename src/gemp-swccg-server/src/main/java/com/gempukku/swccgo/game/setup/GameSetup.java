@@ -1,6 +1,8 @@
 package com.gempukku.swccgo.game.setup;
 
 import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.game.seats.Multiplayer;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.setup.GameOption.Scope;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -14,7 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A game's setup (swccg-guild/work#114/#116): the format, the mode, and the options chosen at setup. Only values that
+ * A game's setup (ticket 114/116): the format, the mode, and the options chosen at setup. Only values that
  * differ from the format's defaults are kept, so an empty setup is "the format as it is". Immutable.
  * <p>
  * Stored as versioned JSON: {@code {"v":1,"format":"open","mode":"1v1","options":{"deckSize":"100"}}}, plus
@@ -35,8 +37,10 @@ public final class GameSetup {
 
     private GameSetup(String formatCode, String mode, Map<String, String> values, CardPool pool) {
         _formatCode = formatCode;
-        _mode = mode == null || mode.isEmpty() ? MODE_1V1 : mode;
         _values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
+        // The "players" option is the mode; a setup without it keeps the mode it was stored with
+        String players = _values.get(GameOptions.PLAYERS);
+        _mode = players != null ? players : mode == null || mode.isEmpty() ? MODE_1V1 : mode;
         _pool = pool == null ? CardPool.NONE : pool;
     }
 
@@ -62,6 +66,11 @@ public final class GameSetup {
                 GameOption option = GameOptions.get(entry.getKey());
                 if (option == null)
                     throw new IllegalArgumentException("Unknown game option: " + entry.getKey());
+                if (option.getKind() == GameOption.Kind.MODE && !Multiplayer.enabled()) {
+                    if (value.trim().equals(option.getDefault(format)))
+                        continue;
+                    throw new IllegalArgumentException(Multiplayer.OFF_MESSAGE);
+                }
                 if (!option.isAvailable(format))
                     throw new IllegalArgumentException("\"" + option.getLabel() + "\" is not used in " + format.getName());
                 String normalized = option.normalize(value, format);
@@ -72,11 +81,23 @@ public final class GameSetup {
                 values.put(option.getId(), normalized);
             }
         }
+        SeatPlan.Mode seats = SeatPlan.Mode.of(values.getOrDefault(GameOptions.PLAYERS, SeatPlan.Mode.ONE_ON_ONE.getId()));
+        for (String id : values.keySet()) {
+            String whyNot = GameOptions.whyNotWith(seats, id, values.get(id));
+            if (whyNot != null)
+                throw new IllegalArgumentException("\"" + GameOptions.get(id).getLabel() + "\" " + whyNot);
+        }
         return new GameSetup(format.getBaseCode(), MODE_1V1, values);
     }
 
     public String getFormatCode() { return _formatCode; }
     public String getMode() { return _mode; }
+
+    /** How many seats the table has and how they are teamed. */
+    public SeatPlan.Mode getSeatMode() {
+        SeatPlan.Mode mode = SeatPlan.Mode.of(_mode);
+        return mode != null ? mode : SeatPlan.Mode.ONE_ON_ONE;
+    }
 
     /** The values that differ from the format's defaults, by option id. */
     public Map<String, String> getValues() { return _values; }
@@ -162,6 +183,9 @@ public final class GameSetup {
             if (!option.isAvailable(format))
                 continue;
             String chosen = _values.get(option.getId());
+            // a game for two is described as it always was
+            if (chosen == null && option.getKind() == GameOption.Kind.MODE)
+                continue;
             result.put(option.getLabel(), chosen != null ? option.getValueLabel(chosen) : option.getDefaultLabel(format) + " (default)");
         }
         return result;
@@ -171,9 +195,16 @@ public final class GameSetup {
 
     /** Frozen, read-only rules labels for a game and its replay. */
     public String summaryJson(SwccgFormat format) {
+        return summaryJson(format, List.of());
+    }
+
+    /** @param poolLines what an event's custom card pool is, line by line; empty for the format's own cards */
+    public String summaryJson(SwccgFormat format, List<String> poolLines) {
         JsonObject root = new JsonObject();
         root.addProperty("format", format.getName());
         root.add("options", GSON.toJsonTree(describe(format)));
+        if (!poolLines.isEmpty())
+            root.add("pool", GSON.toJsonTree(poolLines));
         return GSON.toJson(root);
     }
 

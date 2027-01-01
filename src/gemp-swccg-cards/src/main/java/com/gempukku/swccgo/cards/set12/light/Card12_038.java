@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set12.light;
 
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
+import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -61,6 +62,9 @@ public class Card12_038 extends AbstractImmediateEffect {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
+        // An action that draws from an empty Reserve Deck may not be initiated
+        if (!GameConditions.hasReserveDeck(game, playerId))
+            return null;
 
         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
         action.setText("Place in Used Pile");

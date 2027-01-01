@@ -45,7 +45,7 @@ import java.util.List;
 public class Card5_015 extends AbstractNormalEffect {
     public Card5_015() {
         super(Side.LIGHT, 4, null, Title.Access_Denied, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.C);
-        setLore("The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.");
+        setLore("The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.");
         setGameText("Insert face up in your Reserve Deck. When Effect reaches top it is lost, along with all opponent's 'insert' cards there. Reshuffle. (Immune to Alter.) OR Deploy between two mobile sites. Opponent's characters may pass only if aboard a Lift Tube or opponent uses +1 Force each.");
         addIcons(Icon.CLOUD_CITY);
         addKeywords(Keyword.DEPLOYS_ON_SITE);
@@ -109,25 +109,28 @@ public class Card5_015 extends AbstractNormalEffect {
         final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Reveal 'insert' card");
         action.setActionMsg(null);
-        action.appendEffect(new LoseInsertCardEffect(action, self));
+        // Opponent's 'insert' cards are lost along with this one, so none of them is revealed on its own as cards above it leave
+        final List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
+        toLose.add(self);
+        for (PhysicalCard card : game.getGameState().getReserveDeck(playerId, false)) {
+            if (card.isInserted() && opponent.equals(card.getOwner())) {
+                toLose.add(card);
+            }
+        }
         action.appendEffect(
                 new PassthruEffect(action) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        GameState gameState = game.getGameState();
-                        List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
-                        for (PhysicalCard card : gameState.getReserveDeck(playerId, false)) {
-                            if (card.isInserted() && opponent.equals(card.getOwner())) {
-                                toLose.add(card);
-                            }
-                        }
                         for (PhysicalCard card : toLose) {
-                            action.appendEffect(new LoseInsertCardEffect(action, card));
+                            card.setInsertCardRevealed(true);
                         }
-                        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
                     }
                 }
         );
+        for (PhysicalCard card : toLose) {
+            action.appendEffect(new LoseInsertCardEffect(action, card));
+        }
+        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
         return action;
     }
 

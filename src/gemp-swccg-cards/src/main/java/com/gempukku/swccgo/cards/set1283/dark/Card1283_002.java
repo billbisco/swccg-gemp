@@ -42,7 +42,7 @@ public class Card1283_002 extends AbstractAlien {
         super(Side.DARK, 2, 2, 3, 1, 3, "Greedo With Blaster Pistol", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Rodian assassin and bounty hunter.");
         setGameText("Your other assassins at same site are power +1. Permanent weapon is •Greedo's Blaster Pistol (if a battle was just initiated here, may target a character for free; draw destiny; target hit if destiny +1 > defense value). Immune to Disarmed.");
-        addIcons(Icon.WARRIOR, Icon.PERMANENT_WEAPON);
+        addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
         addKeywords(Keyword.ASSASSIN, Keyword.BOUNTY_HUNTER);
         setSpecies(Species.RODIAN);
     }

@@ -42,7 +42,7 @@ public class Card1281_035 extends AbstractNormalEffect {
         super(Side.LIGHT, 0, PlayCardZoneOption.ATTACHED, "Scoundrel's Charm", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setLore("Sarcastic. Sardonic. Irreverent. Impertinent. Exasperating. Disrespectful. Outrageous and charming. Han was a scoundrel but Leia began to realize that she loved him.");
         setGameText("Deploy from under Scoundrel's Luck on a scoundrel. Once per turn, may peek at the top three cards of your Force Pile and take one into hand; reshuffle. Once per turn, may use 1 Force to add or subtract 1 from opponent's just-drawn destiny.");
-        addIcons(Icon.SCOUNDREL);
+        addIcons(Icon.DAGOBAH, Icon.SCOUNDREL);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
     }
 

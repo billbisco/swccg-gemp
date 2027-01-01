@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set6.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.NumTimesPerBattleEffect;
 import com.gempukku.swccgo.cards.conditions.DoubledCondition;
 import com.gempukku.swccgo.cards.evaluators.ConditionEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -89,6 +90,9 @@ public class Card6_045 extends AbstractAlien {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Add " + numberOnCard + " to destiny");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new NumTimesPerBattleEffect(action, numberOnCard));
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, numberOnCard));

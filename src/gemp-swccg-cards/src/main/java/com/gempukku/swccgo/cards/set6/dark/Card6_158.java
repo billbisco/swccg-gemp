@@ -44,7 +44,7 @@ public class Card6_158 extends AbstractUsedOrLostInterrupt {
     public Card6_158() {
         super(Side.DARK, 6, Title.Torture, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("'We have been without an interpreter since our master got angry with our last protocol droid and disintegrated him.'");
-        setGameText("USED: Cancel Never Tell Me The Odds if it was just inserted or revealed. (Immune to Sense). LOST: Target a droid at Droid Workshop that you have captured or stolen. Droid is lost. Retrieve Force equal to droid's forfeit (doubled if stolen).");
+        setGameText("USED: Cancel Never Tell Me The Odds if it was just inserted or revealed. (Immune to Sense.) LOST: Target a droid at Droid Workshop that you have captured or stolen. Droid is lost. Retrieve Force equal to droid's forfeit (doubled if stolen).");
         addIcons(Icon.JABBAS_PALACE);
     }
 

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -157,6 +158,7 @@ public class Card_1210_064_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(bikergear));
         scn.DSChooseCard(bikergear);
         scn.PassAllResponses();
+        scn.DSChooseYes();
         assertTrue(scn.DSDecisionAvailable("which side"));
         scn.DSChoose("Left");
         scn.PassAllResponses();

@@ -40,7 +40,7 @@ public class Card1105_033 extends AbstractUsedInterrupt {
         super(Side.DARK, 3, Title.Defensive_Fire, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_5, Rarity.V);
         setVirtualSuffix(true);
         setLore("275 gunners manning 60 turbolaser batteries provide a wide firing arc. Even so, asteroids are a challenge due to the sluggish recharge rates of the high-powered blasters.");
-        setGameText("If opponent just initiated battle, immediately fire a non-lightsaber, non-{lightsaber} weapon present (for free and each weapon destiny is +2). That weapon may fire again this battle.");
+        setGameText("If opponent just initiated battle, immediately fire a non-lightsaber, non-[Permanent Weapon] weapon present (for free and each weapon destiny is +2). That weapon may fire again this battle.");
         addIcons(Icon.DAGOBAH);
     }
 

@@ -120,7 +120,7 @@ public class Card2_112 extends AbstractCharacterDevice {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, Filters.wherePresent(self))
+        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, getForceDrainLocationFilter(self))
                 && canUseHypo(game, self, playerId, gameTextSourceCardId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
@@ -139,12 +139,22 @@ public class Card2_112 extends AbstractCharacterDevice {
     }
 
     private boolean canUseHypo(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
-        return playerId.equals(game.getDarkPlayer())
+        return game.getGameState().getDeckSide(playerId) == Side.DARK
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.canUseDevice(game, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE,
-                Filters.and(Filters.or(Filters.and(Filters.captive, Filters.presentWith(self)),
-                                Filters.and(Filters.imprisoned, Filters.with(self))),
+                Filters.and(getCaptiveFilter(self),
                         Filters.canBeTargetedBy(self, TargetingReason.TO_BE_TORTURED)));
+    }
+
+    /** The captives this device works on: present, or imprisoned here (overridden by the printed text state). */
+    protected Filter getCaptiveFilter(PhysicalCard self) {
+        return Filters.or(Filters.and(Filters.captive, Filters.presentWith(self)),
+                Filters.and(Filters.imprisoned, Filters.with(self)));
+    }
+
+    /** Where this device may add 1 to a Force drain (overridden by the printed text state). */
+    protected Filter getForceDrainLocationFilter(PhysicalCard self) {
+        return Filters.wherePresent(self);
     }
 }

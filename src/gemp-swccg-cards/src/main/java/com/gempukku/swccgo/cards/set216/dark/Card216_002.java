@@ -86,7 +86,7 @@ public class Card216_002 extends AbstractAlien {
             if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                     && game.getModifiersQuerying().isSpecies(game.getGameState(), self, repSpecies)
                     && GameConditions.hasUsedPile(game, playerId)
-                    && TriggerConditions.justRetrievedForce(game, effectResult, playerId)) {
+                    && TriggerConditions.justFinishedRetrievingForce(game, effectResult, playerId)) {
                 OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Place top card of Used Pile on Force Pile");
                 action.setActionMsg("Place top card of Used Pile on Force Pile");

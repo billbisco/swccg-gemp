@@ -35,7 +35,7 @@ import java.util.List;
 public class Card6_145 extends AbstractNormalEffect {
     public Card6_145() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Information Exchange", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
-        setLore("Chisa nyooda ishaley. Kun Jabba neguda len Malta.' 'Ikkit ui! Yobbit, yobbiy. Nelan tui ke bada.'");
+        setLore("'Chisa nyooda ishaley. Kun Jabba neguda len malta.' 'Ikkit ui! Yobbit, yobbit. Nelan tui ke bada.'");
         setGameText("Deploy on your side of table. Whenever you have an information broker at a location where you just initiated a battle, you may examine the top four cards of opponent's Reserve Deck. You may then lose 1 Force to immediately cancel the battle.");
         addIcons(Icon.JABBAS_PALACE);
     }

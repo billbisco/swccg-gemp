@@ -42,7 +42,7 @@ public class Card210_023 extends AbstractJediMaster {
     public Card210_023() {
         super(Side.LIGHT, 2, 5, 5, 7, 5, "Plo Koon", Uniqueness.UNIQUE, ExpansionSet.SET_10, Rarity.V);
         setLore("Kel Dor Jedi Council member descended from a long line of Jedi. Known for exceptional sensory skills, Plo Koon's control of the Force is unmatched by most.");
-        setGameText("Deploys -2 to same location as Ahsoka (or vice versa). Once per turn, may lose top card of Force Pile to make your character (or piloted [Episode I] starfighter) here forfeit +2 and immune to attrition for remainder of turn.");
+        setGameText("[Pilot] 2. Deploys -2 to same location as Ahsoka (or vice versa). Once per turn, may lose top card of Force Pile to make your character (or piloted [Episode I] starfighter) here forfeit +2 and immune to attrition for remainder of turn.");
         addIcons(Icon.VIRTUAL_SET_10, Icon.CORUSCANT, Icon.EPISODE_I, Icon.WARRIOR, Icon.PILOT);
         addKeywords(Keyword.JEDI_COUNCIL_MEMBER);
         addPersona(Persona.PLO);

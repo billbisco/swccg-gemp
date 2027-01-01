@@ -40,7 +40,7 @@ public class Card1_253 extends AbstractLostInterrupt {
     public Card1_253() {
         super(Side.DARK, 4, Title.Ive_Got_A_Problem_Here, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
         setLore("Debris fragments damaged Jek Porkins' X-wing, causing a cascade of computer and flight control failures.");
-        setGameText("Use 1 Force to target opponent's starfighter with maneuver at a system or sector where a battle just finished. Draw destiny. Starfighter lost if destiny > maneuver.");
+        setGameText("Use 1 Force to target opponent's starfighter with maneuver at a system or sector where a battle just ended. Draw destiny. Starfighter lost if destiny > maneuver.");
     }
 
     @Override

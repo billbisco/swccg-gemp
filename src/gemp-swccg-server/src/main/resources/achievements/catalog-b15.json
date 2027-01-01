@@ -4,7 +4,7 @@
     "name": "Fire At Will, Commander",
     "description": "Your Superlaser Mark II hits a capital starship.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "That Blast Came From The Death Star!",
     "description": "Your capital starship is hit by an opponent's Superlaser Mark II.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Three From Above",
     "description": "Your starship weapons hit 3 or more starships in one battle.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Combined Attack",
     "description": "Your Combined Attack hits an opponent's starship.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Intruder",
     "description": "Your Intruder Missile hits a capital starship.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Turbolaser Batteries",
     "description": "Your Turbolaser Battery or Heavy Turbolaser Battery hits a capital starship.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Stay Sharp!",
     "description": "Your Stay Sharp! makes an opponent's starship lost.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Crossfire",
     "description": "Your Crossfire adds 5 to your total power in a battle.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Direct Hit",
     "description": "Your starship is hit by an opponent's weapon.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Close Up Formation",
     "description": "You win a battle at a system or sector in which 6 or more of your starships participate.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Direct Control",
     "description": "You control 3 or more battleground systems at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Into The Superstructure",
     "description": "An opponent's starship is lost to movement destiny when leaving your Death Star II sector.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Lost In The Superstructure",
     "description": "Your starship is lost to movement destiny when leaving a Death Star II sector.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Trade Federation Blockade",
     "description": "You win a battle at a system in which all your participating starships have the Trade Federation icon.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Into The Asteroid Field",
     "description": "Your Asteroid Sanctuary makes an opponent lose 2 or more Force at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Hiding In The Asteroids",
     "description": "You lose 2 or more Force at once to an opponent's Asteroid Sanctuary.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Recovered From Space",
     "description": "Your capital starship captures an opponent's pilot stacked on Lost In Space.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   }
 ]

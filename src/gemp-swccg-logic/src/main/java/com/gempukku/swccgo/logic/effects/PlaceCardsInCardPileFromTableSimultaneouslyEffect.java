@@ -142,6 +142,10 @@ class PlaceCardsInCardPileFromTableSimultaneouslyEffect extends AbstractSubActio
 
         final SubAction subAction = new SubAction(_action);
 
+        // The escort is remembered for the "released" effect result, since the captive is no longer escorted by then.
+        final PhysicalCard releasedFromEscort = _asReleaseEscape && !_originalCardsToPlaceInCardPile.isEmpty()
+                ? _originalCardsToPlaceInCardPile.iterator().next().getEscort() : null;
+
         // 1) Trigger is "about to be placed in card pile" for cards specified cards to place in card pile.
         // When responding to the trigger, the preventEffectOnCard method can be called to prevent specified cards from being placed in card pile.
         List<EffectResult> effectResults = new ArrayList<EffectResult>();
@@ -180,7 +184,7 @@ class PlaceCardsInCardPileFromTableSimultaneouslyEffect extends AbstractSubActio
                     protected void doPlayEffect(SwccgGame game) {
                         List<PhysicalCard> cardsToCheck = new ArrayList<PhysicalCard>(_attachedCardsToLeaveTable);
                         _attachedCardsToLeaveTable.clear();
-                        _attachedCardsToLeaveTable.addAll(Filters.filter(cardsToCheck, game, Filters.not(Filters.in(_preventedCards))));
+                        _attachedCardsToLeaveTable.addAll(Filters.filter(cardsToCheck, game, Filters.and(Filters.or(Filters.onTable, Filters.stacked), Filters.not(Filters.in(_preventedCards)))));
                         _releasedCaptives.clear();
                         CardsLeavePlayUtils.cardsToLeavePlay(game, _placedInCardPile, _releaseCaptives, new ArrayList<PhysicalCard>(), _releasedCaptives);
 
@@ -367,7 +371,7 @@ class PlaceCardsInCardPileFromTableSimultaneouslyEffect extends AbstractSubActio
                                     }
                                     else if (_asReleaseEscape) {
                                         game.getActionsEnvironment().emitEffectResult(
-                                                new ReleaseCaptiveResult(subAction.getPerformingPlayer(), putToPileCard, ReleaseOption.ESCAPE));
+                                                new ReleaseCaptiveResult(subAction.getPerformingPlayer(), putToPileCard, ReleaseOption.ESCAPE, releasedFromEscort));
                                     }
                                     else {
                                         game.getActionsEnvironment().emitEffectResult(

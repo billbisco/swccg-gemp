@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -57,6 +58,7 @@ public class Card11_058 extends AbstractAlien {
                     && GameConditions.canUseForce(game, playerId, 1)) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Return " + GameUtils.getFullName(cardJustDeployed) + " to hand");
                 // Choose target(s)
                 action.appendTargeting(
@@ -84,6 +86,7 @@ public class Card11_058 extends AbstractAlien {
                                                                     new MultipleChoiceAwaitingDecision("Choose effect", new String[]{"Use 2 Force", "Return " + GameUtils.getFullName(cardJustDeployed) + " to hand"}) {
                                                                         @Override
                                                                         protected void validDecisionMade(int index, String result) {
+                                                                            reportGragra(game, playerId, cardJustDeployed);
                                                                             if (index == 0) {
                                                                                 game.getGameState().sendMessage(opponent + " chooses to use 2 Force");
                                                                                 action.appendEffect(
@@ -98,6 +101,7 @@ public class Card11_058 extends AbstractAlien {
                                                             )
                                                     );
                                                 } else {
+                                                    reportGragra(game, playerId, cardJustDeployed);
                                                     action.appendEffect(
                                                             new ReturnCardToHandFromTableEffect(action, cardJustDeployed));
                                                 }
@@ -111,5 +115,12 @@ public class Card11_058 extends AbstractAlien {
             }
         }
         return null;
+    }
+
+    /** Achievements (report only): Gragra made the opponent use 2 Force or return the just-deployed card to hand. */
+    private static void reportGragra(SwccgGame game, String playerId, PhysicalCard target) {
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, playerId, "gragra", target);
     }
 }

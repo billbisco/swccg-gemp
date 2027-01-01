@@ -53,7 +53,7 @@ public class Card6_025 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.LAUDICA__DOWNLOAD_NON_UNIQUE_BLASTER_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

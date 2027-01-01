@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set1109.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -40,13 +40,12 @@ public class Card1109_021 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__THE_PLANET_THAT_ITS_FARTHEST_FROM_V__RETRIEVE_FORCE_DRAIN_BONUSES;
-        String opponent = game.getOpponent(playerId);
 
         if (TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.any)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             int yours = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(playerId)));
-            int theirs = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(opponent)));
-            if (yours <= theirs) {
+            if (!GameConditions.isTrueForNoOpponent(game, playerId, opponent ->
+                    yours <= Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(opponent))))) {
                 return null;
             }
 
@@ -57,8 +56,8 @@ public class Card1109_021 extends AbstractNormalEffect {
             }
 
             Icon icon = Icon.DARK_FORCE;
-            int icons = game.getModifiersQuerying().getIconCount(game.getGameState(), location, icon);
-            float amount = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), location, opponent);
+            int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, icon);
+            float amount = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), location, game.getOpponent(playerId));
             final int x = (int) amount - icons;
             if (x <= 0) {
                 return null;
@@ -67,7 +66,7 @@ public class Card1109_021 extends AbstractNormalEffect {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Retrieve " + x + " Force");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             action.appendEffect(
                     new RetrieveForceEffect(action, playerId, x) {
                         @Override

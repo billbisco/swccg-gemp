@@ -110,8 +110,8 @@ public class LightsaberCombatEffect extends AbstractSubActionEffect {
                         LightsaberCombatState lightsaberCombatState = gameState.getLightsaberCombatState();
                         // Check if lightsaber combat can continue
                         if (lightsaberCombatState.canContinue(game)) {
-                            String darkSidePlayer = game.getDarkPlayer();
-                            String lightSidePlayer = game.getLightPlayer();
+                            String darkSidePlayer = lightsaberCombatState.getDarkPlayer();
+                            String lightSidePlayer = lightsaberCombatState.getLightPlayer();
                             lightsaberCombatState.setFinalLightsaberCombatTotal(darkSidePlayer, modifiersQuerying.getLightsaberCombatTotal(gameState, darkSidePlayer));
                             lightsaberCombatState.setFinalLightsaberCombatTotal(lightSidePlayer, modifiersQuerying.getLightsaberCombatTotal(gameState, lightSidePlayer));
                             lightsaberCombatState.reachedResults();

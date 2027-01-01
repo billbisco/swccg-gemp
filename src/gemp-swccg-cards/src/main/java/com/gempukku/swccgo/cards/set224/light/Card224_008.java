@@ -51,7 +51,7 @@ public class Card224_008 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new ArrayList<>();
         String playerId = self.getOwner();
-        modifiers.add(new InitiateBattlesForFreeModifier(self, Filters.sameLocationAs(self, Filters.Skywalker), playerId));
+        modifiers.add(new InitiateBattlesForFreeModifier(self, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Skywalker)), playerId));
         return modifiers;
     }
 

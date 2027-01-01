@@ -1,0 +1,146 @@
+{
+ "2": {
+  "ben": {
+   "emperor": 55.4,
+   "mara": 43.0,
+   "maul": 49.4,
+   "sidious": 47.0,
+   "vader": 58.2
+  },
+  "emperor": {
+   "ben": 44.6,
+   "luke": 50.2,
+   "mace": 50.4,
+   "quigon": 51.2,
+   "yoda": 47.8
+  },
+  "luke": {
+   "emperor": 49.8,
+   "mara": 44.8,
+   "maul": 50.8,
+   "sidious": 48.2,
+   "vader": 50.6
+  },
+  "mace": {
+   "emperor": 49.6,
+   "mara": 54.8,
+   "maul": 64.6,
+   "sidious": 39.6,
+   "vader": 59.2
+  },
+  "mara": {
+   "ben": 57.0,
+   "luke": 55.2,
+   "mace": 45.2,
+   "quigon": 53.2,
+   "yoda": 52.0
+  },
+  "maul": {
+   "ben": 50.6,
+   "luke": 49.2,
+   "mace": 35.4,
+   "quigon": 51.4,
+   "yoda": 47.2
+  },
+  "quigon": {
+   "emperor": 48.8,
+   "mara": 46.8,
+   "maul": 48.6,
+   "sidious": 47.2,
+   "vader": 43.2
+  },
+  "sidious": {
+   "ben": 53.0,
+   "luke": 51.8,
+   "mace": 60.4,
+   "quigon": 52.8,
+   "yoda": 52.4
+  },
+  "vader": {
+   "ben": 41.8,
+   "luke": 49.4,
+   "mace": 40.8,
+   "quigon": 56.8,
+   "yoda": 56.4
+  },
+  "yoda": {
+   "emperor": 52.2,
+   "mara": 48.0,
+   "maul": 52.8,
+   "sidious": 47.6,
+   "vader": 43.6
+  }
+ },
+ "3": {
+  "ben": {
+   "emperor": 58.2,
+   "mara": 51.8,
+   "maul": 43.0,
+   "sidious": 49.4,
+   "vader": 55.2
+  },
+  "emperor": {
+   "ben": 41.8,
+   "luke": 46.0,
+   "mace": 48.2,
+   "quigon": 49.2,
+   "yoda": 48.4
+  },
+  "luke": {
+   "emperor": 54.0,
+   "mara": 47.8,
+   "maul": 47.4,
+   "sidious": 53.0,
+   "vader": 58.2
+  },
+  "mace": {
+   "emperor": 51.8,
+   "mara": 60.4,
+   "maul": 66.4,
+   "sidious": 42.0,
+   "vader": 56.8
+  },
+  "mara": {
+   "ben": 48.2,
+   "luke": 52.2,
+   "mace": 39.6,
+   "quigon": 49.2,
+   "yoda": 48.4
+  },
+  "maul": {
+   "ben": 57.0,
+   "luke": 52.6,
+   "mace": 33.6,
+   "quigon": 54.4,
+   "yoda": 52.8
+  },
+  "quigon": {
+   "emperor": 50.8,
+   "mara": 50.8,
+   "maul": 45.6,
+   "sidious": 51.0,
+   "vader": 43.2
+  },
+  "sidious": {
+   "ben": 50.6,
+   "luke": 47.0,
+   "mace": 58.0,
+   "quigon": 49.0,
+   "yoda": 50.6
+  },
+  "vader": {
+   "ben": 44.8,
+   "luke": 41.8,
+   "mace": 43.2,
+   "quigon": 56.8,
+   "yoda": 60.4
+  },
+  "yoda": {
+   "emperor": 51.6,
+   "mara": 51.6,
+   "maul": 47.2,
+   "sidious": 49.4,
+   "vader": 39.6
+  }
+ }
+}

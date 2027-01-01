@@ -17,7 +17,9 @@ import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ResetTotalBattleDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -57,7 +59,10 @@ public class Card11_090 extends AbstractUsedInterrupt {
                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                             GameState gameState = game.getGameState();
                                             if (totalDestiny == null) {
+                                                // A failed destiny draw resolves in favor of the opponent
                                                 gameState.sendMessage("Result: Failed destiny draw");
+                                                action.appendEffect(
+                                                        new ResetTotalBattleDestinyEffect(action, playerId, 0));
                                                 return;
                                             }
 
@@ -71,6 +76,16 @@ public class Card11_090 extends AbstractUsedInterrupt {
                                                 gameState.sendMessage("Result: Destiny is even");
                                                 action.appendEffect(
                                                         new AddBattleDestinyEffect(action, 2));
+                                                action.appendEffect(
+                                                        new PassthruEffect(action) {
+                                                            @Override
+                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                // Achievements only: the Chance Cube came up even and added two battle destiny.
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null)
+                                                                    listener.onCardFact(game, playerId, "chance-cube-even", self);
+                                                            }
+                                                        });
                                             }
                                             else {
                                                 gameState.sendMessage("Result: No result");

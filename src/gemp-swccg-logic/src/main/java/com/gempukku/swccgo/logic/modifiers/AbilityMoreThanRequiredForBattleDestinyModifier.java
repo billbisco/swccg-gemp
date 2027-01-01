@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -45,7 +46,7 @@ public class AbilityMoreThanRequiredForBattleDestinyModifier extends AbstractMod
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
-        if (_playerId.equals(gameState.getDarkPlayer()))
+        if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark side requires total ability of more than " + GuiUtils.formatAsString(value) + " to draw battle destiny";
         else
             return "Light side requires total ability of more than" + GuiUtils.formatAsString(value) + " to draw battle destiny";

@@ -67,7 +67,7 @@ public class HitCardResetForfeitAndBothPlayersLoseForceEffect extends AbstractSu
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
         final String playerId = _action.getPerformingPlayer();
-        final String opponent = game.getOpponent(playerId);
+        final String opponent = game.getGameState().getOpponentWithCard(playerId, _cardHitAndReset);
 
         final SubAction subAction = new SubAction(_action);
 

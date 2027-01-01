@@ -109,7 +109,7 @@ public class ExchangeCardsInHandWithBottomCardInCardPileEffect extends AbstractS
                                 gameState.addCardToZone(cardFromPile, Zone.HAND, _playerId);
 
                                 actionsEnvironment.emitEffectResult(
-                                        new ExchangedCardsInCardPileResult(subAction));
+                                        new ExchangedCardsInCardPileResult(subAction, _cardsToPlaceInCardPile));
                             }
                         }
                     }

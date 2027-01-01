@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1104.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -8,6 +9,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -36,6 +38,7 @@ public class Card1104_017 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Corellian pilot. Defected from the Empire shortly after graduation from the Academy. Tech communications officer at Echo Base. Relays orders to nearby Rebel starships.");
         setGameText("Adds 2 to power of anything he pilots. During your deploy phase, if present with a scomp link, may deploy a battleground system on table from Reserve Deck; reshuffle. If at Echo Command Center, may use 1 Force to suspend 'Hoth Energy Shield Rules' until start of your next turn.");
+        setSpecies(Species.CORELLIAN);
         addIcons(Icon.PILOT, Icon.HOTH);
     }
 
@@ -53,12 +56,15 @@ public class Card1104_017 extends AbstractRebel {
 
         boolean withScomp = GameConditions.isAtLocation(game, self, Filters.icon(Icon.SCOMP_LINK))
                 || GameConditions.isPresentWith(game, self, Filters.has_Scomp_link);
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && withScomp
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction deployAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             deployAction.setText("Deploy battleground system");
+            // Update usage limit(s)
+            deployAction.appendUsage(
+                    new OncePerPhaseEffect(deployAction));
             deployAction.setActionMsg("Deploy a battleground system from Reserve Deck");
             deployAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(deployAction, Filters.battleground_system, true));

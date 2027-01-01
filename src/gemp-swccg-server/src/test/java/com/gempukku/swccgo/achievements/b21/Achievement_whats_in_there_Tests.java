@@ -24,7 +24,7 @@ public class Achievement_whats_in_there_Tests {
         assertEquals("What's In There?", row.name());
         assertEquals("An opponent's Failure At The Cave suspends your Jedi Test, or you fail a Jedi Test while an opponent's Broken Concentration is on table.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Objectives", row.group());
         assertEquals("Light Side", row.side());
     }
 

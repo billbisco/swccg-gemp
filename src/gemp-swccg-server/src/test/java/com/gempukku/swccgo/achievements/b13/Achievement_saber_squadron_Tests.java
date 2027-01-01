@@ -44,7 +44,7 @@ public class Achievement_saber_squadron_Tests {
         assertEquals("Saber Squadron", row.name());
         assertEquals("Your Saber 1, Saber 2, Saber 3 and Saber 4 are all on table at once, each with a pilot aboard.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

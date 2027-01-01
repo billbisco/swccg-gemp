@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -36,6 +37,6 @@ public class CancelForceIconsModifier extends AbstractModifier {
 
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
-        return _playerId.equals(gameState.getDarkPlayer()) ? "Dark Side Force icons canceled" : "Light Side Force icons canceled";
+        return gameState.getSide(_playerId) == Side.DARK ? "Dark Side Force icons canceled" : "Light Side Force icons canceled";
     }
 }

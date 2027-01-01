@@ -21,7 +21,10 @@ import com.gempukku.swccgo.logic.effects.PlaceAtLocationFromLostPileEffect;
 import com.gempukku.swccgo.logic.modifiers.DuelTotalModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -72,11 +75,44 @@ public class Card7_004 extends AbstractRebel {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             // Perform result(s)
+            // Achievements (report only): remember the Lost Pile before the revive, to name the character it brings back.
+            final List<PhysicalCard> lostPileBefore = new LinkedList<>();
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            lostPileBefore.clear();
+                            lostPileBefore.addAll(game.getGameState().getLostPile(playerId));
+                        }
+                    });
             action.appendEffect(
                     new PlaceAtLocationFromLostPileEffect(action, playerId, Filters.and(Filters.your(self), Filters.character,
                             Filters.forfeitedFromLocationThisTurn(Filters.sameSite(self))), Filters.sameSite(self), false, false));
+            action.appendEffect(reportRevive(action, playerId, lostPileBefore));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Achievements (report only): Crazy Old Wizard. After the revive, a character that was in the Lost Pile before it and
+     * is back in play is reported as "old-ben-revived", wherever Ben Kenobi is (no Tatooine site is needed). A revive that
+     * brings nobody back reports nothing. Changes nothing in the game.
+     */
+    static PassthruEffect reportRevive(final Action action, final String playerId, final List<PhysicalCard> lostPileBefore) {
+        return new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener == null)
+                    return;
+                for (PhysicalCard card : lostPileBefore) {
+                    if (card.getZone() != null && card.getZone().isInPlay()
+                            && game.getGameState().getLostPile(playerId).stream().noneMatch(c -> c == card)) {
+                        listener.onCardFact(game, playerId, "old-ben-revived", card);
+                    }
+                }
+            }
+        };
     }
 }

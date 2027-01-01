@@ -32,7 +32,7 @@ public class Card1230_014 extends AbstractImperial {
         setLore("Leader of Navy detachment assigned to guard the Endor control bunker. Liaison between Imperial technicians and command staff.");
         setGameText("Your unique (•) Stormtroopers are deploy -1 to same site and are forfeit +1 at same and related locations.");
         addIcons(Icon.WARRIOR, Icon.ENDOR);
-        addKeywords(Keyword.LEADER);
+        addKeywords(Keyword.LEADER, Keyword.GUARD);
     }
 
     @Override

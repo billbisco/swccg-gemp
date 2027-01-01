@@ -73,7 +73,7 @@ public class Card6_140 extends AbstractCharacterDevice {
         // Check condition(s)
         if (attachedTo != null
                 && (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canUseDevice(game, self)) {
             if (Filters.canMoveAsReactAsActionFromOtherCard(self, true, 0, false).accepts(game, attachedTo)) {

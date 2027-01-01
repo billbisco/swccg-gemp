@@ -26,7 +26,7 @@ public class Card13_047 extends AbstractDefensiveShield {
     public Card13_047() {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Wise_Advice, ExpansionSet.REFLECTIONS_III, Rarity.PM);
         setLore("The guidance of experienced Jedi allowed Luke to confront Vader.");
-        setGameText("Plays on table. Your Immediate Effects may play for free. Whenever opponent cancels your card with Sense or Alter, place that canceled card in Used Pile.");
+        setGameText("Plays on table. Your Immediate Effects may plays for free. Whenever opponent cancels your card with Sense or Alter, place that canceled card in Used Pile.");
         addIcons(Icon.REFLECTIONS_III);
     }
 

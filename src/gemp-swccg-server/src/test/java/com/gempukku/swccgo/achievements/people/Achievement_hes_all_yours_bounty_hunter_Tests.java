@@ -22,7 +22,7 @@ public class Achievement_hes_all_yours_bounty_hunter_Tests {
         assertEquals("He's All Yours, Bounty Hunter", row.name());
         assertEquals("A bounty on an opponent's character resolves for you.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

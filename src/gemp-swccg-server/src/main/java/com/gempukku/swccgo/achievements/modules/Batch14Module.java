@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Batch 14 (swccg-guild/work#1691): capital starships and fleets.
+ * Batch 14 (ticket 1691): capital starships and fleets.
  * Each row is earned at most once per player per game.
  */
 public final class Batch14Module implements AchievementListener {
@@ -272,7 +272,7 @@ public final class Batch14Module implements AchievementListener {
             if (onTable >= 5)
                 give(owner, THE_IMPERIAL_STARFLEET);
         }
-        else if (atASystem && atSystem >= 3)
+        else if (onTable >= 3)
             give(owner, MASSING_NEAR_SULLUST);
     }
 

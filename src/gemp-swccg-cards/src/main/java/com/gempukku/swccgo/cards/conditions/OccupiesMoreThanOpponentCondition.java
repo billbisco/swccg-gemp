@@ -7,7 +7,7 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 /**
- * A condition that is fulfilled when the specified player occupies more locations accepted by a specified filter than opponent.
+ * A condition that is fulfilled when the specified player occupies more locations accepted by a specified filter than opponent (than each of them, if there are several).
  */
 public class OccupiesMoreThanOpponentCondition implements Condition {
     private String _playerId;
@@ -25,7 +25,11 @@ public class OccupiesMoreThanOpponentCondition implements Condition {
 
     @Override
     public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-        return Filters.countTopLocationsOnTable(gameState.getGame(), Filters.and(Filters.occupies(_playerId), _locationFilter))
-                > Filters.countTopLocationsOnTable(gameState.getGame(), Filters.and(Filters.occupies(gameState.getOpponent(_playerId)), _locationFilter));
+        int yours = Filters.countTopLocationsOnTable(gameState.getGame(), Filters.and(Filters.occupies(_playerId), _locationFilter));
+        for (String opponent : gameState.getOpponents(_playerId)) {
+            if (yours <= Filters.countTopLocationsOnTable(gameState.getGame(), Filters.and(Filters.occupies(opponent), _locationFilter)))
+                return false;
+        }
+        return true;
     }
 }

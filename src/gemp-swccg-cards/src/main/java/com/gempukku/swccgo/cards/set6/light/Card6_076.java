@@ -101,7 +101,7 @@ public class Card6_076 extends AbstractLostInterrupt {
                                                                             float escortsPower = modifiersQuerying.getPower(gameState, finalEscort);
                                                                             gameState.sendMessage("Escort's power: " + escortsPower);
 
-                                                                            if (((totalDestiny != null ? totalDestiny : 0) + captivesPower) > (escortsAbility + escortsPower)) {
+                                                                            if (totalDestiny != null && (totalDestiny + captivesPower) > (escortsAbility + escortsPower)) {
                                                                                 gameState.sendMessage("Result: Succeeded");
                                                                                 action.appendEffect(
                                                                                         new LoseCardFromTableEffect(action, finalEscort));

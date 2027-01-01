@@ -1,8 +1,10 @@
 package com.gempukku.swccgo.cards.set12.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -40,7 +42,7 @@ public class Card12_143 extends AbstractNormalEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT)
                 && GameConditions.canSpotLocation(game, Filters.and(Filters.battleground_site, Filters.occupies(playerId)))
                 && GameConditions.canActivateForce(game, playerId)) {
 
@@ -49,6 +51,8 @@ public class Card12_143 extends AbstractNormalEffect {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerId));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

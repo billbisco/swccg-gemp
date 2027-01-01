@@ -20,7 +20,7 @@ import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.LostCardFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -60,7 +60,7 @@ public class Card1105_031 extends AbstractImperial {
                 && GameConditions.isAtLocation(game, self, Filters.Executor_site)
                 && GameConditions.canUseForce(game, playerId, 1)) {
 
-            PhysicalCard lostCard = ((LostCardFromTableResult) effectResult).getCard();
+            PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
             Set<PhysicalCard> toPlaceOutOfPlay = new HashSet<PhysicalCard>();
             toPlaceOutOfPlay.add(lostCard);
             toPlaceOutOfPlay.addAll(Filters.filter(game.getGameState().getLostPile(opponent), game, Filters.sameTitle(lostCard)));

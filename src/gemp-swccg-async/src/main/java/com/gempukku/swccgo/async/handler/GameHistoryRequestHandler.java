@@ -4,10 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.service.PlayerCard;
 import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.db.BigGameDAO;
 import com.gempukku.swccgo.db.GameHistoryFilter;
 import com.gempukku.swccgo.db.vo.GameHistoryEntry;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -19,16 +21,21 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private GameHistoryService _gameHistoryService;
+    private com.gempukku.swccgo.game.GameRecorder _gameRecorder;
 
     public GameHistoryRequestHandler(Map<Type, Object> context) {
         super(context);
 
         _gameHistoryService = extractObject(context, GameHistoryService.class);
+        _gameRecorder = (com.gempukku.swccgo.game.GameRecorder) context.get(com.gempukku.swccgo.game.GameRecorder.class);
     }
 
     @Override
@@ -37,9 +44,67 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
             getGameHistory(request, responseWriter);
         } else if ("/filters".equals(uri) && request.method() == HttpMethod.GET) {
             getFilterOptions(request, responseWriter);
+        } else if ("/big".equals(uri) && request.method() == HttpMethod.GET) {
+            getBigGames(request, responseWriter);
         } else {
             responseWriter.writeError(404);
         }
+    }
+
+    /**
+     * GET /gameHistory/big?start=&count= : the player's games for more than two players, newest first, as JSON:
+     * {playerId, total, games: [{mode, format, event, start, end, place, places, deckName, recordingId, players: [{name,
+     * place, team, side, bot, outBecause, me}]}]}, the players by place. They are not in the list above and count for
+     * nothing (docs/multiplayer.md). recordingId is only the player's own.
+     */
+    private void getBigGames(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        int start = parseInt(getQueryParameterSafely(queryDecoder, "start"), 0);
+        int count = parseInt(getQueryParameterSafely(queryDecoder, "count"), GameHistoryService.DEFAULT_HISTORY_PAGE_SIZE);
+        if (start < 0 || count < 1 || count > GameHistoryService.MAX_HISTORY_PAGE_SIZE)
+            throw new HttpProcessingException(400);
+        Player owner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+
+        List<Map<String, Object>> games = new ArrayList<>();
+        for (BigGameDAO.Game game : _gameHistoryService.getBigGames(owner, start, count)) {
+            SeatPlan.Mode mode = SeatPlan.Mode.of(game.mode());
+            Map<String, Object> shown = new LinkedHashMap<>();
+            shown.put("mode", mode == null ? game.mode() : mode.getLabel());
+            shown.put("format", game.formatName());
+            shown.put("event", game.event());
+            shown.put("start", game.start().getTime());
+            shown.put("end", game.end().getTime());
+            shown.put("places", (int) game.seats().stream().map(BigGameDAO.Seat::team).distinct().count());
+            List<Map<String, Object>> players = new ArrayList<>();
+            List<BigGameDAO.Seat> byPlace = new ArrayList<>(game.seats());
+            byPlace.sort(Comparator.comparing(BigGameDAO.Seat::place));
+            boolean found = false;
+            for (BigGameDAO.Seat seat : byPlace) {
+                boolean me = !found && seat.playerId() != null && seat.playerId() == owner.getId();
+                if (me) {
+                    found = true;
+                    shown.put("place", seat.place());
+                    shown.put("deckName", seat.deckName());
+                    shown.put("recordingId", historyReplay(String.valueOf(owner.getId()), seat.recordingId()));
+                }
+                Map<String, Object> player = new LinkedHashMap<>();
+                player.put("name", seat.player());
+                player.put("place", seat.place());
+                player.put("team", seat.team());
+                player.put("side", seat.side());
+                player.put("bot", seat.bot());
+                player.put("outBecause", seat.outBecause());
+                player.put("me", me);
+                players.add(player);
+            }
+            shown.put("players", players);
+            games.add(shown);
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("playerId", owner.getName());
+        result.put("total", _gameHistoryService.getBigGameCount(owner));
+        result.put("games", games);
+        responseWriter.writeJsonResponse(JSON.toJSONString(result));
     }
 
     /**
@@ -129,7 +194,7 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
             // the replay link stays as before: only the player's own recording of their own game
             String recordingId = won ? gameHistoryEntry.getWinnerRecording() : gameHistoryEntry.getLoserRecording();
             if (recordingId != null)
-                historyEntry.setAttribute("gameRecordingId", recordingId);
+                historyEntry.setAttribute("gameRecordingId", historyReplay(String.valueOf(resourceOwner.getId()), recordingId));
 
             historyEntry.setAttribute("startTime", String.valueOf(gameHistoryEntry.getStartTime().getTime()));
             historyEntry.setAttribute("endTime", String.valueOf(gameHistoryEntry.getEndTime().getTime()));
@@ -165,6 +230,14 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
         } catch (NumberFormatException exp) {
             throw new HttpProcessingException(400);
         }
+    }
+
+    /** A tournament seat recording has its own id. Every other recording is opened through the shared game link. */
+    private String historyReplay(String folder, String recordingId) {
+        if (_gameRecorder == null)
+            return recordingId;
+        String link = _gameRecorder.ownReplayLink(folder, recordingId);
+        return link != null && link.startsWith(com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$") ? recordingId : link;
     }
 
     static LocalDate parseDay(String value) throws HttpProcessingException {

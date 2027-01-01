@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.game.capture.GameCaptures;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.AbstractServer;
 import com.gempukku.swccgo.PrivateInformationException;
 import com.gempukku.swccgo.ai.AiRegistry;
@@ -9,6 +11,7 @@ import com.gempukku.swccgo.chat.ChatServer;
 import com.gempukku.swccgo.db.DeckDAO;
 import com.gempukku.swccgo.db.InGameStatisticsDAO;
 import com.gempukku.swccgo.db.vo.League;
+import com.gempukku.swccgo.game.save.DecisionRecords;
 import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -39,6 +42,11 @@ public class SwccgoServer extends AbstractServer {
 
     private ChatServer _chatServer;
     private GameRecorder _gameRecorder;
+    private volatile GameCaptures _captures;
+    /** When set, games keep a decision record here instead of on {@link #_gameRecorder}. Tests use this. */
+    private volatile DecisionRecords _decisionRecords;
+    private volatile long _closeIdleBotGamesMillis;
+    private volatile long _closeIdleMiniGamesMillis;
 
     private ReadWriteLock _lock = new ReentrantReadWriteLock();
 
@@ -48,6 +56,41 @@ public class SwccgoServer extends AbstractServer {
         _chatServer = chatServer;
         _gameRecorder = gameRecorder;
         _inGameStatisticsDAO = inGameStatisticsDAO;
+    }
+
+    /** Where games are kept when something goes wrong in them; null keeps none. */
+    public void setCaptures(GameCaptures captures) {
+        _captures = captures;
+    }
+
+    /**
+     * Decision records go here. Null uses the server's {@link GameRecorder} when it is a real one.
+     * A stand-in recorder is left alone, so tests that watch it are not called for every answer.
+     */
+    public void useDecisionRecords(DecisionRecords records) {
+        _decisionRecords = records;
+    }
+
+    private void keepDecisions(SwccgGameMediator mediator) {
+        DecisionRecords records = _decisionRecords;
+        if (records == null && _gameRecorder != null && _gameRecorder.getClass() == GameRecorder.class)
+            records = _gameRecorder;
+        if (records != null)
+            mediator.setDecisionRecords(records);
+    }
+
+    /** After how many minutes without any of its people a game against bots is taken off the server; 0 is never ({@link IdleBotGames}). */
+    public void setCloseIdleBotGamesAfter(int minutes) {
+        _closeIdleBotGamesMillis = minutes * 60_000L;
+    }
+
+    /** After how many minutes without its player a mini-game against the computer is lost; 0 is never ({@link IdleBotGames}). */
+    public void setCloseIdleMiniGamesAfter(int minutes) {
+        _closeIdleMiniGamesMillis = minutes * 60_000L;
+    }
+
+    public GameCaptures getCaptures() {
+        return _captures;
     }
 
     protected void cleanup() {
@@ -91,6 +134,36 @@ public class SwccgoServer extends AbstractServer {
         // for as long as that one action took.
         for (SwccgGameMediator swccgGameMediator : new ArrayList<SwccgGameMediator>(_runningGames.values()))
             swccgGameMediator.cleanup();
+
+        // first, so that a mini-game ends the same way on every server
+        if (_closeIdleMiniGamesMillis > 0)
+            closeIdleMiniGames();
+        if (_closeIdleBotGamesMillis > 0)
+            closeIdleBotGames();
+    }
+
+    private void closeIdleMiniGames() {
+        for (SwccgGameMediator game : new ArrayList<SwccgGameMediator>(_runningGames.values())) {
+            try {
+                if (game.loseIfLeft(_closeIdleMiniGamesMillis))
+                    log.info("Mini-game " + game.getGameId() + " ended: its player was away for " + _closeIdleMiniGamesMillis / 60_000 + " minutes");
+            } catch (RuntimeException exp) {
+                log.error("The idle mini-game " + game.getGameId() + " could not be ended", exp);
+            }
+        }
+    }
+
+    private void closeIdleBotGames() {
+        for (SwccgGameMediator game : new ArrayList<SwccgGameMediator>(_runningGames.values())) {
+            try {
+                if (game.callOffIfLeft(_closeIdleBotGamesMillis)) {
+                    log.info("Game " + game.getGameId() + " against bots closed: nobody was there for " + _closeIdleBotGamesMillis / 60_000 + " minutes");
+                    removeGame(game.getGameId());
+                }
+            } catch (RuntimeException exp) {
+                log.error("The idle game " + game.getGameId() + " could not be closed", exp);
+            }
+        }
     }
 
     public static String getChatRoomName(String gameId) {
@@ -105,6 +178,16 @@ public class SwccgoServer extends AbstractServer {
      */
     public ChatRoomMediator getGameChatRoom(String gameId) {
         return _chatServer.getChatRoom(getChatRoomName(gameId));
+    }
+
+    /** Lets these players watch a private game, and read and write in its chat. */
+    public void setWatchers(SwccgGameMediator mediator, java.util.Collection<String> names) {
+        if (names.isEmpty())
+            return;
+        mediator.setWatchers(names);
+        ChatRoomMediator chatRoom = getGameChatRoom(mediator.getGameId());
+        if (chatRoom != null)
+            chatRoom.allow(names);
     }
 
     public SwccgGameMediator createNewGame(SwccgFormat swccgFormat, League league, String tournamentName, final SwccgGameParticipant[] participants, boolean allowSpectators, boolean cancelIfNoActions, boolean allowCancelling, boolean allowSpectatorsToViewChat, boolean allowSpectatorsToChat, boolean allowExtendGameTimer, int decisionTimeoutSeconds, int timePerPlayerMinutes, boolean isPrivate, boolean inGameStatisticsOn, boolean bonusAbilitiesEnabled) {
@@ -146,7 +229,7 @@ public class SwccgoServer extends AbstractServer {
             if (!allowSpectatorsToViewChat||isPrivate) {
                 _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
             } else {
-                _chatServer.createChatRoom(getChatRoomName(gameId), false, 30, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
+                _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
             }
 
             /*
@@ -210,11 +293,99 @@ public class SwccgoServer extends AbstractServer {
                 );
             }
 
+            swccgGameMediator.setCaptures(_captures);
+            keepDecisions(swccgGameMediator);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {
             _lock.writeLock().unlock();
         }
+    }
+
+    /**
+     * Creates a game for more than two players (docs/multiplayer.md). It counts for nothing: no statistics, no
+     * achievements, no bonus abilities. Once it is won, the history of its players shows it with their replays
+     * ({@link GameRecorder#recordSeats}).
+     * @param participants one per seat, in the plan's order
+     * @param maxPlayerTimeSeconds each player's time bank
+     */
+    public SwccgGameMediator createGameForSeats(SeatPlan seatPlan, SwccgFormat swccgFormat, String tournamentName, SwccgGameParticipant[] participants,
+                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds) {
+        _lock.writeLock().lock();
+        try {
+            final String gameId = new SwccgUuid().generateNewTableId();
+            SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, swccgFormat, seatPlan, participants, _swccgCardBlueprintLibrary,
+                    maxPlayerTimeSeconds, !isPrivate, decisionTimeoutSeconds, isPrivate);
+            swccgGameMediator.setTournamentName(tournamentName);
+
+            putSeatsGameOnServer(swccgGameMediator, seatPlan, isPrivate);
+            swccgGameMediator.sendMessageToPlayers("You're starting a game of " + swccgFormat.getName() + ": " + seatPlan.getMode().getLabel());
+            swccgGameMediator.sendMessageToPlayers("Players in the game, in turn order: " + String.join(", ", seatPlan.getPlayers()));
+            swccgGameMediator.sendMessageToPlayers("Games for more than two players do not count for ratings, leagues or statistics.");
+            _gameRecorder.recordSeats(swccgGameMediator, seatPlan, tournamentName, new Date());
+            return swccgGameMediator;
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    /** The chat room, the time of the end and the place in the server's list. Call with the lock held. */
+    private void putSeatsGameOnServer(SwccgGameMediator mediator, SeatPlan seatPlan, boolean isPrivate) {
+        final String gameId = mediator.getGameId();
+        Set<String> allowedUsers = new HashSet<String>(seatPlan.getPlayers());
+        if (isPrivate)
+            _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
+        else
+            _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, true, mediator.getFormat().isPlaytesting());
+
+        mediator.addGameResultListener(
+                new GameResultListener() {
+                    @Override
+                    public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+
+                    @Override
+                    public void gameFinishedForSeats(SeatPlan plan, List<String> winners, String winReason, Map<String, String> losersWithReasons) {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+
+                    @Override
+                    public void gameCancelled() {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+                });
+        mediator.setCaptures(_captures);
+        keepDecisions(mediator);
+        _runningGames.put(gameId, mediator);
+    }
+
+    /** Puts a saved game for more than two players back on the server under its old id, as {@link #createGameForSeats} made it. */
+    public SwccgGameMediator resumeGameForSeats(String gameId, SeatPlan seatPlan, String tournamentName, SwccgGameParticipant[] participants, SaveRoot root,
+                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds, Date started) {
+        _lock.writeLock().lock();
+        try {
+            if (_runningGames.containsKey(gameId))
+                throw new IllegalStateException("Game " + gameId + " is already running");
+            SwccgGameMediator mediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
+                    !isPrivate, true, true, true, decisionTimeoutSeconds, isPrivate);
+            mediator.setTournamentName(tournamentName);
+            putSeatsGameOnServer(mediator, seatPlan, isPrivate);
+            _gameRecorder.recordSeats(mediator, seatPlan, tournamentName, started);
+            return mediator;
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    /** Writes multiplayer replays that are still growing, so a restart keeps them from the start of the game. */
+    public void flushSeatReplays() {
+        _gameRecorder.flushOpenSeatReplays();
+    }
+
+    /** Drops unfinished replays of games that will not be resumed. Call once at startup, before any game is recorded. */
+    public void discardUnfinishedReplaysExcept(java.util.Collection<String> gameIds) {
+        _gameRecorder.discardUnfinishedExcept(gameIds);
     }
 
     /**
@@ -232,7 +403,7 @@ public class SwccgoServer extends AbstractServer {
             for (SwccgGameParticipant participant : participants) {
                 allowedUsers.add(participant.getPlayerId());
             }
-            _chatServer.createChatRoom(getChatRoomName(gameId), false, 30, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
+            _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
 
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
                     allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, false);
@@ -250,11 +421,22 @@ public class SwccgoServer extends AbstractServer {
                         }
                     });
             swccgGameMediator.sendMessageToPlayers("Welcome back. The game carries on from where it was saved.");
+            swccgGameMediator.setCaptures(_captures);
+            keepDecisions(swccgGameMediator);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {
             _lock.writeLock().unlock();
         }
+    }
+
+    /** The seats of games for more than two players that are over but still in memory. */
+    public int countSeatsOfFinishedBigGames() {
+        int seats = 0;
+        for (SwccgGameMediator game : _runningGames.values())
+            if (game.getSeatCount() > 2 && game.isFinished())
+                seats += game.getSeatCount();
+        return seats;
     }
 
     /** Takes a game off the server at once (a Play now game that was saved and unloaded). */
@@ -273,11 +455,32 @@ public class SwccgoServer extends AbstractServer {
         }
     }
 
+    /** A guest's game: {@link GameRecorder#recordForReports}. */
+    public void recordForReports(SwccgGameMediator mediator) {
+        _gameRecorder.recordForReports(mediator);
+    }
+
     /**
      * Records a game from now on (replay and game history), under account names: {@code accountNames} maps a seat
      * to the account it counts for (a guest who signed up mid-game). Seats not in the map count under their own id.
      */
     public void recordGame(SwccgGameMediator mediator, String tournamentName, Map<String, String> accountNames) {
+        // A visitor has no account to keep a history or a replay for (ticket 1988)
+        for (SwccgGameParticipant participant : mediator.getPlayersPlaying())
+            if (com.gempukku.swccgo.guest.GuestIdentity.isGuestId(participant.getPlayerId())) {
+                final String guestId = participant.getPlayerId();
+                mediator.addGameResultListener(new GameResultListener() {
+                    @Override
+                    public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                        _gameRecorder.keepForGuest(mediator, guestId);
+                    }
+
+                    @Override
+                    public void gameCancelled() {
+                    }
+                });
+                return;
+            }
         Map<String, String> deckNames = new HashMap<String, String>();
         for (SwccgGameParticipant participant : mediator.getPlayersPlaying())
             deckNames.put(participant.getPlayerId(), participant.getDeck().getDeckName());

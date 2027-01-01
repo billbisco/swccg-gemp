@@ -10,6 +10,8 @@ import java.util.*;
  * A decision that involves choosing a card title on the User Interface.
  */
 public abstract class CardTitleAwaitingDecision extends MultipleChoiceAwaitingDecision {
+    private final SwccgGame _game;
+    private final CardCategory _cardCategoryFilter;
     private String[] _cardTitles;
 
     /**
@@ -20,13 +22,20 @@ public abstract class CardTitleAwaitingDecision extends MultipleChoiceAwaitingDe
      */
     public CardTitleAwaitingDecision(SwccgGame game, String text, CardCategory cardCategoryFilter) {
         super(text, (String[]) null);
+        _game = game;
+        _cardCategoryFilter = cardCategoryFilter;
+    }
 
+    @Override
+    protected void preparePossibleResults() {
+        if (_cardTitles != null)
+            return;
         Set<String> cardTitleSet = new HashSet<String>();
 
         // Get all the possible card titles for the game format
-        List<SwccgCardBlueprint> blueprints = game.getFormat().getAllCardBlueprintsValidInFormat();
+        List<SwccgCardBlueprint> blueprints = _game.getFormat().getAllCardBlueprintsValidInFormat();
         for (SwccgCardBlueprint blueprint : blueprints) {
-            if (cardCategoryFilter != null && blueprint.getCardCategory() != cardCategoryFilter)
+            if (_cardCategoryFilter != null && blueprint.getCardCategory() != _cardCategoryFilter)
                 continue;
 
             cardTitleSet.addAll(blueprint.getTitles());

@@ -108,7 +108,7 @@ public class Card226_020 extends AbstractNormalEffect {
     {
         Filter validReactingShip = Filters.and(reactingShip, Filters.canMoveAsReactAsActionFromOtherCard(self, false, 0 , false));
 
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.sameLocationAs(self, otherShip))
+        if ((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.sameLocationAs(self, otherShip))
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.sameLocationAs(self, otherShip)))
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.canTarget(game, self, validReactingShip)) {

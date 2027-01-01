@@ -39,7 +39,7 @@ public class Card10_012 extends AbstractAlien {
         setLore("Called 'Myra' by childhood friend Wedge Antilles. Corellian smuggler. Captain of the Pulsar Skate. Responsible for starship repairs and upgrades. Information Broker.");
         setGameText("Adds 2 to power of anything she pilots. When piloting Pulsar Skate, draws one battle destiny if not able to otherwise. Once per turn, may use 1 Force to place a card from hand on bottom of Used Pile and draw top card of Reserve Deck.");
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
-        addKeywords(Keyword.FEMALE, Keyword.SMUGGLER, Keyword.INFORMATION_BROKER);
+        addKeywords(Keyword.FEMALE, Keyword.SMUGGLER, Keyword.INFORMATION_BROKER, Keyword.CAPTAIN);
         setSpecies(Species.CORELLIAN);
         setMatchingStarshipFilter(Filters.Pulsar_Skate);
     }

@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_292 extends Card4_150 {
     public Card15_292() {
         setLore("");
-        setCredits(1);
+        setCredits(2);
         setGameText("USED: Cancel Nabrun Leids. LOST: During your move phase, cancel Landing Claw. OR Cancel Hyper Escape, Closer?! or one 'react.'");
         setAlternateDestiny(3);
         setAsHorizontal(true);

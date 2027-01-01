@@ -38,7 +38,7 @@ import java.util.List;
 public class Card13_056 extends AbstractCombatVehicle {
     public Card13_056() {
         super(Side.DARK, 4, 5, 8, 4, null, 1, 5, "Blizzard 4", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_III, Rarity.PM);
-        setLore("Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offense thrust and unload troops to hold it. Enclosed.");
+        setLore("Staffed by an experienced crew, Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offensive thrust and unload troops to hold it. Enclosed.");
         setGameText("May add 6 passengers. Permanent pilots provide ability of 4. When deployed, you may deploy (for free) an Imperial warrior aboard from your Reserve Deck; reshuffle. End of your turn: Use 1 Force to maintain OR Place out of play.");
         addModelType(ModelType.AT_AT);
         addIcons(Icon.REFLECTIONS_III, Icon.SCOMP_LINK, Icon.MAINTENANCE);

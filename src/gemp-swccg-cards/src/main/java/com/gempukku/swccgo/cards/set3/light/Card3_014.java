@@ -62,6 +62,7 @@ public class Card3_014 extends AbstractDroid {
             if (totalForceToLose > 0) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + totalForceToLose + " Force");
                 // Update usage limit(s)
                 action.appendUsage(
@@ -100,6 +101,7 @@ public class Card3_014 extends AbstractDroid {
             if (totalForceToLose > 0) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(self.getOwner()));
                 action.setText("Make opponent lose " + totalForceToLose + " Force");
                 // Perform result(s)
                 action.appendEffect(

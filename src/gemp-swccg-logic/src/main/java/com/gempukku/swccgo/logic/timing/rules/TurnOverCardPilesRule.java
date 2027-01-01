@@ -60,55 +60,33 @@ public class TurnOverCardPilesRule implements Rule {
                             }
 
                             // Lose Piles (check if should be turned over)
-                            String darkPlayer = game.getDarkPlayer();
-                            boolean darkLostPileShouldBeTurnedOver = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.LOST_PILE_FACE_DOWN, darkPlayer);
-                            if (darkLostPileShouldBeTurnedOver != gameState.isLostPileTurnedOver(darkPlayer)) {
+                            for (String player : gameState.getSeatedPlayers()) {
+                                boolean lostPileShouldBeTurnedOver = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.LOST_PILE_FACE_DOWN, player);
+                                if (lostPileShouldBeTurnedOver != gameState.isLostPileTurnedOver(player)) {
 
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
-                                action.setSingletonTrigger(true);
-                                action.setText("Turn over " + darkPlayer + "'s Lost Pile");
-                                // Perform result(s)
-                                action.appendEffect(
-                                        new TurnOverLostPileEffect(action, darkPlayer, darkLostPileShouldBeTurnedOver));
-                                triggerActions.add(action);
-                            }
-
-                            String lightPlayer = game.getLightPlayer();
-                            boolean lightLostPileShouldBeTurnedOver = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.LOST_PILE_FACE_DOWN, lightPlayer);
-                            if (lightLostPileShouldBeTurnedOver != gameState.isLostPileTurnedOver(lightPlayer)) {
-
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
-                                action.setSingletonTrigger(true);
-                                action.setText("Turn over " + lightPlayer + "'s Lost Pile");
-                                // Perform result(s)
-                                action.appendEffect(
-                                        new TurnOverLostPileEffect(action, lightPlayer, lightLostPileShouldBeTurnedOver));
-                                triggerActions.add(action);
+                                    RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
+                                    action.setSingletonTrigger(true);
+                                    action.setText("Turn over " + player + "'s Lost Pile");
+                                    // Perform result(s)
+                                    action.appendEffect(
+                                            new TurnOverLostPileEffect(action, player, lostPileShouldBeTurnedOver));
+                                    triggerActions.add(action);
+                                }
                             }
 
                             // Reserve Decks (check if top card should be revealed
-                            boolean darkTopOfReserveDeckShouldBeRevealed = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.TOP_OF_RESERVE_DECK_REVEALED, darkPlayer);
-                            if (darkTopOfReserveDeckShouldBeRevealed != gameState.isTopCardOfReserveDeckRevealed(darkPlayer)) {
+                            for (String player : gameState.getSeatedPlayers()) {
+                                boolean topOfReserveDeckShouldBeRevealed = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.TOP_OF_RESERVE_DECK_REVEALED, player);
+                                if (topOfReserveDeckShouldBeRevealed != gameState.isTopCardOfReserveDeckRevealed(player)) {
 
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
-                                action.setSingletonTrigger(true);
-                                action.setText("Turn over top card of " + darkPlayer + "'s Reserve Deck");
-                                // Perform result(s)
-                                action.appendEffect(
-                                        new TurnOverTopOfReserveDeckEffect(action, darkPlayer, darkTopOfReserveDeckShouldBeRevealed));
-                                triggerActions.add(action);
-                            }
-
-                            boolean lightTopOfReserveDeckShouldBeRevealed = modifiersQuerying.hasFlagActive(gameState, ModifierFlag.TOP_OF_RESERVE_DECK_REVEALED, lightPlayer);
-                            if (lightTopOfReserveDeckShouldBeRevealed != gameState.isTopCardOfReserveDeckRevealed(lightPlayer)) {
-
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
-                                action.setSingletonTrigger(true);
-                                action.setText("Turn over top card of " + lightPlayer + "'s Reserve Deck");
-                                // Perform result(s)
-                                action.appendEffect(
-                                        new TurnOverTopOfReserveDeckEffect(action, lightPlayer, lightTopOfReserveDeckShouldBeRevealed));
-                                triggerActions.add(action);
+                                    RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that, null);
+                                    action.setSingletonTrigger(true);
+                                    action.setText("Turn over top card of " + player + "'s Reserve Deck");
+                                    // Perform result(s)
+                                    action.appendEffect(
+                                            new TurnOverTopOfReserveDeckEffect(action, player, topOfReserveDeckShouldBeRevealed));
+                                    triggerActions.add(action);
+                                }
                             }
 
                             return triggerActions;

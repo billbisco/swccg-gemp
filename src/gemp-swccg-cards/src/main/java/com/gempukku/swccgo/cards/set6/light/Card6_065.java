@@ -34,7 +34,7 @@ public class Card6_065 extends AbstractUsedInterrupt {
     public Card6_065() {
         super(Side.LIGHT, 5, Title.Dune_Sea_Sabacc, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("R'kik D'nec remains undefeated in this version of sabacc. Or at least there are no witnesses to the contrary.");
-        setGameText("Requirements: A Jawa at a Tatooine site. Wild cards (0-7): sandcrawler sites, Magnetic Suction Tube, Jawa Siesta and Jawa Pack. Clone cards: Tatooine locations, sandcrawlers, Jawa weapons, and Utinni! Stakes: One device or droid with out armor.");
+        setGameText("Requirements: A Jawa at a Tatooine site. Wild cards (0-7): Sandcrawler sites, Magnetic Suction Tube, Jawa Siesta and Jawa Pack. Clone cards: Tatooine locations, sandcrawlers, Jawa weapons and Utinni! Stakes: One device or one droid without armor.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

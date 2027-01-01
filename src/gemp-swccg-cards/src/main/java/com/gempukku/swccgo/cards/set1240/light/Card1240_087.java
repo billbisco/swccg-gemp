@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1240_087 extends AbstractNormalEffect {
     public Card1240_087() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Insurrection", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1115_14). */
+    protected Card1240_087(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Insurrection", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Rebel insurgents and local activists are the first step in breaking the Imperial stranglehold on a world.");
         setGameText("Deploy on table. 'Battleground system' on your [Virtual Block 4] objective is treated as 'unique (•) battleground site.' When targeted by weapons, your characters of ability = 3 may use the defense value of your other character present. Once per turn, may deploy No Disintegrations! from Reserve Deck; reshuffle. (Immune to Alter.)");
@@ -44,18 +49,24 @@ public class Card1240_087 extends AbstractNormalEffect {
     }
 
     /**
-     * The meaning of "battleground system" on a [Virtual Block 4] objective: while its owner has Insurrection (V) on
-     * table, it is treated as "unique (•) battleground site". Checked each time the filter is used.
+     * The meaning of "battleground system" on a [Virtual Block 4] or [Virtual Set 15] objective: while its owner has the
+     * Insurrection (V) of the same set on table, it is treated as "unique (•) battleground site". Checked each time the
+     * filter is used.
      * @param objective the objective
      * @return the filter
      */
     public static Filter objectiveBattlegroundSystem(final PhysicalCard objective) {
         final Filter uniqueBattlegroundSite = Filters.and(Filters.unique, Filters.battleground_site);
+        final boolean originalVirtual = objective.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_15;
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                boolean insurrection = !Filters.filterActive(gameState.getGame(), objective,
-                        Filters.and(Filters.owner(objective.getOwner()), Filters.title("Insurrection"), Icon.LEGACY_BLOCK_4)).isEmpty();
+                boolean insurrection = false;
+                for (PhysicalCard card : Filters.filterActive(gameState.getGame(), objective,
+                        Filters.and(Filters.owner(objective.getOwner()), Filters.title("Insurrection")))) {
+                    ExpansionSet expansionSet = card.getBlueprint().getExpansionSet();
+                    insurrection |= expansionSet == (originalVirtual ? ExpansionSet.VIRTUAL_ORIGINAL_SET_15 : ExpansionSet.VIRTUAL_BLOCK_4);
+                }
                 return (insurrection ? uniqueBattlegroundSite : Filters.battleground_system).accepts(gameState, modifiersQuerying, physicalCard);
             }
         };

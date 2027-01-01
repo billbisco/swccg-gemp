@@ -25,7 +25,7 @@ public class Achievement_wild_card_Tests {
         assertEquals("Wild Card", row.name());
         assertEquals("You win sabacc with a clone card in your hand.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

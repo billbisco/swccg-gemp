@@ -44,7 +44,7 @@ public class Achievement_scavenged_Tests {
         assertEquals("Scavenged", row.name());
         assertEquals("Your Tusken Scavengers makes 2 or more of an opponent's cards lost or stolen from their Used Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

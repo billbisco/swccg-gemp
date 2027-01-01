@@ -21,6 +21,7 @@ import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.state.SortPlayerByName;
+import com.gempukku.swccgo.hall.Announcements;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.league.*;
 import com.gempukku.swccgo.service.AdminService;
@@ -50,6 +51,7 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
     private final LeagueService _leagueService;
     private final TournamentService _tournamentService;
     private final CacheManager _cacheManager;
+    private final Announcements _announcements;
     private final HallServer _hallServer;
     private final SwccgCardBlueprintLibrary _cardLibrary;
     private final SwccgoFormatLibrary _formatLibrary;
@@ -67,6 +69,7 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
         _leagueService = extractObject(context, LeagueService.class);
         _tournamentService = extractObject(context, TournamentService.class);
         _cacheManager = extractObject(context, CacheManager.class);
+        _announcements = extractObject(context, Announcements.class);
         _hallServer = extractObject(context, HallServer.class);
         _cardLibrary = extractObject(context, SwccgCardBlueprintLibrary.class);
         _formatLibrary = extractObject(context, SwccgoFormatLibrary.class);
@@ -84,6 +87,12 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
             clearCacheRequest(request, responseWriter);
         } else if (uri.equals("/shutdown") && request.method() == HttpMethod.POST) {
             shutdown(request, responseWriter);
+        } else if (uri.equals("/announcement") && request.method() == HttpMethod.GET) {
+            getAnnouncement(request, responseWriter);
+        } else if ((uri.equals("/announcement/preview") || uri.equals("/announcement/post")) && request.method() == HttpMethod.POST) {
+            writeAnnouncement(request, responseWriter, uri.endsWith("/post"));
+        } else if (uri.equals("/announcement/end") && request.method() == HttpMethod.POST) {
+            endAnnouncement(request, responseWriter);
         } else if (uri.equals("/motd/get") && request.method() == HttpMethod.GET) {
             getMotd(request, responseWriter);
         } else if (uri.equals("/motd/update") && request.method() == HttpMethod.POST) {
@@ -140,8 +149,6 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
             unBanUser(request, responseWriter);
         } else if (uri.equals("/users/detailedsearch") && request.method() == HttpMethod.POST) {
             findMultipleAccounts(request, responseWriter);
-        } else if (uri.equals("/settings/privategames") && request.method() == HttpMethod.POST) {
-            setPrivateGames(request, responseWriter);
         } else if (uri.equals("/settings/aitables") && request.method() == HttpMethod.POST) {
             setAiTables(request, responseWriter);
         } else if (uri.equals("/settings/bonusabilities") && request.method() == HttpMethod.POST) {
@@ -627,7 +634,7 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
                 final String[] itemSplit = item.split("x", 2);
                 if (itemSplit.length != 2)
                     throw new RuntimeException("Unable to parse the items");
-                result.add(CardCollection.Item.createItem(itemSplit[1].trim(), Integer.parseInt(itemSplit[0].trim())));
+                result.add(CardCollection.Item.createItem(com.gempukku.swccgo.common.BlueprintModifiers.normalize(itemSplit[1].trim()), Integer.parseInt(itemSplit[0].trim())));
             }
         }
         return result;
@@ -1128,6 +1135,51 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
         }
     }
 
+    /** The announcement pop-up that is shown now or will be; an empty object if there is none. */
+    private void getAnnouncement(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        validateAdmin(request);
+        responseWriter.writeJsonResponse(AnnouncementRequestHandler.json(_announcements.current()).toString());
+    }
+
+    /** Answers with the announcement as players get it, or with "error" and what is wrong. */
+    private void writeAnnouncement(HttpRequest request, ResponseWriter responseWriter, boolean post) throws Exception {
+        Player admin = validateAdmin(request);
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            String title = getFormParameterSafely(postDecoder, "title"), text = getFormParameterSafely(postDecoder, "text");
+            long start = milliseconds(getFormParameterSafely(postDecoder, "start")), end = milliseconds(getFormParameterSafely(postDecoder, "end"));
+            Announcements.Announcement announcement = post ? _announcements.post(title, text, start, end) : _announcements.check(title, text, start, end);
+            if (post) {
+                _log.info("Announcement '" + announcement.title() + "' posted by " + admin.getName());
+                _hallServer.refreshEverybody();
+            }
+            responseWriter.writeJsonResponse(AnnouncementRequestHandler.json(announcement).toString());
+        } catch (IllegalArgumentException exp) {
+            com.google.gson.JsonObject error = new com.google.gson.JsonObject();
+            error.addProperty("error", exp.getMessage());
+            responseWriter.writeJsonResponse(error.toString());
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    private void endAnnouncement(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player admin = validateAdmin(request);
+        _announcements.end();
+        _log.info("Announcement ended by " + admin.getName());
+        _hallServer.refreshEverybody();
+        responseWriter.writeJsonResponse("{}");
+    }
+
+    /** A time in milliseconds since 1970; 0 if there is none. */
+    private static long milliseconds(String value) {
+        try {
+            return value == null || value.isBlank() ? 0 : Long.parseLong(value.trim());
+        } catch (NumberFormatException exp) {
+            throw new IllegalArgumentException("The start or the end is not a time.");
+        }
+    }
+
     private void shutdown(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         validateAdmin(request);
 
@@ -1168,22 +1220,6 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
         _hallServer.cleanup(true);
     }
 
-
-    private void setPrivateGames(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        validateAdmin(request);
-
-        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
-        try {
-            boolean enabled = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "enabled"));
-
-            _hallServer.setPrivateGames(enabled);
-
-            responseWriter.writeHtmlResponse("OK.  Private games enabled: " + _hallServer.privateGamesAllowed());
-        }
-        finally {
-            postDecoder.destroy();
-        }
-    }
 
     private void setAiTables(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         validateAdmin(request);

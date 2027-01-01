@@ -42,7 +42,7 @@ public class Card1_245 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
-        final Filter ship = Filters.and(Filters.your(self), Filters.capital_starship, Filters.not(Filters.hasAboard(self,Filters.Tarkin)));
+        final Filter ship = Filters.and(getLostStarshipFilter(self), Filters.not(Filters.hasAboard(self,Filters.Tarkin)));
 
         // Check condition(s)
         if (TriggerConditions.isAboutToBeLost(game, effectResult, ship)
@@ -56,7 +56,7 @@ public class Card1_245 extends AbstractUsedInterrupt {
             final Filter destinationFilter = Filters.or(destinationSiteFilter, destinationShipFilter);
 
             if(GameConditions.canSpot(game, self, destinationFilter)) {
-                final Filter aboardFilter = Filters.and(Filters.your(self), Filters.character, Filters.aboard(cardToBeLost), Filters.canBeTargetedBy(self));
+                final Filter aboardFilter = Filters.and(getSavedCharactersOwnerFilter(self), Filters.character, Filters.aboard(cardToBeLost), Filters.canBeTargetedBy(self));
                 final int charactersAboardCount = Filters.countActive(game, self, aboardFilter);
                 final int astromechsAboardCount = Filters.countActive(game, self, Filters.and(aboardFilter, Filters.astromech_droid));
 
@@ -70,7 +70,9 @@ public class Card1_245 extends AbstractUsedInterrupt {
 
                 //potential ships must be able to hold everyone from the aboardFilter (and any captives)
                 Collection<PhysicalCard> possibleShips = new HashSet<>();
-                for (PhysicalCard potentialShip : Filters.filterActive(game, self, destinationShipFilter)) {
+                // (characters of the other player cannot board your starship, so then only a site can take everyone)
+                boolean onlyYourCharacters = Filters.countActive(game, self, Filters.and(aboardFilter, Filters.opponents(self))) == 0;
+                for (PhysicalCard potentialShip : Filters.filterActive(game, self, onlyYourCharacters ? destinationShipFilter : Filters.none)) {
                     //a few key assumptions are made:
                     // - astromechs cannot be pilots
                     // - pilot limitations (ex: must be alien) apply to all pilot capacity
@@ -201,5 +203,14 @@ public class Card1_245 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getLostStarshipFilter(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.capital_starship);
+    }
+
+    protected Filter getSavedCharactersOwnerFilter(PhysicalCard self) {
+        return Filters.your(self);
     }
 }

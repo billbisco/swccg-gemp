@@ -90,7 +90,7 @@ public class Achievement_flying_hangar_Tests {
         assertEquals("Flying Hangar", row.name());
         assertEquals("Your capital starship carries 4 or more starfighters at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

@@ -90,10 +90,6 @@ public class Card_1210_070_Tests {
             if (chooseIfSelectable(scn, true, kessel)) {
                 continue;
             }
-            if (scn.DSDecisionAvailable("which side") || scn.DSDecisionAvailable("On which side")) {
-                scn.DSChoose("Left");
-                continue;
-            }
             if (payForce(scn, true) || payForce(scn, false)) {
                 continue;
             }
@@ -133,18 +129,16 @@ public class Card_1210_070_Tests {
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.MoveCardsToDSHand(watch);
         scn.MoveCardsToLSHand(odds);
+        scn.PrepareDSDestiny(6);
         scn.PrepareDSDestiny(4);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
         scn.SkipToPowerSegment();
-        assertTrue("expected DS battle destiny prompt", scn.DSDecisionAvailable("battle destiny?"));
+        assertTrue(scn.DSDecisionAvailable("battle destiny?"));
         scn.DSChooseYes();
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
 
-        if (scn.DSDecisionAvailable("DESTINY_DRAWN") && !hasCardActions(scn, true)) {
-            scn.DSPass();
-        }
 
         boolean modified = playLsDestinyResponse(scn, odds, "Subtract 1");
         boolean redrawn = playDsWatch(scn, watch, "Cancel and redraw");
@@ -153,6 +147,8 @@ public class Card_1210_070_Tests {
         assertTrue(modified);
         assertTrue(redrawn);
         assertInZone(Zone.USED_PILE, watch);
+        scn.PassAllResponses();
+        assertEquals(6, scn.GetDSTotalDestiny());
     }
 
     @Test
@@ -174,14 +170,11 @@ public class Card_1210_070_Tests {
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
         scn.SkipToPowerSegment();
-        assertTrue("expected DS battle destiny prompt", scn.DSDecisionAvailable("battle destiny?"));
+        assertTrue(scn.DSDecisionAvailable("battle destiny?"));
         scn.DSChooseYes();
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
 
-        if (scn.DSDecisionAvailable("DESTINY_DRAWN") && !hasCardActions(scn, true)) {
-            scn.DSPass();
-        }
 
         boolean canceled = playLsDestinyResponse(scn, worse, "Cancel battle destiny");
         boolean setX = playDsWatch(scn, watch, "Set canceled");
@@ -190,6 +183,9 @@ public class Card_1210_070_Tests {
         assertTrue(canceled);
         assertTrue(setX);
         assertInZone(Zone.USED_PILE, watch);
+        scn.PassAllResponses();
+        // Vader occupies one battleground
+        assertEquals(1, scn.GetDSTotalDestiny());
     }
 
     private boolean playLsDestinyResponse(VirtualTableScenario scn,
@@ -197,15 +193,8 @@ public class Card_1210_070_Tests {
         if (scn.LSGetDecision() == null || !hasCardActions(scn, false)) {
             return false;
         }
-        if (scn.LSCardPlayAvailable(card, actionText)) {
-            scn.LSPlayCard(card, actionText);
-        } else if (scn.LSActionAvailable(actionText)) {
-            scn.LSChooseAction(actionText);
-        } else if (scn.LSCardPlayAvailable(card)) {
-            scn.LSPlayCard(card);
-        } else {
-            return false;
-        }
+        assertTrue(scn.LSCardPlayAvailable(card, actionText));
+        scn.LSPlayCard(card, actionText);
         for (int i = 0; i < 12; i++) {
             if (hasCardActions(scn, true)) {
                 break;
@@ -217,16 +206,8 @@ public class Card_1210_070_Tests {
                 scn.PassCardPlayResponses();
                 continue;
             }
-            if (scn.DSDecisionAvailable("Force - Optional") || scn.LSDecisionAvailable("Force - Optional")) {
-                scn.PassForceUseResponses();
-                continue;
-            }
-            if (scn.DSDecisionAvailable("PUT_IN_CARD_PILE") || scn.LSDecisionAvailable("PUT_IN_CARD_PILE")
-                    || scn.DSDecisionAvailable("FORFEITED") || scn.LSDecisionAvailable("FORFEITED")) {
-                scn.PassResponses();
-                continue;
-            }
-            break;
+            assertTrue(scn.DSDecisionAvailable("PUT_IN_CARD_PILE") || scn.LSDecisionAvailable("PUT_IN_CARD_PILE") || scn.DSDecisionAvailable("FORFEITED") || scn.LSDecisionAvailable("FORFEITED"));
+            scn.PassResponses();
         }
         return true;
     }
@@ -236,13 +217,8 @@ public class Card_1210_070_Tests {
         if (scn.DSGetDecision() == null || !hasCardActions(scn, true)) {
             return false;
         }
-        if (scn.DSCardPlayAvailable(watch, actionText)) {
-            scn.DSPlayCard(watch, actionText);
-        } else if (scn.DSActionAvailable(actionText)) {
-            scn.DSChooseAction(actionText);
-        } else {
-            return false;
-        }
+        assertTrue(scn.DSCardPlayAvailable(watch, actionText));
+        scn.DSPlayCard(watch, actionText);
         return true;
     }
 

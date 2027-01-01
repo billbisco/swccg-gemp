@@ -10,7 +10,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
-import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -55,7 +54,7 @@ public class Card1_014 extends AbstractAlien {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
-        final Filter filter = Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.atSameSite(self), Filters.canBeTargetedBy(self, targetingReason));
+        final Filter filter = Filters.and(Filters.opponents(self), Filters.or(Filters.device, Filters.weapon), Filters.atSameSite(self), Filters.canBeTargetedBy(self, targetingReason));
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
@@ -126,7 +125,7 @@ public class Card1_014 extends AbstractAlien {
         // Check condition(s)
         if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)) {
             final Filter yourWarriorAtSameSite = Filters.and(Filters.your(self), Filters.warrior, Filters.atSameSite(self));
-            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterActive(game, self, SpotOverride.INCLUDE_STOLEN,
+            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterAllOnTable(game,
                     Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.stolen, Filters.attachedTo(self), Filters.deviceOrWeaponCanBeTransferredTo(true, yourWarriorAtSameSite)));
             if (!stolenDevicesAndWeapons.isEmpty()) {
 

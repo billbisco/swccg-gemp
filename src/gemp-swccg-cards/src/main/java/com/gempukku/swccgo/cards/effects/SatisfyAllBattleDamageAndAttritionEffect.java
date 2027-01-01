@@ -33,7 +33,8 @@ public class SatisfyAllBattleDamageAndAttritionEffect extends AbstractSuccessful
         AchievementListener listener = game.getAchievementListener();
         if (listener != null && _action.getActionSource() != null)
             listener.onCardFact(game, _playerId, "damage-and-attrition-satisfied", _action.getActionSource());
-        battleState.satisfyAllBattleDamage(_playerId);
+        if (!game.getModifiersQuerying().mayNotIgnoreBattleDamageUsingCard(gameState, _playerId, _action.getActionSource()))
+            battleState.satisfyAllBattleDamage(_playerId);
         battleState.satisfyAllAttrition(_playerId);
     }
 }

@@ -17,7 +17,6 @@ import com.gempukku.swccgo.game.save.GameSaveHeader;
 import com.gempukku.swccgo.game.save.SaveBuild;
 import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.save.SavedGameManager;
-import com.gempukku.swccgo.game.setup.GameOptions;
 import com.gempukku.swccgo.game.setup.GameSetup;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.GuestIdentity;
@@ -104,6 +103,21 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
         return header;
     }
 
+    /** The header of a new story campaign's game: the player and a bot, each with their own deck. */
+    static GameSaveHeader storyHeader(String gameId, com.gempukku.swccgo.story.StoryCampaigns.GameToOpen story, PlayNowBot bot, long seed) {
+        GameSaveHeader header = new GameSaveHeader();
+        header.gameId = gameId;
+        header.formatCode = story.formatCode();
+        header.seed = seed;
+        header.buildCommit = SaveBuild.current().getBuildCommit();
+        header.story = com.alibaba.fastjson.JSON.toJSONString(story.scenario());
+        header.storyCampaign = story.campaignId();
+        header.tableDesc = story.title();
+        header.seats.add(GameSaveHeader.seat(story.player(), story.player(), null, story.light()));
+        header.seats.add(GameSaveHeader.seat(bot.getPlayerId(), bot.getPlayerId(), bot.getCode(), story.dark()));
+        return header;
+    }
+
     /** The player's seat in a saved Play now game. */
     static GameSaveHeader.Seat humanSeat(GameSaveHeader header) {
         for (GameSaveHeader.Seat seat : header.seats) {
@@ -171,7 +185,8 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
     }
 
     /**
-     * From now on, the game counts on the owner's record: bot stats, game history and replay. A guest who signed
+     * From now on, the game counts on the owner's record: bot stats, game history and replay. A guest has no record;
+     * their replay is kept only for a report about the game, and starts here, at the resume. A guest who signed
      * up still sits as "Light Side"/"Dark Side"; their result goes on the account and the history entry is marked
      * "Started as guest".
      */
@@ -184,6 +199,7 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
                                    SwccgGameMediator mediator, PlayNowGames.Entry game) {
         String account = game.getOwner();
         if (GuestIdentity.isGuestId(account)) {
+            swccgoServer.recordForReports(mediator);
             return;
         }
         boolean startedAsGuest = !game.getSeatId().equals(account);
@@ -229,7 +245,9 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
         feedback.setGame(game);
         game.getGameState().setRandomSeed(header.seed);
         game.getGameState().setStartingCredits(header.startingCredits);
-        game.getGameState().setOperativeRuleEnabled(!"false".equals(setup.get(GameOptions.OPERATIVE_RULE, format)));
+        HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(_formats, format));
+        if (header.story != null)
+            game.getGameState().setStory(com.alibaba.fastjson.JSON.parseObject(header.story, com.gempukku.swccgo.logic.story.StoryScenario.class));
         game.startGame();
         return new SaveRoot(game, feedback, bots);
     }

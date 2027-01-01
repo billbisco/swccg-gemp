@@ -53,7 +53,7 @@ public class MoveAtStartOfAttackRunEffect extends AbstractSubActionEffect {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
                         // Record that regular move was performed (if Light side)
-                        if (_cardMoved.getOwner().equals(game.getLightPlayer())) {
+                        if (game.getGameState().isAttackingInAttackRun(_cardMoved.getOwner())) {
                             game.getModifiersQuerying().regularMovePerformed(_cardMoved);
                         }
                     }

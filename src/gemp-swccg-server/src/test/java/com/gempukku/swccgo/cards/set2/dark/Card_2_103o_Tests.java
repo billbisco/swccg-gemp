@@ -1,0 +1,84 @@
+package com.gempukku.swccgo.cards.set2.dark;
+
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import static org.junit.Assert.assertEquals;
+
+public class Card_2_103o_Tests {
+    protected VirtualTableScenario GetScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("xwing", "1_146");
+                    put("tatooine", "1_127");
+                }},
+                new HashMap<>() {{
+                    put("card", "2_103o");
+                    put("ship", "1_299");
+                    put("other", "1_302");
+                    put("car", "5_178");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                "anything_goes"
+        );
+    }
+
+    @Test
+    public void ReservePilotPrintedStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("card").getBlueprint();
+
+        assertEquals("Reserve Pilot", card.getTitle());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.RESTRICTED_2, card.getUniqueness());
+        assertEquals(ExpansionSet.A_NEW_HOPE, card.getExpansionSet());
+        assertEquals(Rarity.U1, card.getRarity());
+        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(2, card.getPower(), scn.epsilon);
+        assertEquals(1, card.getAbility(), scn.epsilon);
+        assertEquals(1, card.getLandspeed(), scn.epsilon);
+        assertEquals(4, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.IMPERIAL);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.IMPERIAL);
+            add(Icon.PILOT);
+            add(Icon.A_NEW_HOPE);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.BLACK_SQUADRON);
+        }});
+    }
+
+    @Test
+    public void ReservePilotPrintedAddsPowerOnlyToStarshipHePilots() {
+        for (String ship : new String[]{"ship", "other", "car"}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
+            var card = scn.GetDSCard(ship);
+            scn.MoveCardsToLocation(ship.equals("car") ? scn.GetDSStartingLocation() : scn.GetLSCard("tatooine"), card);
+            scn.BoardAsPilot(card, scn.GetDSCard("card"));
+            assertEquals(card.getBlueprint().getPower().intValue() + (ship.equals("car") ? 0 : 1), scn.GetPower(card));
+        }
+    }
+}

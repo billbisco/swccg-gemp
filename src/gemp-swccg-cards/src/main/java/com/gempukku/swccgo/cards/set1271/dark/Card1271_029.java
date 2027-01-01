@@ -34,7 +34,7 @@ public class Card1271_029 extends AbstractStarfighter {
         setLore("-");
         setGameText("May add 1 pilot. Power +1 while present with an X-wing. During battle, may fire one starship weapon aboard twice. Immune to attrition < 4 when matching pilot aboard.");
         addIcons(Icon.DEATH_STAR_II);
-        addKeywords(Keyword.NO_HYPERDRIVE);
+        addKeywords(Keyword.SABER_SQUADRON, Keyword.NO_HYPERDRIVE);
         addModelType(ModelType.TIE_INTERCEPTOR);
         setPilotCapacity(1);
         setMatchingPilotFilter(Filters.title("Saber Squadron Pilot"));

@@ -47,7 +47,7 @@ public class Card3_050 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.vehicle, Filters.hasArmor, Filters.presentWith(self, Filters.and(Filters.your(self), Filters.warrior)));
+        Filter filter = Filters.and(Filters.vehicle, Filters.hasArmor, getVehicleTargetRangeFilter(self));
 
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
 
@@ -61,7 +61,7 @@ public class Card3_050 extends AbstractUsedInterrupt {
                     new TargetCardOnTableEffect(action, playerId, "Choose vehicle", targetingReason, filter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId1, final PhysicalCard vehicle) {
-                            Filter filter2 = Filters.and(Filters.your(self), Filters.warrior, Filters.presentWith(vehicle));
+                            Filter filter2 = Filters.and(Filters.your(self), Filters.warrior, getWarriorRangeFilter(vehicle));
                             action.appendTargeting(
                                     new TargetCardOnTableEffect(action, playerId, "Choose warrior", filter2) {
                                         @Override
@@ -129,5 +129,15 @@ public class Card3_050 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Where the vehicle must be: present with your warrior (overridden by the printed text state). */
+    protected Filter getVehicleTargetRangeFilter(PhysicalCard self) {
+        return Filters.presentWith(self, Filters.and(Filters.your(self), Filters.warrior));
+    }
+
+    /** Where your warrior must be: present with the vehicle (overridden by the printed text state). */
+    protected Filter getWarriorRangeFilter(PhysicalCard vehicle) {
+        return Filters.presentWith(vehicle);
     }
 }

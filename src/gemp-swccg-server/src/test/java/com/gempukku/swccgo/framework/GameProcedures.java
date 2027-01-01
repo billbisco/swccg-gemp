@@ -41,6 +41,15 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
             return max;
         }
 
+        // With an empty Reserve Deck there is no Force to activate, only the pass
+        if(AwaitingDSActivatePhaseActions()) {
+            DSPass();
+            if(DSDecisionAvailable("You have not activated Force. Do you want to Pass?")) {
+                DSChooseYes();
+            }
+            PassActivateActions();
+        }
+
         return -1;
     }
 
@@ -66,6 +75,15 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
             }
             PassActivateActions();
             return max;
+        }
+
+        // With an empty Reserve Deck there is no Force to activate, only the pass
+        if(AwaitingLSActivatePhaseActions()) {
+            LSPass();
+            if(LSDecisionAvailable("You have not activated Force. Do you want to Pass?")) {
+                LSChooseYes();
+            }
+            PassActivateActions();
         }
 
         return -1;
@@ -341,6 +359,20 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
         assertTrue("Expected a decision containing '" + expectedText + "' after passing responses, but it was: "
                         + (decision == null ? "none" : decision.getText()),
                 decision != null && decision.getText().contains(expectedText));
+    }
+
+    /**
+     * Passes every optional response until the game is over (a card that ends the game in the middle of an action,
+     * such as Take Your Father's Place depleting a Life Force), then asserts that it is.
+     */
+    default void PassAllResponsesUntilGameEnds() {
+        for (int i = 0; i < 500 && !game().isFinished(); ++i) {
+            var decision = GetCurrentDecision();
+            if (decision == null || !decision.getText().toLowerCase().contains("optional response"))
+                break;
+            PassResponses("optional");
+        }
+        assertTrue("Expected the game to be over after passing responses", game().isFinished());
     }
 
     /**

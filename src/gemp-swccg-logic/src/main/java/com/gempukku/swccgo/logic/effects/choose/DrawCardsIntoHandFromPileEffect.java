@@ -130,6 +130,11 @@ abstract class DrawCardsIntoHandFromPileEffect extends AbstractSubActionEffect {
                                     subAction.insertEffect(
                                             new TakeOneCardIntoHandFromOffTableEffect(subAction, _playerId, card, msgText) {
                                                 @Override
+                                                protected boolean isDraw() {
+                                                    return !_isTakeIntoHand;
+                                                }
+
+                                                @Override
                                                 protected void afterCardTakenIntoHand() {
                                                     _cardsDrawnIntoHand.add(card);
                                                     if (_cardsDrawnIntoHand.size() < _amount

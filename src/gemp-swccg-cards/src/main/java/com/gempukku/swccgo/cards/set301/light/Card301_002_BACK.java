@@ -101,7 +101,7 @@ public class Card301_002_BACK extends AbstractObjective {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.Cloud_City_site)
+        if ((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.Cloud_City_site)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.Cloud_City_site))
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             Filter characterFilter = Filters.and(Filters.your(self), Filters.character, Filters.canMoveAsReactAsActionFromOtherCard(self, false, 0, false));

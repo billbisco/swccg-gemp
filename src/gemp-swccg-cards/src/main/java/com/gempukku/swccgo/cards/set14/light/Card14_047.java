@@ -38,7 +38,7 @@ public class Card14_047 extends AbstractUsedInterrupt {
     public Card14_047() {
         super(Side.LIGHT, 4, "Whoooo!", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.C);
         setLore("'Look! One of ours, out of the main hold!'");
-        setGameText("Take a unique (•) N-1 starfighter into hand from Reserve Deck; reshuffle. OR If a battle was just initiated at a system where opponent has a droid starfighter, all droid starfighters at that system are power -1 for remainder of turn.");
+        setGameText("Take an unique (•) N-1 starfighter into hand from Reserve Deck; reshuffle. OR If a battle was just initiated at a system where opponent has a droid starfighter, all droid starfighters at that system are power -1 for remainder of turn.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
     }
 

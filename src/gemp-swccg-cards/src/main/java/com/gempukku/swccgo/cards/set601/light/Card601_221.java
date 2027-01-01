@@ -36,7 +36,7 @@ public class Card601_221 extends AbstractRebel {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "Commander Narra", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setLore("Rogue Squadron leader.");
         setGameText("[Pilot] 2. Draws one battle destiny if unable to otherwise. Once per turn, if you just deployed a Rogue Squadron pilot to same or related site, may draw top card of Reserve Deck. Attrition against opponent is +1 here.");
-        addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_0);
+        addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR, Icon.LEGACY_BLOCK_7);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.LEADER);
         setAsLegacy(true);
     }
@@ -54,7 +54,8 @@ public class Card601_221 extends AbstractRebel {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.justDeployedToLocation(game, effectResult, playerId, Filters.Rogue_Squadron_pilot, Filters.sameOrRelatedSite(self))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.hasReserveDeck(game, playerId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Draw top card of Reserve Deck");

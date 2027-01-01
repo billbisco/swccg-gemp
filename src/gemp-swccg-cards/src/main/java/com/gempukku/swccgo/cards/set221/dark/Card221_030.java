@@ -42,7 +42,7 @@ public class Card221_030 extends AbstractImperial {
         super(Side.DARK, 3, 2, 2, 2, 3, "Sergeant Tarl", Uniqueness.UNIQUE, ExpansionSet.SET_21, Rarity.V);
         setVirtualSuffix(true);
         setLore("Took part in the capture of the Rebel Blockade Runner Tantive IV. Stormtrooper trained on Corulag. Corellia native.");
-        setGameText("When deployed, power +2 for remainder of turn. During battle with two ISB agents (or troopers), may target a Rebel present; target is immune to attrition and target's game text is canceled.");
+        setGameText("When deployed, power +2 for remainder of turn. During battle with two of your troopers (or two ISB agents), may target a Rebel present with Tarl; target is immune to attrition and target's game text is canceled.");
         addIcons(Icon.ENDOR, Icon.WARRIOR, Icon.VIRTUAL_SET_21);
         addKeywords(Keyword.STORMTROOPER);
         setSpecies(Species.CORELLIAN);
@@ -70,7 +70,7 @@ public class Card221_030 extends AbstractImperial {
         // Check condition(s)
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && (GameConditions.isInBattleWith(game, self, 2, Filters.ISB_agent)
-                || GameConditions.isInBattleWith(game, self, 2, Filters.trooper))
+                || GameConditions.isInBattleWith(game, self, 2, Filters.and(Filters.your(self), Filters.trooper)))
                 && GameConditions.isInBattleWith(game, self, Filters.and(Filters.presentAt(Filters.here(self)), Filters.Rebel, Filters.canBeTargetedBy(self)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);

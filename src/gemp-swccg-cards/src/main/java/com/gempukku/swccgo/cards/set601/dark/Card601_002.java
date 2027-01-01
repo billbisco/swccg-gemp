@@ -99,7 +99,7 @@ public class Card601_002 extends AbstractAlien {
                     new SetWhileInPlayDataEffect(action, self, new WhileInPlayData()));
             action.appendEffect(
                     new AddDestinyToTotalPowerEffect(action, 1, playerId));
-            Collections.singletonList(action);
+            return Collections.singletonList(action);
         }
 
         return null;

@@ -30,9 +30,6 @@ public class Card_1261_111_Tests {
     }
     private VirtualTableScenario started() {
         var scn = scenario(); scn.StartGame();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("farm"))) scn.LSChooseCard(scn.GetLSCard("farm"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
-        if (scn.LSDecisionAvailable("On which side")) scn.LSChoose("Left");
         scn.PassAllResponses();
         assertEquals(scn.GetCurrentDecision().getText(), Phase.ACTIVATE, scn.gameState().getCurrentPhase());
         for (String key : new String[]{"echo", "hoth", "perimeter", "ridge", "generators", "kessel"})
@@ -177,8 +174,8 @@ public class Card_1261_111_Tests {
         if (contested) scn.MoveCardsToLocation(scn.GetLSCard(echo ? "echo" : "perimeter"), scn.GetLSCard("luke"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(scn.GetLSCard("first"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("kessel"))) scn.LSChooseCard(scn.GetLSCard("kessel"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("transport"))) scn.LSChooseCard(scn.GetLSCard("transport"));
+        scn.LSChooseCard(scn.GetLSCard("kessel"));
+        scn.LSChooseCard(scn.GetLSCard("transport"));
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("kessel"), scn.GetLSCard("first").getAttachedTo());
         scn.SkipToDSTurn(Phase.CONTROL); return scn;
@@ -191,7 +188,7 @@ public class Card_1261_111_Tests {
     private void actuallyCancel(VirtualTableScenario scn) {
         assertTrue(GameConditions.canTargetToCancel(scn.game(), scn.GetDSCard("catch"), scn.GetLSCard("first")));
         scn.DSPlayCard(scn.GetDSCard("catch")); scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("first"))) scn.DSChooseCard(scn.GetLSCard("first"));
+        scn.DSChooseCard(scn.GetLSCard("first"));
         scn.PassAllResponses(); assertInZone(Zone.LOST_PILE, scn.GetLSCard("first"));
         assertInZone(Zone.USED_PILE, scn.GetDSCard("catch"));
     }

@@ -202,6 +202,11 @@ EventDrawer.OPEN_LABEL = "\u2212 Details";
 // preview's "Go to ..." button), so they share size and padding.
 EventDrawer.BUTTON_CLASS = "event-details-button";
 
+/** A phone or a tablet has no room for two standings side by side. */
+EventDrawer.oneColumn = function () {
+    return window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+};
+
 EventDrawer.duration = function () {
     if (typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
         return 0;
@@ -454,4 +459,48 @@ EventDrawer.setText = function (element, value) {
     var text = String(value);
     if (element.text() !== text)
         element.text(text);
+};
+
+/**
+ * The standings of a tournament or a league, the same table everywhere: in the hall's lists and on the page of an event.
+ * rows:    [{player, ...}], the first place first
+ * columns: [{title, long, value: function (row) returning a text or an element}]; long: what a short head means
+ * two:     true to set two rows beside each other
+ */
+EventDrawer.standingsTable = function (rows, columns, two) {
+    var table = $("<table class='standings'></table>"), head = $("<tr></tr>"), half = two ? Math.ceil(rows.length / 2) : rows.length, lines = [];
+    function cells(row) {
+        return $.map(columns, function (column) {
+            var value = column.value(row), cell = $("<td></td>");
+            return value != null && typeof value === "object" ? cell.append(value)[0] : cell.text(value == null ? "" : String(value))[0];
+        });
+    }
+    for (var side = 0; side < (two ? 2 : 1); side++) {
+        if (side)
+            head.append("<th></th>");
+        $.each(columns, function (i, column) {
+            var th = $("<th scope='col'></th>").text(column.title);
+            if (column.long)
+                th.attr({title: column.long, "aria-label": column.long});
+            head.append(th);
+        });
+    }
+    table.append(head);
+    $.each(rows, function (i, row) {
+        if (i < half)
+            table.append(lines[i] = $("<tr></tr>").append(cells(row)));
+        else
+            lines[i - half].append("<td></td>").append(cells(row));
+    });
+    return table;
+};
+
+/** A name that leads to that player's games in the event. */
+EventDrawer.playerLink = function (eventId, player) {
+    return $("<a target='_blank'></a>").attr({href: eventPageUrl(eventId, player), title: "The games of " + player + " in this event"}).text(player);
+};
+
+/** In the details of an event: the way to its own page. */
+EventDrawer.pageLink = function (eventId) {
+    return $("<a class='event-link' target='_blank'>All games of this event</a>").attr("href", eventPageUrl(eventId));
 };

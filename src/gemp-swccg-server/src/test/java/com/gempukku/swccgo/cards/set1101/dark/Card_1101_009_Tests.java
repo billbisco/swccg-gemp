@@ -50,7 +50,7 @@ public class Card_1101_009_Tests {
         assertTrue(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
-        assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(3, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

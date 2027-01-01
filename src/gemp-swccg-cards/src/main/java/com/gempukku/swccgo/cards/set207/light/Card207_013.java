@@ -122,7 +122,7 @@ public class Card207_013 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (TriggerConditions.forceDrainInitiatedAt(game, effectResult, Filters.sameLocationAs(self, yourFemaleCharacter))) {
+        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, Filters.sameLocationAs(self, yourFemaleCharacter))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Add 1 to Force drain");

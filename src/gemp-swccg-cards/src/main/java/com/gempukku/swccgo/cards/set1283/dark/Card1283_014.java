@@ -42,6 +42,7 @@ public class Card1283_014 extends AbstractSite {
         setLocationDarkSideGameText("While Watto here, opponent may not draw battle destiny here. Once per game may deploy Watto here from Reserve Deck; reshuffle.");
         setLocationLightSideGameText("While Obi-Wan 'communing', may not be converted (and if Watto here, attrition against opponent is reset to 0).");
         setGameText("Dark: While Watto here, opponent may not draw battle destiny here. Once per game may deploy Watto here from Reserve Deck; reshuffle. Light: While Obi-Wan 'communing', may not be converted (and if Watto here, attrition against opponent is reset to 0).");
+        addIcon(Icon.CORUSCANT);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EPISODE_I, Icon.EXTERIOR_SITE, Icon.PLANET);

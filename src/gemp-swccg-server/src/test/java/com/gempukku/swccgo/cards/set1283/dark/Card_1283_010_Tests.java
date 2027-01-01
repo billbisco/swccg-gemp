@@ -80,6 +80,7 @@ public class Card_1283_010_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.SCOMP_LINK);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.DAGOBAH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

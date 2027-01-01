@@ -127,6 +127,7 @@ public class Card_1274_021_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INTERRUPT);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.HOTH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_4, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -262,6 +263,8 @@ public class Card_1274_021_Tests {
         assertTrue(scn.DSCardPlayAvailable(outflank));
         scn.DSPlayCard(outflank);
         scn.DSChooseCard(trooper2);
+        scn.DSExpectDecision("Choose who uses 1 Force");
+        scn.ChooseOption(scn.DS, "You");
         passUntil(scn, () -> lsCanPlay(scn, luckyShot, "Cancel"));
         assertTrue(lsCanPlay(scn, luckyShot, "Cancel"));
         int forcePileBefore = scn.GetLSForcePileCount();

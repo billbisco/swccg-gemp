@@ -23,7 +23,7 @@ public class Achievement_this_is_the_way_Tests {
         assertEquals("This Is The Way", row.name());
         assertEquals("Your character wears Mandalorian Armor and carries a Jet Pack at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

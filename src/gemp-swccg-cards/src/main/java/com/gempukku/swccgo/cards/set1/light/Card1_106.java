@@ -37,8 +37,7 @@ public class Card1_106 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
-                && (Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.starship))) <
-                Filters.countActive(game, self, Filters.and(Filters.opponents(self), Filters.or(Filters.character, Filters.starship))))) {
+                && GameConditions.isAnyOpponentAhead(game, self, Filters.or(Filters.character, Filters.starship))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Draw destiny to retrieve cards");

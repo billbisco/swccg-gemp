@@ -42,7 +42,7 @@ import java.util.Objects;
 public class Card224_017 extends AbstractAlien {
     public Card224_017() {
         super(Side.LIGHT, 3, 3, 3, 3, 5, Title.Jaxxon_T_Tumperakki, Uniqueness.UNIQUE, ExpansionSet.SET_24, Rarity.V);
-        setLore("Lepi gambler, smuggler and thief. Star-hopper mercenary.");
+        setLore("Lepi gambler, smuggler, and thief. Star-Hopper mercenary.");
         setGameText("Deploys -1 to Cloud City. " +
                 "Any blaster may deploy on Jaxxon. " +
                 "Once per game, may deploy a blaster on Jaxxon from Lost Pile (or Jaxxon may steal one from opponent's Lost Pile). " +
@@ -84,6 +84,7 @@ public class Card224_017 extends AbstractAlien {
                 || (GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Search Lost Pile for blaster");
             // Update usage limit(s)
             action.appendUsage(

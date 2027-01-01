@@ -39,7 +39,7 @@ public class Achievement_energy_shield_Tests {
         assertEquals("Energy Shield", row.name());
         assertEquals("Your Fambaa carries 2 riders at the same site as your Gungan Energy Shield.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

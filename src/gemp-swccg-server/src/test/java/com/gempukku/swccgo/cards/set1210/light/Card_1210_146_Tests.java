@@ -9,7 +9,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -18,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -31,13 +29,14 @@ public class Card_1210_146_Tests {
                     put("corvette", "1_140");
                     put("cruiser", "9_79");
                     put("frigate", "9_80");
+                    put("republic", "12_93"); // Republic Cruiser: a cruiser that is not a Star Cruiser
                     put("yavin4", "1_135");
                 }},
                 new HashMap<>() {{
                     put("maneuvers", "1_241");
                     put("dsTie", "1_304");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSSpaceSystem,
                 StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.NoLSStartingInterrupts,
@@ -72,379 +71,101 @@ public class Card_1210_146_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void BalancedAttackDeploysFrigateMinusTwoToSameSystemAsCorvetteAndCruiser() {
+    private VirtualTableScenario AtYavin4(Phase phase, String... ships) {
         var scn = GetScenario();
-        var balanced = scn.GetLSCard("balanced");
-        var corvette = scn.GetLSCard("corvette");
-        var cruiser = scn.GetLSCard("cruiser");
-        var frigate = scn.GetLSCard("frigate");
         var yavin4 = scn.GetLSCard("yavin4");
-
         scn.StartGame();
         scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(yavin4, corvette, cruiser);
-        scn.MoveCardsToLSHand(balanced);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.EnsureLSForcePile(5);
-        scn.MoveCardsToTopOfLSReserveDeck(frigate);
-
-        assertTrue(scn.LSCardPlayAvailable(balanced, "Deploy frigate"));
-        scn.LSPlayCard(balanced, "Deploy frigate");
-        for (int i = 0; i < 20; i++) {
-            if (frigate.getAtLocation() == yavin4) {
-                break;
-            }
-            if (chooseIfSelectable(scn, false, frigate) || chooseIfSelectable(scn, false, yavin4)) {
-                continue;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
+        for (String ship : ships) {
+            scn.MoveCardsToLocation(yavin4, scn.GetLSCard(ship));
         }
-        for (int i = 0; i < 10; i++) {
-            if (balanced.getZone() == Zone.USED_PILE) {
-                break;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            break;
-        }
+        scn.MoveCardsToLocation(yavin4, scn.GetDSCard("dsTie"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("balanced"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("maneuvers"));
+        scn.SkipToLSTurn(phase);
+        return scn;
+    }
 
-        assertAtLocation(yavin4, frigate);
-        assertInZone(Zone.USED_PILE, balanced);
+    private void DeployFromReserveDeck(VirtualTableScenario scn, String name, String action, int reduction) {
+        var balanced = scn.GetLSCard("balanced");
+        var ship = scn.GetLSCard(name);
+        scn.LSActivateForceCheat(8);
+        scn.MoveCardsToTopOfLSReserveDeck(ship);
+        int force = scn.GetLSForcePileCount();
+        assertTrue(scn.LSCardPlayAvailable(balanced, action));
+        scn.LSPlayCard(balanced, action);
+        scn.PassAllResponses();
+        scn.LSChooseCard(ship);
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("yavin4"), ship);
+        assertEquals(force - (ship.getBlueprint().getDeployCost() - reduction), scn.GetLSForcePileCount(), scn.epsilon);
+        assertTrue(scn.GetLSUsedPile().contains(balanced));
+    }
+
+    @Test
+    public void BalancedAttackDeploysFrigateMinusTwoToSameSystemAsCorvetteAndCruiser() {
+        DeployFromReserveDeck(AtYavin4(Phase.DEPLOY, "corvette", "cruiser"), "frigate", "Deploy frigate", 2);
     }
 
     @Test
     public void BalancedAttackDeploysCruiserMinusThreeToSameSystemAsCorvetteAndFrigate() {
-        var scn = GetScenario();
-        var balanced = scn.GetLSCard("balanced");
-        var corvette = scn.GetLSCard("corvette");
-        var cruiser = scn.GetLSCard("cruiser");
-        var frigate = scn.GetLSCard("frigate");
-        var yavin4 = scn.GetLSCard("yavin4");
-
-        scn.StartGame();
-        scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(yavin4, corvette, frigate);
-        scn.MoveCardsToLSHand(balanced);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.EnsureLSForcePile(6);
-        scn.MoveCardsToTopOfLSReserveDeck(cruiser);
-
-        assertTrue(scn.LSCardPlayAvailable(balanced, "Deploy cruiser"));
-        scn.LSPlayCard(balanced, "Deploy cruiser");
-        for (int i = 0; i < 20; i++) {
-            if (cruiser.getAtLocation() == yavin4) {
-                break;
-            }
-            if (chooseIfSelectable(scn, false, cruiser) || chooseIfSelectable(scn, false, yavin4)) {
-                continue;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        for (int i = 0; i < 10; i++) {
-            if (balanced.getZone() == Zone.USED_PILE) {
-                break;
-            }
-            if (payForce(scn, false) || payForce(scn, true)) {
-                continue;
-            }
-            if (resolveDecision(scn, false) || resolveDecision(scn, true)) {
-                continue;
-            }
-            break;
-        }
-
-        assertAtLocation(yavin4, cruiser);
-        assertInZone(Zone.USED_PILE, balanced);
+        DeployFromReserveDeck(AtYavin4(Phase.DEPLOY, "corvette", "frigate"), "cruiser", "Deploy cruiser", 3);
     }
 
     @Test
-    public void BalancedAttackCancelsOpponentInterruptDuringBattleWithCorvetteCruiserAndFrigate() {
-        var scn = GetScenario();
-        var balanced = scn.GetLSCard("balanced");
-        var corvette = scn.GetLSCard("corvette");
-        var cruiser = scn.GetLSCard("cruiser");
-        var frigate = scn.GetLSCard("frigate");
-        var yavin4 = scn.GetLSCard("yavin4");
+    public void BalancedAttackDeploysFrigateWithACruiserThatIsNotAStarCruiser() {
+        DeployFromReserveDeck(AtYavin4(Phase.DEPLOY, "corvette", "republic"), "frigate", "Deploy frigate", 2);
+    }
+
+    @Test
+    public void BalancedAttackDeploysACruiserThatIsNotAStarCruiser() {
+        DeployFromReserveDeck(AtYavin4(Phase.DEPLOY, "corvette", "frigate"), "republic", "Deploy cruiser", 3);
+    }
+
+    @Test
+    public void BalancedAttackDeploysAreNotOfferedWithoutBothOtherShips() {
+        var scn = AtYavin4(Phase.DEPLOY, "corvette");
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("balanced"), "Deploy frigate"));
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("balanced"), "Deploy cruiser"));
+    }
+
+    /** Light Side initiates battle at Yavin 4 and Dark Side plays Dark Maneuvers in the weapons segment. */
+    private VirtualTableScenario DarkManeuversPlayedInBattle(String... ships) {
+        var scn = AtYavin4(Phase.BATTLE, ships);
         var maneuvers = scn.GetDSCard("maneuvers");
-        var dsTie = scn.GetDSCard("dsTie");
+        scn.LSInitiateBattle(scn.GetLSCard("yavin4"));
+        scn.LSPass();
+        assertTrue(scn.DSCardPlayAvailable(maneuvers));
+        scn.DSPlayCard(maneuvers);
+        scn.DSChooseCard(scn.GetDSCard("dsTie"));
+        assertTrue(scn.LSDecisionAvailable("Dark Maneuvers"));
+        return scn;
+    }
 
-        scn.StartGame();
-        scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(yavin4, corvette, cruiser, frigate, dsTie);
-        scn.MoveCardsToLSHand(balanced);
-        scn.MoveCardsToDSHand(maneuvers);
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(yavin4);
-        scn.PassForceUseResponses();
+    private void CancelDarkManeuvers(VirtualTableScenario scn) {
+        var balanced = scn.GetLSCard("balanced");
+        int power = scn.GetPower(scn.GetDSCard("dsTie"));
+        assertTrue(scn.LSCardPlayAvailable(balanced));
+        scn.LSPlayCard(balanced);
+        scn.PassAllResponses();
+        assertEquals(power, scn.GetPower(scn.GetDSCard("dsTie")));
+        assertTrue(scn.GetLSUsedPile().contains(balanced));
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("maneuvers")));
+    }
 
-        boolean canceled = false;
-        for (int i = 0; i < 28; i++) {
-            if (hasCardActions(scn, true) && scn.DSCardPlayAvailable(maneuvers)) {
-                scn.DSPlayCard(maneuvers);
-                continue;
-            }
-            if (hasCardActions(scn, false) && (scn.LSCardPlayAvailable(balanced)
-                    || scn.LSActionAvailable("Cancel Dark Maneuvers"))) {
-                if (scn.LSCardPlayAvailable(balanced)) {
-                    scn.LSPlayCard(balanced);
-                } else {
-                    scn.LSChooseAction("Cancel Dark Maneuvers");
-                }
-                scn.PassAllResponses();
-                canceled = true;
-                break;
-            }
-            if (scn.DSHasCardChoiceAvailable(dsTie)) {
-                scn.DSChooseCard(dsTie);
-                continue;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && scn.DSGetDecision().getText() != null
-                    && scn.DSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.AwaitingDSWeaponsSegmentActions() || scn.AwaitingLSWeaponsSegmentActions()) {
-                if (scn.AwaitingDSWeaponsSegmentActions() && hasCardActions(scn, true)
-                        && scn.DSCardPlayAvailable(maneuvers)) {
-                    continue;
-                }
-                if (scn.AwaitingDSWeaponsSegmentActions()) {
-                    scn.DSPass();
-                    continue;
-                }
-                scn.LSPass();
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        assertTrue(canceled);
+    @Test
+    public void BalancedAttackCancelsOpponentsInterruptDuringBattleWithCorvetteCruiserAndFrigate() {
+        CancelDarkManeuvers(DarkManeuversPlayedInBattle("corvette", "cruiser", "frigate"));
+    }
 
-        assertTrue(maneuvers.getZone() == Zone.LOST_PILE || maneuvers.getZone() == Zone.TOP_OF_LOST_PILE
-                || maneuvers.getZone() == Zone.USED_PILE || maneuvers.getZone() == Zone.TOP_OF_USED_PILE
-                || maneuvers.getZone() == Zone.HAND);
-        assertTrue(balanced.getZone() == Zone.USED_PILE || balanced.getZone() == Zone.TOP_OF_USED_PILE);
+    @Test
+    public void BalancedAttackCancelsOpponentsInterruptWithACruiserThatIsNotAStarCruiser() {
+        CancelDarkManeuvers(DarkManeuversPlayedInBattle("corvette", "republic", "frigate"));
     }
 
     @Test
     public void BalancedAttackCancelIsNotOfferedWithoutAllThreeShipTypes() {
-        var scn = GetScenario();
-        var balanced = scn.GetLSCard("balanced");
-        var corvette = scn.GetLSCard("corvette");
-        var cruiser = scn.GetLSCard("cruiser");
-        var yavin4 = scn.GetLSCard("yavin4");
-        var maneuvers = scn.GetDSCard("maneuvers");
-        var dsTie = scn.GetDSCard("dsTie");
-
-        scn.StartGame();
-        scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(yavin4, corvette, cruiser, dsTie);
-        scn.MoveCardsToLSHand(balanced);
-        scn.MoveCardsToDSHand(maneuvers);
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(yavin4);
-        scn.PassForceUseResponses();
-
-        boolean playedManeuvers = false;
-        for (int i = 0; i < 20; i++) {
-            if (hasCardActions(scn, true) && scn.DSCardPlayAvailable(maneuvers)) {
-                scn.DSPlayCard(maneuvers);
-                playedManeuvers = true;
-                continue;
-            }
-            if (scn.DSHasCardChoiceAvailable(dsTie)) {
-                scn.DSChooseCard(dsTie);
-                continue;
-            }
-            if (hasCardActions(scn, false) && (scn.LSCardPlayAvailable(balanced)
-                    || scn.LSActionAvailable("Cancel Dark Maneuvers"))) {
-                break;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && scn.DSGetDecision().getText() != null
-                    && scn.DSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.AwaitingDSWeaponsSegmentActions()) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue(playedManeuvers);
-        assertFalse(hasCardActions(scn, false) && scn.LSCardPlayAvailable(balanced));
-        assertFalse(hasCardActions(scn, false) && scn.LSActionAvailable("Cancel Dark Maneuvers"));
-    }
-
-    @Test
-    public void BalancedAttackFrigateDeployIsNotOfferedWithoutCruiser() {
-        var scn = GetScenario();
-        var balanced = scn.GetLSCard("balanced");
-        var corvette = scn.GetLSCard("corvette");
-        var frigate = scn.GetLSCard("frigate");
-        var yavin4 = scn.GetLSCard("yavin4");
-
-        scn.StartGame();
-        scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(yavin4, corvette);
-        scn.MoveCardsToLSHand(balanced);
-        scn.MoveCardsToTopOfLSReserveDeck(frigate);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-
-        assertFalse(scn.LSCardPlayAvailable(balanced, "Deploy frigate"));
-    }
-
-    private boolean hasCardActions(VirtualTableScenario scn, boolean dark) {
-        if (dark) {
-            return scn.DSGetADParam("cardId") != null && scn.DSGetADParam("actionText") != null;
-        }
-        return scn.LSGetADParam("cardId") != null && scn.LSGetADParam("actionText") != null;
-    }
-
-    private boolean chooseIfSelectable(VirtualTableScenario scn, boolean dark,
-                                       com.gempukku.swccgo.game.PhysicalCardImpl card) {
-        if (!isSelectable(scn, dark, card)) {
-            return false;
-        }
-        if (dark) {
-            scn.DSChooseCard(card);
-        } else {
-            scn.LSChooseCard(card);
-        }
-        return true;
-    }
-
-    private boolean isSelectable(VirtualTableScenario scn, boolean dark,
-                                 com.gempukku.swccgo.game.PhysicalCardImpl card) {
-        String[] bps = dark ? scn.DSGetADParam("blueprintId") : scn.LSGetADParam("blueprintId");
-        String[] selectable = dark ? scn.DSGetADParam("selectable") : scn.LSGetADParam("selectable");
-        if (bps != null && selectable != null) {
-            for (int i = 0; i < Math.min(bps.length, selectable.length); i++) {
-                if ("true".equalsIgnoreCase(selectable[i]) && card.getBlueprintId(true).equals(bps[i])) {
-                    return true;
-                }
-            }
-            return false;
-        }
-        return dark ? scn.DSHasCardChoiceAvailable(card) : scn.LSHasCardChoiceAvailable(card);
-    }
-
-    private boolean payForce(VirtualTableScenario scn, boolean dark) {
-        var decision = dark ? scn.DSGetDecision() : scn.LSGetDecision();
-        if (decision == null || decision.getText() == null) {
-            return false;
-        }
-        String text = decision.getText().toLowerCase();
-        if (!text.contains("force")) {
-            return false;
-        }
-        var force = dark ? scn.GetTopOfDSForcePile() : scn.GetTopOfLSForcePile();
-        if (force != null && (dark ? scn.DSHasCardChoiceAvailable(force) : scn.LSHasCardChoiceAvailable(force))) {
-            if (dark) {
-                scn.DSChooseCard(force);
-            } else {
-                scn.LSChooseCard(force);
-            }
-            return true;
-        }
-        if (text.contains("optional")) {
-            scn.PassForceUseResponses();
-            return true;
-        }
-        String[] minParam = dark ? scn.DSGetADParam("min") : scn.LSGetADParam("min");
-        if (minParam != null && minParam.length > 0) {
-            int min = Integer.parseInt(minParam[0]);
-            if (dark) {
-                scn.DSDecided(min);
-            } else {
-                scn.LSDecided(min);
-            }
-            return true;
-        }
-        return false;
-    }
-
-    private boolean resolveDecision(VirtualTableScenario scn, boolean dark) {
-        var decision = dark ? scn.DSGetDecision() : scn.LSGetDecision();
-        if (decision == null) {
-            return false;
-        }
-        String text = decision.getText() == null ? "" : decision.getText().toLowerCase();
-        if (text.contains("optional") || text.contains("or pass")) {
-            if (dark) {
-                scn.DSPass();
-            } else {
-                scn.LSPass();
-            }
-            return true;
-        }
-        var results = dark ? scn.DSGetMultipleChoices() : scn.LSGetMultipleChoices();
-        if (results != null && !results.isEmpty()) {
-            String pick = results.get(0);
-            for (String option : results) {
-                if (option.equalsIgnoreCase("Yes")) {
-                    pick = option;
-                    break;
-                }
-            }
-            if (dark) {
-                scn.DSChoose(pick);
-            } else {
-                scn.LSChoose(pick);
-            }
-            return true;
-        }
-        String[] minParam = dark ? scn.DSGetADParam("min") : scn.LSGetADParam("min");
-        String[] selectable = dark ? scn.DSGetADParam("selectable") : scn.LSGetADParam("selectable");
-        if (minParam != null && selectable != null) {
-            int min = Integer.parseInt(minParam[0]);
-            if (min == 0) {
-                if (dark) {
-                    scn.DSPass();
-                } else {
-                    scn.LSPass();
-                }
-                return true;
-            }
-            java.util.List<String> picks = new java.util.ArrayList<>();
-            for (int i = 0; i < selectable.length && picks.size() < min; i++) {
-                if ("true".equalsIgnoreCase(selectable[i])) {
-                    picks.add("    " + i);
-                }
-            }
-            if (!picks.isEmpty()) {
-                if (dark) {
-                    scn.DSDecided(String.join(",", picks));
-                } else {
-                    scn.LSDecided(String.join(",", picks));
-                }
-                return true;
-            }
-        }
-        return false;
+        var scn = DarkManeuversPlayedInBattle("corvette", "cruiser");
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("balanced")));
     }
 }

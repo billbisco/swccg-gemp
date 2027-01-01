@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set211.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractLocationDevice;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -50,7 +51,7 @@ public class Card211_008 extends AbstractLocationDevice {
         List<TopLevelGameTextAction> actions = new ArrayList<>();
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.frozenCaptive)
                 && GameConditions.canActivateForce(game, playerId)) {
 
@@ -59,6 +60,8 @@ public class Card211_008 extends AbstractLocationDevice {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerId));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

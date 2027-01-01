@@ -23,7 +23,7 @@ public class Achievement_pray_i_dont_alter_it_any_further_Tests {
         assertEquals("Pray I Don't Alter It Any Further", row.name());
         assertEquals("You deploy Dark Deal on Bespin: Cloud City.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

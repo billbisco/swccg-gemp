@@ -1,15 +1,18 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -42,6 +45,8 @@ public class Card1106_017 extends AbstractRebel {
         setGameText("May deploy or move as a 'react' to same site as an Imperial. Adds one battle destiny if with Han or Vader. During your deploy phase, may deploy one Leia Of Alderaan, Reflection, or a matching blaster on Leia from Reserve Deck; reshuffle. Immune to attrition < 4.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.CLOUD_CITY);
         addPersona(Persona.LEIA);
+        setSpecies(Species.ALDERAANIAN);
+        addKeywords(Keyword.FEMALE, Keyword.LEADER, Keyword.SENATOR);
     }
 
     @Override
@@ -65,12 +70,15 @@ public class Card1106_017 extends AbstractRebel {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__LEIA_V__DEPLOY_EFFECT_OR_BLASTER;
 
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             Filter effectFilter = Filters.or(Filters.Leia_Of_Alderaan, Filters.Reflection);
             final TopLevelGameTextAction effectAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             effectAction.setText("Deploy Leia Of Alderaan or Reflection");
+            // Update usage limit(s)
+            effectAction.appendUsage(
+                    new OncePerPhaseEffect(effectAction));
             effectAction.setActionMsg("Deploy Leia Of Alderaan or Reflection from Reserve Deck");
             effectAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(effectAction, effectFilter, true));
@@ -79,6 +87,9 @@ public class Card1106_017 extends AbstractRebel {
             Filter matchingBlaster = Filters.and(Filters.blaster, Filters.matchingWeaponForCharacter(self));
             final TopLevelGameTextAction blasterAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             blasterAction.setText("Deploy matching blaster on Leia");
+            // Update usage limit(s)
+            blasterAction.appendUsage(
+                    new OncePerPhaseEffect(blasterAction));
             blasterAction.setActionMsg("Deploy a matching blaster on " + GameUtils.getCardLink(self) + " from Reserve Deck");
             blasterAction.appendEffect(
                     new DeployCardToTargetFromReserveDeckEffect(blasterAction, matchingBlaster, Filters.sameCardId(self), true));

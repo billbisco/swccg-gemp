@@ -44,7 +44,7 @@ public class Card1116_017 extends AbstractSite {
 
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
-        Filter whereWookiee = Filters.and(Filters.Kashyyyk_site, Filters.wherePresent(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Wookiee)));
+        Filter whereWookiee = Filters.and(Filters.Kashyyyk_site, Filters.sameSiteAs(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Wookiee)));
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceGenerationModifier(self, whereWookiee, 1, playerOnLightSideOfLocation));
         return modifiers;

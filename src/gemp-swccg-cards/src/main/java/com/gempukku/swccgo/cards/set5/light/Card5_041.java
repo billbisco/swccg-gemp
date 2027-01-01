@@ -43,7 +43,7 @@ public class Card5_041 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.Skywalker, Filters.hasAnyImmunityToAttrition, Filters.presentInBattle);
+        Filter filter = Filters.and(Filters.your(self), Filters.Skywalker, Filters.hasAnyImmunityToAttrition, Filters.presentInBattle);
 
         // Check condition(s)
         if (GameConditions.isDuringBattleAt(game, Filters.site)

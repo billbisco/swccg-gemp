@@ -7,7 +7,14 @@ import com.gempukku.swccgo.cards.conditions.PilotingCondition;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -17,14 +24,15 @@ import com.gempukku.swccgo.logic.conditions.OrCondition;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ResetForfeitEffect;
 import com.gempukku.swccgo.logic.effects.ShowCardOnScreenEffect;
-import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckSimultaneouslyWithCardEffect;
-import com.gempukku.swccgo.logic.modifiers.*;
+import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-
 
 /**
  * Set: Block 8
@@ -98,9 +106,9 @@ public class Card601_050 extends AbstractAlien {
                     if (totalDestiny != null) {
                         int scoundrelCount = Filters.countActive(game, self, Filters.and(Filters.participatingInBattle, Filters.scoundrel, Filters.here(self)));
                         if (totalDestiny < 2*scoundrelCount) {
-                            action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target card to reset forfeit to 0", Filters.and(Filters.participatingInBattle, Filters.forfeitMayBeReduced)) {
+                            action.appendEffect(new ChooseCardOnTableEffect(action, playerId, "Target card to reset forfeit to 0", Filters.and(Filters.participatingInBattle, Filters.forfeitMayBeReduced)) {
                                 @Override
-                                protected void cardTargeted(int targetGroupId, PhysicalCard targetedCard) {
+                                protected void cardSelected(PhysicalCard targetedCard) {
                                     action.appendEffect(new ResetForfeitEffect(action, targetedCard, 0));
                                 }
                             });

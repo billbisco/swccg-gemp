@@ -37,7 +37,7 @@ public class Achievement_juri_juice_Tests {
         assertEquals("Juri Juice", row.name());
         assertEquals("You have Kabe at the Audience Chamber and 2 or more other Chadra-Fans on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

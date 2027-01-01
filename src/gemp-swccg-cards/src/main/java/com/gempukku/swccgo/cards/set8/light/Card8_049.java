@@ -157,7 +157,7 @@ public class Card8_049 extends AbstractUsedInterrupt {
 
         // React window when opponent initiates battle and your Ewok is at the battle site (defending).
         // Not playable if you initiated — battleInitiatedAt(..., opponent, ...) enforces that.
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
             final PhysicalCard battleSite = game.getGameState().getBattleLocation();
             if (battleSite != null
                     && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Ewok, Filters.at(battleSite)))) {

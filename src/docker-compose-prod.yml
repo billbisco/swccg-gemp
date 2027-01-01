@@ -37,14 +37,16 @@ services:
       gemp_net_1:
         ipv4_address: ${APP_IP}
     tty: true
+    # The server runs from its own copy of the jar. Java reads classes from the jar while it runs, so a build that replaces the
+    # file under a running server makes it fail in odd places (NoClassDefFoundError, EOFException) until it is restarted.
     command: >
-      nohup 
+      sh -c "cp /opt/gemp-swccg/src/gemp-swccg-async/target/web.jar /tmp/web.jar && exec nohup
       java -Xmx15g 
       -javaagent:/opt/gemp-swccg/newrelic/newrelic.jar
       -Dlog4j.debug 
       -Dlog4j.configurationFile=/opt/gemp-swccg/src/gemp-swccg-async/src/main/resources/prod-log4j.xml 
-      -jar /opt/gemp-swccg/src/gemp-swccg-async/target/web.jar 
-      com.gempukku.swccgo.async.SwccgoAsyncServer &
+      -jar /tmp/web.jar
+      com.gempukku.swccgo.async.SwccgoAsyncServer"
 
 networks:
   gemp_net_1:

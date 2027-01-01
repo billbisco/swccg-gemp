@@ -58,6 +58,7 @@ public class Card3_020 extends AbstractRebel {
 
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.isAtLocation(game, self, Filters.Echo_Docking_Bay)
                 && GameConditions.canSpot(game, self, Filters.The_Shield_Doors_Must_Be_Closed)
                 && GameConditions.canTarget(game, self, targetFilter)) {
 

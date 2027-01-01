@@ -32,9 +32,11 @@ public class Card_1273_014_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("atho", "12_037"); // A Tragedy Has Occurred
                 }},
                 new HashMap<>() {{
                     put("darktime", "1273_14");
+                    put("darktime2", "1273_14");
                     put("control", "4_139"); // Control
                     put("trooper", "1_194");
                 }},
@@ -66,6 +68,7 @@ public class Card_1273_014_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INTERRUPT);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.HOTH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -109,6 +112,31 @@ public class Card_1273_014_Tests {
     @Test
     public void ADarkTimeForTheRebellionVRetrievesOneForceIfOpponentWentFirst() {
         assertEquals(1, activateUpToTwo(true));
+    }
+
+    @Test
+    public void ADarkTimeForTheRebellionVRetrievesOnlyOneForceWhenGrabbedAfterRetrieving() {
+        var scn = GetScenario();
+        var atho = scn.GetLSCard("atho");
+        var darktime2 = scn.GetDSCard("darktime2");
+
+        scn.StartGame();
+        lightWentFirst(scn);
+        scn.MoveCardsToDSHand(darktime2);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.MoveCardsToLSSideOfTable(atho);
+        scn.StackCardsOn(atho, scn.GetDSCard("darktime"));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSPlayCard(darktime2, "Activate up to 2 Force");
+        scn.PassForceUseResponses();
+        scn.DSChooseAction("Retrieve 1 Force");
+        scn.PassAllResponses();
+        scn.DSDecided(1);
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsStackedOn(atho, darktime2));
+        assertEquals(2, scn.GetDSLostPileCount());
     }
 
     @Test

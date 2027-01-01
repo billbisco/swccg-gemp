@@ -19,4 +19,7 @@ public interface MetricsDAO {
     void replaceDailyCounts(LocalDate day, Map<String, Integer> counts);
 
     Map<String, Integer> getDailyCounts(LocalDate day);
+
+    /** The daily totals from {@code first} to {@code last}, both included, by day. Days without totals are left out. */
+    Map<LocalDate, Map<String, Integer>> getDailyCounts(LocalDate first, LocalDate last);
 }

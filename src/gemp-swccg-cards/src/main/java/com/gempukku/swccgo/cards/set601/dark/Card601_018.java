@@ -41,7 +41,7 @@ import java.util.List;
  */
 public class Card601_018 extends AbstractUsedInterrupt {
     public Card601_018() {
-        super(Side.DARK, 5, "Lightsaber Deficiency", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
+        super(Side.DARK, 5, "Lightsaber Deficiency", Uniqueness.UNRESTRICTED, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Ah... Uh...'");
         setGameText("Take Ghhhk or Molator into hand from Reserve Deck; reshuffle. OR Cancel Corellian Retort, Gift Of The Mentor, or Jedi Presence. OR Retrieve Protocol Failure into hand. OR If a lightsaber was just 'swung' during battle, it may not target again this battle.");

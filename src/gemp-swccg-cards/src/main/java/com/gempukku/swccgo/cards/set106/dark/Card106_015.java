@@ -34,7 +34,7 @@ import java.util.List;
 public class Card106_015 extends AbstractStarfighter {
     public Card106_015() {
         super(Side.DARK, 2, 4, 1, null, 3, null, 4, "Obsidian Squadron TIE", Uniqueness.RESTRICTED_3, ExpansionSet.OTSD, Rarity.PM);
-        setLore("Modified TIE fighter. Specifically adapted for atmospheric engagement. Some are fitted with high-output solar panels to support improved weaponry.");
+        setLore("Modified TIE fighter. Specially adapted for atmospheric engagement. Some are fitted with high-output solar panels to support improved weaponry.");
         setGameText("Deploy -1 at any cloud sector. Permanent pilot provides ability of 2 and adds 2 to power. Power +2 at non-unique cloud sectors. Boosted TIE Cannon may deploy aboard and fires free aboard.");
         addIcons(Icon.PREMIUM, Icon.PILOT);
         addModelType(ModelType.TIE_LN);

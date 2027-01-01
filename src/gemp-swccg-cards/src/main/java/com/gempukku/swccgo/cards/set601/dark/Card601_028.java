@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -23,6 +24,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotLookAtOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotRemoveCardsFromOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -44,6 +46,7 @@ public class Card601_028 extends AbstractNormalEffect {
         setGameText("Deploy on table. Each Amidala stacked on a Political Effect is a senator. While you have < 13 cards in hand, opponent may not peek at or remove them (except with Grimtaash). Once per turn, may ▲ [Virtual] Astromech Shortage or lose 2 Force to cancel a Political Effect. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION, Icon.LEGACY_BLOCK_6);
         addKeywords(Keyword.BOUNTY);
+        addImmuneToCardTitle(Title.Alter);
         setAsLegacy(true);
     }
 
@@ -55,8 +58,13 @@ public class Card601_028 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new KeywordModifier(self, Filters.and(Filters.Amidala, Filters.stackedOn(self, Filters.Political_Effect)), Keyword.SENATOR));
         modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Grimtaash)));
-        //TODO opponent may not peek at cards in your hand either
+        modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Grimtaash)));
         return modifiers;
+    }
+
+    /** The Astromech Shortage that this printing takes into hand. */
+    protected Filter astromechShortage() {
+        return Filters.and(Icon.LEGACY_BLOCK_1, Filters.title(Title.Astromech_Shortage));
     }
 
     @Override
@@ -67,7 +75,7 @@ public class Card601_028 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-            && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+            && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Take [V] Astromech Shortage into hand");
@@ -75,7 +83,7 @@ public class Card601_028 extends AbstractNormalEffect {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             // Choose target(s)
-            action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Icon.LEGACY_BLOCK_1, Filters.title(Title.Astromech_Shortage)), true));
+            action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerId, astromechShortage(), true));
             actions.add(action);
         }
 
@@ -85,6 +93,9 @@ public class Card601_028 extends AbstractNormalEffect {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Political_Effect, "A Political Effect");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             actions.add(action);
         }
@@ -104,6 +115,9 @@ public class Card601_028 extends AbstractNormalEffect {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }

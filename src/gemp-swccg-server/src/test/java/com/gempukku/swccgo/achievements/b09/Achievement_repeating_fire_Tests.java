@@ -44,7 +44,7 @@ public class Achievement_repeating_fire_Tests {
         assertEquals("Repeating Fire", row.name());
         assertEquals("Your Medium Repeating Blaster Cannon hits 2 characters with one shot.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -86,6 +86,7 @@ public class Card216_012 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.CONTROL)
             && GameConditions.canTarget(game, self, Filters.location)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
 
             action.setText("Target location");
             action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target a location", Filters.location) {

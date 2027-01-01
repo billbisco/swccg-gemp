@@ -55,13 +55,20 @@ public class Card209_045 extends AbstractEpicEventDeployable {
     public Card209_045() {
         super(Side.DARK, PlayCardZoneOption.ATTACHED, Title.Commence_Primary_Ignition, Uniqueness.UNRESTRICTED, ExpansionSet.SET_9, Rarity.V);
         setVirtualSuffix(true);
-        setGameText("Once per game, deploy on Death Star; it is hyperspeed = 2. Superlaser may not target planet systems. Once during your control phase, may fire Superlaser as follows: Prepare Single Reactor Ignition: If Death Star orbiting Jedha or Scarif, target your related unique (•) battleground site, even if converted (regardless of objective restrictions). Fire!: Draw destiny. It's Beautiful: If destiny +X > 8, site is 'blown away,' and opponent loses 3 Force. X = number of Death Star sites on table.");
+        setGameText("Once per game, deploy on Death Star; it is hyperspeed = 2. Superlaser may not target planet systems. Once during your control phase, may fire Superlaser as follows: Prepare Single Reactor Ignition: If Death Star orbiting Jedha or Scarif, target your related unique (•) battleground site, even if converted (regardless of objective restrictions). Fire!: Draw destiny. It's Beautiful: If destiny + X > 8, site is 'blown away' and opponent loses 3 Force. X = number of Death Star sites on table.");
         addIcons(Icon.A_NEW_HOPE, Icon.VIRTUAL_SET_9);
     }
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.Death_Star_system;
+    }
+
+    @Override
+    protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+        // "Once per game, deploy": no second copy, even when the first has left table
+        return Filters.filter(game.getModifiersQuerying().getCardsPlayedThisGame(playerId), game,
+                Filters.and(Filters.Commence_Primary_Ignition, Icon.VIRTUAL_SET_9)).isEmpty();
     }
 
     @Override

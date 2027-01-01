@@ -113,12 +113,20 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
             }
     }
 
+    private static int number(String text) throws HttpProcessingException {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException exp) {
+            throw new HttpProcessingException(400);
+        }
+    }
+
     private void getCollection(HttpRequest request, String collectionType, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
         String participantId = getQueryParameterSafely(queryDecoder, "participantId");
         String filter = getQueryParameterSafely(queryDecoder, "filter");
-        int start = Integer.parseInt(getQueryParameterSafely(queryDecoder, "start"));
-        int count = Integer.parseInt(getQueryParameterSafely(queryDecoder, "count"));
+        int start = number(getQueryParameterSafely(queryDecoder, "start"));
+        int count = number(getQueryParameterSafely(queryDecoder, "count"));
 
         Player resourceOwner = getResourceOwnerSafely(request, participantId);
 
@@ -409,11 +417,12 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
                     String nonfoilId = _library.stripBlueprintModifiers(blueprintId);
                     if (_library.getSwccgoCardBlueprint(nonfoilId) != null) { //card exists
                         int nonfoil = collection.getItemCount(nonfoilId);
-                        int foil = collection.getItemCount(nonfoilId + "*");
+                        int foil = collection.getItemCount(nonfoilId + "*") + collection.getItemCount(nonfoilId + "*~");
+                        int large = collection.getItemCount(nonfoilId + "~");
                         int ai = collection.getItemCount(nonfoilId + "^");
 
                         available++;
-                        if(nonfoil+foil+ai>0)
+                        if(nonfoil+foil+ai+large>0)
                             allCollected++;
                         if(foil>0)
                             foilsCollected++;

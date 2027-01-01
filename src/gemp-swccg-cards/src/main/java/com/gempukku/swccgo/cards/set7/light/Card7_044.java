@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set7.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.conditions.PresentWithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -41,7 +43,7 @@ public class Card7_044 extends AbstractAlien {
     public Card7_044() {
         super(Side.LIGHT, 2, 3, 3, 4, 3, "Tawss Khaa", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Female Nimbanel fortune teller. Roams the wastes of Tatooine. Trained in the ways of a Sakiyan hunter. Now tracks them for the Alliance. Risk-taker.");
-        setGameText("If you just initiated battle where present, predict the winner. If correct, randomly retrieve 1 Force. If incorrect, lose 1 Force. Power +3 when present with opponent's alien of ability > 3. Immune to attrition < 3.");
+        setGameText("If you just initiated a battle where present, predicts the winner. If correct, randomly retrieve 1 Force. If incorrect, lose 1 Force. Power +3 when present with opponent's alien of ability > 3. Immune to attrition < 3.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.FEMALE);
         setSpecies(Species.NIMBANEL);
@@ -79,6 +81,16 @@ public class Card7_044 extends AbstractAlien {
                                                             // Perform result(s)
                                                             action1.appendEffect(
                                                                     new SendMessageEffect(action1, playerId + " correctly predicted the winner of the battle"));
+                                                            action1.appendEffect(
+                                                                    new PassthruEffect(action1) {
+                                                                        @Override
+                                                                        protected void doPlayEffect(SwccgGame game) {
+                                                                            // Achievements only: Tawss Khaa predicted the winner correctly.
+                                                                            AchievementListener listener = game.getAchievementListener();
+                                                                            if (listener != null)
+                                                                                listener.onCardFact(game, playerId, "tawss-khaa-correct", self);
+                                                                        }
+                                                                    });
                                                             if (mayNotContributeToForceRetrieval) {
                                                                 action1.appendEffect(
                                                                         new SendMessageEffect(action1, "Force retrieval not allowed due to including cards not allowed to contribute to Force retrieval"));

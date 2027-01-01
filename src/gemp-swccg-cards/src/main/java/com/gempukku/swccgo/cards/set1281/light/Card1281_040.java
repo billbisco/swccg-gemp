@@ -32,6 +32,7 @@ public class Card1281_040 extends AbstractSite {
         setLocationLightSideGameText("Scoundrels may move to or from here using landspeed for free.");
         setLocationDarkSideGameText("Force drain -1 here unless your assassin, bounty hunter, or thief present.");
         setGameText("Light: Scoundrels may move to or from here using landspeed for free. Dark: Force drain -1 here unless your assassin, bounty hunter, or thief present.");
+        addIcon(Icon.CLOUD_CITY);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.UNDERGROUND);

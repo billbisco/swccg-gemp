@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1107.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -13,11 +14,14 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainBonusesMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -44,10 +48,15 @@ public class Card1107_012 extends AbstractAlien {
         String playerId = self.getOwner();
         Condition atBattlegroundPlanetSite = new AtCondition(self, Filters.and(Filters.battleground, Filters.planet_site));
         Filter locations = Filters.or(Filters.here(self), Filters.sameSiteAs(self, Filters.title(Title.ReeYees)));
+        Condition affectsOnlyThisSite = new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE);
+        Condition bothSites = new AndCondition(atBattlegroundPlanetSite, new NotCondition(affectsOnlyThisSite));
+        Condition onlyThisSite = new AndCondition(atBattlegroundPlanetSite, affectsOnlyThisSite);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, locations, atBattlegroundPlanetSite, playerId));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, atBattlegroundPlanetSite, Filters.your(self), locations));
+        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, locations, bothSites, playerId));
+        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), onlyThisSite, playerId));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, bothSites, Filters.your(self), locations));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, onlyThisSite, Filters.your(self), Filters.here(self)));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
     }

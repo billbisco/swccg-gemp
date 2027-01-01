@@ -184,6 +184,24 @@ public class VirtualTableScenario implements TestBase, Actions, AdHocEffects, Ba
         }
     }
 
+    /**
+     * Stacks the shuffled Reserve Deck in a fixed order: the filler cards on top (the highest number first), under them
+     * the cards the tester named, by name. The start of the game shuffles it, and a shuffled deck would now and
+     * then activate, draw or lose a card that the test expects to be in the Reserve Deck, so the test would fail for no
+     * reason of its own. A tester who wants another order moves cards after StartGame().
+     */
+    private void StackReserveDeck(String player) {
+        var names = Cards.get(player).entrySet().stream()
+                .filter(entry -> _gameState.getReserveDeck(player, false).contains(entry.getValue()))
+                .map(Map.Entry::getKey)
+                .sorted(java.util.Comparator.comparing((String name) -> !name.startsWith("filler-"))
+                        .thenComparing((one, other) -> one.startsWith("filler-") ? other.compareTo(one) : one.compareTo(other)))
+                .toList();
+        for (String name : names.reversed()) {
+            MoveCardsToTopOfReserveDeck(player, Cards.get(player).get(name));
+        }
+    }
+
     @Override
     public PhysicalCardImpl GetDestinyCardToPrepare(String player, int amount) {
         var canonical = player.equals(DS) ? GetDSDestiny(amount) : GetLSDestiny(amount);
@@ -379,6 +397,9 @@ public class VirtualTableScenario implements TestBase, Actions, AdHocEffects, Ba
                 }
             }
         }
+
+        StackReserveDeck(LS);
+        StackReserveDeck(DS);
     }
 
     /**

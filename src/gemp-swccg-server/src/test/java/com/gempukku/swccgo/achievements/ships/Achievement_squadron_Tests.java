@@ -52,7 +52,7 @@ public class Achievement_squadron_Tests {
         assertEquals("Squadron", row.name());
         assertEquals("You replace starfighters with a squadron, or you deploy a squadron.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

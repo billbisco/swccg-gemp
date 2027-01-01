@@ -63,6 +63,7 @@ public class Card_1109_043_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.LEADER);
+            add(Keyword.GUARD);
         }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
 

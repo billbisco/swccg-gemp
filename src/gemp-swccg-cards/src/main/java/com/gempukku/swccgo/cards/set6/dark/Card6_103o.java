@@ -23,8 +23,8 @@ public class Card6_103o extends Card6_103 {
         super();
         setGameText("Adds 2 to power of any starship he pilots. While at a site you control, Imperials are immune to Ke Chu Ke Kukuta? at that site.");
         setTextState(new TextState("6_103", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

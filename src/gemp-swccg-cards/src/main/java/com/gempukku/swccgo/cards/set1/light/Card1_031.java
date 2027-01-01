@@ -20,8 +20,10 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -76,6 +78,16 @@ public class Card1_031 extends AbstractAlien {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new RestoreCardToNormalEffect(action, cardTargeted));
+                                            action.appendEffect(
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            // Achievements only: the Talz forfeited itself in place of this 'hit' character and restored it.
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "talz-protect", cardTargeted);
+                                                        }
+                                                    });
                                         }
                                     });
                         }

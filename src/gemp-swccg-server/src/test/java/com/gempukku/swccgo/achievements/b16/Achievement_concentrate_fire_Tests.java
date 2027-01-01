@@ -133,7 +133,7 @@ public class Achievement_concentrate_fire_Tests {
         assertEquals("Concentrate Fire", row.name());
         assertEquals("3 or more of your starfighters fire weapons in one battle while your Concentrate All Fire or Fighter Cover is on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

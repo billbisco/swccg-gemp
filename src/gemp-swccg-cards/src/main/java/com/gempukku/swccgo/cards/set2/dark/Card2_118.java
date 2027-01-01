@@ -30,6 +30,7 @@ import com.gempukku.swccgo.logic.modifiers.PilotCapacityModifier;
 import com.gempukku.swccgo.logic.modifiers.RemovePermanentPilotsModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -92,7 +93,11 @@ public class Card2_118 extends AbstractNormalEffect {
                             if (totalDestiny > 2) {
                                 gameState.sendMessage("Result: Succeeded");
                                 final int numPermanentPilots = game.getModifiersQuerying().getPermanentPilotsAboard(game.getGameState(), starship).size();
-                                self.setWhileInPlayData(new WhileInPlayData((float) numPermanentPilots));
+                                self.setWhileInPlayData(new WhileInPlayData((float) getNumPilotsToAdd(numPermanentPilots)));
+                                // Report only (achievements): this Effect just removed the starfighter's permanent pilots.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "permanent-pilots-removed", starship);
                             }
                             else {
                                 gameState.sendMessage("Result: Failed");
@@ -124,5 +129,10 @@ public class Card2_118 extends AbstractNormalEffect {
             }
         }));
         return modifiers;
+    }
+
+    /** The number of pilots that may be added: one for each permanent pilot removed (overridden by the printed text state). */
+    protected int getNumPilotsToAdd(int numPermanentPilotsRemoved) {
+        return numPermanentPilotsRemoved;
     }
 }

@@ -33,7 +33,7 @@ import java.util.List;
 public class Card9_181 extends AbstractStarshipWeapon {
     public Card9_181() {
         super(Side.DARK, 5, "SFS L-s7.2 TIE Cannon", Uniqueness.UNRESTRICTED, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment.");
+        setLore("TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment throughout the fleet.");
         setGameText("Use 2 Force to deploy on any TIE (for free if a TIE/ln). May target a starship using 1 Force. Draw Destiny. Target hit if destiny > defense value.");
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.CANNON, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);

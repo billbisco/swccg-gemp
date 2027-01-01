@@ -29,7 +29,7 @@ public class Achievement_super_trample_Tests {
         assertEquals("Super Trample", row.name());
         assertEquals("You Trample a Jedi.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
@@ -60,7 +61,19 @@ class PutRandomCardsFromHandInCardPileEffect extends AbstractSubActionEffect {
 
     @Override
     public boolean isPlayableInFull(SwccgGame game) {
-        return game.getGameState().getHand(_handOwner).size() > _downToSize;
+        return getCardsInHand(game).size() > _downToSize;
+    }
+
+    /**
+     * Gets the cards that may be chosen at random. A card being played is still in hand while its costs are paid, but it
+     * may not be used to pay its own cost.
+     */
+    private List<PhysicalCard> getCardsInHand(SwccgGame game) {
+        List<PhysicalCard> cardsInHand = new ArrayList<PhysicalCard>(game.getGameState().getHand(_handOwner));
+        if (_action instanceof PlayCardAction) {
+            cardsInHand.remove(((PlayCardAction) _action).getPlayedCard());
+        }
+        return cardsInHand;
     }
 
     @Override
@@ -110,7 +123,7 @@ class PutRandomCardsFromHandInCardPileEffect extends AbstractSubActionEffect {
                 }
                 if (_that.isPlayableInFull(game)) {
                     // Cards in hand that the placing player may not place in Used Pile are not selectable
-                    List<PhysicalCard> selectable = new ArrayList<PhysicalCard>(game.getGameState().getHand(_handOwner));
+                    List<PhysicalCard> selectable = getCardsInHand(game);
                     if (_zone == Zone.USED_PILE) {
                         selectable.removeIf(c -> game.getModifiersQuerying().mayNotBePlacedInUsedPile(game.getGameState(), c, _playerId));
                         if (selectable.isEmpty()) {

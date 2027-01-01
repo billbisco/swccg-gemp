@@ -55,7 +55,7 @@ public class Card1271_045 extends AbstractMission {
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.starfighter,
                         Filters.hasPiloting(self, Filters.and(Filters.Rebel, Filters.abilityEqualTo(2))))),
                 noForceDrainBonusExceptSystemCard(self, playerId));
-        Filter starfightersWithPilot = Filters.and(Filters.your(self), Filters.starfighter, Filters.hasPiloting(self, Filters.character));
+        Filter starfightersWithPilot = Filters.and(Filters.your(self), Filters.starfighter, Filters.hasAboard(self, Filters.pilot_character));
         Filter rebelStarfighters = Filters.and(Filters.your(self), Filters.Rebel_starfighter, withoutPrintedAstromechCapacity(),
                 Filters.except(Filters.or(Filters.Falcon, Filters.title("Artoo-Detoo In Red 5"))));
 

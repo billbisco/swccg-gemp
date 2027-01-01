@@ -1,9 +1,17 @@
 package com.gempukku.swccgo.cards.set1261.light;
 
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -12,7 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1261_080_Tests {
     private static final String PLAY_SHIELD = "Play a Defensive Shield";
@@ -40,7 +50,7 @@ public class Card_1261_080_Tests {
     @Test public void JabbaUsesFinalStartingEffectWithPrintedEmptyLore() {
         var scn = scenario(true, false); var b = scn.GetLSCard("jabba").getBlueprint();
         assertEquals("Jabba, This Is Your Last Chance!", b.getTitle()); assertEquals(5, b.getDestiny(), scn.epsilon);
-        assertTrue("the slip and PC card image print an empty lore box", b.getLore() == null || b.getLore().isEmpty()); assertFalse(b.hasVirtualSuffix()); assertEquals(Uniqueness.UNIQUE, b.getUniqueness());
+        assertTrue(b.getLore() == null || b.getLore().isEmpty()); assertFalse(b.hasVirtualSuffix()); assertEquals(Uniqueness.UNIQUE, b.getUniqueness());
         assertEquals(Side.LIGHT, b.getSide()); assertEquals(Rarity.V, b.getRarity());
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_1, b.getExpansionSet()); assertEquals(CardSubtype.STARTING, b.getCardSubtype());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.EFFECT)));
@@ -122,6 +132,9 @@ public class Card_1261_080_Tests {
         scn.MoveCardsToLocation(site, vader); scn.AttachCardsTo(vader, scn.GetDSCard("vaderSaber"));
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSForceDrainAt(site);
+        scn.LSPass();
+        scn.DSUseCardAction(scn.GetDSCard("vaderSaber"), "Add 1 to Force drain");
+        scn.PassResponses("FORCE_DRAIN_ENHANCED_BY_WEAPON");
         scn.PassForceDrainStartResponses();
         assertTrue(scn.IsActiveForceDrain());
         return scn.GetForceDrainTotal();

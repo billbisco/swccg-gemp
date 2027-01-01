@@ -38,7 +38,7 @@ import java.util.List;
  */
 public class Card4_061 extends AbstractUsedInterrupt {
     public Card4_061() {
-        super(Side.LIGHT, 4, Title.Theyd_Be_Crazy_To_Follow_Us, Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
+        super(Side.LIGHT, 4, Title.Theyd_Be_Crazy_To_Follow_Us, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("Flying into an asteroid field is considered to be certain death except by Han Solo, Rycar Ryjerd and the terminally insane.");
         setGameText("Use 1 Force to target a starship at an asteroid sector or a \"blown away\" system. For remainder of turn, you may add 2 to destiny totals targeting the armor or maneuver of that starship.");
         addIcons(Icon.DAGOBAH);

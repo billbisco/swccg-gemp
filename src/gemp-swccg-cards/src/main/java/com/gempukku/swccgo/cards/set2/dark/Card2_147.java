@@ -40,7 +40,7 @@ public class Card2_147 extends AbstractSystem {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new TotalPowerModifier(self, occupyWithExactlyTwoStarships, 2, playerOnDarkSideOfLocation));
-        modifiers.add(new DoubledModifier(self, Filters.Tonnika_Sisters, occupyWithExactlyTwoStarships));
+        modifiers.add(new DoubledModifier(self, Filters.and(Filters.Tonnika_Sisters, Filters.not(Filters.immuneToCardTitle(Title.Kiffex))), occupyWithExactlyTwoStarships));
         return modifiers;
     }
 

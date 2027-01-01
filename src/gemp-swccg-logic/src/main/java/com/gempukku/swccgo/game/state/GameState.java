@@ -1,5 +1,9 @@
 package com.gempukku.swccgo.game.state;
 
+import com.gempukku.swccgo.logic.PlayOrder;
+import com.gempukku.swccgo.game.seats.SideTurns;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.filters.Filter;
@@ -11,6 +15,10 @@ import com.gempukku.swccgo.game.layout.LocationsLayout;
 import com.gempukku.swccgo.game.state.actions.GameTextActionState;
 import com.gempukku.swccgo.game.state.actions.PlayCardState;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
@@ -27,6 +35,8 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 // This class contains the state information for a
 // game of Gemp-Swccg.
@@ -57,34 +67,34 @@ public class GameState implements Snapshotable<GameState> {
     private Map<Integer, PhysicalCard> _allCardsByPermanentCardId = new HashMap<Integer, PhysicalCard>();
     private LocationsLayout _locationsLayout;
 
-    private boolean _darkSideLostPileTurnedOver;
-    private boolean _lightSideLostPileTurnedOver;
     private boolean _usedPilesTurnedOver;
-    private boolean _darkSideTopOfReserveDeckTurnedOver;
-    private boolean _lightSideTopOfReserveDeckTurnedOver;
     private boolean _tableChangedSinceStatsSent;
     private Map<Integer, Set<PhysicalCard>> _pileReveals = new HashMap<>();
     private int _nextPileRevealId;
     private boolean _skipListenerUpdateAllowed;
     private boolean _insertFound;
 
+    /** What happens in a story campaign's game; null in any other. */
+    private com.gempukku.swccgo.logic.story.StoryState _story;
     private PhysicalCard _podraceInitiatedByCard;
     private boolean _podraceFinishing;
+    /** Whether the loser of the Podrace that is finishing is known; until then getPodraceLoser is the one of the race before. */
+    private boolean _podraceLoserKnown;
     private String _podraceWinner;
     private String _podraceLoser;
+    /** With more than two players: everybody who won or lost a Podrace so far. */
+    private Set<String> _podraceWinners = new HashSet<String>();
+    private Set<String> _podraceLosers = new HashSet<String>();
     private float _podraceWinnerRaceTotal;
     private float _podraceLoserRaceTotal;
 
     private String _darkSidePlayer;
     private String _lightSidePlayer;
     private String _currentPlayerId;
+    private Map<String, PlayerState> _playerStates = new HashMap<String, PlayerState>();
+    // Only in a game with more than two seats, otherwise null
+    private SeatsInPlay _seatsInPlay;
     private Phase _currentPhase = Phase.PLAY_STARTING_CARDS;
-    private int _darkSideTurnNumber;
-    private int _lightSideTurnNumber;
-    private float _darkSideTotalForceGeneration = 1;
-    private float _lightSideTotalForceGeneration = 1;
-    private boolean _darkSideLifeForceDepleted;
-    private boolean _lightSideLifeForceDepleted;
 
     private Map<String, AwaitingDecision> _playerDecisions = new HashMap<String, AwaitingDecision>();
 
@@ -121,23 +131,9 @@ public class GameState implements Snapshotable<GameState> {
 
     private LinkedList<String> _lastMessages = new LinkedList<String>();
 
-    private boolean _darkSidePlayerDeployedDeathStarLocation;
-    private boolean _lightSidePlayerDeployedDeathStarLocation;
 
-    private boolean _darkSidePlayerDeployedAhchToDagobahLocation;
-    private boolean _lightSidePlayerDeployedAhchToDagobahLocation;
-    private boolean _darkSidePlayerPlayedCriticalMission;
-    private boolean _lightSidePlayerPlayedCriticalMission;
 
-    private PhysicalCard _darkSideObjective;
-    private PhysicalCard _lightSideObjective;
-    private PhysicalCard _darkSideStartingInterrupt;
-    private PhysicalCard _lightSideStartingInterrupt;
     private final Set<String> _playersWhoPlayedStartingEpicEvent = new HashSet<>();
-    private List<PhysicalCard> _darkSideRevealedAfterStartingEffect = new ArrayList<PhysicalCard>();
-    private List<PhysicalCard> _lightSideRevealedAfterStartingEffect = new ArrayList<PhysicalCard>();
-    private PhysicalCard _darkSideRep;
-    private PhysicalCard _lightSideRep;
 
     private String _renegadePlanet;
     private String _subjugatedPlanet;
@@ -161,7 +157,7 @@ public class GameState implements Snapshotable<GameState> {
         _startingCredits = credits;
     }
 
-    // swccg-guild/work#142 (game option "Starting: Objective optional"): at game start a deck's Objectives are a choice
+    // ticket 142 (game option "Starting: Objective optional"): at game start a deck's Objectives are a choice
     // alongside its starting locations instead of having to be played. Set at game setup only.
     private boolean _objectiveOptional;
 
@@ -169,7 +165,7 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setObjectiveOptional(boolean objectiveOptional) { _objectiveOptional = objectiveOptional; }
 
-    // swccg-guild/work#145 (game option "Shields: no play limit"): Starting Effects play Defensive Shields with no
+    // ticket 145 (game option "Shields: no play limit"): Starting Effects play Defensive Shields with no
     // times-per-game limit and hold any number of them. Set at game setup only.
     private boolean _shieldsNoPlayLimit;
 
@@ -185,7 +181,30 @@ public class GameState implements Snapshotable<GameState> {
     /** Fixed from the game's saved setup before play starts. */
     public void setOperativeRuleEnabled(boolean enabled) { _noOperativeRule = !enabled; }
 
-    // swccg-guild/work#142 R2a (game option "Starting: locations/Objectives"): how many starting locations and
+    // Game option "Rules: original persona rule"; off in an older saved game.
+    private boolean _originalPersonaRule;
+
+    /**
+     * Decipher's rule: no more than one version of a unique persona on table, "even if they are on different sides of
+     * the Force" (Glossary Supplement, 2002), instead of one for each player. Off while starting cards are played.
+     */
+    public boolean isOnePersonaForAll() {
+        return _originalPersonaRule && getCurrentPhase() != Phase.PLAY_STARTING_CARDS;
+    }
+
+    /** Fixed from the game's saved setup before play starts. */
+    public void setOriginalPersonaRule(boolean original) { _originalPersonaRule = original; }
+
+    // Game option "Reverts: limit"; null is no limit, as in an older saved game.
+    private Integer _mostReverts;
+
+    /** @return how many times each player may take the game back, or null without a limit */
+    public Integer getMostReverts() { return _mostReverts; }
+
+    /** Fixed from the game's saved setup before play starts. */
+    public void setMostReverts(Integer mostReverts) { _mostReverts = mostReverts; }
+
+    // ticket 142 R2a (game option "Starting: locations/Objectives"): how many starting locations and
     // Objectives each player may choose at game start. 1 is the rules. Set at game setup only.
     private int _startingCardsCount = 1;
 
@@ -206,7 +225,7 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setStartingEffectsCount(int count) { _startingEffectsCount = Math.max(1, count); }
 
-    // swccg-guild/work#143 (game option "Starting: Decipher location rules"): when both players choose the same unique
+    // ticket 143 (game option "Starting: Decipher location rules"): when both players choose the same unique
     // starting location, both set it aside and choose again, with no conversion offered (Decipher Glossary
     // Supplement 2002, p.19). Set at game setup only.
     private boolean _decipherLocationRules;
@@ -215,21 +234,59 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setDecipherLocationRules(boolean decipherLocationRules) { _decipherLocationRules = decipherLocationRules; }
 
-    // swccg-guild/work#142 R3 (game option "Objectives: deploy from hand"): an Objective in hand may be deployed for free
+    // ticket 142 R3 (game option "Objectives: deploy from hand"): an Objective in hand may be deployed for free
     // during its owner's deploy phase when its required cards are in hand or on the table; its setup then takes them
     // from hand instead of Reserve Deck. Set at game setup only.
     private boolean _objectivesFromHand;
 
     public boolean isObjectivesFromHand() { return _objectivesFromHand; }
 
-    // swccg-guild/work#176: both decks are the same side of the Force; a coin toss decided the seats
+    // ticket 176: both decks are the same side of the Force; a coin toss decided the seats
     private boolean _sameSideGame;
 
     public boolean isSameSideGame() { return _sameSideGame; }
 
     public void setSameSideGame(boolean sameSideGame) { _sameSideGame = sameSideGame; }
 
-    // swccg-guild/work#176 (Bill 2026-11-07): in a same-side game whose first-turn claims tie, the winner of the coin
+    /**
+     * In a same-side game one player sits in the seat of the other side of the Force. A location faces the player who
+     * deployed it, so that player's locations have their printed Dark and Light halves swapped between the seats, and
+     * their cards' "Dark Side" and "Light Side" Force icons mean the other seat's icons.
+     * @param card the card
+     * @return true if the card's owner is seated on the other side of the Force from the card, only in a same-side game
+     */
+    public boolean isOwnerInOppositeSeat(PhysicalCard card) {
+        return _sameSideGame && card != null && card.getOwner() != null
+                && card.getBlueprint().getSide() != null && card.getBlueprint().getSide() != getSide(card.getOwner());
+    }
+
+    /**
+     * Gets which printed half of the location (Dark or Light) faces the seat, ignoring rotation by game text: the seat's
+     * own side, except on a location whose owner is in the opposite seat (same-side game).
+     * @param location the location
+     * @param seat the seat
+     * @return the printed side of the location that faces the seat
+     */
+    public Side getPrintedSideFacing(PhysicalCard location, Side seat) {
+        if (!isOwnerInOppositeSeat(location))
+            return seat;
+        return seat == Side.DARK ? Side.LIGHT : Side.DARK;
+    }
+
+    /**
+     * Gets the Force icon, by seat, that the source card means when it names a Dark Side or Light Side Force icon: the
+     * card's own side means its player's icons, the other side means the opponent's icons.
+     * @param source the card naming the icon, or null
+     * @param icon the icon
+     * @return the seat's Force icon; any other icon is returned unchanged
+     */
+    public Icon getForceIconNamedBy(PhysicalCard source, Icon icon) {
+        if ((icon == Icon.DARK_FORCE || icon == Icon.LIGHT_FORCE) && isOwnerInOppositeSeat(source))
+            return icon == Icon.DARK_FORCE ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
+        return icon;
+    }
+
+    // ticket 176 (Bill 2026-11-07): in a same-side game whose first-turn claims tie, the winner of the coin
     // toss that decides who goes first; null until that toss is made (it is made at most once per game)
     private String _firstTurnCoinTossWinner;
 
@@ -249,6 +306,8 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._objectiveOptional = _objectiveOptional;
         snapshot._shieldsNoPlayLimit = _shieldsNoPlayLimit;
         snapshot._noOperativeRule = _noOperativeRule;
+        snapshot._mostReverts = _mostReverts;
+        snapshot._originalPersonaRule = _originalPersonaRule;
         snapshot._startingCardsCount = _startingCardsCount;
         snapshot._startingInterruptsCount = _startingInterruptsCount;
         snapshot._startingEffectsCount = _startingEffectsCount;
@@ -365,11 +424,8 @@ public class GameState implements Snapshotable<GameState> {
             snapshot._allCardsByPermanentCardId.put(cardId, snapshotData.getDataForSnapshot(card));
         }
         snapshot._locationsLayout = snapshotData.getDataForSnapshot(_locationsLayout);
-        snapshot._darkSideLostPileTurnedOver = _darkSideLostPileTurnedOver;
-        snapshot._lightSideLostPileTurnedOver = _lightSideLostPileTurnedOver;
-        snapshot._darkSideTopOfReserveDeckTurnedOver = _darkSideTopOfReserveDeckTurnedOver;
-        snapshot._lightSideTopOfReserveDeckTurnedOver = _lightSideTopOfReserveDeckTurnedOver;
         snapshot._usedPilesTurnedOver = _usedPilesTurnedOver;
+        snapshot._story = snapshotData.getDataForSnapshot(_story);
         snapshot._tableChangedSinceStatsSent = _tableChangedSinceStatsSent;
         snapshot._nextPileRevealId = _nextPileRevealId;
         for (Map.Entry<Integer, Set<PhysicalCard>> reveal : _pileReveals.entrySet()) {
@@ -381,20 +437,20 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._insertFound = _insertFound;
         snapshot._podraceInitiatedByCard = snapshotData.getDataForSnapshot(_podraceInitiatedByCard);
         snapshot._podraceFinishing = _podraceFinishing;
+        snapshot._podraceLoserKnown = _podraceLoserKnown;
         snapshot._podraceWinner = _podraceWinner;
         snapshot._podraceLoser = _podraceLoser;
+        snapshot._podraceWinners.addAll(_podraceWinners);
+        snapshot._podraceLosers.addAll(_podraceLosers);
         snapshot._podraceWinnerRaceTotal = _podraceWinnerRaceTotal;
         snapshot._podraceLoserRaceTotal = _podraceLoserRaceTotal;
         snapshot._darkSidePlayer = _darkSidePlayer;
         snapshot._lightSidePlayer = _lightSidePlayer;
         snapshot._currentPlayerId = _currentPlayerId;
+        for (Map.Entry<String, PlayerState> state : _playerStates.entrySet())
+            snapshot._playerStates.put(state.getKey(), snapshotData.getDataForSnapshot(state.getValue()));
+        snapshot._seatsInPlay = snapshotData.getDataForSnapshot(_seatsInPlay);
         snapshot._currentPhase = _currentPhase;
-        snapshot._darkSideTurnNumber = _darkSideTurnNumber;
-        snapshot._lightSideTurnNumber = _lightSideTurnNumber;
-        snapshot._darkSideTotalForceGeneration = _darkSideTotalForceGeneration;
-        snapshot._lightSideTotalForceGeneration = _lightSideTotalForceGeneration;
-        snapshot._darkSideLifeForceDepleted = _darkSideLifeForceDepleted;
-        snapshot._lightSideLifeForceDepleted = _lightSideLifeForceDepleted;
         snapshot._playerDecisions.putAll(_playerDecisions);
         snapshot._attackState = snapshotData.getDataForSnapshot(_attackState);
         snapshot._battleState = snapshotData.getDataForSnapshot(_battleState);
@@ -461,25 +517,7 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._apprenticeTitles.addAll(_apprenticeTitles);
         snapshot._apprenticePersonas.addAll(_apprenticePersonas);
         snapshot._lastMessages.addAll(_lastMessages);
-        snapshot._darkSidePlayerDeployedDeathStarLocation = _darkSidePlayerDeployedDeathStarLocation;
-        snapshot._lightSidePlayerDeployedDeathStarLocation = _lightSidePlayerDeployedDeathStarLocation;
-        snapshot._darkSidePlayerDeployedAhchToDagobahLocation = _darkSidePlayerDeployedAhchToDagobahLocation;
-        snapshot._lightSidePlayerDeployedAhchToDagobahLocation = _lightSidePlayerDeployedAhchToDagobahLocation;
-        snapshot._darkSidePlayerPlayedCriticalMission = _darkSidePlayerPlayedCriticalMission;
-        snapshot._lightSidePlayerPlayedCriticalMission = _lightSidePlayerPlayedCriticalMission;
-        snapshot._darkSideObjective = snapshotData.getDataForSnapshot(_darkSideObjective);
-        snapshot._lightSideObjective = snapshotData.getDataForSnapshot(_lightSideObjective);
-        snapshot._darkSideStartingInterrupt = snapshotData.getDataForSnapshot(_darkSideStartingInterrupt);
-        snapshot._lightSideStartingInterrupt = snapshotData.getDataForSnapshot(_lightSideStartingInterrupt);
         snapshot._playersWhoPlayedStartingEpicEvent.addAll(_playersWhoPlayedStartingEpicEvent);
-        for (PhysicalCard card : _darkSideRevealedAfterStartingEffect) {
-            snapshot._darkSideRevealedAfterStartingEffect.add(snapshotData.getDataForSnapshot(card));
-        }
-        for (PhysicalCard card : _lightSideRevealedAfterStartingEffect) {
-            snapshot._lightSideRevealedAfterStartingEffect.add(snapshotData.getDataForSnapshot(card));
-        }
-        snapshot._darkSideRep = snapshotData.getDataForSnapshot(_darkSideRep);
-        snapshot._lightSideRep = snapshotData.getDataForSnapshot(_lightSideRep);
         snapshot._renegadePlanet = _renegadePlanet;
         snapshot._subjugatedPlanet = _subjugatedPlanet;
         snapshot._nextCardId = _nextCardId;
@@ -487,6 +525,16 @@ public class GameState implements Snapshotable<GameState> {
 
     public GameState(SwccgGame game) {
         _game = game;
+    }
+
+    /** The story this game belongs to, or null. */
+    public com.gempukku.swccgo.logic.story.StoryState getStory() {
+        return _story;
+    }
+
+    /** Makes this a story campaign's game. Call before the game starts. */
+    public void setStory(com.gempukku.swccgo.logic.story.StoryScenario scenario) {
+        _story = new com.gempukku.swccgo.logic.story.StoryState(scenario);
     }
 
     /**
@@ -512,7 +560,7 @@ public class GameState implements Snapshotable<GameState> {
         _lightSidePlayer = lightSidePlayer;
 
         for (GameStateListener listener : getAllGameStateListeners()) {
-            listener.setPlayerOrder(Arrays.asList(_darkSidePlayer, _lightSidePlayer));
+            tellSeats(listener);
         }
 
         for (Map.Entry<String, List<String>> stringListEntry : cards.entrySet()) {
@@ -624,6 +672,10 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard card : stack) {
                 for (GameStateListener listener : getAllGameStateListeners()) {
                     listener.cardMoved(card, this);
+                    // Each card at the site is drawn by its own location index, so it has to be told as well
+                    for (PhysicalCard cardAtSite : getCardsAtLocation(card)) {
+                        listener.cardMoved(cardAtSite, this);
+                    }
                 }
             }
         }
@@ -764,10 +816,10 @@ public class GameState implements Snapshotable<GameState> {
      */
     public PhysicalCard createPhysicalCard(String playerId, SwccgCardBlueprintLibrary library, String blueprintId) {
         SwccgCardBlueprint cardFront = library.getSwccgoCardBlueprint(blueprintId);
-        String backBlueprintId = playerId.equals(_darkSidePlayer) ? "-1_2" : "-1_1";
+        String backBlueprintId = getSide(playerId) == Side.DARK ? "-1_2" : "-1_1";
         SwccgCardBlueprint cardBack = null;
         if (cardFront.isFrontOfDoubleSidedCard()) {
-            backBlueprintId = library.stripBlueprintModifiers(blueprintId) + "_BACK" + (library.isFoil(blueprintId) ? "*" : "") + (library.isAlternateImage(blueprintId) ? "^" : "");
+            backBlueprintId = library.stripBlueprintModifiers(blueprintId) + "_BACK" + BlueprintModifiers.of(blueprintId);
             cardBack = library.getSwccgoCardBlueprint(backBlueprintId);
         }
 
@@ -796,41 +848,379 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void setFirstPlayer(String playerId) {
+        if (_seatsInPlay != null) {
+            _currentPlayerId = _seatsInPlay.getPlayerOrder().getPlayerBefore(playerId);
+            return;
+        }
         _currentPlayerId = getOpponent(playerId);
         _playerOrder = new PlayerOrder(new ArrayList<String>(Arrays.asList(playerId, _currentPlayerId)));
     }
 
-    public String getPlayer(Side side) {
-        if (side==Side.DARK)
-            return _darkSidePlayer;
+    /**
+     * Makes this a game with more than two seats. Call before the game starts.
+     * @param plan who sits where
+     */
+    public void setSeatPlan(SeatPlan plan) {
+        _seatsInPlay = new SeatsInPlay(plan);
+    }
+
+    /** The seats of a game with more than two players, or null in a game for two players. */
+    public SeatsInPlay getSeatsInPlay() {
+        return _seatsInPlay;
+    }
+
+    /**
+     * With more than two players an opponent can convert Tatooine: Bluffs with their own. Then the 'bluff cards' of those who
+     * may not bluff there any more go to their Used Piles: nobody could reveal them, and they would do nothing.
+     */
+    private void returnOpponentsBluffCards(PhysicalCard location, List<PhysicalCard> stackedCards) {
+        if (_seatsInPlay == null)
+            return;
+        List<PhysicalCard> returned = new ArrayList<PhysicalCard>();
+        for (PhysicalCard card : stackedCards)
+            if (card.isBluffCard() && areOpponents(location.getOwner(), card.getOwner()))
+                returned.add(card);
+        if (returned.isEmpty())
+            return;
+        removeCardsFromZone(returned);
+        for (PhysicalCard card : returned)
+            addCardToTopOfZone(card, Zone.USED_PILE, card.getOwner());
+        sendMessage("The 'bluff cards' of " + returned.get(0).getOwner() + "'s side go to Used Pile");
+    }
+
+    /** A player who is out leaves: all their cards that are not on table go to their Lost Pile. Locations stay on table. */
+    public void playerLeavesTable(String playerId) {
+        List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
+        for (PhysicalCard card : _inPlay) {
+            if (playerId.equals(card.getOwner()) && card.getBlueprint().getCardCategory() != CardCategory.LOCATION)
+                cards.add(card);
+        }
+        for (Map<String, List<PhysicalCard>> pile : Arrays.asList(_stacked, _hands, _reserveDecks, _forcePiles, _frozenPiles, _usedPiles, _unresolvedDestinyDraws, _sabaccHands))
+            cards.addAll(pile.get(playerId));
+        // Locations stay on table, with what others stacked on them (race destinies on the player's Podrace Arena)
+        cards.removeIf(card -> card.getStackedOn() != null && !playerId.equals(card.getOwner()) && card.getStackedOn().getBlueprint().getCardCategory() == CardCategory.LOCATION);
+        // Race destinies of the player are stacked on somebody's Podrace Arena, 'bluff cards' on a teammate's Bluffs
+        for (List<PhysicalCard> stacked : _stacked.values())
+            for (PhysicalCard card : stacked)
+                if ((card.getRaceDestinyForPlayer() != null || card.isBluffCard()) && playerId.equals(card.getOwner()) && !cards.contains(card))
+                    cards.add(card);
+        // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
+        for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
+            for (PhysicalCard card : reserveDeck.getValue())
+                if (!playerId.equals(reserveDeck.getKey()) && playerId.equals(card.getOwner()))
+                    cards.add(card);
+        if (!cards.isEmpty()) {
+            removeCardsFromZone(cards);
+            // Cards of others that were stacked here go to their owners' Lost Piles
+            for (PhysicalCard card : cards)
+                addCardToTopOfZone(card, Zone.LOST_PILE, card.getOwner());
+        }
+        endPodraceOf(playerId);
+        _seatsInPlay.left(playerId);
+        _playerOrder = _seatsInPlay.getPlayerOrder();
+        // Lasting effects against the player who left go; what is left is built for the opponents who are still here
+        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
+            if (card.isAffectingGame())
+                reapplyAffectingForCard(_game, card);
+        }
+        // Undercover spies and unattended captives of others lie on a player's side of a location
+        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
+            if (playerId.equals(card.getZoneOwner()) && !playerId.equals(card.getOwner())) {
+                List<String> opponents = getOpponents(card.getOwner());
+                card.setZoneOwner(opponents.isEmpty() ? card.getOwner() : opponents.get(0));
+                for (GameStateListener listener : getAllGameStateListeners())
+                    listener.cardMoved(card, this);
+            }
+        }
+        sendMessage(playerId + " leaves the table");
+    }
+
+    private void tellSeats(GameStateListener listener) {
+        if (_seatsInPlay != null)
+            listener.setSeats(_seatsInPlay.getPlan(), _seatsInPlay.getTableRules());
         else
-            return _lightSidePlayer;
+            listener.setPlayerOrder(getSeatedPlayers());
+    }
+
+    private PlayerState playerState(String playerId) {
+        return _playerStates.computeIfAbsent(playerId, player -> new PlayerState());
+    }
+
+    /**
+     * Everyone who sat down, also players who are out by now: Dark, Light in a game for two players, otherwise in turn
+     * order. Empty before the game starts.
+     */
+    public List<String> getSeatedPlayers() {
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getPlan().getPlayers();
+        return _darkSidePlayer == null ? Collections.<String>emptyList() : Arrays.asList(_darkSidePlayer, _lightSidePlayer);
+    }
+
+    /** The player whose turn comes after this player's. */
+    public String getNextPlayer(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.getPlayerOrder().getPlayerAfter(playerId) : getOpponent(playerId);
+    }
+
+    /** Every player still in the game in turn order, starting with this one. */
+    public List<String> getPlayersFrom(String playerId) {
+        return _playerOrder.getPlayOrder(playerId, false).getPlayers();
+    }
+
+    /** Everyone still in the game with this side; with two players the one in that seat. */
+    public List<String> getPlayersOnSide(Side side) {
+        if (_seatsInPlay == null)
+            return Collections.singletonList(getPlayer(side));
+        List<String> players = _seatsInPlay.getPlayersIn();
+        players.removeIf(player -> getSide(player) != side);
+        return players;
+    }
+
+    /** "Dark Side cards in hand": the cards in the hands of every player of that side. */
+    public int getCardsInHandsOfSide(Side side) {
+        int cards = 0;
+        for (String player : getPlayersOnSide(side))
+            cards += getHand(player).size();
+        return cards;
+    }
+
+    /**
+     * Who pays when a card says "Dark Side loses" or "Light Side loses" because a location is blown away: the location's
+     * owner when that is their side, else the player of that side who is involved.
+     */
+    public String getPlayerWhoLoses(Side side, PhysicalCard blownAway) {
+        if (_sameSideGame)
+            return getPlayerCalled(side, blownAway);
+        return _seatsInPlay != null && getPlayersOnSide(side).contains(blownAway.getOwner()) ? blownAway.getOwner() : getPlayer(side);
+    }
+
+    /**
+     * A location's text is for every player on that side of it. What it does no matter whose text it is happens once: for
+     * the first of them.
+     */
+    public boolean isFirstOnTheirSide(String playerId) {
+        return _seatsInPlay == null || getPlayersOnSide(getSide(playerId)).indexOf(playerId) == 0;
+    }
+
+    /** The Podrace ends without a winner when the owner of its Boonta Eve Podrace leaves: the card that would finish it is gone. */
+    private void endPodraceOf(String playerId) {
+        if (_podraceInitiatedByCard == null || !playerId.equals(_podraceInitiatedByCard.getOwner()))
+            return;
+        List<PhysicalCard> raceDestinies = new ArrayList<PhysicalCard>();
+        for (List<PhysicalCard> stacked : _stacked.values())
+            for (PhysicalCard card : stacked)
+                if (card.getRaceDestinyForPlayer() != null)
+                    raceDestinies.add(card);
+        if (!raceDestinies.isEmpty()) {
+            removeCardsFromZone(raceDestinies);
+            for (PhysicalCard card : raceDestinies)
+                addCardToTopOfZone(card, Zone.USED_PILE, card.getOwner());
+        }
+        setPodraceFinished();
+        sendMessage("The Podrace ends without a winner");
+    }
+
+    /** With more than two players: whether this player lost and the others go on. */
+    public boolean isOut(String playerId) {
+        return _seatsInPlay != null && !_seatsInPlay.isIn(playerId);
+    }
+
+    /** Everyone else in the game, partners too, in turn order: with this player, "each player". */
+    public List<String> getOtherPlayers(String playerId) {
+        List<String> others = getPlayersFrom(playerId);
+        others.remove(playerId);
+        return others;
+    }
+
+    /** Every opponent still in the game, the next in turn order first. */
+    public List<String> getOpponents(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.getOpponents(playerId) : Collections.singletonList(getOpponent(playerId));
+    }
+
+    /** Whether the two players are opponents, whoever they are facing now. */
+    public boolean areOpponents(String playerId, String otherPlayerId) {
+        return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
+    }
+
+    /**
+     * Whether a card is an opponent's card for this player. In a free-for-all two opponents can fight on one side of a
+     * battle: what the ally has in the battle is no opponent's card then.
+     */
+    public boolean isOpponentsCard(String playerId, PhysicalCard card) {
+        return areOpponents(playerId, card.getOwner())
+                && !(areAlliesInBattle(playerId, card.getOwner()) && _battleState.isCardParticipatingInBattle(card));
+    }
+
+    public boolean areAlliesInBattle(String playerId, String otherPlayerId) {
+        return _battleState != null && _battleState.getSides() != null && playerId != null && _battleState.getSides().areAllies(playerId, otherPlayerId);
+    }
+
+    /** With more than two players: whether there is a battle and this player is not in it. */
+    public boolean isBystanderOfBattle(String playerId) {
+        return _battleState != null && _battleState.getSides() != null && !_battleState.getSides().isIn(playerId);
+    }
+
+    /** Whether it is the turn of an opponent of this player. */
+    public boolean isOpponentsTurn(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.isOpponentsTurn(this, playerId) : areOpponents(playerId, _currentPlayerId);
+    }
+
+    /** What a card calls "opponent's turn": only one player's when the card is about one ({@link OpponentChoice#getOpponentMeant}). */
+    public boolean isOpponentsTurn(PhysicalCard card) {
+        String meant = OpponentChoice.getOpponentMeant(this, card);
+        return meant != null ? meant.equals(_currentPlayerId) : isOpponentsTurn(card.getOwner());
+    }
+
+    /** Whether these are two players of one team. */
+    public boolean arePartners(String playerId, String otherPlayerId) {
+        return !playerId.equals(otherPlayerId) && !areOpponents(playerId, otherPlayerId);
+    }
+
+    /**
+     * Which side of a location a player uses: the side of their deck. At Tatooine: Bluffs with more than two players only
+     * who played it, with their teammates, uses the Dark side, and everybody else the Light side.
+     */
+    public Side getSideOfLocation(String playerId, PhysicalCard location) {
+        if (_seatsInPlay == null || !location.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, location))
+            return getSide(playerId);
+        return areOpponents(location.getOwner(), playerId) ? Side.LIGHT : Side.DARK;
+    }
+
+    public String getPlayer(Side side) {
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getPlayer(this, side);
+        return side == Side.DARK ? _darkSidePlayer : _lightSidePlayer;
+    }
+
+    /**
+     * Who a card means by "Dark Side" or "Light Side" when it names a player. In a same-side game the side printed on the
+     * card is its own player and the other side is the opponent, whatever their seats; otherwise the player of that side.
+     */
+    public String getPlayerCalled(Side side, PhysicalCard card) {
+        if (!_sameSideGame)
+            return getPlayer(side);
+        return card.getBlueprint().getSide() == side ? card.getOwner() : getOpponent(card.getOwner());
+    }
+
+    /** Everyone a card means by "Dark Side" or "Light Side": see {@link #getPlayerCalled} and {@link #getPlayersOnSide}. */
+    public List<String> getPlayersCalled(Side side, PhysicalCard card) {
+        return _sameSideGame ? Collections.singletonList(getPlayerCalled(side, card)) : getPlayersOnSide(side);
+    }
+
+    /** The Light Side players a Dark Side player is up against; in a same-side game the player's opponent. */
+    public List<String> getLightPlayersAgainst(String playerId) {
+        return _sameSideGame ? Collections.singletonList(getOpponent(playerId)) : getPlayersOnSide(Side.LIGHT);
+    }
+
+    /**
+     * The player who attacks in an Attack Run or in an attempt to 'blow away' Death Star II: the Light Side player, or in
+     * a same-side game whoever performs it.
+     */
+    public String getAttackingPlayer(String performingPlayerId) {
+        return _sameSideGame ? performingPlayerId : getLightPlayer();
+    }
+
+    /** The player who defends against {@link #getAttackingPlayer}. */
+    public String getDefendingPlayer(String performingPlayerId) {
+        return _sameSideGame ? getOpponent(performingPlayerId) : getDarkPlayer();
+    }
+
+    /**
+     * Whether the player attacks in the Attack Run, or would when it is made now: the Light Side player. In a same-side
+     * game that is the player of the Attack Run, which can only be made in that player's own turn.
+     */
+    public boolean isAttackingInAttackRun(String playerId) {
+        if (!_sameSideGame)
+            return getSide(playerId) == Side.LIGHT;
+        return playerId.equals(isDuringAttackRun() && _epicEventState.getEpicEvent() != null ? _epicEventState.getEpicEvent().getOwner() : _currentPlayerId);
+    }
+
+    /** The side of the player's deck. {@link #getSide} is the seat, which differs for one player of a same-side game. */
+    public Side getDeckSide(String playerId) {
+        return _sameSideGame ? _game.getSameSideDeckSide() : getSide(playerId);
+    }
+
+    /**
+     * Whether the card is one that can be captured: a card of the Light Side player. In a game of two Dark decks that is
+     * a card of the opponent of whoever captures it.
+     * @param capturer the card that captures, or null
+     */
+    public boolean isCapturableBy(PhysicalCard card, PhysicalCard capturer) {
+        if (!_sameSideGame)
+            return getSide(card.getOwner()) == Side.LIGHT;
+        return getDeckSide(card.getOwner()) == Side.DARK && (capturer == null || areOpponents(capturer.getOwner(), card.getOwner()));
+    }
+
+    /** The player who captures the card: the Dark Side player, or in a same-side game the opponent of its owner. */
+    public String getCapturingPlayer(PhysicalCard captive) {
+        return _sameSideGame ? getOpponent(captive.getOwner()) : getDarkPlayer();
+    }
+
+    /**
+     * The captives that count as cards of this player on table when uniqueness is checked: every captive for the Light
+     * Side player, the player's own in a same-side game.
+     */
+    public Filter getCaptivesCountedForUniqueness(String playerId) {
+        if (_sameSideGame)
+            return Filters.and(Filters.captive, Filters.owner(playerId));
+        return getSide(playerId) == Side.LIGHT ? Filters.captive : Filters.none;
     }
 
     public String getLightPlayer() {
-        return _lightSidePlayer;
+        return getPlayer(Side.LIGHT);
     }
 
     public String getDarkPlayer() {
-        return _darkSidePlayer;
+        return getPlayer(Side.DARK);
     }
 
+    /**
+     * The opponent of a player. In a game with more than two players: the one the player is facing now
+     * (docs/multiplayer.md); {@link #getOpponents} lists them all.
+     */
     public String getOpponent(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _lightSidePlayer;
-        else
-            return _darkSidePlayer;
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getOpponent(this, playerId);
+        return playerId.equals(_darkSidePlayer) ? _lightSidePlayer : _darkSidePlayer;
     }
 
+    /** Who gets a card that changes sides: the opponent who makes it change, else the one its owner is facing. */
+    public String getNewOwner(String oldOwner, String performingPlayer) {
+        return _seatsInPlay != null && areOpponents(oldOwner, performingPlayer) ? performingPlayer : getOpponent(oldOwner);
+    }
+
+    /** The opponent this action of the player is about: the card's player, when that is an opponent. */
+    public String getOpponentWithCard(String playerId, PhysicalCard card) {
+        return _seatsInPlay != null && areOpponents(playerId, card.getOwner()) ? card.getOwner() : getOpponent(playerId);
+    }
+
+    /** Who responds first to something this player did: the other side of it, else the next opponent in turn order. */
+    public String getFirstToRespond(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.getFirstToRespond(this, playerId) : getOpponent(playerId);
+    }
+
+    /**
+     * In which order the players may respond to something. In a battle with sides (docs/multiplayer-battles.md): the other
+     * side first, then the player's own side, then the rest of the table.
+     * @param playerId who did it; null when nobody did, then the player whose turn it is comes first
+     * @param playerFirst a card gives the player who did it the first response
+     */
+    public PlayOrder getResponseOrder(String playerId, boolean playerFirst) {
+        BattleSides sides = _battleState == null || playerId == null ? null : _battleState.getSides();
+        if (sides != null && sides.isIn(playerId))
+            return new PlayOrder(SideTurns.responseOrder(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(), playerId, playerFirst,
+                    _playerOrder.getAllPlayers()), true);
+        return _playerOrder.getPlayOrder(playerId == null ? _currentPlayerId : playerFirst ? playerId : getFirstToRespond(playerId), true);
+    }
+
+    /** The player's side: the seat's in a game for two players, the player's own deck's in a bigger game. */
     public Side getSide(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return Side.DARK;
-        else
-            return Side.LIGHT;
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getSide(playerId);
+        return playerId != null && playerId.equals(_darkSidePlayer) ? Side.DARK : Side.LIGHT;
     }
 
     private String getPhaseString() {
-        int turnNumber = _currentPlayerId.equals(_darkSidePlayer) ? _darkSideTurnNumber : _lightSideTurnNumber;
+        int turnNumber = playerState(_currentPlayerId).turnNumber;
         if (turnNumber > 0)
             return _currentPhase.getHumanReadable() + " (turn #" + turnNumber + ")";
         else
@@ -840,7 +1230,7 @@ public class GameState implements Snapshotable<GameState> {
     public void sendStateToPlayer(String playerId, GameStateListener listener, GameStats gameStats, boolean restoreSnapshot) {
         if (_playerOrder != null) {
 
-            listener.setPlayerOrder(Arrays.asList(_darkSidePlayer, _lightSidePlayer));
+            tellSeats(listener);
             if (_currentPlayerId != null)
                 listener.setCurrentPlayerId(_currentPlayerId);
             if (_currentPhase != null)
@@ -906,9 +1296,8 @@ public class GameState implements Snapshotable<GameState> {
             }
 
             // Send attack in progress
-            if (_attackState != null) {
-                // TODO:
-            }
+            if (_attackState != null && _attackState.isAttackStarted())
+                sendAttack(listener);
 
             // Send battle in progress
             if (_battleState != null) {
@@ -955,7 +1344,39 @@ public class GameState implements Snapshotable<GameState> {
             listener.decisionRequired(playerId, awaitingDecision);
     }
 
+    /** "Dark side" and "Light side" tell the two players apart only when there are two, one of each side. */
+    public boolean isNamedByPlayer() {
+        return _seatsInPlay != null || _sameSideGame;
+    }
+
+    /** How the game log names this player in a fight: by the side, or by name where the side does not tell who it is. */
+    public String getSideOrPlayer(String playerId) {
+        return isNamedByPlayer() ? playerId : getSide(playerId) == Side.DARK ? "Dark side" : "Light side";
+    }
+
+    private static final Pattern SIDE = Pattern.compile("^(Each )?(?:Dark|Light|dark|light) [Ss]ide|(?<=against |not modify |not cancel )\\s*(?:dark|light) side");
+    // After these the text goes on with what the player does; anything else belongs to the player
+    private static final Pattern NOT_OWNED = Pattern.compile("^(?:'s| (?:may|must|ignores|initiates|requires|loses|draws|retrieves)\\b|:| ?[+=-]).*", Pattern.DOTALL);
+
+    /**
+     * What the card details say about a lasting effect on one player ("Dark side total power +2"), with the player's name
+     * where the side does not tell who it is: "Bill's total power +2", "Bill: Add 1 battle destiny".
+     */
+    public String nameSide(String playerId, String text) {
+        if (text == null || playerId == null || !isNamedByPlayer())
+            return text;
+        Matcher side = SIDE.matcher(text);
+        if (!side.find())
+            return text;
+        String before = text.substring(0, side.start()), after = text.substring(side.end());
+        if (side.group(1) != null)
+            return "For " + playerId + ": each" + after;
+        return before + (before.isEmpty() || before.endsWith(" ") ? "" : " ") + playerId + (NOT_OWNED.matcher(after).matches() ? "" : "'s") + after;
+    }
+
     public void sendMessage(String message) {
+        if (_seatsInPlay != null)
+            message = _seatsInPlay.nameOpponent(this, message);
         _lastMessages.add(message);
         if (_lastMessages.size() > LAST_MESSAGE_STORED_COUNT)
             _lastMessages.removeFirst();
@@ -966,6 +1387,11 @@ public class GameState implements Snapshotable<GameState> {
     public void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
         for (GameStateListener listener : getAllGameStateListeners())
             listener.achievementEarned(playerId, achievementId, achievementName, points, metal);
+    }
+
+    public void achievementEarned(String playerId, String achievementId, String achievementName, String description, int points, String metal) {
+        for (GameStateListener listener : getAllGameStateListeners())
+            listener.achievementEarned(playerId, achievementId, achievementName, description, points, metal);
     }
 
     public java.util.List<String> getLastMessages() {
@@ -1275,6 +1701,12 @@ public class GameState implements Snapshotable<GameState> {
         card.setTargetedCard(TargetId.DEPLOY_TARGET, moveTo.getTargetGroupId(TargetId.DEPLOY_TARGET), moveTo, Filters.sameCardId(moveTo));
         card.setZone(Zone.ATTACHED);
         card.setZoneOwner(moveTo.getZoneOwner());
+
+        // The modifiers of a device or weapon may refer to its bearer (and owner), so build them again for the new one
+        if (card.isAffectingGame()
+                && (card.getBlueprint().getCardCategory() == CardCategory.DEVICE || card.getBlueprint().getCardCategory() == CardCategory.WEAPON)) {
+            reapplyAffectingForCard(getGame(), card);
+        }
 
         for (GameStateListener listener : getAllGameStateListeners())
             listener.cardMoved(card, this);
@@ -1602,6 +2034,7 @@ public class GameState implements Snapshotable<GameState> {
         _game.getModifiersEnvironment().removeEndOfPodrace();
         _podraceInitiatedByCard = null;
         _podraceFinishing = false;
+        _podraceLoserKnown = false;
     }
 
     /**
@@ -1610,6 +2043,7 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceWinner(String winner) {
         _podraceWinner = winner;
+        _podraceWinners.add(winner);
     }
 
     /**
@@ -1626,6 +2060,8 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceLoser(String loser) {
         _podraceLoser = loser;
+        _podraceLoserKnown = true;
+        _podraceLosers.add(loser);
     }
 
     /**
@@ -1634,6 +2070,37 @@ public class GameState implements Snapshotable<GameState> {
      */
     public String getPodraceLoser() {
         return _podraceLoser;
+    }
+
+    /** The card that started the Podrace that is going on, or null. */
+    public PhysicalCard getPodraceInitiatedByCard() {
+        return _podraceInitiatedByCard;
+    }
+
+    public boolean isPodraceLoserKnown() {
+        return _podraceLoserKnown;
+    }
+
+    /**
+     * With more than two players: in whose control phase everybody draws race destiny: the owner of the card ("your", Dark)
+     * or the next opponent after them ("opponent's", Light). Null without a Podrace.
+     */
+    public String getPodraceControlOf() {
+        if (_podraceInitiatedByCard == null)
+            return null;
+        String owner = _podraceInitiatedByCard.getOwner();
+        List<String> opponents = getOpponents(owner);
+        return _podraceInitiatedByCard.getBlueprint().getSide() == Side.DARK || opponents.isEmpty() ? owner : opponents.get(0);
+    }
+
+    /** Whether this player won a Podrace; in a game for two the last one that was finished. */
+    public boolean hasWonPodrace(String playerId) {
+        return _seatsInPlay == null ? playerId.equals(_podraceWinner) : _podraceWinners.contains(playerId);
+    }
+
+    /** Whether this player lost a Podrace. With more than two players not everybody who did not win has lost. */
+    public boolean hasLostPodrace(String playerId) {
+        return _seatsInPlay == null ? _podraceWinner != null && !playerId.equals(_podraceWinner) : _podraceLosers.contains(playerId);
     }
 
     /**
@@ -1735,9 +2202,7 @@ public class GameState implements Snapshotable<GameState> {
                 List<PhysicalCard> convertedLocations = _locationsLayout.getConvertedLocationsOfTopLocation(card);
                 Integer locationZoneIndexToRemove = card.getLocationZoneIndex();
                 _locationsLayout.removeLocationFromLayout(_game, _game.getModifiersQuerying(), card, false);
-                // After removing the top location, promote the location that is now top of the stack
-                // (was previously converted underneath). Without this, the stack keeps a void top while
-                // the converted site remains in CONVERTED_LOCATIONS (illegal Objective undo path).
+                // The location that was converted by the removed location (if any) is the top location again
                 if (!convertedLocations.isEmpty()) {
                     PhysicalCard newTopLocation = convertedLocations.get(0);
                     if (!cardsToRemove.contains(newTopLocation)) {
@@ -1843,8 +2308,8 @@ public class GameState implements Snapshotable<GameState> {
         toCard.setIonization(fromCard.getIonization());
         toCard.setLeavingTable(fromCard.isLeavingTable());
         toCard.setGameTextCanceled(fromCard.isGameTextCanceled());
-        toCard.setLocationGameTextCanceledForPlayer(fromCard.isLocationGameTextCanceledForPlayer(_darkSidePlayer), _darkSidePlayer);
-        toCard.setLocationGameTextCanceledForPlayer(fromCard.isLocationGameTextCanceledForPlayer(_lightSidePlayer), _lightSidePlayer);
+        for (String player : getSeatedPlayers())
+            toCard.setLocationGameTextCanceledForPlayer(fromCard.isLocationGameTextCanceledForPlayer(player), player);
         toCard.setSuspended(fromCard.isSuspended());
         toCard.setBinaryOff(fromCard.isBinaryOff());
         toCard.setMouthClosed(fromCard.isMouthClosed());
@@ -1889,8 +2354,8 @@ public class GameState implements Snapshotable<GameState> {
         card.resetIonization();
         card.setLeavingTable(false);
         card.setGameTextCanceled(false);
-        card.setLocationGameTextCanceledForPlayer(false, _darkSidePlayer);
-        card.setLocationGameTextCanceledForPlayer(false, _lightSidePlayer);
+        for (String player : getSeatedPlayers())
+            card.setLocationGameTextCanceledForPlayer(false, player);
         card.setSuspended(false);
         card.setBinaryOff(false);
         card.setMouthClosed(false);
@@ -1972,18 +2437,9 @@ public class GameState implements Snapshotable<GameState> {
 
 
     public void turnOverLostPile(String playerId, boolean upsideDown) {
-        if (playerId.equals(_darkSidePlayer)) {
-            if (_darkSideLostPileTurnedOver == upsideDown)
-                return;
-            else
-                _darkSideLostPileTurnedOver = upsideDown;
-        }
-        else {
-            if (_lightSideLostPileTurnedOver == upsideDown)
-                return;
-            else
-                _lightSideLostPileTurnedOver = upsideDown;
-        }
+        if (playerState(playerId).lostPileTurnedOver == upsideDown)
+            return;
+        playerState(playerId).lostPileTurnedOver = upsideDown;
 
         List<PhysicalCard> lostPile = _lostPiles.get(playerId);
         if (!lostPile.isEmpty()) {
@@ -2005,10 +2461,7 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public boolean isLostPileTurnedOver(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideLostPileTurnedOver;
-        else
-            return _lightSideLostPileTurnedOver;
+        return playerState(playerId).lostPileTurnedOver;
     }
 
     public void turnOverUsedPiles(boolean faceUp) {
@@ -2016,8 +2469,8 @@ public class GameState implements Snapshotable<GameState> {
             return;
 
         _usedPilesTurnedOver = faceUp;
-        turnOverUsedPile(_darkSidePlayer);
-        turnOverUsedPile(_lightSidePlayer);
+        for (String player : getSeatedPlayers())
+            turnOverUsedPile(player);
     }
 
     private void turnOverUsedPile(String playerId) {
@@ -2042,28 +2495,17 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public boolean isTopCardOfReserveDeckRevealed(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideTopOfReserveDeckTurnedOver;
-        else
-            return _lightSideTopOfReserveDeckTurnedOver;
+        return playerState(playerId).topOfReserveDeckTurnedOver;
     }
 
     public void turnOverTopCardOfReserveDeck(String playerId, boolean faceUp) {
-        if (playerId.equals(_darkSidePlayer)) {
-            if (_darkSideTopOfReserveDeckTurnedOver == faceUp)
-                return;
-            else
-                _darkSideTopOfReserveDeckTurnedOver = faceUp;
-        }
-        else {
-            if (_lightSideTopOfReserveDeckTurnedOver == faceUp)
-                return;
-            else
-                _lightSideTopOfReserveDeckTurnedOver = faceUp;
-        }
+        if (playerState(playerId).topOfReserveDeckTurnedOver == faceUp)
+            return;
+        playerState(playerId).topOfReserveDeckTurnedOver = faceUp;
 
         _tableChangedSinceStatsSent = true;
-        PhysicalCard card = _reserveDecks.get(playerId).get(0);
+        List<PhysicalCard> reserveDeck = _reserveDecks.get(playerId);
+        PhysicalCard card = reserveDeck.isEmpty() ? null : reserveDeck.get(0);
         if (card != null) {
             for (GameStateListener listener : getAllGameStateListeners())
                 listener.cardTurnedOver(card, this);
@@ -2227,7 +2669,17 @@ public class GameState implements Snapshotable<GameState> {
         if (group == null) {
             return null;
         }
-        return group.getRightSiteOfBetweenCard(card);
+        PhysicalCard right = group.getRightSiteOfBetweenCard(card);
+        PhysicalCard left = group.getLeftSiteOfBetweenCard(card);
+        if (right == null && left != null) {
+            // The card sits between two location groups
+            List<PhysicalCard> locations = getLocationsInOrder();
+            int index = locations.indexOf(left);
+            if (index + 1 < locations.size()) {
+                return locations.get(index + 1);
+            }
+        }
+        return right;
     }
 
     /**
@@ -2268,16 +2720,41 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void addBetweenSiteCardToTable(PhysicalCard card, PhysicalCard site1, PhysicalCard site2) {
         LocationGroup group = _locationsLayout.findGroupContaining(site1);
-        if (group == null || _locationsLayout.findGroupContaining(site2) != group) {
-            throw new UnsupportedOperationException(GameUtils.getFullName(card) + " needs two sites in the same location group");
-        }
         PhysicalCard left = leftSite(site1, site2);
         PhysicalCard right = (left.getCardId() == site1.getCardId()) ? site2 : site1;
-        if (!group.addBetweenSiteCard(left, right, card)) {
+        if (group != null && _locationsLayout.findGroupContaining(site2) != group) {
+            // Adjacent sites of two location groups, such as an interior Death Star site and Docking Bay 327
+            List<PhysicalCard> locations = getLocationsInOrder();
+            if (locations.indexOf(right) != locations.indexOf(left) + 1) {
+                throw new UnsupportedOperationException(GameUtils.getFullName(card) + " sites are not adjacent");
+            }
+            _locationsLayout.findGroupContaining(left).addCardAfterLastSite(card);
+        }
+        else if (group == null || !group.addBetweenSiteCard(left, right, card)) {
             throw new UnsupportedOperationException(GameUtils.getFullName(card) + " sites are not adjacent");
         }
         _locationsLayout.refreshLocationIndexes();
         addCardToZone(card, Zone.BETWEEN_SITES, card.getOwner());
+    }
+
+    /**
+     * Moves a between-sites card already on table to between two other adjacent sites. Not a leave/move/deploy event.
+     */
+    public void relocateBetweenSiteCard(PhysicalCard card, PhysicalCard site1, PhysicalCard site2) {
+        PhysicalCard left = leftSite(site1, site2);
+        PhysicalCard right = (left.getCardId() == site1.getCardId()) ? site2 : site1;
+        _locationsLayout.removeBetweenSiteCard(card);
+        LocationGroup group = _locationsLayout.findGroupContaining(left);
+        if (!group.addBetweenSiteCard(left, right, card)) {
+            group.addCardAfterLastSite(card);
+        }
+        _locationsLayout.refreshLocationIndexes();
+        _tableChangedSinceStatsSent = true;
+        for (PhysicalCard shown : getVisualRowCardsInOrder()) {
+            for (GameStateListener listener : getAllGameStateListeners()) {
+                listener.cardMoved(shown, this);
+            }
+        }
     }
 
     /**
@@ -2371,6 +2848,7 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard stackedCard : stackedCardList) {
                 stackedCard.stackOn(card, stackedCard.isStackedAsInactive(), stackedCard.isStackedAsViaJediTest5());
             }
+            returnOpponentsBluffCards(card, stackedCardList);
 
             // Update cards at location to the converted location
             for (PhysicalCard cardAtLocation : atLocationCardList) {
@@ -2589,6 +3067,9 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     private void addCardToZone(PhysicalCard card, Zone zone, String zoneOwner, boolean skipNewCardId, boolean top, boolean skipListenerUpdateOnRemove, boolean skipListenerUpdateOnAdd, Integer indexOf) {
+        // Cards that come back later (race destinies, cards stacked on a location) have no pile or hand of an absent player to go to
+        if ((zone == Zone.HAND || zone == Zone.RESERVE_DECK || zone == Zone.FORCE_PILE || zone == Zone.USED_PILE) && isOut(zoneOwner) && !_seatsInPlay.isLeaving(zoneOwner))
+            zone = Zone.LOST_PILE;
         if (!zone.isInPlay() && !card.isInserted() && zone != Zone.VOID) {
             card.setWhileInPlayData(null);
             card.clearTargetedCards();
@@ -2739,16 +3220,20 @@ public class GameState implements Snapshotable<GameState> {
         return cardsToPlaceInLostPile;
     }
 
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+        return crossOverCharacterOnTable(character, getOpponent(character.getOwner()));
+    }
+
     /**
      * Crosses over a character on table.
      * @param character the character
+     * @param newOwner the player who has it from now on
      * @return cards to place in Lost Pile
      */
-    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character, String newOwner) {
         List<PhysicalCard> cardsToPlaceInLostPile = new ArrayList<PhysicalCard>();
 
         String oldOwner = character.getOwner();
-        String newOwner = getOpponent(oldOwner);
         character.setOwner(newOwner);
         character.setZoneOwner(newOwner);
         character.setCrossedOver(true);
@@ -2989,17 +3474,6 @@ public class GameState implements Snapshotable<GameState> {
                 treatCaptiveAsActive = true;
             }
 
-            // Besieged deploys on a captured starship. TO_BE_DEPLOYED_ON does not otherwise
-            // accept captured starships as deploy targets, even with INCLUDE_CAPTIVE.
-            if (physicalCard.isCapturedStarship()
-                    && source != null
-                    && source.getBlueprint() != null
-                    && Title.Besieged.equals(source.getBlueprint().getTitle())
-                    && targetFiltersMap != null
-                    && targetFiltersMap.get(TargetingReason.TO_BE_DEPLOYED_ON) != null) {
-                treatCaptiveAsActive = true;
-            }
-
             // Check if the card can be spotted as "active" and include it if it can be.
             if (isCardInPlayActive(physicalCard, includeExcludedFromBattle, includeUndercoverForThisCard, treatCaptiveAsActive,
                     includeConcealed, includeWeaponsAndDevicesForStealingForThisCard, includeMissing, false, includeSuspended, includeLocalTroubleNonParticipant)) {
@@ -3011,7 +3485,7 @@ public class GameState implements Snapshotable<GameState> {
         }
 
         // Frozen Assets on a Frozen Pile is Active like an Effect on table (it may be targeted, e.g. by Alter).
-        for (String playerId : new String[] {_darkSidePlayer, _lightSidePlayer}) {
+        for (String playerId : getSeatedPlayers()) {
             List<PhysicalCard> frozenPile = playerId != null ? _frozenPiles.get(playerId) : null;
             if (frozenPile != null) {
                 for (PhysicalCard frozenCard : new ArrayList<PhysicalCard>(frozenPile)) {
@@ -3081,23 +3555,15 @@ public class GameState implements Snapshotable<GameState> {
 
 
         //need to visit stacked cards for Communing
-        for (PhysicalCard physicalCard : _stacked.get(_darkSidePlayer)) {
-            if (physicalCard.getZone() == Zone.STACKED
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.INTERRUPT
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.EPIC_EVENT) {
-                if (physicalCardVisitor.visitPhysicalCard(physicalCard))
-                    return true;
-            }
-        }
-
-        for (PhysicalCard physicalCard : _stacked.get(_lightSidePlayer)) {
-            if (physicalCard.getZone() == Zone.STACKED
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.INTERRUPT
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
-                    && physicalCard.getBlueprint().getCardCategory() != CardCategory.EPIC_EVENT) {
-                if (physicalCardVisitor.visitPhysicalCard(physicalCard))
-                    return true;
+        for (String player : getSeatedPlayers()) {
+            for (PhysicalCard physicalCard : _stacked.get(player)) {
+                if (physicalCard.getZone() == Zone.STACKED
+                        && physicalCard.getBlueprint().getCardCategory() != CardCategory.INTERRUPT
+                        && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
+                        && physicalCard.getBlueprint().getCardCategory() != CardCategory.EPIC_EVENT) {
+                    if (physicalCardVisitor.visitPhysicalCard(physicalCard))
+                        return true;
+                }
             }
         }
 
@@ -3109,14 +3575,8 @@ public class GameState implements Snapshotable<GameState> {
         }
 
         // Frozen Assets is Active on Frozen Pile (not in _inPlay). Visit it so thaw / end-of-turn lose can fire.
-        if (_darkSidePlayer != null) {
-            for (PhysicalCard frozenCard : getFrozenPile(_darkSidePlayer)) {
-                if (isFrozenAssets(frozenCard) && physicalCardVisitor.visitPhysicalCard(frozenCard))
-                    return true;
-            }
-        }
-        if (_lightSidePlayer != null) {
-            for (PhysicalCard frozenCard : getFrozenPile(_lightSidePlayer)) {
+        for (String player : getSeatedPlayers()) {
+            for (PhysicalCard frozenCard : getFrozenPile(player)) {
                 if (isFrozenAssets(frozenCard) && physicalCardVisitor.visitPhysicalCard(frozenCard))
                     return true;
             }
@@ -3277,13 +3737,16 @@ public class GameState implements Snapshotable<GameState> {
      *
      * @param physicalCardVisitor the card visitor
      * @param playerId the player
+     * @param teammatesToo also a teammate's cards that offer something to "each player"
      * @return true if visitor did not need to visit all cards, otherwise false
      */
-    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId) {
+    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId, boolean teammatesToo) {
         // The player may use the "active" card in play if the player does not own the card and
         // the card is not a location.
         for (PhysicalCard physicalCard : _inPlay) {
-            if (!physicalCard.getOwner().equals(playerId) && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
+            boolean offered = areOpponents(playerId, physicalCard.getOwner())
+                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner());
+            if (offered && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
                     && physicalCard.getZone().isInPlay())
                 if (physicalCardVisitor.visitPhysicalCard(physicalCard))
                     return true;
@@ -3358,8 +3821,8 @@ public class GameState implements Snapshotable<GameState> {
 
     public List<PhysicalCard> getAllStackedCards() {
         List<PhysicalCard> stackedCards = new LinkedList<PhysicalCard>();
-        stackedCards.addAll(_stacked.get(_darkSidePlayer));
-        stackedCards.addAll(_stacked.get(_lightSidePlayer));
+        for (String player : getSeatedPlayers())
+            stackedCards.addAll(_stacked.get(player));
         return Collections.unmodifiableList(stackedCards);
     }
 
@@ -3369,8 +3832,8 @@ public class GameState implements Snapshotable<GameState> {
 
     public List<PhysicalCard> getAllOutOfPlayCards() {
         List<PhysicalCard> outOfPlayCards = new LinkedList<PhysicalCard>();
-        outOfPlayCards.addAll(_outOfPlayPiles.get(_darkSidePlayer));
-        outOfPlayCards.addAll(_outOfPlayPiles.get(_lightSidePlayer));
+        for (String player : getSeatedPlayers())
+            outOfPlayCards.addAll(_outOfPlayPiles.get(player));
         outOfPlayCards.addAll(_game.getModifiersQuerying().getCardsConsideredOutOfPlay(this));
         return Collections.unmodifiableList(outOfPlayCards);
     }
@@ -3489,6 +3952,26 @@ public class GameState implements Snapshotable<GameState> {
         return null;
     }
 
+    /**
+     * Gets the card a player chooses to lose Force from Force Pile. Frozen Force is lost only when no other Force
+     * remains in Force Pile, and is chosen by choosing Frozen Assets, which lies face up on top of it.
+     */
+    public PhysicalCard getForcePileCardToChooseForLoss(String playerId) {
+        PhysicalCard topOfForcePile = getTopOfForcePile(playerId);
+        if (topOfForcePile != null)
+            return topOfForcePile;
+        return getTopFrozenForce(playerId) != null ? getTopOfFrozenPile(playerId) : null;
+    }
+
+    /**
+     * Gets the Force actually lost for the card chosen (the topmost frozen Force if Frozen Assets was chosen).
+     */
+    public PhysicalCard getForceLostForChosenCard(PhysicalCard chosenCard) {
+        if (chosenCard.getZone() == Zone.TOP_OF_FROZEN_PILE && isFrozenAssets(chosenCard))
+            return getTopFrozenForce(chosenCard.getZoneOwner());
+        return chosenCard;
+    }
+
     public PhysicalCard getBottomOfCardPile(String playerId, Zone zone) {
         List<? extends PhysicalCard> cards = getCardPile(playerId, zone);
         if (cards==null || cards.isEmpty())
@@ -3605,45 +4088,40 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public int incrementAndGetCurrentTurnNumber() {
-        if (_currentPlayerId.equals(_darkSidePlayer))
-            return ++_darkSideTurnNumber;
-        else
-            return ++_lightSideTurnNumber;
+        return ++playerState(_currentPlayerId).turnNumber;
     }
 
     public int getPlayersLatestTurnNumber(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideTurnNumber;
-        else
-            return _lightSideTurnNumber;
+        return playerState(playerId).turnNumber;
     }
 
     public void setPlayersTotalForceGeneration(String playerId, float totalForceGeneration) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSideTotalForceGeneration = totalForceGeneration;
-        else
-            _lightSideTotalForceGeneration = totalForceGeneration;
+        playerState(playerId).totalForceGeneration = totalForceGeneration;
     }
 
     public float getPlayersTotalForceGeneration(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideTotalForceGeneration;
-        else
-            return _lightSideTotalForceGeneration;
+        return playerState(playerId).totalForceGeneration;
     }
 
     public void lifeForceDepleted(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSideLifeForceDepleted = true;
-        else
-            _lightSideLifeForceDepleted = true;
+        playerState(playerId).lifeForceDepleted = true;
+    }
+
+    /** Same as getPlayerLifeForce(playerId) > 0, but it does not count: after every step of the game this is asked of everybody. */
+    public boolean hasLifeForce(String playerId) {
+        if (playerState(playerId).lifeForceDepleted)
+            return false;
+        if (!_forcePiles.get(playerId).isEmpty() || !_usedPiles.get(playerId).isEmpty() || !_unresolvedDestinyDraws.get(playerId).isEmpty()
+                || !_sabaccHands.get(playerId).isEmpty())
+            return true;
+        for (PhysicalCard card : _reserveDecks.get(playerId))
+            if (!card.isInserted())
+                return true;
+        return getFrozenForceSize(playerId) > 0;
     }
 
     public int getPlayerLifeForce(String playerId) {
-        if (_darkSideLifeForceDepleted && playerId.equals(_darkSidePlayer)) {
-            return 0;
-        }
-        if (_lightSideLifeForceDepleted && playerId.equals(_lightSidePlayer)) {
+        if (playerState(playerId).lifeForceDepleted) {
             return 0;
         }
         // Frozen Force counts as life; Frozen Assets marker on FROZEN_PILE does not
@@ -4145,6 +4623,8 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void startPlayerTurn(String playerId) {
+        if (_seatsInPlay != null)
+            _seatsInPlay.turnPasses(_currentPlayerId, playerId);
         _currentPlayerId = playerId;
         incrementAndGetCurrentTurnNumber();
 
@@ -4217,8 +4697,11 @@ public class GameState implements Snapshotable<GameState> {
      * @param location the attack location
      * @param cardBeingAttacked the card being attacked
      * @param creatureAttacking the creature attacking, otherwise null if non-creature is attacking a creature
+     * @param packBeingAttacked the pack led by the creature being attacked, or null
+     * @param packAttacking the pack led by the creature attacking, or null
      */
-    public void beginAttack(String playerId, PhysicalCard location, PhysicalCard cardBeingAttacked, PhysicalCard creatureAttacking) {
+    public void beginAttack(String playerId, PhysicalCard location, PhysicalCard cardBeingAttacked, PhysicalCard creatureAttacking,
+                            Collection<PhysicalCard> packBeingAttacked, Collection<PhysicalCard> packAttacking) {
         _attackState = new AttackState(_game, playerId, location);
 
         if (creatureAttacking == null) {
@@ -4231,6 +4714,10 @@ public class GameState implements Snapshotable<GameState> {
         else {
             _attackState.addParticipantsForCreaturesAttackingEachOther(creatureAttacking, cardBeingAttacked);
         }
+        if (packBeingAttacked != null)
+            _attackState.addPack(packBeingAttacked, true);
+        if (packAttacking != null)
+            _attackState.addPack(packAttacking, false);
 
         _attackState.attackStarted();
 
@@ -4250,6 +4737,12 @@ public class GameState implements Snapshotable<GameState> {
             }
         }
 
+        for (GameStateListener listener : getAllGameStateListeners())
+            sendAttack(listener);
+    }
+
+    /** Tells a listener about the attack in progress. */
+    private void sendAttack(GameStateListener listener) {
         List<PhysicalCard> attackingCardsToShowInAttack = new ArrayList<>();
         for (PhysicalCard cardAttacking : _attackState.getCardsAttacking()) {
             PhysicalCard cardToShowAttacking = cardAttacking.getCardAttachedToAtLocation();
@@ -4269,8 +4762,7 @@ public class GameState implements Snapshotable<GameState> {
             }
         }
 
-        for (GameStateListener listener : getAllGameStateListeners())
-            listener.startAttack(location, _attackState.getAttackerOwner(), _attackState.getDefenderOwner(), attackingCardsToShowInAttack, defendingCardsToShowInAttack);
+        listener.startAttack(_attackState.getAttackLocation(), _attackState.getAttackerOwner(), _attackState.getDefenderOwner(), attackingCardsToShowInAttack, defendingCardsToShowInAttack);
     }
 
     public boolean isParticipatingInAttack(PhysicalCard physicalCard) {
@@ -4327,7 +4819,14 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void beginBattle(String playerId, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers) {
+        beginBattle(playerId, location, isLocalTrouble, localTroubleParticipants, isBesieged, besiegedParticipants, extraModifiers, null);
+    }
+
+    /** @param sides who fights whom when the game has more than two players; null for the player and the opponent they face */
+    public void beginBattle(String playerId, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers, BattleSides sides) {
         _battleState = new BattleState(getGame(), playerId, location, isLocalTrouble, isBesieged);
+        if (sides != null)
+            _battleState.setSides(sides);
 
         if (isLocalTrouble) {
             _battleState.setLocalTroubleParticipants(localTroubleParticipants);
@@ -4356,13 +4855,32 @@ public class GameState implements Snapshotable<GameState> {
 
         _battleState.battleStarted();
 
-        _game.getModifiersQuerying().battleInitiatedAtLocation(playerId, location);
+        // A Besieged battle aboard a starship is not a battle at the system the starship is at
+        PhysicalCard battlePlace = isBesieged ? getBesiegedBattlePlace(location, besiegedParticipants) : location;
+        _game.getModifiersQuerying().battleInitiatedAtLocation(playerId, battlePlace);
 
         for (PhysicalCard currentParticipant : allCardsParticipating)
             _game.getModifiersQuerying().participatedInBattle(currentParticipant, location);
+        if (battlePlace != location)
+            _battleState.setBesiegedAboard(battlePlace);
 
         for (GameStateListener listener : getAllGameStateListeners())
             listener.startBattle(location, allCardsParticipating);
+    }
+
+    /**
+     * Gets where a Besieged battle takes place for the limit of one battle per turn: the site holding the captured
+     * starship, or the captured starship itself if a starship at a system or sector holds it.
+     */
+    private PhysicalCard getBesiegedBattlePlace(PhysicalCard location, Collection<PhysicalCard> participants) {
+        if (Filters.site.accepts(_game, location))
+            return location;
+        for (PhysicalCard participant : participants) {
+            PhysicalCard aboard = participant.getAttachedTo();
+            if (aboard != null && aboard.isCapturedStarship())
+                return aboard;
+        }
+        return location;
     }
 
     public boolean isParticipatingInBattle(PhysicalCard physicalCard) {
@@ -4415,6 +4933,14 @@ public class GameState implements Snapshotable<GameState> {
 
     public void endBattle() {
         if (_battleState != null) {
+            // Those who fought a Besieged battle aboard a starship may not be in a battle at the system as well this turn
+            PhysicalCard besiegedAboard = _battleState.getBesiegedAboard();
+            if (besiegedAboard != null) {
+                for (PhysicalCard participant : _battleState.getBesiegedParticipants()) {
+                    _game.getModifiersQuerying().clearBattleParticipation(participant);
+                    _game.getModifiersQuerying().participatedInBattle(participant, besiegedAboard);
+                }
+            }
             _battleState = null;
 
             _game.getModifiersEnvironment().removeEndOfBattle();
@@ -4935,7 +5461,7 @@ public class GameState implements Snapshotable<GameState> {
     // Sabacc state info
     //
     public void beginSabacc(PhysicalCard sabaccInterrupt, PhysicalCard sabaccPlayer1, PhysicalCard sabaccPlayer2) {
-        _sabaccState = new SabaccState(sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
+        _sabaccState = new SabaccState(getDarkPlayer(), getLightPlayer(), sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
 
         // Tell user interface to show sabacc area
         for (GameStateListener listener : getAllGameStateListeners())
@@ -4954,15 +5480,15 @@ public class GameState implements Snapshotable<GameState> {
         if (_sabaccState != null) {
             _sabaccState.setHandsRevealed(true);
 
-            List<PhysicalCard> darkSabaccHand = getSabaccHand(_darkSidePlayer);
-            List<PhysicalCard> lightSabaccHand = getSabaccHand(_lightSidePlayer);
+            List<PhysicalCard> darkSabaccHand = getSabaccHand(getDarkPlayer());
+            List<PhysicalCard> lightSabaccHand = getSabaccHand(getLightPlayer());
 
             // Tell user interface to remove cards from sabacc hands
             for (GameStateListener listener : getAllGameStateListeners())
-                listener.cardsRemoved(_darkSidePlayer, darkSabaccHand);
+                listener.cardsRemoved(getDarkPlayer(), darkSabaccHand);
 
             for (GameStateListener listener : getAllGameStateListeners())
-                listener.cardsRemoved(_lightSidePlayer, lightSabaccHand);
+                listener.cardsRemoved(getLightPlayer(), lightSabaccHand);
 
             // The stats object is only recomputed when the engine stops for a decision, so refresh
             // it before resending it here, otherwise the totals just revealed could be stale.
@@ -5157,10 +5683,7 @@ public class GameState implements Snapshotable<GameState> {
      * @return true or false
      */
     public boolean isDeployedDeathStarLocation(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSidePlayerDeployedDeathStarLocation;
-        else
-            return _lightSidePlayerDeployedDeathStarLocation;
+        return playerState(playerId).deployedDeathStarLocation;
     }
 
     /**
@@ -5168,10 +5691,7 @@ public class GameState implements Snapshotable<GameState> {
      * @param playerId the player
      */
     public void setDeployedDeathStarLocation(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSidePlayerDeployedDeathStarLocation = true;
-        else
-            _lightSidePlayerDeployedDeathStarLocation = true;
+        playerState(playerId).deployedDeathStarLocation = true;
     }
 
     /**
@@ -5180,10 +5700,7 @@ public class GameState implements Snapshotable<GameState> {
      * @return true or false
      */
     public boolean isDeployedAhchToDagobahLocation(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSidePlayerDeployedAhchToDagobahLocation;
-        else
-            return _lightSidePlayerDeployedAhchToDagobahLocation;
+        return playerState(playerId).deployedAhchToDagobahLocation;
     }
 
     /**
@@ -5191,45 +5708,27 @@ public class GameState implements Snapshotable<GameState> {
      * @param playerId the player
      */
     public void setDeployedAhchToDagobahLocation(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSidePlayerDeployedAhchToDagobahLocation = true;
-        else
-            _lightSidePlayerDeployedAhchToDagobahLocation = true;
+        playerState(playerId).deployedAhchToDagobahLocation = true;
     }
 
     public boolean hasPlayedCriticalMission(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSidePlayerPlayedCriticalMission;
-        else
-            return _lightSidePlayerPlayedCriticalMission;
+        return playerState(playerId).playedCriticalMission;
     }
 
     public void setPlayedCriticalMission(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSidePlayerPlayedCriticalMission = true;
-        else
-            _lightSidePlayerPlayedCriticalMission = true;
+        playerState(playerId).playedCriticalMission = true;
     }
 
     public PhysicalCard getObjectivePlayed(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideObjective;
-        else
-            return _lightSideObjective;
+        return playerState(playerId).objective;
     }
 
     public void setObjectivePlayed(String playerId, PhysicalCard objective) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSideObjective = objective;
-        else
-            _lightSideObjective = objective;
+        playerState(playerId).objective = objective;
     }
 
     public PhysicalCard getStartingInterruptPlayed(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideStartingInterrupt;
-        else
-            return _lightSideStartingInterrupt;
+        return playerState(playerId).startingInterrupt;
     }
 
     /** Returns whether the player successfully played an Epic Event during starting-card setup. */
@@ -5242,24 +5741,15 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void setStartingInterruptPlayed(String playerId, PhysicalCard startingInterrupt) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSideStartingInterrupt = startingInterrupt;
-        else
-            _lightSideStartingInterrupt = startingInterrupt;
+        playerState(playerId).startingInterrupt = startingInterrupt;
     }
 
     public PhysicalCard getRep(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideRep;
-        else
-            return _lightSideRep;
+        return playerState(playerId).rep;
     }
 
     public void setRep(String playerId, PhysicalCard rep) {
-        if (playerId.equals(_darkSidePlayer))
-            _darkSideRep = rep;
-        else
-            _lightSideRep = rep;
+        playerState(playerId).rep = rep;
     }
 
     /**
@@ -5268,10 +5758,7 @@ public class GameState implements Snapshotable<GameState> {
      * @return the revealed cards
      */
     public List<PhysicalCard> getCardsRevealedAfterStartingEffect(String playerId) {
-        if (playerId.equals(_darkSidePlayer))
-            return _darkSideRevealedAfterStartingEffect;
-        else
-            return _lightSideRevealedAfterStartingEffect;
+        return playerState(playerId).revealedAfterStartingEffect;
     }
 
     /**

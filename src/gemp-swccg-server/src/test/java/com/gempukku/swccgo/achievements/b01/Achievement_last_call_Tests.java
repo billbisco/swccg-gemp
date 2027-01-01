@@ -25,7 +25,7 @@ public class Achievement_last_call_Tests {
         assertEquals("Last Call", row.name());
         assertEquals("Your weapon or droid is lost to an opponent's Wuher.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

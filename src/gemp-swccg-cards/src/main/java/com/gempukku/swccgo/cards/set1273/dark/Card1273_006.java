@@ -41,7 +41,7 @@ public class Card1273_006 extends AbstractDroid {
         super(Side.DARK, 3, 4, 3, 4, "IG-100 MagnaGuard", Uniqueness.RESTRICTED_3, ExpansionSet.VIRTUAL_BLOCK_7_3, Rarity.V);
         setArmor(4);
         setGameText("Shockstaff deploys and fires for free on this droid. While on Blockade Flagship or Coruscant (or with Grievous), this droid is Heroic and power +2. Your characters here are immune to Ambush, Clash Of Sabers, and attrition < 4.");
-        addIcons(Icon.WARRIOR, Icon.PRESENCE);
+        addIcons(Icon.EPISODE_I, Icon.DAGOBAH, Icon.WARRIOR, Icon.PRESENCE);
         addModelType(ModelType.GUARD);
     }
 

@@ -46,7 +46,7 @@ public class Card216_037 extends AbstractJediMaster {
     public List<Modifier> getWhileStackedModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new MayNotDeployModifier(self, Filters.or(Filters.Rebel, Filters.and(Filters.except(Filters.Jedi_Council_member), Filters.Jedi)), new CommuningCondition(self), self.getOwner()));
-        modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new CommuningCondition(self), new StackedEvaluator(self, Filters.Communing), self.getOwner()));
+        modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new CommuningCondition(self), new StackedEvaluator(self, Filters.Communing, Filters.Jedi), self.getOwner()));
         modifiers.add(new DestinyModifier(self, Filters.Jedi, new CommuningCondition(self), 1));
         return modifiers;
     }

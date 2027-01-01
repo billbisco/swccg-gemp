@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.dark;
 
+import com.gempukku.swccgo.cards.set6.dark.Card6_124o;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
@@ -61,6 +62,9 @@ public class Card1_196o extends Card1_196 {
                 if (location == null)
                     return false;
                 PhysicalCard source = gameState.findCardByPermanentId(permSourceCardId);
+                // Taym Dren-garen as printed: "not limited to four per site"
+                if (Card6_124o.isNotLimitedToFourPerSite(gameState.getGame(), source))
+                    return false;
                 return Filters.countActive(gameState.getGame(), source, Filters.and(Filters.not(Filters.sameCardId(source)),
                         Filters.Tusken_Raider, Filters.presentAt(Filters.sameCardId(location)))) >= LIMIT_AT_ONE_SITE;
             }

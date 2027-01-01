@@ -9,9 +9,11 @@ import com.gempukku.swccgo.logic.effects.GoMissingEffect;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.*;
 
 public class Card_5_106_Tests {
@@ -72,7 +74,13 @@ public class Card_5_106_Tests {
         assertEquals(Side.DARK, card.getSide());
         assertTrue(card.isCardType(CardType.DEVICE));
         assertEquals(6, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.CLOUD_CITY));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DEVICE);
+            add(Icon.CLOUD_CITY);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+        }});
     }
 
     @Test
@@ -534,4 +542,97 @@ public class Card_5_106_Tests {
         assertFalse(scn.DSDecisionAvailable("Select one captive to remain (all others on this escort will be released)"));
     }
 
+    @Test
+    public void BindersDeploysOnlyOnYourCharacterAndIsFree() throws DecisionResultInvalidException {
+        var scn = GetScenario();
+
+        var site = scn.GetLSStartingLocation();
+        var han = scn.GetLSCard("han"); //a warrior, but not yours
+        var stormtrooper = scn.GetDSFiller(1);
+        var ig88 = scn.GetDSCard("ig88");
+        var binders = scn.GetDSCard("binders");
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(binders);
+        scn.MoveCardsToLocation(site, stormtrooper, ig88, han);
+
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+
+        scn.DSDeployCard(binders);
+        assertTrue(scn.DSHasCardChoicesAvailable(stormtrooper, ig88));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(han));
+        scn.DSChooseCard(stormtrooper);
+        scn.PassAllResponses();
+
+        assertEquals(stormtrooper, binders.getAttachedTo());
+        assertEquals(force, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void BindersMissingMeansBearerMayNotSeizeASecondCaptive() throws DecisionResultInvalidException {
+        var scn = GetScenario();
+
+        var chewie = scn.GetLSCard("chewie");
+        var han = scn.GetLSCard("han");
+        var site = scn.GetLSStartingLocation();
+        var ig88 = scn.GetDSCard("ig88");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, han, chewie, ig88);
+        scn.CaptureCardWith(ig88, chewie);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassBattleStartResponses();
+
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(ig88);
+        scn.DSChooseCard(han);
+        scn.PassWeaponFireWithDestinyDraw();
+        scn.PassAllResponses();
+
+        //IG-88 already escorts Chewie, so Han cannot be seized and escapes
+        assertFalse(han.isCaptive());
+        assertInZone(Zone.USED_PILE, han);
+        assertEquals(ig88, chewie.getEscort());
+    }
+
+    @Test
+    public void BindersDoesNotKeepACaptiveWhenBearerItselfIsLost() throws DecisionResultInvalidException {
+        var scn = GetScenario();
+
+        var chewie = scn.GetLSCard("chewie");
+        var han = scn.GetLSCard("han");
+        var site = scn.GetLSStartingLocation();
+        var ig88 = scn.GetDSCard("ig88");
+        var binders = scn.GetDSCard("binders");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, ig88);
+        scn.AttachCardsTo(ig88, binders);
+        scn.CaptureCardWith(ig88, chewie);
+        scn.CaptureCardWith(ig88, han);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSExecuteAdHocEffect(ig88, new LoseCardFromTableEffect(new TopLevelGameTextAction(ig88, ig88.getCardId()), ig88));
+        scn.PassAllResponses();
+
+        scn.DSExpectDecision("Choose character to release");
+        scn.DSChooseCard(chewie);
+        scn.LSChooseRally();
+        scn.PassAllResponses();
+        scn.LSChooseRally();
+        scn.PassAllResponses();
+
+        scn.DSExpectDecision("Choose card to put on Lost Pile");
+        scn.ChooseCardBPFromSelection(scn.DS, ig88);
+        scn.PassAllResponses();
+
+        assertInZone(Zone.LOST_PILE, ig88, binders);
+        assertFalse(chewie.isCaptive());
+        assertFalse(han.isCaptive());
+        assertAtLocation(site, chewie, han);
+    }
 }

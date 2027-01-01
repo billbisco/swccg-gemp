@@ -23,7 +23,7 @@ public class Achievement_the_true_rulers_of_the_republic_Tests {
         assertEquals("The True Rulers Of The Republic", row.name());
         assertEquals("You have 5 or more senators at Galactic Senate at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

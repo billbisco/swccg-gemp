@@ -2,7 +2,6 @@ package com.gempukku.swccgo.async.handler;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.achievements.AchievementBoard;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.EventAchievementPage;
@@ -13,6 +12,7 @@ import com.gempukku.swccgo.achievements.TournamentEarn;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.story.StoryBook;
 import com.gempukku.swccgo.lrevent.EventPairing;
 import com.gempukku.swccgo.lrevent.EventParticipant;
 import com.gempukku.swccgo.lrevent.EventStatus;
@@ -33,16 +33,15 @@ import java.util.Set;
 /**
  * GET /achievements[?player=Name]
  * The logged-in player's board, or another player's board when {@code player} names them.
- * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored.
+ * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored; on another
+ * player's board only a league or tournament game does (AchievementBoard.forOthers).
  * GET /achievements/event?event=KEY lists every achievement earned in that event, and who earned it.
  */
 public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
-    private final AchievementAwardDAO _awards;
     private final LongRunningEventService _events;
 
     public AchievementsRequestHandler(Map<Type, Object> context) {
         super(context);
-        _awards = extractObject(context, AchievementAwardDAO.class);
         _events = extractObject(context, LongRunningEventService.class);
     }
 
@@ -69,14 +68,29 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
                 throw new HttpProcessingException(404);
         }
 
+        boolean self = owner.getId() == viewer.getId();
         List<PlayerEarn> earns = _awards.listForPlayer(owner.getId());
-        List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName());
+        if (!self)
+            earns = AchievementBoard.forOthers(earns);
+        List<AchievementBoard.Tile> tiles = withoutClosedCampaign(AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName()),
+                StoryRequestHandler.isOpenTo(viewer, STORY.ready, request));
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("player", owner.getName());
-        body.put("self", owner.getName().equals(viewer.getName()));
+        body.put("self", self);
         body.put("groups", groups(tiles));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private static final StoryBook STORY = StoryBook.lightPrologue();
+
+    /** A story campaign that is not open to this viewer does not show in the achievements either. */
+    static List<AchievementBoard.Tile> withoutClosedCampaign(List<AchievementBoard.Tile> tiles, boolean open) {
+        if (open)
+            return tiles;
+        Set<String> campaign = new HashSet<>();
+        STORY.achievements.forEach(achievement -> campaign.add(achievement.id));
+        return tiles.stream().filter(tile -> !campaign.contains(tile.id())).toList();
     }
 
     private void getEvent(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
@@ -205,22 +219,27 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         return json;
     }
 
-    private static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
-        List<Map<String, Object>> groups = new ArrayList<>();
-        Map<String, Object> current = null;
-        List<Map<String, Object>> currentTiles = null;
-        String currentName = null;
+    /**
+     * One section per group name, in {@link AchievementCatalog#SECTIONS} order; any other name (and "Other" for an
+     * empty group) follows, in the order it first appears. Batch catalog files mix groups, so sections are bucketed
+     * by name, not by runs of tiles. Tiles keep catalog order inside a section.
+     */
+    static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
+        Map<String, List<Map<String, Object>>> byName = new LinkedHashMap<>();
+        for (String section : AchievementCatalog.SECTIONS)
+            byName.put(section, new ArrayList<>());
         for (AchievementBoard.Tile tile : tiles) {
             String name = tile.group() == null || tile.group().isEmpty() ? "Other" : tile.group();
-            if (!name.equals(currentName)) {
-                currentTiles = new ArrayList<>();
-                current = new LinkedHashMap<>();
-                current.put("name", name);
-                current.put("tiles", currentTiles);
-                groups.add(current);
-                currentName = name;
-            }
-            currentTiles.add(tileJson(tile));
+            byName.computeIfAbsent(name, k -> new ArrayList<>()).add(tileJson(tile));
+        }
+        List<Map<String, Object>> groups = new ArrayList<>();
+        for (Map.Entry<String, List<Map<String, Object>>> entry : byName.entrySet()) {
+            if (entry.getValue().isEmpty())
+                continue;
+            Map<String, Object> group = new LinkedHashMap<>();
+            group.put("name", entry.getKey());
+            group.put("tiles", entry.getValue());
+            groups.add(group);
         }
         return groups;
     }

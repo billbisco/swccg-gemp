@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -43,6 +44,7 @@ public class Card1220_015 extends AbstractDroid {
         setArmor(3);
         setLore("Arakyd Viper probe droid. Has sensors specifically designed to detect traces of Rebel activity. Equipped with an auto-destruct mechanism. A highly durable spy droid.");
         setGameText("When drawn for destiny, you may peek at opponent's hand. Provides presence. Thrice per turn, your Imperial may deploy -1 to same site. Your total battle destiny here is +1 for each Imperial here.");
+        addKeyword(Keyword.SPY);
         addModelType(ModelType.PROBE);
         addIcons(Icon.HOTH);
     }

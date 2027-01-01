@@ -119,6 +119,11 @@ public class TournamentService {
             _tournamentById.put(tournament.getTournamentId(), tournament);
     }
 
+    /** Only when it is in memory: nothing is read for it. */
+    public Tournament getTournamentInMemory(String tournamentId) {
+        return _tournamentById.get(tournamentId);
+    }
+
     public Tournament getTournamentById(String tournamentId) {
         Tournament tournament = _tournamentById.get(tournamentId);
         if (tournament == null) {

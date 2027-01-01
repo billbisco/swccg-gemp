@@ -80,7 +80,7 @@ public class Card1263_029 extends AbstractLostOrStartingInterrupt {
             }
         }
         if (TriggerConditions.battleInitiated(game, result, game.getOpponent(playerId))
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Leia, Filters.alone))
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Leia, Filters.defendingBattle, Filters.alone))
                 && !game.getModifiersQuerying().mayNotCancelBattle(game.getGameState(), playerId, game.getGameState().getBattleLocation())
                 && canLoseTwo(game, playerId, self)) {
             PlayInterruptAction action = lost(game, self, "Lose 2 Force to cancel battle");

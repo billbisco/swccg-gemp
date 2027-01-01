@@ -36,6 +36,7 @@ import java.util.List;
  * The Players Committee Advanced Rulebook (Appendix A) rewrote them as "Neither player may Force drain here." and
  * "If you occupy, opponent may not Force drain at related locations." (the bare card). A canceled drain is still
  * initiated, so cards that respond to a Force drain being initiated can act.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card7_279o extends Card7_279 {
     public Card7_279o() {
@@ -44,8 +45,8 @@ public class Card7_279o extends Card7_279 {
         setLocationLightSideGameText("Opponent's Force drains here are canceled. You may not Force drain here.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_279", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

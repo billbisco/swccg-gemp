@@ -43,7 +43,7 @@ public class Card210_026 extends AbstractCombatVehicle {
         setGameText("May add 1 Pilot. May move as a 'react'. Matching vehicle for any resistance pilot. Pilot's power = 0, and if targeted by Force Lightning, Trample, or a weapon, may use this card's defense value instead.");
         addModelType(ModelType.V_4X);
         addKeyword(Keyword.SPEEDER);
-        addIcons(Icon.EPISODE_VII);
+        addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_10);
         setPilotCapacity(1);
         setMatchingPilotFilter(Filters.and(Filters.pilot, Filters.Resistance_character));
     }

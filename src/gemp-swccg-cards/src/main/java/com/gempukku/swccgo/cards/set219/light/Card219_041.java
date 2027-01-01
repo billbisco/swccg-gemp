@@ -43,11 +43,15 @@ public class Card219_041 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.or(Filters.Ezra, Filters.Kanan),  -1, self));
+        DeployCostToLocationModifier ezraAndKanan = new DeployCostToLocationModifier(self, Filters.or(Filters.Ezra, Filters.Kanan),  -1, self);
+        ezraAndKanan.setClauseIdentity("ezra-and-kanan");
+        modifiers.add(ezraAndKanan);
         Condition unlessYouOccupyCondition = new UnlessCondition(new OccupiesCondition(playerOnLightSideOfLocation, self));
         Filter opponentsCharacterVehicleOrStarship = Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.or(Filters.character, Filters.vehicle, Filters.starship));
         modifiers.add(new MayNotDeployToLocationModifier(self, Filters.Vader, unlessYouOccupyCondition, self));
-        modifiers.add(new DeployCostToLocationModifier(self, opponentsCharacterVehicleOrStarship, unlessYouOccupyCondition,2, self));
+        DeployCostToLocationModifier opponentsCards = new DeployCostToLocationModifier(self, opponentsCharacterVehicleOrStarship, unlessYouOccupyCondition,2, self);
+        opponentsCards.setClauseIdentity("opponents-cards");
+        modifiers.add(opponentsCards);
         modifiers.add(new MoveCostToLocationModifier(self, opponentsCharacterVehicleOrStarship, unlessYouOccupyCondition, 2, self));
         return modifiers;
     }

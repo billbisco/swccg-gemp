@@ -1,0 +1,66 @@
+{
+ "24": {
+  "anakin": {
+   "ben": 53.1,
+   "dud": 48.8,
+   "sebulba": 50.8,
+   "teemto": 60.4
+  },
+  "ben": {
+   "anakin": 46.9,
+   "dud": 66.6,
+   "sebulba": 51.7,
+   "teemto": 50.4
+  },
+  "dud": {
+   "anakin": 51.2,
+   "ben": 33.5,
+   "sebulba": 67.2,
+   "teemto": 53.4
+  },
+  "sebulba": {
+   "anakin": 49.2,
+   "ben": 48.3,
+   "dud": 32.9,
+   "teemto": 51.7
+  },
+  "teemto": {
+   "anakin": 39.6,
+   "ben": 49.6,
+   "dud": 46.7,
+   "sebulba": 48.3
+  }
+ },
+ "49": {
+  "anakin": {
+   "ben": 49.4,
+   "dud": 49.7,
+   "sebulba": 43.7,
+   "teemto": 46.8
+  },
+  "ben": {
+   "anakin": 50.6,
+   "dud": 83.7,
+   "sebulba": 57.3,
+   "teemto": 65.7
+  },
+  "dud": {
+   "anakin": 50.3,
+   "ben": 16.4,
+   "sebulba": 61.8,
+   "teemto": 43.8
+  },
+  "sebulba": {
+   "anakin": 56.3,
+   "ben": 42.7,
+   "dud": 38.2,
+   "teemto": 47.5
+  },
+  "teemto": {
+   "anakin": 53.2,
+   "ben": 34.3,
+   "dud": 56.2,
+   "sebulba": 52.5
+  }
+ }
+}

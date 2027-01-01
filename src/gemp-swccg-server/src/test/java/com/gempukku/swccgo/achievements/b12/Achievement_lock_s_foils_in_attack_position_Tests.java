@@ -52,7 +52,7 @@ public class Achievement_lock_s_foils_in_attack_position_Tests {
         assertEquals("Lock S-foils In Attack Position", row.name());
         assertEquals("You use S-foils, then win a battle that turn at a system or sector in which 2 or more of your X-wings and B-wings participate (any mix: 2 X-wings, 2 B-wings, or 1 of each).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

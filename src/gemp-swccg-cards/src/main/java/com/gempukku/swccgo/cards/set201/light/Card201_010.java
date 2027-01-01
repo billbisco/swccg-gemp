@@ -39,7 +39,7 @@ public class Card201_010 extends AbstractNormalEffect {
     public Card201_010() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "We'll Take The Long Way", Uniqueness.UNIQUE, ExpansionSet.SET_1, Rarity.V);
         setLore("Actions borne of the love for one's planet can heavily outweigh those generated from simple battle orders.");
-        setGameText("If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or a [Theed Palace] leader. [Immune to Alter]");
+        setGameText("If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or [Theed Palace] leader. [Immune to Alter]");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_1);
         addImmuneToCardTitle(Title.Alter);
     }

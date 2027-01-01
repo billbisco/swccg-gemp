@@ -74,7 +74,7 @@ public class Card8_045 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         // Luminous: "May use Covert Landing like a shuttle or starfighter"
-        if (TriggerConditions.justLandedAt(game, effectResult, Filters.and(Filters.or(Filters.starfighter, Filters.grantedMayBeTargetedBy(self)), Filters.hasAnyAvailablePilotOrPassengerCapacity), Filters.and(Filters.site, Filters.not(Filters.occupies(opponent))))
+        if (TriggerConditions.justLandedAt(game, effectResult, Filters.and(Filters.your(self), Filters.or(Filters.starfighter, Filters.grantedMayBeTargetedBy(self)), Filters.hasAnyAvailablePilotOrPassengerCapacity), Filters.and(Filters.site, Filters.not(Filters.occupies(opponent))))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, false)) {
             final PhysicalCard cardLanded = ((LandedResult) effectResult).getMovedCards().iterator().next();
 

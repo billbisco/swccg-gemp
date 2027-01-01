@@ -41,7 +41,7 @@ public class Achievement_the_queens_decoy_Tests {
         assertEquals("The Queen's Decoy", row.name());
         assertEquals("Your Sabé places herself out of play to deploy Amidala to her site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

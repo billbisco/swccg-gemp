@@ -37,7 +37,7 @@ public class Achievement_red_five_standing_by_Tests {
         assertEquals("Red Five Standing By", row.name());
         assertEquals("You win a battle in which your Luke pilots Red 5 with R2-D2 aboard (Artoo-Detoo In Red 5 counts).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

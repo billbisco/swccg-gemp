@@ -43,7 +43,7 @@ public class Achievement_tibanna_gas_Tests {
         assertEquals("Tibanna Gas", row.name());
         assertEquals("You have 3 or more gas miners on Cloud City.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -88,9 +88,6 @@ public class Card_1210_173_Tests {
         else {
             scn.LSPlayCard(alderaan);
         }
-        if (scn.LSDecisionAvailable("On which side")) {
-            scn.LSChoose("Left");
-        }
         scn.PassAllResponses();
 
         assertInZone(Zone.LOCATIONS, alderaan);
@@ -129,12 +126,7 @@ public class Card_1210_173_Tests {
         else {
             scn.LSPlayCard(cruiser);
         }
-        if (scn.LSHasCardChoiceAvailable(alderaan)) {
-            scn.LSChooseCard(alderaan);
-        }
-        else if (scn.LSHasCardChoiceAvailable(tibrin)) {
-            scn.LSChooseCard(tibrin);
-        }
+        scn.LSChooseCard(alderaan);
         scn.PassAllResponses();
 
         assertInZone(Zone.AT_LOCATION, cruiser);
@@ -170,25 +162,6 @@ public class Card_1210_173_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            for (int i = 0; i < 10; i++) {
-                if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("deathstar"))) {
-                    scn.DSChooseCard(scn.GetDSCard("deathstar"));
-                    continue;
-                }
-                if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("alderaanSys"))) {
-                    scn.DSChooseCard(scn.GetDSCard("alderaanSys"));
-                    continue;
-                }
-                if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("db327"))) {
-                    scn.DSChooseCard(scn.GetDSCard("db327"));
-                    continue;
-                }
-                if (scn.DSDecisionAvailable("On which side")) {
-                    scn.DSChoose("Left");
-                    continue;
-                }
-                break;
-            }
         }
     };
 
@@ -209,20 +182,12 @@ public class Card_1210_173_Tests {
         else {
             scn.LSPlayCard(alderaan);
         }
-        if (scn.LSDecisionAvailable("On which side")) {
-            scn.LSChoose("Left");
-        }
         scn.PassAllResponses();
 
-        if (scn.DSDecisionAvailable("Flip Set Your Course For Alderaan")
-                || scn.DSDecisionAvailable("Immediately")) {
-            scn.DSChoose("Immediately");
-            scn.PassAllResponses();
-            assertEquals(Title.The_Ultimate_Power_In_The_Universe, sycfa.getTitle());
-        }
-        else {
-            assertInZone(Zone.LOCATIONS, alderaan);
-        }
+        assertTrue(scn.DSDecisionAvailable("Flip Set Your Course For Alderaan") || scn.DSDecisionAvailable("Immediately"));
+        scn.DSChoose("Immediately");
+        scn.PassAllResponses();
+        assertEquals(Title.The_Ultimate_Power_In_The_Universe, sycfa.getTitle());
     }
 
     @org.junit.Test

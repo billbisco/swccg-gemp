@@ -44,7 +44,7 @@ public class Card1283_020 extends AbstractNormalEffect {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "All My Urchins & Cloud City Celebration", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         addComboCardTitles(Title.All_My_Urchins, Title.Cloud_City_Celebration);
         setGameText("Deploy on table. If Independent Operation on table and all your ability is provided by Leia, Luke, aliens, Cloud Cars, and [Independent] starship pilots: Cloud City Troopers ignore location deployment restrictions (and \"power -1\") in their game text; immunity to attrition of opponent's characters and starships at Bespin locations is limited to < 6; your total battle destiny is +1 (+2 if your trooper in battle); and you retrieve 2 Force whenever you initiate battle. Place Effect on bottom of Force Pile if canceled.");
-        addIcons(Icon.SETUP);
+        addIcons(Icon.CLOUD_CITY, Icon.SETUP);
     }
 
     /**

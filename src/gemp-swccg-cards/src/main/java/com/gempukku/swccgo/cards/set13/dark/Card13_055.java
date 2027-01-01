@@ -26,6 +26,7 @@ import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
@@ -91,6 +92,16 @@ public class Card13_055 extends AbstractAlien {
                                                         // Perform result(s)
                                                         action.appendEffect(
                                                                 new ActivateForceEffect(action, playerId, result));
+                                                        action.appendEffect(
+                                                                new PassthruEffect(action) {
+                                                                    @Override
+                                                                    protected void doPlayEffect(SwccgGame game) {
+                                                                        // Achievements only: Bib, with Jabba, placed the Force Pile in the Used Pile and activated Force.
+                                                                        AchievementListener listener = game.getAchievementListener();
+                                                                        if (listener != null)
+                                                                            listener.onCardFact(game, playerId, "bib-reactivate", self);
+                                                                    }
+                                                                });
                                                     }
                                                 }
                                         ));

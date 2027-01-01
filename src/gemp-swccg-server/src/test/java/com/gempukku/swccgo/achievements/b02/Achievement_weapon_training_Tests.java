@@ -41,7 +41,7 @@ public class Achievement_weapon_training_Tests {
         assertEquals("Weapon Training", row.name());
         assertEquals("Your Captain Panaka 'hits' a character with a blaster and an opponent loses 2 Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

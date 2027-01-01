@@ -38,6 +38,14 @@ public class AboutToCompleteDrawingDestinyResult extends EffectResult {
     }
 
     /**
+     * Gets the card drawn by the last destiny draw, or null if none (e.g. failed or substituted).
+     * @return the card, or null
+     */
+    public PhysicalCard getDrawnDestinyCard() {
+        return _drawDestinyEffect.getDrawnDestinyCard();
+    }
+
+    /**
      * Gets the total destiny.
      * @return the total destiny
      */

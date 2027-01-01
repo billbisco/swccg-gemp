@@ -18,6 +18,8 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.PutCardsFromHandOnUsedPileEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -63,6 +65,17 @@ public class Card6_029 extends AbstractAlien {
                             protected void cardsRevealed(List<PhysicalCard> revealedCards) {
                                 action.appendEffect(
                                         new PutCardsFromHandOnUsedPileEffect(action, opponent, Filters.and(Filters.unique, Filters.male, Filters.or(Filters.Imperial, Filters.alien)), false));
+                                if (!Filters.filter(revealedCards, game, Filters.and(Filters.unique, Filters.male, Filters.or(Filters.Imperial, Filters.alien))).isEmpty())
+                                    action.appendEffect(
+                                            new PassthruEffect(action) {
+                                                @Override
+                                                protected void doPlayEffect(SwccgGame game) {
+                                                    // Achievements only: Oola placed 1 or more of the revealed cards in the opponent's Used Pile.
+                                                    AchievementListener listener = game.getAchievementListener();
+                                                    if (listener != null)
+                                                        listener.onCardFact(game, playerId, "oola-dance", self);
+                                                }
+                                            });
                             }
                         });
                 return Collections.singletonList(action);

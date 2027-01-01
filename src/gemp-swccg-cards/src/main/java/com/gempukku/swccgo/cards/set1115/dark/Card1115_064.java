@@ -81,7 +81,7 @@ public class Card1115_064 extends AbstractUsedInterrupt {
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             // Allow response(s)
-            action.allowResponses("Deploy a Mistryl" ,
+            action.allowResponses("Retrieve a Mistryl",
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
@@ -114,16 +114,14 @@ public class Card1115_064 extends AbstractUsedInterrupt {
                                     new RevealTopCardsOfReserveDeckEffect(action, playerId, opponent, 3) {
                                         @Override
                                         protected void cardsRevealed(List<PhysicalCard> cards) {
-                                            if(cards.size()==3) {
-                                                float result = 0;
-                                                for(PhysicalCard card:cards) {
-                                                    if (Filters.male.accepts(game, card)) {
-                                                        result = Math.max(result, game.getModifiersQuerying().getDestiny(game.getGameState(), card));
-                                                    }
+                                            float result = 0;
+                                            for (PhysicalCard card : cards) {
+                                                if (Filters.male.accepts(game, card)) {
+                                                    result = Math.max(result, game.getModifiersQuerying().getDestiny(game.getGameState(), card));
                                                 }
-                                                if (result>0) {
-                                                    action.appendEffect(new ModifyTotalPowerUntilEndOfBattleEffect(action, result, playerId, "Adds " + GuiUtils.formatAsString(result) + " to total power"));
-                                                }
+                                            }
+                                            if (result > 0) {
+                                                action.appendEffect(new ModifyTotalPowerUntilEndOfBattleEffect(action, result, playerId, "Adds " + GuiUtils.formatAsString(result) + " to total power"));
                                             }
                                         }
                                     });

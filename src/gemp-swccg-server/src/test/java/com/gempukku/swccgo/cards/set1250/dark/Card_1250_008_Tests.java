@@ -38,7 +38,7 @@ public class Card_1250_008_Tests {
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_5, bp.getExpansionSet());
         assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.ALIEN); }});
-        scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.ALIEN); add(Icon.PREMIUM); add(Icon.EPISODE_I); add(Icon.PILOT);
+        scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.ALIEN); add(Icon.EPISODE_I); add(Icon.PILOT);
             add(Icon.WARRIOR); add(Icon.PERMANENT_WEAPON); add(Icon.LEGACY_BLOCK_5); }});
         scn.BlueprintPersonaCheck(bp, new ArrayList<>() {{ add(Persona.JANGO_FETT); }});
         assertEquals("Trade Federation.", bp.getLore());

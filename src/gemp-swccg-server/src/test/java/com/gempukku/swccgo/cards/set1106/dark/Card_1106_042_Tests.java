@@ -1,24 +1,16 @@
 package com.gempukku.swccgo.cards.set1106.dark;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1106_042_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -33,7 +25,7 @@ public class Card_1106_042_Tests {
                     put("trooper", "1_194");
                     put("hero", "7_245");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -108,21 +100,7 @@ public class Card_1106_042_Tests {
         scn.SkipToPowerSegment();
         scn.PrepareDSDestiny(3);
         scn.DSChooseYes();
-        int safety = 0;
-        while (safety++ < 16 && !scn.GetDSAvailableActions().toString().contains("Add 1 to destiny")) {
-            if (scn.DSDecisionAvailable("optional") || scn.DSDecisionAvailable("Optional")
-                    || (scn.DSGetDecision() != null && scn.GetDSAvailableActions().isEmpty())) {
-                scn.DSPass();
-            } else if (scn.LSDecisionAvailable("optional") || scn.LSDecisionAvailable("Optional")
-                    || scn.LSGetDecision() != null) {
-                scn.LSPass();
-            } else {
-                break;
-            }
-        }
-        assertTrue("Lando add destiny missing. decision=" + scn.DSGetDecision()
-                        + " actions=" + scn.GetDSAvailableActions(),
-                scn.GetDSAvailableActions().toString().contains("Add 1 to destiny"));
+        assertTrue(Offered(scn, scn.DS, lando));
         scn.DSChooseAction("Add 1 to destiny");
         scn.PassAllResponses();
         assertEquals(4, scn.GetDSTotalDestiny());
@@ -141,16 +119,54 @@ public class Card_1106_042_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(hero);
         assertTrue(scn.DSCardActionAvailable(lando, "Take A Real Hero into hand from Reserve Deck"));
         scn.DSUseCardAction(lando, "Take A Real Hero into hand from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if (hero.getZone() == Zone.HAND) {
-                break;
-            }
-            if (scn.DSHasCardChoiceAvailable(hero)) {
-                scn.DSChooseCard(hero);
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+        scn.PassAllResponses();
+        scn.DSChooseCard(hero);
+        scn.PassAllResponses();
         assertEquals(Zone.HAND, hero.getZone());
+    }
+
+    /** Passes optional responses until the card has one to offer the player. */
+    private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(player) && scn.ActionAvailable(player, card, null))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    private VirtualTableScenario WeaponlessBattle(String landoAt) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(landoAt.equals("elsewhere") ? scn.GetLSStartingLocation() : site, scn.GetDSCard("lando"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.DrainDSForcePileTo(0);
+        scn.EnsureDSForcePile(1);
+        scn.PrepareLSDestiny(3);
+        scn.SkipToPowerSegment();
+        scn.LSChooseYes();
+        return scn;
+    }
+
+    @Test
+    public void LandoCalrissianMaySubtractOneFromOpponentsDestinyForOneForceOncePerTurn() {
+        var scn = WeaponlessBattle("elsewhere");
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("lando")));
+        scn.DSUseCardAction(scn.GetDSCard("lando"), "Subtract 1");
+        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("lando")));
+        assertEquals(2, scn.GetLSTotalDestiny());
+        assertEquals(0, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void LandoCalrissianMayLeaveDestinyAlone() {
+        var scn = WeaponlessBattle("here");
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("lando")));
+        scn.PassAllResponses();
+        assertEquals(3, scn.GetLSTotalDestiny());
+        assertEquals(1, scn.GetDSForcePileCount());
     }
 }

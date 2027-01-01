@@ -68,15 +68,17 @@ public class Card601_084 extends AbstractImperial {
             action.setActionMsg("Deploy a marker site with < 2 [DS] or a battleground except Endor or a war room");
             action.appendUsage(new OncePerGameEffect(action));
             action.appendEffect(new DeployCardFromReserveDeckEffect(action,
-                    Filters.or(Filters.and(Filters.marker_site, Filters.iconCountLessThan(Icon.DARK_FORCE, 2)), Filters.and(Filters.battleground, Filters.except(Filters.Endor_system), Filters.except(Filters.war_room))),
+                    Filters.or(Filters.and(Filters.marker_site, Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, 2)), Filters.and(Filters.battleground, Filters.except(Filters.Endor_system), Filters.except(Filters.war_room))),
                     true));
             actions.add(action);
         }
 
         gameTextActionId = GameTextActionId.LEGACY__GENERAL_NEVAR__PEEK_AT_HAND;
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
-                && GameConditions.isPiloting(game, self, Filters.at(Filters.and(Filters.site, Filters.not(Filters.wherePresent(self, Filters.character)))))) {
+                && GameConditions.isPiloting(game, self, Filters.at(Filters.and(Filters.site, Filters.not(Filters.wherePresent(self, Filters.character)))))
+                && GameConditions.hasHand(game, game.getOpponent(playerId))) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Peek at opponent's hand");
             action.appendUsage(new OncePerGameEffect(action));
             action.appendEffect(new PeekAtOpponentsHandEffect(action, playerId));

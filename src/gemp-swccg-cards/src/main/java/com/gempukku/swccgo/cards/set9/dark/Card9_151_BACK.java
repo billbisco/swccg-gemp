@@ -151,7 +151,6 @@ public class Card9_151_BACK extends AbstractObjective {
             actions.add(action);
         }
 
-        final String opponent = game.getOpponent(playerId);
         Filter presentAtThroneRoom = Filters.presentAt(Filters.Throne_Room);
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
@@ -165,6 +164,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard leia = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Leia, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (leia != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, leia);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Leia/Vader duel");
@@ -198,18 +199,18 @@ public class Card9_151_BACK extends AbstractObjective {
                                     @Override
                                     public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
                                         duelAction.appendEffect(
-                                                new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                                                new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                                                     @Override
                                                     protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                                         if (darkTotalDestiny != null) {
-                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                                         }
                                                         duelAction.appendEffect(
-                                                                new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                                                new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                                                     @Override
                                                                     protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                                         if (lightTotalDestiny != null) {
-                                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                                         }
                                                                     }
                                                                 }
@@ -282,6 +283,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard kanan = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Kanan, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (kanan != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, kanan);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Kanan/Vader duel");
@@ -315,18 +318,18 @@ public class Card9_151_BACK extends AbstractObjective {
                                     @Override
                                     public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
                                         duelAction.appendEffect(
-                                                new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                                                new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                                                     @Override
                                                     protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                                         if (darkTotalDestiny != null) {
-                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                                         }
                                                         duelAction.appendEffect(
-                                                                new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                                                new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                                                     @Override
                                                                     protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                                         if (lightTotalDestiny != null) {
-                                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                                         }
                                                                     }
                                                                 }
@@ -399,6 +402,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard luke = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Luke, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (luke != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, luke);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Luke/Vader duel");
@@ -432,18 +437,18 @@ public class Card9_151_BACK extends AbstractObjective {
                                     @Override
                                     public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
                                         duelAction.appendEffect(
-                                                new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                                                new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                                                     @Override
                                                     protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                                         if (darkTotalDestiny != null) {
-                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                                         }
                                                         duelAction.appendEffect(
-                                                                new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                                                new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                                                     @Override
                                                                     protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                                         if (lightTotalDestiny != null) {
-                                                                            duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                                            duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                                         }
                                                                     }
                                                                 }
@@ -538,7 +543,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Leia from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Leia, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Leia, false));
                 actions.add(action);
             }
 
@@ -564,7 +569,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Kanan from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Kanan, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Kanan, false));
                 actions.add(action);
             }
 
@@ -591,7 +596,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Luke from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Luke, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Luke, false));
                 actions.add(action);
             }
 

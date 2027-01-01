@@ -69,7 +69,7 @@ public class Card223_002 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.WUHER__UPLOAD_OR_RETRIEVE_RESTRAINING_BOLT;
         // Check condition(s)
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
-                && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Upload Restraining Bolt");

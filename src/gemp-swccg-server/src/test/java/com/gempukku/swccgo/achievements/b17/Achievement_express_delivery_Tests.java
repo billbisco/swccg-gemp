@@ -22,7 +22,7 @@ public class Achievement_express_delivery_Tests {
         assertEquals("Express Delivery", row.name());
         assertEquals("Your Elis Helrot, Nabrun Leids, Lana Dobreed or Odin Nesloor transports 3 or more of your characters at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

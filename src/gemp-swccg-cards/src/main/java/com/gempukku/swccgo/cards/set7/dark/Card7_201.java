@@ -32,7 +32,7 @@ import java.util.List;
 public class Card7_201 extends AbstractImperial {
     public Card7_201() {
         super(Side.DARK, 3, 2, 2, 1, 3, "Sandtrooper", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLore("Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes beaks up local disputes or recover stolen droids.");
+        setLore("Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes break up local disputes or recover stolen droids.");
         setGameText("Deploys only to Tatooine or any desert. Immune to Sandwhirl. Power -1 when not on Tatooine.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.SANDTROOPER);

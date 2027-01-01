@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1272.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
@@ -39,7 +40,7 @@ public class Card1272_002 extends AbstractImperial {
         setInfluence(1);
         setLore("Imperial council member. ISB leader.");
         setGameText("Agenda: intelligence. While with an ISB agent or Imperial Council Member, may not be targeted by weapons. During your deploy phase, may exchange an Imperial in hand with an Imperial of ability < 5 in Lost Pile. Immune to attrition < 3.");
-        addIcons(Icon.WARRIOR);
+        addIcons(Icon.DAGOBAH, Icon.WARRIOR);
         addKeywords(Keyword.LEADER, Keyword.IMPERIAL_COUNCIL_MEMBER);
     }
 
@@ -64,13 +65,16 @@ public class Card1272_002 extends AbstractImperial {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ISB_CENTRAL_COMMANDER__EXCHANGE_IMPERIAL;
 
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.hasInHand(game, playerId, Filters.Imperial)
                 && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
                 && Filters.canSpot(game.getGameState().getLostPile(playerId), game, Filters.and(Filters.Imperial, Filters.abilityLessThan(5)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Exchange an Imperial with Lost Pile");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Exchange an Imperial in hand with an Imperial of ability < 5 in Lost Pile");
             action.appendEffect(
                     new ExchangeCardInHandWithCardInLostPileEffect(action, playerId, Filters.Imperial, Filters.and(Filters.Imperial, Filters.abilityLessThan(5))));

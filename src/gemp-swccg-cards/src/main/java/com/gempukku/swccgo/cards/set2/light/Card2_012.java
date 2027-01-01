@@ -34,6 +34,7 @@ public class Card2_012 extends AbstractDroid {
         super(Side.LIGHT, 2, 3, 2, 5, "M-HYD 'Binary' Droid", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Pretentious hydroponics droid. Specializes in working with binary load lifters and vaporators. Proficient in a number of languages but prefers to converse only in binary.");
         setGameText("Adds 2 to forfeit of each non-droid character at same and adjacent sites. At any time, any player may use 1 Force to turn M-HYD off (face down) or on again (face up).");
+        setForEveryPlayer();
         addModelType(ModelType.BINARY_HYDROPONICS);
         addIcons(Icon.A_NEW_HOPE);
     }

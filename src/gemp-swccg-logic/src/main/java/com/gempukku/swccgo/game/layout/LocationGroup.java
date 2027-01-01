@@ -22,8 +22,11 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
     private Filter _filters;
     // Cards in order (left to right)
     private List<List<PhysicalCard>> _cardsInGroup = new LinkedList<List<PhysicalCard>>();
-    // Cards deployed between consecutive stacks. Gap i sits between stack i and stack i+1.
+    // Cards deployed between consecutive stacks. Gap i sits between stack i and stack i+1. A gap after the last
+    // stack sits between that stack and the next group's first stack (e.g. Docking Bay 327).
     private List<List<PhysicalCard>> _betweenGaps = new LinkedList<List<PhysicalCard>>();
+    // The sites of several groups were rearranged into this one: it takes over their locations and is always enabled
+    private boolean _merged;
 
     /**
      * Needed to generate snapshot.
@@ -38,6 +41,7 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
         // Set each field
         snapshot._humanReadable = _humanReadable;
         snapshot._filters = _filters;
+        snapshot._merged = _merged;
         for (List<PhysicalCard> groupList : _cardsInGroup) {
             List<PhysicalCard> snapShotList = new LinkedList<PhysicalCard>();
             snapshot._cardsInGroup.add(snapShotList);
@@ -79,6 +83,16 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
     public Filter getFilters()
     {
         return _filters;
+    }
+
+    /** Records that the sites of several groups were rearranged into this group. */
+    public void setMerged() {
+        _merged = true;
+    }
+
+    /** Determines if a location may deploy to this group now; the usual condition of a group no longer counts once groups are merged into it. */
+    public boolean isOpen(GameState gameState, ModifiersQuerying modifiersQuerying) {
+        return _merged || isGroupEnabled(gameState, modifiersQuerying);
     }
 
     /**
@@ -186,7 +200,9 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
         if (index >= n) {
             _cardsInGroup.add(cardStack);
             if (n >= 1) {
-                _betweenGaps.add(new LinkedList<PhysicalCard>());
+                // Cards between the old last stack and the next group either stay right of the new stack or end up left of it
+                boolean moveOldGap = existingGapCardsStayRightOfNewSite && _betweenGaps.size() == n;
+                _betweenGaps.add(moveOldGap ? n - 1 : _betweenGaps.size(), new LinkedList<PhysicalCard>());
             }
             return;
         }
@@ -340,6 +356,8 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
         }
         for (int i = 0; i < oldGaps.size(); i++) {
             if (i + 1 >= oldTops.size()) {
+                // Cards between the last stack and the next group stay at that end of the row
+                newGaps.add(new LinkedList<PhysicalCard>(oldGaps.get(i)));
                 break;
             }
             int ia = indexOfTop(newTops, oldTops.get(i));
@@ -348,9 +366,6 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
                 continue;
             }
             int lo = Math.min(ia, ib);
-            if (lo >= newGaps.size()) {
-                lo = newGaps.size() - 1;
-            }
             newGaps.get(lo).addAll(oldGaps.get(i));
         }
         _betweenGaps.clear();
@@ -386,6 +401,16 @@ public class LocationGroup implements Snapshotable<LocationGroup> {
         }
         _betweenGaps.get(gapIndex).add(card);
         return true;
+    }
+
+    /**
+     * Places a card between the last stack of this group and the first stack of the next group.
+     */
+    public void addCardAfterLastSite(PhysicalCard card) {
+        while (_betweenGaps.size() < _cardsInGroup.size()) {
+            _betweenGaps.add(new LinkedList<PhysicalCard>());
+        }
+        _betweenGaps.get(_cardsInGroup.size() - 1).add(card);
     }
 
     public boolean removeBetweenSiteCard(PhysicalCard card) {

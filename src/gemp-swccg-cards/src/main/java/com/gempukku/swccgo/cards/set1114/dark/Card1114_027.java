@@ -34,7 +34,7 @@ public class Card1114_027 extends AbstractUsedInterrupt {
     public Card1114_027() {
         super(Side.DARK, 5, "I Can't Shake Him!", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
-        setLore("'You've picked one up... watch it!'");
+        setLore("'You've picked one up . . . watch it!'");
         setGameText("For remainder of turn, opponent must first use 1 Force to fire a weapon and opponent's starship weapon destiny draws are -1. OR During opponent's deploy phase, [download] an Imperial of ability < 3 (except an admiral) aboard your starship.");
         addIcons(Icon.SPECIAL_EDITION);
     }

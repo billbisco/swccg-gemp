@@ -61,6 +61,7 @@ public class Card1220_035 extends AbstractNormalEffect {
             PhysicalCard hitBy = ((HitResult) effectResult).getHitByCard();
             int amount = (hitBy != null && Filters.lightsaber.accepts(game, hitBy)) ? -2 : -4;
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Make opponent's total power " + amount);
             action.appendUsage(
                     new OncePerBattleEffect(action));

@@ -109,8 +109,10 @@ public class SwccgCardBlueprintLibraryConcurrencyTests {
         assertNull(library.getSwccgoCardBlueprint("1_999"));
         assertNull(library.getSwccgoCardBlueprint("1_999"));
 
-        //test3: more than one suffix is still refused
-        assertNull(library.getSwccgoCardBlueprint("1_1*^"));
+        //test3: different markers combine in any order, a repeated one is refused
+        assertSame(first, library.getSwccgoCardBlueprint("1_1*^"));
+        assertSame(first, library.getSwccgoCardBlueprint("1_1^*~"));
+        assertNull(library.getSwccgoCardBlueprint("1_1**"));
 
         //test4: the alternate-id mapping read at startup is intact (501_27 is a reprint of 1272_11)
         assertEquals("1272_11", library.getBaseBlueprintId("501_27"));

@@ -25,7 +25,7 @@ public class Achievement_i_used_to_bullseye_womp_rats_Tests {
         assertEquals("I Used To Bullseye Womp Rats", row.name());
         assertEquals("Your Luke's T-16 Skyhopper bullseyes a Womp Rat.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

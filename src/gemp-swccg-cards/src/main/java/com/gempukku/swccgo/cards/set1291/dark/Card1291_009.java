@@ -28,8 +28,10 @@ import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeck
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.LegacyMayIgnorePlaceCardFromHandDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.modifiers.ShuttlesFreeFromLocationModifier;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -49,7 +51,7 @@ public class Card1291_009 extends AbstractNormalEffect {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Begin Landing Your Troops & Dark Forces", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setTitleComponents(new TitleComponent("Begin Landing Your Troops", Uniqueness.UNIQUE), new TitleComponent(Title.Dark_Forces, Uniqueness.UNIQUE));
         setGameText("Deploy on table. Your [Separatist] droids are power +1 and may shuttle from battleground systems for free. During battle, may place this Effect out of play to cancel and redraw your just-drawn destiny. Once per turn, each player may ignore any deploy cost on [Virtual Block 4] Watch Your Step and once per game, while that Objective on table, you may take a starfighter into hand from Reserve Deck; reshuffle (or draw two cards from Reserve Deck). Jedi Tests may not modify your battle or weapon destiny draws. Lost if your [Virtual Block 4] objective on table. (Immune to Alter.)");
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.CORUSCANT);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -69,6 +71,7 @@ public class Card1291_009 extends AbstractNormalEffect {
         modifiers.add(new ShuttlesFreeFromLocationModifier(self, yourSeparatistDroids, Filters.battleground_system));
         modifiers.add(new LegacyMayIgnorePlaceCardFromHandDeployCostModifier(self, watchYourStep(),
                 GameTextActionId.LEGACY__BEGIN_LANDING_YOUR_TROOPS__IGNORE_WATCH_YOUR_STEP_DEPLOY_COST));
+        modifiers.add(new SpecialFlagModifier(self, ModifierFlag.LEGACY__JEDI_TESTS_MAY_NOT_MODIFY_BATTLE_OR_WEAPON_DESTINY, self.getOwner()));
         return modifiers;
     }
 

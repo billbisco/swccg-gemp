@@ -25,6 +25,8 @@ public final class GameSaveHeader {
         public List<String> cards = new ArrayList<>();
         public List<String> cardsOutsideDeck = new ArrayList<>();
         public String deckHash;
+        /** Deck side ("DARK", "LIGHT") in a game for more than two players, else null. */
+        public String side;
 
         public SwccgDeck toDeck() {
             SwccgDeck deck = new SwccgDeck(deckName);
@@ -43,6 +45,8 @@ public final class GameSaveHeader {
     /** Saved option values; null on older saves means the format's defaults. */
     public String gameSetup;
     public List<Seat> seats = new ArrayList<>();
+    /** The bonus abilities of 1 April are on; null when they are not. */
+    public Boolean bonusAbilities;
     /** Build that started the game. */
     public String buildCommit;
     public long createdAt;
@@ -51,6 +55,111 @@ public final class GameSaveHeader {
     public int turn;
     /** Fingerprint of the Kryo class list the snapshot was written with; a snapshot is only read with the same list. */
     public String kryoClassList;
+
+    /** The passes in advance of each person, as AskingSettings.toText; null when nobody in a game for two has set any. */
+    public java.util.Map<String, String> passing;
+
+    // ---- only in a game for more than two players (docs/multiplayer.md); null, and so not written, in a game for two ----
+
+    /** The {@link com.gempukku.swccgo.game.seats.SeatPlan.Mode} id. The seats are in turn order and it says their teams. */
+    public String mode;
+    public String tableId;
+    public String tableDesc;
+    public String tournamentName;
+    public Boolean isPrivate;
+    /** Who may watch a private game; null when nobody may. */
+    public java.util.List<String> watchers;
+    /** The {@link com.gempukku.swccgo.hall.HallGameTimer} code. */
+    public String timer;
+    /** Seconds each player has used. */
+    public java.util.Map<String, Integer> clocks;
+    public Integer extendedMinutes;
+    public Boolean actionTimerOff;
+    /** Players who are out. */
+    public List<String> out;
+
+    /** League pairing this two-player game belongs to; null for a casual or tournament game. */
+    public Integer leaguePairingId;
+    /** False when this save no longer plays the same way on this build. */
+    public Boolean replayable;
+
+    /** The mini-game this game is played as (a sabacc table, a Podrace ...); null, and so not written, for a card game. */
+    public MiniGame table;
+
+    /**
+     * What a mini-game was set up with besides the decks and the seed, so it can be made again. The pieces are the ids
+     * the hall chose them by (racer, duelist, leader, dealer).
+     */
+    public static final class MiniGame {
+        public static final String SABACC = "sabacc";
+        public static final String PODRACE = "podrace";
+        public static final String LIGHTSABER = "lightsaber";
+        public static final String SENATE = "senate";
+        public static final String SENATE_BATTLE = "senatebattle";
+        public static final String ASTEROIDS = "asteroids";
+        public static final String ODDS = "odds";
+
+        /** One of the kinds above, or the kind of a table that can't be made again from this ("sabacc-campaign" ...). */
+        public String kind;
+        /** The person's racer, duelist or leader; null at a sabacc table. */
+        public String piece;
+        /** The computer's racer, duelist, leader or sabacc dealer. */
+        public String opponent;
+        /** Race total, rounds or motions to win; 0 at a sabacc table. */
+        public int target;
+        /** Credits the person had to bet with when the game began; null when nothing is bet. */
+        public Integer balance;
+        /** How many sites a lightsaber match moves through. */
+        public Integer sites;
+        /** A first game of Senate Politics, Asteroid Dogfight or Never Tell Me The Odds, with a prepared hand; null in any other. */
+        public Boolean tutorial;
+        /** A game of Senate Politics by the printed rules; null in any other. */
+        public Boolean printed;
+        /** A sabacc table without wild or clone cards. */
+        public Boolean fairDecks;
+        /** A sabacc table played for points instead of credits. */
+        public Boolean forFun;
+        /** Seed of Lando's sleight of hand; null for a dealer who does not cheat. */
+        public Long sleightSeed;
+        /** Seed of the chance that rounds a sabacc payout. */
+        public Long chanceSeed;
+        /**
+         * What the sabacc table asked the house as it went (balances, bet caps, reasons to close), in order; a null
+         * entry is a null answer. Grows with the game, so the header is written again with each answer.
+         */
+        public List<String> told;
+
+        public boolean canBeMadeAgain() {
+            return SABACC.equals(kind) || PODRACE.equals(kind) || LIGHTSABER.equals(kind) || SENATE.equals(kind)
+                    || SENATE_BATTLE.equals(kind) || ASTEROIDS.equals(kind) || ODDS.equals(kind);
+        }
+    }
+
+    /** How a story campaign's game is set up (StoryScenario as JSON), and its campaign; null, and so not written, in any other game. */
+    public String story;
+    public String storyCampaign;
+
+    /** Who sits where, or null in a game for two. */
+    public com.gempukku.swccgo.game.seats.SeatPlan toSeatPlan() {
+        com.gempukku.swccgo.game.seats.SeatPlan.Mode seatMode = com.gempukku.swccgo.game.seats.SeatPlan.Mode.of(mode);
+        if (seatMode == null)
+            return null;
+        List<String> players = new ArrayList<>();
+        List<com.gempukku.swccgo.common.Side> sides = new ArrayList<>();
+        for (Seat s : seats) {
+            players.add(s.playerId);
+            sides.add(com.gempukku.swccgo.common.Side.valueOf(s.side));
+        }
+        return com.gempukku.swccgo.game.seats.SeatPlan.of(seatMode, players, sides);
+    }
+
+    /** Whether a person is still playing. */
+    public boolean hasPersonIn() {
+        for (Seat s : seats)
+            if (s.bot == null && (out == null || !out.contains(s.playerId)))
+                return true;
+        return false;
+    }
 
     private static final Gson GSON = new Gson();
 

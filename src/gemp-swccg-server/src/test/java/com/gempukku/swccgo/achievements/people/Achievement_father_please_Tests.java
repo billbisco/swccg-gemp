@@ -30,7 +30,7 @@ public class Achievement_father_please_Tests {
         assertEquals("Father, Please!", row.name());
         assertEquals("Your character is lost to an opponent's Force Lightning.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

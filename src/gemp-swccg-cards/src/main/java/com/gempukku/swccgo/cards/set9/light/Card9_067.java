@@ -36,7 +36,7 @@ public class Card9_067 extends AbstractCapitalStarship {
     public Card9_067() {
         super(Side.LIGHT, 1, 9, 8, 6, null, 3, 10, "Defiance", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Fleet rear guard. Weapon batteries hard-wired to central targeting processor. Coordinates vicious crossfire against enemy capital starships.");
-        setGameText("May add 5 pilots, 6 passengers, 1 vehicle and 3 starfighters. Has ship-docking capability. Permanent pilot aboard provides ability of 2. Each of it's weapon destiny draws are +2. Capital starships it hits are power -5.");
+        setGameText("May add 5 pilots, 6 passengers, 3 starfighters and 1 vehicle. Has ship-docking capability. Permanent pilot provides ability of 2. Each of its weapon destiny draws is +2. Capital starships it 'hits' are power -5.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.MON_CALAMARI_STAR_CRUISER);
         setPilotCapacity(5);

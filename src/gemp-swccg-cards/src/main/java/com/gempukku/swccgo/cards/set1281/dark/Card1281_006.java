@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1281.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.OpponentsForce;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -9,6 +10,7 @@ import com.gempukku.swccgo.cards.evaluators.InPlayDataAsFloatEvaluator;
 import com.gempukku.swccgo.cards.evaluators.SubtractEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
@@ -47,6 +49,7 @@ public class Card1281_006 extends AbstractAlien {
         super(Side.DARK, 3, 2, 2, 2, 3, "R'tic H'weei", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setLore("Jawa.");
         setGameText("Once per game, may ▲ Jawa Blaster or a card with 'sandcrawler' in title or gametext. Once per turn, if present at a Tatooine battleground and there is more than 1 Force in opponent's Force Pile, you may use 1 Force in opponent's Force Pile.");
+        addIcon(Icon.TATOOINE);
         setSpecies(Species.JAWA);
     }
 
@@ -91,6 +94,10 @@ public class Card1281_006 extends AbstractAlien {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isPresentAt(game, self, Filters.and(Filters.Tatooine_location, Filters.battleground)))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
             if (maxForceToUseViaCard > 0) {
                 final int maxForceToUse = Math.min(1, Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse()));
@@ -107,7 +114,7 @@ public class Card1281_006 extends AbstractAlien {
                             new PassthruEffect(action) {
                                 @Override
                                 protected void doPlayEffect(SwccgGame game) {
-                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1);
+                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1, opponent);
                                     self.setWhileInPlayData(new WhileInPlayData(1f));
                                 }
                             }
