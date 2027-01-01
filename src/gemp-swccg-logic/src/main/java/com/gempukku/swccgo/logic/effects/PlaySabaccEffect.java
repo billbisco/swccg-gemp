@@ -52,6 +52,8 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     private String _handWinner;
     private List<SabaccShownCard> _shownPlayers;
     private List<SabaccShownCard> _shownOpponents;
+    private Float _shownPlayersTotal;
+    private Float _shownOpponentsTotal;
     private boolean _handPerfect;
     private boolean _handWinsDouble;
     private boolean _handClone;
@@ -315,6 +317,12 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             gameState.revealSabaccHands();
                                             sabaccState.setFinalSabaccTotal(_playerId, playerHasPerfectSabacc ? 11 : -1);
                                             sabaccState.setFinalSabaccTotal(_opponent, opponentHasPerfectSabacc ? 11 : -1);
+                                            if (_tableHandListener != null) {
+                                                _shownPlayers = shown(game, _playerId);
+                                                _shownOpponents = shown(game, _opponent);
+                                                _shownPlayersTotal = shownTotal(game, _playerId, _shownPlayers);
+                                                _shownOpponentsTotal = shownTotal(game, _opponent, _shownOpponents);
+                                            }
 
                                             // If both players have perfect sabacc, then game is a draw
                                             if (playerHasPerfectSabacc && opponentHasPerfectSabacc) {
@@ -327,10 +335,6 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                 gameState.sendMessage(winner + " 'wins double' with a perfect sabacc!");
                                                 noteSabacc(game, winner, true, false);
                                                 _handWinner = winner;
-                                                if (_tableHandListener != null) {
-                                                    _shownPlayers = shown(game, _playerId);
-                                                    _shownOpponents = shown(game, _opponent);
-                                                }
                                                 _handPerfect = true;
                                                 _handWinsDouble = true;
 
@@ -612,7 +616,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             Float playersTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_playerId) : null;
                                             Float opponentsTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_opponent) : null;
                                             result = new SabaccHandResult(_sabaccInitiated, _handWinner, _handPerfect, _handWinsDouble, _handClone,
-                                                    _playerId, playersTotal, _opponent, opponentsTotal, _shownPlayers != null ? _shownPlayers : shown(game, _playerId),
+                                                    _playerId, playersTotal != null && playersTotal < 0 ? _shownPlayersTotal : playersTotal,
+                                                    _opponent, opponentsTotal != null && opponentsTotal < 0 ? _shownOpponentsTotal : opponentsTotal,
+                                                    _shownPlayers != null ? _shownPlayers : shown(game, _playerId),
                                                     _shownOpponents != null ? _shownOpponents : shown(game, _opponent));
                                         }
                                         gameState.endSabacc();
@@ -962,9 +968,21 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
             float value = cloned != null ? cloned.getSabaccValue() : card.getSabaccValue();
             String kind = cloned != null || Filters.and(_cloneCards).accepts(game.getGameState(), game.getModifiersQuerying(), card) ? "clone"
                     : Filters.and(Filters.or(_wildCardsForPlayer, _wildCardsForOpponent, getWildCardsFilterAsPerk(game, playerId))).accepts(game.getGameState(), game.getModifiersQuerying(), card) ? "wild" : "fixed";
-            cards.add(new SabaccShownCard(card.getBlueprintId(true), card.getBlueprint().getTitle(), Math.round(value), kind));
+            // A perfect sabacc ends the hand before values are chosen: a plain card still counts its destiny, a card that
+            // needed a choice has no value
+            if (value < 0 && "fixed".equals(kind) && !Filters.multipleDestinyValues.accepts(game.getGameState(), game.getModifiersQuerying(), card))
+                value = game.getModifiersQuerying().getDestiny(game.getGameState(), card);
+            cards.add(new SabaccShownCard(card.getBlueprintId(true), card.getBlueprint().getTitle(), value < 0 ? null : Math.round(value), kind));
         }
         return cards;
+    }
+
+    /** The total of a hand revealed by a perfect sabacc, or null if one of its cards never got a value. */
+    private Float shownTotal(SwccgGame game, String playerId, List<SabaccShownCard> cards) {
+        for (SabaccShownCard card : cards)
+            if (card.value() == null)
+                return null;
+        return game.getModifiersQuerying().getSabaccTotal(game.getGameState(), playerId);
     }
 
     private void noteSabacc(SwccgGame game, String winner, boolean perfect, boolean clone) {
