@@ -246,3 +246,10 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
 }
 
 console.log('sabacc table: ok');
+
+// a table of two people: who got up early gives it to the other
+const ends = (won, net) => T.peopleEnd({won, punter: 'Me', role: 'punter', table: {dealer: 'Rey'}}, net);
+same(ends('Me', 30), {title: 'You win the table', line: null});
+same(ends('Me', 0), {title: 'You win the table', line: 'Rey left the table.'});
+same(ends('Rey', 20), {title: 'Rey wins the table', line: 'You left the table.'});
+same(ends('Rey', -100), {title: 'Rey wins the table', line: null});

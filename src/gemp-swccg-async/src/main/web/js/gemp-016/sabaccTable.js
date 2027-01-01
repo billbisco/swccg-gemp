@@ -503,7 +503,7 @@ var SabaccTablePage = (function () {
     SabaccTablePage.prototype.dressPeople = function (v, t) {
         var points = this.$(".sb-their-points");
         if (!points.length)
-            points = $("<div class='sb-their-points'></div>").insertAfter(this.$(".sb-status"));
+            points = ($("#sabacc-stage").addClass("sb-people"), $("<div class='sb-their-points'></div>").insertAfter(this.$(".sb-status")));
         points.text((t.seat ? "Plays as " + t.seat + " · " : "") + this.money(v.theirBalance || 0, v.currency));
     };
 
@@ -1537,6 +1537,14 @@ var SabaccTablePage = (function () {
         setTimeout(function () { t.fadeOut(400, function () { t.remove(); }); }, 2500);
     };
 
+    /** How a table of two people ended. Who got up early gives it to the other, whatever the points say. */
+    SabaccTablePage.prototype.peopleEnd = function (v, net) {
+        var mine = v.won === v.punter, them = v.table.dealer;
+        var left = mine ? net <= 0 : net >= 0;
+        return { title: v.role !== "punter" ? v.won + " wins the table" : mine ? "You win the table" : them + " wins the table",
+            line: left && v.role === "punter" ? (mine ? them + " left the table." : "You left the table.") : null };
+    };
+
     SabaccTablePage.prototype.showClosed = function (v) {
         if (this.closedShown)
             return;
@@ -1551,7 +1559,10 @@ var SabaccTablePage = (function () {
         else if (v.closedReason)
             card.append($("<div class='sb-closed-line'></div>").text(v.closedReason));
         if ((v.table || {}).people) {
-            card.find(".sb-closed-title").text(net > 0 ? "You beat " + v.table.dealer : net < 0 ? v.table.dealer + " beats you" : "You part even");
+            var says = this.peopleEnd(v, net);
+            card.find(".sb-closed-title").text(says.title);
+            if (says.line)
+                card.find(".sb-closed-line").text(says.line);
             card.append("<a class='sb-btn sb-btn-primary' href='friend.html'>Open a new table</a> <a class='sb-btn' href='minigames.html'>More minigames</a>");
         } else
             card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
