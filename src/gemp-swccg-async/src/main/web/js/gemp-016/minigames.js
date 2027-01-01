@@ -13,7 +13,7 @@ var Minigames = {
         { id: "podrace", name: "Podracing", image: "images/podrace/race-anakin.webp", focus: "50% 50%",
             line: "Win the most race destiny, turn after turn, and cross the line first.",
             teaches: "Podracing, damaged Podracers and not to anger a Dug",
-            url: "/podrace/race", start: { racer: "anakin", opponent: "sebulba", stakes: "fun" }, page: "podrace.html", more: "hall.html?podrace=1" },
+            url: "/podrace/race", start: { racer: "anakin", opponent: "sebulba", stakes: "fun" }, page: "podrace.html", more: "hall.html?podrace=1", friend: "friend.html?game=podrace" },
         { id: "lightsaber", name: "Lightsaber Combat", image: "images/lightsaber/maul-with-lightsaber.webp", focus: "45% 50%",
             line: "Track your destinies and defeat your opponent.",
             teaches: "tracking destiny, lightsaber combat, dueling and weapon targeting",
@@ -116,7 +116,7 @@ var Minigames = {
                 $.each((body && body.seats || []).slice(0, 6), function (i, seat) {
                     box.append($("<a class='mg-seat'></a>").attr("href", "friend.html?code=" + encodeURIComponent(seat.code))
                         .append($("<img alt=''>").attr("src", seat.portrait))
-                        .append($("<span></span>").append($("<b></b>").text(seat.host)).append(document.createTextNode(" waits at a " + seat.name + " table")))
+                        .append($("<span></span>").append($("<b></b>").text(seat.host)).append(document.createTextNode(" " + seat.waits)))
                         .append("<em>Sit down</em>"));
                 });
             },

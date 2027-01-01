@@ -143,9 +143,9 @@ public class SabaccForTwoTests {
     public void aSeatWaitsForOnePerson() throws Exception {
         AtomicLong now = new AtomicLong(1000);
         SeatInvites invites = new SeatInvites(now::get);
-        SeatInvites.Seat closed = invites.open("Host", "rkik", false);
+        SeatInvites.Seat closed = invites.open("Host", "sabacc", "rkik", false);
         assertTrue(invites.waiting().isEmpty(), "only the one with the link knows");
-        SeatInvites.Seat seat = invites.open("Host", "rkik", true);
+        SeatInvites.Seat seat = invites.open("Host", "sabacc", "rkik", true);
         assertNull(invites.find(closed.code, null), "one waiting table a person");
         assertEquals(List.of(seat), invites.waiting());
         SeatInvites.Starter game = s -> "g1";
@@ -160,7 +160,7 @@ public class SabaccForTwoTests {
         assertThrows(HallException.class, () -> invites.sit(seat, "Late", game));
         assertTrue(invites.waiting().isEmpty());
 
-        now.addAndGet(SeatInvites.KEEP_MS + 1);
+        now.addAndGet(SeatInvites.KEEP_PLAYED_MS + 1);
         assertNull(invites.find(seat.code, "Host"));
     }
 }

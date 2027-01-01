@@ -6,10 +6,10 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.hall.FriendGame;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.hall.SeatInvites;
-import com.gempukku.swccgo.sabacc.SabaccDealers;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
@@ -21,13 +21,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A minigame with another person (swccg-guild/work#1989), so far sabacc.
+ * A minigame with another person (swccg-guild/work#1989): the games of {@link FriendGame}.
  * <ul>
  *   <li>GET /friend: the open seats that wait, for everybody</li>
- *   <li>POST /friend/open: table (a sabacc dealer's id), open (true: listed for everybody); answers {code}. Needs an account.</li>
+ *   <li>POST /friend/open: game, table (what the host chose), open (true: listed for everybody); answers {code}. Needs an account.</li>
+ *   <li>POST /friend/again: gameId; another game for the same two: answers the {code} of a new seat, the same one to both</li>
  *   <li>GET /friend/{code}: who waits, where, and the game once somebody sat down; also for visitors. The host's page asks
  *   every few seconds, which keeps the seat.</li>
- *   <li>POST /friend/{code}/join: sits down; answers {gameId} or {error}. Needs an account.</li>
+ *   <li>POST /friend/{code}/join: choice (if the guest has one); sits down; answers {gameId} or {error}. Needs an account.</li>
  *   <li>POST /friend/{code}/close: the host takes the seat away</li>
  * </ul>
  */
@@ -54,10 +55,21 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
             HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
             try {
                 Player host = getResourceOwnerSafely(request, null);
+                FriendGame game = FriendGame.byId(getFormParameterSafely(form, "game"));
                 String table = getFormParameterSafely(form, "table");
-                if (SabaccDealers.get().byId(table) == null)
+                if (game == null || !game.isTable(table))
                     throw new HttpProcessingException(400);
-                json(responseWriter, Map.of("code", _invites.open(host.getName(), table, "true".equals(getFormParameterSafely(form, "open"))).code));
+                json(responseWriter, Map.of("code", _invites.open(host.getName(), game.id(), table, "true".equals(getFormParameterSafely(form, "open"))).code));
+            } finally {
+                form.destroy();
+            }
+        } else if (uri.equals("/again") && post) {
+            HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+            try {
+                SeatInvites.Seat seat = _invites.again(getFormParameterSafely(form, "gameId"), getResourceOwnerSafely(request, null).getName());
+                if (seat == null)
+                    throw new HttpProcessingException(404);
+                json(responseWriter, Map.of("code", seat.code));
             } finally {
                 form.destroy();
             }
@@ -84,24 +96,27 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
         if (guest == null)
             throw new HttpProcessingException(401);
         Map<String, Object> body = new LinkedHashMap<>();
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
         try {
-            body.put("gameId", _invites.sit(seat, guest.getName(), s -> minigameStarted(request, guest, remoteIp, "sabacc",
-                    _hallServer.createSabaccTableForTwo(_playerDao.getPlayer(s.host), guest, s.table, !s.open))));
+            FriendGame game = FriendGame.byId(seat.game);
+            String choice = getFormParameterSafely(form, "choice");
+            body.put("gameId", _invites.sit(seat, guest.getName(), game.guestsTable(seat.table, choice), s -> minigameStarted(request, guest, remoteIp, seat.game,
+                    game.start(_hallServer, _playerDao.getPlayer(s.host), guest, s, choice))));
         } catch (HallException e) {
             body.put("error", e.getMessage());
+        } finally {
+            form.destroy();
         }
         json(responseWriter, body);
     }
 
     private Map<String, Object> row(SeatInvites.Seat seat) {
-        SabaccDealers.Dealer dealer = SabaccDealers.get().byId(seat.table);
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("code", seat.code);
         row.put("host", seat.host);
-        row.put("game", "sabacc");
+        row.put("game", seat.game);
         row.put("table", seat.table);
-        row.put("name", dealer.getVariant().getName() + " Sabacc");
-        row.put("portrait", "images/sabacc/" + dealer.getArt());
+        row.putAll(FriendGame.byId(seat.game).describe(seat.table));
         return row;
     }
 
@@ -111,6 +126,7 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
         state.put("me", me);
         state.put("mine", seat.host.equals(me));
         state.put("open", seat.open);
+        state.put("expects", seat.expects);
         state.put("hostThere", _invites.isHostThere(seat));
         state.put("taken", seat.gameId() != null);
         if (seat.gameId() != null && (seat.host.equals(me) || seat.guest().equals(me))) {

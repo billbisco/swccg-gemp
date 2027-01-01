@@ -1,16 +1,50 @@
 /*
- * Sabacc with a friend (swccg-guild/work#1989). Without a code this page opens a table and gives the link to send; while
- * nobody has sat down yet, the host can play the house at the same table. With a code it says who waits, and sits you
- * down. Playing with people needs an account: a visitor makes one and comes straight back here.
+ * A minigame with a friend (swccg-guild/work#1989). Without a code this page opens a table (?game=podrace, else sabacc)
+ * and gives the link to send; while nobody has sat down yet, the host can play the computer. With a code it says who
+ * waits, and sits you down. ?again=<game id> brings the two people of a game that is over together once more. Playing
+ * with people needs an account: a visitor makes one and comes straight back here.
  */
 var Friend = {
-    /** The four kinds of sabacc, each by the house whose table it is. */
-    TABLES: [
-        { id: "rkik", name: "Dune Sea", image: "images/sabacc/rkik.png" },
-        { id: "doallyn", name: "Jabba's Palace", image: "images/sabacc/doallyn.png" },
-        { id: "hollis", name: "Trooper", image: "images/sabacc/hollis.png" },
-        { id: "lando-light", name: "Cloud City", image: "images/sabacc/lando-light.png" }
-    ],
+    /**
+     * The games, by the server's id. choices: what the host chooses from. long: a second choice, added to the first.
+     * both: the guest chooses too, something else than the host. house: how the host passes the time.
+     */
+    GAMES: {
+        sabacc: {
+            title: "Play sabacc with a friend", lead: "Pick a table. You get a link to send.", legend: "Table",
+            about: "You send a link, your friend sits down, and the two of you play and talk.",
+            choices: [
+                { id: "rkik", name: "Dune Sea", image: "images/sabacc/rkik.png" },
+                { id: "doallyn", name: "Jabba's Palace", image: "images/sabacc/doallyn.png" },
+                { id: "hollis", name: "Trooper", image: "images/sabacc/hollis.png" },
+                { id: "lando-light", name: "Cloud City", image: "images/sabacc/lando-light.png" }
+            ],
+            page: "sabacc.html", share: "Sit down at my sabacc table:", sit: "Sit down",
+            invite: function (seat) { return "A " + seat.name + " table, 100 points each."; },
+            detail: " You take turns betting, and the chat is open.",
+            opened: function (seat) { return "Whoever opens it takes the other seat at your " + seat.name + " table."; },
+            meanwhile: "Play the house while you wait",
+            house: function (seat) { return { url: "/sabacc/table", data: { dealer: seat.table, deckChoice: "sabacc", stakes: "fun", isPrivate: "true" } }; }
+        },
+        podrace: {
+            title: "Race a friend", lead: "Pick your Podracer. You get a link to send.", legend: "Your Podracer",
+            about: "You send a link, your friend picks a Podracer, and the two of you race and talk.",
+            choices: [
+                { id: "anakin", name: "Anakin", image: "images/podrace/pod-anakin.webp", line: "Draws 2. Behind, he draws 3 and keeps 2" },
+                { id: "sebulba", name: "Sebulba", image: "images/podrace/pod-sebulba.webp", line: "+3 to each race destiny" },
+                { id: "teemto", name: "Teemto", image: "images/podrace/pod-teemto.webp", line: "+2, and can replace a bad one" },
+                { id: "dud", name: "Dud Bolt", image: "images/podrace/pod-dud.webp", line: "+1, and steady cards" },
+                { id: "ben", name: "Ben", image: "images/podrace/pod-ben.webp", line: "+1, and can swap with you" }
+            ],
+            long: "Long race: over 49 instead of over 24", both: true,
+            page: "podrace.html", share: "Race me:", sit: "Race",
+            invite: function (seat) { return "The first race total over " + seat.over + " wins."; },
+            detail: " Pick your Podracer. The chat is open.",
+            opened: function () { return "Whoever opens it lines up next to you."; },
+            meanwhile: "Race the computer while you wait",
+            house: function (seat) { return { url: "/podrace/race", data: { racer: seat.choice, opponent: "random", stakes: "fun", isPrivate: "true" } }; }
+        }
+    },
     EVERY: 3000,
 
     /** The link to send: this page with the code, whatever the address looked like before. */
@@ -21,15 +55,19 @@ var Friend = {
     start: function () {
         this.box = $(".fr");
         this.code = getUrlParam("code");
+        this.gameId = this.GAMES[getUrlParam("game")] ? getUrlParam("game") : "sabacc";
+        this.game = this.GAMES[this.gameId];
         var that = this;
         Visitor.visit(function (who) {
             that.who = who || {};
-            if (that.code)
+            if (getUrlParam("again") && that.who.loggedIn)
+                that.again(getUrlParam("again"));
+            else if (that.code)
                 that.look();
             else if (that.who.loggedIn)
                 that.choose();
             else
-                that.needAccount("Play sabacc with a friend", "You send a link, your friend sits down, and the two of you play and talk. It takes a free account, so your friend knows who is at the table.", "friend.html");
+                that.needAccount(that.game.title, that.game.about + " It takes a free account, so your friend knows who it is.", that.gameId === "sabacc" ? "friend.html" : "friend.html?game=" + that.gameId);
         });
     },
 
@@ -48,24 +86,53 @@ var Friend = {
             .append($("<p class='fr-more'></p>").append($("<a>I have an account</a>").attr("href", login)));
     },
 
+    /** The same two once more: whoever comes first waits, the other one is led to that seat. */
+    again: function (played) {
+        var that = this;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + "/friend/again", dataType: "json", timeout: 20000, data: { gameId: played },
+            success: function (body) { that.opened(body.code); },
+            error: function () { that.choose(); }
+        });
+    },
+
+    opened: function (code) {
+        this.code = code;
+        window.history.replaceState(null, "", "?code=" + encodeURIComponent(code));
+        this.look();
+    },
+
+    /** The pictures to choose from; without: one that is taken. */
+    choices: function (game, without) {
+        var box = $("<fieldset class='fr-tables'></fieldset>").append($("<legend class='visitor-hidden'></legend>").text(game.legend)), first = true;
+        $.each(game.choices, function (i, one) {
+            if (one.id === without)
+                return;
+            var words = $("<b></b>").text(one.name);
+            if (one.line)
+                words.append($("<small></small>").text(one.line));
+            box.append($("<label class='fr-table'></label>").append($("<input type='radio' name='table'>").val(one.id).prop("checked", first))
+                .append($("<span></span>").append($("<img alt=''>").attr("src", one.image)).append(words)));
+            first = false;
+        });
+        return box.addClass("fr-of-" + box.children("label").length);
+    },
+
     // ---- the host
     choose: function () {
-        var that = this, tables = $("<fieldset class='fr-tables'><legend class='visitor-hidden'>Table</legend></fieldset>");
-        this.head("Play sabacc with a friend", "Pick a table. You get a link to send.");
-        $.each(this.TABLES, function (i, table) {
-            tables.append($("<label class='fr-table'></label>").append($("<input type='radio' name='table'>").val(table.id).prop("checked", i === 0))
-                .append($("<span></span>").append($("<img alt=''>").attr("src", table.image)).append($("<b></b>").text(table.name))));
-        });
-        this.box.append(tables).append("<label class='fr-open'><input type='checkbox'> Anybody may sit down, not just my friend</label>")
+        var that = this, game = this.game, tables = this.choices(game);
+        this.head(game.title, game.lead);
+        this.box.append(tables);
+        if (game.long)
+            this.box.append($("<label class='fr-open fr-long'></label>").append("<input type='checkbox'>").append($("<span></span>").text(game.long)));
+        this.box.append("<label class='fr-open fr-anybody'><input type='checkbox'> Anybody may sit down, not just my friend</label>")
             .append($("<button type='button' class='mg-btn fr-big'>Get my link</button>").on("click", function () {
                 var button = $(this).prop("disabled", true);
                 $.ajax({
                     type: "POST", url: GEMP_SERVER + "/friend/open", dataType: "json", timeout: 20000,
-                    data: { table: tables.find("input:checked").val(), open: that.box.find(".fr-open input").prop("checked") ? "true" : "false" },
+                    data: { game: that.gameId, table: tables.find("input:checked").val() + (that.box.find(".fr-long input").prop("checked") ? "-long" : ""), open: that.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
                     success: function (body) {
-                        that.code = body.code;
-                        window.history.replaceState(null, "", "?code=" + encodeURIComponent(body.code));
-                        that.look();
+                        that.opened(body.code);
                     },
                     error: function () {
                         button.prop("disabled", false);
@@ -87,6 +154,9 @@ var Friend = {
             url: GEMP_SERVER + "/friend/" + encodeURIComponent(this.code), cache: false, dataType: "json", timeout: 20000,
             success: function (seat) {
                 that.seat = seat;
+                that.gameId = seat.game;
+                that.game = that.GAMES[seat.game];
+                document.title = (seat.game === "podrace" ? "Podrace" : "Sabacc") + " for two - Star Wars CCG";
                 if (that.draw(seat))
                     that.timer = setTimeout(function () { that.look(); }, that.EVERY);
             },
@@ -112,7 +182,7 @@ var Friend = {
         }
         if (seat.taken) {
             this.head("This table is over", seat.gameId ? "You have played this one." : "Somebody else sat down.");
-            this.box.append("<a class='mg-btn fr-big' href='friend.html'>Open a new table</a>");
+            this.box.append($("<a class='mg-btn fr-big'>Invite a friend</a>").attr("href", "friend.html?game=" + this.gameId));
             return false;
         }
         var look = (seat.mine ? "host" : seat.me ? "guest" : "visitor") + seat.hostThere;
@@ -121,7 +191,7 @@ var Friend = {
             if (seat.mine)
                 this.drawHost(seat);
             else if (!seat.me)
-                this.needAccount(seat.host + " is waiting for you", "A " + seat.name + " table, 100 points each, and the chat is open. It takes a free account, so " + seat.host + " knows who sits down. Then you land right here.",
+                this.needAccount(seat.host + " is waiting for you", this.game.invite(seat) + " The chat is open. It takes a free account, so " + seat.host + " knows who sits down. Then you land right here.",
                     "friend.html?code=" + seat.code, seat.portrait);
             else
                 this.drawGuest(seat);
@@ -130,19 +200,23 @@ var Friend = {
     },
 
     goTo: function (seat) {
-        window.location.replace("sabacc.html?gameId=" + encodeURIComponent(seat.gameId));
+        window.location.replace(this.game.page + "?gameId=" + encodeURIComponent(seat.gameId));
     },
 
     drawGuest: function (seat) {
-        var that = this;
+        var that = this, game = this.game, mine = game.both ? this.choices(game, seat.choice) : null;
         this.head(seat.hostThere ? seat.host + " is waiting for you" : seat.host + " has stepped away",
-            seat.hostThere ? "A " + seat.name + " table, 100 points each. You take turns betting, and the chat is open." : "You can sit down as soon as " + seat.host + " is back. This page keeps looking.");
-        this.box.find("h1").before($("<img class='fr-face' alt=''>").attr("src", seat.portrait));
+            seat.hostThere ? game.invite(seat) + game.detail : "You can sit down as soon as " + seat.host + " is back. This page keeps looking.");
+        if (!mine || !seat.hostThere)
+            this.box.find("h1").before($("<img class='fr-face' alt=''>").attr("src", seat.portrait));
+        else
+            this.box.append(mine);
         if (seat.hostThere)
-            this.box.append($("<button type='button' class='mg-btn fr-big'>Sit down</button>").on("click", function () {
+            this.box.append($("<button type='button' class='mg-btn fr-big'></button>").text(game.sit).on("click", function () {
                 var button = $(this).prop("disabled", true);
                 $.ajax({
                     type: "POST", url: GEMP_SERVER + "/friend/" + encodeURIComponent(seat.code) + "/join", dataType: "json", timeout: 30000,
+                    data: { choice: mine ? mine.find("input:checked").val() : "" },
                     success: function (body) {
                         if (body.gameId)
                             that.goTo(body);
@@ -165,7 +239,7 @@ var Friend = {
         row.append($("<button type='button' class='mg-btn'></button>").text(window.navigator.share ? "Send" : "Copy").on("click", function () {
             var button = $(this), copied = function () { button.text("Copied"); };
             if (window.navigator.share)
-                window.navigator.share({ title: "Sabacc", text: "Sit down at my sabacc table:", url: url })["catch"](function () {});
+                window.navigator.share({ title: that.seat.name, text: that.game.share, url: url })["catch"](function () {});
             else if (window.navigator.clipboard)
                 window.navigator.clipboard.writeText(url).then(copied, function () { that.box.find(".fr-link input").trigger("focus"); });
             else
@@ -176,21 +250,23 @@ var Friend = {
 
     drawHost: function (seat) {
         var that = this;
-        this.head("Send this link", "Whoever opens it takes the other seat at your " + seat.name + " table.");
+        if (seat.expects)
+            this.head("Waiting for " + seat.expects, "As soon as " + seat.expects + " wants another one too, you can start.");
+        else
+            this.head("Send this link", this.game.opened(seat));
         this.box.append(this.linkRow(seat))
-            .append($("<p class='fr-note'></p>").text(seat.open ? "Your table is on the minigames page too. Keep this page open." : "Keep this page open. It tells you when your friend is here."))
-            .append($("<button type='button' class='mg-btn mg-second fr-big'>Play the house while you wait</button>").on("click", function () { that.playTheHouse(seat); }))
-            .append($("<p class='fr-more'></p>").append($("<button type='button'>Close this table</button>").on("click", function () {
+            .append($("<p class='fr-note'></p>").text(seat.expects ? "Or send this link. Keep this page open." : seat.open ? "It is on the minigames page too. Keep this page open." : "Keep this page open. It tells you when your friend is here."))
+            .append($("<button type='button' class='mg-btn mg-second fr-big'></button>").text(this.game.meanwhile).on("click", function () { that.playTheHouse(seat); }))
+            .append($("<p class='fr-more'></p>").append($("<button type='button'>Call it off</button>").on("click", function () {
                 $.ajax({ type: "POST", url: GEMP_SERVER + "/friend/" + encodeURIComponent(seat.code) + "/close", complete: function () { window.location.href = "minigames.html"; } });
             }))).append("<p class='fr-error' role='alert'></p>");
     },
 
     /** The same table against the house, in this page, so that the seat keeps waiting. */
     playTheHouse: function (seat) {
-        var that = this;
+        var that = this, page = this.game.page, house = this.game.house(seat);
         $.ajax({
-            type: "POST", url: GEMP_SERVER + "/sabacc/table", dataType: "json", timeout: 30000,
-            data: { dealer: seat.table, deckChoice: "sabacc", stakes: "fun", isPrivate: "true" },
+            type: "POST", url: GEMP_SERVER + house.url, dataType: "json", timeout: 30000, data: house.data,
             success: function (body) {
                 if (!body.gameId) {
                     that.error(body.error);
@@ -198,9 +274,9 @@ var Friend = {
                 }
                 that.waitingGame = body.gameId;
                 that.box.empty().addClass("fr-playing").append(that.linkRow(seat).prepend("<span class='fr-status'>Nobody has sat down yet. Your link:</span>"));
-                $(".fr-wait").prop("hidden", false).empty().append($("<iframe title='Sabacc against the house'></iframe>").attr("src", "sabacc.html?gameId=" + encodeURIComponent(body.gameId)));
+                $(".fr-wait").prop("hidden", false).empty().append($("<iframe title='A game against the computer'></iframe>").attr("src", page + "?gameId=" + encodeURIComponent(body.gameId)));
             },
-            error: function () { that.error("The house could not deal. Try again in a moment."); }
+            error: function () { that.error("The game could not be started. Try again in a moment."); }
         });
     },
 
@@ -211,7 +287,7 @@ var Friend = {
         $(".fr-wait").prop("hidden", true).empty();
     },
 
-    /** The friend sat down in the middle of a hand against the house: finish the thought, then over to the friend. */
+    /** The friend sat down in the middle of a game against the computer: finish the thought, then over to the friend. */
     friendIsHere: function (seat) {
         var that = this, left = 20, go = function () {
             clearInterval(tick);
