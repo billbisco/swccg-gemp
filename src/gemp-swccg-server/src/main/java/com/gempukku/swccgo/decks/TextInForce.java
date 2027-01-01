@@ -18,6 +18,10 @@ import java.util.function.Predicate;
 
 /** Which text of a card was in force on a day, by the dates that GEMP has for the older texts of a printing ({@link TextState}). */
 final class TextInForce {
+    /** The first words of five cards of Virtual Set 0. GEMP has them only under the number of their withdrawn Legacy copy. The current words came by 31 July 2022. */
+    private static final Map<String, String> FIRST_WORDS = Map.of("601_6", "200_79", "601_195", "200_144", "601_196", "200_115", "601_238", "200_143", "601_239", "200_48");
+    private static final LocalDate FIRST_WORDS_UNTIL = LocalDate.of(2022, 8, 1);
+
     private final Function<String, SwccgCardBlueprint> _library;
     /** The older texts of a printing, by its bare id. */
     private final Map<String, Map<String, TextState>> _states = new HashMap<>();
@@ -39,23 +43,26 @@ final class TextInForce {
         });
     }
 
-    /** The id of the text of this printing on a day; {@code null} when the dates don't tell. */
+    /**
+     * The id of the text of this printing on a day; {@code null} when the dates don't tell. On a day between two texts that GEMP has, the words of that day are
+     * missing: then it is the current text.
+     */
     private String on(String bare, LocalDate day) {
         String found = null;
-        LocalDate from = null, last = null;
+        LocalDate from = null, ended = null;
         for (Map.Entry<String, TextState> one : states(bare).entrySet()) {
             TextState state = one.getValue();
             if (state.supersededOn() == null)
                 return null;
-            if (last == null || state.supersededOn().isAfter(last))
-                last = state.supersededOn();
+            if (ended == null || state.supersededOn().isBefore(ended))
+                ended = state.supersededOn();
             // The end can be the last day that is possible: then the text that came later is the right one
             if (!state.printedOn().isAfter(day) && state.supersededOn().isAfter(day) && (from == null || state.printedOn().isAfter(from))) {
                 found = one.getKey();
                 from = state.printedOn();
             }
         }
-        return found != null ? found : last != null && !day.isBefore(last) ? bare : null;
+        return found != null ? found : ended != null && !day.isBefore(ended) ? bare : null;
     }
 
     /**
@@ -68,6 +75,8 @@ final class TextInForce {
      */
     String of(String id, LocalDate first, LocalDate last) {
         String plain = BlueprintModifiers.strip(id), bare = TextState.currentIdOf(plain);
+        if (FIRST_WORDS.containsKey(plain))
+            return first.isBefore(FIRST_WORDS_UNTIL) ? id : FIRST_WORDS.get(plain) + id.substring(plain.length());
         SwccgCardBlueprint card = bare == null ? null : _library.apply(plain);
         if (card == null || card.getTextState() == null || _library.apply(bare) == null)
             return id;
