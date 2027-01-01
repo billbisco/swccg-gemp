@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -215,6 +216,65 @@ public class SenateBattleTable {
         return motion != null && motion.getTwist() == twist;
     }
 
+    // ---- what a game by the printed rules has otherwise (PrintedSenateBattleTable)
+
+    /** Whether the cards do what is printed on them, with lobbying as the only rule besides. */
+    public boolean isPrinted() {
+        return false;
+    }
+
+    public int politicsOf(Politician politician) {
+        return politician.getPolitics();
+    }
+
+    public Set<Agenda> agendasOf(Politician politician) {
+        return politician.getAgendas();
+    }
+
+    public boolean needsMajority(Politician politician) {
+        return politician.needsMajority();
+    }
+
+    /** What a politician does here. */
+    public String textOf(Politician politician) {
+        return politician.getText();
+    }
+
+    /** What a card does here. */
+    public String textOf(Tactic tactic, String blueprintId) {
+        return tactic.getText();
+    }
+
+    public int forceFor(Tactic tactic) {
+        return tactic.getForce();
+    }
+
+    public boolean stays(Tactic tactic) {
+        return tactic.stays();
+    }
+
+    public boolean isFor(Tactic tactic, Tactic.When when) {
+        return tactic.isFor(when);
+    }
+
+    public String whenFor(Tactic tactic) {
+        return tactic.getWhen();
+    }
+
+    /** How many politicians a side can have at the Senate. */
+    public int seats() {
+        return SEATS;
+    }
+
+    /** The most battle damage for the difference of the totals. */
+    public int mostDifference() {
+        return MOST_DIFFERENCE;
+    }
+
+    public boolean canBeLobbied(Senator target) {
+        return !target.isLeader() && !target.hasCrossed() && !target.is(Politician.LEIA);
+    }
+
     // ---- the senators
 
     /** The side a senator belongs to, or null when no longer at the Senate. */
@@ -312,7 +372,7 @@ public class SenateBattleTable {
 
     /** Whether what a politician can do for this side works now, majority included. */
     public boolean isActive(Delegation side, Politician politician) {
-        return has(side, politician) && (!politician.needsMajority() || hasMajority(side));
+        return has(side, politician) && (!needsMajority(politician) || hasMajority(side));
     }
 
     /** Whether the game text of a senator works now. */

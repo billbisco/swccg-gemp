@@ -47,6 +47,10 @@ public enum Politician {
             true, "Once each motion, when they have just drawn battle destiny, they must use 2 Force or it is 0."),
     SIO_BIBBLE("13_42", "Sio Bibble", 2, 2, 5, 1, agendas(ORDER), stands().yes(TRADITION).yes(DEFENSE),
             false, "With Amidala: activate 2 more Force each motion."),
+    /** Only in a game by the printed rules. */
+    MON_MOTHMA("8_22", "Mon Mothma", 5, 3, 8, 0, EnumSet.noneOf(Agenda.class), stands(), false, ""),
+    /** Only in a game by the printed rules. */
+    GUARD_LIGHT("12_3", "Coruscant Guard", 2, 1, 4, 0, EnumSet.noneOf(Agenda.class), stands(), false, ""),
     LEIA("1_17", "Leia Organa", 3, 3, 6, 2, agendas(JUSTICE), stands().no(PUBLIC_MORALS).no(TRADITION),
             false, "Cannot be lobbied or bribed, and her politics cannot be lowered."),
 
@@ -70,7 +74,13 @@ public enum Politician {
     YEB_YEB_ADEMTHORN("12_126", "Yeb Yeb Adem'thorn", 2, 2, 4, 2, agendas(TRADE, WEALTH), stands().yes(LABOR).no(DEFENSE),
             true, "Once in your turn, look at the top card of their Reserve Deck. Leave it, or use 1 Force to put it in their Lost Pile."),
     RUNE_HAAKO("12_117", "Rune Haako", 3, 3, 6, 2, agendas(TRADE), stands().yes(SCIENCE).no(HEALTH),
-            false, "Once each battle, before they draw battle destiny, choose a number: if their next battle destiny is that number, it is 0.");
+            false, "Once each battle, before they draw battle destiny, choose a number: if their next battle destiny is that number, it is 0."),
+    /** Only in a game by the printed rules. */
+    TARKIN("1_179", "Grand Moff Tarkin", 4, 3, 6, 0, EnumSet.noneOf(Agenda.class), stands(), false, ""),
+    /** Only in a game by the printed rules. */
+    MOTTI("1_164", "Admiral Motti", 3, 3, 5, 0, EnumSet.noneOf(Agenda.class), stands(), false, ""),
+    /** Only in a game by the printed rules. */
+    GUARD_DARK("12_100", "Coruscant Guard", 2, 1, 4, 0, EnumSet.noneOf(Agenda.class), stands(), false, "");
 
     private static final Map<String, Politician> BY_BLUEPRINT = new HashMap<>();
 
@@ -142,6 +152,15 @@ public enum Politician {
 
     public Side getSide() {
         return ordinal() <= LEIA.ordinal() ? Side.LIGHT : Side.DARK;
+    }
+
+    /** Whether this one is only in games by the printed rules. */
+    public boolean isPrintedOnly() {
+        return _text.isEmpty();
+    }
+
+    public boolean isGuard() {
+        return this == GUARD_LIGHT || this == GUARD_DARK;
     }
 
     /** The Force it takes to deploy. */

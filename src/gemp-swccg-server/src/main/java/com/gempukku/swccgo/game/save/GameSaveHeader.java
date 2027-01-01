@@ -112,6 +112,8 @@ public final class GameSaveHeader {
         public Integer sites;
         /** A first game of Senate Politics or Asteroid Dogfight, with a prepared hand; null in any other. */
         public Boolean tutorial;
+        /** A game of Senate Politics by the printed rules; null in any other. */
+        public Boolean printed;
         /** A sabacc table without wild or clone cards. */
         public Boolean fairDecks;
         /** A sabacc table played for points instead of credits. */

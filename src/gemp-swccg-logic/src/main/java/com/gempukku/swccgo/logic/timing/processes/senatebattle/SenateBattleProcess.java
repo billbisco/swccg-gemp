@@ -48,14 +48,14 @@ import java.util.function.IntConsumer;
  */
 public class SenateBattleProcess implements GameProcess {
     /** Things done in one turn; nobody gets there, but a turn always ends. */
-    private static final int MOST_ACTIONS = 40;
+    protected static final int MOST_ACTIONS = 40;
 
-    private interface Step {
+    protected interface Step {
         void take(SwccgGame game);
     }
 
     /** The answers to a question, and what each leads to. */
-    private static final class Choices {
+    protected static final class Choices {
         final List<SenateBattleOption> options = new ArrayList<>();
         final List<Step> steps = new ArrayList<>();
 
@@ -69,16 +69,16 @@ public class SenateBattleProcess implements GameProcess {
         }
     }
 
-    private final SenateBattleTable _table;
-    private final Deque<Step> _todo = new ArrayDeque<>();
+    protected final SenateBattleTable _table;
+    protected final Deque<Step> _todo = new ArrayDeque<>();
     /** Things done in this turn. */
-    private int _actions;
+    protected int _actions;
     /** Exchanges about this motion so far. */
-    private int _banters;
-    private Senator _lastSpeaker;
-    private boolean _valorumWeakened;
+    protected int _banters;
+    protected Senator _lastSpeaker;
+    protected boolean _valorumWeakened;
     /** From the roll call to the end of the damage segment. */
-    private boolean _inBattle;
+    protected boolean _inBattle;
 
     public SenateBattleProcess(SenateBattleTable table) {
         _table = table;
@@ -99,7 +99,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- before the first motion
 
-    private void setUp(SwccgGame game) {
+    protected void setUp(SwccgGame game) {
         GameState gameState = game.getGameState();
         for (Delegation side : _table.getDelegations()) {
             String seat = side.getSeat();
@@ -130,7 +130,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** A first game: plain motions, and the first cards of both sides are chosen. */
-    private void prepareTutorial(SwccgGame game) {
+    protected void prepareTutorial(SwccgGame game) {
         Delegation learner = _table.getDelegations().get(0);
         Set<Politician> senators = new HashSet<>();
         for (PhysicalCard card : game.getGameState().getReserveDeck(learner.getSeat()))
@@ -169,7 +169,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** The motions in their order: no issue twice in a row and no twist twice, as far as there are enough. */
-    private List<Motion> drawAgenda(Random random) {
+    protected List<Motion> drawAgenda(Random random) {
         List<Motion> pool = new ArrayList<>(_table.getPool()), agenda = new ArrayList<>();
         Collections.shuffle(pool, random);
         Set<Twist> twists = new HashSet<>();
@@ -190,7 +190,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** In a game for credits, the player bets before the session opens. */
-    private void askForBet(SwccgGame game) {
+    protected void askForBet(SwccgGame game) {
         Stakes stakes = _table.getStakes();
         if (stakes == null)
             return;
@@ -212,7 +212,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** The session opens: destiny decides who proposes the first motion. */
-    private void open(SwccgGame game) {
+    protected void open(SwccgGame game) {
         String line = _table.getScript().chair(_table, "opening", random(game));
         _table.event(game, "opening", null).with("line", line).text(line == null ? "The Senate is in session." : "The Chair: \u201c" + line + "\u201d");
         for (Delegation side : _table.getDelegations())
@@ -222,7 +222,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Both sides draw destiny; the higher one has it. */
-    private Delegation drawForIt(SwccgGame game, String what) {
+    protected Delegation drawForIt(SwccgGame game, String what) {
         List<ShownCard> shown = new ArrayList<>();
         float[] drawn = new float[2];
         for (int i = 0; i < 2; i++) {
@@ -238,7 +238,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- a motion begins
 
-    private void startMotion(SwccgGame game, Delegation proposer) {
+    protected void startMotion(SwccgGame game, Delegation proposer) {
         _table.nextMotion(proposer);
         _table.setPhase("position");
         _banters = 0;
@@ -266,7 +266,7 @@ public class SenateBattleProcess implements GameProcess {
         _todo.addFirst(g -> askForPosition(g, proposer));
     }
 
-    private void askForPosition(SwccgGame game, Delegation proposer) {
+    protected void askForPosition(SwccgGame game, Delegation proposer) {
         Motion motion = _table.getMotion();
         Choices choices = new Choices();
         for (Position position : Position.values()) {
@@ -285,7 +285,7 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, proposer, "position", motion.getResolution() + " Are you for or against it?", choices);
     }
 
-    private void takePositions(SwccgGame game, Delegation proposer, Position position) {
+    protected void takePositions(SwccgGame game, Delegation proposer, Position position) {
         Delegation other = _table.getOther(proposer);
         proposer.setPosition(position);
         other.setPosition(position.opposite());
@@ -304,7 +304,7 @@ public class SenateBattleProcess implements GameProcess {
         _todo.add(this::rollCall);
     }
 
-    private void askForMaintenance(SwccgGame game, Delegation side, Senator senator) {
+    protected void askForMaintenance(SwccgGame game, Delegation side, Senator senator) {
         int cost = _table.cost(1);
         Choices choices = new Choices();
         if (force(game, side) >= cost)
@@ -318,7 +318,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- a turn before the battle
 
-    private void startTurn(SwccgGame game, Delegation side) {
+    protected void startTurn(SwccgGame game, Delegation side) {
         _table.setPhase("turn");
         _table.setTurn(side);
         _actions = 0;
@@ -326,7 +326,7 @@ public class SenateBattleProcess implements GameProcess {
         _todo.addFirst(g -> askForTurn(g, side));
     }
 
-    private void askForTurn(SwccgGame game, Delegation side) {
+    protected void askForTurn(SwccgGame game, Delegation side) {
         _table.setPhase("turn");
         Delegation other = _table.getOther(side);
         Choices choices = new Choices();
@@ -359,8 +359,8 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "turn", "Your turn. Politics " + mine + " to " + theirs + (mine > theirs ? ": you have a senate majority" : theirs > mine ? ": they have a senate majority" : ": no majority"), choices, true);
     }
 
-    private void addDeployments(SwccgGame game, Delegation side, Choices choices) {
-        if (side.getFloor().size() >= SenateBattleTable.SEATS)
+    protected void addDeployments(SwccgGame game, Delegation side, Choices choices) {
+        if (side.getFloor().size() >= _table.seats())
             return;
         Set<Politician> offered = new HashSet<>();
         for (PhysicalCard card : hand(game, side)) {
@@ -382,7 +382,7 @@ public class SenateBattleProcess implements GameProcess {
         }
     }
 
-    private void addWhips(SwccgGame game, Delegation side, Choices choices) {
+    protected void addWhips(SwccgGame game, Delegation side, Choices choices) {
         int cost = _table.cost(SenateBattleTable.WHIP_COST);
         if (_table.isTwist(Twist.FREE_VOTE) || force(game, side) < cost)
             return;
@@ -395,12 +395,12 @@ public class SenateBattleProcess implements GameProcess {
                 });
     }
 
-    private void addLobbies(SwccgGame game, Delegation side, Delegation other, Choices choices) {
+    protected void addLobbies(SwccgGame game, Delegation side, Delegation other, Choices choices) {
         int cost = _table.lobbyCost();
         if (_table.getLobbiesLeft(side) == 0 || force(game, side) < cost || !canDraw(game, side))
             return;
         for (Senator target : other.getFloor()) {
-            if (target.isLeader() || target.hasCrossed() || target.is(Politician.LEIA) || _table.standing(other, target.getPolitician()) == Standing.MESSAGE || crossesAnyway(side, target))
+            if (!_table.canBeLobbied(target) || _table.standing(other, target.getPolitician()) == Standing.MESSAGE || crossesAnyway(side, target))
                 continue;
             int need = _table.lobbyNeed(target);
             choices.add(new SenateBattleOption("lobby", "lobby", "Lobby " + target.getName(), lobbyOdds(game, side, need), cost == 0 ? null : use(cost),
@@ -409,7 +409,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** What a lobby takes, and how many of the cards that may come would do: a player who counts cards knows that too. */
-    private String lobbyOdds(SwccgGame game, Delegation side, int need) {
+    protected String lobbyOdds(SwccgGame game, Delegation side, int need) {
         List<PhysicalCard> pile = game.getGameState().getReserveDeck(side.getSeat());
         if (pile.isEmpty())
             pile = game.getGameState().getUsedPile(side.getSeat());
@@ -422,11 +422,11 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Whether a senator of theirs crosses to this side at the roll call and they have no turn left to prevent it. */
-    private boolean crossesAnyway(Delegation side, Senator target) {
+    protected boolean crossesAnyway(Delegation side, Senator target) {
         return _table.getProposer() != side && _table.isWavering(_table.getOther(side), target);
     }
 
-    private void lobby(SwccgGame game, Delegation side, Senator target, int cost) {
+    protected void lobby(SwccgGame game, Delegation side, Senator target, int cost) {
         Delegation other = _table.getOther(side);
         payForce(game, side, cost);
         side.lobbied();
@@ -441,7 +441,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Whether the other side has something against one of theirs being won over. */
-    private void askForOutrage(SwccgGame game, Delegation side, Senator target, Runnable otherwise) {
+    protected void askForOutrage(SwccgGame game, Delegation side, Senator target, Runnable otherwise) {
         Choices choices = new Choices();
         addPoliticalEffect(game, side, Tactic.OUTRAGE, target.getName() + " stays with you.", target.getCardId(), choices, g ->
                 note(g, "note", side, target.getName() + " stays with " + side.getName() + ".").with("actor", target.getCardId()));
@@ -449,7 +449,7 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "response", target.getName() + " is about to cross the floor", choices);
     }
 
-    private void crosses(SwccgGame game, Delegation home, Senator senator, String line) {
+    protected void crosses(SwccgGame game, Delegation home, Senator senator, String line) {
         Delegation to = _table.getOther(home);
         senator.setCrossed(true);
         note(game, "cross", home, senator.getName() + " crosses the floor to " + to.getName() + ".").with("actor", senator.getCardId()).with("to", to.getSeat()).with("line", line);
@@ -457,7 +457,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- cards in a turn
 
-    private void addTurnCards(SwccgGame game, Delegation side, Delegation other, Choices choices) {
+    protected void addTurnCards(SwccgGame game, Delegation side, Delegation other, Choices choices) {
         for (PhysicalCard card : playable(game, side, When.TURN)) {
             Tactic tactic = tactic(card);
             switch (tactic) {
@@ -537,7 +537,7 @@ public class SenateBattleProcess implements GameProcess {
         }
     }
 
-    private void addAccusations(Delegation side, Delegation other, PhysicalCard card, Choices choices) {
+    protected void addAccusations(Delegation side, Delegation other, PhysicalCard card, Choices choices) {
         for (Senator target : _table.getLoyal(other))
             if (!target.isDiscredited() && !target.is(Politician.LEIA))
                 addCard(choices, side, card, "", target.getName() + " has politics 0 and no game text on this motion.", target, g -> {
@@ -547,7 +547,7 @@ public class SenateBattleProcess implements GameProcess {
                 });
     }
 
-    private void addBribes(SwccgGame game, Delegation side, Delegation other, PhysicalCard card, Choices choices) {
+    protected void addBribes(SwccgGame game, Delegation side, Delegation other, PhysicalCard card, Choices choices) {
         for (Senator target : _table.getForfeitable(other)) {
             int cost = _table.bribeCost(target);
             if (target.is(Politician.LEIA) || cost > force(game, side) || crossesAnyway(side, target) || partner(side, target) == null)
@@ -563,7 +563,7 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** One of this side's who shares an agenda with a senator of theirs, somebody who will stay if possible; or null. */
-    private Senator partner(Delegation side, Senator target) {
+    protected Senator partner(Delegation side, Senator target) {
         Senator found = null;
         for (Senator senator : _table.getLoyal(side))
             if (!senator.isSilenced() && SenateBattleTable.shareAgenda(senator.getPolitician(), target.getPolitician()) && (found == null || (_table.isWavering(side, found) && !_table.isWavering(side, senator))))
@@ -571,13 +571,13 @@ public class SenateBattleProcess implements GameProcess {
         return found;
     }
 
-    private void addTakeBack(Delegation side, PhysicalCard card, Choices choices) {
+    protected void addTakeBack(Delegation side, PhysicalCard card, Choices choices) {
         for (Senator senator : side.getFloor())
             if (!senator.isLeader())
                 addCard(choices, side, card, "", "Take " + senator.getName() + " back into hand.", senator, g -> leaves(g, side, senator, Zone.HAND));
     }
 
-    private void voteNow(SwccgGame game, Delegation side) {
+    protected void voteNow(SwccgGame game, Delegation side) {
         PhysicalCard card = drawDestiny(game, side);
         int lead = Math.min(4, _table.politics(side) - _table.politics(_table.getOther(side)));
         boolean success = destinyNumber(card) > 2 && lead > 0;
@@ -586,14 +586,14 @@ public class SenateBattleProcess implements GameProcess {
             draw(game, side, lead);
     }
 
-    private void retrieve(SwccgGame game, Delegation side, int amount) {
+    protected void retrieve(SwccgGame game, Delegation side, int amount) {
         int retrieved = Math.min(amount, side.getDamage());
         side.addDamage(-retrieved);
         note(game, "retrieve", side, side.getName() + " retrieves " + retrieved + " damage.").with("amount", retrieved);
     }
 
     /** The politicians in a Reserve Deck who are not at the Senate, one of each. */
-    private static List<PhysicalCard> inReserve(SwccgGame game, Delegation side) {
+    protected static List<PhysicalCard> inReserve(SwccgGame game, Delegation side) {
         List<PhysicalCard> found = new ArrayList<>();
         Set<Politician> seen = new HashSet<>();
         for (PhysicalCard card : game.getGameState().getReserveDeck(side.getSeat())) {
@@ -604,7 +604,7 @@ public class SenateBattleProcess implements GameProcess {
         return found;
     }
 
-    private void fetch(SwccgGame game, Delegation side) {
+    protected void fetch(SwccgGame game, Delegation side) {
         List<PhysicalCard> cards = inReserve(game, side);
         if (cards.isEmpty())
             return;
@@ -612,7 +612,7 @@ public class SenateBattleProcess implements GameProcess {
         cards.sort((a, b) -> politician(a).compareTo(politician(b)));
         Choices choices = new Choices();
         for (PhysicalCard card : cards)
-            choices.add(new SenateBattleOption("pick", "fetch", politician(card).getName(), about(side, politician(card)), null, shown(card), 0, 0, politician(card).getPolitics()), g -> {
+            choices.add(new SenateBattleOption("pick", "fetch", politician(card).getName(), about(side, politician(card)), null, shown(card), 0, 0, _table.politicsOf(politician(card))), g -> {
                 g.getGameState().removeCardsFromZone(List.of(card));
                 put(g, card, Zone.HAND);
                 side.sees(card);
@@ -622,19 +622,19 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "pick", "Send for a politician", choices);
     }
 
-    private String about(Delegation side, Politician politician) {
+    protected String about(Delegation side, Politician politician) {
         Standing standing = _table.standing(side, politician);
-        return "Politics " + politician.getPolitics() + ", deploy " + politician.getDeploy() + (standing == Standing.MESSAGE ? ". Agrees with your side." : standing == Standing.TORN ? ". Disagrees." : ".");
+        return "Politics " + _table.politicsOf(politician) + ", deploy " + politician.getDeploy() + (standing == Standing.MESSAGE ? ". Agrees with your side." : standing == Standing.TORN ? ". Disagrees." : ".");
     }
 
-    private void reshuffle(SwccgGame game, Delegation side) {
+    protected void reshuffle(SwccgGame game, Delegation side) {
         List<PhysicalCard> reserve = new ArrayList<>(game.getGameState().getReserveDeck(side.getSeat()));
         for (Delegation each : _table.getDelegations())
             each.forgets(reserve);
         game.getGameState().shuffleReserveDeck(side.getSeat());
     }
 
-    private void sendBoth(SwccgGame game, Delegation side, Delegation other, Senator target) {
+    protected void sendBoth(SwccgGame game, Delegation side, Delegation other, Senator target) {
         Choices choices = new Choices();
         for (Senator mine : _table.getForfeitable(side))
             choices.add(new SenateBattleOption("pick", "send", mine.getName(), "Politics " + _table.politics(mine), null, shown(mine.getCard()), 0, mine.getCardId(), _table.politics(mine)), g -> {
@@ -645,7 +645,7 @@ public class SenateBattleProcess implements GameProcess {
             ask(game, side, "pick", "Which of yours leaves with " + target.getName() + "?", choices);
     }
 
-    private void assassinate(SwccgGame game, Delegation side, Delegation other, Senator target, PhysicalCard keder) {
+    protected void assassinate(SwccgGame game, Delegation side, Delegation other, Senator target, PhysicalCard keder) {
         PhysicalCard card = drawDestiny(game, side);
         int politics = _table.politics(target);
         boolean hit = destinyNumber(card) + 1 > politics;
@@ -660,7 +660,7 @@ public class SenateBattleProcess implements GameProcess {
         }
     }
 
-    private void alter(SwccgGame game, Delegation side, Delegation other, EffectOnTable effect) {
+    protected void alter(SwccgGame game, Delegation side, Delegation other, EffectOnTable effect) {
         PhysicalCard card = drawDestiny(game, side);
         int ability = _table.bestAbility(side);
         boolean success = destinyNumber(card) < ability;
@@ -680,7 +680,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- game texts in a turn
 
-    private void addTurnTexts(SwccgGame game, Delegation side, Delegation other, Choices choices) {
+    protected void addTurnTexts(SwccgGame game, Delegation side, Delegation other, Choices choices) {
         int force = force(game, side), one = _table.cost(1);
         Senator senator = _table.ready(side, Politician.AMIDALA);
         if (senator != null && side.getDamage() > 0)
@@ -725,7 +725,7 @@ public class SenateBattleProcess implements GameProcess {
             }
     }
 
-    private void addText(Choices choices, Delegation side, Senator senator, String detail, int cost, Senator target, Step effect) {
+    protected void addText(Choices choices, Delegation side, Senator senator, String detail, int cost, Senator target, Step effect) {
         choices.add(new SenateBattleOption("text", senator.getPolitician().name().toLowerCase(Locale.ROOT), senator.getName(), detail, use(cost), shown(senator.getCard()), senator.getCardId(),
                 target != null ? target.getCardId() : 0, null), g -> {
             useText(g, side, senator, detail, cost, target);
@@ -733,23 +733,23 @@ public class SenateBattleProcess implements GameProcess {
         });
     }
 
-    private void useText(SwccgGame game, Delegation side, Senator senator, String detail, int cost, Senator target) {
+    protected void useText(SwccgGame game, Delegation side, Senator senator, String detail, int cost, Senator target) {
         senator.setTextUsed();
         payForce(game, side, cost);
         note(game, "text", side, senator.getName() + ": " + detail).with("actor", senator.getCardId()).with("target", target != null ? target.getCardId() : null);
     }
 
-    private void weaken(SwccgGame game, Delegation side, Senator target, int amount) {
+    protected void weaken(SwccgGame game, Delegation side, Senator target, int amount) {
         target.addChange(-amount);
         note(game, "change", side, target.getName() + " is politics -" + amount + ".").with("target", target.getCardId()).with("value", -amount);
     }
 
-    private void takeFromForcePile(SwccgGame game, Delegation side) {
+    protected void takeFromForcePile(SwccgGame game, Delegation side) {
         Choices choices = new Choices();
         Set<String> offered = new HashSet<>();
         for (PhysicalCard card : new ArrayList<>(game.getGameState().getForcePile(side.getSeat())))
             if (offered.add(card.getBlueprintId(true)))
-                choices.add(new SenateBattleOption("pick", "take", title(card), politician(card) != null ? about(side, politician(card)) : tactic(card) != null ? tactic(card).getText() : null, null, shown(card), 0, 0, null), g -> {
+                choices.add(new SenateBattleOption("pick", "take", title(card), politician(card) != null ? about(side, politician(card)) : tactic(card) != null ? _table.textOf(tactic(card), card.getBlueprintId(true)) : null, null, shown(card), 0, 0, null), g -> {
                     g.getGameState().removeCardsFromZone(List.of(card));
                     put(g, card, Zone.HAND);
                     side.sees(card);
@@ -759,7 +759,7 @@ public class SenateBattleProcess implements GameProcess {
             ask(game, side, "pick", "Take a card from your Force Pile", choices);
     }
 
-    private void lookAtTheirs(SwccgGame game, Delegation side, Delegation other) {
+    protected void lookAtTheirs(SwccgGame game, Delegation side, Delegation other) {
         PhysicalCard card = game.getGameState().getTopOfReserveDeck(other.getSeat());
         if (card == null)
             return;
@@ -781,7 +781,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- the battle
 
-    private void rollCall(SwccgGame game) {
+    protected void rollCall(SwccgGame game) {
         _table.setPhase("rollcall");
         _table.setTurn(null);
         _inBattle = true;
@@ -797,12 +797,13 @@ public class SenateBattleProcess implements GameProcess {
         if (_table.isTwist(Twist.RECOUNT) && mine != theirs)
             _table.setRecount(mine < theirs ? first : second);
         _table.setPhase("battle");
+        battleBegins(game);
         banter(game);
         _todo.addFirst(g -> askForBattle(g, _table.getProposer(), 0));
     }
 
     /** One card or pass, in turn, until both have passed in a row. */
-    private void askForBattle(SwccgGame game, Delegation side, int passes) {
+    protected void askForBattle(SwccgGame game, Delegation side, int passes) {
         if (passes >= 2) {
             drawDestinies(game);
             return;
@@ -825,7 +826,7 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "battle", "The battle. Politics " + mine + " to " + theirs + ", battle destinies " + _table.battleDestinies(side) + " to " + _table.battleDestinies(other), choices);
     }
 
-    private void addBattleCards(SwccgGame game, Delegation side, Delegation other, Choices choices) {
+    protected void addBattleCards(SwccgGame game, Delegation side, Delegation other, Choices choices) {
         boolean canAdd = !_table.isLimited(side) && _table.battleDestinies(side) < SenateBattleTable.MOST_DESTINIES;
         for (PhysicalCard card : playable(game, side, When.BATTLE)) {
             Tactic tactic = tactic(card);
@@ -874,12 +875,12 @@ public class SenateBattleProcess implements GameProcess {
             addText(choices, side, rune, "Choose a number: if their next battle destiny is that number, it is 0.", 0, null, g -> askForNumber(g, side, other));
     }
 
-    private void addDestinyDraw(SwccgGame game, Delegation side) {
+    protected void addDestinyDraw(SwccgGame game, Delegation side) {
         side.addDestinyDraw();
         note(game, "change", side, side.getName() + " draws one more battle destiny.").with("value", 1);
     }
 
-    private void askForNumber(SwccgGame game, Delegation side, Delegation other) {
+    protected void askForNumber(SwccgGame game, Delegation side, Delegation other) {
         Choices choices = new Choices();
         for (int i = 0; i <= 7; i++) {
             int number = i;
@@ -892,14 +893,14 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Offers a Political Effect on the table to a side that has one it has not used and a politician in hand to place on it. */
-    private void addPoliticalEffect(SwccgGame game, Delegation side, Tactic tactic, String detail, int target, Choices choices, Step effect) {
+    protected void addPoliticalEffect(SwccgGame game, Delegation side, Tactic tactic, String detail, int target, Choices choices, Step effect) {
         EffectOnTable onTable = side.getUnused(tactic);
         if (onTable == null)
             return;
         Set<Politician> offered = new HashSet<>();
         for (PhysicalCard card : hand(game, side)) {
             Politician politician = politician(card);
-            if (politician == null || !offered.add(politician))
+            if (politician == null || !canBePlaced(politician) || !offered.add(politician))
                 continue;
             choices.add(new SenateBattleOption("card", tactic.getAction() + "_use", title(onTable.getCard()) + " with " + politician.getName(), detail, null, shown(onTable.getCard()), card.getCardId(), target, null), g -> {
                 g.getGameState().removeCardsFromZone(List.of(card));
@@ -913,7 +914,7 @@ public class SenateBattleProcess implements GameProcess {
 
     // ---- battle destiny
 
-    private void drawDestinies(SwccgGame game) {
+    protected void drawDestinies(SwccgGame game) {
         _table.setPhase("destiny");
         Delegation first = _table.getProposer(), second = _table.getOther(first);
         int mine = _table.battleDestinies(first), theirs = _table.battleDestinies(second);
@@ -932,13 +933,13 @@ public class SenateBattleProcess implements GameProcess {
             _todo.addFirst(draws.get(i));
     }
 
-    private void drawBattleDestiny(SwccgGame game, Delegation side) {
+    protected void drawBattleDestiny(SwccgGame game, Delegation side) {
         if (!banter(game))
             battleCry(game, side);
         newDestiny(game, side);
     }
 
-    private void newDestiny(SwccgGame game, Delegation side) {
+    protected void newDestiny(SwccgGame game, Delegation side) {
         PhysicalCard card = drawDestiny(game, side);
         BattleDestiny drawn;
         Integer banned = side.getBannedDestiny();
@@ -952,13 +953,14 @@ public class SenateBattleProcess implements GameProcess {
             if (banned != null && banned == Math.round(destinyNumber(card)))
                 drawn.cancel("Rune Haako");
         }
+        drawn(drawn);
         _table.setDrawn(drawn);
         note(game, "destiny", side, side.getName() + " draws battle destiny: " + drawn.getValue() + (drawn.isCanceled() ? ". Rune Haako has said so." : ".")).card(shown(card)).with("value", drawn.getValue()).with("parts", List.copyOf(drawn.getParts()));
         _todo.addFirst(g -> askAboutDestiny(g, side, 0));
     }
 
     /** What both sides can do about the battle destiny just drawn: first the one who has drawn it, until both have passed in a row. */
-    private void askAboutDestiny(SwccgGame game, Delegation side, int passes) {
+    protected void askAboutDestiny(SwccgGame game, Delegation side, int passes) {
         BattleDestiny drawn = _table.getDrawn();
         if (passes >= 2) {
             settleDestiny(game, drawn);
@@ -975,14 +977,14 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "drawn", (drawn.getSide() == side ? "You have drawn " : "They have drawn ") + drawn.getValue(), choices);
     }
 
-    private Step thenAskAgain(Step step) {
+    protected Step thenAskAgain(Step step) {
         return g -> {
             _todo.addFirst(h -> askAboutDestiny(h, _table.getDrawn().getSide(), 0));
             step.take(g);
         };
     }
 
-    private void addOwnDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, Choices choices) {
+    protected void addOwnDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, Choices choices) {
         for (PhysicalCard card : playable(game, side, When.DRAWN))
             if (!_table.isTwist(Twist.NUMBERS_BANNED) && canDraw(game, side)) {
                 SenateBattleOption option = cardOption(card, "", "Put the " + drawn.getValue() + " aside and draw another.", _table.cost(Tactic.REDRAW.getForce()), 0);
@@ -1007,7 +1009,7 @@ public class SenateBattleProcess implements GameProcess {
             choices.add(more.options.get(i), thenAskAgain(more.steps.get(i)));
     }
 
-    private void addTheirDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, Choices choices) {
+    protected void addTheirDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, Choices choices) {
         if (drawn.getValue() == 0)
             return;
         Choices more = new Choices();
@@ -1029,14 +1031,14 @@ public class SenateBattleProcess implements GameProcess {
             choices.add(more.options.get(i), thenAskAgain(more.steps.get(i)));
     }
 
-    private static String title(Delegation side, Tactic tactic) {
+    protected static String title(Delegation side, Tactic tactic) {
         for (EffectOnTable effect : side.getEffects())
             if (effect.getTactic() == tactic)
                 return title(effect.getCard());
         return "Political Effect";
     }
 
-    private void askToPay(SwccgGame game, Delegation side, BattleDestiny drawn) {
+    protected void askToPay(SwccgGame game, Delegation side, BattleDestiny drawn) {
         Delegation other = drawn.getSide();
         int cost = _table.cost(2);
         Choices choices = new Choices();
@@ -1049,29 +1051,29 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, other, "response", "Liana Merian wants 2 Force for your battle destiny of " + drawn.getValue(), choices);
     }
 
-    private void changeDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, String label, int change) {
+    protected void changeDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, String label, int change) {
         drawn.change(label, change);
         note(game, "change", side, "The battle destiny is " + drawn.getValue() + " now.").with("label", label).with("value", drawn.getValue()).with("destiny", true);
     }
 
-    private void cancelDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, String label) {
+    protected void cancelDestiny(SwccgGame game, Delegation side, BattleDestiny drawn, String label) {
         drawn.cancel(label);
         note(game, "cancelled", side, "The battle destiny is canceled.").card(shown(drawn.getCard())).with("label", label);
     }
 
-    private void settleDestiny(SwccgGame game, BattleDestiny drawn) {
+    protected void settleDestiny(SwccgGame game, BattleDestiny drawn) {
         drawn.getSide().addDestiny(drawn.getValue());
         _table.setDrawn(null);
     }
 
     // ---- totals and damage
 
-    private void totals(SwccgGame game) {
+    protected void totals(SwccgGame game) {
         banter(game);
         Delegation first = _table.getProposer(), second = _table.getOther(first);
         int mine = _table.total(first), theirs = _table.total(second);
         Delegation winner = mine == theirs ? null : mine > theirs ? first : second, loser = winner == null ? null : _table.getOther(winner);
-        int damage = Math.min(SenateBattleTable.MOST_DIFFERENCE, Math.abs(mine - theirs));
+        int damage = Math.min(_table.mostDifference(), Math.abs(mine - theirs));
         Map<String, Integer> bonus = winner == null ? Map.of() : _table.damageBonus(winner);
         for (int each : bonus.values())
             damage += each;
@@ -1096,22 +1098,26 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** A side forfeits until attrition is satisfied and it takes the damage that is left. */
-    private void satisfy(SwccgGame game, Delegation side, boolean lost) {
+    protected void satisfy(SwccgGame game, Delegation side, boolean lost) {
         List<Senator> senators = _table.getForfeitable(side);
-        if (senators.isEmpty() && side.getAttrition() > 0) {
-            note(game, "note", side, side.getName() + " has nobody left to forfeit: attrition of " + side.getAttrition() + " is ignored.");
+        if (senators.stream().noneMatch(s -> paysAttrition(side, s)) && side.getAttrition() > 0) {
+            note(game, "note", side, side.getName() + " has nobody left to forfeit for it: attrition of " + side.getAttrition() + " is ignored.");
             side.setAttrition(0);
         }
         int attrition = side.getAttrition(), damage = side.getBattleDamage();
         if (attrition == 0 && damage == 0)
             return;
         Choices choices = new Choices();
+        if (damage == 0)
+            senators.removeIf(s -> !paysAttrition(side, s));
         for (Senator senator : senators) {
             int forfeit = _table.forfeit(senator);
             choices.add(new SenateBattleOption("forfeit", "forfeit", "Forfeit " + senator.getName(), "Satisfies up to " + forfeit + (attrition > 0 && damage > 0 ? " attrition and battle damage." : attrition > 0 ? " attrition." : " battle damage.") + (hasCopy(game, side, senator) ? " You have another copy in hand." : ""),
                     null, shown(senator.getCard()), 0, senator.getCardId(), forfeit), g -> forfeit(g, side, senator, lost));
         }
         if (senators.isEmpty())
+            addLeaving(game, side, damage, choices);
+        if (senators.isEmpty() && !_table.stays(Tactic.LEAVING))
             for (PhysicalCard card : playable(game, side, When.DAMAGE))
                 if (tactic(card) == Tactic.LEAVING)
                     addCard(choices, side, card, "", "Cancel the " + damage + " battle damage that is left.", null, g -> {
@@ -1128,18 +1134,19 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "forfeit", attrition > 0 ? "Attrition " + attrition + (damage > 0 ? " and battle damage " + damage : "") + ": forfeit a senator" : "Battle damage " + damage + ": forfeit a senator, or take it", choices);
     }
 
-    private boolean hasCopy(SwccgGame game, Delegation side, Senator senator) {
+    protected boolean hasCopy(SwccgGame game, Delegation side, Senator senator) {
         for (PhysicalCard card : hand(game, side))
             if (politician(card) == senator.getPolitician())
                 return true;
         return false;
     }
 
-    private void forfeit(SwccgGame game, Delegation side, Senator senator, boolean lost) {
+    protected void forfeit(SwccgGame game, Delegation side, Senator senator, boolean lost) {
         int forfeit = _table.forfeit(senator), cardId = senator.getCardId(); // a card gets another id in another pile
         ShownCard shown = shown(senator.getCard());
         String line = _table.getScript().speaker(_table, "forfeit", senator, random(game));
-        side.setAttrition(side.getAttrition() - forfeit);
+        if (paysAttrition(side, senator))
+            side.setAttrition(side.getAttrition() - forfeit);
         side.setBattleDamage(side.getBattleDamage() - forfeit);
         side.leave(senator);
         game.getGameState().removeCardsFromZone(List.of(senator.getCard()));
@@ -1163,7 +1170,7 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "response", senator.getName() + " has been forfeited", choices);
     }
 
-    private void decide(SwccgGame game, Delegation winner) {
+    protected void decide(SwccgGame game, Delegation winner) {
         Motion motion = _table.getMotion();
         if (winner != null && _table.isTwist(Twist.FEEDING_TIME)) {
             Delegation loser = _table.getOther(winner);
@@ -1225,7 +1232,7 @@ public class SenateBattleProcess implements GameProcess {
         game.endSenateBattleTable(ahead.getSeat(), reason);
     }
 
-    private void leaves(SwccgGame game, Delegation side, Senator senator, Zone zone) {
+    protected void leaves(SwccgGame game, Delegation side, Senator senator, Zone zone) {
         int cardId = senator.getCardId();
         side.leave(senator);
         game.getGameState().removeCardsFromZone(List.of(senator.getCard()));
@@ -1237,50 +1244,51 @@ public class SenateBattleProcess implements GameProcess {
     // ---- playing cards, and canceling them
 
     /** The cards in hand that can be played now, one of each. */
-    private List<PhysicalCard> playable(SwccgGame game, Delegation side, When when) {
+    protected List<PhysicalCard> playable(SwccgGame game, Delegation side, When when) {
         List<PhysicalCard> cards = new ArrayList<>();
         Set<String> found = new HashSet<>();
         for (PhysicalCard card : hand(game, side)) {
             Tactic tactic = tactic(card);
-            if (tactic != null && tactic.isFor(when) && _table.cost(tactic.getForce()) <= force(game, side) && !isSilencedByFilibuster(tactic) && side.barredAsUnique(card) == null && found.add(card.getBlueprintId(true)))
+            if (tactic != null && _table.isFor(tactic, when) && _table.cost(_table.forceFor(tactic)) <= force(game, side) && !isSilencedByFilibuster(tactic) && side.barredAsUnique(card) == null && found.add(card.getBlueprintId(true)))
                 cards.add(card);
         }
         return cards;
     }
 
-    private boolean isSilencedByFilibuster(Tactic tactic) {
+    protected boolean isSilencedByFilibuster(Tactic tactic) {
         return _inBattle && tactic.isInterrupt() && _table.isTwist(Twist.FILIBUSTER);
     }
 
-    private SenateBattleOption cardOption(PhysicalCard card, String use, String detail, int cost, int target) {
+    protected SenateBattleOption cardOption(PhysicalCard card, String use, String detail, int cost, int target) {
         return new SenateBattleOption("card", tactic(card).getAction() + use, title(card), detail, use(cost), shown(card), 0, target, null);
     }
 
-    private void addCard(Choices choices, Delegation side, PhysicalCard card, String use, String detail, Object target, Step effect) {
+    protected void addCard(Choices choices, Delegation side, PhysicalCard card, String use, String detail, Object target, Step effect) {
         int about = target instanceof Senator ? ((Senator) target).getCardId() : target instanceof PhysicalCard ? ((PhysicalCard) target).getCardId() : 0;
-        SenateBattleOption option = cardOption(card, use, detail, _table.cost(tactic(card).getForce()), about);
+        SenateBattleOption option = cardOption(card, use, detail, _table.cost(_table.forceFor(tactic(card))), about);
         choices.add(option, g -> play(g, side, card, tactic(card), option, effect));
     }
 
-    private void play(SwccgGame game, Delegation side, PhysicalCard card, Tactic tactic, SenateBattleOption option, Step effect) {
-        if (tactic.stays()) {
-            payForce(game, side, _table.cost(tactic.getForce()));
+    protected void play(SwccgGame game, Delegation side, PhysicalCard card, Tactic tactic, SenateBattleOption option, Step effect) {
+        if (_table.stays(tactic)) {
+            payForce(game, side, _table.cost(_table.forceFor(tactic)));
             game.getGameState().removeCardsFromZone(List.of(card));
             game.getGameState().addCardToZone(card, Zone.SIDE_OF_TABLE, side.getSeat());
             side.addEffect(new EffectOnTable(card, tactic));
             game.getGameState().sendMessage(side.getSeat() + " deploys " + GameUtils.getCardLink(card));
-            _table.event(game, "effect", side).card(shown(card)).text(title(card) + ": " + tactic.getText());
+            _table.event(game, "effect", side).card(shown(card)).text(title(card) + ": " + _table.textOf(tactic, card.getBlueprintId(true)));
             return;
         }
         ShownCard played = shown(card);
-        putAway(game, side, card, tactic, _table.cost(tactic.getForce()), option.target());
-        if (tactic.isInterrupt())
+        putAway(game, side, card, tactic, _table.cost(_table.forceFor(tactic)), option.target());
+        played(game, card, tactic, option.action());
+        if (tactic.isInterrupt() && !isImmuneToSense(option.action()))
             _todo.addFirst(g -> askForSense(g, _table.getOther(side), played, option, effect));
         else
             _todo.addFirst(effect);
     }
 
-    private void putAway(SwccgGame game, Delegation side, PhysicalCard card, Tactic tactic, int cost, int target) {
+    protected void putAway(SwccgGame game, Delegation side, PhysicalCard card, Tactic tactic, int cost, int target) {
         ShownCard played = shown(card);
         payForce(game, side, cost);
         game.getGameState().removeCardsFromZone(List.of(card));
@@ -1295,12 +1303,13 @@ public class SenateBattleProcess implements GameProcess {
         _table.event(game, "card", side).card(played).with("amount", cost).with("target", target == 0 ? null : target).text(side.getName() + " plays " + played.title() + (played.title().endsWith("!") ? "" : "."));
     }
 
-    private void askForSense(SwccgGame game, Delegation side, ShownCard played, SenateBattleOption option, Step effect) {
+    protected void askForSense(SwccgGame game, Delegation side, ShownCard played, SenateBattleOption option, Step effect) {
         Choices choices = new Choices();
         for (PhysicalCard card : playable(game, side, When.RESPONSE))
             if (canDraw(game, side))
                 choices.add(new SenateBattleOption("card", Tactic.SENSE.getAction(), title(card), "Cancels it if you draw a destiny of less than " + _table.bestAbility(side) + ".", use(_table.cost(Tactic.SENSE.getForce())), shown(card), 0, 0, null), g -> {
                     putAway(g, side, card, Tactic.SENSE, _table.cost(Tactic.SENSE.getForce()), 0);
+                    played(g, card, Tactic.SENSE, Tactic.SENSE.getAction());
                     PhysicalCard destiny = drawDestiny(g, side);
                     int ability = _table.bestAbility(side);
                     boolean canceled = destinyNumber(destiny) < ability;
@@ -1313,10 +1322,41 @@ public class SenateBattleProcess implements GameProcess {
         ask(game, side, "response", "They play " + played.title() + ": " + option.detail(), choices);
     }
 
+    // ---- what a game by the printed rules does otherwise (PrintedSenateBattleProcess)
+
+    /** An Interrupt has been played and is in the Used Pile. */
+    protected void played(SwccgGame game, PhysicalCard card, Tactic tactic, String action) {
+    }
+
+    protected boolean isImmuneToSense(String action) {
+        return false;
+    }
+
+    /** A battle destiny has just been drawn. */
+    protected void drawn(BattleDestiny drawn) {
+    }
+
+    /** Whether a politician can be placed on a Political Effect. */
+    protected boolean canBePlaced(Politician politician) {
+        return true;
+    }
+
+    /** Whether forfeiting a senator satisfies attrition. */
+    protected boolean paysAttrition(Delegation side, Senator senator) {
+        return true;
+    }
+
+    /** What can be done about battle damage when nobody is left to forfeit. */
+    protected void addLeaving(SwccgGame game, Delegation side, int damage, Choices choices) {
+    }
+
+    protected void battleBegins(SwccgGame game) {
+    }
+
     // ---- what is said
 
     /** The next exchange about the motion: one for it speaks, one against it answers. */
-    private boolean banter(SwccgGame game) {
+    protected boolean banter(SwccgGame game) {
         Motion motion = _table.getMotion();
         if (_banters >= _table.getScript().banters(motion))
             return false;
@@ -1331,14 +1371,14 @@ public class SenateBattleProcess implements GameProcess {
         return true;
     }
 
-    private void battleCry(SwccgGame game, Delegation side) {
+    protected void battleCry(SwccgGame game, Delegation side) {
         Senator speaker = speaker(side, game);
         if (speaker != null)
             say(game, side, speaker, _table.getScript().speaker(_table, "battle", speaker, random(game)));
     }
 
     /** Somebody who stands with this side now, if possible not the one who spoke last for it. */
-    private Senator speaker(Delegation side, SwccgGame game) {
+    protected Senator speaker(Delegation side, SwccgGame game) {
         List<Senator> supporters = _table.getSupporters(side);
         if (supporters.size() > 1)
             supporters.remove(_lastSpeaker);
@@ -1348,33 +1388,33 @@ public class SenateBattleProcess implements GameProcess {
         return _lastSpeaker;
     }
 
-    private void leaderSays(SwccgGame game, Delegation side, String event) {
+    protected void leaderSays(SwccgGame game, Delegation side, String event) {
         say(game, side, side.getLeaderOnFloor(), _table.getScript().leader(_table, event, side, random(game)));
     }
 
-    private void say(SwccgGame game, Delegation side, Senator speaker, String line) {
+    protected void say(SwccgGame game, Delegation side, Senator speaker, String line) {
         if (line != null)
             note(game, "say", side, speaker.getName() + ": \u201c" + line + "\u201d").with("actor", speaker.getCardId()).with("line", line);
     }
 
-    private void chair(SwccgGame game, String event) {
+    protected void chair(SwccgGame game, String event) {
         String line = _table.getScript().chair(_table, event, random(game));
         if (line != null)
             note(game, "chair", null, "The Chair: \u201c" + line + "\u201d").with("line", line);
     }
 
-    private static String or(String line, String otherwise) {
+    protected static String or(String line, String otherwise) {
         return line != null ? line : otherwise;
     }
 
     // ---- questions, cards and numbers
 
-    private void ask(SwccgGame game, Delegation side, String about, String text, Choices choices) {
+    protected void ask(SwccgGame game, Delegation side, String about, String text, Choices choices) {
         ask(game, side, about, text, choices, false);
     }
 
     /** Asks, unless there is only one answer; then that is it. */
-    private void ask(SwccgGame game, Delegation side, String about, String text, Choices choices, boolean always) {
+    protected void ask(SwccgGame game, Delegation side, String about, String text, Choices choices, boolean always) {
         IntConsumer chosen = index -> _todo.addFirst(choices.steps.get(index));
         if (choices.options.size() == 1 && !always) {
             chosen.accept(0);
@@ -1396,16 +1436,16 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Notes something in the events and in the game log; the caller adds the details. */
-    private SenateBattleEvent note(SwccgGame game, String type, Delegation side, String text) {
+    protected SenateBattleEvent note(SwccgGame game, String type, Delegation side, String text) {
         game.getGameState().sendMessage(text);
         return _table.event(game, type, side).text(text);
     }
 
-    private static Random random(SwccgGame game) {
+    protected static Random random(SwccgGame game) {
         return game.getGameState().getRandom();
     }
 
-    private int activate(SwccgGame game, Delegation side, int amount) {
+    protected int activate(SwccgGame game, Delegation side, int amount) {
         int activated = 0;
         while (activated < amount && game.getGameState().getReserveDeckSize(side.getSeat()) > SenateBattleTable.RESERVE_KEPT) {
             PhysicalCard card = takeTopOfReserve(game, side);
@@ -1417,7 +1457,7 @@ public class SenateBattleProcess implements GameProcess {
         return activated;
     }
 
-    private void draw(SwccgGame game, Delegation side, int cards) {
+    protected void draw(SwccgGame game, Delegation side, int cards) {
         List<ShownCard> shown = new ArrayList<>();
         for (int i = 0; i < cards && hand(game, side).size() < SenateBattleTable.MOST_CARDS; i++) {
             PhysicalCard card = drawIntoHand(game, side);
@@ -1428,7 +1468,7 @@ public class SenateBattleProcess implements GameProcess {
             note(game, "draw", side, side.getName() + " draws " + (shown.size() == 1 ? "a card." : shown.size() + " cards.")).cards(shown).onlyForSeat();
     }
 
-    private PhysicalCard drawIntoHand(SwccgGame game, Delegation side) {
+    protected PhysicalCard drawIntoHand(SwccgGame game, Delegation side) {
         PhysicalCard card = takeTopOfReserve(game, side);
         if (card != null) {
             put(game, card, Zone.HAND);
@@ -1437,7 +1477,7 @@ public class SenateBattleProcess implements GameProcess {
         return card;
     }
 
-    private PhysicalCard drawDestiny(SwccgGame game, Delegation side) {
+    protected PhysicalCard drawDestiny(SwccgGame game, Delegation side) {
         PhysicalCard card = takeTopOfReserve(game, side);
         if (card != null) {
             for (Delegation each : _table.getDelegations())
@@ -1448,7 +1488,7 @@ public class SenateBattleProcess implements GameProcess {
         return card;
     }
 
-    private static void payForce(SwccgGame game, Delegation side, int amount) {
+    protected static void payForce(SwccgGame game, Delegation side, int amount) {
         for (int i = 0; i < amount && force(game, side) > 0; i++) {
             PhysicalCard card = game.getGameState().getTopOfForcePile(side.getSeat());
             game.getGameState().removeCardsFromZone(List.of(card));
@@ -1456,12 +1496,12 @@ public class SenateBattleProcess implements GameProcess {
         }
     }
 
-    private static boolean canDraw(SwccgGame game, Delegation side) {
+    protected static boolean canDraw(SwccgGame game, Delegation side) {
         return !game.getGameState().getReserveDeck(side.getSeat()).isEmpty() || !game.getGameState().getUsedPile(side.getSeat()).isEmpty();
     }
 
     /** The top card of the Reserve Deck, taken off it; the Used Pile goes under it when it is empty. */
-    private static PhysicalCard takeTopOfReserve(SwccgGame game, Delegation side) {
+    protected static PhysicalCard takeTopOfReserve(SwccgGame game, Delegation side) {
         GameState gameState = game.getGameState();
         String seat = side.getSeat();
         if (gameState.getTopOfReserveDeck(seat) == null && !gameState.getUsedPile(seat).isEmpty())
@@ -1473,30 +1513,30 @@ public class SenateBattleProcess implements GameProcess {
     }
 
     /** Puts a card that is in no zone on top of one of its owner's piles, or in hand. */
-    private static void put(SwccgGame game, PhysicalCard card, Zone zone) {
+    protected static void put(SwccgGame game, PhysicalCard card, Zone zone) {
         if (zone == Zone.HAND)
             game.getGameState().addCardToZone(card, zone, card.getOwner());
         else
             game.getGameState().addCardToTopOfZone(card, zone, card.getOwner());
     }
 
-    private static List<PhysicalCard> hand(SwccgGame game, Delegation side) {
+    protected static List<PhysicalCard> hand(SwccgGame game, Delegation side) {
         return new ArrayList<>(game.getGameState().getHand(side.getSeat()));
     }
 
-    private static int force(SwccgGame game, Delegation side) {
+    protected static int force(SwccgGame game, Delegation side) {
         return game.getGameState().getForcePile(side.getSeat()).size();
     }
 
-    private static Politician politician(PhysicalCard card) {
+    protected static Politician politician(PhysicalCard card) {
         return Politician.forBlueprint(card.getBlueprintId(true));
     }
 
-    private static Tactic tactic(PhysicalCard card) {
+    protected static Tactic tactic(PhysicalCard card) {
         return Tactic.forBlueprint(card.getBlueprintId(true));
     }
 
-    private static String title(PhysicalCard card) {
+    protected static String title(PhysicalCard card) {
         return card.getBlueprint().getTitle();
     }
 
@@ -1505,19 +1545,19 @@ public class SenateBattleProcess implements GameProcess {
         return destiny != null ? destiny : 0;
     }
 
-    private static ShownCard shown(PhysicalCard card) {
+    protected static ShownCard shown(PhysicalCard card) {
         return card == null ? null : new ShownCard(card.getCardId(), card.getBlueprintId(true), title(card), card.getBlueprint().getDestiny());
     }
 
-    private static String use(int force) {
+    protected static String use(int force) {
         return force == 0 ? null : "Use " + force + " Force";
     }
 
-    private static String number(float value) {
+    protected static String number(float value) {
         return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value);
     }
 
-    private static String possessive(String name) {
+    protected static String possessive(String name) {
         return name + (name.endsWith("s") ? "'" : "'s");
     }
 }

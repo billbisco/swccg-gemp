@@ -13,6 +13,7 @@ public final class Senator {
     private volatile boolean _bought;
     private volatile boolean _textUsed;
     private volatile int _change;
+    private volatile int _immunity;
 
     public Senator(PhysicalCard card, Politician politician, boolean leader) {
         _card = card;
@@ -89,6 +90,15 @@ public final class Senator {
         _textUsed = true;
     }
 
+    /** Immune to attrition of less than this, from a card on this motion. */
+    public int getImmunity() {
+        return _immunity;
+    }
+
+    public void setImmunity(int immunity) {
+        _immunity = Math.max(_immunity, immunity);
+    }
+
     /** What cards and game texts have added to the politics on this motion. */
     public int getChange() {
         return _change;
@@ -106,5 +116,6 @@ public final class Senator {
         _bought = false;
         _textUsed = false;
         _change = 0;
+        _immunity = 0;
     }
 }

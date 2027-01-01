@@ -114,4 +114,14 @@ assert.strictEqual(L.shortName("Senator Palpatine"), "Palpatine");
 assert.strictEqual(L.shared(["Weaken Chancellor Valorum by 1", "Weaken Chancellor Valorum by 2"]), "Weaken Chancellor Valorum");
 var sum = L.summary({ events: [{ type: "result", winner: "me" }, { type: "totals", winner: "me", damage: 4 }, { type: "cross", seat: "them", to: "me" }, { type: "forfeit", seat: "them" }, { type: "destiny", seat: "me", value: 6 }] }, "me");
 assert.deepStrictEqual([sum.won, sum.dealt, sum.crossed, sum.forfeited, sum.best], [1, 4, 1, 0, 6]);
+
+//test12: the Objectives of the printed rules flip on screen when they are seen to flip, not before
+var front = { blueprintId: "12_88", flipped: false, text: "front" }, flipped = { blueprintId: "12_88_BACK", flipped: true, text: "back" };
+var pv = view({ printed: true, sides: [side("me", { objective: flipped, floor: [Object.assign({ senator: true }, yarua), { cardId: 8, politics: 4, senator: false }] }), side("them", { objective: Object.assign({}, front, { blueprintId: "12_179" }) })] }), ps = L.shownAtStart(pv);
+assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title, ps.seats.me.objective.text], ["12_88", "Plead My Case To The Senate", ""]);
+L.apply(ps, { type: "flip", seat: "me", flipped: true, motion: 1 }, pv, {});
+assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title, ps.seats.me.objective.text], ["12_88_BACK", "Sanity And Compassion", "back"]);
+assert.strictEqual(ps.seats.them.objective.blueprintId, "12_179");
+assert.strictEqual(L.senators(L.shownFrom(pv), "me"), 1, "only senators count");
+assert.strictEqual(L.shownFrom(view()).seats.me.objective, undefined);
 console.log("ok");

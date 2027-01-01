@@ -66,12 +66,12 @@ public class SenateBattleLeadersTests {
         for (Politician politician : Politician.values()) {
             SwccgCardBlueprint card = LIBRARY.getSwccgoCardBlueprint(politician.getBlueprintId());
             assertEquals(politician.name(), politician.getSide(), card.getSide());
-            assertEquals(politician.name(), Uniqueness.UNIQUE, card.getUniqueness());
+            assertEquals(politician.name(), !politician.isGuard(), card.getUniqueness() == Uniqueness.UNIQUE);
             assertEquals(politician + " deploy", card.getDeployCost(), politician.getDeploy(), 0.01);
             assertEquals(politician + " ability", card.getAbility(), politician.getAbility(), 0.01);
             assertEquals(politician + " forfeit", card.getForfeit(), politician.getForfeit(), 0.01);
             // these two have no politics on their cards
-            if (politician != Politician.LEIA && politician != Politician.RUNE_HAAKO)
+            if (politician != Politician.LEIA && politician != Politician.RUNE_HAAKO && !politician.isPrintedOnly())
                 assertEquals(politician + " politics", card.getPolitics(), politician.getPolitics(), 0.01);
         }
         for (Tactic tactic : Tactic.values()) {

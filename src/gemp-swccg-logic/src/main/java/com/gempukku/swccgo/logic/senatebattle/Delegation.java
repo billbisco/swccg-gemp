@@ -288,13 +288,13 @@ public final class Delegation {
     public String barredAsUnique(PhysicalCard card) {
         Politician politician = Politician.forBlueprint(card.getBlueprintId(true));
         if (politician != null)
-            return find(politician) != null ? "here" : null;
+            return isUnique(card) && find(politician) != null ? "here" : null;
         Tactic tactic = Tactic.forBlueprint(card.getBlueprintId(true));
         if (tactic == null || !isUnique(card))
             return null;
         if (tactic.isInterrupt())
             return _played.contains(card.getBlueprint().getTitle()) ? "played" : null;
-        return tactic.stays() && count(tactic) > 0 ? "table" : null;
+        return count(tactic) > 0 ? "table" : null;
     }
 
     private static boolean isUnique(PhysicalCard card) {
