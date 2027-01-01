@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** The cards besides the politicians; what they do is in {@link SenateBattleTable#text}. Most exist on both sides under different titles. */
+/** The cards besides the politicians. Most exist on both sides under different titles. */
 public enum Tactic {
     // ---- in your turn
     VOTE_NOW("12_71", "12_162", Kind.INTERRUPT, 0, When.TURN),

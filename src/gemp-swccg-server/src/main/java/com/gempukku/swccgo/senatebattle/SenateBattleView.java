@@ -162,7 +162,6 @@ public final class SenateBattleView {
         Map<String, Object> objective = new LinkedHashMap<>();
         objective.put("blueprintId", table.getObjective(side));
         objective.put("title", table.getObjectiveTitle(side));
-        objective.put("text", table.getObjectiveText(side));
         objective.put("flipped", table.isFlipped(side));
         objective.put("senators", table.countSenators(side));
         s.put("objective", objective);
@@ -199,15 +198,14 @@ public final class SenateBattleView {
         c.put("title", card.getBlueprint().getTitle());
         c.put("destiny", card.getBlueprint().getDestiny());
         c.put("barred", side.barredAsUnique(card));
+        c.put("text", card.getBlueprint().getGameText());
         Politician politician = Politician.forBlueprint(id);
         Tactic tactic = Tactic.forBlueprint(id);
         if (politician != null) {
-            c.put("short", SenateBattleLeaders.about(politician));
             c.put("when", Tactic.When.TURN.getText());
             c.put("cost", politician.getDeploy());
             c.put("politician", politician(politician));
         } else if (tactic != null) {
-            c.put("short", SenateBattleTable.text(tactic, id));
             c.put("when", tactic.getWhen());
             c.put("cost", tactic.getForce());
         }
@@ -216,9 +214,11 @@ public final class SenateBattleView {
 
     private static Map<String, Object> senator(SenateBattleTable table, Senator senator) {
         Map<String, Object> d = politician(senator.getPolitician());
+        d.put("text", senator.getCard().getBlueprint().getGameText());
         d.put("cardId", senator.getCardId());
         d.put("politics", table.politics(senator));
-        d.put("printedPolitics", SenateBattleTable.politicsOf(senator.getPolitician()));
+        d.put("printedPolitics", senator.getPolitician().getPolitics());
+        d.put("objectives", SenateBattleTable.politicsOf(senator.getPolitician()) - senator.getPolitician().getPolitics());
         d.put("forfeit", table.forfeit(senator));
         d.put("leader", senator.isLeader());
         d.put("crossed", senator.hasCrossed());
@@ -238,7 +238,6 @@ public final class SenateBattleView {
         p.put("ability", politician.getAbility());
         p.put("forfeit", politician.getForfeit());
         p.put("agendas", SenateBattleLeaders.agendas(politician.getAgendas()));
-        p.put("text", SenateBattleTable.text(politician));
         p.put("senator", SenateBattleTable.isSenator(politician));
         return p;
     }
@@ -249,7 +248,7 @@ public final class SenateBattleView {
         e.put("cardId", card.getCardId());
         e.put("blueprintId", card.getBlueprintId(true));
         e.put("title", card.getBlueprint().getTitle());
-        e.put("text", SenateBattleTable.text(effect.getTactic(), card.getBlueprintId(true)));
+        e.put("text", card.getBlueprint().getGameText());
         e.put("used", effect.isUsed());
         Politician politician = senator != null ? Politician.forBlueprint(senator.getBlueprintId(true)) : null;
         if (politician != null) {
