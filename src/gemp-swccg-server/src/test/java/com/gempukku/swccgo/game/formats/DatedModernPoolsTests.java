@@ -118,6 +118,14 @@ public class DatedModernPoolsTests {
         illegal(7, "2_45o");                // as printed in 1996, replaced long before
     }
 
+    /** Alter (V) and Dengar With Blaster Carbine (V): the words they had until 31 July 2022 are in GEMP under the number of the Legacy copy only. */
+    @Test
+    public void TheFirstWordsOfAlterAreLegalUntilTheyChanged() throws Exception {
+        legal(7, "601_239", "601_196", "601_6", "200_48", "200_79");
+        illegal(19, "601_239", "601_196", "601_6");
+        illegal(7, "601_80");
+    }
+
     /** The format of the charity event of 2025 has today's texts and shields, and its own name again. */
     @Test
     public void PremiereToVirtualSet3IsAnotherFormat() {
