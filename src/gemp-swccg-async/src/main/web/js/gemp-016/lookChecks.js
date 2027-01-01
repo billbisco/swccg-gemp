@@ -19,7 +19,7 @@ $(document).ready(function () {
             case 0: return "The server did not answer. Check your internet connection, or wait a minute if the Test server is being updated, then reload the page.";
             case 401: return "Your sign-in is not valid any more. Sign in again, or sign out to look around as a guest.";
             case 403: return "The server refused the request because it did not come from this site. Reload the page and try again.";
-            case 404: return "Look checks are only on the Test server, test.swccg.com, and this is not it.";
+            case 404: return "Look checks are not available on this site.";
             case 429: return "Too many games were opened from your address in the last hour. Try again later.";
             case 502: case 503: case 504: return "The Test server is busy or being updated. Try again in a few minutes.";
             default: return "The server had a problem (error " + xhr.status + "). Try again in a few minutes.";
