@@ -35,7 +35,7 @@ Defaults: more than two players: **When it concerns me**, and a teammate's actio
 2. The player can see what was passed: "Passed for you: 12", which opens a list (what happened, what could have been used) with "Always ask me about this" beside each. Only that player sees it.
 3. Others never see that somebody has a setting, or passed by a setting instead of having nothing.
 4. The preset is kept with the account and can be changed in the hall and in the game; marks last for the game, with "remember for this card" for later games.
-5. A change counts from the next question on. Saved games, going back and replays give the same game again: a pass by a setting is stored as the answer it is.
+5. A change counts from the next question on. Saved games, going back and replays give the same game again: a pass by a setting is stored as the answer it is. Who had a question on their page and did not answer it gets it again, whatever is set: after "Revert" without going back, after an action that was broken off, and when the game went back to their choice (#1992).
 6. Two players with "Ask every time": exactly as before.
 7. Bots are not touched.
 

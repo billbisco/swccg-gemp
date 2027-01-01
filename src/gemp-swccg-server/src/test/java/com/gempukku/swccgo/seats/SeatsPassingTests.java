@@ -363,6 +363,76 @@ public class SeatsPassingTests {
         assertFalse(_table.feedback.isToBePassed("p3"));
     }
 
+    /** p3 is asked, by "ask me next", about a standing option in somebody else's phase. */
+    private CardActionSelectionDecision askedOnceAboutAStandingOption() throws Exception {
+        _table = SeatsTable.withStockDecks(ffa(), "open", D, L, D);
+        _settings = _table.feedback.getAsking("p3");
+        _settings.setPreset(Preset.CONCERNS_ME);
+        _questions.clear();
+        _table.game.startGame();
+        playUntil(() -> {
+            _settings.setNext(true);
+            return _table.game.getSnapshots().size() > 2 && _table.feedback.getAwaitingDecision("p3") instanceof CardActionSelectionDecision actions
+                    && actions.getText().startsWith("Choose ") && !actions.getActions().isEmpty() && !_table.feedback.isToBePassed("p3")
+                    && !"p3".equals(_table.state().getCurrentPlayerId());
+        });
+        _settings.setNext(false);
+        return (CardActionSelectionDecision) _table.feedback.getAwaitingDecision("p3");
+    }
+
+    private void isAskedAgain(CardActionSelectionDecision before) {
+        AwaitingDecision again = _table.feedback.getAwaitingDecision("p3");
+        assertNotNull(again);
+        assertEquals(before.getText(), again.getText());
+        assertEquals(before.getActions().size(), ((CardActionSelectionDecision) again).getActions().size());
+        assertFalse("the question comes back to the player", _table.feedback.isToBePassed("p3"));
+    }
+
+    @Test
+    public void WhoDoesNotRevertAfterAllIsAskedAgain() throws Exception {
+        //test17: nothing is kept to go back to (after a restart of the server): the same question again, not a pass (swccg-guild/work#1992)
+        CardActionSelectionDecision before = askedOnceAboutAStandingOption();
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _table.game).forgetSnapshots();
+        _table.answers("p3", "revert");
+        isAskedAgain(before);
+        //test18: "Do not revert"
+        before = askedOnceAboutAStandingOption();
+        _table.answers("p3", "revert");
+        _table.answers("p3", String.valueOf(_table.game.getSnapshots().size()));
+        isAskedAgain(before);
+        //test19: somebody says no
+        before = askedOnceAboutAStandingOption();
+        _table.answers("p3", "revert");
+        _table.answers("p3", "0");
+        String other = _table.feedback.getUsersPendingDecision().iterator().next();
+        _table.answers(other, "1");
+        isAskedAgain(before);
+        //test20: once: the next question like it is passed as before
+        _table.answers("p3", "");
+        _questions.clear();
+        playUntil(() -> !_questions.isEmpty() && !_questions.get(0).turnOf().equals("p3"));
+        assertFalse(_questions.get(0).asked());
+    }
+
+    @Test
+    public void AfterARevertWhoeverItWasIsAsked() throws Exception {
+        //test21: p3 does something in somebody else's phase and takes it back: p3 has the choice again (swccg-guild/work#1992)
+        CardActionSelectionDecision before = askedOnceAboutAStandingOption();
+        _table.answers("p3", "0");
+        int state = _table.game.getSnapshots().size() - 1;
+        assertTrue(_table.game.getSnapshots().get(state).getDescription(), _table.game.getSnapshots().get(state).getDescription().startsWith("p3: "));
+        playUntil(() -> _table.feedback.getUsersPendingDecision().stream().anyMatch(player -> !player.equals("p3")
+                && _table.feedback.getAwaitingDecision(player).getText().startsWith("Choose ") && !_table.feedback.isToBePassed(player)
+                && "true".equals(_table.feedback.getAwaitingDecision(player).getDecisionParameters().getOrDefault("revertEligible", new String[]{"false"})[0])));
+        String asks = _table.feedback.getUsersPendingDecision().iterator().next();
+        _table.answers(asks, "revert");
+        _table.answers(asks, String.valueOf(state));
+        for (int i = 0; i < 2; i++)
+            _table.answers(_table.feedback.getUsersPendingDecision().iterator().next(), "0");
+        assertTrue(_table.messages().contains("Reverted to previous game state"));
+        isAskedAgain(before);
+    }
+
     @Test
     public void SettingsAsText() throws Exception {
         //test14: the text for a save holds everything that is set, also when "until" began

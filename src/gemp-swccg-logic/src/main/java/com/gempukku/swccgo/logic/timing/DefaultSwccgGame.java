@@ -945,6 +945,8 @@ public class DefaultSwccgGame implements SwccgGame {
             _turnProcedure = _snapshotToRestore.getTurnProcedure();
             _gameState.sendMessage("Reverted to previous game state" + tellRevertsMade());
             _snapshotToRestore = null;
+            // Back at a choice somebody had: they get it again, although they have seen it
+            _userFeedback.askAgain();
             for (Map.Entry<String, GameEndReason> gaveUp : _gaveUp.entrySet())
                 playerIsOut(gaveUp.getKey(), gaveUp.getValue());
 
