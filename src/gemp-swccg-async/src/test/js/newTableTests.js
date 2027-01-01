@@ -43,7 +43,7 @@ assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unread
 
 // A destiny draw (#1918): what the log says, and the events that come with the draw
 {
-    const D = load(['destinyReveal'])('DestinyReveal'), card = "<div class='cardHint' value='1_168'>\u2022Darth Vader</div>";
+    const D = load(['simpleGraphics'])('DestinyReveal'), card = "<div class='cardHint' value='1_168'>\u2022Darth Vader</div>";
     assert.deepStrictEqual(plainly(D.drawn('p2 draws ' + card + ' as a 1 for battle destiny')), {player: 'p2', value: '1', type: 'battle destiny'});
     assert.deepStrictEqual(plainly(D.drawn('p2 draws ' + card + ' as a 3.5 for weapon destiny (draw 2 and choose 1)')), {player: 'p2', value: '3.5', type: 'weapon destiny'});
     assert.strictEqual(D.drawn('p2 draws 3 cards into hand'), null);

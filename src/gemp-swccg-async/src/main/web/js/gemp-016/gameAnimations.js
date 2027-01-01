@@ -143,7 +143,7 @@ var GameAnimations = Class.extend({
 
     destinyDrawn:function (element, animate) {
         var that = this;
-        // The Art table turns the card over (table/destinyReveal.js); which table is on the screen is asked when it is played
+        // The Art table turns the card over (DestinyReveal); which table is on the screen is asked when it is played
         var onArt = function () {
             return window.gameViews != null && window.gameViews.current === "new" && window.gameViews.destiny != null;
         };
