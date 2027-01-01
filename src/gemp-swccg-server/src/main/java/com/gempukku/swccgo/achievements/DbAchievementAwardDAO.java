@@ -197,4 +197,90 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
             _tableReady = true;
         }
     }
+
+    private static final String CREATE_GUEST = "CREATE TABLE IF NOT EXISTS guest_achievement ("
+            + "guest_id VARCHAR(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
+            + "achievement_id VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
+            + "earned_at DECIMAL(20,0) NOT NULL,"
+            + "PRIMARY KEY (guest_id, achievement_id)"
+            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin";
+    private volatile boolean _guestTableReady;
+
+    /** The table of visitors' achievements; rollback is {@code DROP TABLE guest_achievement}. */
+    private void ensureGuestTable(Connection connection) throws SQLException {
+        if (_guestTableReady)
+            return;
+        try (java.sql.Statement statement = connection.createStatement()) {
+            statement.execute(CREATE_GUEST);
+        }
+        _guestTableReady = true;
+    }
+
+    @Override
+    public void keepForGuest(String guestId, Collection<String> achievementIds, long now) {
+        if (guestId == null || achievementIds.isEmpty())
+            return;
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureGuestTable(connection);
+            // A visitor's cookie lasts this long, and what waits for them no longer
+            try (PreparedStatement old = connection.prepareStatement("DELETE FROM guest_achievement WHERE earned_at < ?")) {
+                old.setLong(1, now - (com.gempukku.swccgo.guest.GuestIdentity.COOKIE_DAYS + 1) * 24L * 60 * 60 * 1000);
+                old.execute();
+            }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT IGNORE INTO guest_achievement (guest_id, achievement_id, earned_at) VALUES (?,?,?)")) {
+                for (String id : achievementIds) {
+                    statement.setString(1, guestId);
+                    statement.setString(2, id);
+                    statement.setLong(3, now);
+                    statement.addBatch();
+                }
+                statement.executeBatch();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to keep a visitor's achievements", e);
+        }
+    }
+
+    @Override
+    public List<String> waitingForGuest(String guestId) {
+        List<String> ids = new ArrayList<>();
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureGuestTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT achievement_id FROM guest_achievement WHERE guest_id=? ORDER BY earned_at, achievement_id")) {
+                statement.setString(1, guestId);
+                try (ResultSet rs = statement.executeQuery()) {
+                    while (rs.next())
+                        ids.add(rs.getString(1));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to read a visitor's achievements", e);
+        }
+        return ids;
+    }
+
+    @Override
+    public void adoptGuest(String guestId, int playerId) {
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            ensureGuestTable(connection);
+            // Game 0: earned before there was an account to keep the game for
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT IGNORE INTO achievement_award (player_id, achievement_id, game_id, event_key, metal, detail, earned_at) "
+                            + "SELECT ?, achievement_id, 0, NULL, ?, NULL, earned_at FROM guest_achievement WHERE guest_id=?")) {
+                statement.setInt(1, playerId);
+                statement.setString(2, AchievementGrants.metal(null, null));
+                statement.setString(3, guestId);
+                statement.execute();
+            }
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM guest_achievement WHERE guest_id=?")) {
+                statement.setString(1, guestId);
+                statement.execute();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to hand over a visitor's achievements", e);
+        }
+    }
 }

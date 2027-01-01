@@ -200,7 +200,20 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
                     GuestIdentity.COOKIE_DAYS * 24L * 60 * 60, CookieHeaderNames.SameSite.Lax));
         }
         json(responseWriter, "{\"loggedIn\":" + (loggedUser != null) + ",\"guest\":" + guest + ",\"name\":" + quote(name)
-                + ",\"days\":" + GuestIdentity.COOKIE_DAYS + "}", headers);
+                + ",\"days\":" + GuestIdentity.COOKIE_DAYS + ",\"earned\":" + (guest ? waiting(name) : "[]") + "}", headers);
+    }
+
+    /** The names of the achievements that wait for this visitor's account. */
+    private String waiting(String guestId) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        try {
+            if (_awards != null)
+                for (String id : _awards.waitingForGuest(guestId))
+                    names.add(com.gempukku.swccgo.achievements.AchievementCatalog.name(id));
+        } catch (RuntimeException exp) {
+            org.apache.logging.log4j.LogManager.getLogger(GuestRequestHandler.class).warn("Couldn't read a visitor's achievements", exp);
+        }
+        return com.alibaba.fastjson.JSON.toJSONString(names);
     }
 
     private void status(HttpRequest request, ResponseWriter responseWriter) {

@@ -806,3 +806,6 @@ body.sb-phone:not(.sb-side) #sabacc-stage > .sb-medallion-note {
     font-size: 14px;
     text-wrap: balance;
 }
+
+/* a table of two people (swccg-guild/work#1989): the other one's points */
+.sb-their-points { margin-top: 2px; font: 600 15px Inter, sans-serif; color: #f0d9a8; text-shadow: 0 1px 6px #000; }

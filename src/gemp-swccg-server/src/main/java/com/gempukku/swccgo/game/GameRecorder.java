@@ -147,6 +147,21 @@ public class GameRecorder implements DecisionRecords {
             _bugReports.replaysKept(game.getGameId(), ids);
     }
 
+    /** A visitor's game is over: nothing of it is recorded, but what they earned waits for the account they may make (swccg-guild/work#1990). */
+    public void keepForGuest(SwccgGameMediator mediator, String guestId) {
+        if (_awardDAO == null)
+            return;
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        for (EarnedAchievement earned : mediator.getEarnedAchievements())
+            if (guestId.equals(earned.playerId()) && AchievementCatalog.ids().contains(earned.achievementId()))
+                ids.add(earned.achievementId());
+        try {
+            _awardDAO.keepForGuest(guestId, ids, System.currentTimeMillis());
+        } catch (RuntimeException ex) {
+            LOG.warn("A visitor's achievements were not kept", ex);
+        }
+    }
+
     /** One lookup for a new game. Null when awards are not stored. */
     public PriorAwardLookup priorAwards() {
         if (_playerDAO == null || _awardDAO == null)
@@ -544,6 +559,11 @@ public class GameRecorder implements DecisionRecords {
                         accounts.put(earned.playerId(), id);
                 }
                 try {
+                    if (sabaccTable != null && sabaccTable.isBetweenPlayers()) {
+                        for (Integer person : new Integer[]{winnerId, loserId})
+                            _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(person, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
+                        return;
+                    }
                     if (sabaccTable != null) {
                         String dealer = sabaccTable.getDealerPlayerId();
                         Integer punterId = accountId(accountName(dealer.equals(winnerName) ? loserName : winnerName));

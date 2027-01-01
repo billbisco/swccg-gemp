@@ -374,13 +374,15 @@ var SabaccTablePage = (function () {
         var decision = v.decision && String(v.decision.id) !== String(this.answeredDecisionId) ? v.decision : null;
         if (decision && this.autoAnswer(decision))
             return;
+        if (t.people)
+            this.dressPeople(v, t);
         this.drawOpponent(v, decision);
         this.drawCentre(v, decision);
         this.drawMyHand(v, decision);
         this.drawControls(v, decision);
         this.drawSay(v);
-        this.$(".sb-leave").attr("disabled", v.handInProgress ? "disabled" : null)
-            .attr("title", v.handInProgress ? "You can leave after this hand" : "");
+        this.$(".sb-leave").attr("disabled", v.handInProgress && !t.people ? "disabled" : null)
+            .attr("title", v.handInProgress && !t.people ? "You can leave after this hand" : "");
         if (v.role === "spectator")
             this.$(".sb-leave").text("Back to the Hall");
         if (v.finished)
@@ -497,6 +499,14 @@ var SabaccTablePage = (function () {
         return cards && cards.length ? cards : null;
     };
 
+    /** Two people (swccg-guild/work#1989): the other one's points under their name, and a way to get up at any time. */
+    SabaccTablePage.prototype.dressPeople = function (v, t) {
+        var points = this.$(".sb-their-points");
+        if (!points.length)
+            points = $("<div class='sb-their-points'></div>").insertAfter(this.$(".sb-status"));
+        points.text((t.seat ? "Plays as " + t.seat + " · " : "") + this.money(v.theirBalance || 0, v.currency));
+    };
+
     SabaccTablePage.prototype.drawOpponent = function (v, decision) {
         var t = v.table || {};
         var hand = v.dealerHand || {};
@@ -505,7 +515,7 @@ var SabaccTablePage = (function () {
         if (v.finished)
             status = "The table is closed";
         else if (!v.handInProgress)
-            status = v.phase === "bet" ? (v.role === "punter" ? "Waiting for your bet" : "Waiting for a bet") : "Shuffling";
+            status = v.phase === "bet" ? (t.people ? (decision ? "Waiting for your bet" : v.role === "punter" ? "Choosing a bet" : "Waiting for a bet") : v.role === "punter" ? "Waiting for your bet" : "Waiting for a bet") : "Shuffling";
         else if (hand.revealed)
             status = "Revealed";
         else
@@ -748,7 +758,7 @@ var SabaccTablePage = (function () {
                     backs.push(this.cardBox(null, (this.sizes || WIDE).hand, { back: "-1_1", rotate: this.tilt(b, hand.count, 6, 9) }));
                 this.placeHand(area, backs);
             } else if (!v.finished && v.role === "punter" && !v.handInProgress)
-                area.append($("<div class='sb-hint'></div>").text("Place your bet. Your cards are dealt when you bet."));
+                area.append($("<div class='sb-hint'></div>").text(v.table && v.table.people && !decision ? "You take turns betting. " + v.table.dealer + " bets this time." : "Place your bet. Your cards are dealt when you bet."));
             return;
         }
         var selectable = {};
@@ -952,7 +962,8 @@ var SabaccTablePage = (function () {
             balance.prepend($("<span class='sb-change'></span>").addClass(v.lastResult.change > 0 ? "sb-up" : "sb-down")
                 .text((v.lastResult.change > 0 ? "+" : "−") + Math.abs(v.lastResult.change).toLocaleString() + " this hand · "));
         if (!decision) {
-            box.append($("<div class='sb-wait'></div>").text(v.handInProgress ? ((v.table && v.table.dealer) || "The dealer") + " is playing…" : ""));
+            box.append($("<div class='sb-wait'></div>").text(v.handInProgress ? ((v.table && v.table.dealer) || "The dealer") + " is playing…" : v.table && v.table.people && v.phase === "bet" ? v.table.dealer + " bets this time…" : ""));
+            this.leaveHandler = null;
             return;
         }
         var text = decision.text || "";
@@ -1346,13 +1357,13 @@ var SabaccTablePage = (function () {
         } else {
             var leaveText = this.$(".sb-leave").text() || "Leave table";
             var leaveBtn = $("<button type='button' class='sb-btn sb-menu-btn'></button>").text(leaveText)
-                .attr("disabled", v.handInProgress && v.role === "punter" && !v.finished ? "disabled" : null)
+                .attr("disabled", v.handInProgress && v.role === "punter" && !v.finished && !(v.table || {}).people ? "disabled" : null)
                 .bind("click", function () {
                     that.sheet(null);
                     that.$(".sb-leave").trigger("click");
                 });
             actions.append(leaveBtn);
-            if (v.handInProgress && v.role === "punter" && !v.finished)
+            if (v.handInProgress && v.role === "punter" && !v.finished && !(v.table || {}).people)
                 actions.append($("<div class='sb-menu-note'>You can leave after this hand.</div>"));
         }
         body.append(actions);
@@ -1392,6 +1403,12 @@ var SabaccTablePage = (function () {
             var v = that.view || {};
             if (v.role !== "punter" || v.finished) {
                 window.location.href = window.Visitor ? Visitor.hall() : "hall.html";
+                return;
+            }
+            if (v.table && v.table.people && (v.handInProgress || !that.leaveHandler)) {
+                // The other one is thinking, or has gone: nobody has to wait for them
+                if (window.confirm("Leave the table now? " + v.table.dealer + " wins it."))
+                    $.ajax({ type: "POST", url: GEMP_SERVER + "/game/" + encodeURIComponent(that.gameId) + "/concede", data: { participantId: getUrlParam("participantId") } });
                 return;
             }
             if (v.handInProgress)
@@ -1533,7 +1550,11 @@ var SabaccTablePage = (function () {
             card.append($("<div class='sb-closed-line'></div>").text(net > 0 ? "You leave " + this.money(net, v.currency) + " up." : net < 0 ? "You leave " + this.money(-net, v.currency) + " down." : "You leave even."));
         else if (v.closedReason)
             card.append($("<div class='sb-closed-line'></div>").text(v.closedReason));
-        card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
+        if ((v.table || {}).people) {
+            card.find(".sb-closed-title").text(net > 0 ? "You beat " + v.table.dealer : net < 0 ? v.table.dealer + " beats you" : "You part even");
+            card.append("<a class='sb-btn sb-btn-primary' href='friend.html'>Open a new table</a> <a class='sb-btn' href='minigames.html'>More minigames</a>");
+        } else
+            card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
         if (window.Visitor && !v.campaign && !v.prologue)
             Visitor.ending(card, "sabacc");
         overlay.append(card);

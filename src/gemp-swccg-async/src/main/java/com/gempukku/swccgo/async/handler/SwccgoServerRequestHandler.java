@@ -50,6 +50,7 @@ public class SwccgoServerRequestHandler {
     protected AuthService _authService;
     protected PlayNowGames _playNowGames;
     private final GuestMinigames _guestMinigames;
+    protected final com.gempukku.swccgo.achievements.AchievementAwardDAO _awards;
     private final com.gempukku.swccgo.game.SwccgoServer _games;
     private final com.gempukku.swccgo.sabacc.campaign.SabaccCampaign _sabaccCampaign;
     private final com.gempukku.swccgo.metrics.MetricsRecorder _minigameMetrics;
@@ -64,6 +65,7 @@ public class SwccgoServerRequestHandler {
         _authService = extractObject(context, AuthService.class);
         _playNowGames = extractObject(context, PlayNowGames.class);
         _guestMinigames = extractObject(context, GuestMinigames.class);
+        _awards = extractObject(context, com.gempukku.swccgo.achievements.AchievementAwardDAO.class);
         _games = extractObject(context, com.gempukku.swccgo.game.SwccgoServer.class);
         _sabaccCampaign = extractObject(context, com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class);
         _minigameMetrics = extractObject(context, com.gempukku.swccgo.metrics.MetricsRecorder.class);
@@ -358,6 +360,9 @@ public class SwccgoServerRequestHandler {
         try {
             if (_sabaccCampaign != null)
                 _sabaccCampaign.adopt(guestId, account);
+            Player newAccount = _awards != null ? _playerDao.getPlayer(account) : null;
+            if (newAccount != null)
+                _awards.adoptGuest(guestId, newAccount.getId());
             hallServer.adoptGuestGames(guestId, account);
             return headers;
         } catch (RuntimeException exp) {

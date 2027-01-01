@@ -1,0 +1,128 @@
+package com.gempukku.swccgo.hall;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.LongSupplier;
+
+/**
+ * Empty seats at minigame tables that wait for a person (swccg-guild/work#1989). Whoever has the code may sit down; an
+ * open one is also listed for everybody. A seat waits as long as its host's page keeps asking about it, and a while
+ * longer. Kept in memory only: a restart forgets them.
+ */
+public class SeatInvites {
+    /** The host's page asks every few seconds (once a minute from a tab in the background); after this long without it the host is not at the table. */
+    static final long AWAY_MS = 100_000;
+    /** A link still works this long after the host was last there. */
+    static final long KEEP_MS = 30 * 60_000;
+    private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int CODE_LENGTH = 6;
+
+    /** One empty seat. */
+    public static final class Seat {
+        public final String code;
+        public final String host;
+        /** Which table: the sabacc dealer whose table it is. */
+        public final String table;
+        public final boolean open;
+        private long _seen;
+        private String _gameId;
+        private String _guest;
+
+        private Seat(String code, String host, String table, boolean open, long now) {
+            this.code = code;
+            this.host = host;
+            this.table = table;
+            this.open = open;
+            _seen = now;
+        }
+
+        public String gameId() {
+            return _gameId;
+        }
+
+        public String guest() {
+            return _guest;
+        }
+    }
+
+    /** Opens the game when somebody sits down. */
+    public interface Starter {
+        String start(Seat seat) throws HallException;
+    }
+
+    private final Map<String, Seat> _seats = new LinkedHashMap<>();
+    private final SecureRandom _random = new SecureRandom();
+    private final LongSupplier _clock;
+
+    public SeatInvites(LongSupplier clock) {
+        _clock = clock;
+    }
+
+    /** A new empty seat for this host; an older one of theirs that still waits is taken away. */
+    public synchronized Seat open(String host, String table, boolean open) {
+        prune();
+        _seats.values().removeIf(seat -> seat.host.equals(host) && seat._gameId == null);
+        String code;
+        do {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < CODE_LENGTH; i++)
+                sb.append(LETTERS.charAt(_random.nextInt(LETTERS.length())));
+            code = sb.toString();
+        } while (_seats.containsKey(code));
+        Seat seat = new Seat(code, host, table, open, _clock.getAsLong());
+        _seats.put(code, seat);
+        return seat;
+    }
+
+    /** The seat with this code, or null. {@code viewer} (may be null) is noted when it is the host. */
+    public synchronized Seat find(String code, String viewer) {
+        prune();
+        Seat seat = code == null ? null : _seats.get(code.toUpperCase(java.util.Locale.ROOT));
+        if (seat != null && seat.host.equals(viewer))
+            seat._seen = _clock.getAsLong();
+        return seat;
+    }
+
+    public synchronized boolean isHostThere(Seat seat) {
+        return _clock.getAsLong() - seat._seen < AWAY_MS;
+    }
+
+    /** The open seats whose host is there, the longest wait first. */
+    public synchronized List<Seat> waiting() {
+        prune();
+        List<Seat> waiting = new ArrayList<>();
+        for (Seat seat : _seats.values())
+            if (seat.open && seat._gameId == null && isHostThere(seat))
+                waiting.add(seat);
+        return waiting;
+    }
+
+    /** Sits this player down: once only, and only while the host is there. Returns the game's id. */
+    public synchronized String sit(Seat seat, String guest, Starter starter) throws HallException {
+        if (seat._gameId != null) {
+            if (guest.equals(seat._guest) || guest.equals(seat.host))
+                return seat._gameId;
+            throw new HallException("Somebody else sat down first.");
+        }
+        if (guest.equals(seat.host))
+            throw new HallException("This is your own table. Send the link to somebody else.");
+        if (!isHostThere(seat))
+            throw new HallException(seat.host + " is not at the table right now.");
+        seat._gameId = starter.start(seat);
+        seat._guest = guest;
+        seat._seen = _clock.getAsLong();
+        return seat._gameId;
+    }
+
+    public synchronized void close(Seat seat) {
+        _seats.remove(seat.code);
+    }
+
+    private void prune() {
+        long now = _clock.getAsLong();
+        _seats.values().removeIf(seat -> now - seat._seen > KEEP_MS);
+    }
+}

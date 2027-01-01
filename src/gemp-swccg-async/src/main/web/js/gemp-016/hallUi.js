@@ -909,6 +909,7 @@ var GempSwccgHallUI = Class.extend({
         campaignButton.button().click(function () { that.openCampaign("campaign.html"); });
         campaignBanner.append(campaignButton);
         this.playSabaccPanel.append(campaignBanner);
+        this.playSabaccPanel.append("<p class='play-subtitle'><a href='friend.html'>Play a friend instead</a>: you send a link, they sit down.</p>");
         // shown once the server has the campaign (Test first, then Play)
         campaignBanner.hide();
         $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
