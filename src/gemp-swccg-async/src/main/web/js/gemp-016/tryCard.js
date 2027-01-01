@@ -1,6 +1,6 @@
-/* try.html?card=5_23: one button into a game with this card. Test server only: on any other server the page says so. */
+/* try.html?card=5_23: one button into a game with this card. Where the server does not offer it, the page says so. */
 var TryCard = {
-    ONLY_ON_TEST: "This page works only on the Test server. This is the live site, where nobody can start a game with a card of their choice.",
+    NOT_HERE: "This page is not available on this site.",
 
     /** Why something failed, in plain words. */
     problem: function (status) {
@@ -42,7 +42,7 @@ var TryCard = {
         if (asked != null)
             asked = $.trim(this.decode(asked));
         if (GEMP_UI_ROOT === "/play/")
-            return this.onlyOnTest(asked);
+            return this.notHere();
         if (this.participantId != null)
             $("<input type='hidden' name='participantId'>").val(this.participantId).appendTo("#choose");
         $("#cardId").val(asked || "");
@@ -53,11 +53,9 @@ var TryCard = {
         $("#message").addClass("trouble").text(text);
     },
 
-    onlyOnTest: function (asked) {
+    notHere: function () {
         $("#choose").hide();
-        this.trouble(this.ONLY_ON_TEST + " ");
-        $("#message").append($("<a></a>").css("color", "#fff").attr("href", "https://test.swccg.com/gemp-swccg/try.html" + (asked ? "?card=" + encodeURIComponent(asked) : ""))
-            .text("Open it on the Test server"));
+        this.trouble(this.NOT_HERE);
     },
 
     show: function (asked, onlyLooking) {
@@ -74,7 +72,7 @@ var TryCard = {
             },
             error: function (xhr) {
                 if (Number(xhr.status) === 404)
-                    that.onlyOnTest(asked);
+                    that.notHere();
                 else
                     that.trouble(that.problem(xhr.status));
             }

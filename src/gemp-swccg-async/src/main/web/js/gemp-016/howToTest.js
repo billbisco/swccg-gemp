@@ -1,4 +1,4 @@
-/* The list "Try these cards" on howtotest.html: the look checks, which only the Test server has. */
+/* The list "Try these cards" on howtotest.html: the look checks. Where the server has none, the list is left out. */
 $(document).ready(function () {
     if (GEMP_UI_ROOT === "/play/") // the live site
         return elsewhere();
@@ -19,8 +19,6 @@ $(document).ready(function () {
     });
 
     function elsewhere() {
-        $("#cards-message").empty().append("The Test server has prepared games for single cards, with the cards on the table already. Open ",
-            $("<a href='https://test.swccg.com/' target='_blank' rel='noopener noreferrer'></a>").text("test.swccg.com"),
-            " and look for \"How to test\" in its Game Hall.");
+        $("#cards-heading, #cards-message").hide();
     }
 });
