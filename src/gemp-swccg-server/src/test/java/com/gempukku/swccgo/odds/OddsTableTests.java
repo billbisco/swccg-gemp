@@ -456,6 +456,21 @@ public class OddsTableTests {
         assertEquals(0, OddsGameProcess.bonus(game.side(LIGHT), han, tarkin, game.create(DARK, SNIPER)));
     }
 
+    @Test
+    public void nobodyInsertsInTheFirstTurnOfTheGame() {
+        OddsGame game = new OddsGame(5);
+        game.hand(DARK, TO_1);
+        game.answer(DARK, 0);
+        game.until(DARK, "turn");
+        assertEquals(1, game.table.getTurn());
+        assertFalse(game.can(DARK, "insert", TO_1));
+        assertEquals("Not in the first turn of the game: they have had no chance to deploy.", OddsGameProcess.whyNot(game.table, game.state(), game.side(DARK), game.state().getHand(DARK).get(0)));
+        game.choose(DARK, "end", null);
+        game.hand(LIGHT, ODDS);
+        game.until(LIGHT, "turn");
+        assertTrue("the second player may, in the second turn", game.can(LIGHT, "insert", ODDS));
+    }
+
     // ---- who is who: numbers, ability, both
 
     @Test

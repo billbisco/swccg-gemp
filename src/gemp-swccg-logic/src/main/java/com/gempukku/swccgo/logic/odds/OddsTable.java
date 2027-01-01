@@ -29,6 +29,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   <li>The sites, Battle Plan and Battle Order start on table, and nothing else: every character is deployed from
  *       hand.</li>
  *   <li>Ready-made decks.</li>
+ *   <li>No insert in the first turn of the game, when the other player has had no chance to deploy anybody.</li>
  *   <li>Missing characters stay missing.</li>
  *   <li>R2-D2 and Artoo, who print two destiny numbers, always use the higher one.</li>
  *   <li>Both totals are shown, and the odds that an insert in a deck comes up with the next cards off its top; never
