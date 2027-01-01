@@ -3,8 +3,8 @@
  * WebGL needed. A card is 1 wide and 1.4 high. x goes to the right and z towards me, as in Three.js when I sit at +z;
  * y is up. "near" is my side of the table.
  *
- * Nothing here counts on two players (ticket 2006): a location has any number of groups, and each edge of the table any number
- * of seats.
+ * Nothing here counts on two players (ticket 2006): a location has any number of groups, and each edge of the table any
+ * number of seats. With many of them they stand in several rows; plan() tries how many and takes what shows the largest cards.
  */
 const Table3dLayout = {
     W: 1, H: 1.4,
@@ -54,7 +54,8 @@ const Table3dLayout = {
     /** How many cards stand side by side in a group: the more there are the wider, so that no location gets very deep. */
     across: (n) => n <= 3 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3),
 
-    place: function (location) {
+    /** reach: how wide the groups of one side may stand side by side before the next ones go behind them. */
+    place: function (location, reach) {
         const o = Table3dLayout, cards = location.cards, shown = cards[cards.length - 1];
         const site = shown ? o.unit(Object.assign({}, shown, {attached: (shown.attached || []).concat(cards.slice(0, -1).reverse())})) : {w: 1, h: 1, parts: []};
         const side = (near) => {
@@ -65,7 +66,13 @@ const Table3dLayout = {
                     wide = Math.max(wide, units.slice(i, i + n).reduce((sum, u) => sum + u.w + o.GAP, -o.GAP));
                 return Object.assign(o.rows(units, wide, o.GAP), {group: g});
             });
-            return {groups: groups, w: groups.reduce((sum, g) => sum + g.w + o.GAP * 2, -o.GAP * 2), h: Math.max(0, ...groups.map((g) => g.h))};
+            const lines = [];
+            groups.forEach((g) => {
+                const line = lines[lines.length - 1];
+                if (line && line.w + o.GAP * 2 + g.w <= reach) { line.groups.push(g); line.w += o.GAP * 2 + g.w; line.h = Math.max(line.h, g.h); }
+                else lines.push({groups: [g], w: g.w, h: g.h});
+            });
+            return {groups: groups, lines: lines, w: Math.max(0, ...lines.map((l) => l.w)), h: lines.reduce((sum, l) => sum + l.h, 0) + o.GAP * 2 * Math.max(0, lines.length - 1)};
         };
         const near = side(true), far = side(false);
         return {location: location, site: site, near: near, far: far, w: Math.max(site.w, near.w, far.w)};
@@ -111,7 +118,7 @@ const Table3dLayout = {
             if (!best || worth > best.worth)
                 best = {lines: lines, worth: worth};
         } });
-        return best ? best.lines : [];
+        return best || {lines: [], worth: 0};
     },
 
     SIDE: .86, // cards beside the table are a little smaller
@@ -135,11 +142,19 @@ const Table3dLayout = {
             return near ? all : all.slice().sort((a, b) => a.index - b.index);
         };
         const farSeats = edge(false), nearSeats = edge(true), widest = Math.max(farSeats.length, nearSeats.length);
-        const least = widest * Math.max(...model.players.map(o.least)) + (widest - 1) * o.STRIP;
+        const one = Math.max(...model.players.map(o.least));
+        // The seats of an edge in rows of at most this many
+        const seatRows = (seats, across) => { const rows = [], n = Math.ceil(seats.length / Math.ceil(seats.length / across)); for (let i = 0; i < seats.length; i += n) rows.push(seats.slice(i, i + n)); return rows; };
         const strips = (seats, width) => seats.map((p) => o.strip(p, (width - (seats.length - 1) * o.STRIP) / seats.length));
-        const high = (list) => list.length ? Math.max(...list.map((s) => s.h)) + o.STRIP : 0;
-        const places = model.locations.map(o.place);
-        const lines = places.length ? o.lines(places, aspect, least, (width) => high(strips(farSeats, width)) + high(strips(nearSeats, width))) : [];
+        const high = (seats, across, width) => seatRows(seats, across).reduce((sum, row) => sum + Math.max(...strips(row, width).map((s) => s.h)) + o.STRIP, 0);
+        let chosen = null;
+        for (let across = widest; across >= 1; across--) (widest > 2 ? [99, 5.5, 3.6] : [99]).forEach((reach) => {
+            const least = across * one + (across - 1) * o.STRIP, places = model.locations.map((l) => o.place(l, reach)), height = (width) => high(farSeats, across, width) + high(nearSeats, across, width);
+            const found = places.length ? o.lines(places, aspect, least, height) : {lines: [], worth: Math.min(aspect / (least + 2 * o.EDGE), 1 / ((height(least) + 3) * .82))};
+            if (!chosen || found.worth > chosen.worth * 1.03)
+                chosen = {across: across, least: least, places: places, lines: found.lines, worth: found.worth};
+        });
+        const least = chosen.least, places = chosen.places, lines = chosen.lines;
         const width = Math.max(least, ...lines.map((l) => l.w));
         const seat = (id) => model.players.find((p) => p.id === id) || {near: true, index: 0};
 
@@ -171,19 +186,25 @@ const Table3dLayout = {
             });
             const sideW = strip.own ? strip.w : strip.w - strip.pilesW - .6;
             putRows(strip.side, left + sideW / 2, z, out, player);
-            // The cards an opponent holds stand at the edge of the table with their backs to me
-            if (!near && Number(player.handSize) > 0)
+            // On the Reserve Deck, which is always there
+            if (model.players.length > 2)
+                labels.push({key: "seat " + player.index, kind: "seat", text: player.name, number: player.number, player: player.index, x: right - strip.pilesW + o.W / 2 + (strip.piles[0] === "frozen" ? o.W + .16 : 0), y: .3, z: pilesZ - .25});
+            // The cards an opponent holds stand at the edge of the table with their backs to me; in several rows they would hide the row behind
+            if (!near && Number(player.handSize) > 0 && farSeats.length <= chosen.across)
                 hands.push({player: player.index, count: Math.min(16, Number(player.handSize)), x: left + strip.w / 2, z: z - strip.h - .35});
         };
 
         let z = 0;
-        const putStrips = (seats, near) => {
-            if (!seats.length)
-                return;
+        const areas = {};
+        const putStrips = (all, near) => seatRows(all, chosen.across).forEach((seats) => {
             const list = strips(seats, width), h = Math.max(...list.map((s) => s.h));
-            list.forEach((s, i) => putStrip(s, -width / 2 + i * (s.w + o.STRIP), near ? z + o.STRIP : z + h, near));
+            list.forEach((s, i) => {
+                const left = -width / 2 + i * (s.w + o.STRIP), top = near ? z + o.STRIP : z;
+                areas[s.player.index] = {x0: left, x1: left + s.w, z0: top, z1: top + h};
+                putStrip(s, left, near ? z + o.STRIP : z + h, near);
+            });
             z += h + o.STRIP;
-        };
+        });
         putStrips(farSeats, false);
         lines.forEach((line, n) => {
             if (n) z += o.LINE;
@@ -198,16 +219,16 @@ const Table3dLayout = {
                 const middle = x + p.w / 2, siteAt = siteZ + (line.site - p.site.h) / 2;
                 put(p.site, middle, siteAt, null);
                 const groups = (side, near) => {
-                    let left = middle - side.w / 2;
-                    side.groups.forEach((g) => {
+                    let begin = near ? siteZ + line.site + o.GAP : siteZ - o.GAP;
+                    side.lines.forEach((row) => { let left = middle - row.w / 2; row.groups.forEach((g) => {
                         const at = left + g.w / 2;
-                        putRows(g, at, near ? siteZ + line.site + o.GAP : siteZ - o.GAP, near ? 1 : -1, g.group.player);
+                        putRows(g, at, begin, near ? 1 : -1, g.group.player);
                         if (g.group.power !== "" && g.group.power != null)
                             // Beside the location, where its cards begin: the same place whatever lies there
                             labels.push({key: "power " + i + " " + g.group.player.index, kind: "power", text: String(g.group.power), player: g.group.player.index, y: .06,
-                                x: side.groups.length > 1 ? at : middle + p.site.w / 2, z: near ? siteZ + line.site + o.GAP * .4 : siteZ - o.GAP * .4});
+                                x: side.groups.length > 1 ? at : middle + p.site.w / 2, z: begin + (near ? -.6 : .6) * o.GAP});
                         left += g.w + o.GAP * 2;
-                    });
+                    }); begin += (near ? 1 : -1) * (row.h + o.GAP * 2); });
                 };
                 groups(p.far, false);
                 groups(p.near, true);
@@ -224,8 +245,8 @@ const Table3dLayout = {
         // The middle of the table is 0
         const move = z / 2, all = [items, labels, slots, hands];
         all.forEach((list) => list.forEach((i) => i.z -= move));
-        mats.forEach((m) => { m.z0 -= move; m.z1 -= move; });
-        return {items: items, labels: labels, mats: mats, slots: slots, hands: hands, width: width + 2 * o.EDGE, depth: z + 2 * o.EDGE,
+        mats.concat(Object.values(areas)).forEach((m) => { m.z0 -= move; m.z1 -= move; });
+        return {areas: areas, items: items, labels: labels, mats: mats, slots: slots, hands: hands, width: width + 2 * o.EDGE, depth: z + 2 * o.EDGE,
             places: places.map((p) => p.at && {x: p.at.x, z: (p.at.z0 + p.at.z1) / 2 - move, w: p.at.w, h: p.at.z1 - p.at.z0})};
     }
 };

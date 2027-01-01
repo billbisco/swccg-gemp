@@ -3332,9 +3332,9 @@ var GempSwccgHallUI = Class.extend({
             $("<ul></ul>").append($.map(BigGames.HOW, function (line) { return $("<li></li>").text(line)[0]; })));
     },
 
-    /** Classic or new table for this player's big games, in this browser; the game page has the same choice (gameViews.js). */
+    /** Art, Classic or 3D table for this player's big games, in this browser; the game page has the same choice (gameViews.js). */
     bigGameTableChoice:function() {
-        var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
+        var select = $("<select><option value='new'>Art</option><option value='original'>Classic</option><option value='3d'>3D</option></select>")
             .val(BigGames.savedTable(true))
             .change(function () {
                 BigGames.saveTable(true, $(this).val());

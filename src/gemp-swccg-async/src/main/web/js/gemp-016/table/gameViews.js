@@ -85,7 +85,7 @@ class GameViews {
 
     /** Whether this table can show this game. */
     works(id) {
-        if (id === "3d" && (this.big || typeof window.WebGL2RenderingContext === "undefined")) // more than two players: ticket 2006
+        if (id === "3d" && typeof window.WebGL2RenderingContext === "undefined")
             return false;
         return !this.broken[id] && (id !== "original" || !this.big || !!this.ui.classicSeats);
     }

@@ -529,9 +529,20 @@ export class Table3dScene {
     }
 
     preset(name) {
+        this.looking = null;
         this.visiting = null;
         this.own = name !== "seat";
         this.fly(name === "above" ? this.fitting(this.table(), Table3dScene.TILT.least, 0) : name === "across" ? this.fitting(this.table(), Table3dScene.TILT.seat, Math.PI) : this.seat);
+    }
+
+    /** To the place of one player at the table; a second time back to my seat. */
+    look(index) {
+        const area = this.plan && this.plan.areas[index], seat = this.looking !== index && area;
+        this.looking = seat ? index : null;
+        if (!seat) return this.preset("seat");
+        this.visiting = null;
+        this.own = true;
+        this.fly(this.fitting({x0: area.x0 - .3, x1: area.x1 + .3, z0: area.z0 - .3, z1: area.z1 + .3, high: .1}, .45, 0, 6));
     }
 
     /** Goes to look at a fight, and back when it is over (null). Who moves the camera in between keeps it. also: cards that must be seen too. */
