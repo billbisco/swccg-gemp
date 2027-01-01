@@ -60,6 +60,9 @@ public final class OddsView {
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
         view.put("cause", table.getCause());
+        // A game that ended before its time: who left it
+        if (game.isFinished() && table.getWinner() == null && game.getWinner() != null && table.getSide(game.getWinner()) != null)
+            view.put("left", table.getOther(table.getSide(game.getWinner())).getSeat());
         view.put("stakes", StakesView.of(table.getStakes(), viewer));
         view.put("drainCost", table.getDrainCost());
 

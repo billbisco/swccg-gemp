@@ -24,7 +24,7 @@ import java.util.Map;
  * A minigame with another person (ticket 1989): the games of {@link FriendGame}.
  * <ul>
  *   <li>GET /friend: the open seats that wait, for everybody</li>
- *   <li>POST /friend/open: game, table (what the host chose), open (true: listed for everybody); answers {code}. Needs an account.</li>
+ *   <li>POST /friend/open: game, table (what the host chose), open (true: listed for everybody); answers {code}. Needs an account; 404 when the game is closed here.</li>
  *   <li>POST /friend/again: gameId; another game for the same two: answers the {code} of a new seat, the same one to both</li>
  *   <li>GET /friend/{code}: who waits, where, and the game once somebody sat down; also for visitors. The host's page asks
  *   every few seconds, which keeps the seat.</li>
@@ -59,6 +59,8 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
                 String table = getFormParameterSafely(form, "table");
                 if (game == null || !game.isTable(table))
                     throw new HttpProcessingException(400);
+                if (!isOpen(game, RootUriRequestHandler.asteroidsEnabled(), RootUriRequestHandler.oddsEnabled()))
+                    throw new HttpProcessingException(404);
                 json(responseWriter, Map.of("code", _invites.open(host.getName(), game.id(), table, "true".equals(getFormParameterSafely(form, "open"))).code));
             } finally {
                 form.destroy();
@@ -90,6 +92,11 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
                 throw new HttpProcessingException(404);
         } else
             throw new HttpProcessingException(404);
+    }
+
+    /** A game that is closed on this server has no tables for two either. */
+    static boolean isOpen(FriendGame game, boolean asteroids, boolean odds) {
+        return game == FriendGame.ASTEROIDS ? asteroids : game != FriendGame.ODDS || odds;
     }
 
     private void join(SeatInvites.Seat seat, Player guest, HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {

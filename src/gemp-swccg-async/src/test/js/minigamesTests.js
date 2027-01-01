@@ -45,9 +45,24 @@ Visitor.comeBackTo('friend.html?game=podrace');
 assert.strictEqual(Visitor.comingBack(), 'friend.html?game=podrace');
 const RES = path.resolve(web, '../../../../gemp-swccg-server/src/main/resources');
 const ids = (file, list) => JSON.parse(fs.readFileSync(path.join(RES, file), 'utf8'))[list].map((x) => [x.id, x.side]).sort();
-for (const [game, file, list] of [['podrace', 'podrace/racers.json', 'racers'], ['lightsaber', 'lightsaber/duelists.json', 'duelists'], ['senate', 'senatebattle/leaders.json', 'leaders']])
+for (const [game, file, list] of [['podrace', 'podrace/racers.json', 'racers'], ['lightsaber', 'lightsaber/duelists.json', 'duelists'], ['senate', 'senatebattle/leaders.json', 'leaders'], ['asteroids', 'asteroids/ships.json', 'ships']])
     assert.deepStrictEqual(Friend.GAMES[game].choices.map((c) => [c.id, game === 'podrace' ? undefined : c.side]).sort(),
         ids(file, list).map(([id, side]) => [id, game === 'podrace' ? undefined : side]), game);
+// (the sides of Never Tell Me The Odds are in OddsDecks.java)
+assert.deepStrictEqual(Friend.GAMES.odds.choices.map((c) => c.id), ['light', 'dark']);
+// Every friend link leads to a game for two; one that may be closed is asked for first, and its page plays for two
+for (const game of Minigames.LIST.filter((g) => g.friend)) {
+    const two = Friend.GAMES[game.id];
+    assert.strictEqual(game.friend, game.id === 'sabacc' ? 'friend.html' : 'friend.html?game=' + game.id);
+    assert.strictEqual(two.page, game.page);
+    assert.strictEqual(two.open, game.open);
+    assert.ok(fs.readFileSync(path.join(web, game.page), 'utf8').includes('js/gemp-016/forTwo.js'), game.page);
+}
+assert.deepStrictEqual(Minigames.LIST.filter((g) => g.friend).map((g) => g.id).sort(), Object.keys(Friend.GAMES).sort());
+const light = {choice: 'light', table: 'light'};
+assert.ok(Friend.GAMES.odds.invite(light).startsWith('You take the Dark Side.'));
+assert.strictEqual(Friend.GAMES.odds.house(light).data.side, 'light');
+assert.strictEqual(Friend.GAMES.asteroids.house({choice: 'fel'}).data.ship, 'fel');
 
 const ForTwo = require(path.join(path.dirname(path.resolve(process.argv[2])), 'forTwo.js'));
 assert.strictEqual(ForTwo.countdown(61, 'Rey'), null);
