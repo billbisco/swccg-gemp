@@ -261,10 +261,10 @@ class GameHotkeys {
         this.at = -1;
         HotkeyPage.enterOnCards((card) => { if (this.asked() && card.matches(GameHotkeys.CHOICE)) this.press(card); }, (card) => this.inspect(card));
         this.byMouse = false;
-        document.addEventListener("mousedown", () => { this.byMouse = true; }, true);
+        document.addEventListener("mousedown", () => { this.byMouse = true; setTimeout(() => { this.byMouse = false; }, 0); }, true);
         document.addEventListener("focusin", (e) => this.focused(e.target));
         document.addEventListener("focusout", () => setTimeout(() => this.told(), 0));
-        document.addEventListener("keydown", (e) => { this.byMouse = false; this.guard(e); }, true);
+        document.addEventListener("keydown", (e) => this.guard(e), true);
         document.addEventListener("keyup", (e) => { if (e.key === " " && this.stopped) { this.stopped = false; e.preventDefault(); } }, true);
         document.addEventListener("keydown", (e) => {
             if (this.isNew() || e.ctrlKey || e.altKey || e.metaKey)
@@ -500,7 +500,7 @@ class GameHotkeys {
         const id = held && at.getAttribute("data-card"); // on the new table, which draws a card as chosen a moment later
         const picked = held && (at.matches("[data-hk=confirm], .selectedCard, .nt-picked") || (!!id && $(".card:cardId(" + id + ")").hasClass("selectedCard")));
         const turn = (name, on) => { if (document.body.classList.contains(name) !== on) document.body.classList.toggle(name, on); };
-        turn("hk-held", held);
+        turn("hk-held", held && !at.matches("[data-hk=pass]"));
         turn("hk-held-other", held && !picked);
     }
 
@@ -704,9 +704,9 @@ window.GempHotkeys = {
         const shows = (selector, key) => selector + "::after { content: " + (key ? "'" + key.replace(/[\\'<\n]/g, (c) => "\\" + c.charCodeAt(0).toString(16) + " ") + "'" : "none") + "; }";
         const rules = hotkeys.saved.on ? ["pass", "confirm", "clear", "yes", "no"].map((name) => {
             const action = hotkeys.action("game." + name), key = hotkeys.keyOf(action), button = "[data-hk=" + name + "]";
-            return !key ? "" : shows(button, key) + (key === "Space" ? "\n" + shows(".hk-held " + button, hotkeys.alsoOf(action)) : "") + (key === "Enter" ? "\n" + shows(".hk-held-other " + button, "") : "");
+            return !key ? "" : shows(button, key) + (key === "Space" ? "\n" + shows(".hk-held " + button, hotkeys.alsoOf(action)) : "") + (key === "Enter" ? "\n" + ".hk-held-other " + button + "::after { visibility: hidden; }" : "");
         }) : [];
-        // A phone has no keys to show
+        // No button may change its size: it would slip away under the mouse that presses it. A phone has no keys to show
         this.style.textContent = "@media not all and (hover: none) and (pointer: coarse) {\n" + rules.join("\n") + "\n}";
         this.game.mark();
     },
