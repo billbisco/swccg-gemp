@@ -260,6 +260,12 @@ class GameHotkeys {
         this.ui = ui;
         this.at = -1;
         HotkeyPage.enterOnCards((card) => { if (this.asked() && card.matches(GameHotkeys.CHOICE)) this.press(card); }, (card) => this.inspect(card));
+        this.byMouse = false;
+        document.addEventListener("mousedown", () => { this.byMouse = true; setTimeout(() => { this.byMouse = false; }, 0); }, true);
+        document.addEventListener("focusin", (e) => this.focused(e.target));
+        document.addEventListener("focusout", () => setTimeout(() => this.told(), 0));
+        document.addEventListener("keydown", (e) => this.guard(e), true);
+        document.addEventListener("keyup", (e) => { if (e.key === " " && this.stopped) { this.stopped = false; e.preventDefault(); } }, true);
         document.addEventListener("keydown", (e) => {
             if (this.isNew() || e.ctrlKey || e.altKey || e.metaKey)
                 return;
@@ -268,6 +274,52 @@ class GameHotkeys {
             else if (/^Arrow/.test(e.key) && document.activeElement && document.activeElement.matches(".card.hk-card"))
                 this.beside(e);
         }, true);
+    }
+
+    /** The mouse does not leave the keyboard on a card: or Space, meant as Pass, would click that card once more. */
+    focused(element) {
+        if (this.byMouse && element.matches && element.matches(".card, [data-card]"))
+            setTimeout(() => { if (document.activeElement === element) element.blur(); }, 0);
+        this.told();
+    }
+
+    /**
+     * Enter and Space on a button or card are the browser's, or the table's. Here too one press is one answer: a held key
+     * does not press again what comes next, and nothing is answered in the first moment of a question. On a card that is
+     * chosen already, Enter goes on to Done instead of taking the card back.
+     */
+    guard(event) {
+        const space = event.key === " ", at = event.target;
+        if ((!space && event.key !== "Enter") || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || !at.closest)
+            return;
+        // Some browsers unfold a list with Enter. Here Enter is for OK, and does nothing at a Yes or No
+        if (!space && GameHotkeys.isAnswerList(at) && this.ui.replayMode !== true && this.yesOrNo())
+            event.preventDefault();
+        if (Hotkeys.isTextField(at))
+            return;
+        const card = at.closest(GameHotkeys.CHOICE + ", #newTable [data-card].nt-can, #newTable [data-card].nt-picked");
+        const answer = card || at.closest(".alertButtons button, .contextMenu a, #newTable .nt-whom button") || this.questions().some((d) => d && d.contains(at) && at.closest("button"));
+        if (!answer || this.ui.pendingDecisionId == null)
+            return;
+        const stop = () => { event.preventDefault(); event.stopImmediatePropagation(); this.stopped = space; };
+        if (event.repeat || !this.settled())
+            return stop();
+        if (!card || space)
+            return;
+        // A double press on one card is one choice; the new table may be about to draw it as chosen
+        const which = card.getAttribute("data-card") || card, twice = this.picked === which && Date.now() - this.pickedAt < Hotkeys.SETTLE_MS;
+        if (twice)
+            return stop();
+        if (!card.matches(".selectedCard, .nt-picked")) {
+            this.picked = which;
+            this.pickedAt = Date.now();
+            return;
+        }
+        const keys = window.GempHotkeys.hotkeys, confirm = keys.action("game.confirm");
+        if (!keys.saved.on || keys.player === null || keys.keyOf(confirm) !== "Enter" || !this.asked("game.confirm") || !this.done("Enter"))
+            return;
+        stop();
+        this.done("Enter").click();
     }
 
     /**
@@ -336,14 +388,23 @@ class GameHotkeys {
      * Whether a question to this player is open and may be answered with a key: not for a watcher, not in a replay, not while
      * another window is open, and not in the first moment, when the press was meant for the question before it.
      */
-    asked() {
+    asked(id) {
         const ui = this.ui;
-        return ui.replayMode !== true && ui.spectatorMode === false && ui.pendingDecisionId != null && this.free() && Date.now() - (ui.pendingDecisionAt || 0) >= Hotkeys.SETTLE_MS;
+        return ui.replayMode !== true && ui.spectatorMode === false && ui.pendingDecisionId != null && this.works(id) && this.free() && this.settled();
+    }
+
+    settled() {
+        return Date.now() - (this.ui.pendingDecisionAt || 0) >= Hotkeys.SETTLE_MS;
+    }
+
+    /** A sabacc table has its own keys: there an answer has one of these only when the player chose it. */
+    works(id) {
+        return !id || !this.ui.sabaccTable || window.GempHotkeys.hotkeys.isOwn(id);
     }
 
     /** A button of the question on the screen, by its id under the question or its words in a window. */
     button(id, words) {
-        const under = HotkeyPage.ready(HotkeyPage.first(".alertButtons #" + id));
+        const under = id ? HotkeyPage.ready(HotkeyPage.first(".alertButtons #" + id)) : null;
         if (under)
             return under;
         for (const dialog of this.questions()) {
@@ -359,8 +420,88 @@ class GameHotkeys {
         return this.button("Pass", []) || (done && /^Pass to /.test(done.textContent.trim()) ? done : null);
     }
 
-    done() {
-        return this.button("Done", ["Done", "OK", "Bet"]) || (this.isNew() ? HotkeyPage.ready(HotkeyPage.first("#newTable .nt-decide button:first-child")) : null);
+    /** Enter is for OK and Done: not for "Pass to ...", a Yes or No, or the start of a battle. */
+    done(key) {
+        const done = this.button("Done", ["Done", "OK", "Bet"]);
+        if (key === "Enter")
+            return done && done !== this.pass() && !this.yesOrNo() ? done : null;
+        return done || (this.isNew() ? HotkeyPage.ready(HotkeyPage.first("#newTable .nt-decide button:first-child")) : null);
+    }
+
+    confirmKey() {
+        const keys = window.GempHotkeys.hotkeys;
+        return keys.keyOf(keys.action("game.confirm"));
+    }
+
+    /** The two answers of a question that is answered with Yes or No: buttons, or a list with OK. */
+    yesOrNo() {
+        const dialog = this.questions()[0], is = (e, word) => e.textContent.trim() === word;
+        if (!HotkeyPage.shown(dialog))
+            return null;
+        const all = HotkeyPage.all(".ui-dialog-content button, .ui-dialog-content option", dialog).concat(Array.from(dialog.querySelectorAll("#multipleChoiceDecision option")));
+        const yes = all.find((e) => is(e, "Yes")), no = all.find((e) => is(e, "No"));
+        return yes && no ? {yes: yes, no: no} : null;
+    }
+
+    say(word) {
+        const answer = this.yesOrNo()[word];
+        if (answer.nodeName !== "OPTION")
+            return answer.click();
+        answer.parentNode.value = answer.value;
+        this.button("", ["OK"]).click();
+    }
+
+    /** The list of answers in a question has the focus from the start. While it is unfolded its keys are its own. */
+    static isAnswerList(field) {
+        if (field.id !== "multipleChoiceDecision")
+            return false;
+        try { return !field.matches(":open"); } catch (e) { return false; /* a browser that cannot tell */ }
+    }
+
+    /** The arrows beside a number that is asked for; they are not buttons, so the keyboard does not get to them. */
+    arrow(name) {
+        const dialog = this.questions()[0];
+        return HotkeyPage.shown(dialog) ? HotkeyPage.first(".SpinnerControl ." + name, dialog) : null;
+    }
+
+    // ---- the keys on the buttons ----
+
+    watch() {
+        const boxes = [this.ui.alertButtons && this.ui.alertButtons[0], ...this.questions()].filter(Boolean);
+        this.observer = this.observer || new MutationObserver(() => this.mark());
+        this.observer.disconnect();
+        boxes.forEach((box) => this.observer.observe(box, {childList: true, subtree: true}));
+        // A window is filled first and opened then
+        this.questions().filter(Boolean).forEach((box) => this.observer.observe(box, {childList: true, subtree: true, attributes: true, attributeFilter: ["style"]}));
+        // The new table shows the question by a class of the page
+        this.observer.observe(document.body, {attributes: true, attributeFilter: ["class"]});
+        this.mark();
+    }
+
+    /** Marks the buttons that a key presses; which key, the page's style says (GempHotkeys.showKeys). */
+    mark() {
+        const ui = this.ui, boxes = [ui.alertButtons && ui.alertButtons[0], ...this.questions()].filter(Boolean);
+        const shown = {};
+        if (ui.replayMode !== true && ui.spectatorMode === false) {
+            const both = this.yesOrNo(), own = this.confirmKey();
+            Object.assign(shown, {pass: this.pass(), confirm: this.done(own), clear: this.clear(), yes: both && both.yes, no: both && both.no});
+        }
+        boxes.forEach((box) => box.querySelectorAll("button").forEach((button) => {
+            const name = Object.keys(shown).find((n) => shown[n] === button && this.works("game." + n));
+            if (name) button.setAttribute("data-hk", name);
+            else button.removeAttribute("data-hk");
+        }));
+        this.told();
+    }
+
+    /** Where the focus is decides which key a button shows: Space and Enter press what has it. */
+    told() {
+        const at = document.activeElement, held = Hotkeys.isControl(at);
+        const id = held && at.getAttribute("data-card"); // on the new table, which draws a card as chosen a moment later
+        const picked = held && (at.matches("[data-hk=confirm], .selectedCard, .nt-picked") || (!!id && $(".card:cardId(" + id + ")").hasClass("selectedCard")));
+        const turn = (name, on) => { if (document.body.classList.contains(name) !== on) document.body.classList.toggle(name, on); };
+        turn("hk-held", held && !at.matches("[data-hk=pass]"));
+        turn("hk-held-other", held && !picked);
     }
 
     clear() {
@@ -378,7 +519,7 @@ class GameHotkeys {
                 return inside;
         }
         if (this.isNew())
-            return HotkeyPage.all("#newTable .nt-answers button, #newTable [data-card].nt-can, #newTable [data-card].nt-picked").filter((e) => !e.disabled);
+            return HotkeyPage.all("#newTable .nt-answers button, #newTable .nt-decide button, #newTable [data-card].nt-can, #newTable [data-card].nt-picked").filter((e) => !e.disabled);
         return HotkeyPage.all(".card").filter((e) => e.matches(GameHotkeys.CHOICE));
     }
 
@@ -418,7 +559,7 @@ class GameHotkeys {
         if (active)
             this.press(active);
         else
-            this.done().click();
+            this.done(this.confirmKey()).click();
     }
 
     card() {
@@ -461,14 +602,21 @@ class GameHotkeys {
     }
 
     actions() {
-        const free = () => this.free(), own = "Answers the game, so it has no key until you choose one";
+        const free = () => this.free();
         const tabs = () => free() && !!document.getElementById("bottomLeftTabs");
         const replay = () => free() && !!this.ui.replay;
         return [
+            {id: "game.pass", key: "Space", also: "P", answers: true, label: "Pass", help: "P also works while a button or a card has the focus", control: () => this.pass(), enabled: () => this.asked("game.pass") && !!this.pass(), run: () => this.pass().click()},
+            {id: "game.confirm", key: "Enter", answers: true, label: "OK or Done", help: "On a card or button, Enter presses that first", control: () => this.done(this.confirmKey()), inField: (field, name) => name === "Enter" && GameHotkeys.isAnswerList(field),
+                enabled: () => this.asked("game.confirm") && !!(this.active() || this.done(this.confirmKey())), run: () => this.confirm()},
             {id: "game.log", key: "L", label: "Open the game log", help: "On the Art table it also closes it", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=log]") : document.querySelector("#bottomLeftTabs a[href='#chatBox']"), enabled: tabs, run: () => this.log()},
             {id: "game.panel", key: "S", label: "Open or close the display settings", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=menu]") : document.querySelector("#bottomLeftTabs a[href='#settingsBox']"), enabled: tabs, run: () => this.panel()},
             {id: "game.inspect", key: "I", label: "Show or close the details of a card", help: "The card you went to, or the one under the mouse",
                 enabled: () => this.info().isOpen() ? !HotkeyPage.covered(HotkeyPage.dialogOf(this.info().infoDialog), ...this.questions().filter(Boolean)) : free() && !!this.card() && (this.isNew() || !!$(this.card()).data("card")), run: () => this.inspect(this.card())},
+            {id: "game.yes", key: "Y", answers: true, label: "Answer Yes", control: () => (this.yesOrNo() || {}).yes, inField: GameHotkeys.isAnswerList, enabled: () => this.asked("game.yes") && !!this.yesOrNo(), run: () => this.say("yes")},
+            {id: "game.no", key: "N", beside: "game.next", answers: true, label: "Answer No", control: () => (this.yesOrNo() || {}).no, inField: GameHotkeys.isAnswerList, enabled: () => this.asked("game.no") && !!this.yesOrNo(), run: () => this.say("no")},
+            {id: "game.more", key: "ArrowUp", repeats: true, label: "A number: one more", enabled: () => this.asked("game.more") && !!this.arrow("RightButton"), run: () => this.arrow("RightButton").click()},
+            {id: "game.less", key: "ArrowDown", repeats: true, label: "A number: one less", enabled: () => this.asked("game.less") && !!this.arrow("LeftButton"), run: () => this.arrow("LeftButton").click()},
             {id: "game.next", key: "N", label: "Go to the next choice", help: "Then Enter chooses it", enabled: () => free() && this.ui.spectatorMode === false && this.choices().length > 0, run: () => this.go(1)},
             {id: "game.previous", key: "Shift+N", label: "Go to the previous choice", enabled: () => free() && this.ui.spectatorMode === false && this.choices().length > 0, run: () => this.go(-1)},
             {id: "replay.play", key: "K", label: "Replay: play or pause", control: () => document.getElementById("replayButton"), enabled: replay, run: () => this.ui.replay.toggle()},
@@ -476,9 +624,7 @@ class GameHotkeys {
             {id: "replay.stepBack", key: ",", label: "Replay: one event back", control: () => document.getElementById("replayStepBack"), enabled: replay, run: () => this.ui.replay.stepBack()},
             {id: "replay.turn", key: "]", label: "Replay: the next turn", control: () => document.getElementById("replayTurn"), enabled: replay, run: () => this.ui.replay.turnForward()},
             {id: "replay.turnBack", key: "[", label: "Replay: start of this turn, or the turn before", control: () => document.getElementById("replayTurnBack"), enabled: replay, run: () => this.ui.replay.turnBack()},
-            {id: "game.clear", key: "", answers: true, label: "Clear my choice", help: own, control: () => this.clear(), enabled: () => this.asked() && !!this.clear(), run: () => this.clear().click()},
-            {id: "game.confirm", key: "", answers: true, label: "Confirm: choose where I am, or Done", help: own, control: () => this.done(), enabled: () => this.asked() && !!(this.active() || this.done()), run: () => this.confirm()},
-            {id: "game.pass", key: "", answers: true, label: "Pass", help: own, control: () => this.pass(), enabled: () => this.asked() && !!this.pass(), run: () => this.pass().click()}
+            {id: "game.clear", key: "", answers: true, label: "Clear my choice", help: "Answers the game, so it has no key until you choose one", control: () => this.clear(), enabled: () => this.asked("game.clear") && !!this.clear(), run: () => this.clear().click()}
         ];
     }
 }
@@ -491,6 +637,8 @@ window.GempHotkeys = {
         const all = [];
         Object.keys(this.SCREENS).forEach((name) => {
             const screen = name === scope ? new this.SCREENS[name](ui) : Object.create(this.SCREENS[name].prototype);
+            if (name === "game" && name === scope)
+                this.game = screen;
             screen.actions().forEach((action) => all.push(Object.assign({scope: name}, action)));
         });
         all.push({id: "all.help", scope: "all", key: "?", label: "Show the hotkeys of this screen", enabled: () => !HotkeyPage.covered(...(scope === "game" ? screenQuestions(ui) : [])), run: () => this.open("reference")});
@@ -508,6 +656,8 @@ window.GempHotkeys = {
         this.window = new HotkeysWindow(hotkeys);
         this.addButton(scope, ui);
         hotkeys.changed = () => { this.showKeys(); this.window.draw(); };
+        if (this.game)
+            this.game.watch();
         hotkeys.listen();
         const hint = (e) => this.hint(e.target);
         document.addEventListener("mouseover", hint);
@@ -536,7 +686,7 @@ window.GempHotkeys = {
                 return;
             if (control.hkTitle === undefined)
                 control.hkTitle = control.getAttribute("title") || "";
-            const key = hotkeys.saved.on ? hotkeys.keyOf(action) : "", title = key ? (control.hkTitle ? control.hkTitle + " " : "") + "(Key: " + key + ")" : control.hkTitle;
+            const key = hotkeys.saved.on && !(action.answers && this.game && !this.game.works(action.id)) ? hotkeys.keyOf(action) : "", title = key ? (control.hkTitle ? control.hkTitle + " " : "") + "(Key: " + key + ")" : control.hkTitle;
             if ((control.getAttribute("title") || "") !== title)
                 control.setAttribute("title", title);
             if (key) control.setAttribute("aria-keyshortcuts", key);
@@ -544,17 +694,21 @@ window.GempHotkeys = {
         });
     },
 
-    /** A key that the player gave to Pass, Done or Reset choice stands on the button itself, however often it is drawn. */
+    /** The key of Pass, Done, OK, Yes, No and Reset choice stands on the button itself, however often it is drawn. */
     showKeys: function () {
         const hotkeys = this.hotkeys;
         if (hotkeys.scope !== "game")
             return;
         if (!this.style)
             this.style = document.head.appendChild(document.createElement("style"));
-        this.style.textContent = hotkeys.saved.on ? [["game.pass", "Pass"], ["game.confirm", "Done"], ["game.clear", "ClearSelection"]].map((pair) => {
-            const key = hotkeys.keyOf(hotkeys.action(pair[0]));
-            return key ? ".alertButtons #" + pair[1] + "::after { content: '" + key.replace(/[\\'<\n]/g, (c) => "\\" + c.charCodeAt(0).toString(16) + " ") + "'; }" : "";
-        }).join("\n") : "";
+        const shows = (selector, key) => selector + "::after { content: " + (key ? "'" + key.replace(/[\\'<\n]/g, (c) => "\\" + c.charCodeAt(0).toString(16) + " ") + "'" : "none") + "; }";
+        const rules = hotkeys.saved.on ? ["pass", "confirm", "clear", "yes", "no"].map((name) => {
+            const action = hotkeys.action("game." + name), key = hotkeys.keyOf(action), button = "[data-hk=" + name + "]";
+            return !key ? "" : shows(button, key) + (key === "Space" ? "\n" + shows(".hk-held " + button, hotkeys.alsoOf(action)) : "") + (key === "Enter" ? "\n" + ".hk-held-other " + button + "::after { visibility: hidden; }" : "");
+        }) : [];
+        // No button may change its size: it would slip away under the mouse that presses it. A phone has no keys to show
+        this.style.textContent = "@media not all and (hover: none) and (pointer: coarse) {\n" + rules.join("\n") + "\n}";
+        this.game.mark();
     },
 
     open: function (view) {
