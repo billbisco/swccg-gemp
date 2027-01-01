@@ -22,7 +22,7 @@
 .cs-head .playerStats > .showStats, .cs-head .playerStats > div[id^=sabaccHand] { display: none !important; }
 .cs-head .playerStats > .darkForceGeneration { color: darkred !important; } .cs-head .playerStats > .lightForceGeneration { color: darkblue !important; }
 .cs-gone { opacity: .5; } .cs-waits { box-shadow: inset 0 -2px 0 #ffc767; } .cs-choose { outline: 2px solid #00ff00; outline-offset: -2px; }
-.cs-team-short { flex: none; font-size: 11px; opacity: .85; } .cs-head:not(.cs-narrow) .cs-team-short, .cs-narrow .cs-team { display: none; } .cs-narrow .phase { display: none !important; } /* my own line always has it */
+.cs-team-short { flex: none; font-size: 11px; opacity: .85; } .cs-head:not(.cs-narrow):not(.cs-short) .cs-team-short, .cs-narrow .cs-team, .cs-short .cs-team { display: none; } .cs-narrow .phase { display: none !important; } /* my own line always has it */
 .cs-tiny .playerStats > div[id^=outOfPlay], .cs-tiny .cs-state { display: none; }
 
 .cs-count { display: block; width: 100%; color: #fff; text-align: center; font-size: 75%; }

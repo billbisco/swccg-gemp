@@ -301,6 +301,8 @@ body.new-table.nt-phone .ui-dialog.nt-box { inset: auto 0 50px 0 !important; wid
 .nt-phone.nt-boxed .nt-last span { display: none !important; } body.new-table.nt-boxed:not(.nt-asked) #main > .nt-question { visibility: hidden !important; }
 /* Many small strips: the cards on a player's side as a count, a tap on the strip shows them; what can be chosen is always there */
 .nt-sidecount { display: none; flex: none; margin-left: auto; font: 12px/16px Arial, sans-serif; color: #cdd4db; }
+/* The name has its line to itself (eight bots differ only in their last letter): the count stands beside the clock, or below the numbers */
+body:not(.nt-phone) .nt-slot-small .nt-seat:not(.nt-open) .nt-sidecount { position: absolute; left: 7px; bottom: 4px; } body:not(.nt-phone) .nt-slot-small .nt-seat:not(.nt-open):has(.nt-clock) .nt-sidecount { left: auto; right: 6px; bottom: auto; top: 20px; } .nt-large .nt-slot-small .nt-seat:not(.nt-open) .nt-sidecount { left: auto !important; right: 8px; }
 body:not(.nt-phone) .nt-slot-small .nt-seat:not(.nt-open) .nt-sidecount { display: block; } body:not(.nt-phone) .nt-slot-small .nt-seat:not(.nt-open) .nt-side > .nt-unit:not(:has(.nt-can, .nt-picked)) { display: none; }
 /* Teams: the strips of one team in one frame with its name at the side; everybody's teammates are near them */
 .nt-teambox { display: flex; flex: 1 1 0; min-width: 0; border: 2px solid #68737f; } .nt-teams .nt-m1 { flex-grow: 1; } .nt-teams .nt-m2 { flex-grow: 2; } .nt-teams .nt-m3 { flex-grow: 3; } .nt-teams .nt-m4 { flex-grow: 4; } .nt-teamrow { flex: 1; min-width: 0; display: flex; gap: 4px; }
@@ -363,6 +365,9 @@ body.new-table.nt-flat #main > .nt-question { left: auto !important; right: 3px;
 body.new-table.nt-flat.nt-show-log #main > #bottomLeftTabs { right: 256px; bottom: 0; width: auto !important; height: 100% !important; }
 body.new-table.nt-flat .ui-dialog:not(.nt-box) { width: calc(100vw - 262px) !important; top: 2px !important; max-height: calc(100vh - 4px); }
 .nt-flat #newTableReader img { width: auto; height: calc(100vh - 12px); max-height: 490px; } .nt-flat #newTableReader.nt-wide img { width: min(490px, calc((100vh - 12px) * 1.4)); height: auto; } .nt-flat .nt-news { font-size: 13px; } body.nt-flat .achievement-plaque { width: 250px; }
+/* The places stand on the table itself already */
+body.new-table .fb-places { display: none; }
+
 /* Eight players on a phone held sideways (1979): the others stand in one row, and my own line is one line, so the table gets the height */
 .nt-flat .nt-seats { flex-wrap: nowrap; } .nt-flat .nt-seats .nt-slot { flex: 1 1 0; } .nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot { height: 46px; } .nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot .nt-seat:not(.nt-open) { padding: 2px 3px; gap: 0 5px; }
 .nt-flat :is(.nt-n5, .nt-n6, .nt-n7) .nt-slot .nt-seat:not(.nt-open) :is(.nt-p-force:not(:has(.nt-can)), .nt-turnword) { display: none; }
@@ -447,3 +452,17 @@ body:not(.nt-phone) .nt-menu:not(.nt-help) { bottom: calc(var(--nt-ask-top, 168p
 @keyframes nt-dcomes { from { opacity: 0; transform: scale(.45) translateY(30%); } to { opacity: 1; transform: none; } }
 @keyframes nt-dturns { from { transform: rotateY(0); } 50% { transform: rotateY(90deg) scale(1.1); } to { transform: rotateY(180deg); } }
 @keyframes nt-dsaid { from { opacity: 0; } }
+
+/* The hand as a fan (ticket 1954; sizes: TableLayout.fan). .nt-handcard is a card's place and stays still; .nt-face is what is seen. */
+.nt-fanend { flex: 0 0 100%; height: 0; }
+.nt-fan .nt-hand > .nt-handcard { outline: 0 !important; }
+.nt-fan .nt-face { position: absolute; inset: 0; border-radius: 5%/3.6%; box-shadow: -3px 0 7px rgba(0, 0, 0, .55); transform: translateY(calc(var(--f, 0) * var(--f, 0) * var(--nt-fan-drop, 0px))) rotate(calc(var(--f, 0) * var(--nt-fan-deg, 0deg))) var(--lean, translateZ(0)); transform-origin: 50% 100%; transition: transform .14s ease-out; }
+.nt-fan .nt-face img { border-radius: inherit; }
+.nt-fan .nt-hand .nt-can .nt-face { box-shadow: 0 0 0 3px #5fd068, -3px 0 9px 3px rgba(0, 0, 0, .55); } .nt-fan .nt-hand .nt-picked .nt-face { box-shadow: 0 0 0 4px #fff, -3px 0 9px 4px rgba(0, 0, 0, .55); } .nt-fan .nt-hand .nt-lit .nt-face { box-shadow: 0 0 0 4px #ffe14d; } .nt-fan .nt-hand .nt-lifted .nt-face { box-shadow: 0 0 0 3px #fff, 0 6px 16px #000; }
+.nt-fan .nt-hand .nt-picked .nt-face { transform: translateY(-14px) rotate(calc(var(--f, 0) * var(--nt-fan-deg, 0deg))); }
+.nt-fan .nt-hand .nt-handcard:is(:focus-visible, .nt-raised, .nt-lifted) { z-index: 6; } .nt-fan .nt-hand .nt-handcard:is(:focus-visible, .nt-raised) .nt-face { transform: translateY(-4px) scale(1.3); }
+.nt-fan .nt-hand .nt-handcard:focus-visible .nt-face { outline: 3px solid #ffe14d; outline-offset: 3px; }
+@media (hover: hover) { .nt-fan .nt-hand .nt-handcard:hover { z-index: 7; } .nt-fan .nt-hand .nt-handcard:hover .nt-face { transform: scale(1.2); } .nt-fan .nt-hand .nt-handcard:hover::before { content: ""; position: absolute; left: -18%; right: -18%; bottom: 100%; height: 42%; } }
+.nt-fan.nt-foils .nt-hand .nt-foil::after { display: none; } .nt-fan.nt-foils .nt-hand .nt-foil .nt-face::after { content: ""; position: absolute; inset: 0; background: var(--nt-foil) 0 0 / 100% 100%; opacity: .2; }
+body.simple-graphics .nt-fan .nt-face, body.simple-graphics.nt-fan .nt-face { transition: none; }
+.nt-phone.nt-fan.nt-handopen .nt-hand { gap: 5px 0; justify-content: center; overflow: visible; } .nt-phone.nt-fan .nt-hand .nt-handcard + .nt-handcard { margin-left: var(--nt-hand-gap, 0) !important; } .nt-phone.nt-fan.nt-handopen .nt-hand::after { content: "Tap a card to lift it, tap it again to use it"; }

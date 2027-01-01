@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Checks the 3D table in a browser (ticket 1905, docs/table-3d.md). Needs Python Playwright; no server.
+
+    tools/table-3d-check.py [--shots FOLDER]
+
+The full board of table-perf-check.py (109 cards, late in a long game) with stand-in pictures, on a computer and a phone:
+  1. nothing of it is loaded, and no WebGL is used, while the Classic or the Art table is shown;
+  2. going around Classic, Art and 3D keeps the question and the game; without WebGL the player stays on a table that
+     works, also when WebGL goes away during the game;
+  3. the camera: mouse, wheel and fingers move it, and never below the table, away from it or too far;
+  4. every card is on the table once, upright and the right way round, and a click where a card is seen means that card;
+  5. a card chosen on the table is the answer that goes to the server; the hand as a fan: a click is one answer, with a
+     finger the first tap only lifts;
+  6. a battle: the camera goes there and comes back, the numbers stand on the page;
+  7. nothing is drawn while nothing moves; over 500 events the pictures on the graphics card stay within their number, and
+     leaving 3D gives everything back;
+  8. the kitchen table is remembered.
+The end is an error (1) when anything is wrong.
+"""
+import argparse, importlib.util, json, os, re, sys, urllib.parse
+from playwright.sync_api import sync_playwright
+
+spec = importlib.util.spec_from_file_location("perf", os.path.join(os.path.dirname(os.path.abspath(__file__)), "table-perf-check.py"))
+perf = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(perf)
+
+FULL, failures = perf.board, []
+many = lambda name, values: "".join('<parameter name="%s" value="%s"/>' % (name, v) for v in values)
+S = "gameViews.solid.scene"
+READY = "() => window.gameViews && gameViews.current === '3d' && gameViews.solid.scene && gameViews.solid.scene.stats().loading === 0 && !gameViews.solid.scene.stats().moving"
+NO_WEBGL = "const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...more) { return /webgl/.test(kind) ? null : get.call(this, kind, ...more); };"
+
+
+def choose(number, cards):
+    return '<ge type="D" id="%d" participantId="me" decisionType="CARD_SELECTION" text="Choose a card">' % number + many("min", [1]) + many("max", [1]) + many("cardId", cards) + "</ge>"
+
+
+def report(what, good, more=""):
+    print(("ok    " if good else "WRONG ") + what + (" " + str(more) if more != "" else ""), flush=True)
+    if not good:
+        failures.append(what)
+
+
+class Page:
+    def __init__(self, browser, view="3d", phone=False, question="", init="", saved=None):
+        perf.board = lambda: FULL() + question
+        self.site, self.errors, self.asked, self.answers = perf.Site(), [], [], []
+        size = (390, 844) if phone else (1440, 900)
+        screen = dict(zip(("width", "height"), size))
+        self.context = browser.new_context(viewport=screen, screen=screen, has_touch=phone, is_mobile=phone)
+        self.context.add_init_script(perf.START + init + ("localStorage.setItem('gempTableDisplay', %s);" % json.dumps(json.dumps(saved)) if saved else ""))
+        # Three pictures of the board are of the wiki, which answers only where it was asked with a permission
+        self.context.route(re.compile("^https://"), lambda r: r.fulfill(body=perf.PICTURE, content_type="image/svg+xml", headers={"Access-Control-Allow-Origin": "*"}))
+        page = self.page = self.context.new_page()
+        page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
+        page.on("request", lambda r: self.asked.append(r.url))
+        page.on("request", lambda r: self.answers.append(urllib.parse.parse_qs(r.post_data or "")) if r.method == "POST" and "decisionId" in (r.post_data or "") else None)
+        page.goto(self.site.address + "game.html?gameId=1&participantId=me" + ("&view=" + view if view else ""))
+        if view == "3d" and not init:
+            self.ready()
+
+    def ready(self):
+        self.page.wait_for_function(READY, timeout=90000)
+        self.page.wait_for_timeout(500)
+
+    def js(self, text, *more):
+        return self.page.evaluate(text, *more)
+
+    def stats(self):
+        return self.js("() => " + S + ".stats()")
+
+    def view(self):
+        return self.js("() => Object.assign({}, " + S + ".view)")
+
+    def still(self):
+        self.page.wait_for_function("() => !" + S + ".stats().moving", timeout=20000)
+        self.page.wait_for_timeout(450)
+
+    def spot(self, id):
+        """Where a card is seen on the page: its middle, or for a card under others the strip that shows."""
+        return self.js("""(id) => { const s = gameViews.solid.scene, i = gameViews.solid.plan.items.find((i) => i.id === String(id) || i.id === id), b = s.box(i), c = gameViews.solid.canvas.getBoundingClientRect();
+            return {x: c.left + b.left + b.width / 2, y: c.top + b.top + b.height / 2, top: c.top + b.top + b.height * .06}; }""", id)
+
+    def close(self):
+        report("no script errors", not self.errors, self.errors[:3] or "")
+        self.context.close()
+
+
+def not_loaded(browser):
+    for view in ("classic", "new"):
+        p = Page(browser, view)
+        p.page.wait_for_function("() => window.gameViews && document.querySelectorAll('.card').length > 90", timeout=60000)
+        p.page.wait_for_timeout(1500)
+        own = [u for u in p.asked if re.search(r"three|table3d", u)]
+        report(view + ": nothing of the 3D table is loaded", not own and p.js("() => document.querySelectorAll('canvas').length === 0 && gameViews.solid === null"), own or "")
+        p.close()
+
+
+def switching(browser):
+    p = Page(browser, "new", question=choose(5, [101]))
+    p.page.wait_for_function("() => window.gameViews && document.querySelectorAll('#newTable .nt-can').length === 1", timeout=60000)
+    question = "() => [ui.pendingDecisionId, document.querySelector('.nt-question').textContent, document.querySelectorAll('.card').length].join()"
+    before, seen = p.js(question), []
+    for wanted in ("3d", "original", "new", "3d"):
+        p.js("() => document.querySelector('#tableViewButton').click()")
+        p.page.wait_for_function("(id) => gameViews.current === id", arg=wanted, timeout=60000)
+        p.page.wait_for_timeout(700)
+        seen.append(p.js(question) == before and p.js("() => document.querySelectorAll('#newTable').length === 1"))
+    report("around Classic, Art and 3D: the question and the cards stay", all(seen), seen)
+    p.ready()
+    report("the choice is remembered", p.js("() => localStorage.getItem('gempTableView')") == "3d")
+    p.js("() => { const lose = gameViews.solid.scene.renderer.getContext().getExtension('WEBGL_lose_context'); window.LOSE = lose; lose.loseContext(); }")
+    p.page.wait_for_timeout(600)
+    p.js("() => LOSE.restoreContext()")
+    p.page.wait_for_timeout(1500)
+    report("WebGL away and back: the 3D table goes on", p.js("() => gameViews.current") == "3d" and p.stats()["calls"] > 50, p.stats()["calls"])
+    p.js("() => LOSE.loseContext()")
+    p.page.wait_for_function("() => gameViews.current !== '3d'", timeout=15000)
+    report("WebGL away for good: another table, the same question", p.js(question) == before)
+    p.close()
+    p = Page(browser, "3d", init=NO_WEBGL, question=choose(5, [101]))
+    p.page.wait_for_function("() => window.gameViews && (gameViews.broken['3d'] || gameViews.current === '3d')", timeout=60000)
+    p.page.wait_for_timeout(1000)
+    report("no WebGL at all: another table with the question", p.js("() => gameViews.current !== '3d' && ui.pendingDecisionId != null"), p.js("() => gameViews.current"))
+    p.page.close()
+    p.context.close()
+
+
+def inside(p):
+    return p.js("""() => { const s = gameViews.solid.scene, v = s.view, c = s.camera.position, p = s.plan;
+        return c.y > 1 && v.tilt <= 1.2201 && v.tilt >= 0 && v.far >= 3.9 && v.far <= s.most + .01 && Math.abs(v.x) <= p.width / 2 + .01 && Math.abs(v.z) <= p.depth / 2 + .01; }""")
+
+
+def camera(browser, phone):
+    p, name = Page(browser, phone=phone), "phone: " if phone else "computer: "
+    start, good = p.view(), []
+    if phone:
+        finger = """([list]) => { const c = gameViews.solid.canvas; list.forEach(([type, id, x, y]) => c.dispatchEvent(new PointerEvent(type, {pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0, bubbles: true}))); }"""
+        p.js(finger, [[["pointerdown", 1, 200, 400], ["pointermove", 1, 200, 380], ["pointermove", 1, 200, 300], ["pointerup", 1, 200, 300]]])
+        report(name + "one finger moves the table", p.view()["z"] > start["z"] + .3)
+        p.js(finger, [[["pointerdown", 1, 180, 400], ["pointerdown", 2, 220, 400], ["pointermove", 1, 100, 400], ["pointermove", 2, 300, 400], ["pointerup", 1, 100, 400], ["pointerup", 2, 300, 400]]])
+        report(name + "two fingers go nearer", p.view()["far"] < start["far"] * .6, round(p.view()["far"], 1))
+        for to in ((20, 20), (380, 800)):
+            for _ in range(12):
+                p.js(finger, [[["pointerdown", 1, 200, 400], ["pointermove", 1, 200, 380]] + [["pointermove", 1, *to], ["pointerup", 1, *to]]])
+            good.append(inside(p))
+        for apart, together in ((200, 10), (10, 200)):
+            for _ in range(8):
+                p.js(finger, [[["pointerdown", 1, 200 - apart / 2, 400], ["pointerdown", 2, 200 + apart / 2, 400], ["pointermove", 1, 200 - together / 2, 500], ["pointermove", 2, 200 + together / 2, 500], ["pointerup", 1, 0, 0], ["pointerup", 2, 0, 0]]])
+            good.append(inside(p))
+        p.page.locator("[data-camera=next]").tap()
+        p.still()
+        report(name + "the button goes around the views", p.view()["tilt"] < .05)
+    else:
+        mouse = p.page.mouse
+        mouse.move(560, 420); mouse.down(); mouse.move(560, 330, steps=4); mouse.up()
+        report(name + "dragging moves the table", p.view()["z"] > start["z"] + .3)
+        for wheel in (-900, 900):
+            for _ in range(25):
+                mouse.wheel(0, wheel)
+            p.page.wait_for_timeout(200)
+            good.append(inside(p))
+        for dx, dy in ((0, -380), (0, 400), (500, 0)):
+            mouse.move(560, 430); mouse.down(button="right"); mouse.move(560 + dx, 430 + dy, steps=5); mouse.up(button="right")
+            good.append(inside(p))
+        for to in ((10, 10), (1100, 880)):
+            for _ in range(8):
+                mouse.move(560, 430); mouse.down(); mouse.move(*to, steps=3); mouse.up()
+            good.append(inside(p))
+        for preset, test in (("above", lambda v: v["tilt"] < .05), ("across", lambda v: abs(abs(v["turn"]) - 3.1416) < .01), ("seat", lambda v: all(abs(v[k] - start[k]) < .01 for k in start))):
+            p.page.locator("[data-camera=%s]" % preset).click()
+            p.still()
+            report(name + "view " + preset, test(p.view()))
+    report(name + "the camera stays over the table", all(good), good)
+    p.close()
+
+
+def cards(browser, phone, shots):
+    p, name = Page(browser, phone=phone), "phone: " if phone else "computer: "
+    if shots:
+        p.page.screenshot(path=os.path.join(shots, "full-board-%s.png" % ("phone" if phone else "computer")))
+    found = p.js("""() => { const s = gameViews.solid.scene, plan = gameViews.solid.plan, model = gameViews.solid.model, ids = plan.items.map((i) => String(i.id));
+        const wanted = TableModel.everyCard(model).filter((c) => !model.hand.includes(c)).map((c) => String(c.id));
+        const keys = [...document.querySelectorAll('.nt-blocks [data-card]')].map((e) => e.dataset.card);
+        const b = (i) => s.box(i), all = plan.items.map(b), free = s.insets;
+        const top = (i, v) => s.spot(i.x + Math.sin(i.yaw) * v * i.h / 2, i.y, i.z + Math.cos(i.yaw) * v * i.h / 2).y;
+        return {cards: ids.length, once: new Set(ids).size === ids.length && wanted.every((id) => ids.includes(id)) && ids.length === wanted.length, keys: keys.slice().sort().join() === ids.slice().sort().join(),
+            seen: all.every((r) => r.left >= -2 && r.top >= free.top - 30 && r.left + r.width <= s.width + 2 && r.top + r.height <= s.height - free.bottom + 30),
+            upright: plan.items.filter((i) => Math.abs(i.yaw) < .1).every((i) => top(i, -1) < top(i, 1)) && s.spot(1, 0, 0).x > s.spot(0, 0, 0).x,
+            near: Math.min(...plan.items.filter((i) => i.pile && i.near).map((i) => b(i).top)) > Math.max(...plan.items.filter((i) => i.pile && !i.near).map((i) => b(i).top)),
+            width: Math.round(Math.min(...plan.items.filter((i) => i.w === 1).map((i) => b(i).width)))}; }""")
+    report(name + "every card once, with its element", found["once"] and found["keys"], found["cards"])
+    report(name + "all of them on the screen", found["seen"])
+    report(name + "upright, not mirrored, my side near me", found["upright"] and found["near"])
+    report(name + "the smallest is %d pixels wide" % found["width"], found["width"] >= (14 if phone else 26))
+    wrong = p.js("""() => { const s = gameViews.solid.scene, wrong = [];
+        gameViews.solid.plan.items.forEach((i) => { const b = s.box(i), covered = i.card.zone === 'ATTACHED', id = s.pick(b.left + b.width / 2, covered ? b.top + 2 : b.top + b.height / 2); if (id !== String(i.id)) wrong.push([i.id, id]); }); return wrong; }""")
+    report(name + "pointing at a card finds it", not wrong, wrong[:4] or "")
+    p.close()
+
+
+def answers(browser):
+    p = Page(browser, question=choose(5, [101, 13]))
+    at = p.spot(101)
+    p.page.mouse.move(at["x"], at["y"])
+    p.page.wait_for_timeout(300)
+    report("the card under the mouse is enlarged", p.js("() => document.querySelector('#newTableReader').classList.contains('nt-open') && String(gameViews.solid.reading.id) === '101'"))
+    p.page.mouse.click(at["x"], at["y"])
+    p.page.wait_for_timeout(600)
+    if not p.answers:
+        done = p.page.locator(".nt-question button:visible", has_text=re.compile("Done|OK"))
+        if done.count(): done.first.click()
+        p.page.wait_for_timeout(500)
+    report("a click on the table is the answer, once", [a.get("decisionValue") for a in p.answers] == [["101"]], p.answers)
+    p.close()
+    p = Page(browser, question=choose(5, [101, 13]))
+    at = p.spot(101)
+    p.page.mouse.move(at["x"], at["y"]); p.page.mouse.down(); p.page.mouse.move(at["x"] + 60, at["y"] + 40, steps=5); p.page.mouse.move(at["x"], at["y"], steps=5); p.page.mouse.up()
+    p.page.wait_for_timeout(600)
+    report("moving the table by a card that can be chosen is no answer", not p.answers and p.js("() => document.querySelectorAll('.card.selectedCard').length === 0"), p.answers or "")
+    p.close()
+    p = Page(browser)
+    shown = "() => $('.ui-dialog:visible .ui-dialog-title').filter((i, e) => e.textContent === 'Card Information').length"
+    at, none = p.spot(101), p.js(shown)
+    p.page.mouse.move(at["x"], at["y"]); p.page.mouse.down(button="right"); p.page.mouse.move(at["x"] + 80, at["y"] + 40, steps=5); p.page.mouse.up(button="right")
+    p.page.wait_for_timeout(400)
+    turned = p.js(shown) == none
+    p.page.locator("[data-camera=seat]").click()
+    p.still()
+    p.page.mouse.click(at["x"], at["y"], button="right")
+    p.page.wait_for_timeout(600)
+    report("the right button: a drag walks around the table, a click shows the card's details", turned and p.js(shown) == none + 1, [none, turned, p.js(shown)])
+    p.close()
+    p = Page(browser, question=choose(6, [401, 402]))
+    fan = p.js("""() => { const cards = [...document.querySelectorAll('.nt-hand .nt-handcard')].map((e) => e.getBoundingClientRect()), faces = [...document.querySelectorAll('.nt-hand .nt-face')].map((e) => e.getBoundingClientRect());
+        return {n: cards.length, strip: Math.min(...cards.slice(1).map((r, i) => r.left - cards[i].left)), inside: faces.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 2)}; }""")
+    report("the hand is a fan on the screen", fan["n"] == 9 and fan["strip"] >= 24 and fan["inside"], fan)
+    card = p.page.locator(".nt-hand [data-card='402']")
+    box = card.bounding_box()
+    p.page.mouse.move(box["x"] + 15, box["y"] + 50)
+    p.page.wait_for_timeout(300)
+    face = p.js("() => { const r = document.querySelector(\".nt-hand [data-card='402'] .nt-face\").getBoundingClientRect(); return [r.width, r.left, r.top, r.right, r.bottom]; }")
+    report("the card under the mouse is raised, whole on the screen", face[0] > box["width"] * 1.15 and face[1] >= 0 and face[2] >= 0 and face[4] <= 902, [round(f) for f in face])
+    # Up along the raised card: it stays raised, and a click there is a click on it
+    p.page.mouse.move(box["x"] + 15, box["y"] - 12, steps=6)
+    p.page.mouse.click(box["x"] + 15, box["y"] - 12)
+    p.page.wait_for_timeout(600)
+    report("a click on the raised card is the answer, once", [a.get("decisionValue") for a in p.answers] == [["402"]], p.answers)
+    p.close()
+    p = Page(browser, phone=True, question=choose(7, [401, 402]))
+    p.page.wait_for_timeout(300)
+    card = p.page.locator(".nt-hand [data-card='402']")
+    report("phone: a question about the hand opens it", card.is_visible())
+    card.tap(position={"x": 12, "y": 40})
+    p.page.wait_for_timeout(500)
+    report("phone: the first tap lifts the card and answers nothing", not p.answers and p.js("() => gameViews.solid.raised") == "402")
+    card.tap(position={"x": 12, "y": 40})
+    p.page.wait_for_timeout(700)
+    report("phone: the second tap is the answer, once", [a.get("decisionValue") for a in p.answers] == [["402"]], p.answers)
+    p.close()
+
+
+FIGHT = '<ge type="SB" participantId="me" locationIndex="1" otherCardIds="101,110,119,128"/>'
+
+
+def battle(browser, shots):
+    p = Page(browser)
+    start = p.view()
+    p.js("() => { ui.animations.replaySpeed = .0005; ui.replayMode = true; }")
+    p.js(perf.FEED, FIGHT + perf.numbers(1))
+    p.js("() => { ui.replayMode = false; }")
+    p.page.wait_for_timeout(900)
+    p.still()
+    there = p.view()
+    report("a battle: the camera goes there, its numbers are on the page", there["far"] < start["far"] * .8 and p.page.locator(".t3-fight").is_visible(), p.page.locator(".t3-fight").inner_text().replace("\n", " ")[:90] if p.page.locator(".t3-fight").count() else "")
+    if shots:
+        p.page.screenshot(path=os.path.join(shots, "battle.png"))
+    marked = p.js("() => gameViews.solid.plan.mats.filter((m) => m.fight).length")
+    p.js("() => { ui.battleLocationIndex = null; gameViews.changed(); }")
+    p.page.wait_for_timeout(900)
+    p.still()
+    report("only the place of the battle was marked", p.js("() => gameViews.solid.plan.mats.filter((m) => m.fight).length") == 0 and marked == 1, marked)
+    report("after it the camera is back", abs(p.view()["far"] - start["far"]) < 1)
+    p.close()
+
+
+def budget(browser, phone):
+    p, name = Page(browser, phone=phone), "phone: " if phone else "computer: "
+    p.still()
+    before = p.stats()
+    p.page.wait_for_timeout(3000)
+    after = p.stats()
+    report(name + "no frame is drawn while nothing moves", after["frames"] == before["frames"], after["frames"] - before["frames"])
+    p.js("() => { const c = document.querySelector('#clock1'); if (c) c.textContent = '12:34'; }")
+    p.page.wait_for_timeout(600)
+    report(name + "a running clock draws at most one", p.stats()["frames"] - after["frames"] <= 1)
+    found = []
+    for n in range(0, 252, 6):
+        p.js("() => { ui.animations.replaySpeed = .0005; ui.replayMode = true; }")
+        p.js(perf.FEED, "".join(perf.move(n + i) for i in range(6)))
+        found.append(p.stats())
+    p.js("() => { ui.replayMode = false; }")
+    p.page.wait_for_timeout(1200)
+    p.still()
+    end = p.stats()
+    most = end["cards"] + 9 + 30 + 24 + 20   # its cards, the other hand, unused ones kept, whole scans, the table itself
+    report(name + "pictures on the graphics card after 1,500 events", max(s["textures"] for s in found + [end]) <= most, "%d, then %d, at most %d" % (before["textures"], end["textures"], most))
+    report(name + "shapes and draw calls", end["geometries"] <= 14 and end["calls"] <= 260, "%d shapes, %d calls, %d triangles" % (end["geometries"], end["calls"], end["triangles"]))
+    report(name + "no more pixels than needed", end["ratio"] <= (1.5 if phone else 2))
+    left = p.js("""() => { const s = gameViews.solid.scene, info = s.renderer.info.memory; gameViews.use('new'); return {textures: info.textures, geometries: info.geometries, canvas: document.querySelectorAll('canvas').length, scene: gameViews.solid.scene}; }""")
+    report(name + "leaving 3D gives everything back", left["textures"] == 0 and left["geometries"] == 0 and left["canvas"] == 0 and left["scene"] is None, left)
+    for _ in range(20):   # browsers allow about 16 WebGL pictures at a time
+        p.js("() => { gameViews.use('3d'); gameViews.draw(); gameViews.use('new'); }")
+    p.js("() => gameViews.use('3d')")
+    p.ready()
+    report(name + "there and back twenty times", p.js("() => gameViews.current") == "3d" and p.stats()["cards"] == end["cards"])
+    p.close()
+
+
+def settings(browser, shots):
+    p = Page(browser)
+    p.page.locator("[data-tool=menu]").click()
+    p.page.locator("[data-choice=kitchen]").click()
+    p.page.wait_for_timeout(500)
+    room = "() => gameViews.solid.scene.roomFor.split(',')[0]"
+    first = p.js(room)
+    p.page.reload()
+    p.ready()
+    report("the kitchen table, also after a reload", first == "kitchen" and p.js(room) == "kitchen")
+    p.page.locator("[data-tool=menu]").click()
+    p.page.locator("[data-choice=simple]").click()
+    p.page.wait_for_function("() => " + S + ".simple", timeout=5000)
+    report("simple graphics: the camera jumps", p.js("() => { document.querySelector('[data-camera=above]').click(); return " + S + ".view.tilt; }") < .05)
+    p.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="The 3D table in a browser: docs/table-3d.md")
+    parser.add_argument("--shots", metavar="FOLDER", help="save pictures of the tables there")
+    shots = parser.parse_args().shots
+    if shots: os.makedirs(shots, exist_ok=True)
+    with sync_playwright() as pw:
+        # A computer without a graphics card draws in software
+        chrome = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
+        browser = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **chrome)
+        not_loaded(browser)
+        switching(browser)
+        for phone in (False, True):
+            camera(browser, phone)
+            cards(browser, phone, shots)
+            budget(browser, phone)
+        answers(browser)
+        battle(browser, shots)
+        settings(browser, shots)
+        browser.close()
+    print("%d wrong" % len(failures) if failures else "all good")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()
