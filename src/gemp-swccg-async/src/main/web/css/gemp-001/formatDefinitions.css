@@ -62,3 +62,6 @@
     .fd-facts dd { margin-bottom: 8px; }
     .fd-card img { height: 120px; }
 }
+
+/* In the hall's pane the list would end under the chat: for a finger it scrolls with the page */
+@media (pointer: coarse) { .fd-index { position: static; max-height: none; overflow: visible; } .fd-index a { padding: 11px 4px; } }

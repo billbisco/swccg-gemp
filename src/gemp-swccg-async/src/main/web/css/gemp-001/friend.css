@@ -51,3 +51,6 @@
     .fr-wait iframe { height: calc(100vh - 170px); height: calc(100dvh - 170px); }
     .fr-face { height: 190px; }
 }
+
+/* Twelve pilots to choose from: the way on stays in sight */
+.fr-tables ~ .fr-big { position: sticky; bottom: 10px; z-index: 2; }

@@ -595,3 +595,5 @@ body .ui-slider .ui-slider-handle { border-color: #dddddd; }
 #manageDecks > #deckLayout { order: 55; } #manageDecks > #deckWordsBut { order: 20; flex-shrink: 0; }
 .deckWords:not(.deckArt) #manageDecks { flex-wrap: wrap; }
 .deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle { float: none; margin-top: 0; font-size: 0; } .deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle::after { font-size: 12px; }
+
+@media (pointer: coarse) { #deckNotes { font-size: 16px; } .ui-dialog { box-sizing: border-box; max-width: 100vw; } }

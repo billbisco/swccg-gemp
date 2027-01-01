@@ -805,3 +805,17 @@ ul.ui-tabs-nav {
 }
 /* the handle of a slider is seen on its bar */
 body .ui-slider .ui-slider-handle { border-color: #dddddd; }
+
+/* A tablet: letters that can be read and controls for a finger; phones have their own rules in newTable.css (1886) */
+@media (pointer: coarse) {
+    body:not(.nt-phone) :is(.gameMessage, .systemMessage) { font-size: 12px; }
+    body:not(.nt-phone) #settingsBox { clear: both; font-size: 14px; }
+    body:not(.nt-phone) #settingsBox > div { padding: 3px 0; }
+    body:not(.nt-phone) #settingsBox :is(select, button, input:not([type=checkbox])) { min-height: 40px; font-size: 16px; box-sizing: border-box; }
+    body:not(.nt-phone) #settingsBox input[type=checkbox] { width: 24px; height: 24px; margin: 4px 8px 4px 0; vertical-align: middle; }
+    #timerAlertSettings .timerAlertHint { font-size: 12px; }
+    body:not(.nt-phone) #gameOptionsBox .ui-button { min-height: 40px; margin: 2px 0; font-size: 14px; }
+    body:not(.nt-phone) #bottomLeftTabs .chatTalk { font-size: 16px; }
+    .ui-dialog .ui-dialog-content :is(button, select) { min-height: 40px; }
+    .ui-dialog .ui-dialog-content select { font-size: 16px; }
+}

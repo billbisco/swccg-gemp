@@ -1357,6 +1357,7 @@ body.play-flow-open {
     z-index: 1;
     width: min(620px, calc(100vw - 32px));
     max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px); /* without what lies under a phone browser's bars */
     overflow: auto;
     /* LOTR play-dialog textured bg (dark-hive loop) */
     background: #222222 url(../../images/play-form-loop.png) 50% 50% repeat;
@@ -1827,6 +1828,7 @@ body.play-flow-open .ui-widget-overlay {
 .play-flow.play-flow-league .play-flow-panel {
     width: min(720px, calc(100vw - 24px));
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
 }
 
 /* Flex helpers (LOTR hall.css) */
@@ -2461,10 +2463,10 @@ td.gemp-table-empty {
     line-height: 1.5;
     white-space: nowrap;
 }
-.game-option-note { margin-left: 6px; opacity: 0.75; font-size: 90%; }
+.game-option-note { margin-left: 6px; opacity: 0.75; font-size: max(12px, 90%); }
 /* #120: saved settings per format */
 .game-options-save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.game-options-save button { font-size: 85%; padding: 2px 8px; cursor: pointer; }
+.game-options-save button { font-size: max(12px, 85%); padding: 2px 8px; cursor: pointer; }
 .game-options-save-note { margin-left: 0; }
 .game-option-locked { opacity: 0.85; font-style: italic; }
 
@@ -2649,7 +2651,7 @@ td.gemp-table-empty {
 /* Podracing: choose a Podracer, an opponent and the race (podraceSetup.js) */
 .podrace-beta-tag { background: #ffb347; }
 .play-flow.play-flow-podrace .play-options-workspace { width: min(940px, calc(100vw - 32px)); }
-.play-flow.play-flow-podrace .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); }
+.play-flow.play-flow-podrace .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
 .podrace-setup.inner-table-form { gap: 14px; font-family: Verdana, Arial, sans-serif; font-size: 13px; }
 .podrace-setup .play-form-heading, .podrace-setup > .play-subtitle { margin: 0; }
 .podrace-label { margin-bottom: 6px; font-weight: bold; color: #e0e0e0; }
@@ -2709,7 +2711,7 @@ td.gemp-table-empty {
 /* Lightsaber Combat Dueling: choose a duelist, an opponent, the match and the stakes (lightsaberSetup.js) */
 .lightsaber-beta-tag { background: #7cc7ff; }
 .play-flow.play-flow-lightsaber .play-options-workspace { width: min(940px, calc(100vw - 32px)); }
-.play-flow.play-flow-lightsaber .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); }
+.play-flow.play-flow-lightsaber .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
 .lightsaber-setup.inner-table-form { --saber: #5db8ff; --saber-fill: #13283b; gap: 14px; font-family: Verdana, Arial, sans-serif; font-size: 13px; }
 .lightsaber-setup.lightsaber-dark { --saber: #ff5a52; --saber-fill: #3a1716; }
 .lightsaber-setup .play-form-heading, .lightsaber-setup > .play-subtitle { margin: 0; }
@@ -2812,4 +2814,13 @@ td.gemp-table-empty {
     .lightsaber-card-about img { width: 150px; }
     .lightsaber-plain .lightsaber-option-body { padding: 8px 10px; }
     #create-table-popup .lightsaber-actions { bottom: -18px; }
+}
+
+/* A finger and a phone's keyboard (1886) */
+.play-next-buttons .ui-button.ui-button.ui-button { font-size: 12px; }
+.league-scoring div { font-size: max(12px, 1em); }
+@media (pointer: coarse) {
+    .play-next-buttons .ui-button.ui-button.ui-button { min-height: 40px; font-size: 14px; }
+    /* a field that gets the keyboard stops above the button at the foot */
+    .play-flow-panel, .play-options-workspace { scroll-padding: 8px 0 80px; }
 }
