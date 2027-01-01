@@ -34,7 +34,7 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
     private static final Logger LOG = LogManager.getLogger(PairSaves.class);
     static final String OWNER = "~pair";
     static final int MAX_UNFINISHED = 2;
-    static final String CAP_MESSAGE = "You can have at most two unfinished games. Play one or concede one before starting another.";
+    static final String CAP_MESSAGE = "You can have at most two unfinished games against other players. Finish or leave one before starting another: yours are at the top of the Game Hall. Games against bots don't count.";
 
     private final GameSaveDAO _dao;
     private final SavedGameManager _manager;

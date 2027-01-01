@@ -1214,6 +1214,21 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** Gives up a game that is being played; a game against bots is called off. done gets what the server says against it, or null. */
+    leaveGame:function (tableId, done) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + encodeURIComponent(tableId) + "/leaveGame",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId")},
+            complete:function (xhr) {
+                var error = xhr.responseXML && xhr.responseXML.getElementsByTagName("error")[0];
+                done(error ? error.getAttribute("message") : xhr.status >= 200 && xhr.status < 300 ? null : "The server did not answer. Try again in a moment.");
+            },
+            dataType:"xml"
+        });
+    },
     createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions, access) {
         $.ajax({
             type:"POST",

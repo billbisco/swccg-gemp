@@ -69,24 +69,28 @@ var GameTab = {
     /** Calls open unless a tab shows the game already. A browser without locks opens it, as before. */
     openUnlessShown: function (gameId, participantId, open) {
         var key = GameTab.key(gameId, participantId);
+        // one Hall at a time looks and opens, as a player may have several open
         var look = function () {
-            var answer;
+            var again = false, looked;
             try {
-                answer = navigator.locks.query();
+                looked = navigator.locks.request("gemp.hallOpens", {mode: "exclusive"}, function () {
+                    return navigator.locks.query().then(function (locks) {
+                        for (var i = 0; i < locks.held.length; i++)
+                            if (locks.held[i].name === key)
+                                return;
+                        if (GameTab.isStarting() || GameTab.isLoading(key))
+                            again = true;
+                        else
+                            open();
+                    }, open);
+                });
             } catch (e) {
                 open();
                 return;
             }
-            answer.then(function (locks) {
-                for (var i = 0; i < locks.held.length; i++)
-                    if (locks.held[i].name === key)
-                        return;
-                if (GameTab.isStarting() || GameTab.isLoading(key))
+            looked.then(function () {
+                if (again)
                     setTimeout(look, GameTab.LOOK_AGAIN);
-                else
-                    open();
-            }, function () {
-                open();
             });
         };
         look();

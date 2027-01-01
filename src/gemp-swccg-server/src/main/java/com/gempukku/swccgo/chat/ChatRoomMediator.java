@@ -61,8 +61,10 @@ public class ChatRoomMediator {
                 throw new PrivateInformationException();
 
             ChatCommunicationChannel value = new ChatCommunicationChannel();
-            _listeners.put(playerId, value);
+            ChatCommunicationChannel before = _listeners.put(playerId, value);
             _chatRoom.joinChatRoom(playerId, _allowedPlayers != null && !_allowedPlayers.contains(playerId) && !_allowSpectatorsToChat, value);
+            if (before != null)
+                before.wakeAll(); // another page of this player waits there: it goes on here
             return value.consumeMessages(0);
         } finally {
             _lock.writeLock().unlock();

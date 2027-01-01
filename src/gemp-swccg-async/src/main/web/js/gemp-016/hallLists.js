@@ -1,6 +1,6 @@
 /**
  * HallLists: finding a table in a busy Game Hall. A bar above the Waiting, Playing and Finished Tables filters and sorts
- * them; my own tables and those I was invited to are always shown, on top. It works on the rows the hall has drawn
+ * them; my own tables and those I was invited to are always shown, in a list of their own on top. It works on the rows the hall has drawn
  * (hallUi.js processHall gives each its facts with describe), so it asks the server for nothing. What was
  * chosen is kept on the account (PickerSettings, "hall").
  */
@@ -11,7 +11,7 @@ class HallLists {
         this.order = new Map();     // table and section -> when it came there
         this.finishedShown = HallLists.FINISHED;
         this.bar = this.build();
-        this.div.prepend(this.bar);
+        this.div.insertBefore(this.bar, document.getElementById("waitingTablesHeader"));
         this.fillFormats(formatSelect);
         FormatPicker.attach(this.fields.format, comm);
         this.bar.addEventListener("input", (event) => this.changed(event));
@@ -21,11 +21,21 @@ class HallLists {
         this.apply();
     }
 
-    /** Keeps with a row what it can be found and sorted by, and says so on a table of mine. */
+    /** Keeps with a row what it can be found and sorted by. */
     describe(row, facts) {
         $(row)[0].hallFacts = facts;
-        if (facts.mine)
-            $("<span class='hall-mine'>Yours</span>").prependTo($(row).children().first());
+    }
+
+    /** The hall puts a new or changed row with those of its status; mine and my invitations go on top. */
+    bringMine() {
+        const yours = this.div.querySelector("table.yourTables");
+        const pinned = (row) => row.hallFacts && row.hallFacts.status !== "FINISHED" ? row.hallFacts.mine ? 2 : row.hallFacts.invited ? 1 : 0 : 0;
+        ["waitingTables", "playingTables"].forEach((section) =>
+            [...this.div.querySelector("table." + section).rows].slice(1).filter(pinned).forEach((row) => yours.tBodies[0].appendChild(row)));
+        const rows = [...yours.rows].slice(1);
+        // games first, as somebody may be waiting there; then my open tables, then invitations
+        const rank = (row) => pinned(row) * 2 + (row.hallFacts.status === "PLAYING" ? 1 : 0);
+        HallLists.reorder(rows, [...rows].sort((a, b) => rank(b) - rank(a) || (a.hallFacts.since || 0) - (b.hallFacts.since || 0)));
     }
 
     build() {
@@ -118,6 +128,7 @@ class HallLists {
     apply() {
         const wanted = this.values(), filtering = ["format", "player", "status", "text"].some((name) => wanted[name]);
         let shown = 0, all = 0;
+        this.bringMine();
         const known = new Map();
         HallLists.SECTIONS.forEach((section) => {
             const finished = section === "finishedTables", table = this.div.querySelector("table." + section);
@@ -127,9 +138,8 @@ class HallLists {
                 known.set(key, this.order.get(key) || ++HallLists.counter);
             });
             const entries = rows.map((row) => {
-                const facts = row.hallFacts || {}, pinned = finished ? 0 : facts.mine ? 2 : facts.invited ? 1 : 0;
-                return {row: row, facts: facts, pinned: pinned, came: known.get(section + " " + row.classList[0]),
-                    fits: pinned > 0 || HallLists.fits(facts, row.textContent, wanted)};
+                const facts = row.hallFacts || {};
+                return {row: row, facts: facts, came: known.get(section + " " + row.classList[0]), fits: HallLists.fits(facts, row.textContent, wanted)};
             });
             entries.sort(HallLists.sorter(wanted.sort, finished));
             HallLists.reorder(rows, entries.map((entry) => entry.row));
@@ -144,15 +154,27 @@ class HallLists {
                 this.more.style.display = left > 0 ? "" : "none";
                 this.more.textContent = "Show " + Math.min(left, HallLists.FINISHED) + " more (" + left + " older)";
             }
+            HallLists.sayNone(table, fitting, rows.length);
             $("#" + section + "Header .count").text(filtering ? "(" + fitting + " of " + rows.length + ")" : "(" + rows.length + ")");
             shown += fitting;
             all += rows.length;
         });
         this.order = known;
-        this.count.textContent = filtering ? shown + " of " + all + " tables shown" + (shown < all ? "; your tables and invitations always are" : "") : "";
+        this.count.textContent = filtering ? shown + " of " + all + " tables shown" : "";
         this.clear.style.visibility = filtering ? "visible" : "hidden";
         this.toggle.textContent = filtering ? "Filter and sort (on)" : "Filter and sort";
         this.bar.classList.toggle("hall-filter-on", filtering);
+    }
+
+    /** A list with nothing in it says so, in place of its column titles. */
+    static sayNone(table, fitting, rows) {
+        const none = table.parentNode.querySelector(".hall-none");
+        none.dataset.words = none.dataset.words || none.innerHTML;
+        const words = rows > 0 ? "No table here fits the filter." : none.dataset.words;
+        if (none.innerHTML !== words)
+            none.innerHTML = words;
+        table.hidden = fitting === 0;
+        none.hidden = fitting > 0;
     }
 
     static fits(facts, text, wanted) {
@@ -169,8 +191,7 @@ class HallLists {
     static sorter(by, finished) {
         const text = (entry) => by === "format" ? entry.facts.format || "" : (entry.facts.players || []).join(", ");
         const age = (entry) => entry.facts.since || 0, newest = finished || by === "newest";
-        return (a, b) => b.pinned - a.pinned
-            || (by === "format" || by === "players" ? text(a).localeCompare(text(b), undefined, {numeric: true, sensitivity: "base"}) : 0)
+        return (a, b) => (by === "format" || by === "players" ? text(a).localeCompare(text(b), undefined, {numeric: true, sensitivity: "base"}) : 0)
             || (age(a) - age(b) || a.came - b.came) * (newest ? -1 : 1);
     }
 

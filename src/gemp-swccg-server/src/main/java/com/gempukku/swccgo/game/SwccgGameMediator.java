@@ -1152,6 +1152,19 @@ public class SwccgGameMediator {
         return false;
     }
 
+    /** Whether only bots are kept waiting when this game's one person plays elsewhere. */
+    public boolean isAgainstBotsOnly() {
+        return isUntimed();
+    }
+
+    public boolean isMiniGame() {
+        return _miniGame != null || getSabaccTable() != null;
+    }
+
+    public boolean isCancellable() {
+        return _cancellable;
+    }
+
     /** The bots in this game; empty in a game between people. */
     private List<String> getBots() {
         List<String> bots = new ArrayList<String>();
