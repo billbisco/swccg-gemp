@@ -5212,7 +5212,7 @@ var GempSwccgGameUI = Class.extend({
                 return that.zoomedInLocationIndex == index || that.battleLocationIndex == index || that.attackLocationIndex == index || that.duelOrLightsaberCombatLocationIndex == index;
             };
             var that = this;
-            var locationShares = this.classicSeats ? null : this.locationShares(isZoomedIn, otherLocationDivWidth);
+            var locationShares = this.classicSeats ? this.classicSeats.shares(isZoomedIn, otherLocationDivWidth) : this.locationShares(isZoomedIn, otherLocationDivWidth);
 
             var x = 0;
             var y = TABLE_AREA_TOP;
