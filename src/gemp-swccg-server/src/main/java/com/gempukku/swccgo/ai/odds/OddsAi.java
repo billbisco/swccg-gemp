@@ -28,6 +28,7 @@ public class OddsAi implements SwccgAiController {
 
     private final Random _random;
     private final boolean _careful;
+    private final double _numbers;
     private SwccgGame _game;
     private OddsTable _table;
     private OddsSide _me;
@@ -40,8 +41,14 @@ public class OddsAi implements SwccgAiController {
 
     /** @param careful false for a player who takes no notice of the insert in the own deck */
     public OddsAi(Random random, boolean careful) {
+        this(random, careful, 1);
+    }
+
+    /** @param numbers how much this player goes by the numbers rather than by Force drains: 1 is even, more is more */
+    public OddsAi(Random random, boolean careful, double numbers) {
         _random = random;
         _careful = careful;
+        _numbers = numbers;
     }
 
     @Override
@@ -79,6 +86,8 @@ public class OddsAi implements SwccgAiController {
             case "lose" -> losing(option);
             case "cancel" -> "cancel".equals(option.action()) ? 1 : 0;
             case "missing" -> gone(_other.getPiece(option.target()));
+            // the Timer Mine takes one of the computer's own: the one it misses least
+            case "mine" -> gone(_me.getPiece(option.target()));
             case "pay" -> "pay".equals(option.action()) ? 1 : 0;
             case "before" -> "pass".equals(option.kind()) ? 1 : 0;
             default -> 0;
@@ -87,22 +96,32 @@ public class OddsAi implements SwccgAiController {
 
     // ---- the insert in the own deck
 
-    /** The warning a person in this seat would see. */
-    private String warning() {
-        return OddsTable.warning(_state, _me.getSeat());
+    /** What a person in this seat is told: the chance, 0 to 1, that the insert comes up while this many cards leave the deck. */
+    private double chance(int cards) {
+        return OddsTable.chance(_state, _me.getSeat(), cards) / 100.0;
     }
 
-    /** True when the insert in the own deck is near and would cost Force now. */
+    /** True when the insert in the own deck is likely to come up soon and would cost Force now. */
     private boolean inDanger() {
-        String warning = warning();
-        return _careful && _table.getAtStake(_me) > 0 && ("now".equals(warning) || "close".equals(warning));
+        return _careful && _table.getAtStake(_me) > 0 && chance(1) >= 0.12;
     }
 
+    /** As much Force as is worth the risk: each Force against the chance of losing what the insert would take now. */
     private int activating(int most) {
-        if (!inDanger())
+        int stake = _table.getAtStake(_me);
+        if (!_careful || stake == 0 || chance(1) == 0)
             return most;
-        // Enough for a droid from hand that mends the total, and no deeper into the deck than that
-        return Math.min(most, "now".equals(warning()) ? 2 : 3);
+        // never nothing: sitting still wins no game, and Force is what mends the numbers
+        int least = Math.min(most, 3), best = least;
+        double bestWorth = Double.NEGATIVE_INFINITY;
+        for (int amount = least; amount <= most; amount++) {
+            double worth = amount - chance(amount) * stake;
+            if (worth >= bestWorth) {
+                bestWorth = worth;
+                best = amount;
+            }
+        }
+        return best;
     }
 
     private double losing(OddsOption option) {
@@ -129,6 +148,7 @@ public class OddsAi implements SwccgAiController {
             case FIRE, CANCEL -> 6;
             case RIFLE, TRAP, GRENADE -> 5;
             case PLAN -> 4;
+            case MINE -> 5;
             case TRANSPORT -> 1;
         };
     }
@@ -137,7 +157,7 @@ public class OddsAi implements SwccgAiController {
 
     /** How much a point of a total matters: more while an insert is on its way. */
     private double weight() {
-        return 0.45 + (_me.getTicking() != null ? 0.35 : 0) + (_other.getTicking() != null ? 0.35 : 0);
+        return _numbers * (0.8 + (_me.getTicking() != null ? 0.3 : 0) + (_other.getTicking() != null ? 0.3 : 0));
     }
 
     private static int totalOf(List<Integer> numbers) {
@@ -170,11 +190,17 @@ public class OddsAi implements SwccgAiController {
         double balance = 0;
         for (int site = 0; site < OddsTable.SITES; site++) {
             if (mine[site] >= 1 && theirs[site] < 1)
-                balance += _table.getDrain(_me, site);
+                balance += drainWeight() * _table.getDrain(_me, site);
             if (theirs[site] >= 1 && mine[site] < 1)
-                balance -= _table.getDrain(_other, site);
+                balance -= drainWeight() * _table.getDrain(_other, site);
         }
         return balance;
+    }
+
+    private double drainWeight() {
+        // with little Life Force left on either side, a Force drain may be what ends the game
+        boolean late = _state.getPlayerLifeForce(_other.getSeat()) <= 8 || _state.getPlayerLifeForce(_me.getSeat()) <= 8;
+        return Math.max(0.2, 2 - _numbers) * (late ? 2.5 : 1);
     }
 
     private int[] abilities(OddsSide side) {
@@ -239,6 +265,7 @@ public class OddsAi implements SwccgAiController {
             case "drain" -> option.value() - 0.34 * option.cost();
             case "deploy" -> deploying(option);
             case "insert" -> inserting();
+            case "defuse" -> _me.getAt(option.site()).size() * 0.9 - FORCE * option.cost();
             case "move" -> moving(option);
             case "draw" -> drawing();
             default -> "end".equals(option.kind()) ? 0 : -1;
@@ -248,6 +275,7 @@ public class OddsAi implements SwccgAiController {
         // What belongs to an earlier phase comes first, or its chance is gone
         return worth + switch (option.action()) {
             case "fire", "throw", "drain" -> 300;
+            case "defuse" -> 250;
             case "deploy", "insert" -> 200;
             case "move" -> 100;
             default -> 0;
@@ -282,6 +310,7 @@ public class OddsAi implements SwccgAiController {
             return character(option);
         return switch (what.getKind()) {
             case PLAN -> plan();
+            case MINE -> mine(option);
             case RIFLE -> weapon(option, what);
             case GRENADE -> 0.5 - FORCE * option.cost();
             case TRAP -> trap(option);
@@ -307,7 +336,31 @@ public class OddsAi implements SwccgAiController {
         double drains = drains(mine, theirs) - before;
         // a droid or a second character goes where a friend is, out of the way
         double company = drains == 0 && !_me.getAt(option.site()).isEmpty() ? 0.05 : 0;
+        // a mining droid goes where their characters are, with a mine to follow
+        String id = card.getBlueprintId(true);
+        if ((OddsCard.LIN_V8K.equals(id) || OddsCard.LIN_V8M.equals(id)) && holds(OddsCard.Kind.MINE) && !_other.getAt(option.site()).isEmpty())
+            company += 0.6;
         return weight() * total + 1.1 * drains - FORCE * option.cost() + company;
+    }
+
+    /** A mine is worth what it is likely to take: their characters at that site. */
+    private double mine(OddsOption option) {
+        List<OddsPiece> there = _other.getAt(option.site());
+        if (there.isEmpty())
+            return -1;
+        double worth = 0;
+        for (OddsPiece piece : there)
+            worth = Math.max(worth, gone(piece));
+        return 0.4 + 0.5 * worth;
+    }
+
+    private boolean holds(OddsCard.Kind kind) {
+        for (PhysicalCard card : _state.getHand(_me.getSeat())) {
+            OddsCard held = OddsCard.forBlueprint(card.getBlueprintId(true));
+            if (held != null && held.getKind() == kind)
+                return true;
+        }
+        return false;
     }
 
     private double plan() {
@@ -319,11 +372,7 @@ public class OddsAi implements SwccgAiController {
         OddsPiece piece = _me.getPiece(option.target());
         if (piece == null)
             return -1;
-        boolean fire = false;
-        for (PhysicalCard card : _state.getHand(_me.getSeat())) {
-            OddsCard held = OddsCard.forBlueprint(card.getBlueprintId(true));
-            fire |= held != null && held.getKind() == OddsCard.Kind.FIRE;
-        }
+        boolean fire = true;
         boolean reach = false;
         for (OddsPiece target : _other.getActive())
             reach |= Math.abs(target.getSite() - piece.getSite()) <= 1;
@@ -345,7 +394,14 @@ public class OddsAi implements SwccgAiController {
 
     private double inserting() {
         int lead = _me.getTotal() - _other.getTotal();
-        return lead >= 0 ? 1.2 + 0.25 * lead : -0.5;
+        int held = 0;
+        for (PhysicalCard card : _state.getHand(_me.getSeat())) {
+            OddsCard what = OddsCard.forBlueprint(card.getBlueprintId(true));
+            held += what != null && what.getKind() == OddsCard.Kind.INSERT ? 1 : 0;
+        }
+        // ahead: at once. Level, or a little behind with inserts to spare: a gamble on being ahead when it comes up
+        boolean numbers = _me.getActive().size() >= 3;
+        return lead > 0 ? 1.2 + 0.25 * lead : numbers && (lead == 0 || (held >= 2 && lead >= -2)) ? 0.3 : -0.5;
     }
 
     private double moving(OddsOption option) {
@@ -365,9 +421,9 @@ public class OddsAi implements SwccgAiController {
         for (int site = 0; site < OddsTable.SITES; site++)
             drainer |= _table.controls(_me, site);
         int keep = _table.isPlanOnTable() && drainer ? OddsTable.DRAIN_TAX : 0;
-        // A card in hand is a Life Force less: only when the hand is thin, and never the last ones
-        if (_state.getPlayerLifeForce(_me.getSeat()) <= 3)
+        // Cards are what the game is played with: Force left over buys them, but never the last of the Life Force
+        if (_state.getPlayerLifeForce(_me.getSeat()) <= 6)
             return -1;
-        return force > keep && hand < 3 ? 0.15 : -1;
+        return force > keep && hand < 10 ? 0.15 : -1;
     }
 }
