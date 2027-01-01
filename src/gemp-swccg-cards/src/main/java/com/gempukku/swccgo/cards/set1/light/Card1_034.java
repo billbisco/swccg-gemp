@@ -36,7 +36,7 @@ import java.util.List;
 public class Card1_034 extends AbstractCharacterDevice {
     public Card1_034() {
         super(Side.LIGHT, 6, "Caller", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("Hand-held device that can remotely command restraining bolt. Each caller can be keyed to specific bolt. Used by many species. Also called 'restraining bolt activators.");
+        setLore("Hand-held device that can remotely command restraining bolt. Each caller can be keyed to specific bolt. Used by many species. Also called 'restraining bolt activators.'");
         setGameText("Deploy on a Rebel or Jawa. During your control phase, may steal one droid at same site if it is controlled by a Restraining Bolt. After droid is stolen, Restraining Bolt returns to owner's hand.");
     }
 

@@ -39,7 +39,7 @@ public class Card1_058 extends AbstractUtinniEffect {
     public Card1_058() {
         super(Side.LIGHT, 6, PlayCardZoneOption.ATTACHED, "Our Most Desperate Hour", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
         setLore("Following her father Bail Organa's instructions, Leia placed the Death Star plans into R2-D2, hoping that they could be delivered safely to Alderaan by Obi-Wan Kenobi.");
-        setGameText("Deploy on Alderaan. Target one Rebel at Tatooine. When Target reaches Utinni Effect, retrieve one lost Force for each Force-Attuned character you have on table, two for each Force-Sensitive or Jedi. Lose Utinni Effect.");
+        setGameText("Deploy on Alderaan. Target one Rebel at Tatooine. When target reaches Utinni Effect, retrieve one lost Force for each Force-Attuned character you have on table, two for each Force-Sensitive or Jedi. Lose Utinni Effect.");
         addKeywords(Keyword.UTINNI_EFFECT_THAT_RETRIEVES_FORCE);
     }
 

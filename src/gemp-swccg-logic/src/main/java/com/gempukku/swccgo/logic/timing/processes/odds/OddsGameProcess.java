@@ -89,10 +89,6 @@ public class OddsGameProcess implements GameProcess {
             _table.setSite(site, card);
         }
         for (OddsSide side : _table.getSides()) {
-            // Battle Plan and Battle Order are on table from the start: a Force drain costs 3 Force
-            PhysicalCard plan = takeFromDeck(gameState, side.getSeat(), (side.getSide() == Side.LIGHT ? OddsCard.BATTLE_PLAN : OddsCard.BATTLE_ORDER).getBlueprintId());
-            gameState.addCardToZone(plan, Zone.SIDE_OF_TABLE, side.getSeat());
-            side.setPlan(plan);
             gameState.shuffleReserveDeck(side.getSeat());
             if (_table.isTutorial() && !side.isAi())
                 prepareFirstGame(gameState, side);

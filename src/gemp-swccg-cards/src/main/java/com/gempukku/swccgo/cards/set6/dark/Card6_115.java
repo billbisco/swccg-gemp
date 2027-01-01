@@ -30,7 +30,7 @@ import java.util.List;
 public class Card6_115 extends AbstractAlien {
     public Card6_115() {
         super(Side.DARK, 3, 3, 2, 1, 3, "Nikto", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Several different types if Nikto were sold to Jabba by slavers. Compete with Weequay to prove themselves the stronger species.");
+        setLore("Several different types of Nikto were sold to Jabba by slavers. Compete with Weequay to prove themselves the stronger species.");
         setGameText("Deploys only to a Jabba's Palace site. Power and forfeit +2 when defending a battle at a Jabba's Palace site.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.NIKTO);

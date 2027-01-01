@@ -35,7 +35,7 @@ import java.util.List;
 public class Card8_004 extends AbstractRebel {
     public Card8_004() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "Corporal Beezer", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.U);
-        setLore("Alderaanian slicer and technician. Trained by Brooks Carlson to serve as a Scout for Alliance commandos. She gets nervous when General Solo tries to hotwire something.");
+        setLore("Alderaanian slicer and technician. Trained by Brooks Carlson to serve as a scout for Alliance commandos. She gets nervous when General Solo tries to hotwire something.");
         setGameText("Prevents opponent from 'reacting' to same site. Once during each of your deploy phases, may deploy one device to same location from Reserve Deck; reshuffle. Rebels of ability < 3 and [Endor] Rebels are immune to Scanning Crew.");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT, Keyword.FEMALE);

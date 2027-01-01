@@ -32,7 +32,7 @@ import java.util.List;
 public class Card14_054 extends AbstractStarfighter {
     public Card14_054() {
         super(Side.LIGHT, 2, 1, 2, null, 4, 3, 3, Title.Bravo_2, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
-        setLore("Starfighter assigned to Officer Dolphe at the battle of Naboo. Damaged when the Trade Federation first invaded his planet, but Dolphe was able to make the necessary repairs.");
+        setLore("Starfighter assigned to Officer Dolphe at the Battle of Naboo. Damaged when the Trade Federation first invaded his planet, but Dolphe was able to make the necessary repairs.");
         setGameText("Deploys -1 to Naboo. May add 1 pilot. While Dolphe piloting, immune to attrition < 4. While at Naboo system, your Bravo Squadron pilots at same system are forfeit +2.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.REPUBLIC, Icon.NAV_COMPUTER);
         addKeywords(Keyword.BRAVO_SQUADRON);

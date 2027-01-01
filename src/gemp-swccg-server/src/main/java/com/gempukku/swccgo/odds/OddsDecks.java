@@ -113,8 +113,8 @@ public final class OddsDecks {
                 "1_11", 1, "1_17", 1, "8_19", 1, "8_6", 1, "8_18", 1, "8_10", 2,
                 // Never Tell Me The Odds, Timer Mine, A280 Sharpshooter Rifle
                 "4_27", 6, "1_162", 4, "8_84", 3,
-                // Lost In The Wilderness; Battle Plan starts on table
-                "8_57", 2, "8_35", 1)));
+                // Lost In The Wilderness
+                "8_57", 2)));
         _decks.put("dark", new Entry("dark", Side.DARK, "Grand Moff Tarkin", cards(
                 // numbers and ability both: Emperor Palpatine (6), Tech Mo'r (6)
                 "9_109", 1, "2_105", 1,
@@ -126,8 +126,8 @@ public final class OddsDecks {
                 "1_168", 1, "1_179", 1, "8_94", 1, "8_96", 1, "8_107", 2,
                 // 3,720 To 1, Timer Mine, Assault Rifle
                 "4_114", 6, "1_322", 4, "1_311", 3,
-                // Always Thinking With Your Stomach, Program Trap; Battle Order starts on table
-                "8_135", 2, "2_124", 2, "8_118", 1)));
+                // Always Thinking With Your Stomach, Program Trap
+                "8_135", 2, "2_124", 2)));
     }
 
     private static List<String> cards(Object... pairs) {

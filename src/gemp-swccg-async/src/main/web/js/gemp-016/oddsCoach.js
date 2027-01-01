@@ -31,7 +31,7 @@ var OddsCoach = (function () {
                 if (fire)
                     tip("fire", "Fire!", "A character with a rifle fires once in your control phase. You draw destiny: over the target's ability, and it is lost. A droid has no ability, so a droid is always hit.", ".od-piece.od-can");
                 if (drain)
-                    tip("drain", "Force drain", "You have a character with ability here and they have none. They lose Force for each of their Force icons at this site. It costs 3 Force: Battle Plan and Battle Order are on table.", ".od-site-do");
+                    tip("drain", "Force drain", "You have a character with ability here and they have none. They lose Force for each of their Force icons at this site.", ".od-site-do");
                 if (droid)
                     tip("droid", "Droids have the high numbers", droid.card.title + " is a " + (droid.card.title === "8D8" ? 5 : 4) + ". Tap it, then tap the site it goes to. Your first three characters each add to your total.", ".od-hand [data-card='" + droid.card.cardId + "']");
                 if (insert && seen.droid && me.total > 0)

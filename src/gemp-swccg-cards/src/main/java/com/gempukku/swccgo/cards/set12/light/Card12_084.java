@@ -28,7 +28,7 @@ public class Card12_084 extends AbstractSystem {
     public Card12_084() {
         super(Side.LIGHT, Title.Tatooine, 7, ExpansionSet.CORUSCANT, Rarity.U);
         setLocationDarkSideGameText("Unless your [Trade Federation] or [Independent Starship] starship here, you may not draw more than one battle destiny here.");
-        setLocationLightSideGameText("Your movement from here using hyperspeed requires -1 Force.");
+        setLocationLightSideGameText("Your movement from here using hyperspeed requires -1 Force");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PLANET);

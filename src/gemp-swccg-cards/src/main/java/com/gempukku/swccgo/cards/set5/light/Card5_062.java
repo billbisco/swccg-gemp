@@ -38,7 +38,7 @@ public class Card5_062 extends AbstractLostInterrupt {
     public Card5_062() {
         super(Side.LIGHT, 5, Title.Path_Of_Least_Resistance, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.C);
         setLore("Yoda didn't say anything bad about taking the 'quick and easy corridor.'");
-        setGameText("Cancel Rite of Passage. OR Relocate one of your characters at an interior mobile site to a related interior mobile site.");
+        setGameText("Cancel Rite Of Passage. OR Relocate one of your characters at an interior mobile site to a related interior mobile site.");
         addIcons(Icon.CLOUD_CITY);
     }
 

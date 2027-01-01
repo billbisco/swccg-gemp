@@ -46,7 +46,7 @@ import java.util.List;
 public class Card3_142 extends AbstractUsedInterrupt {
     public Card3_142() {
         super(Side.DARK, 6, Title.Yaggle_Gakkle, Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R2);
-        setLore("Steady. Hey! Steady girl. Hey, what's the matter? You smell something?");
+        setLore("'Steady. Hey! Steady girl. Hey, what's the matter? You smell something?'");
         setGameText("Target a creature vehicle at same site as a creature. If ferocity > target's maneuver + landspeed, creature vehicle is eaten, cumulatively adding 2 to creature's ferocity.");
         addIcons(Icon.HOTH);
     }

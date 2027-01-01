@@ -83,9 +83,9 @@ public class OddsTableTests {
     // ---- the decks and the table
 
     @Test
-    public void theDecksAreOfOneSizeWithSixInsertsAndThePlanThatStartsOnTable() {
+    public void theDecksAreOfOneSizeWithSixInserts() {
         for (OddsDecks.Entry deck : OddsDecks.get().all()) {
-            assertEquals(35, deck.getCards().size());
+            assertEquals(34, deck.getCards().size());
             int inserts = 0, plans = 0;
             for (String card : deck.getCards()) {
                 SwccgCardBlueprint blueprint = OddsGame.LIBRARY.getSwccgoCardBlueprint(card);
@@ -95,7 +95,7 @@ public class OddsTableTests {
                 plans += card.equals(PLAN) || card.equals(ORDER) ? 1 : 0;
             }
             assertEquals(6, inserts);
-            assertEquals(1, plans);
+            assertEquals("Battle Plan and Battle Order are out of the decks", 0, plans);
         }
     }
 
@@ -110,7 +110,7 @@ public class OddsTableTests {
     }
 
     @Test
-    public void theGameBeginsWithNobodyOnTableAndBattlePlanAndBattleOrderThere() {
+    public void theGameBeginsWithNobodyOnTable() {
         OddsGame game = new OddsGame(9);
         for (String seat : List.of(LIGHT, DARK)) {
             assertTrue(game.side(seat).getPieces().isEmpty());
@@ -118,12 +118,12 @@ public class OddsTableTests {
             assertEquals(OddsTable.STARTING_HAND, game.state().getHand(seat).size());
             assertEquals("no insert is in a deck yet", -1, OddsTable.depth(game.state(), seat));
             assertNull(game.side(seat).getTicking());
-            assertNotNull(game.side(seat).getPlan());
+            assertNull(game.side(seat).getPlan());
             assertEquals(6, game.table.getForceGeneration(game.side(seat)));
-            // 35 cards, less the plan on table and the eight in hand
+            // 34 cards, less the eight in hand
             assertEquals(26, game.life(seat));
         }
-        assertEquals(OddsTable.DRAIN_TAX, game.table.getDrainCost());
+        assertEquals("a Force drain is free", 0, game.table.getDrainCost());
         assertEquals("the Dark Side goes first", DARK, game.asked());
     }
 
@@ -304,13 +304,20 @@ public class OddsTableTests {
     }
 
     @Test
-    public void battlePlanAndBattleOrderMakeEveryForceDrainCostThreeForce() {
+    public void battlePlanOrBattleOrderOnTableMakesEveryForceDrainCostThreeForce() {
         OddsGame game = new OddsGame(5);
-        assertTrue(game.table.isPlanOnTable());
         game.hand(LIGHT);
         game.hand(DARK);
         game.until(LIGHT, "activate");
         game.piece(LIGHT, SCOUT, 0);
+        game.force(LIGHT, 2);
+        go(game, LIGHT);
+        assertEquals("free without one", 0, game.table.getOptions(LIGHT).get(game.find(LIGHT, "drain", null, 0)).cost());
+        game.choose(LIGHT, "end", null);
+        game.until(LIGHT, "activate");
+        PhysicalCard order = game.create(DARK, ORDER);
+        game.state().addCardToZone(order, Zone.SIDE_OF_TABLE, DARK);
+        game.side(DARK).setPlan(order);
         game.force(LIGHT, 2);
         go(game, LIGHT);
         assertEquals("not with 2 Force", -1, game.find(LIGHT, "drain", null, 0));

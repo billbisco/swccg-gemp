@@ -32,7 +32,7 @@ import java.util.List;
 public class Card106_004 extends AbstractStarfighter {
     public Card106_004() {
         super(Side.LIGHT, 3, 4, 2, null, 3, 4, 3, "Gold Squadron Y-wing", Uniqueness.RESTRICTED_3, ExpansionSet.OTSD, Rarity.PM);
-        setLore("Gold Squadron had the best Y-wing pilots in the Alliance. Lead by Jon 'Dutch' Vander. First wave of starfighters to assault the Death Star. Many were lost in the Battle of Yavin.");
+        setLore("Gold Squadron had the best Y-wing pilots in the Alliance. Led by Jon 'Dutch' Vander. First wave of starfighters to assault the Death Star. Many were lost in the Battle of Yavin.");
         setGameText("Deploy -2 at Yavin 4 or to same location as Dutch. May add 1 pilot or passenger. Permanent pilot aboard provides ability of 2 and adds 2 to power. Adds 1 to its ion cannon weapon destiny draws.");
         addIcons(Icon.PREMIUM, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addKeywords(Keyword.GOLD_SQUADRON);

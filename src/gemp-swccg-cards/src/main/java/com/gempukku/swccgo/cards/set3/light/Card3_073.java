@@ -30,7 +30,7 @@ import java.util.List;
 public class Card3_073 extends AbstractCharacterWeapon {
     public Card3_073() {
         super(Side.LIGHT, 3, Title.Concussion_Grenade, Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R1);
-        setLore("Mier-Lan V-59 grenade. Blows stuff up.");
+        setLore("Mier-Lang V-59 grenade. Blows stuff up.");
         setGameText("Use 2 Force to deploy on your warrior. May 'throw' at same or adjacent site. Draw destiny. All characters, weapons and devices with that destiny number present at that site are lost. (Only your warrior is lost if destiny = 0.) Concussion Grenade also lost.");
         addIcons(Icon.HOTH);
     }

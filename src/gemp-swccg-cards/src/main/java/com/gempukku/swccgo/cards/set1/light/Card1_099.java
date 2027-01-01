@@ -40,7 +40,7 @@ public class Card1_099 extends AbstractLostInterrupt {
     public Card1_099() {
         super(Side.LIGHT, 3, Title.Noble_Sacrifice, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("'You can't win Darth. If you strike me down I shall become more powerful than you can possibly imagine.' Obi-Wan's sacrifice gave the Rebels time to escape.");
-        setGameText("If opponent just deployed a character, sacrifice (out of play) from table one of your characters with the same power (even a captured character). You may retrieve Force from Lost Pile equal to your sacrificed character's forfeit value.");
+        setGameText("If opponent just deployed a character, sacrifice (out of play) from table, one of your characters with the same power (even a captured character). You may retrieve Force from Lost Pile equal to your sacrificed character's forfeit value.");
     }
 
     @Override
