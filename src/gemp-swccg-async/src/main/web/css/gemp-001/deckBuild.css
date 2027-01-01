@@ -413,15 +413,18 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
     cursor: pointer;
 }
 
-/* The format the deck builder opens on (deckStartFormat.js) */
-.startFormat details { color: #ffffff; font-size: 80%; }
-.startFormat summary { cursor: pointer; padding: 2px 0; color: #cccccc; }
-.startFormat summary:focus-visible { outline: 2px solid #E88104; }
-.startFormat label { display: block; padding: 3px 0; cursor: pointer; }
-.startFormat input { vertical-align: middle; }
-
-/* The list view, the numbers and the test hand (deckWorkbench.js) */
-#deckLayout { float: right; margin: 2px 0 0 8px; font-size: 13px; }
+/* the layout of the deck builder, beside the choice of the cards, and the small buttons of Classic+ (deckWorkbench.js) */
+#deckLayout { float: right; margin: 0 8px 0 0; font-size: 13px; }
+#deckFind > #deckLayout { margin-left: auto; }
+#manageDecks > .deckGroup { margin-left: 7px; }
+#deckWordsBut { height: 23px; margin-left: 7px; padding: 0 6px; font: bold 12px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #666; border-radius: 4px; cursor: pointer; }
+#deckWordsBut:hover, #deckWordsBut:focus-visible { border-color: #ffcc66; } #deckWordsBut[aria-pressed=true] { color: #1a1a1a; background: #ffcc66; }
+.deckArt #deckWordsBut { display: none; }
+#deckTip { position: fixed; z-index: 1500; padding: 4px 9px; font: 13px Arial, sans-serif; color: #1a1a1a; background: #ffcc66; border-radius: 4px; pointer-events: none; }
+.deckWords:not(.deckArt) #manageDecks { overflow: visible; padding-bottom: 2px; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button { display: inline-flex; align-items: center; width: auto; height: 25px; margin-bottom: 3px; padding: 0 7px 0 2px; text-indent: 0; font: 12px Arial, sans-serif; vertical-align: top; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button::after { content: attr(data-word); padding-left: 2px; white-space: nowrap; }
+.deckWords:not(.deckArt) #manageDecks > .ui-button .ui-icon { position: static; margin: 0; }
 .deckButtons button, .deckRow button { color: #ffffff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
 .deckButtons button:hover, .deckRow button:hover { border-color: #d4af37; }
 .deckButtons button[aria-pressed=true], #deckTabs button[aria-pressed=true] { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
@@ -483,8 +486,6 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 .deckTouch .deckOpen { min-height: 40px; vertical-align: middle; }
 .deckTouch .deckItem:not(:has(.deckTags)) .deckOpen { max-width: calc(100% - 156px); }
 .deckKind { margin: 10px 0 4px; font-size: 14px; color: #ffd24a; }
-.deckStart { max-width: 420px; padding: 14px 10px; font: 15px/1.5 Arial, Helvetica, sans-serif; color: #ddd; }
-.deckStart button { display: block; min-height: 40px; margin-top: 10px; padding: 0 16px; font: bold 15px Arial, Helvetica, sans-serif; color: #111; background: #ffcb66; border: 0; border-radius: 4px; cursor: pointer; }
 .deckCompareWith { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 
 /* On a phone: one thing at a time, chosen at the bottom */
@@ -591,3 +592,6 @@ body .ui-slider .ui-slider-handle { border-color: #dddddd; }
 .deckTouch #deckFind label { flex-basis: 100%; }
 .deckTouch .myDeckSearch label, .deckTouch label[for=sampleDeckWords], .deckTouch .deckHas, .deckTouch .deckSaid { font-size: 15px; }
 .deckTouch .myDeckSearch .deckSearch { height: 40px; font-size: 16px; }
+#manageDecks > #deckLayout { order: 55; } #manageDecks > #deckWordsBut { order: 20; flex-shrink: 0; }
+.deckWords:not(.deckArt) #manageDecks { flex-wrap: wrap; }
+.deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle { float: none; margin-top: 0; font-size: 0; } .deckWords:not(.deckArt) #manageDecks > #auto-zoom-toggle::after { font-size: 12px; }

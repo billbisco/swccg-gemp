@@ -261,7 +261,7 @@ def formats(browser):
         else:
             button = page.locator("#formatSelect + .sp-button")
         button.click()
-        check("the favorite and the last used are on top in " + name + ", in a new browser", (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]) == (["Favorites", "Last used by you"], ["Premiere - Original VS1", "Jawa"]),
+        check("the favorite and the last used are on top in " + name + ", in a new browser", (page.evaluate(HEADINGS)[:2], [l for l in page.evaluate(LABELS) if l != "All current cards"][:2]) == (["Favorites", "Last used by you"], ["Premiere - Original VS1", "Jawa"]),
               (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]))
         if url == "deckBuild.html":
             picture(page, "formats-deckbuilder-1280")

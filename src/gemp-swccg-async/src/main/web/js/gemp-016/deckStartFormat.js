@@ -1,38 +1,33 @@
 /**
- * DeckStartFormat: the format that is selected when the deck builder opens: the last one the player used there, or one
- * they chose. It is only the first choice of the format filter: it can be changed at once, and no deck is changed by it.
- * Kept on the account with the pickers' settings (PickerSettings, "deckbuilder": open, last, format).
+ * DeckStartFormat: the format that is selected in the deck builder: the last one the player used there, and with a deck
+ * that is opened the one it was last saved with, or the one a deck of the wiki or of an event was played in. There is
+ * nothing to set: another format can be chosen at any time, and no deck is changed by it.
+ * Kept on the account with the pickers' settings (PickerSettings): "deckbuilder" has last, "deckformats" a format for each deck.
  */
 class DeckStartFormat {
-    /** relayout: runs when the setting under the format is opened or closed, as the filters are then taller or shorter. */
-    constructor(comm, relayout) {
+    constructor(comm) {
         this.comm = comm;
         this.saved = PickerSettings.of(comm);
         this.select = document.getElementById("formatSelect");
-        this.build(relayout);
+        // "Anything Goes" was hard to find again in a list of 57
+        if (this.select.searchPicker)
+            this.select.searchPicker.addClear("anything_goes", "Clear the format: show the cards of every format");
         $(this.select).change(() => {
             if (this.applying)
                 return;
             this.touched = true;
-            this.keep({last: this.select.value});
+            this.keep();
         });
-        this.saved.listen(() => this.show());
         // Leaving right after a change: what is not yet with the server is sent on the way out
         window.addEventListener("pagehide", () => {
             if (this.unsaved && navigator.sendBeacon)
-                navigator.sendBeacon(comm.url + "/playerStats/gameSettings", new URLSearchParams(Object.assign({form: "picker", format: DeckStartFormat.STORE, options: JSON.stringify(this.values())},
+                navigator.sendBeacon(comm.url + "/playerStats/gameSettings", new URLSearchParams(Object.assign({form: "picker", format: DeckStartFormat.STORE, options: JSON.stringify({last: this.select.value})},
                     getUrlParam("participantId") ? {participantId: getUrlParam("participantId")} : {})));
         });
     }
 
-    values() {
-        return this.saved.get(DeckStartFormat.STORE);
-    }
-
-    /** The format to open on, or null to open as always: nothing is saved yet, or the list no longer has it. */
-    static wanted(values, codes) {
-        const code = values.open === "chosen" ? values.format : values.last;
-        return code && codes.includes(code) ? code : null;
+    codes() {
+        return [...this.select.options].map((option) => option.value);
     }
 
     /**
@@ -45,63 +40,67 @@ class DeckStartFormat {
         const slow = setTimeout(first, DeckStartFormat.WAIT);
         this.saved.refresh().then(() => {
             clearTimeout(slow);
-            const values = this.values(), code = this.touched ? null : DeckStartFormat.wanted(values, [...this.select.options].map((o) => o.value));
-            if (code && code !== this.select.value) {
+            if (this.early)   // a deck was opened before the settings were here
+                this.deck(...this.early);
+            const last = this.saved.get(DeckStartFormat.STORE).last;
+            if (!this.touched && this.choose(last, true))
                 loaded = true;
-                this.applying = true;
-                try { $(this.select).val(code).trigger("change"); } finally { this.applying = false; }
-            }
+            this.ready = true;
             first();
-            this.show();
-            if (!this.touched && values.open === "chosen" && values.last !== this.select.value)
-                this.keep({last: this.select.value});
         });
     }
 
-    keep(changes) {
-        const turn = this.unsaved = (this.turn = (this.turn || 0) + 1);
-        return this.saved.change(DeckStartFormat.STORE, (values) => Object.assign(values, changes)).then((kept) => {
+    /** Selects a format as a player does; quietly: it is the one that is kept already. False when nothing changes. */
+    choose(code, quietly) {
+        if (!code || code === this.select.value || !this.codes().includes(code))
+            return false;
+        this.applying = !!quietly;
+        try { $(this.select).val(code).trigger("change"); } finally { this.applying = false; }
+        return true;
+    }
+
+    keep() {
+        const turn = this.unsaved = (this.turn = (this.turn || 0) + 1), last = this.select.value;
+        return this.saved.change(DeckStartFormat.STORE, () => ({last: last})).then(() => {
             if (this.unsaved === turn)
                 this.unsaved = 0;
-            this.note.textContent = kept ? "" : "This could not be saved. Try again later.";
         });
     }
 
-    build(relayout) {
-        const make = SearchPicker.element, row = make("tr", "startFormat"), cell = make("td", "", {colspan: "3"});
-        row.append(make("td", ""), cell);
-        const box = cell.appendChild(make("details", ""));
-        this.summary = box.appendChild(make("summary", ""));
-        const choices = box.appendChild(make("div", "", {role: "radiogroup", "aria-label": "When I open the deck builder"}));
-        this.radios = {};
-        [["last", "Load the last format I used"], ["chosen", "Load this format as my default:"]].forEach(([value, text]) => {
-            const label = choices.appendChild(make("label", "")), radio = this.radios[value] = make("input", "", {type: "radio", name: "startFormat", value: value});
-            label.append(radio, " " + text);
-            radio.addEventListener("change", () => this.keep(value === "last" ? {open: "last", last: this.select.value} : {open: "chosen", format: this.chosen.value}));
-        });
-        this.chosen = choices.appendChild(make("select", "filterInput", {id: "startFormatSelect", "aria-label": "Default format"}));
-        [...this.select.options].forEach((option) => this.chosen.add(option.cloneNode(true)));
-        this.note = box.appendChild(make("div", "", {role: "status"}));
-        this.select.closest("tr").after(row);
-        $(this.chosen).val(this.select.value).change(() => this.keep({open: "chosen", format: this.chosen.value}));
-        if (window.FormatPicker)
-            FormatPicker.attach(this.chosen, this.comm);
-        box.addEventListener("toggle", relayout);
-        // "Anything Goes" was hard to find again in a list of 57
-        if (this.select.searchPicker)
-            this.select.searchPicker.addClear("anything_goes", "Clear the format: show the cards of every format");
-        this.show();
+    /** A deck was opened: its format, by name when the deck says one. True when that has loaded the cards. */
+    deck(name, format) {
+        if (!this.ready)
+            this.early = [name, format];
+        const named = format && [...this.select.options].find((option) => option.textContent === format);
+        return this.choose(named ? named.value : name && this.formats()[name]);
     }
 
-    show() {
-        const values = this.values(), chosen = values.open === "chosen" && !!values.format;
-        this.radios.last.checked = !chosen;
-        this.radios.chosen.checked = chosen;
-        $(this.chosen).val(values.format || this.select.value);
-        const name = [...this.select.options].filter((o) => o.value === values.format).map((o) => o.textContent)[0];
-        this.summary.textContent = "Opens on: " + (chosen && name ? name : "the last format I used");
+    formats() {
+        return this.saved.get(DeckStartFormat.DECKS);
+    }
+
+    /** A deck was saved: the format that is selected now goes with it. */
+    deckSaved(name) {
+        if (this.formats()[name] !== this.select.value)
+            this.change((decks) => decks[name] = this.select.value, name);
+    }
+
+    renamed(from, to) {
+        const format = this.formats()[from];
+        if (format)
+            this.change((decks) => { delete decks[from]; decks[to] = format; }, to);
+    }
+
+    change(fn, newest) {
+        return this.saved.change(DeckStartFormat.DECKS, (decks) => {
+            delete decks[newest];   // the newest stand last: the server drops the first when there are too many
+            fn(decks);
+            return Object.fromEntries(Object.entries(decks).slice(-DeckStartFormat.MOST));
+        });
     }
 }
 DeckStartFormat.STORE = "deckbuilder";
+DeckStartFormat.DECKS = "deckformats";
+DeckStartFormat.MOST = 100;
 DeckStartFormat.WAIT = 1500;
 window.DeckStartFormat = DeckStartFormat;

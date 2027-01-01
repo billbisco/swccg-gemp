@@ -126,7 +126,7 @@ var DeckNumbers = {
 var DeckLayouts = {
     KEY: "gemp-deckbuilder-layout",
     LIST: [
-        {id: "classic", name: "Classic"},
+        {id: "classic", name: "Classic+"},
         {id: "pictures", name: "Pictures and numbers"},
         {id: "list", name: "List and numbers"},
         {id: "art", name: "Art"}
@@ -181,11 +181,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (window.deckNarrow)
             this.menu.children("[value=classic]").remove();
         this.menu.val(this.view).change(function () { that.show(that.menu.val()); });
-        // Below the deck, so that the deck's name keeps its room; on a touch screen there is room in the toolbar
+        // With what it changes, at the top beside the choice of the cards
         if (this.touch)
             this.ui.manageDecksDiv.append(this.menu);
         else
-            this.ui.bottomBarDiv.prepend(this.menu);
+            this.placeMenu();
 
         this.list = $("<div id='deckList'></div>");
         this.ui.deckDiv.append(this.list);
@@ -219,6 +219,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.ui.manageDecksDiv.children("button").each(function () {
             $(this).attr("data-word", words[$(this).attr("title")] || null);
         });
+        if (!this.touch && this.ui._joinFix == null)
+            this.buildWords();
         if (this.touch)
             // The links below the page have no place of their own in a narrow window
             this.ui.manageDecksDiv.append(window.deckNarrow ? $(".page-hall-links") : $("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
@@ -261,6 +263,41 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     /** On a phone: the part of the page that is shown. */
     open: function (tab) {
         this.tab = tab;
+        this.ui.layoutUI(true);
+    },
+
+    /** The small buttons of Classic+: in groups, each with its name as soon as it is pointed at, or all names at once. */
+    buildWords: function () {
+        var that = this, bar = this.ui.manageDecksDiv, saved = null;
+        ["Undo", "Rename deck", "Deck list", "Validate Deck", "Add Light Shields", "Maybe pile: cards you may want, beside the deck"].forEach(function (title) {
+            bar.children("button").filter(function () { return this.title === title; }).addClass("deckGroup");
+        });
+        var tip = $("<div id='deckTip' aria-hidden='true'></div>").hide().appendTo("body");
+        bar.on("mouseenter focusin", "> button[data-word]", function () {
+            if (!$(this).parent().is("#manageDecks") || $("body").is(".deckWords, .deckArt"))
+                return;
+            var at = this.getBoundingClientRect();
+            tip.text($(this).attr("data-tip") || $(this).attr("title") || $(this).attr("data-word")).css({left: Math.max(2, at.left), top: at.bottom + 3}).show();
+        }).on("mouseleave focusout click", "> button", function () { tip.hide(); });
+        this.wordsBut = $("<button type='button' id='deckWordsBut' title='Show the names of the buttons' aria-pressed='false'>Aa</button>").click(function () {
+            that.showWords(!$("body").hasClass("deckWords"), true);
+        });
+        bar.children("button").last().after(this.wordsBut);
+        try {
+            saved = window.localStorage.getItem("gemp-deckbuilder-words");
+        } catch (e) { /* storage not available */ }
+        this.showWords(saved === "yes");
+    },
+
+    showWords: function (on, chosen) {
+        $("body").toggleClass("deckWords", on);
+        this.wordsBut.attr("aria-pressed", String(on));
+        if (!chosen)
+            return;
+        $("#deckTip").hide();
+        try {
+            window.localStorage.setItem("gemp-deckbuilder-words", on ? "yes" : "no");
+        } catch (e) { /* storage not available: it holds for this visit */ }
         this.ui.layoutUI(true);
     },
 
@@ -380,16 +417,22 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             this.watch.observe(bar[0]);
         }
-        return this.touch || this.inArt() ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
+        return this.touch || this.inArt() || $("body").hasClass("deckWords") ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
+    },
+
+    /** At the top on the right: in the line of "Find in this deck", or in Art, which hides that line, beside the choice of the cards. */
+    placeMenu: function () {
+        var find = this.ui.findInDeck, line = !this.inArt() && find != null ? find.bar : this.ui.manageDecksDiv;
+        if (!this.touch && !$.contains(line[0], this.menu[0]))
+            line === this.ui.manageDecksDiv ? $("#collectionSelect").after(this.menu) : line.append(this.menu);
     },
 
     /** Called at the end of the page's layout with the place of the deck and of the cards outside it. */
     place: function (left, top, width, height) {
         this.offerOther();
+        this.placeMenu();
         var list = this.view === "list" || this.view === "art";
         this.menu.toggleClass("classic", this.view === "classic");
-        var hidden = Math.max(0, this.ui.deckDiv.width() - this.seenWidth(this.ui.deckDiv.width()));
-        this.menu.css({marginRight: this.touch ? 0 : hidden});
         this.ui.drawDeckDiv.add(this.ui.outsideDeckDiv).add(this.ui.drawDeckLabelDiv).add(this.ui.outsideDeckLabelDiv).css({display: list ? "none" : ""});
         if (this.inArt()) {
             $(this.art.bar).css({left: left, top: top, width: this.seenWidth(this.ui.deckDiv.width()) - left - 8});
@@ -602,7 +645,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var focus = this.focusIn(this.list);
         this.list.empty().append(bar, columns);
         if (this.rows.length + this.outside.length + this.maybe.length === 0 && this.ui._joinFix == null)
-            columns.append(this.ui.startLine());
+            columns.append($("<p class='deckNote'></p>").text("No cards yet."));
         $(".deckRow", this.list).each(function () { $(this).data("card", that.titles[$(this).attr("data-id")]); });
         this.list.scrollTop(scroll);
         this.focusAgain(this.list, focus);

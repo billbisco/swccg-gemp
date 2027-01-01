@@ -132,7 +132,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             FormatPicker.attach($("#formatSelect"), this.comm);
         this.setPicker = window.SetPicker ? new SetPicker(this.comm, function () { return that.collectionType === "default"; }, function () { that.layoutUI(true); }) : null;
         // The format it opens on. A table's join screen has a format of its own, so nothing is chosen or kept there.
-        this.startFormat = window.DeckStartFormat && this._joinFix == null ? new DeckStartFormat(this.comm, function () { that.layoutUI(true); }) : null;
+        this.startFormat = window.DeckStartFormat && this._joinFix == null ? new DeckStartFormat(this.comm) : null;
         if (this.startFormat == null && window.PickerSettings)
             PickerSettings.of(this.comm).refresh();
         
@@ -348,7 +348,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck <span class='card-details-hint'></span></div>");
         $(".card-details-hint", this.drawDeckLabelDiv).text(onTouchDevice() ? "(hold a card for its details)" : "(right-click a card for its details)");
-        this.drawDeckLabelDiv.append(this.startLine());
         this.drawDeckDiv = $("<div id=\"cards-in-deck\"></div>");
         this.drawDeckDiv.click(
                 function () {
@@ -633,6 +632,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
     renameDeckTo:function (newDeckName) {
         var that = this;
         this.comm.renameDeck(this.deckName, newDeckName, function () {
+            if (that.startFormat != null)
+                that.startFormat.renamed(that.deckName, newDeckName);
             that.deckName = newDeckName;
             that.extras.renamed(newDeckName);
             that.deckModified(!!that._unsavedChanges);
@@ -687,6 +688,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.history.markSaved(draft);
         this.deckModified(this.history.isDirty() || this.extras.notesChanged());
         this.hideWikiDeckNotice();
+        if (this.startFormat != null)
+            this.startFormat.deckSaved(deckName);
         return all;
     },
 
@@ -1378,14 +1381,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
             }
             search.set("ready");
         }, {"0": failed, "401": failed, "500": failed, "502": failed, "503": failed, "504": failed});
-    },
-
-    /** In an empty deck: the way to one that is ready to play. */
-    startLine:function () {
-        var that = this;
-        return $("<div class='deckStart'></div>").toggle(this._joinFix == null)
-            .append(document.createTextNode("Search for cards and add them, or start with a deck that is ready to play."),
-                $("<button type='button'>Open a sample deck</button>").click(function () { that.loadLibraryDeckList(); }));
     },
 
     /** The deck is there to see; a list that covers it on a phone, or that was only opened for a start, is in the way. */
@@ -2114,7 +2109,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
             }
             this.layoutUI(false);
 
-            this.cardFilter.getCollection();
+            // the format that goes with the deck; choosing it asks for its cards
+            if (this.startFormat == null || !this.startFormat.deck(sampleDeck ? null : deckName, root.getAttribute("format")))
+                this.cardFilter.getCollection();
             this.startHistory();
         }
         this.deckModified(false);
@@ -2190,7 +2187,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
             var deckWidth = this.deckDiv.width();
 
-            this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:deckWidth, height:manageHeight});
+            this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:(this.workbench != null ? this.workbench.seenWidth(deckWidth) : deckWidth) - 2 * padding, height:manageHeight});
             if (this.workbench != null)
                 manageHeight = this.workbench.toolbarHeight(manageHeight);
 
@@ -2246,7 +2243,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     layoutDeck:function () {
-        this.drawDeckLabelDiv.find(".deckStart").toggle(this._joinFix == null && $(".card", this.drawDeckDiv).length + $(".card", this.outsideDeckDiv).length === 0);
         this.outsideDeckGroup.layoutCards();
         this.deckGroup.layoutCards();
         if (this.extras != null)
