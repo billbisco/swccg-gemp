@@ -43,4 +43,9 @@ for (const game of Object.values(Friend.GAMES))
         assert.ok(fs.existsSync(path.join(web, choice.image)), choice.image);
 Visitor.comeBackTo('friend.html?game=podrace');
 assert.strictEqual(Visitor.comingBack(), 'friend.html?game=podrace');
+const RES = path.resolve(web, '../../../../gemp-swccg-server/src/main/resources');
+const ids = (file, list) => JSON.parse(fs.readFileSync(path.join(RES, file), 'utf8'))[list].map((x) => [x.id, x.side]).sort();
+for (const [game, file, list] of [['podrace', 'podrace/racers.json', 'racers'], ['lightsaber', 'lightsaber/duelists.json', 'duelists'], ['senate', 'senatebattle/leaders.json', 'leaders']])
+    assert.deepStrictEqual(Friend.GAMES[game].choices.map((c) => [c.id, game === 'podrace' ? undefined : c.side]).sort(),
+        ids(file, list).map(([id, side]) => [id, game === 'podrace' ? undefined : side]), game);
 console.log('ok 2');

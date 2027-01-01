@@ -55,6 +55,9 @@ public final class LightsaberTableView {
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
+        // A duel that ended before its time: who left it
+        if (game.isFinished() && table.getWinner() == null && game.getWinner() != null && table.getDuelist(game.getWinner()) != null)
+            view.put("left", table.getOther(table.getDuelist(game.getWinner())).getSeat());
         view.put("stakes", StakesView.of(table.getStakes(), viewer));
         if (table.getAttack() != null) {
             Map<String, Object> attack = new LinkedHashMap<>();

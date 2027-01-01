@@ -562,10 +562,14 @@ var SenateBattlePage = (function () {
     };
 
     // ---- what stands
+    /** What to call who leads this side: a person by their own name. */
+    T.who = function (s) { return ForTwo.who(s, s && s.name); };
     T.dress = function () {
         var that = this, v = this.view;
         this.playingSeat = v.role === "player";
+        this.people = ForTwo.people(v.sides);
         this.root.classList.toggle("sb-watching", !this.playingSeat);
+        if (this.people) ForTwo.chat(this.root, "sb", function () { that.panel("chat", true); });
         document.title = "Senate: " + v.sides.map(function (s) { return s.name; }).join(" against ");
         this.root.dataset.you = v.sides[0].side;
         v.sides.forEach(function (s, i) {
@@ -1112,7 +1116,7 @@ var SenateBattlePage = (function () {
                 var on = box.appendChild(el("button", "sb-btn sb-onward", "Continue"));
                 on.appendChild(el("span", "sb-btn-cost", "Space"));
                 on.addEventListener("click", function (e) { e.stopPropagation(); that.hurry(); });
-            } else box.appendChild(el("p", "sb-prompt", this.answered && v.decision && v.decision.id === this.answered ? "\u2026" : v.sides[1].name + " is thinking\u2026"));
+            } else box.appendChild(el("p", "sb-prompt", this.answered && v.decision && v.decision.id === this.answered ? "\u2026" : this.who(v.sides[1]) + " is thinking\u2026"));
             this.drawMinutes(box);
             return;
         }
@@ -1303,7 +1307,8 @@ var SenateBattlePage = (function () {
             img.alt = "";
         }
         var words = box.appendChild(el("div"));
-        words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win the Senate" : won.name + " wins the Senate"));
+        words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win the Senate" : this.who(won) + " wins the Senate"));
+        if (v.left) words.appendChild(el("p", "sb-finish-score", v.left + " left the game."));
         words.appendChild(el("p", "sb-finish-score", "Damage taken: " + v.sides.map(function (s) { return s.name + " " + number(s.damage); }).join(", ") + (v.summary && v.sides[0].damage === v.sides[1].damage ? ". " + plain(v.summary) : "")));
         if (this.coaching) {
             this.showTip(null);
@@ -1325,7 +1330,7 @@ var SenateBattlePage = (function () {
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "sb-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         var links = words.appendChild(el("div", "sb-finish-links")), again = links.appendChild(el("a", "sb-btn sb-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game")), hall = links.appendChild(el("a", "sb-btn", "Back to the Hall"));
-        again.href = "hall.html?senate=1";
+        again.href = this.people && this.playingSeat ? ForTwo.again("senate", this.gameId) : "hall.html?senate=1";
         hall.href = "hall.html";
         if (window.Visitor) Visitor.ending(box, "senate");
         box.hidden = false;
@@ -1478,7 +1483,7 @@ var SenateBattlePage = (function () {
         var that = this, v = this.view, bet = v && v.stakes && !v.stakes.forFun && v.stakes.bet;
         if (!this.playingSeat || !v || v.finished) { window.location.href = window.Visitor ? Visitor.hall() : "hall.html"; return; }
         this.panel("", false);
-        var side = this.openCard(null, "Leave the game?", [v.sides[1].name + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")]), go = el("button", "sb-btn sb-btn-danger", "Leave the game");
+        var side = this.openCard(null, "Leave the game?", [this.who(v.sides[1]) + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")]), go = el("button", "sb-btn sb-btn-danger", "Leave the game");
         side.lastChild.textContent = "Stay";
         go.addEventListener("click", function () {
             go.disabled = true;

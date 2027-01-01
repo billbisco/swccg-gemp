@@ -17,7 +17,7 @@ var Minigames = {
         { id: "lightsaber", name: "Lightsaber Combat", image: "images/lightsaber/maul-with-lightsaber.webp", focus: "45% 50%",
             line: "Track your destinies and defeat your opponent.",
             teaches: "tracking destiny, lightsaber combat, dueling and weapon targeting",
-            url: "/lightsaber/duel", start: { duelist: "luke", opponent: "vader", quick: "true", stakes: "fun" }, page: "lightsaber.html", more: "hall.html?lightsaber=1" },
+            url: "/lightsaber/duel", start: { duelist: "luke", opponent: "vader", quick: "true", stakes: "fun" }, page: "lightsaber.html", more: "hall.html?lightsaber=1", friend: "friend.html?game=lightsaber" },
         { id: "asteroids", name: "Asteroid Dogfight", image: "images/asteroids/card.webp", focus: "50% 50%",
             line: "Two ships, one asteroid field. Shoot them down, or let the rocks do it.",
             teaches: "asteroid destiny, weapon destiny, maneuver and tracking",
@@ -33,7 +33,7 @@ var Minigames = {
         { id: "senate", name: "Senate Politics", image: "images/senate/palpatine.webp", focus: "50% 20%",
             line: "Win the vote. Bribes are part of the game.",
             teaches: "politics, Senate battles, attrition and battle damage",
-            url: "/senatebattle/start", start: { leader: "amidala", opponent: "lottdod", quick: "true", tutorial: "true", stakes: "fun" }, page: "senate-battle.html", more: "hall.html?senate=1" }
+            url: "/senatebattle/start", start: { leader: "amidala", opponent: "lottdod", quick: "true", tutorial: "true", stakes: "fun" }, page: "senate-battle.html", more: "hall.html?senate=1", friend: "friend.html?game=senate" }
     ],
 
     byId: function (id) {

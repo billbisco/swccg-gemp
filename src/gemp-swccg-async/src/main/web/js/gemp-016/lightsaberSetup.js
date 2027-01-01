@@ -140,6 +140,7 @@ var LightsaberPanel = Class.extend({
         this.panel = $("<div id='create-lightsaber' class='table-form inner-table-form lightsaber-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Lightsaber Combat Dueling <span class='sabacc-beta-tag lightsaber-beta-tag'>Beta</span></h1>");
         this.panel.append("<p class='play-subtitle'>Track your destiny, surprise them with a feint and win the rounds.</p>");
+        this.panel.append("<p class='play-subtitle'><a href='friend.html?game=lightsaber'>Duel a friend instead</a>: you send a link, they take the other side.</p>");
 
         this.duelistCards = $("<div class='lightsaber-duelists' role='radiogroup' aria-label='Your duelist'></div>");
         this.deckOpen = false;

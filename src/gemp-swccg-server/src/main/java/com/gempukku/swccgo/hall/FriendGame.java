@@ -1,9 +1,13 @@
 package com.gempukku.swccgo.hall;
 
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.lightsaber.Duelists;
+import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
+import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.podrace.PodraceRacers;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
+import com.gempukku.swccgo.senatebattle.SenateBattleLeaders;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,40 +47,62 @@ public enum FriendGame {
 
     /** Table: the host's racer, with "-long" for the long race. The guest chooses another racer. */
     PODRACE("podrace") {
-        private static final String LONG = "-long";
-
-        private PodraceRacers.Racer racer(String table) {
-            return table == null ? null : PodraceRacers.get().byId(table.endsWith(LONG) ? table.substring(0, table.length() - LONG.length()) : table);
-        }
-
         @Override
         public boolean isTable(String table) {
-            return racer(table) != null;
+            return PodraceRacers.get().byId(piece(table)) != null;
         }
 
         @Override
         public Map<String, Object> describe(String table) {
-            PodraceRacers.Racer racer = racer(table);
-            boolean longRace = table.endsWith(LONG);
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("name", longRace ? "Long Podrace" : "Podrace");
-            row.put("waits", "waits at the starting line");
-            row.put("portrait", racer.pictures().get("pod"));
-            row.put("choice", racer.getId());
-            row.put("over", longRace ? PodraceTable.LONG_RACE : PodraceTable.BOONTA_EVE);
-            return row;
-        }
-
-        @Override
-        public String guestsTable(String table, String choice) {
-            return choice + (table.endsWith(LONG) ? LONG : "");
+            return describe(isLong(table) ? "Long Podrace" : "Podrace", "waits at the starting line", PodraceRacers.get().byId(piece(table)).pictures().get("pod"),
+                    table, isLong(table) ? PodraceTable.LONG_RACE : PodraceTable.BOONTA_EVE);
         }
 
         @Override
         public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
-            return hall.createPodraceForTwo(host, racer(seat.table).getId(), guest, choice, seat.table.endsWith(LONG), !seat.open);
+            return hall.createPodraceForTwo(host, piece(seat.table), guest, choice, isLong(seat.table), !seat.open);
+        }
+    },
+
+    /** Table: the host's duelist, with "-long" for the full match. The guest chooses one from the other side. */
+    LIGHTSABER("lightsaber") {
+        @Override
+        public boolean isTable(String table) {
+            return Duelists.get().byId(piece(table)) != null;
+        }
+
+        @Override
+        public Map<String, Object> describe(String table) {
+            return describe("Lightsaber duel", "waits with a lightsaber in hand", "images/lightsaber/duelist-" + piece(table) + ".webp",
+                    table, isLong(table) ? LightsaberTable.FULL_MATCH : LightsaberTable.QUICK_MATCH);
+        }
+
+        @Override
+        public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
+            return hall.createLightsaberCombatForTwo(host, piece(seat.table), guest, choice, !isLong(seat.table), !seat.open);
+        }
+    },
+
+    /** Table: the host's leader, with "-long" for the full game. The guest chooses one from the other side. */
+    SENATE("senate") {
+        @Override
+        public boolean isTable(String table) {
+            return SenateBattleLeaders.get().byId(piece(table)) != null;
+        }
+
+        @Override
+        public Map<String, Object> describe(String table) {
+            return describe("Senate Politics", "has the floor in the Senate", SenateBattleLeaders.get().byId(piece(table)).getPortrait(),
+                    table, isLong(table) ? SenateBattleTable.FULL_GAME : SenateBattleTable.QUICK_GAME);
+        }
+
+        @Override
+        public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
+            return hall.createSenateBattleForTwo(host, piece(seat.table), guest, choice, !isLong(seat.table), !seat.open);
         }
     };
+
+    private static final String LONG = "-long";
 
     private final String _id;
 
@@ -98,13 +124,35 @@ public enum FriendGame {
         return null;
     }
 
+    static boolean isLong(String table) {
+        return table != null && table.endsWith(LONG);
+    }
+
+    /** Whom the host plays: the table without what follows. */
+    static String piece(String table) {
+        return isLong(table) ? table.substring(0, table.length() - LONG.length()) : table;
+    }
+
+    /** {@code choice}: whom the host plays; {@code over}: how far it goes. */
+    static Map<String, Object> describe(String name, String waits, Object portrait, String table, int over) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("name", name);
+        row.put("waits", waits);
+        row.put("portrait", portrait);
+        row.put("choice", piece(table));
+        row.put("over", over);
+        return row;
+    }
+
     public abstract boolean isTable(String table);
 
     /** What the pages show of a seat: "name", "waits" (after the host's name), "portrait", and what else the game has. */
     public abstract Map<String, Object> describe(String table);
 
     /** The table this guest would open with what they chose, for another game with the roles turned. */
-    public abstract String guestsTable(String table, String choice);
+    public String guestsTable(String table, String choice) {
+        return choice + (isLong(table) ? LONG : "");
+    }
 
     public abstract String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException;
 }

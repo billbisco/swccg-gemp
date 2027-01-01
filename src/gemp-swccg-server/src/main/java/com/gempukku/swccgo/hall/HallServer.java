@@ -1416,46 +1416,98 @@ public class HallServer extends AbstractServer {
      * is open to both; others may watch unless it is private.
      */
     public String createPodraceForTwo(Player host, String hostsRacer, Player guest, String guestsRacer, boolean longRace, boolean isPrivate) throws HallException {
-        if (_shutdown || !_operational)
-            throw new HallException("Games may not be started right now.");
         com.gempukku.swccgo.podrace.PodraceRacers racers = com.gempukku.swccgo.podrace.PodraceRacers.get();
         final com.gempukku.swccgo.podrace.PodraceRacers.Racer first = racers.byId(hostsRacer), second = racers.byId(guestsRacer);
         if (first == null || second == null)
             throw new HallException("Choose your Podracer");
         if (first == second)
             throw new HallException(host.getName() + " has that Podracer. Choose another one.");
-        if (host.getName().equals(guest.getName()))
-            throw new HallException("You can't race yourself");
         final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
+        final com.gempukku.swccgo.logic.podrace.PodraceTable table = new com.gempukku.swccgo.logic.podrace.PodraceTable(
+                new com.gempukku.swccgo.logic.podrace.PodraceRacer(host.getName(), first.getId(), first.getName(), first.getPodracer(), false),
+                new com.gempukku.swccgo.logic.podrace.PodraceRacer(guest.getName(), second.getId(), second.getName(), second.getPodracer(), false),
+                target, null);
+        final String info = infoForTwo(target, isPrivate, "course", racers.getCourse());
+        return startForTwo(host, first.deck(first.getName() + "'s race deck"), guest, second.deck(second.getName() + "'s race deck"), "podrace", "Podrace",
+                podracerOf(first) + " vs " + podracerOf(second) + (longRace ? " (long race)" : ""), isPrivate, mediator -> {
+                    mediator.setPodraceTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("podrace-two", first.getId(), second.getId(), target, null));
+                    mediator.setPodraceInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, a Lightsaber Combat Dueling match: each with a duelist, Light against Dark. */
+    public String createLightsaberCombatForTwo(Player host, String hostsDuelist, Player guest, String guestsDuelist, boolean quick, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.lightsaber.Duelists duelists = com.gempukku.swccgo.lightsaber.Duelists.get();
+        final com.gempukku.swccgo.lightsaber.Duelists.Entry first = duelists.byId(hostsDuelist), second = duelists.byId(guestsDuelist);
+        if (first == null || second == null)
+            throw new HallException("Choose your duelist");
+        if (!duelists.opponentsOf(first).contains(second))
+            throw new HallException("Choose a duelist from the other side of the Force");
+        final int target = quick ? com.gempukku.swccgo.logic.lightsaber.LightsaberTable.QUICK_MATCH : com.gempukku.swccgo.logic.lightsaber.LightsaberTable.FULL_MATCH;
+        final List<Map<String, Object>> sites = duelists.sitesFor(first, second, java.util.concurrent.ThreadLocalRandom.current());
+        // The host gives the achievements; it speaks only for the computer's duelists
+        final com.gempukku.swccgo.lightsaber.LightsaberTableHost tableHost = new com.gempukku.swccgo.lightsaber.LightsaberTableHost();
+        final com.gempukku.swccgo.logic.lightsaber.LightsaberTable table = new com.gempukku.swccgo.logic.lightsaber.LightsaberTable(
+                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), target, sites.size(), tableHost);
+        final String info = infoForTwo(target, isPrivate, "sites", sites);
+        return startForTwo(host, first.deck(first.getShortName() + "'s deck"), guest, second.deck(second.getShortName() + "'s deck"), "lightsaber", "Lightsaber Combat",
+                first.getShortName() + " vs " + second.getShortName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
+                    mediator.setLightsaberTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("lightsaber-two", first.getId(), second.getId(), target, null));
+                    mediator.setLightsaberInfo(info);
+                    tableHost.setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, a game of Senate Politics: each with a leader, Light against Dark. */
+    public String createSenateBattleForTwo(Player host, String hostsLeader, Player guest, String guestsLeader, boolean quick, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.senatebattle.SenateBattleLeaders leaders = com.gempukku.swccgo.senatebattle.SenateBattleLeaders.get();
+        final com.gempukku.swccgo.senatebattle.SenateBattleLeaders.Entry first = leaders.byId(hostsLeader), second = leaders.byId(guestsLeader);
+        if (first == null || second == null)
+            throw new HallException("Choose who speaks for you");
+        if (!leaders.opponentsOf(first).contains(second))
+            throw new HallException("Choose somebody from the other side of the Force");
+        final int target = quick ? com.gempukku.swccgo.logic.senatebattle.SenateBattleTable.QUICK_GAME : com.gempukku.swccgo.logic.senatebattle.SenateBattleTable.FULL_GAME;
+        final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable table = new com.gempukku.swccgo.logic.senatebattle.SenateBattleTable(
+                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), target,
+                com.gempukku.swccgo.senatebattle.SenateBattleMotions.get().all(), new com.gempukku.swccgo.senatebattle.SenateBattleDialogue());
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getName() + "'s deck", false), guest, second.deck(second.getName() + "'s deck", false), "senatebattle", "Senate Politics",
+                first.getName() + " vs " + second.getName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
+                    mediator.setSenateBattleTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("senatebattle-two", first.getId(), second.getId(), target, null));
+                    mediator.setSenateBattleInfo(info);
+                });
+    }
+
+    private static String infoForTwo(int target, boolean isPrivate, String places, Object list) {
+        Map<String, Object> info = new LinkedHashMap<String, Object>();
+        info.put("people", true);
+        info.put("target", target);
+        info.put("private", isPrivate);
+        if (places != null)
+            info.put(places, list);
+        return com.alibaba.fastjson.JSON.toJSONString(info, com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+    }
+
+    /** Starts a minigame of two people and puts it in the hall's list. */
+    private String startForTwo(Player host, SwccgDeck hostsDeck, Player guest, SwccgDeck guestsDeck, String formatCode, String name, String description,
+                               boolean isPrivate, Consumer<SwccgGameMediator> beforeStart) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        if (host.getName().equals(guest.getName()))
+            throw new HallException("You can't play yourself");
         _hallDataAccessLock.writeLock().lock();
         try {
             verifyNotExceedingMaxTables(host, true);
             verifyNotExceedingMaxTables(guest, true);
-            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
-                    new SwccgGameParticipant(host.getName(), first.deck(first.getName() + "'s race deck")),
-                    new SwccgGameParticipant(guest.getName(), second.deck(second.getName() + "'s race deck"))};
-            SwccgFormat format = _formatLibrary.getFormat("podrace");
+            SwccgFormat format = _formatLibrary.getFormat(formatCode);
             if (format == null)
                 format = _formatLibrary.getFormat("open");
-            final com.gempukku.swccgo.logic.podrace.PodraceTable table = new com.gempukku.swccgo.logic.podrace.PodraceTable(
-                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(host.getName(), first.getId(), first.getName(), first.getPodracer(), false),
-                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(guest.getName(), second.getId(), second.getName(), second.getPodracer(), false),
-                    target, null);
-            Map<String, Object> info = new LinkedHashMap<String, Object>();
-            info.put("people", true);
-            info.put("target", target);
-            info.put("private", isPrivate);
-            info.put("course", racers.getCourse());
-            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info,
-                    com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
-            String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, "Podrace",
-                    podracerOf(first) + " vs " + podracerOf(second) + (longRace ? " (long race)" : ""),
-                    !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true,
-                    mediator -> {
-                        mediator.setPodraceTable(table);
-                        mediator.setMiniGame(MiniGameTables.record("podrace-two", first.getId(), second.getId(), target, null));
-                        mediator.setPodraceInfo(infoJson);
-                    });
+            String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(),
+                    new SwccgGameParticipant[]{new SwccgGameParticipant(host.getName(), hostsDeck), new SwccgGameParticipant(guest.getName(), guestsDeck)},
+                    null, format, name, description, !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true, beforeStart);
             hallChanged();
             return gameId;
         } finally {

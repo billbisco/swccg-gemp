@@ -106,8 +106,8 @@ public class PodraceForTwoTests {
         assertEquals(PodraceTable.LONG_RACE, podrace.describe("ben-long").get("over"));
         assertEquals("ben", podrace.describe("ben-long").get("choice"));
         assertEquals("dud-long", podrace.guestsTable("ben-long", "dud"));
-        for (FriendGame game : FriendGame.values())
-            assertTrue(game.describe(game == FriendGame.SABACC ? "rkik" : "anakin").keySet().containsAll(Set.of("name", "waits", "portrait")));
+        for (Map.Entry<FriendGame, String> each : Map.of(FriendGame.SABACC, "rkik", podrace, "anakin", FriendGame.LIGHTSABER, "luke", FriendGame.SENATE, "amidala").entrySet())
+            assertTrue(each.getKey().describe(each.getValue()).keySet().containsAll(Set.of("name", "waits", "portrait")));
     }
 
     @Test
