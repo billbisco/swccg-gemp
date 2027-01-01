@@ -403,9 +403,22 @@ public class SenateBattleProcess implements GameProcess {
             if (target.isLeader() || target.hasCrossed() || target.is(Politician.LEIA) || _table.standing(other, target.getPolitician()) == Standing.MESSAGE || crossesAnyway(side, target))
                 continue;
             int need = _table.lobbyNeed(target);
-            choices.add(new SenateBattleOption("lobby", "lobby", "Lobby " + target.getName(), "Crosses the floor to you if you draw a destiny of more than " + need + ".", cost == 0 ? null : use(cost),
+            choices.add(new SenateBattleOption("lobby", "lobby", "Lobby " + target.getName(), lobbyOdds(game, side, need), cost == 0 ? null : use(cost),
                     shown(target.getCard()), side.getLeaderOnFloor().getCardId(), target.getCardId(), need), g -> lobby(g, side, target, cost));
         }
+    }
+
+    /** What a lobby takes, and how many of the cards that may come would do: a player who counts cards knows that too. */
+    private String lobbyOdds(SwccgGame game, Delegation side, int need) {
+        List<PhysicalCard> pile = game.getGameState().getReserveDeck(side.getSeat());
+        if (pile.isEmpty())
+            pile = game.getGameState().getUsedPile(side.getSeat());
+        String takes = "Draw a card. If its number is higher than " + need + ", this senator joins you.";
+        if (side.knows(pile.get(0)) && !game.getGameState().getReserveDeck(side.getSeat()).isEmpty())
+            return takes + " You know your next card: " + (destinyNumber(pile.get(0)) > need ? "it is." : "it is not.");
+        List<PhysicalCard> unknown = pile.stream().filter(c -> !side.knows(c)).toList();
+        List<PhysicalCard> maybe = unknown.isEmpty() ? pile : unknown;
+        return takes + " Chance: " + maybe.stream().filter(c -> destinyNumber(c) > need).count() + " in " + maybe.size() + ".";
     }
 
     /** Whether a senator of theirs crosses to this side at the roll call and they have no turn left to prevent it. */

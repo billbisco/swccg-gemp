@@ -147,7 +147,6 @@ var SenateBattlePage = (function () {
         if (this.tip) this.tips[this.tip.id] = true;
         this.closeDialog();
         this.zoom(null);
-        this.lobbying = false;
         this.drawSides();
         this.drawDesk();
         this.comm.gameDecisionMade(decision.id, value, this.channelNumber, function (xml) {
@@ -477,29 +476,43 @@ var SenateBattlePage = (function () {
         box.appendChild(img);
         return box;
     };
-    /** Hover shows a card large, with what it does here. */
+    /** Hover shows a card large, as at the game table, with what it does here beside it. */
     T.inspectable = function (node, card, lines) {
         var that = this;
-        node.addEventListener("pointerenter", function (e) {
-            if (e.pointerType === "touch") return;
-            clearTimeout(that.zoomTimer);
-            that.zoomTimer = setTimeout(function () { if (!that.tip) that.zoom(card, node, lines); }, 320);
+        node.addEventListener("pointermove", function (e) {
+            if (e.pointerType === "touch" || that.zoomed === node || that.zoomTimer) return;
+            // a card that comes under a resting mouse is not pointed at
+            var at = that.pressed;
+            if (at && Math.abs(at.x - e.clientX) + Math.abs(at.y - e.clientY) < 6) return;
+            that.zoomTimer = setTimeout(function () { that.zoom(card, node, lines); }, 320);
         });
-        node.addEventListener("pointerleave", function () { clearTimeout(that.zoomTimer); that.zoom(null); });
+        node.addEventListener("pointerleave", function () { that.zoom(null); });
     };
+    /** The size of a card pointed at, in percent of that at the game table; 0 shows none. */
+    T.zoomSize = function () { var n = parseInt(stored("senateCardSize"), 10); return isNaN(n) ? 100 : Math.max(0, Math.min(100, n)); };
     T.zoom = function (card, node, lines) {
-        var box = clear(this.q(".sb-zoom")), spot, left;
+        var box = clear(this.q(".sb-zoom")), size = this.zoomSize(), wide = window.innerWidth, high = window.innerHeight, words, ratio = 745 / 1039;
         clearTimeout(this.zoomTimer);
+        this.zoomTimer = 0;
+        this.zoomed = null;
         box.hidden = true;
-        if (!card || !document.contains(node)) return;
+        if (!card || !document.contains(node) || !size) return;
+        this.zoomed = node;
         box.hidden = false;
-        box.appendChild(this.face(card.blueprintId, true));
-        (typeof lines === "function" ? lines() : lines || []).forEach(function (line) { if (line) box.appendChild(el("p", null, line)); });
-        spot = node.getBoundingClientRect();
-        left = spot.right + 12;
-        if (left + 300 > window.innerWidth) left = Math.max(8, spot.left - 312);
-        box.style.left = left + "px";
-        box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, spot.top + spot.height / 2 - box.offsetHeight / 2)) + "px";
+        var face = box.appendChild(this.face(card.blueprintId, true));
+        words = box.appendChild(el("div", "sb-zoom-words"));
+        (typeof lines === "function" ? lines() : lines || []).forEach(function (line) { if (line) words.appendChild(el("p", null, line)); });
+        // the largest card of the game table (autoZoomHandler.js), and its place beside what is pointed at
+        var tall = Math.min(Math.min(wide, high) * 0.9, 1039) * size / 100, beside = words.offsetWidth + 10, all = tall * ratio + beside;
+        var place = AutoZoom.placeBeside(node.getBoundingClientRect(), all, tall, wide, high);
+        if (place.width < all) tall = Math.max(200, (place.width - beside) / ratio);
+        face.style.width = tall * ratio + "px";
+        face.style.height = tall + "px";
+        var spot = node.getBoundingClientRect(), whole = Math.max(tall, words.offsetHeight);
+        box.style.left = place.left + "px";
+        box.style.top = Math.max(8, Math.min(high - whole - 8, (spot.top + spot.bottom) / 2 - tall / 2)) + "px";
+        // the words on the far side: the card stays next to what is pointed at
+        box.classList.toggle("sb-zoom-left", place.left < spot.left);
     };
     T.openCard = function (card, title, lines, options) {
         var that = this, box = clear(this.q(".sb-dialog")), inner = box.appendChild(el("div", "sb-dialog-in")), side = el("div", "sb-dialog-side"), close = el("button", "sb-btn", "Close");
@@ -664,6 +677,7 @@ var SenateBattlePage = (function () {
         this.drawSum();
         this.drawPurse();
         this.drawDesk();
+        if (this.zoomed && !document.contains(this.zoomed)) this.zoom(null);
     };
 
     // ---- the score: damage taken, least wins, and who won each motion
@@ -804,8 +818,8 @@ var SenateBattlePage = (function () {
     T.drawFloor = function (box, s, i, places) {
         var that = this, list = L.standing(this.shown, s.seat), asked = this.open(), forfeits = asked && asked.ask === "forfeit";
         var can = {};
-        list.forEach(function (x) { var o = places.senators[x.senator.cardId]; if (o && (i === 0 || that.lobbying || !o.every(function (y) { return y.kind === "lobby"; }))) can[x.senator.cardId] = o; });
-        var key = JSON.stringify([list.map(function (x) { var d = x.senator; return [d.cardId, d.politics, d.forfeit, d.standing, d.whipped, d.crossed, d.discredited]; }), Object.keys(can), forfeits, this.lobbying]);
+        list.forEach(function (x) { var o = places.senators[x.senator.cardId]; if (o && (i === 0 || !o.every(function (y) { return y.kind === "lobby"; }))) can[x.senator.cardId] = o; });
+        var key = JSON.stringify([list.map(function (x) { var d = x.senator; return [d.cardId, d.politics, d.forfeit, d.standing, d.whipped, d.crossed, d.discredited]; }), Object.keys(can), forfeits]);
         if (box.dataset.key === key) return;
         box.dataset.key = key;
         var had = {};
@@ -825,7 +839,7 @@ var SenateBattlePage = (function () {
             if (d.forfeit != null) { var f = pod.appendChild(el("span", "sb-forfeit", "Forfeit ")); f.title = "Forfeit value"; f.appendChild(el("b", null, number(d.forfeit))); }
             pod.appendChild(el("span", "sb-name", L.shortName(d.name)));
             if (mark) { var m = pod.appendChild(el("span", "sb-mark", mark[1])); m.dataset["short"] = mark[2]; if (mark[0] === "message") m.appendChild(el("i", null, " +2")); }
-            if (options) pod.classList.add(that.lobbying && i === 1 ? "sb-aim" : "sb-can");
+            if (options) pod.classList.add("sb-can");
             pod.setAttribute("aria-label", d.name + ", politics " + number(d.politics) + (d.forfeit != null ? ", forfeit " + number(d.forfeit) : "") + (mark ? ". " + mark[3] : ""));
             var lines = function () {
                 return ["Politics " + number(d.politics) + (printed != null && printed !== d.politics ? " (printed " + number(printed) + ")" : "") + ", ability " + number(d.ability) + ", forfeit " + number(d.forfeit) + ".", mark ? mark[3] : null,
@@ -834,7 +848,7 @@ var SenateBattlePage = (function () {
             that.inspectable(pod, d, lines);
             pod.addEventListener("click", function (e) {
                 e.stopPropagation();
-                if (options && options.length === 1 && (forfeits || (that.lobbying && i === 1) || (asked && asked.ask === "pick"))) { that.decide(options[0]); return; }
+                if (options && options.length === 1 && (forfeits || (asked && asked.ask === "pick"))) { that.decide(options[0]); return; }
                 that.openCard(d, d.name, lines(), places.senators[d.cardId]);
             });
             box.appendChild(pod);
@@ -978,7 +992,7 @@ var SenateBattlePage = (function () {
     };
     T.cost = function (o) { return typeof o.cost === "number" ? o.cost + " Force" : String(o.cost).replace(/^Use /, ""); };
     T.drawDesk = function () {
-        var d = this.open(), key = [d && d.id, this.playing ? this.playing.id : 0, this.answered, this.lobbying, this.view.finished, this.view.decision && this.view.decision.id].join();
+        var d = this.open(), key = [d && d.id, this.playing ? this.playing.id : 0, this.answered, this.view.finished, this.view.decision && this.view.decision.id].join();
         if (this.deskKey === key) return;
         this.deskKey = key;
         var places = L.places(d);
@@ -993,10 +1007,11 @@ var SenateBattlePage = (function () {
     };
     T.handLines = function (c) {
         var p = c.politician, m = this.shown.motion, position = this.shown.seats[this.view.sides[0].seat].position, where = p && position ? L.stance(p, m, position) : "plain";
-        return [c["short"], p ? "Politics " + number(p.printedPolitics != null ? p.printedPolitics : p.politics) + ", ability " + number(p.ability) + ", forfeit " + number(p.forfeit) + "." : null,
-            where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
-            p && p.agendas && p.agendas.length ? "Agenda: " + low(p.agendas) + "." : null, p ? this.beliefs(p) : null,
-            p ? (c.cost != null ? "Deploy: " + c.cost + " Force." : null) : c.when ? sentence(c.when) + (c.cost ? ", " + c.cost + " Force" : "") + "." : null, c.destiny != null ? "Destiny " + number(c.destiny) + "." : null];
+        // the text of a politician names politics, agendas and conscience already
+        return [where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
+            c["short"],
+            p ? "Ability " + number(p.ability) + ", forfeit " + number(p.forfeit) + "." : c.when ? sentence(c.when) + (c.cost ? ", " + c.cost + " Force" : "") + "." : null,
+            (p && c.cost != null ? "Deploy: " + c.cost + " Force. " : "") + (c.destiny != null ? "Destiny " + number(c.destiny) + "." : "")];
     };
     T.drawHand = function (places) {
         var that = this, me = this.view.sides[0], box = clear(this.q(".sb-hand")), hand = me.hand || [], position = this.shown.seats[me.seat].position;
@@ -1067,25 +1082,15 @@ var SenateBattlePage = (function () {
         var row = box.appendChild(el("div", "sb-row-of"));
         if (d.ask === "turn") {
             places.whips.forEach(function (o) { row.appendChild(that.button(o, "sb-do-whip")); });
-            if (places.lobby.length) {
-                var lobby = row.appendChild(el("button", "sb-btn sb-do-lobby" + (this.lobbying ? " sb-pressed" : ""), "Lobby"));
-                if (places.lobby[0].cost) lobby.appendChild(el("span", "sb-btn-cost", this.cost(places.lobby[0])));
-                lobby.setAttribute("aria-expanded", this.lobbying ? "true" : "false");
-                lobby.title = "Draw destiny to make one of theirs cross the floor";
-                lobby.addEventListener("click", function (e) { e.stopPropagation(); that.lobbying = !that.lobbying; that.drawSides(); that.drawDesk(); });
-            }
+            // one button for each senator to be won over: one click, and the card is drawn
+            places.lobby.forEach(function (o) { row.appendChild(that.button(o, "sb-do-lobby", null, true)); });
             this.drawTexts(row, places.texts);
             // an Effect on the table
             Object.keys(places.hand).forEach(function (id) {
                 if (!(me.hand || []).some(function (c) { return String(c.cardId) === id; })) places.hand[id].forEach(function (o) { row.appendChild(that.button(o, "sb-do-text", null, true)); });
             });
             if (places.draw) row.appendChild(this.button(places.draw));
-            if (this.lobbying && places.lobby.length) {
-                box.insertBefore(el("p", "sb-lobby-ask", "Whom do you lobby? Choose above or here."), row);
-                var list = el("div", "sb-row-of sb-lobby-list");
-                places.lobby.forEach(function (o) { list.appendChild(that.button(o, "sb-do-lobby", that.names[L.cardId(o.target)] || o.label, true)); });
-                box.insertBefore(list, row);
-            } else this.drawNext(box, me);
+            this.drawNext(box, me);
             return;
         }
         row.classList.add("sb-row-answers");
@@ -1104,7 +1109,7 @@ var SenateBattlePage = (function () {
             b.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(card, card.title, [card["short"]], options); });
         });
         places.texts.forEach(function (o) { row.appendChild(that.button(o, "sb-btn-main", null, true)); });
-        places.forfeits.forEach(function (o) { row.appendChild(that.button(o, "sb-do-forfeit")).appendChild(el("span", "sb-btn-detail", "satisfies " + number(o.value) + (/another copy/.test(o.detail) ? ", and you have another copy" : ""))); });
+        places.forfeits.forEach(function (o) { row.appendChild(that.button(o, "sb-do-forfeit")).appendChild(el("span", "sb-btn-detail", "pays " + number(o.value) + (/another copy/.test(o.detail) ? ", and you have another copy" : ""))); });
         if (places.take) row.appendChild(this.button(places.take, "sb-do-take", null, true));
         if (places.pass && d.ask !== "battle") row.appendChild(this.button(places.pass, "", null, true));
     };
@@ -1122,7 +1127,7 @@ var SenateBattlePage = (function () {
         });
     };
     T.drawNext = function (box, me) {
-        if (!me.next || !me.next.length) return;
+        if (!me.next || me.next.every(function (n) { return n === null; })) return;
         var next = box.appendChild(el("p", "sb-next", "Your next destinies: "));
         me.next.forEach(function (n) { next.appendChild(el("i", n === null ? "sb-unknown" : null, n === null ? "?" : number(n))); });
         next.title = "You know the cards you have seen: your deck is not shuffled after the start.";
@@ -1349,6 +1354,10 @@ var SenateBattlePage = (function () {
         }
         function wake() { sound.wake(); }
         document.addEventListener("pointerdown", wake);
+        document.addEventListener("pointerdown", function (e) { that.pressed = { x: e.clientX, y: e.clientY }; }, true);
+        var size = this.q(".sb-size");
+        size.value = this.zoomSize();
+        size.addEventListener("input", function () { stored("senateCardSize", size.value); });
         document.addEventListener("keydown", wake);
         soundButton.addEventListener("click", function () {
             sound.muted = sound.on();
@@ -1397,7 +1406,6 @@ var SenateBattlePage = (function () {
         var on = document.activeElement, dialog = this.q(".sb-dialog"), d;
         if (e.key === "Escape") {
             if (!dialog.hidden) this.closeDialog();
-            else if (this.lobbying) { this.lobbying = false; this.drawSides(); this.drawDesk(); }
             else this.panel("", false);
             return;
         }
