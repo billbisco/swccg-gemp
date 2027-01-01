@@ -7,9 +7,11 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.senatebattle.BattleDestiny;
 import com.gempukku.swccgo.logic.senatebattle.Delegation;
+import com.gempukku.swccgo.logic.senatebattle.EffectOnTable;
 import com.gempukku.swccgo.logic.senatebattle.Motion;
 import com.gempukku.swccgo.logic.senatebattle.Politician;
 import com.gempukku.swccgo.logic.senatebattle.Position;
+import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleOption;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.Senator;
@@ -142,7 +144,7 @@ public class SenateBattleAi implements SwccgAiController {
 
     /** What a politician at the Senate is worth after this motion. */
     private double future(Politician politician) {
-        return later() == 0 ? 0 : 0.8 + 0.45 * Math.min(2, later()) * (politician.getPolitics() * 0.7 + (politician.needsMajority() ? 0.3 : 0.6));
+        return later() == 0 ? 0 : 0.8 + 0.45 * Math.min(2, later()) * (_table.politicsOf(politician) * 0.7 + (_table.needsMajority(politician) ? 0.3 : 0.6));
     }
 
     /** What a politician in hand is worth when used for something else. */
@@ -152,7 +154,7 @@ public class SenateBattleAi implements SwccgAiController {
         int politicians = 0;
         for (PhysicalCard card : hand())
             politicians += Politician.forBlueprint(card.getBlueprintId(true)) != null ? 1 : 0;
-        return 0.3 + 0.35 * politician.getPolitics() + (politicians < 2 ? 0.8 : 0) + (_me.find(politician) != null ? -0.8 : 0);
+        return 0.3 + 0.35 * _table.politicsOf(politician) + (politicians < 2 ? 0.8 : 0) + (_me.find(politician) != null ? -0.8 : 0);
     }
 
     private double position(Position position) {
@@ -212,11 +214,11 @@ public class SenateBattleAi implements SwccgAiController {
 
     /** The battle damage to expect from a lead, as far as that can be known: less than 0 when it goes against this side. */
     private double difference(double lead) {
-        double sum = 0, weight = 0;
+        double sum = 0, weight = 0, most = Math.min(30, _table.mostDifference());
         for (int i = -8; i <= 8; i++) {
             double chance = Math.exp(-i * i / 18.0);
             weight += chance;
-            sum += chance * Math.max(-SenateBattleTable.MOST_DIFFERENCE, Math.min(SenateBattleTable.MOST_DIFFERENCE, lead + _spread * i / 4));
+            sum += chance * Math.max(-most, Math.min(most, lead + _spread * i / 4));
         }
         return sum / weight;
     }
@@ -236,7 +238,7 @@ public class SenateBattleAi implements SwccgAiController {
             }
             case "lobby": {
                 double works = more(destinies(_me), option.value());
-                return works * (won(target) + 0.5) - price(_table.lobbyCost());
+                return works * (won(target) + 0.5 + swing(target)) - price(_table.lobbyCost());
             }
             case "draw":
                 return (hand().size() < 5 ? 0.85 : hand().size() < 7 && force(_me) > 4 ? 0.6 : 0.1) * (later() == 0 ? 0.2 : 1) - price(_table.cost(1));
@@ -255,7 +257,7 @@ public class SenateBattleAi implements SwccgAiController {
 
     private double deploy(Politician politician) {
         Standing standing = _table.standing(_me, politician);
-        double politics = politician.getPolitics() + (standing == Standing.MESSAGE ? SenateBattleTable.MESSAGE_BONUS : 0);
+        double politics = _table.politicsOf(politician) + (standing == Standing.MESSAGE ? SenateBattleTable.MESSAGE_BONUS : 0);
         if (politician == Politician.PASSEL_ARGENTE)
             politics += Math.min(2, _table.getLoyal(_other).size());
         int cost = politician.getDeploy(), whip = _table.cost(SenateBattleTable.WHIP_COST);
@@ -266,7 +268,26 @@ public class SenateBattleAi implements SwccgAiController {
         }
         // whoever is there can be forfeited in place of the damage
         double shield = Math.min(politician.getForfeit(), 4) * SHIELD;
-        return points(politics) + thresholdWorth(politician) + shield + future(politician) - price(cost);
+        return points(politics) + thresholdWorth(politician) + shield + future(politician) + objectiveWorth(politician) - price(cost);
+    }
+
+    /** By the printed rules: what one more senator is worth for flipping the Objective, or keeping it flipped. */
+    private double objectiveWorth(Politician politician) {
+        if (!(_table instanceof PrintedSenateBattleTable printed))
+            return 0;
+        if (politician.isGuard())
+            return later() * 0.4;
+        if (!PrintedSenateBattleTable.isSenator(politician))
+            return 0;
+        int senators = printed.countSenators(_me);
+        return printed.isFlipped(_me) ? senators < 3 ? 0.6 : 0 : senators >= 2 ? 1.6 : 0.6;
+    }
+
+    /** What it is worth for the Objectives when one of theirs crosses to this side. */
+    private double swing(Senator target) {
+        if (!(_table instanceof PrintedSenateBattleTable printed) || !PrintedSenateBattleTable.isSenator(target.getPolitician()))
+            return 0;
+        return (!printed.isFlipped(_me) && printed.countSenators(_me) == 2 ? 1 : 0) + (printed.isFlipped(_other) && printed.countSenators(_other) == 2 ? 1 : 0);
     }
 
     /** Whether this politician makes the difference between a battle destiny and none. */
@@ -295,14 +316,53 @@ public class SenateBattleAi implements SwccgAiController {
                 return 0.4;
             case "valorum":
                 return points(option.value()) - price(_table.cost(option.value()));
+            case "guard_light":
+            case "guard_dark":
+                return points(2) - price(1);
+            case "tikkes":
+                return hand().size() < 7 && force(_me) > 2 ? 0.7 - price(1) * 0.5 : -0.2;
+            case "objective_random":
+                return (_game.getGameState().getHand(_other.getSeat()).size() >= 2 ? 1.5 : 0.8) * (later() == 0 ? 0.5 : 1) - price(3);
+            case "objective_fetch":
+                return holdsPolitician() ? 1 : 0.5;
+            case "objective_clear": {
+                int used = 0;
+                for (EffectOnTable effect : _me.getEffects())
+                    used += effect.getSenator() != null ? 1 : 0;
+                return used * (spareSenators() > 0 ? 1.3 : 0.3) - price(2);
+            }
+            case "effect_12_40_mine":
+            case "effect_12_40_theirs":
+                return 0.4;
+            case "effect_12_127":
+                return 0.9;
+            case "effect_12_48":
+                return hand().size() > 5 || hasBarred() ? 0.7 : -0.3;
             default:
                 return 0;
         }
     }
 
+    private boolean hasBarred() {
+        for (PhysicalCard card : hand())
+            if (_me.barredAsUnique(card) != null)
+                return true;
+        return false;
+    }
+
+    /** The politicians in hand that could go on a Political Effect. */
+    private int spareSenators() {
+        int count = 0;
+        for (PhysicalCard card : hand()) {
+            Politician politician = Politician.forBlueprint(card.getBlueprintId(true));
+            count += politician != null && PrintedSenateBattleTable.isSenator(politician) ? 1 : 0;
+        }
+        return count;
+    }
+
     private double cardInTurn(SenateBattleOption option, Senator target) {
         Tactic tactic = Tactic.forBlueprint(option.card().blueprintId());
-        double force = price(_table.cost(tactic.getForce()));
+        double force = price(_table.cost(_table.forceFor(tactic)));
         switch (option.action()) {
             case "vote_now": {
                 int cards = Math.min(Math.min(4, _table.politics(_me) - _table.politics(_other)), SenateBattleTable.MOST_CARDS + 1 - hand().size());
@@ -313,7 +373,7 @@ public class SenateBattleAi implements SwccgAiController {
                 return amount * (amount < 3 && later() > 0 ? 0.6 : 1) - force;
             }
             case "might_fetch":
-                return (holdsPolitician() ? 0.4 : _me.getFloor().size() < SenateBattleTable.SEATS && force(_me) >= 3 ? 2.5 : 1.2) * (later() == 0 ? 0.7 : 1) - force;
+                return (holdsPolitician() ? 0.4 : _me.getFloor().size() < _table.seats() && force(_me) >= 3 ? 2.5 : 1.2) * (later() == 0 ? 0.7 : 1) - force;
             case "leadership_activate":
                 return 0.8 * price(1) + 0.3;
             case "leadership_send": {
@@ -336,9 +396,13 @@ public class SenateBattleAi implements SwccgAiController {
             case "keder":
                 return more(destinies(_me), _table.politics(target) - 1) * (points((wavers(target) ? -1 : 1) * _table.politics(target)) + 1 + future(target.getPolitician())) - force;
             case "board":
+                if (_table.isPrinted())
+                    return 1.8 * (later() == 0 ? 0.3 : 1) - force;
                 return hand().size() <= SenateBattleTable.MOST_CARDS - 1 ? (later() == 0 ? 0.2 : 1.5) : 0;
             case "alter":
                 return (1 - more(destinies(_me), _table.bestAbility(_me) - 1)) * 1.7;
+            case "leaving":
+                return 1.5 * later() - force;
             case "subtract":
             case "add":
             case "outrage":
@@ -364,7 +428,7 @@ public class SenateBattleAi implements SwccgAiController {
             return 0.5;
         if ("pass".equals(option.kind()))
             return 0;
-        double force = option.action().endsWith("_use") ? 0 : price(_table.cost(Tactic.forBlueprint(option.card().blueprintId()).getForce()));
+        double force = option.action().endsWith("_use") ? 0 : price(_table.cost(_table.forceFor(Tactic.forBlueprint(option.card().blueprintId()))));
         double worth;
         switch (option.action()) {
             case "accusations":
@@ -427,6 +491,8 @@ public class SenateBattleAi implements SwccgAiController {
                 return (1 - more(destinies(_me), _table.bestAbility(_me) - 1)) * sensed() - cardPrice();
             case "pay":
                 return drawn(option.value()) - price(_table.cost(2));
+            case "lose_force":
+                return option.value() > 0 ? drawn(option.value()) - 2 : -1;
             case "brain_dead":
                 return Math.min(3, _me.getBattleDamage()) + (later() > 0 ? 1 : 0) - cardPrice();
             default:
@@ -470,7 +536,21 @@ public class SenateBattleAi implements SwccgAiController {
     private double pick(SenateBattleOption option) {
         Politician politician = option.card() != null ? Politician.forBlueprint(option.card().blueprintId()) : null;
         switch (option.action()) {
+            case "top_mine":
+                return option.value() * 0.3;
+            case "top_theirs":
+                return -option.value() * 0.3;
+            case "place": {
+                for (PhysicalCard card : hand())
+                    if (card.getCardId() == option.card().cardId())
+                        return _me.barredAsUnique(card) != null ? 2 : politician != null ? 0.5 - 0.2 * _table.politicsOf(politician) : 0.2;
+                return 0;
+            }
             case "fetch":
+                if (politician == null)
+                    return Tactic.forBlueprint(option.card().blueprintId()).getKind() == Tactic.Kind.POLITICAL ? 2 : 1.5;
+                if (_me.find(politician) != null)
+                    return 0.2;
                 return deploy(politician) - (politician.getDeploy() > force(_me) ? 2 : 0);
             case "send": {
                 Senator mine = senator(option.target());
@@ -478,10 +558,10 @@ public class SenateBattleAi implements SwccgAiController {
             }
             case "take":
                 if (politician != null)
-                    return _me.find(politician) != null ? 0 : _me.getFloor().size() < SenateBattleTable.SEATS ? 2 + 0.3 * politician.getPolitics() : 1;
+                    return _me.find(politician) != null ? 0 : _me.getFloor().size() < _table.seats() ? 2 + 0.3 * _table.politicsOf(politician) : 1;
                 return 1.2 + (option.card().destiny() != null ? -0.05 * option.card().destiny() : 0);
             case "lose":
-                return option.value() >= 4 ? (option.value() - 3) * 0.7 - price(1) : -1;
+                return option.value() >= 4 ? (option.value() - 3) * 0.7 - (_table.isPrinted() ? 1 : price(1)) : -1;
             default:
                 return 0;
         }

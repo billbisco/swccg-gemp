@@ -12,6 +12,7 @@ import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.senatebattle.PrintedRules;
 import com.gempukku.swccgo.senatebattle.SenateBattleLeaders;
 import com.gempukku.swccgo.senatebattle.SenateBattleView;
 import com.gempukku.swccgo.stakes.CreditPurse;
@@ -75,12 +76,17 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             l.put("about", SenateBattleLeaders.about(leader.getPolitician()));
             l.put("blurb", leader.getBlurb());
             l.put("portrait", leader.getPortrait());
-            l.put("deck", leader.shownDeck(_library));
+            l.put("deck", leader.shownDeck(_library, false));
+            if (PrintedRules.enabled()) {
+                l.put("printedDeck", leader.shownDeck(_library, true));
+                l.put("printedAbout", SenateBattleLeaders.about(leader.getPolitician(), true));
+            }
             leaders.add(l);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Senate Politics").balance()));
         body.put("leaders", leaders);
+        body.put("printed", PrintedRules.enabled());
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }
 
@@ -104,12 +110,13 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             boolean quick = Boolean.parseBoolean(getFormParameterSafely(post, "quick"));
             boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
+            boolean printed = Boolean.parseBoolean(getFormParameterSafely(post, "printed"));
             boolean tutorial = Boolean.parseBoolean(getFormParameterSafely(post, "tutorial"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
                 checkGuestStart(player, remoteIp);
                 boolean guest = GuestSeatPlayer.isGuest(player);
-                body.put("gameId", minigameStarted(request, player, remoteIp, "senate", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun || guest, isPrivate || guest, tutorial)));
+                body.put("gameId", minigameStarted(request, player, remoteIp, "senate", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun || guest, isPrivate || guest, tutorial, printed)));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

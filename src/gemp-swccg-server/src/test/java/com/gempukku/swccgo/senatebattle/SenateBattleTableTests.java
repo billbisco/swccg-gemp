@@ -15,6 +15,7 @@ import com.gempukku.swccgo.logic.senatebattle.Issue;
 import com.gempukku.swccgo.logic.senatebattle.Motion;
 import com.gempukku.swccgo.logic.senatebattle.Politician;
 import com.gempukku.swccgo.logic.senatebattle.Position;
+import com.gempukku.swccgo.logic.senatebattle.PrintedSenateBattleTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleEvent;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleOption;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
@@ -60,7 +61,7 @@ public class SenateBattleTableTests {
         return motion(Issue.HEALTH, Twist.NONE);
     }
 
-    private static class Battle {
+    static class Battle {
         final DefaultSwccgGame game;
         final DefaultUserFeedback feedback = new DefaultUserFeedback();
         final SenateBattleTable table;
@@ -73,15 +74,20 @@ public class SenateBattleTableTests {
 
         /** @param everyCard true for a deck of one of each card of the side, instead of the leader's own */
         Battle(String light, String dark, int target, List<Motion> motions, boolean everyCard, long seed, boolean tutorial) {
+            this(light, dark, target, motions, everyCard, seed, tutorial, false);
+        }
+
+        /** @param printed by the printed rules */
+        Battle(String light, String dark, int target, List<Motion> motions, boolean everyCard, long seed, boolean tutorial, boolean printed) {
             Map<String, SwccgDeck> decks = new HashMap<>();
             SenateBattleLeaders.Entry one = SenateBattleLeaders.get().byId(light), other = SenateBattleLeaders.get().byId(dark);
-            decks.put(LIGHT, one.deck(LIGHT));
-            decks.put(DARK, other.deck(DARK));
+            decks.put(LIGHT, one.deck(LIGHT, printed));
+            decks.put(DARK, other.deck(DARK, printed));
             if (everyCard)
                 for (SenateBattleLeaders.Entry leader : List.of(one, other)) {
                     SwccgDeck deck = new SwccgDeck("every card");
                     for (Politician politician : Politician.values())
-                        if (politician.getSide() == leader.getSide())
+                        if (politician.getSide() == leader.getSide() && (printed || !politician.isPrintedOnly()))
                             deck.addCard(politician.getBlueprintId());
                     for (Tactic tactic : Tactic.values()) {
                         String id = leader.getSide() == Side.LIGHT ? tactic.getLight() : tactic.getDark();
@@ -93,7 +99,7 @@ public class SenateBattleTableTests {
             game = new DefaultSwccgGame(FORMATS.getFormat("open"), decks, feedback, LIBRARY, new HashMap<>(Map.of(LIGHT, 0, DARK, 0)), false);
             feedback.setGame(game);
             game.getGameState().setRandomSeed(seed);
-            table = new SenateBattleTable(one.atTable(LIGHT, false), other.atTable(DARK, true), target, motions, new SenateBattleDialogue(SenateBattleMotions.get(), SenateBattleDialogue.load()) {
+            SenateBattleDialogue script = new SenateBattleDialogue(SenateBattleMotions.get(), SenateBattleDialogue.load()) {
                 @Override
                 public int banters(Motion motion) {
                     return motion.getId().equals("TEST") ? 0 : super.banters(motion);
@@ -113,7 +119,9 @@ public class SenateBattleTableTests {
                 public String headline(Motion motion, boolean carried) {
                     return motion.getId().equals("TEST") ? null : super.headline(motion, carried);
                 }
-            });
+            };
+            table = printed ? new PrintedSenateBattleTable(one.atTable(LIGHT, false), other.atTable(DARK, true), target, motions, script)
+                    : new SenateBattleTable(one.atTable(LIGHT, false), other.atTable(DARK, true), target, motions, script);
             table.setTutorial(tutorial);
             game.setSenateBattleTable(table);
             for (String seat : List.of(LIGHT, DARK)) {
@@ -311,7 +319,7 @@ public class SenateBattleTableTests {
                 assertFalse(options.isEmpty());
                 assertTrue("a question with one answer: " + options, options.size() > 1 || options.get(0).kind().equals("end"));
                 for (Delegation side : table.getDelegations()) {
-                    assertTrue(side.getFloor().size() <= SenateBattleTable.SEATS);
+                    assertTrue(side.getFloor().size() <= table.seats());
                     assertTrue(side.getFloor().get(0).isLeader() && !side.getFloor().get(0).hasCrossed());
                     assertTrue(side.getDamage() >= 0);
                 }
@@ -502,7 +510,7 @@ public class SenateBattleTableTests {
                     assertTrue(side + " has nobody " + position + " " + issue, found);
                 }
         for (Politician politician : Politician.values())
-            assertTrue(politician.name(), politician.getConscience().size() >= 1 && politician.getConscience().size() <= 2);
+            assertTrue(politician.name(), politician.isPrintedOnly() || politician.getConscience().size() >= 1 && politician.getConscience().size() <= 2);
     }
 
     @Test
