@@ -108,7 +108,7 @@ public class HothDagobahCloudCityTextStatesTests {
             {"4_142d", "Frustration", "1998,11,1", "2017,5,31",
                     "During your control phase, peek at opponent's hand and target one non-Interrupt card you find there that has a deploy cost < total number of [Light Side Force] icons on table. Opponent must deploy target by the end of your next turn, or it is lost (if still in hand)."},
             {"4_142o", "Frustration", "1997,4,1", "1998,11,1",
-                    "During your control phase, glance at opponent's hand and target one non-Interrupt card you find there that has a deploy cost < total number of [Light Side Force] icons on table. Opponent must deploy target by the end of your next turn, or it is lost."},
+                    "During your control phase, glance at opponent's hand and target one non-Interrupt card you find there that has a deploy cost < total number of [Dark Side Force] icons on table. Opponent must deploy target by the end of your next turn, or it is lost."},
             {"5_1o", "Captain Han Solo", "1997,11,1", "1998,11,1",
                     "Deploys only on Falcon, Hoth or Cloud City, but may move elsewhere. Adds 3 to power of any starship he pilots. On Falcon, adds one battle destiny and 2 to maneuver. During battle, may use 2 Force to cancel one opponent's destiny draw and cause a re-draw."},
             {"5_20o", "Civil Disorder", "1997,11,1", "2013,4,16",

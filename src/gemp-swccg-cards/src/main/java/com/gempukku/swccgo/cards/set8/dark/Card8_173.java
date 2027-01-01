@@ -32,8 +32,8 @@ import java.util.List;
 public class Card8_173 extends AbstractCombatVehicle {
     public Card8_173() {
         super(Side.DARK, 3, 2, 3, 4, null, 3, 4, Title.Tempest_Scout_2, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Assigned to coordinate battle activities with the Endor biker scout detachment. Enclosed. First saw battle in Kashyyyk forests.");
-        setGameText("Deploy -1 to Endor. May add 2 pilots or passengers. May move as a 'react'. Immune to attrition < 3 when Marquand piloting. Your scouts may move here as a 'react'.");
+        setLore("AT-ST assigned to coordinate battle activities with the Endor biker scout detachment. Enclosed. First saw battle in Kashyyyk forests.");
+        setGameText("Deploy -1 to Endor. May add 2 pilots or passengers. May move as a 'react.' Immune to attrition < 3 when Marquand piloting. Your scouts may move here as a 'react.'");
         addModelType(ModelType.AT_ST);
         addIcons(Icon.ENDOR, Icon.SCOMP_LINK);
         addKeywords(Keyword.ENCLOSED);

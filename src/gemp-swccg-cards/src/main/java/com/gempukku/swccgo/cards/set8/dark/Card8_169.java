@@ -31,7 +31,7 @@ public class Card8_169 extends AbstractCombatVehicle {
     public Card8_169() {
         super(Side.DARK, 4, 1, 1, null, 5, 5, 3, "Speeder Bike", Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.C);
         setLore("Aratech 74-Z military model. Preferred by troops operating far from Imperial maintenance facilities. Flight ceiling of 25 meters.");
-        setGameText("May add 1 pilot and 1 passenger. May move as a 'react'. When piloted, vehicle and scouts aboard are immune to attrition < 4. Pilot's power = 0. If lost, characters aboard may 'jump off' (disembark).");
+        setGameText("May add 1 pilot and 1 passenger. May move as a 'react.' When piloted, vehicle and scouts aboard are immune to attrition < 4. Pilot's power = 0. If lost, characters aboard may 'jump off' (disembark).");
         addModelType(ModelType.SPEEDER_BIKE);
         addIcons(Icon.ENDOR);
         setPilotCapacity(1);

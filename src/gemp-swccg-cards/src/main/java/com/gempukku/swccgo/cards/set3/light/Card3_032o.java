@@ -17,7 +17,7 @@ import java.time.LocalDate;
 public class Card3_032o extends Card3_032 {
     public Card3_032o() {
         super();
-        setGameText("Use 4 Force to deploy on your side of table. A non-droid character you just lost may be placed here instead of Lost Pile. Holds 1 'patient' at a time. During your deploy phase, may use X Force to bring 'patient' to hand, where X = deploy cost of 'patient'.");
+        setGameText("Use 4 Force to deploy on your side of table. A non-droid character you just lost may be placed here instead of Lost Pile. Holds 1 'patient' at a time. During your deploy phase, may use X Force to bring 'patient' to hand, where X = deploy cost of 'patient.'");
         setTextState(new TextState("3_32", "Printed",
                 "Hoth printing (Decipher, November 1996)",
                 LocalDate.of(1996, 11, 1), LocalDate.of(2020, 11, 25)));

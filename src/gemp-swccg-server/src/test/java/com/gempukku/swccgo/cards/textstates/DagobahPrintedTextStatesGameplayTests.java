@@ -691,4 +691,29 @@ public class DagobahPrintedTextStatesGameplayTests {
         assertTrue(targetedTrooperIsLost("4_142o"));
         assertTrue(targetedTrooperIsLost("4_142d"));
     }
+
+    /** The print shows the red icon, the Glossary of November 1998 and every later text say Light Side. */
+    @Test
+    public void FrustrationPrintedCountsDarkSideForceIcons() {
+        for (String id : new String[]{"4_142", "4_142d", "4_142o"}) {
+            // Obi-Wan's Hut has more Light Side than Dark Side icons
+            var scn = scenario(Map.of("trooper", "1_28", "pilot", "1_27", "luke", "1_19", "hut", "1_134"), Map.of("frustration", id));
+            scn.StartGame();
+            scn.MoveLocationToTable(scn.GetLSCard("hut"));
+            scn.MoveCardsToDSHand(scn.GetDSCard("frustration"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("trooper"), scn.GetLSCard("pilot"), scn.GetLSCard("luke"));
+            float light = scn.game().getModifiersQuerying().getTotalForceIconCount(scn.gameState(), scn.LS);
+            float dark = scn.game().getModifiersQuerying().getTotalForceIconCount(scn.gameState(), scn.DS);
+            assertTrue(light + " Light, " + dark + " Dark", dark > 1 && light > dark && dark <= 3);
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.DSPlayCard(scn.GetDSCard("frustration"));
+            scn.PassAllResponses();
+            scn.DSDismissRevealedCards();
+            float icons = id.endsWith("o") ? dark : light;
+            for (String name : new String[]{"trooper", "pilot", "luke"}) {
+                var card = scn.GetLSCard(name);
+                assertEquals(id + " " + name, card.getBlueprint().getDeployCost() < icons, scn.DSHasCardChoiceAvailable(card));
+            }
+        }
+    }
 }

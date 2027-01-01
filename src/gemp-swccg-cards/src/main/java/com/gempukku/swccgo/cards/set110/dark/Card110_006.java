@@ -43,7 +43,7 @@ public class Card110_006 extends AbstractObjective {
     public Card110_006() {
         super(Side.DARK, 0, Title.Court_Of_The_Vile_Gangster, ExpansionSet.ENHANCED_JABBAS_PALACE, Rarity.PM);
         setFrontOfDoubleSidedCard(true);
-        setGameText("Deploy Audience Chamber, Great Pit Of Carkoon and Dungeon. While this side up, once during each of your deploy phases, may deploy one docking bay or [Independent Starship] starship from Reserve Deck; reshuffle. Bounty Hunters are forfeit +2 and immune to Goo Nee Tay. You may not play Scanning Crew. Each player loses 1 Force at end of each of their deploy phases unless that player has a non-droid character at a Tatooine battleground site. Flip this card if you have two captives (or a captive of ability > 2) at any Jabba's Palace site(s).");
+        setGameText("Deploy Audience Chamber, Great Pit Of Carkoon and Dungeon. While this side up, once during each of your deploy phases, may deploy one docking bay or [Independent Starship] starship from Reserve Deck; reshuffle. Bounty hunters are forfeit +2 and immune to Goo Nee Tay. You may not play Scanning Crew. Each player loses 1 Force at end of each of their deploy phases unless that player has a non-droid character at a Tatooine battleground site. Flip this card if you have two captives (or a captive of ability > 2) at any Jabba's Palace site(s).");
         addIcons(Icon.PREMIUM);
     }
 

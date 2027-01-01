@@ -28,7 +28,7 @@ public class Card2_034 extends AbstractNormalEffect {
     public Card2_034() {
         super(Side.LIGHT, 3, PlayCardZoneOption.OPPONENTS_SIDE_OF_TABLE, Title.Logistical_Delay, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
         setLore("The Empire's tremendous military machine requires extensive coordination at every level. Slight errors in any step can quickly escalate supply delays.");
-        setGameText("Use 3 Force to deploy on opponent's side of table. All opponent's TIEs are deploy +1.");
+        setGameText("Use 3 Force to deploy on opponent's side of the table. All opponent's TIEs are deploy +1.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

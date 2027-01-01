@@ -33,7 +33,7 @@ public class Card4_136 extends AbstractUsedOrLostInterrupt {
     public Card4_136() {
         super(Side.DARK, 3, Title.A_Dangerous_Time, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("'This is a dangerous time for you, when you will be tempted by the dark side of the Force.'");
-        setGameText("USED: Examine the cards in opponent's Force Pile. Reorder however you wish and replace. LOST: Search your Reserve Deck and take one Dark Forces into hand. Shuffle, cut and replace.");
+        setGameText("USED: Examine the cards in opponent's Force pile. Reorder however you wish and replace. LOST: Search your Reserve Deck and take one Dark Forces into hand. Shuffle, cut and replace.");
         addIcons(Icon.DAGOBAH);
     }
 

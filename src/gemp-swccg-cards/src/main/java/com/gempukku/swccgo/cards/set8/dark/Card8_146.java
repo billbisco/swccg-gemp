@@ -36,7 +36,7 @@ public class Card8_146 extends AbstractUsedOrLostInterrupt {
     public Card8_146() {
         super(Side.DARK, 4, "Hot Pursuit", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
         setLore("The mobility of speeder bikes is greatly valued by the Empire's advanced scout detachments.");
-        setGameText("USED: If opponent's card present with your vehicle of landspeed > 2 has just begun to move as a 'react', cancel that 'react'. LOST: Select one opponent's vehicle present with your vehicle of landspeed > 2 to be power = 0 for remainder of turn.");
+        setGameText("USED: If opponent's card present with your vehicle of landspeed > 2 has just begun to move as a 'react,' cancel that 'react.' LOST: Select one opponent's vehicle present with your vehicle of landspeed > 2 to be power = 0 for remainder of turn.");
         addIcons(Icon.ENDOR);
     }
 

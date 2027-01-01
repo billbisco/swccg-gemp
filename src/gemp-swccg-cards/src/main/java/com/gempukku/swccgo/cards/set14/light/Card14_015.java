@@ -29,7 +29,7 @@ import java.util.List;
 public class Card14_015 extends AbstractRepublic {
     public Card14_015() {
         super(Side.LIGHT, 2, 2, 2, 2, 4, Title.Arven, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
-        setLore("Bravo Squadron pilot who assisted in the attack at the battle of Naboo. Tactical expert of capital starship shield capabilities.");
+        setLore("Bravo Squadron pilot who assisted in the attack at the Battle of Naboo. Tactical expert of capital starship shield capabilities.");
         setGameText("Adds 2 to power of anything he pilots. While piloting Bravo 3 at same system as a battleship, adds one destiny to attrition only.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PILOT);
         addKeywords(Keyword.BRAVO_SQUADRON);

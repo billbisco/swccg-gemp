@@ -31,7 +31,7 @@ public class Card101_002 extends AbstractRebel {
     public Card101_002() {
         super(Side.LIGHT, 1, 4, 2, 3, 4, "Luke", Uniqueness.UNIQUE, ExpansionSet.PREMIERE_INTRO_TWO_PLAYER, Rarity.PM);
         setLore("Raised by guardians Owen and Beru Lars on a moisture farm on Tatooine, where Owen wanted him to stay. Nicknamed 'Wormie' by childhood friends Camie and Fixer.");
-        setGameText("Must deploy on Tatooine, but may move elsewhere. May not be deployed if two or more of opponent's unique (•) characters on table. Your warriors at same site as Luke, or adjacent sites are forfeit +1.");
+        setGameText("Must deploy on Tatooine, but may move elsewhere. May not be deployed if two or more of opponent's unique (•) characters on table. Your warriors at same site as Luke, or adjacent sites, are forfeit +1.");
         addPersona(Persona.LUKE);
         addIcons(Icon.WARRIOR);
     }

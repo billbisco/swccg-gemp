@@ -37,8 +37,8 @@ import java.util.List;
 public class Card8_027 extends AbstractRebel {
     public Card8_027() {
         super(Side.LIGHT, 2, 2, 3, 2, 3, "Sergeant Brooks Carlson", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Veteran pathfinder. Defected with General Madine. Recruited as a Scout for the newly-formed commando unit.");
-        setGameText("Landspeed = 2. Allows your other scouts present at same exterior site to move with him (using landspeed = 2) for free. Adds 1 to immunity to attrition of all your scouts present at same exterior site who have immunity.");
+        setLore("Veteran pathfinder. Defected with General Madine. Recruited as a scout for the newly-formed commando unit.");
+        setGameText("Landspeed = 2. Allows your other scouts present at same exterior site to move with him (using landspeed = 2) for free. Adds 1 to immunity to attrition of all of your scouts present at same exterior site who have immunity.");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);
     }

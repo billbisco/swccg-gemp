@@ -33,7 +33,7 @@ import java.util.List;
 public class Card8_028 extends AbstractRebel {
     public Card8_028() {
         super(Side.LIGHT, 2, 1, 2, 1, 3, "Sergeant Bruckman", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Corellian Scout who served as point man for General Solo's strike team. Recruited by General Madine for the Alliance commando unit.");
+        setLore("Corellian scout who served as point man for General Solo's strike team. Recruited by General Madine for the Alliance commando unit.");
         setGameText("When opponent has just initiated a battle at same exterior site and all your ability here is provided by scouts, may reveal top card of Reserve Deck. If that card is a scout, may deploy it here for free (otherwise, replace on top of Reserve Deck).");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);

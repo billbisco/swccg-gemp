@@ -36,7 +36,7 @@ public class Card9_172 extends AbstractSquadron {
     public Card9_172() {
         super(Side.DARK, 2, 5, 3, null, 3, null, 6, "The Emperor's Shield", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Top outer rim pilots hand picked by Admiral Thrawn. Sent to protect the Emperor during his inspection of the second Death Star.");
-        setGameText("Deploys -2 to Endor, Death Star II or same location as Thrawn. May deploy as a 'react'. Permanent pilots provide total ability of 3. Power +3 at Endor or when Emperor is at same or related location.");
+        setGameText("Deploys -2 to Endor, Death Star II or same location as Thrawn. May deploy as a 'react.' Permanent pilots provide total ability of 3. Power +3 at Endor or when Emperor is at same or related location.");
         addIcons(Icon.DEATH_STAR_II);
         addIcon(Icon.PILOT, 3);
         addKeywords(Keyword.NO_HYPERDRIVE);

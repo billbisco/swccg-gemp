@@ -41,7 +41,7 @@ import java.util.List;
 public class Card8_167_BACK extends AbstractObjective {
     public Card8_167_BACK() {
         super(Side.DARK, 7, Title.Imperial_Outpost, ExpansionSet.ENDOR, Rarity.R);
-        setGameText("While this side up, at each Endor site where you have a biker scout or a piloted AT-ST, your Force drains may not be modified or canceled by opponent, except by a 'react'. Opponent draws no more than one battle destiny in each battle. Your AT-STs are immune to attrition < 3. Once during each of your draw phases, you may retrieve one biker scout. Flip this card if Ominous Rumors and Establish Secret Base are not both on table. Place out of play if an Endor location is 'blown away.'");
+        setGameText("While this side up, at each Endor site where you have a biker scout or a piloted AT-ST, your Force drains may not be modified or canceled by opponent, except by a 'react.' Opponent draws no more than one battle destiny in each battle. Your AT-STs are immune to attrition < 3. Once during each of your draw phases, you may retrieve one biker scout. Flip this card if Ominous Rumors and Establish Secret Base are not both on table. Place out of play if an Endor location is 'blown away.'");
         addIcons(Icon.ENDOR);
     }
 

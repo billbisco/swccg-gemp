@@ -43,7 +43,7 @@ import java.util.List;
 public class Card7_300_BACK extends AbstractObjective {
     public Card7_300_BACK() {
         super(Side.DARK, 7, Title.In_The_Hands_Of_The_Empire, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setGameText("While this side up, opponent's Force drains are -1. At Ralltiir locations, each Rebel is deploy +2. At all locations, add X to your total battle destiny, where X = number of Ralltiir locations your Imperials occupy. Once during each of your control phases, you may use 2 Force to take any one card into hand from Reserve Deck; reshuffle. Flip this card if opponent controls at least two Ralltiir locations. Place out of play if Ralltiir is 'blown away.");
+        setGameText("While this side up, opponent's Force drains are -1. At Ralltiir locations, each Rebel is deploy +2. At all locations, add X to your total battle destiny, where X = number of Ralltiir locations your Imperials occupy. Once during each of your control phases, you may use 2 Force to take any one card into hand from Reserve Deck; reshuffle. Flip this card if opponent controls at least two Ralltiir locations. Place out of play if Ralltiir is 'blown away.'");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
