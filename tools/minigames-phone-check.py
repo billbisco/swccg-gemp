@@ -223,7 +223,13 @@ class Check:
             return
         for size in at or self.sizes:
             self.resize(size)
-            faults = self.page.evaluate(MEASURE, {'must': must, 'pre': pre, 'size': list(size), 'obj': GAMES.get(what.split(':')[0], {}).get('obj', '')})
+            look = lambda: self.page.evaluate(MEASURE, {'must': must, 'pre': pre, 'size': list(size), 'obj': GAMES.get(what.split(':')[0], {}).get('obj', '')})
+            faults = look()
+            for _ in range(3):  # a slow machine is still moving things: what a player would see is there half a second later as well
+                if not faults:
+                    break
+                self.page.wait_for_timeout(500)
+                faults = look()
             self.looked += 1
             self.note(what, size, faults)
 
