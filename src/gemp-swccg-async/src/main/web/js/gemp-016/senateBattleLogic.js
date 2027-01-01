@@ -183,6 +183,19 @@ var SenateBattleLogic = (function () {
     /** What a card costs, in words. */
     function price(cost) { return cost ? number(cost) + " Force" : "Free"; }
 
+    /** Why a card in hand cannot be played in a turn now: {title, text} or null. Price is another matter. */
+    var BARRED = {
+        played: { title: "One each turn", text: "Unique (\u2022): you have played a copy on this motion. A unique Interrupt can be played once each turn, and here a motion is a turn." },
+        table: { title: "One on table", text: "Unique (\u2022): a copy of yours is on the table, and there can be only one." },
+        here: { title: "Already here", text: "Unique (\u2022): this senator is already at the Senate, and there can be only one." }
+    };
+    function barred(card) {
+        if (BARRED[card.barred]) return BARRED[card.barred];
+        var when = card.politician ? "" : String(card.when || "");
+        if (!when || /your turn/i.test(when)) return null;
+        return { title: /drawn/.test(when) ? "For destiny" : /damage/.test(when) ? "After the battle" : /they play/.test(when) ? "As an answer" : "In the battle", text: null };
+    }
+
     /** What each position would mean for a side: who agrees and who would leave, at the Senate and in hand. */
     function outlook(side, motion, position) {
         var out = { message: [], torn: [], plain: [] };
@@ -360,7 +373,7 @@ var SenateBattleLogic = (function () {
 
     var api = { NEWS: NEWS, SEATS: SEATS, number: number, signed: signed, count: count, pending: pending, newestId: newestId, shortName: shortName, shared: shared, destinyOf: destinyOf, portraitOf: portraitOf, time: time, shownFrom: shownFrom, shownAtStart: shownAtStart,
         find: find, other: other, standing: standing, stance: stance, outlook: outlook, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
-        brings: brings, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
+        barred: barred, brings: brings, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
     if (typeof module !== "undefined" && module.exports)
         module.exports = api;
     return api;

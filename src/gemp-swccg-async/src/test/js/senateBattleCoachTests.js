@@ -34,6 +34,11 @@ assert.ok(C.forAsk(turn, NOTHING, now({ seats: 3 }), {}).text.indexOf("1 more se
 var lobby = C.forAsk({ ask: "turn", options: [{ kind: "lobby" }] }, { whips: [], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 }), {});
 assert.ok(lobby.text.indexOf("Lobby Orn Free Taa") === 0 && lobby.text.indexOf("higher than 2") > 0, "with the name and the number of this game");
 
+var twice = now({}, {}, { barred: { barred: "played", title: "Vote Now!", cardId: 12 } });
+assert.deepStrictEqual(ids(turn, NOTHING, twice), ["deploy", "unique", "more", "end"]);
+var dot = C.forAsk(turn, NOTHING, twice, { deploy: true });
+assert.ok(dot.next && dot.text.indexOf("Vote Now!") > 0 && dot.at[0].indexOf("'12'") > 0, "why this card cannot be played");
+
 //test3: attrition must be paid, battle damage may be taken
 assert.strictEqual(C.forAsk({ ask: "forfeit" }, NOTHING, now({ attrition: 3, battleDamage: 2 }), {}).id, "attrition");
 assert.strictEqual(C.forAsk({ ask: "forfeit" }, NOTHING, now({ battleDamage: 2 }), {}).id, "forfeit");

@@ -583,7 +583,8 @@ var SenateBattlePage = (function () {
             return { seat: s.seat, name: s.name, politics: now.politics, force: now.force, damage: now.damage, attrition: now.attrition, battleDamage: now.battleDamage, seats: now.floor.length };
         }
         function agree(p) { return m ? L.outlook(v.sides[0], m, p).message.length : 0; }
-        return { me: side(v.sides[0]), them: side(v.sides[1]), number: this.shown.number, target: v.target, agree: { "for": agree("for"), against: agree("against") } };
+        return { me: side(v.sides[0]), them: side(v.sides[1]), number: this.shown.number, target: v.target, agree: { "for": agree("for"), against: agree("against") },
+            barred: (v.sides[0].hand || []).filter(function (c) { return c.barred; })[0] };
     };
     T.coachEvent = function (e) {
         var tip = this.coaching && !document.hidden ? SenateBattleCoach.forEvent(e, this.coachNow(), this.tips) : null;
@@ -1008,7 +1009,7 @@ var SenateBattlePage = (function () {
     T.handLines = function (c) {
         var p = c.politician, m = this.shown.motion, position = this.shown.seats[this.view.sides[0].seat].position, where = p && position ? L.stance(p, m, position) : "plain";
         // the text of a politician names politics, agendas and conscience already
-        return [where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
+        return [(L.barred(c) || {}).text, where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
             c["short"],
             p ? "Ability " + number(p.ability) + ", forfeit " + number(p.forfeit) + "." : c.when ? sentence(c.when) + (c.cost ? ", " + c.cost + " Force" : "") + "." : null,
             (p && c.cost != null ? "Deploy: " + c.cost + " Force. " : "") + (c.destiny != null ? "Destiny " + number(c.destiny) + "." : "")];
@@ -1040,7 +1041,10 @@ var SenateBattlePage = (function () {
                 foot.appendChild(b);
             } else {
                 var dear = asked && asked.ask === "turn" && c.cost > that.shown.seats[me.seat].force;
-                foot.appendChild(el("span", "sb-card-price" + (dear ? " sb-dear" : ""), dear ? "Needs " + price : price));
+                var why = L.barred(c), tag = foot.appendChild(el("span", "sb-card-price" + (dear ? " sb-dear" : ""), dear ? "Needs " + price : price));
+                // why it cannot be played now
+                if (c.barred) { card.classList.add("sb-barred"); tag.textContent = why.title; tag.insertBefore(el("i", "sb-dot", "\u2022"), tag.firstChild); }
+                else if (why && !dear && asked && asked.ask === "turn") { tag.classList.add("sb-later"); tag.appendChild(el("small", null, why.title)); }
             }
             box.appendChild(card);
         });
