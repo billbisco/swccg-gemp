@@ -126,8 +126,10 @@ public final class SabaccTableView {
                     view.put("decision", d);
                 }
             }
-            if (people)
+            if (people) {
+                view.put("won", game.isFinished() ? game.getWinner() : null);
                 betweenPlayers(view, table, viewer);
+            }
             return view;
         });
     }
