@@ -263,10 +263,11 @@ public class SabaccCampaignContentTests {
         assertTrue(cinema.contains("cheer in relief"));
         JSONObject letter = campaign.getJSONObject("finale").getJSONArray("epilogue").getJSONObject(1);
         assertEquals("epilogue-2", letter.getString("id"));
-        assertTrue(letter.getString("text").contains("Fifty credits"));
-        assertTrue(letter.getString("text").contains("Rematch?"));
+        assertTrue(letter.getString("text").contains("a 50 credit chit"));
+        assertTrue(letter.getString("text").contains("Up for a rematch sometime?"));
         assertTrue(letter.getString("text").contains("20% of all gross casino profits"));
         assertTrue(letter.getString("text").contains("Baron Administrator of Cloud City"));
+        assertTrue(letter.getString("text").contains("You decide to frame the credit chit and the note together."));
         String lastStand = new String(SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/last-stand.json").readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(lastStand.contains("Lando is caught!"));
         assertTrue(lastStand.contains("audio/sabacc/campaign/caught.mp3"));
@@ -278,6 +279,34 @@ public class SabaccCampaignContentTests {
             assertTrue(sound, new java.io.File(web, "audio/sabacc/campaign/" + sound).isFile());
         for (String face : new String[]{"miner.jpg", "wiorkettle.jpg", "ugnaught.jpg", "lobot-light.jpg"})
             assertTrue(face, new java.io.File(web, "images/sabacc/people/" + face).isFile());
+    }
+
+    /** In the scenes an alien speaks his own language, and the whole of it is translated on a line of its own. */
+    @Test
+    public void aliensInTheScenesSpeakTheirLanguageWithATranslation() throws Exception {
+        Set<String> aliens = Set.of("Bib Fortuna", "Jabba the Hutt", "Bom Vimdin, Advosze", "R'kik D'nec", "Ke Chu Ke Kukuta");
+        Set<String> heard = new HashSet<>();
+        for (String file : new String[]{"campaign.json", "prologue.json"})
+            lines(resource(file), line -> {
+                String who = line.getString("speaker"), text = line.getString("text");
+                assertFalse(who + ": a translation has its own line: " + text, text.contains("("));
+                assertEquals(who + " " + text, aliens.contains(who), line.containsKey("means"));
+                if (aliens.contains(who))
+                    heard.add(who);
+            });
+        assertEquals(aliens, heard);
+    }
+
+    private static void lines(Object node, java.util.function.Consumer<JSONObject> line) {
+        if (node instanceof JSONArray array)
+            for (Object child : array)
+                lines(child, line);
+        else if (node instanceof JSONObject object) {
+            if (object.containsKey("speaker") && object.containsKey("text"))
+                line.accept(object);
+            for (Object child : object.values())
+                lines(child, line);
+        }
     }
 
     private static int bankOfRegulars(JSONObject chapter) {
