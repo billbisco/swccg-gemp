@@ -15,7 +15,7 @@ import java.util.Map;
  * Close account (#524 follow-up): rewrites the closed member's old name to the placeholder inside stored game
  * setups and other members' saved games. Only exact matches of the whole name change.
  */
-final class EraseRewriter {
+public final class EraseRewriter {
     private static final Gson GSON = new Gson();
 
     private EraseRewriter() {
@@ -66,15 +66,16 @@ final class EraseRewriter {
     }
 
     /** A rewritten saved game: header JSON and move log. */
-    record Save(String header, byte[] log) {
+    public record Save(String header, byte[] log) {
     }
 
     /**
      * Another member's saved game with the closed member in a seat: the seat and the move log show the placeholder.
      * Position hashes include player names, so the rewritten log drops them (the replay is not checked) and the
-     * caller drops the snapshot. Returns null when the closed member isn't in the game.
+     * caller drops the snapshot. Returns null when the closed member isn't in the game. (At a sabacc table for up to eight
+     * people come and go: there the log says who sat.)
      */
-    static Save save(String headerJson, byte[] log, String oldName, String placeholder) {
+    public static Save save(String headerJson, byte[] log, String oldName, String placeholder) {
         GameSaveHeader h = GameSaveHeader.fromJson(headerJson);
         boolean seated = false;
         for (GameSaveHeader.Seat s : h.seats) {
@@ -87,8 +88,10 @@ final class EraseRewriter {
                 seated = true;
             }
         }
+        if (!seated && h.table != null && GameSaveHeader.MiniGame.SABACC_FULL.equals(h.table.kind))
+            seated = DecisionLog.fromBytes(log).getEntries().stream().anyMatch(e -> oldName.equals(e.player()));
         if (!seated)
-            return null;
+            return null; // before the log is read: one that can't be read is no reason to lose somebody else's save
         if (h.passing != null) {
             Map<String, String> passing = new java.util.TreeMap<>();
             // whose turn it was when somebody passed in advance is the last part of the fourth field
@@ -107,8 +110,7 @@ final class EraseRewriter {
                 names[i] = names[i].equals(oldName) ? placeholder : names[i];
             h.tableDesc = String.join(", ", names);
         }
-        DecisionLog in = DecisionLog.fromBytes(log);
-        DecisionLog out = new DecisionLog();
+        DecisionLog in = DecisionLog.fromBytes(log), out = new DecisionLog();
         for (DecisionLog.Entry e : in.getEntries()) {
             DecisionLog.Mark mark = DecisionLog.Mark.in(e.player());
             boolean marked = mark != null && oldName.equals(mark.playerIn(e.player()));

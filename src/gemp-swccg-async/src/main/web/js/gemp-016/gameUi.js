@@ -3342,6 +3342,9 @@ var GempSwccgGameUI = Class.extend({
                 .children('div')
                 .not('.replay,#bottomLeftTabs')
                 .remove();
+            // The cards out of play lie in dialogs, which are made again: those of a later moment would stay on the page
+            for (var outOfPlayer in this.outOfPlayPileDialogs)
+                this.outOfPlayPileDialogs[outOfPlayer].dialog("destroy").remove();
             // A battle, duel or sabacc game that goes on is sent again; one that was undone is not
             this.battleLocationIndex = this.attackLocationIndex = this.duelOrLightsaberCombatLocationIndex = null;
             this.battleGroupDiv = this.attackGroupDiv = this.duelOrLightsaberCombatGroupDiv = null;

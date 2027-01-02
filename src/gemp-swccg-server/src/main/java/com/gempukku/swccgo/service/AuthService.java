@@ -20,6 +20,7 @@ import java.sql.SQLException;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
@@ -443,10 +444,12 @@ public class AuthService {
         String oldName = player.getName();
         if (!oldName.equals(placeholder)) {
             java.io.File root = replayRoot();
-            for (String[] ref : _playerDAO.replaysOf(playerId)) {
+            List<String[]> replays = _playerDAO.replaysOf(playerId);
+            for (String[] ref : replays) {
                 java.io.File f = new java.io.File(new java.io.File(root, ref[0]), ref[1] + ".xml.gz");
                 com.gempukku.swccgo.game.ReplayNameRewriter.rewrite(f, oldName, placeholder);
             }
+            com.gempukku.swccgo.game.KeptGameNames.rewrite(root, playerId, oldName, playerId, placeholder, replays);
         }
         String refused = _playerDAO.erasePlayer(playerId, placeholder);
         if (refused != null)
@@ -472,7 +475,8 @@ public class AuthService {
                 || Player.isBot(from.getName()) || Player.isBot(to.getName()))
             return "not_found";
         java.io.File root = replayRoot();
-        for (String[] ref : _playerDAO.replaysOf(fromId)) {
+        List<String[]> replays = _playerDAO.replaysOf(fromId);
+        for (String[] ref : replays) {
             java.io.File f = new java.io.File(new java.io.File(root, ref[0]), ref[1] + ".xml.gz");
             com.gempukku.swccgo.game.ReplayNameRewriter.rewrite(f, from.getName(), to.getName());
             if (ref[0].equals(String.valueOf(fromId)) && f.isFile()) {
@@ -482,6 +486,7 @@ public class AuthService {
                     java.nio.file.Files.move(f.toPath(), dest.toPath());
             }
         }
+        com.gempukku.swccgo.game.KeptGameNames.rewrite(root, fromId, from.getName(), toId, to.getName(), replays);
         return _playerDAO.mergePlayer(fromId, toId);
     }
 

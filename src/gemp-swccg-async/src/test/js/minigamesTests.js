@@ -118,6 +118,14 @@ assert.strictEqual(Full.verdict(view, two({won: true, total: 11}, {total: 9})), 
 assert.strictEqual(Full.verdict(view, two({total: 11}, {won: true, total: 11})), 'Poe wins: fewer cards');
 assert.strictEqual(Full.verdict(view, two({won: true, total: 11, perfect: true}, {total: 9})), 'You win: perfect sabacc!');
 assert.strictEqual(Full.verdict(view, two({won: true, total: 11}, {won: true, total: 11})), 'Shared!');
+// a replay: each frame has only what is new, and the frames put together are what a table sends
+const shown = Full.frames({frames: [
+    {at: 0, set: {phase: 'bet', hand: 0, me: 2}, seats: {2: seat(2, 'Finn'), 5: seat(5, 'Poe')}},
+    {at: 900, set: {phase: 'draw', hand: 1}, seats: {2: seat(2, 'Finn', {cards: []})}},
+    {at: 2000, set: {me: null}, seats: {2: null}}]});
+assert.deepStrictEqual(shown.map((v) => [v.phase, v.hand, v.me, v.at, v.seats.map((s) => s.name).join()]),
+    [['bet', 0, 2, 0, 'Finn,Poe'], ['draw', 1, 2, 900, 'Finn,Poe'], ['draw', 1, null, 2000, 'Poe']]);
+assert.ok(shown[1].seats[0].cards && !shown[0].seats[0].cards);
 console.log('ok 3');
 
 // While Play starts again the gateway answers 502 to 504 for it: a minigame's page must go on asking, not fall silent

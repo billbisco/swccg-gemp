@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
@@ -18,6 +19,9 @@ import java.util.function.Supplier;
  */
 public final class KeptDecisions implements DecisionRecords {
     private static final Logger LOG = LogManager.getLogger(KeptDecisions.class);
+
+    /** A long game has over 15,000 answers, and the whole log would take longer to write with each. */
+    private static final int WHOLE_EVERY = 50;
 
     private final Supplier<File> _replayRoot;
     private final ConcurrentHashMap<String, Open> _open = new ConcurrentHashMap<>();
@@ -46,27 +50,52 @@ public final class KeptDecisions implements DecisionRecords {
 
     @Override
     public void answered(String gameId, SwccgGame game, String player, String answer) {
+        answered(gameId, player, answer, hashOf(game));
+    }
+
+    /** A step of a game that is not one of the card engine. @param hash says where the game is now, if it is asked */
+    public void answered(String gameId, String player, String answer, Supplier<String> hash) {
         Open open = _open.get(gameId);
         if (open == null)
             return;
         synchronized (open) {
-            String hash = null;
-            if (open.log.isNextHashed() && game != null && game.getGameState() != null)
-                hash = GameStateHash.of(game);
-            open.log.add(player, answer, hash);
-            write(open);
+            open.log.add(player, answer, open.log.isNextHashed() ? hash.get() : null);
+            if (open.log.size() % WHOLE_EVERY == 0)
+                write(open);
+            else
+                add(open);
         }
     }
 
     @Override
     public void finish(String gameId, SwccgGame game) {
+        finish(gameId, hashOf(game));
+    }
+
+    public void finish(String gameId, Supplier<String> hash) {
         Open open = _open.remove(gameId);
         if (open == null)
             return;
         synchronized (open) {
-            if (game != null && game.getGameState() != null && open.log.size() > 0)
-                open.log.markLast(GameStateHash.of(game));
+            String last = open.log.size() > 0 ? hash.get() : null;
+            if (last != null)
+                open.log.markLast(last);
             write(open);
+        }
+    }
+
+    private static Supplier<String> hashOf(SwccgGame game) {
+        return () -> game == null || game.getGameState() == null ? null : GameStateHash.of(game);
+    }
+
+    /** The header as last written, or null when this game has none. */
+    public GameSaveHeader readHeader(String gameId) {
+        File file = new File(new File(_replayRoot.get(), "records"), fileName(gameId) + ".header.json");
+        try {
+            return file.isFile() ? GameSaveHeader.fromJson(Files.readString(file.toPath(), StandardCharsets.UTF_8)) : null;
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("The header of game " + gameId + " can't be read", e);
+            return null;
         }
     }
 
@@ -99,11 +128,36 @@ public final class KeptDecisions implements DecisionRecords {
             File dir = new File(_replayRoot.get(), "records");
             dir.mkdirs();
             String name = fileName(open.header.gameId);
-            replace(new File(dir, name + ".header.json"), open.header.toJson().getBytes(StandardCharsets.UTF_8));
+            writeHeader(open, dir, name);
             replace(new File(dir, name + ".log.gz"), open.log.toBytes());
         } catch (IOException | RuntimeException e) {
             LOG.error("The decision record of game " + open.header.gameId + " was not written", e);
         }
+    }
+
+    /** Puts the last answer behind the log on disk. */
+    private void add(Open open) {
+        String name = fileName(open.header.gameId);
+        File dir = new File(_replayRoot.get(), "records"), log = new File(dir, name + ".log.gz");
+        if (!log.isFile()) {
+            write(open);
+            return;
+        }
+        try {
+            writeHeader(open, dir, name);
+            Files.write(log.toPath(), open.log.toBytes(open.log.size() - 1), StandardOpenOption.APPEND);
+        } catch (IOException | RuntimeException e) {
+            LOG.error("The decision record of game " + open.header.gameId + " was not written", e);
+        }
+    }
+
+    /** The header of a sabacc table grows with the game; any other is written once. */
+    private static void writeHeader(Open open, File dir, String name) throws IOException {
+        String header = open.header.toJson();
+        if (header.equals(open.written))
+            return;
+        replace(new File(dir, name + ".header.json"), header.getBytes(StandardCharsets.UTF_8));
+        open.written = header;
     }
 
     private static void replace(File dest, byte[] bytes) throws IOException {
@@ -129,6 +183,7 @@ public final class KeptDecisions implements DecisionRecords {
     private static final class Open {
         final GameSaveHeader header;
         final DecisionLog log;
+        String written;
 
         Open(GameSaveHeader header, DecisionLog log) {
             this.header = header;

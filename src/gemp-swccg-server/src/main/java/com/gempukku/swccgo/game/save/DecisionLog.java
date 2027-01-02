@@ -107,8 +107,13 @@ public final class DecisionLog {
 
     /** Gzipped text, one answer per line: player, answer, hash (tab-separated, escaped). */
     public byte[] toBytes() {
+        return toBytes(0);
+    }
+
+    /** Only the entries from this one on. Put behind the bytes of those before, they make the bytes of the whole log. */
+    byte[] toBytes(int from) {
         StringBuilder sb = new StringBuilder();
-        for (Entry e : _entries) {
+        for (Entry e : _entries.subList(from, _entries.size())) {
             sb.append(escape(e.player())).append('\t').append(escape(e.answer())).append('\t').append(e.hash() == null ? "" : e.hash()).append('\n');
         }
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

@@ -220,6 +220,29 @@ public class PlayNowSaveTests {
     }
 
     @Test
+    public void TheKeptRecordIsWholeAfterTheGameWasPutAway(@org.junit.jupiter.api.io.TempDir java.io.File root) throws Exception {
+        //test1: the record goes on with the game, and stays when it is over: played again it ends in the same position
+        var kept = new com.gempukku.swccgo.game.save.KeptDecisions(() -> root);
+        _server.swccgoServer.useDecisionRecords(kept);
+        String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.LIGHT, PlayNowBot.OZZEL, IP);
+        playUntilTurn(game(gameId), "Light Side", 2);
+        _clock.advance(Duration.ofMinutes(16));
+        _server.hallServer.tickPlayNowSaves();
+        assertNull(game(gameId));
+        assertEquals(gameId, _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+        SwccgGameMediator resumed = game(gameId);
+        playUntilTurn(resumed, "Light Side", turns(resumed) + 1);
+        resumed.concede(PlayNowTestServer.seat("Light Side"));
+        assertTrue(resumed.isFinished());
+        assertNull(_dao.load(gameId), "the save is gone");
+        List<DecisionLog.Entry> steps = kept.read(gameId).getEntries();
+        var again = GameFromHeader.start(kept.readHeader(gameId), VirtualTableScenario._formatLibrary, VirtualTableScenario._cardLibrary, null);
+        com.gempukku.swccgo.game.save.GameResumer.replay(again, steps, 0);
+        assertTrue(again.game().isFinished());
+        assertEquals(GameStateHash.of(again.game()), steps.get(steps.size() - 1).hash());
+    }
+
+    @Test
     public void AGameFromAnotherBuildIsReplayedFromItsMoveLog() throws Exception {
         //test1: without a usable snapshot the game is rebuilt from the header and every logged answer, and lands
         //in exactly the same position (same seed, decks and bot as the live game)

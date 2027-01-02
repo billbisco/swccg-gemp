@@ -11,6 +11,7 @@ at its end (name.json). For each game, on both tables:
   3. a step forward and a step back come to the same table again;
   4. the inspector tells about a card what was written down up to that moment, in an old replay what the table shows, and
      nothing about a card that lies face down; a link to a moment opens at that moment.
+A replay without its .json, such as one a server kept, is only played to the end: the table there, and no script failed.
 """
 # run-checks: arguments {games}/boards {pictures}
 import json, os, re, sys, time, urllib.parse, zlib
@@ -208,15 +209,33 @@ def game(p, name, data, end, view):
         report(f"{label}: a link opens at its moment", t.at() == moments[0] and t.board() == played[moments[0]] and "replayId=17$abc" in link and re.search(r"&at=\d+$", link) is not None, link)
 
 
+def any_game(p, name, data, view):
+    """A replay the server kept: the end, and the middle from there, are what the events say."""
+    events = ET.fromstring(data).findall("ge")
+    with Page(p, data, view) as t:
+        for moment in (len(events), len(events) // 2):
+            board = short(t.go(f"ui.replay.seek({moment})"))
+            report(f"{name}, {view}: event {moment} of {len(events)}, {len(board)} cards", board == expected(events, moment), differ(board, expected(events, moment)))
+        t.picture(f"{name}-{view}")
+        report(f"{name}, {view}: no script failed", not t.errors, t.errors[:3])
+
+
 def main():
     folder = sys.argv[1]
     with sync_playwright() as p:
         for file in sorted(f for f in os.listdir(folder) if f.endswith(".xml.gz")):
             name = file[:-len(".xml.gz")]
             data = zlib.decompress(open(os.path.join(folder, file), "rb").read()).decode()
+            if not os.path.isfile(os.path.join(folder, name + ".json")):
+                for view in ("original", "new"):
+                    any_game(p, name, data, view)
+                continue
             end = json.load(open(os.path.join(folder, name + ".json")))
             for view in ("original", "new"):
                 game(p, name, data, end, view)
+        if not any(f.endswith(".json") for f in os.listdir(folder)):
+            print("all right" if not FAILED else f"{len(FAILED)} wrong")
+            sys.exit(1 if FAILED else 0)
         with Page(p, data, "new", "&at=900", (390, 844), True) as t:
             t.picture("phone")
             t.page.locator("#replayMore").tap()

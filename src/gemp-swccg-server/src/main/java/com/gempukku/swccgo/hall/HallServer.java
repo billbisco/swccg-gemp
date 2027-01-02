@@ -1107,29 +1107,29 @@ public class HallServer extends AbstractServer {
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " (campaign)";
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(money, dealer);
             final int maximum = maxBet > 0 ? maxBet : com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET;
-            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), true, Math.max(1, minBet), host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
-                    .withMaximumBet(maximum)
-                    .withHousePays(extraInfo != null && extraInfo.get("housePays") instanceof Number && ((Number) extraInfo.get("housePays")).doubleValue() > 0
-                            ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false));
-            if (dealer.getCheatRate() > 0) {
-                // At a campaign table the punter can call Lando's cheat, and he shows his tell on some honest hands too
-                // (ticket 1828)
-                com.gempukku.swccgo.sabacc.LandoSleight sleight = new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host)
-                        .withFalseTells(com.gempukku.swccgo.sabacc.LandoSleight.CAMPAIGN_FALSE_TELLS);
-                sabaccTable.withHandHook(sleight).withCheatCalls(sleight);
-            }
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SABACC_CAMPAIGN, null, dealer.getId(), 0, null);
+            record.minimumBet = Math.max(1, minBet);
+            record.maximumBet = maximum;
+            record.housePays = extraInfo != null && extraInfo.get("housePays") instanceof Number && ((Number) extraInfo.get("housePays")).doubleValue() > 0
+                    ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false);
+            record.sleightSeed = dealer.getCheatRate() > 0 ? System.nanoTime() : null;
+            record.chanceSeed = new java.util.Random().nextLong();
+            record.told = new java.util.concurrent.CopyOnWriteArrayList<>();
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = MiniGameTables.sabaccCampaign(dealer, record,
+                    com.gempukku.swccgo.sabacc.SabaccHouseLedger.recording(host, record.told), host);
             // Test server only: a listed test account gets a lucky shoe for campaign playthroughs (ticket 1802)
             com.gempukku.swccgo.logic.sabacc.SabaccHandHook hook = com.gempukku.swccgo.sabacc.campaign.LuckyShoe.wrapFor(
                     player.getName(), sabaccTable.getHandHook(), dealer.getVariant());
-            if (hook != sabaccTable.getHandHook())
+            if (hook != sabaccTable.getHandHook()) {
                 sabaccTable.withHandHook(hook);
+                record.housePays = null; // this shoe can't be made again
+            }
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
-                        mediator.setMiniGame(MiniGameTables.record("sabacc-campaign", null, dealer.getId(), 0, null));
+                        mediator.setMiniGame(record);
                         mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         // The campaign's achievements go to the punter in this game (ticket 1660)
                         if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
@@ -1269,15 +1269,13 @@ public class HallServer extends AbstractServer {
             SwccgFormat format = _formatLibrary.getFormat("sabacc");
             if (format == null)
                 format = _formatLibrary.getFormat("open");
-            final com.gempukku.swccgo.logic.sabacc.SabaccTable table = new com.gempukku.swccgo.logic.sabacc.SabaccTable(host.getName(),
-                    seat.getVariant(), true, 1, new com.gempukku.swccgo.sabacc.SabaccPlayersPoints(host.getName()), 0)
-                    .withBetweenPlayers(true).withLair(seat.getLair());
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable table = MiniGameTables.sabaccForTwo(seat, host.getName());
             String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, "Sabacc",
                     seat.getVariant().getName() + " Sabacc for two",
                     !isPrivate, true, true, true, false, SECONDS_FOR_TWO, 60, isPrivate, null, null, null, true,
                     mediator -> {
                         mediator.setSabaccTable(table);
-                        mediator.setMiniGame(MiniGameTables.record("sabacc-two", null, seat.getId(), 0, null));
+                        mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.SABACC_TWO, null, seat.getId(), 0, null));
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(seat, true, false, isPrivate, false));
                         info.put("people", true);
                         info.put("seconds", SECONDS_FOR_TWO);
@@ -1424,15 +1422,12 @@ public class HallServer extends AbstractServer {
         if (first == second)
             throw new HallException(host.getName() + " has that Podracer. Choose another one.");
         final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
-        final com.gempukku.swccgo.logic.podrace.PodraceTable table = new com.gempukku.swccgo.logic.podrace.PodraceTable(
-                new com.gempukku.swccgo.logic.podrace.PodraceRacer(host.getName(), first.getId(), first.getName(), first.getPodracer(), false),
-                new com.gempukku.swccgo.logic.podrace.PodraceRacer(guest.getName(), second.getId(), second.getName(), second.getPodracer(), false),
-                target, null);
+        final com.gempukku.swccgo.logic.podrace.PodraceTable table = MiniGameTables.podraceForTwo(first, host.getName(), second, guest.getName(), target);
         final String info = infoForTwo(target, isPrivate, "course", racers.getCourse());
         return startForTwo(host, first.deck(first.getName() + "'s race deck"), guest, second.deck(second.getName() + "'s race deck"), "podrace", "Podrace",
                 podracerOf(first) + " vs " + podracerOf(second) + (longRace ? " (long race)" : ""), isPrivate, mediator -> {
                     mediator.setPodraceTable(table);
-                    mediator.setMiniGame(MiniGameTables.record("podrace-two", first.getId(), second.getId(), target, null));
+                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.PODRACE_TWO, first.getId(), second.getId(), target, null));
                     mediator.setPodraceInfo(info);
                 });
     }
@@ -1449,13 +1444,15 @@ public class HallServer extends AbstractServer {
         final List<Map<String, Object>> sites = duelists.sitesFor(first, second, java.util.concurrent.ThreadLocalRandom.current());
         // The host gives the achievements; it speaks only for the computer's duelists
         final com.gempukku.swccgo.lightsaber.LightsaberTableHost tableHost = new com.gempukku.swccgo.lightsaber.LightsaberTableHost();
-        final com.gempukku.swccgo.logic.lightsaber.LightsaberTable table = new com.gempukku.swccgo.logic.lightsaber.LightsaberTable(
-                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), target, sites.size(), tableHost);
+        final com.gempukku.swccgo.logic.lightsaber.LightsaberTable table = MiniGameTables.lightsaberForTwo(first, host.getName(), second, guest.getName(),
+                target, sites.size(), tableHost);
         final String info = infoForTwo(target, isPrivate, "sites", sites);
         return startForTwo(host, first.deck(first.getShortName() + "'s deck"), guest, second.deck(second.getShortName() + "'s deck"), "lightsaber", "Lightsaber Combat",
                 first.getShortName() + " vs " + second.getShortName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
                     mediator.setLightsaberTable(table);
-                    mediator.setMiniGame(MiniGameTables.record("lightsaber-two", first.getId(), second.getId(), target, null));
+                    GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.LIGHTSABER_TWO, first.getId(), second.getId(), target, null);
+                    record.sites = sites.size();
+                    mediator.setMiniGame(record);
                     mediator.setLightsaberInfo(info);
                     tableHost.setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
                 });
@@ -1470,14 +1467,14 @@ public class HallServer extends AbstractServer {
         if (!leaders.opponentsOf(first).contains(second))
             throw new HallException("Choose somebody from the other side of the Force");
         final int target = quick ? com.gempukku.swccgo.logic.senatebattle.SenateBattleTable.QUICK_GAME : com.gempukku.swccgo.logic.senatebattle.SenateBattleTable.FULL_GAME;
-        final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable table = new com.gempukku.swccgo.logic.senatebattle.SenateBattleTable(
-                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), target,
-                com.gempukku.swccgo.senatebattle.SenateBattleMotions.get().all(), new com.gempukku.swccgo.senatebattle.SenateBattleDialogue());
+        final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable table = MiniGameTables.senateBattleForTwo(first, host.getName(), second, guest.getName(), target);
         final String info = infoForTwo(target, isPrivate, null, null);
         return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "senatebattle", "Senate Politics",
                 first.getName() + " vs " + second.getName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
                     mediator.setSenateBattleTable(table);
-                    mediator.setMiniGame(MiniGameTables.record("senatebattle-two", first.getId(), second.getId(), target, null));
+                    GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE_TWO, first.getId(), second.getId(), target, null);
+                    record.printed = true;
+                    mediator.setMiniGame(record);
                     mediator.setSenateBattleInfo(info);
                 });
     }
@@ -1491,14 +1488,12 @@ public class HallServer extends AbstractServer {
         if (!ships.opponentsOf(first).contains(second))
             throw new HallException("Choose a ship from the other side of the Force");
         final int target = com.gempukku.swccgo.logic.asteroid.AsteroidTable.GAME;
-        // No listener: the pilots speak only for the computer
-        final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = new com.gempukku.swccgo.logic.asteroid.AsteroidTable(
-                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), null);
+        final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = MiniGameTables.asteroidsForTwo(first, host.getName(), second, guest.getName());
         final String info = infoForTwo(target, isPrivate, null, null);
         return startForTwo(host, first.deck(first.getPilotName() + "'s deck"), guest, second.deck(second.getPilotName() + "'s deck"), "asteroids", "Asteroid Dogfight",
                 first.getPilotName() + " vs " + second.getPilotName(), isPrivate, mediator -> {
                     mediator.setAsteroidTable(table);
-                    mediator.setMiniGame(MiniGameTables.record("asteroids-two", first.getId(), second.getId(), target, null));
+                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.ASTEROIDS_TWO, first.getId(), second.getId(), target, null));
                     mediator.setAsteroidInfo(info);
                 });
     }
@@ -1511,15 +1506,12 @@ public class HallServer extends AbstractServer {
             throw new HallException("Choose your side");
         final com.gempukku.swccgo.odds.OddsDecks.Entry second = decks.opponentOf(first);
         final int target = com.gempukku.swccgo.logic.odds.OddsTable.GAME;
-        // The sides go by the people's names: Han Solo and Grand Moff Tarkin are characters on table as well
-        final com.gempukku.swccgo.logic.odds.OddsTable table = new com.gempukku.swccgo.logic.odds.OddsTable(
-                new com.gempukku.swccgo.logic.odds.OddsSide(host.getName(), host.getName(), first.getSide(), false),
-                new com.gempukku.swccgo.logic.odds.OddsSide(guest.getName(), guest.getName(), second.getSide(), false));
+        final com.gempukku.swccgo.logic.odds.OddsTable table = MiniGameTables.oddsForTwo(first, host.getName(), second, guest.getName());
         final String info = infoForTwo(target, isPrivate, null, null);
         return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "odds", "Never Tell Me The Odds",
                 first.getName() + " vs " + second.getName(), isPrivate, mediator -> {
                     mediator.setOddsTable(table);
-                    mediator.setMiniGame(MiniGameTables.record("odds-two", first.getId(), second.getId(), target, null));
+                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.ODDS_TWO, first.getId(), second.getId(), target, null));
                     mediator.setOddsInfo(info);
                 });
     }
@@ -2192,6 +2184,7 @@ public class HallServer extends AbstractServer {
                 continue;
             if (!header.hasPersonIn()) {
                 saves.forget(gameId);
+                keepStoppedSeats(header);
                 continue;
             }
             int seats = header.seats.size();
@@ -2216,6 +2209,7 @@ public class HallServer extends AbstractServer {
                 captureSave(header, () -> saves.getLog(gameId), exp);
                 saves.forget(gameId);
                 _swccgoServer.removeGame(gameId);
+                keepStoppedSeats(header);
             }
             _hallDataAccessLock.writeLock().lock();
             try {
@@ -2229,6 +2223,20 @@ public class HallServer extends AbstractServer {
                 _hallDataAccessLock.writeLock().unlock();
             }
         }
+    }
+
+    /** The history keeps a saved game that does not go on, with its replays so far. */
+    private void keepStoppedSeats(GameSaveHeader header) {
+        String format = header.formatCode, rules = null;
+        try {
+            GameSetup setup = _formatLibrary.storedSetup(header.formatCode, header.gameSetup);
+            SwccgFormat played = _formatLibrary.effectiveFormat(setup);
+            format = played.getName();
+            rules = rulesSummary(setup, optionFormat(_formatLibrary, played));
+        } catch (RuntimeException exp) {
+            LOG.warn("The rules of the stopped game " + header.gameId + " are not known any more", exp);
+        }
+        _swccgoServer.keepStoppedSeats(header, format, rules);
     }
 
     private void putSeatGameInPlay(SwccgGameMediator mediator, GameSaveHeader header) {

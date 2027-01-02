@@ -98,6 +98,20 @@ public final class GameSaveHeader {
         public static final String SENATE_BATTLE = "senatebattle";
         public static final String ASTEROIDS = "asteroids";
         public static final String ODDS = "odds";
+        /** The same between two people: the host's piece is {@link #piece}, the guest's {@link #opponent}. */
+        public static final String SABACC_TWO = "sabacc-two";
+        public static final String PODRACE_TWO = "podrace-two";
+        public static final String LIGHTSABER_TWO = "lightsaber-two";
+        public static final String SENATE_BATTLE_TWO = "senatebattle-two";
+        public static final String ASTEROIDS_TWO = "asteroids-two";
+        public static final String ODDS_TWO = "odds-two";
+        /** A sitting of the Sabacc campaign. */
+        public static final String SABACC_CAMPAIGN = "sabacc-campaign";
+        /** A table for up to eight, which is no game of the card engine: FullTable makes it again. */
+        public static final String SABACC_FULL = "sabacc-full";
+
+        private static final java.util.Set<String> MADE_AGAIN = java.util.Set.of(SABACC, PODRACE, LIGHTSABER, SENATE, SENATE_BATTLE, ASTEROIDS, ODDS,
+                SABACC_TWO, PODRACE_TWO, LIGHTSABER_TWO, SENATE_BATTLE_TWO, ASTEROIDS_TWO, ODDS_TWO);
 
         /** One of the kinds above, or the kind of a table that can't be made again from this ("sabacc-campaign" ...). */
         public String kind;
@@ -119,6 +133,9 @@ public final class GameSaveHeader {
         public Boolean fairDecks;
         /** A sabacc table played for points instead of credits. */
         public Boolean forFun;
+        /** At a campaign table, where the opponent sets them; null at any other. */
+        public Integer minimumBet, maximumBet;
+        public Double housePays;
         /** Seed of Lando's sleight of hand; null for a dealer who does not cheat. */
         public Long sleightSeed;
         /** Seed of the chance that rounds a sabacc payout. */
@@ -130,8 +147,7 @@ public final class GameSaveHeader {
         public List<String> told;
 
         public boolean canBeMadeAgain() {
-            return SABACC.equals(kind) || PODRACE.equals(kind) || LIGHTSABER.equals(kind) || SENATE.equals(kind)
-                    || SENATE_BATTLE.equals(kind) || ASTEROIDS.equals(kind) || ODDS.equals(kind);
+            return MADE_AGAIN.contains(kind) || SABACC_CAMPAIGN.equals(kind) && housePays != null;
         }
     }
 

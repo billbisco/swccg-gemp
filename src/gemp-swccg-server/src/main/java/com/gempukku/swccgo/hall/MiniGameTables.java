@@ -5,6 +5,7 @@ import com.gempukku.swccgo.lightsaber.Duelists;
 import com.gempukku.swccgo.asteroid.AsteroidShips;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTableListener;
+import com.gempukku.swccgo.logic.odds.OddsSide;
 import com.gempukku.swccgo.logic.odds.OddsTable;
 import com.gempukku.swccgo.odds.OddsDecks;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
@@ -23,6 +24,7 @@ import com.gempukku.swccgo.podrace.PodraceRacers;
 import com.gempukku.swccgo.sabacc.LandoSleight;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
 import com.gempukku.swccgo.sabacc.SabaccHouseLedger;
+import com.gempukku.swccgo.sabacc.SabaccPlayersPoints;
 import com.gempukku.swccgo.senate.SenateDialogue;
 import com.gempukku.swccgo.senate.SenateLeaders;
 import com.gempukku.swccgo.senatebattle.SenateBattleDialogue;
@@ -49,6 +51,24 @@ final class MiniGameTables {
                 .withChance(new Random(chanceSeed)::nextDouble);
         if (dealer.getCheatRate() > 0)
             table.withHandHook(new LandoSleight(dealer.getCheatRate(), sleightSeed, sleightListener));
+        return table;
+    }
+
+    /**
+     * A sitting of the Sabacc campaign, with the opponent's own limits. The punter can call Lando's cheat there, and he
+     * shows his tell on some honest hands too (ticket 1828).
+     */
+    static SabaccTable sabaccCampaign(SabaccDealers.Dealer dealer, GameSaveHeader.MiniGame record, SabaccTableListener house,
+                                      LandoSleight.Listener sleightListener) {
+        SabaccTable table = new SabaccTable(dealer.getSeatId(), dealer.getVariant(), true, record.minimumBet, house, 0)
+                .withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                .withMaximumBet(record.maximumBet).withHousePays(record.housePays)
+                .withChance(new Random(record.chanceSeed)::nextDouble);
+        if (record.sleightSeed != null) {
+            LandoSleight sleight = new LandoSleight(dealer.getCheatRate(), record.sleightSeed, sleightListener)
+                    .withFalseTells(LandoSleight.CAMPAIGN_FALSE_TELLS);
+            table.withHandHook(sleight).withCheatCalls(sleight);
+        }
         return table;
     }
 
@@ -101,6 +121,38 @@ final class MiniGameTables {
         if (purse != null)
             table.setStakes(new Stakes(seat, OddsDecks.get().pays(), purse));
         return table;
+    }
+
+    // ---- between two people (#1989): nothing is bet, and nobody speaks for the computer
+
+    /** @param host who sits in the dealer's seat */
+    static SabaccTable sabaccForTwo(SabaccDealers.Dealer seat, String host) {
+        return new SabaccTable(host, seat.getVariant(), true, 1, new SabaccPlayersPoints(host), 0)
+                .withBetweenPlayers(true).withLair(seat.getLair());
+    }
+
+    static PodraceTable podraceForTwo(PodraceRacers.Racer first, String host, PodraceRacers.Racer second, String guest, int target) {
+        return new PodraceTable(new PodraceRacer(host, first.getId(), first.getName(), first.getPodracer(), false),
+                new PodraceRacer(guest, second.getId(), second.getName(), second.getPodracer(), false), target, null);
+    }
+
+    static LightsaberTable lightsaberForTwo(Duelists.Entry first, String host, Duelists.Entry second, String guest, int target, int sites,
+                                            LightsaberTableListener listener) {
+        return new LightsaberTable(first.atTable(host, false), second.atTable(guest, false), target, sites, listener);
+    }
+
+    static SenateBattleTable senateBattleForTwo(SenateBattleLeaders.Entry first, String host, SenateBattleLeaders.Entry second, String guest, int target) {
+        return new SenateBattleTable(first.atTable(host, false), second.atTable(guest, false), target,
+                SenateBattleMotions.get().all(), new SenateBattleDialogue());
+    }
+
+    static AsteroidTable asteroidsForTwo(AsteroidShips.Entry first, String host, AsteroidShips.Entry second, String guest) {
+        return new AsteroidTable(first.atTable(host, false), second.atTable(guest, false), null);
+    }
+
+    /** The sides go by the people's names: Han Solo and Grand Moff Tarkin are characters on table as well. */
+    static OddsTable oddsForTwo(OddsDecks.Entry first, String host, OddsDecks.Entry second, String guest) {
+        return new OddsTable(new OddsSide(host, host, first.getSide(), false), new OddsSide(guest, guest, second.getSide(), false));
     }
 
     /** What a new game of this kind is made again from. */
@@ -173,6 +225,32 @@ final class MiniGameTables {
                 game.setOddsTable(odds(decks.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent, purse));
                 game.getOddsTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
+            case GameSaveHeader.MiniGame.SABACC_CAMPAIGN ->
+                game.setSabaccTable(sabaccCampaign(SabaccDealers.get().byId(record.opponent), record,
+                        SabaccHouseLedger.replaying(record.told, "credits"), null));
+            case GameSaveHeader.MiniGame.SABACC_TWO ->
+                // the guest is the first to answer, so the host has the second seat
+                game.setSabaccTable(sabaccForTwo(SabaccDealers.get().byId(record.opponent), header.seats.get(1).playerId));
+            case GameSaveHeader.MiniGame.PODRACE_TWO ->
+                game.setPodraceTable(podraceForTwo(PodraceRacers.get().byId(record.piece), header.seats.get(0).playerId,
+                        PodraceRacers.get().byId(record.opponent), header.seats.get(1).playerId, record.target));
+            case GameSaveHeader.MiniGame.LIGHTSABER_TWO ->
+                game.setLightsaberTable(lightsaberForTwo(Duelists.get().byId(record.piece), header.seats.get(0).playerId,
+                        Duelists.get().byId(record.opponent), header.seats.get(1).playerId, record.target,
+                        record.sites == null ? 1 : record.sites, new LightsaberTableListener() {
+                        }));
+            case GameSaveHeader.MiniGame.SENATE_BATTLE_TWO -> {
+                if (!Boolean.TRUE.equals(record.printed))
+                    throw new IllegalArgumentException("A game of Senate Politics by rules that are gone");
+                game.setSenateBattleTable(senateBattleForTwo(SenateBattleLeaders.get().byId(record.piece), header.seats.get(0).playerId,
+                        SenateBattleLeaders.get().byId(record.opponent), header.seats.get(1).playerId, record.target));
+            }
+            case GameSaveHeader.MiniGame.ASTEROIDS_TWO ->
+                game.setAsteroidTable(asteroidsForTwo(AsteroidShips.get().byId(record.piece), header.seats.get(0).playerId,
+                        AsteroidShips.get().byId(record.opponent), header.seats.get(1).playerId));
+            case GameSaveHeader.MiniGame.ODDS_TWO ->
+                game.setOddsTable(oddsForTwo(OddsDecks.get().byId(record.piece), header.seats.get(0).playerId,
+                        OddsDecks.get().byId(record.opponent), header.seats.get(1).playerId));
             default -> throw new IllegalArgumentException("No table of kind " + record.kind);
         }
     }
