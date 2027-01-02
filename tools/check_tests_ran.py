@@ -15,6 +15,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 NOT_IN_THE_BUILD = {
     "com.gempukku.swccgo.ai.LargeDeckBenchmark": "a measurement, run by hand with -Dgemp.bench=true",
     "com.gempukku.swccgo.ai.BoardScalingBenchmark": "a measurement, run by hand with -Dgemp.bench=true",
+    "com.gempukku.swccgo.hall.MinigameViewsDump": "writes tools/minigame-views for the phone check, run by hand with -Dminigame.views=FOLDER",
     "com.gempukku.swccgo.odds.OddsPreview": "a local preview of the page, run by hand with ODDS_PREVIEW_PORT set",
 }
 COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
