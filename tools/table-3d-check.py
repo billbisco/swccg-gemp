@@ -20,6 +20,7 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
      at everybody's piles, and the question "which player" answered with their strip.
 The end is an error (1) when anything is wrong.
 """
+# run-checks: not here: it runs beside the budget of the table, in table-performance.yml
 import argparse, importlib.util, json, os, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 
@@ -454,7 +455,7 @@ def main():
     with sync_playwright() as pw:
         # A computer without a graphics card draws in software
         chrome = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
-        browser = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **chrome)
+        browser = pw.chromium.launch(args=["--font-render-hinting=none", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **chrome)
         not_loaded(browser)
         switching(browser)
         for phone in (False, True):

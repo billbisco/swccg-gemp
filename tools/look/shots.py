@@ -63,7 +63,7 @@ def main():
     out, names = sys.argv[1], sys.argv[2:]
     os.makedirs(out, exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(args=["--font-render-hinting=none"])
         for asked in names:
             name, _, seat = asked.partition(":")
             print(asked)

@@ -6,9 +6,10 @@
 Opens this checkout's hall.html and deckBuild.html with a stand-in server that has made-up tables, decks and formats
 (the formats are those of swccgFormats.json) and one account whose saved settings every page shares.
 """
-import json, mimetypes, os, re, sys, urllib.parse
+# run-checks: parts formats finding lists decks help first rules options definitions beside
+import json, os, re, sys, urllib.parse
 from xml.sax.saxutils import escape, quoteattr
-from playwright.sync_api import sync_playwright
+from check_browser import failed, launch, send_file, sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = os.environ.get("HALL_WEB") or ROOT + "gemp-swccg-async/src/main/web"
@@ -157,7 +158,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
             return route.fulfill(body=body, content_type=kind)
         local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
         if os.path.isfile(local) and not (missing and re.search(missing, local)):
-            return route.fulfill(path=local, content_type=(mimetypes.guess_type(local)[0] or "text/plain") + ("; charset=utf-8" if re.search(r"\.(js|css|html)$", local) else ""))
+            return send_file(route, local)
         if os.environ.get("CARD_PICTURES") and re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
             return route.continue_()
         route.fulfill(status=404, body="")
@@ -171,7 +172,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
 def close(page):
     page.evaluate("() => { if (window.hall) hall.updateHall = () => {}; }")
-    for route in page.held:
+    for route in page.held[:]:    # a page that is answered may ask again at once
         route.fulfill(body="<ok/>", content_type="text/xml")
     page.wait_for_timeout(200)
     page.close()
@@ -186,6 +187,8 @@ def picture(page, name):
 def check(what, ok, seen=""):
     print(("ok    " if ok else "FAIL  ") + what + ("" if ok else "   saw: %r" % (seen,)))
     check.failed = check.failed or not ok
+    if not ok:
+        failed(what)
 
 
 check.failed = False
@@ -1163,7 +1166,7 @@ def format_definitions(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("first", first_game), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
             if not ONLY or name in ONLY:
                 part(chromium)

@@ -10,7 +10,7 @@ state that we know of, on a list of devices, and says what a person would call a
 - **Tier 1** is for every change: 320 px wide (where the accessibility rules, WCAG 2.2, want a page to work without moving
   sideways), a small iPhone, the usual iPhone, the usual Android width (360), an open folding phone, the smallest iPad, a
   small laptop, a usual desktop, and Firefox.
-- **Tier 2** is for each night: large phones, folded ones, other tablets, half a screen, 200%, very wide screens, and Play as
+- **Tier 2** is for a look at everything, started by hand: large phones, folded ones, other tablets, half a screen, 200%, very wide screens, and Play as
   an icon on the home screen.
 
 The sizes are those of the page, not of the screen: the browser's own bars take a part of it. `sideways` is the page after
@@ -52,8 +52,11 @@ everything before a release. A large run is split: `--shard 1/6 --json part1.jso
 The exit code is 0 when there is nothing new.
 
 Without WebKit and Firefox installed (`playwright install webkit firefox`), `--engine chromium` looks at all devices with
-Chromium. The known faults were written that way, so a run with the other engines can still find new ones. The sweep is not
-part of the checks on GitHub yet; it is run by hand.
+Chromium.
+
+GitHub runs tier 1 for every change of the web files ([browser-checks.md](browser-checks.md)) with `--engine both`: each
+device in its own engine, and in Chromium too, so that a run with `--engine chromium` at home finds the same. Firefox only
+plays computers: Playwright's has no phone screen.
 
 ## The rules
 
@@ -84,7 +87,7 @@ The rules are in `tools/device_rules.js`. A new rule needs a planted fault in `P
 `tools/device-known.json` lists the faults that are still there, each with its page, states, devices, rule, element and
 reason. A new fault fails the run. So does a known one that is gone, in a run over whole pages: take it out of the list. The
 list only ever gets shorter. A state, a device or an element may be `*`; a device may be an id, an id with `upright` or
-`sideways`, a group, `touch` or `mouse`. `--write-known "reason"` adds what a run has found.
+`sideways`, a group, `touch` or `mouse`. With `"engine": ["webkit"]` an entry is only about that engine. `--write-known "reason"` adds what a run has found.
 
 ## A new page, or a new state
 

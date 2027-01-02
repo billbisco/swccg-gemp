@@ -4,7 +4,7 @@
     tools/deck-start-format-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys, urllib.parse
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -34,7 +34,7 @@ class Holding:
 
 def main():
     with sync_playwright() as p:
-        browser, server = p.chromium.launch(), hall.Server()
+        browser, server = launch(p), hall.Server()
 
         def visit(url="deckBuild.html", **more):
             server.asked.clear()
@@ -49,7 +49,7 @@ def main():
         def leave(page):
             # Playwright does not pass on what a page sends while it is left, so it is noted down and handed to the server here
             page.evaluate("() => { navigator.sendBeacon = (url, body) => { localStorage.sent = JSON.stringify([url, body.toString()]); return true; }; }")
-            page.goto("http://page.test/gemp-swccg/hotkeys.css")  # at once, as a player may
+            page.goto("http://page.test/gemp-swccg/css/gemp-001/hotkeys.css")  # at once, as a player may
             errors, sent = page.errors, page.evaluate("localStorage.sent")
             if sent:
                 url, body = json.loads(sent)

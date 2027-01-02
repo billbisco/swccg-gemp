@@ -4,7 +4,7 @@
     tools/event-page-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -63,7 +63,8 @@ def run(browser, width, height):
     text = page.inner_text("main")
     hall.check(f"{width}: names are text", BAD in text and "Autumn <i>Open</i>" in text and not page.locator("main b, main i").count(), text[:200])
     hall.check(f"{width}: three players, three games", page.locator(".standings tr").count() == 4 and page.locator(".ep-games li").count() == 3)
-    lines = [" ".join(line.split()) for line in page.locator(".ep-games li").all_inner_texts()]
+    # line by line, for WebKit leaves out a space where a line is broken
+    lines = [" ".join(line.replace("against", "against ").split()) for line in page.locator(".ep-games li").all_inner_texts()]
     hall.check(f"{width}: who won, how, and what has no result", lines[0].startswith(f"Leia (Light) won against {BAD} (Dark) {BAD} conceded. 16 Nov 2026")
                and lines[1].startswith("Han had a bye") and "This game has no result." in lines[2], lines)
     hall.check(f"{width}: the decks of the event", page.get_by_role("link", name="The decks of this event").get_attribute("href") == "decks.html?event=cup")
@@ -119,7 +120,7 @@ def run(browser, width, height):
 if __name__ == "__main__":
     hall.OUT = sys.argv[1] if len(sys.argv) > 1 else None
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for size in ((1280, 900), (390, 780)):
             run(browser, *size)
         browser.close()

@@ -3,7 +3,7 @@
 Playwright with Chromium, and Pillow; no server.
 
     tools/access-check.py [folder for pictures [signin|hall|deck|classic|new|keys|small|director|zoom ...]]
-    BROWSER=firefox tools/access-check.py "" keys zoom
+    ENGINE=firefox tools/access-check.py "" keys zoom
 
 On every screen of the main journeys it looks at
   names     what can be reached or pressed has a role and a name (Chromium's own accessibility tree), a page has a language;
@@ -13,15 +13,16 @@ On every screen of the main journeys it looks at
   focus     every stop of the Tab key is seen: something changes where the keyboard is, and nothing lies over it.
 And it goes through the journeys with keys alone: into each window, around in it, out of it, and back to where it was opened;
 and with the mouse on a computer whose page is made two and four times as large.
-With BROWSER=firefox the journeys (keys, zoom) run in Firefox; what only Chromium can tell is left out there.
+With ENGINE=firefox or webkit it runs there; what only Chromium can tell (names, focus) is left out.
 """
-import importlib.util, io, os, re, sys, types
+# run-checks: parts signin hall deck classic new keys small director zoom
+import importlib.util, io, os, re, sys
 from PIL import Image, ImageChops
-from playwright.sync_api import sync_playwright
+from check_browser import ENGINE, failed, launch, sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
-FIREFOX = os.environ.get("BROWSER") == "firefox"
+FIREFOX, CHROMIUM = ENGINE == "firefox", ENGINE == "chromium"
 
 
 def tool(name):
@@ -42,6 +43,7 @@ def report(what, good, more=""):
     print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)), flush=True)
     if not good:
         FAILED.append(what)
+        failed(what)
 
 
 SAY = r"""((e) => (e.id ? '#' + e.id : e.nodeName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '')) + ' "' + (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"')"""
@@ -88,7 +90,8 @@ def picture_of(page, **more):
 
 
 def contrast(page):
-    texts = page.evaluate(TEXTS)
+    # Playwright's WebKit draws a select box in the colours of Linux, whatever the page says; Safari has its own way, so nothing is learned here
+    texts = page.evaluate(TEXTS if ENGINE != "webkit" else TEXTS.replace(", select, textarea", ", textarea"))
     style = page.add_style_tag(content=HIDE)
     page.wait_for_timeout(60)
     behind = picture_of(page, scale="css")
@@ -144,6 +147,8 @@ def edges(page):
             inside = seen.crop((x + 3, y + 3, right - 3, bottom - 3))
             dots = sorted(light(c) for c in (inside.getpixel((n % inside.width, n // inside.width)) for n in range(inside.width * inside.height)))
             ground, few = dots[len(dots) // 2], max(1, len(dots) // 50)
+            if not CHROMIUM:
+                few = 1    # their thin signs have few dots of the full colour, and that colour is what counts
             best = max((dots[-few] + 0.05) / (ground + 0.05), (ground + 0.05) / (dots[few - 1] + 0.05))
         if best < 2.95:
             low[t["say"]] = "%s %.1f" % (t["say"], best)
@@ -155,7 +160,7 @@ CONTROLS = {"button", "link", "textbox", "searchbox", "combobox", "listbox", "op
 
 def names(page):
     """What Chromium tells a screen reader: a control, a window or a picture without a name; a stop of the Tab key without a role."""
-    if FIREFOX:
+    if not CHROMIUM:
         return []
     cdp = page.context.new_cdp_session(page)
     wrong = []
@@ -255,7 +260,7 @@ def screen(page, name, inside=None, most=90, focus=True, system=False):
     list_ = lambda what: "".join("\n          " + str(w) for w in what[:40])
     for what, wrong in (("names", names(page)), ("mouse", page.evaluate(MOUSE)), ("contrast", [] if system else contrast(page)), ("edges", [] if system else edges(page))):
         report("%s, %s" % (name, what), not wrong, list_(wrong))
-    if focus and not FIREFOX:
+    if focus and CHROMIUM:
         stops, unseen, left = tab_through(page, most, inside)
         report("%s, focus (%d stops)" % (name, len(stops)), stops and not unseen, list_(unseen) or "no stop")
         if inside:
@@ -318,7 +323,7 @@ def hall(browser):
 
 def deck(browser):
     for layout in ("classic", "list"):
-        with keys.Page(browser.browser_type, "deckBuild.html?layout=" + layout, keys.Server()) as t:
+        with keys.Page(PLAYWRIGHT[0], "deckBuild.html?layout=" + layout, keys.Server()) as t:
             screen(t.page, "deck builder " + layout)
             for word in ("Deck list", "Sample decks", "Validate Deck", "Notes, earlier versions"):
                 button = t.page.locator("#manageDecks button[title^='%s']" % word)
@@ -409,7 +414,7 @@ def by_keys(browser):
     report("keys: send feedback", all(go) and "The clock is wrong" in str(server_.sent()[-1:]), [go, server_.sent()[-1:]])
     h.close(page)
 
-    with keys.Page(browser.browser_type, "deckBuild.html", keys.Server()) as t:
+    with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server()) as t:
         go = [to(t.page, "#nameInput")]
         t.page.keyboard.type("luke")
         t.page.wait_for_timeout(700)
@@ -425,7 +430,7 @@ def by_keys(browser):
 
     for view in ("original", "new"):
         card = ".card" if view == "original" else "#newTable [data-card]"
-        with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)])) as t:
+        with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)])) as t:
             t.page.wait_for_timeout(700)
             said = [t.see("$('.onlySaid').text()")]
             go = [to(t.page, card)]
@@ -481,7 +486,7 @@ def table(browser, view):
     several = cards_in_a_window(8)
     number = '<ge type="D" id="9" participantId="me" decisionType="INTEGER" text="How much Force?">' + many("min", [0]) + many("max", [5]) + many("defaultValue", [1]) + "</ge>"
     for name, question in (("action", keys.actions(5)), ("selection", keys.select(6, 1, 3)), ("yes or no", keys.yes_no(7)), ("cards in a window", several), ("number", number)):
-        with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([question, keys.actions(9)])) as t:
+        with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([question, keys.actions(9)])) as t:
             t.page.wait_for_timeout(700)
             screen(t.page, "%s table, %s" % (view, name))
             if name == "action" and view == "new":
@@ -577,7 +582,7 @@ def zoom(browser):
         report(name + ", hall: a table is joined with the mouse", any(m == "POST" and p == "/hall/t1" for m, p, q, f in s.asked), s.asked[-3:])
         h.close(page)
 
-        with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), size=(width, height), **big) as t:
+        with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server(), size=(width, height), **big) as t:
             t.page.set_default_timeout(6000)
             shot(t.page, "zoom-%d-deck" % percent)
             report(name + ", deck builder: nothing moves sideways", fits(t.page))
@@ -598,7 +603,7 @@ def zoom(browser):
             report(name + ", deck builder: the page's links are there", t.page.locator(".page-hall-links a:visible").count() >= 3)
 
         for view in ("original", "new"):
-            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)]), size=(width, height), **big) as t:
+            with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)]), size=(width, height), **big) as t:
                 t.page.set_default_timeout(6000)
                 t.page.wait_for_timeout(700)
                 asks, seen = ("#main > .nt-question" if view == "new" else "#main > .ui-widget-content"), []
@@ -624,7 +629,7 @@ def zoom(browser):
                     seen.append(str(e)[:300])
                 report(name + ", %s table: a card, No and Pass with the mouse" % view, [a.split(":")[0] for a in t.server.answers] == ["5", "6", "7"] and not t.errors, [t.server.answers, seen, t.errors])
                 report(name + ", %s table: each question comes into sight by itself" % view, seen == [True] * 3, seen)
-            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([cards_in_a_window(8)]), size=(width, height), **big) as t:
+            with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([cards_in_a_window(8)]), size=(width, height), **big) as t:
                 t.page.set_default_timeout(6000)
                 t.page.wait_for_timeout(900)
                 shot(t.page, "zoom-%d-%s-window" % (percent, view))
@@ -640,7 +645,7 @@ def zoom(browser):
                 report(name + ", %s table: a card is chosen in a window of cards" % view, good is True and not t.errors, [good, t.server.answers, t.errors])
 
     # The page is made larger, and small again, while a deck is open: the player is offered the layout for it
-    with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), **big) as t:
+    with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server(), **big) as t:
         t.page.locator("#collectionDiv .card").first.click()
         # Playwright changes the screen with the window; a computer's stays
         t.context.add_init_script("Object.defineProperty(screen, 'width', {value: 1280}); Object.defineProperty(screen, 'height', {value: 900});")
@@ -657,9 +662,8 @@ def zoom(browser):
 
 def main():
     with sync_playwright() as playwright:
-        kind = playwright.firefox if FIREFOX else playwright.chromium
-        PLAYWRIGHT.append(types.SimpleNamespace(chromium=kind))
-        browser = kind.launch()
+        PLAYWRIGHT.append(playwright)
+        browser = launch(playwright)
         for name, part in (("signin", signin), ("hall", hall), ("deck", deck), ("classic", lambda b: table(b, "original")), ("new", lambda b: table(b, "new")), ("keys", by_keys), ("small", small), ("director", director), ("zoom", zoom)):
             if not ONLY or name in ONLY:
                 part(browser)

@@ -4,7 +4,7 @@
     tools/announcement-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -148,7 +148,7 @@ def admin(browser, width, height):
 if __name__ == "__main__":
     hall.OUT = sys.argv[1] if len(sys.argv) > 1 else None
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for size in ((1280, 900), (390, 780)):
             players(browser, *size)
             admin(browser, *size)

@@ -570,7 +570,7 @@ body .ui-slider .ui-slider-handle { border-color: #dddddd; }
 #cardsScope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 0 4px; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
 #cardsScope h2, #myDecks h3, .ui-dialog-content > h3 { margin: 0; font-size: 15px; color: #ffcc66; }
 #cardsNone { position: absolute; top: 12px; left: 10px; right: 10px; margin: 0; color: #ffffff; font: 15px/1.4 Arial, Helvetica, sans-serif; text-align: center; }
-#deckFind { position: absolute; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+#deckFind { position: absolute; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0 6px; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
 #deckFind input, #deckFind select, #deckFind button { box-sizing: border-box; height: 26px; padding: 2px 6px; font: inherit; color: #ffffff; background: #222; border: 1px solid #888; border-radius: 3px; }
 #deckFind input { flex: 0 1 180px; min-width: 90px; }
 #deckFind button { background: #333 linear-gradient(#555, #222); cursor: pointer; }

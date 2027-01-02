@@ -354,6 +354,11 @@ body.foil-none .foilOverlay {
     font-size: 100%;
 }
 
+/* Only whose turn it is says the phase */
+.player:not(.current) > .phase {
+    visibility: hidden;
+}
+
 .cardInfo {
     font-size:0.9em;
 }

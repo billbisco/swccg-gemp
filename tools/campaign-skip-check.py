@@ -11,8 +11,10 @@ game's own files: a gambler or a scene that is added later is checked without a 
 
     python3 tools/campaign-skip-check.py
 """
+# run-checks: not here: it also runs when a scene on the server changes, in campaign-scenes.yml
 import http.server, importlib.util, json, os, sys, threading, time
-from playwright.sync_api import sync_playwright, TimeoutError as Late
+from playwright.sync_api import TimeoutError as Late
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location('host', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'campaign-host-check.py'))
 host = importlib.util.module_from_spec(spec)
@@ -102,7 +104,7 @@ def run():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/gemp-swccg/' % server.server_address[1]
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         context = browser.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='no-preference')
         errors = []
 

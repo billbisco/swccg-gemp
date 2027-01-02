@@ -19,7 +19,7 @@ figcaption { width: 0; min-width: 100%; font-size: 13px; } figcaption ul { margi
 <main id="all"></main><p style="padding:14px"><button id="more" hidden style="min-height:44px;padding:0 20px">Show more</button></p>
 <script>
 const DATA = /*DATA*/, $ = (id) => document.getElementById(id), LIMIT = 240; let shown = LIMIT;
-const key = (x) => [x.page, x.flow, x.state, x.device, x.way].join('|'), faults = {};
+const key = (x) => [x.page, x.flow, x.state, x.device, x.way, x.engine].join('|'), faults = {};
 DATA.faults.forEach((f) => (faults[key(f)] = faults[key(f)] || []).push(f));
 const fill = (id, list, name) => [...new Set(list)].forEach((v) => $(id).add(new Option(name ? name(v) : v, v)));
 fill('page', DATA.pictures.map((p) => p.page)); fill('device', DATA.pictures.map((p) => p.device), (d) => DATA.devices[d] || d); fill('rule', DATA.faults.map((f) => f.rule).sort());
@@ -27,7 +27,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const figure = (p, mine) => {
   const f = el('figure', '', mine.some((x) => !x.known) ? 'bad' : ''), shot = el('a', '', 'shot'), img = el('img'); shot.href = img.src = 'pictures/' + p.file; shot.target = '_blank'; img.loading = 'lazy'; img.alt = p.page + ', ' + p.state + ', ' + p.device; img.style.aspectRatio = p.size.join(' / '); img.width = p.size[0] > p.size[1] ? 520 : 230; shot.append(img);
   mine.filter((x) => x.box && !x.below).forEach((x) => { const [l, t, w, h] = x.box, m = el('span', '', 'mark'); if (t > p.size[1] || t + h < 0) return; m.style.cssText = `left:${Math.max(0, l) / p.size[0] * 100}%;top:${Math.max(0, t) / p.size[1] * 100}%;width:${Math.min(w, p.size[0] - Math.max(0, l)) / p.size[0] * 100}%;height:${Math.min(h, p.size[1] - Math.max(0, t)) / p.size[1] * 100}%`; m.title = x.rule; shot.append(m); });
-  const c = el('figcaption', (DATA.devices[p.device] || p.device) + (p.way === 'sideways' ? ', sideways' : '') + ' ' + p.size.join('x')), list = el('ul');
+  const c = el('figcaption', (DATA.devices[p.device] || p.device) + (p.way === 'sideways' ? ', sideways' : '') + (p.engine ? ', ' + p.engine : '') + ' ' + p.size.join('x')), list = el('ul');
   mine.forEach((x) => { const li = el('li', '', x.known ? 'known' : ''); li.append(el('b', x.rule + ' ', 'rule'), x.element + (x.text ? ' "' + x.text + '"' : '') + ': ' + x.more + (x.known ? ' (known)' : '')); list.append(li); });
   if (mine.length) c.append(list); f.append(shot, c); return f;
 };
@@ -45,7 +45,7 @@ const draw = () => {
 
 
 def page(pictures, fresh, old, devices):
-    keep = ("page", "flow", "state", "device", "way", "rule", "element", "text", "more", "box", "below")
+    keep = ("page", "flow", "state", "device", "way", "engine", "rule", "element", "text", "more", "box", "below")
     short = lambda f, known: {**{k: f[k] for k in keep if f.get(k)}, "known": known}
     data = {"pictures": [{**p, "n": n} for n, p in enumerate(pictures)], "faults": [short(f, False) for f in fresh] + [short(f, True) for f in old], "devices": {d["id"]: d["name"] for d in devices}}
     return PAGE.replace("/*DATA*/", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))

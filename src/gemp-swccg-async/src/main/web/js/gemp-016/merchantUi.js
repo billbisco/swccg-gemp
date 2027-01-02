@@ -415,7 +415,7 @@ var GempSwccgMerchantUI = Class.extend({
         this.cardsGroup.setBounds(0, 0, cardsGroupWidth, cardsGroupHeight);
 
         this.pocketDiv.css({position:"absolute", left:filterWidth - 60, top:35, width:60, height:18});
-        this.hideMerchantDiv.css({position:"absolute", left:filterWidth - 100, top:62, width:100, height:18});
+        this.hideMerchantDiv.css({position:"absolute", left:filterWidth - 130, top:62, width:130, height:18, textAlign:"right", whiteSpace:"nowrap"});
         this.countDiv.css({position:"absolute", left:filterWidth - 175, top:80, width:175, height:20});
     },
 

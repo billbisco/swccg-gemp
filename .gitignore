@@ -74,3 +74,4 @@ database/*
 
 # Python
 __pycache__/
+check-results/

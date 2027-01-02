@@ -6,7 +6,7 @@ of thanks. tools/report-player-check.py has the reports about players and the Ad
 """
 import importlib.util, json, os, sys, urllib.parse
 from xml.sax.saxutils import quoteattr
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -70,7 +70,7 @@ def in_hall(browser, width, height):
     page = hall.open_page(browser, server, "hall.html", width, height)
     text = lambda: page.locator("#feedback").inner_text()
     buttons = page.evaluate("() => [...document.querySelectorAll('#infoButtons > *')].map((e) => e.id).slice(0, 2)")
-    hall.check(f"{width}: one Feedback button in place of the two", buttons == ["feedback-button", "how-to-test-button"], buttons)
+    hall.check(f"{width}: one Feedback button, and the wiki beside it", buttons == ["feedback-button", "wiki-button"], buttons)
     page.locator("#feedback-button").click()
     page.wait_for_timeout(500)
     hall.check(f"{width}: four choices", page.locator(".fb-choices b").all_inner_texts() == ["Something I like", "An idea", "Something is broken", "About a player"], text())
@@ -342,7 +342,7 @@ def game_gone(browser, width, height):
 if __name__ == "__main__":
     hall.OUT = sys.argv[1] if len(sys.argv) > 1 else None
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for size in ((1280, 900), (390, 780)):
             in_hall(browser, *size)
             in_game(browser, *size)

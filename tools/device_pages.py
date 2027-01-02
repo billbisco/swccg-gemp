@@ -428,7 +428,7 @@ def open_page(browser, engine, device, sideways, flow, width=None):
     page = browser.new_page(**more)
     page.held, page.errors, page.shape = [], [], (width or wide, high, insets, tall)
     page.on("pageerror", lambda e: page.errors.append(str(e)[:200]))
-    page.on("console", lambda m: page.errors.append(m.text[:200]) if m.type == "error" and not re.search("Failed to load|Permissions|preload|AudioContext|WebSocket|unload|access control|status of|cookie|NS_BINDING|XML Parsing|syntax error|no element found", m.text) else None)
+    page.on("console", lambda m: page.errors.append(m.text[:200]) if m.type == "error" and not re.search("Failed to load|Permissions|preload|AudioContext|WebSocket|unload|access control|status of|cookie|NS_BINDING|XML Parsing|syntax error|no element found|WebGL context", m.text) else None)
     page.on("dialog", lambda d: d.dismiss())
 
     def answer(route):
