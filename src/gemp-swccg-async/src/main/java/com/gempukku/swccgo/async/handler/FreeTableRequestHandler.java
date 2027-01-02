@@ -149,7 +149,7 @@ public class FreeTableRequestHandler extends SwccgoServerRequestHandler implemen
             if (parts.length == 1 && "open".equals(parts[0])) {
                 FreeTable table = _tables.open(name, "true".equals(getFormParameterSafely(form, "open")));
                 if (table == null) {
-                    json(responseWriter, Map.of("error", "You have a seat at five tables. Get up from one of them first."));
+                    json(responseWriter, Map.of("error", "You have a seat at ten tables. Get up from one of them first."));
                     return;
                 }
                 minigameStarted(request, player, remoteIp, "freetable", table.code());

@@ -99,7 +99,7 @@ public class FreeTablePreview {
         parts.put("cardFacts", new CardFactsRequestHandler(f.context));
         parts.put("guest", new GuestRequestHandler(f.context));
         DeckRequestHandler deckHandler = new DeckRequestHandler(f.context);
-        WebRequestHandler web = new WebRequestHandler(WEB.toString(), null);
+        WebRequestHandler web = new WebRequestHandler(WEB.toAbsolutePath() + "/", null);
         UriRequestHandler all = (uri, request, context, writer, ip) -> {
             if (uri.startsWith("/as/")) { // who this browser is
                 String who = new QueryStringDecoder(uri).path().substring(4);

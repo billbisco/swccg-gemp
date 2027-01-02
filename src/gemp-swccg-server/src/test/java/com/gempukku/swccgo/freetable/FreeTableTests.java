@@ -24,7 +24,7 @@ public class FreeTableTests {
     /** Card 7_105 is called "Card 7_105."; every tenth is a location, every 60th an Objective with two fronts. */
     static final CardKinds KINDS = id -> {
         int number = Integer.parseInt(id.substring(id.indexOf('_') + 1));
-        return new CardKinds.Kind("Card " + id + ".", id.startsWith("2"), number % 10 == 5, number % 60 == 1, number % 60 == 1, String.valueOf(number % 8));
+        return new CardKinds.Kind("Card " + id + ".", id.startsWith("2"), number % 10 == 5, number % 10 == 5, number % 60 == 1, number % 60 == 1, String.valueOf(number % 8));
     };
     private static final String[] PEOPLE = {"Bill", "Lisa", "Mara", "Jyn", "Rey", "Biggs", "Wedge", "Dash"};
     private long _now = 1_000_000;

@@ -45,7 +45,7 @@ public final class FreeTables {
     private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     static final long KEPT_MS = TimeUnit.DAYS.toMillis(30), REST_MS = TimeUnit.MINUTES.toMillis(30);
     /** How many tables one person may have a seat at, and all together in the memory. */
-    static final int EACH = 5, MOST = 300;
+    static final int EACH = 10, MOST = 300;
 
     /** What is known of a table without reading it. */
     private record Known(String host, List<String> people, long last) {
@@ -188,7 +188,7 @@ public final class FreeTables {
         FreeTables played = PLAYED.get(folder.getAbsoluteFile());
         if (played == null && !folder.isDirectory())
             return;
-        FreeTables tables = played != null ? played : new FreeTables(id -> new CardKinds.Kind("", false, false, false, false, ""), System::currentTimeMillis, folder, code -> {
+        FreeTables tables = played != null ? played : new FreeTables(id -> new CardKinds.Kind("", false, false, false, false, false, ""), System::currentTimeMillis, folder, code -> {
         }, code -> {
         });
         tables.rename(oldName, newName);

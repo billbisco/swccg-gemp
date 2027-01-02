@@ -310,10 +310,10 @@ public final class FreeTable {
         return way > 180 ? way - 360 : way;
     }
 
-    /** Whether this lies sideways when it is read: a location with its front up. */
+    /** Whether this is read sideways now: a site with its front up. */
     private boolean wide(FreeThing thing) {
         Card top = thing.top();
-        return thing.isCard() && top.up() && _kinds.of(top.blueprint()).location();
+        return thing.isCard() && top.up() && _kinds.of(top.blueprint()).wide();
     }
 
     private boolean free(double x, double z, double wide, double deep) {
@@ -330,7 +330,7 @@ public final class FreeTable {
         if (_kinds.of(card.blueprint()).location())
             for (int i = 0; i < 40; i++) {
                 double x = middle(seat.number) + 1.55 * (i % 2 == 1 ? (i + 1) / 2 : -i / 2);
-                if (x > _x0 + 1 && x < _x1 - 1 && free(x, 0, 1.4, .95))
+                if (x > _x0 + 1 && x < _x1 - 1 && free(x, 0, 1.4, 1))
                     return new double[]{round(x), 0};
             }
         else {
@@ -1815,8 +1815,10 @@ public final class FreeTable {
         if (card.other())
             json.put("other", 1);
         CardKinds.Kind kind = _kinds.of(card.blueprint());
-        if (kind.location())
+        if (kind.wide())
             json.put("wide", 1);
+        if (kind.location())
+            json.put("place", 1);
         if (kind.dark())
             json.put("dark", 1);
         return json;

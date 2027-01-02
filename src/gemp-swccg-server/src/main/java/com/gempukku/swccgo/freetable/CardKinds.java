@@ -12,11 +12,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public interface CardKinds {
     /**
      * @param dark     which back it has
-     * @param location it is read sideways
+     * @param wide     it is read sideways, as sites are
      * @param twoSided it has a second front instead of a back
      * @param destiny  as it is said: "5", or "2 or 5"
      */
-    record Kind(String title, boolean dark, boolean location, boolean objective, boolean twoSided, String destiny) {
+    record Kind(String title, boolean dark, boolean wide, boolean location, boolean objective, boolean twoSided, String destiny) {
     }
 
     /** Never null: a card that is not known any more is still a card. */
@@ -30,12 +30,12 @@ public interface CardKinds {
     private static Kind read(SwccgCardBlueprintLibrary library, String id) {
         SwccgCardBlueprint card = library.getSwccgoCardBlueprint(id);
         if (card == null)
-            return new Kind("a card", false, false, false, false, "0");
+            return new Kind("a card", false, false, false, false, false, "0");
         CardCategory category = card.getCardCategory();
         String destiny = number(card.getDestiny());
         if (card.getAlternateDestiny() != null && !card.getAlternateDestiny().equals(card.getDestiny()))
             destiny += " or " + number(card.getAlternateDestiny());
-        return new Kind(card.getTitle() == null ? "a card" : card.getTitle(), card.getSide() == Side.DARK, category == CardCategory.LOCATION,
+        return new Kind(card.getTitle() == null ? "a card" : card.getTitle(), card.getSide() == Side.DARK, card.isHorizontal(), category == CardCategory.LOCATION,
                 category == CardCategory.OBJECTIVE, library.getSwccgoCardBlueprintBack(id) != null, destiny);
     }
 
