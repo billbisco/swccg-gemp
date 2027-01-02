@@ -113,6 +113,8 @@ public final class RaceTable implements CrowdTable {
     private final List<CrowdRecords.Played> _left = new ArrayList<>();
     /** What each seat is called in the race; the same map the race writes its texts with. */
     private final Map<Integer, String> _names = new HashMap<>();
+    /** The paint that somebody bought for their Podracer (#2003): name to item. Only for the eye, and only those who have one. */
+    private final Map<String, String> _paints = new LinkedHashMap<>();
     private String _host;
     /** The race total to beat, and that of the next race. */
     private int _target, _nextTarget;
@@ -219,6 +221,7 @@ public final class RaceTable implements CrowdTable {
                 leave(who, now);
             }
             case "racer" -> done = racer(who, words[1], now);
+            case "paint" -> done = paint(who, words.length > 2 ? words[1] : "", now);
             case "long" -> done = length(who, Boolean.parseBoolean(words[1]), now);
             case "come" -> done = house(who, true, now);
             case "go" -> done = house(who, false, now);
@@ -415,6 +418,23 @@ public final class RaceTable implements CrowdTable {
         changed();
         kept(name, "racer " + racer.getId(), now);
         return true;
+    }
+
+    /** The paint that this person's Podracers have from now on; "" is none. False when that is nothing new. */
+    public synchronized boolean paint(String name, String paint, long now) {
+        if (!isHere(name) || paint.equals(paintOf(name)))
+            return false;
+        if (paint.isEmpty())
+            _paints.remove(name);
+        else
+            _paints.put(name, paint);
+        changed();
+        kept(name, paint.isEmpty() ? "paint" : "paint " + paint, now);
+        return true;
+    }
+
+    synchronized String paintOf(String name) {
+        return _paints.getOrDefault(name, "");
     }
 
     /** The host chooses between Boonta Eve Podrace and the long race, for this race on the grid, else for the next one. */
@@ -761,6 +781,8 @@ public final class RaceTable implements CrowdTable {
         s.putAll(sheet.pictures());
         if (seat.house && !isPilot(seat))
             s.remove("pilot"); // that is somebody else's face
+        if (!seat.house && _paints.containsKey(seat.name))
+            s.put("paint", _paints.get(seat.name));
         s.put("podracer", Map.of("cardId", seat.number, "blueprintId", sheet.getPodracer(), "title", RaceCards.title(sheet.getPodracer())));
         if (racer != null) {
             s.put("total", racer.total());

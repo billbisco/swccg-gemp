@@ -99,8 +99,8 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.ok(!root.innerHTML.includes("data-buy='light-hoth'") && root.innerHTML.includes('190 credits missing'));
     assert.ok(root.innerHTML.includes("data-buy='title-moff'") && !root.innerHTML.includes("data-buy='title-a-new-hope'"));
     assert.ok(root.innerHTML.includes('To be earned') && root.innerHTML.includes('You win.') && !root.innerHTML.includes('undefined') && !root.innerHTML.includes('NaN'));
-    // The usual backs, the bare table and no title are there, and worn at first
-    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 4);
+    // The usual backs, the bare table and the unpainted Podracer and no title are there, and worn at first
+    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 5);
     // Buying asks once, pays once, then wears it
     const press = (name, value) => ({target: {closest: (what) => what === 'button' ? {disabled: false, hasAttribute: (a) => a === name, getAttribute: () => value} : null}});
     root.listeners.click(press('data-buy', 'title-moff'));
@@ -132,5 +132,19 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     other.open();
     asked[4].bad({status: 500});
     assert.ok(root.innerHTML.includes('Try again'));
+}
+
+// ---- the paints for Podracers
+{
+    const kept = {}, run = load(['podraceScene.js'], {window: {}, localStorage: {getItem: (k) => kept[k] || null, setItem: (k, v) => { kept[k] = v; }}, screen: {width: 1366, height: 768}});
+    const sold = JSON.parse(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/resources/looks.json', 'utf8')).filter((i) => i.kind === 'pod').map((i) => i.id);
+    assert.deepStrictEqual(Array.from(run('Object.keys(PodraceScene.PAINTS)')).sort(), sold.sort(), 'what is sold can be painted');
+    // One switch for the card tables and the races; whatever else the table keeps there stays
+    const others = run('PodraceScene.othersLooks');
+    assert.strictEqual(others(), true);
+    kept.gempTableDisplay = JSON.stringify({kitchen: true, looks: false});
+    assert.strictEqual(others(), false);
+    assert.strictEqual(others(true), true);
+    assert.deepStrictEqual(JSON.parse(kept.gempTableDisplay), {kitchen: true, looks: true, 'phone.looks': true});
 }
 console.log('looks passed');

@@ -14,6 +14,90 @@ var PodraceScene = (function () {
         sebulba: { x: 0.6, y: 0, long: 0.44, thick: 0.26, from: [0.46, 0], paint: "#b0a99c", band: "#c56c25", metal: "#6c645c" },
         teemto: { x: 0.62, y: -0.05, long: 0.95, thick: 0.25, from: [0.3, 0.05], paint: "#a3a59f", band: "#ad5130", metal: "#66706a" }
     };
+    // The paints that players buy (#2003, looks.json): the main color, and a second one where "marks" draws, in shares of the
+    // picture. The pilot keeps their own colors (PILOT: middle and radius), and so do the plate, the pennant and the number.
+    var PILOT = { anakin: [0.36, 0.17, 0.17, 0.25], sebulba: [0.315, 0.13, 0.05, 0.24], teemto: [0.302, 0.515, 0.19, 0.225] };
+    // Some were painted darker than others: this makes them equally bright before the new paint comes on
+    var DULL = { ben: 0.42, dud: 0.42, sebulba: 0.22, anakin: 0, teemto: 0.06 };
+    var PAINTS = {
+        "pod-boonta-flames": { main: "#4a4650", mark: "#ff9a1f", marks: function (g) {
+            // the nose burns, and its tongues lick backwards
+            g.moveTo(1.1, -0.1);
+            g.lineTo(0.8, -0.1);
+            [0.34, 0.6, 0.2, 0.52, 0.3, 0.66].forEach(function (tip, i) {
+                var y = i * 0.2;
+                g.bezierCurveTo(0.7, y - 0.07, tip + 0.2, y - 0.05, tip, y + 0.03);
+                g.bezierCurveTo(tip + 0.2, y + 0.08, 0.66, y + 0.07, 0.72, y + 0.12);
+            });
+            g.lineTo(1.1, 1.2);
+        } },
+        "pod-red-five": { main: "#eceae4", mark: "#d8362a", marks: function (g) {
+            g.rect(0, 0.3, 1, 0.13);
+            g.rect(0, 0.48, 1, 0.045);
+            [0.12, 0.5, 0.86].forEach(function (x) { g.rect(x, 0, 0.05, 1); });
+        } },
+        "pod-royal-yellow": { main: "#ffc81e", mark: "#dfe6ee", marks: function (g) {
+            g.moveTo(0, 0.62); g.lineTo(1, 0.4); g.lineTo(1, 1); g.lineTo(0, 1);
+        } },
+        "pod-hutt-slime": { main: "#9db53a", mark: "#7a5a2c", marks: function (g) {
+            for (var i = 0; i < 26; i++) {
+                var x = (i * 0.7549 + 0.05) % 1, y = (i * 0.5698 + 0.11) % 1, r = 0.018 + ((i * 0.27) % 1) * 0.034;
+                g.moveTo(x + r, y);
+                g.ellipse(x, y, r, r * 1.5, i, 0, TAU);
+            }
+        } },
+        "pod-hyperspace": { main: "#2f52c8", mark: "#d3ecff", marks: function (g) {
+            for (var i = 0; i < 24; i++) g.rect((i * 0.618) % 1 - 0.1, (i * 0.0417 + 0.02) % 1, 0.12 + ((i * 0.37) % 1) * 0.3, 0.014);
+        } }
+    };
+
+    /** The picture of a Podracer in a paint; the picture itself without one. Its light, dirt and lines stay. */
+    function painted(img, id, paint) {
+        var P = PAINTS[paint], w = img.naturalWidth, h = img.naturalHeight; // not as large as the page shows it
+        if (!P) return img;
+        function coat(colour) {
+            var c = canvas(w, h), g = c.getContext("2d"), dull = Math.round((DULL[id] || 0) * 255);
+            g.drawImage(img, 0, 0);
+            [["saturation", "#808080"], ["color-dodge", "rgb(" + dull + "," + dull + "," + dull + ")"], ["multiply", colour]].forEach(function (layer) {
+                g.globalCompositeOperation = layer[0];
+                g.fillStyle = layer[1];
+                g.fillRect(0, 0, w, h);
+            });
+            return c;
+        }
+        var all = coat(P.main), g = all.getContext("2d"), marks = coat(P.mark), m = marks.getContext("2d");
+        m.globalCompositeOperation = "destination-in";
+        m.save();
+        m.scale(w, h);
+        m.beginPath();
+        P.marks(m);
+        m.restore();
+        m.fillStyle = "#000";
+        m.fill();
+        g.globalCompositeOperation = "source-over";
+        g.drawImage(marks, 0, 0);
+        g.globalAlpha = 0.16; // dust and the old paint show through
+        g.drawImage(img, 0, 0);
+        g.globalAlpha = 1;
+        var at = PILOT[id];
+        if (at) {
+            var own = canvas(w, h), o = own.getContext("2d");
+            o.drawImage(img, 0, 0);
+            o.globalCompositeOperation = "destination-in";
+            o.translate(at[0] * w, at[1] * h);
+            o.scale(at[2] * w, at[3] * h);
+            var soft = o.createRadialGradient(0, 0, 0.86, 0, 0, 1);
+            soft.addColorStop(0, "#000");
+            soft.addColorStop(1, "rgba(0,0,0,0)");
+            o.fillStyle = soft;
+            o.fillRect(-20, -20, 40, 40);
+            g.drawImage(own, 0, 0);
+        }
+        g.globalCompositeOperation = "destination-in"; // what was see-through stays so
+        g.drawImage(img, 0, 0);
+        return all;
+    }
+
     function shade(hex, by) {
         return "rgb(" + [1, 3, 5].map(function (i) { return Math.min(255, Math.round(parseInt(hex.substr(i, 2), 16) * by)); }).join(",") + ")";
     }
@@ -141,16 +225,29 @@ var PodraceScene = (function () {
     };
 
     P.setRacers = function (racers) {
-        this.pods = racers.map(function (r, i) {
+        this.pods = racers.map((r, i) => {
             var pod = { id: r.racerId, lane: i, x: 0, lurch: 0, tilt: 0, bob: Math.random() * 6, damaged: false, hot: 0, burn: 0, size: r.sprite ? SIZE[r.racerId] || 1 : 0.72,
                 colour: r.colour, ink: r.ink, number: r.number, framed: !r.sprite, img: new Image() };
-            pod.img.onload = function () { pod.ready = true; };
+            pod.paint = r.paint;
+            pod.img.onload = () => {
+                pod.bare = pod.img;
+                pod.ready = true;
+                this.repaint(i, pod.paint);
+            };
             pod.img.onerror = function () {
                 if (!pod.framed && r.pod) { pod.framed = true; pod.size = 0.72; pod.img.src = r.pod; }
             };
             pod.img.src = r.sprite || r.pod;
             return pod;
         });
+    };
+
+    /** The paint of a Podracer; none is its usual look. */
+    P.repaint = function (i, paint) {
+        var pod = this.pods[i];
+        if (!pod) return;
+        pod.paint = pod.framed ? null : paint;
+        if (pod.ready) pod.img = painted(pod.bare, pod.id, pod.paint);
     };
 
     /** How far the first racer is ahead of the second, in race total. */
@@ -492,7 +589,7 @@ var PodraceScene = (function () {
 
     // The art shows only the cockpit of these Podracers: their engines run ahead on cables, joined by the energy binder
     P.drawEngines = function (g, pod, e) {
-        var w = pod.w, h = pod.hh, long = w * e.long, thick = long * e.thick, that = this, t = this.t, shape = this.engine(pod.id, e);
+        var w = pod.w, h = pod.hh, long = w * e.long, thick = long * e.thick, that = this, t = this.t, shape = this.engine(pod.id, e, pod.paint);
         var ends = [[-1, 0.02], [1, -0.02]].map(function (side, k) {
             var sway = that.reduced ? 0 : Math.sin(t * 3 + k * 2) * h * 0.02;
             return { x: w * e.x + long * 0.5 + side[1] * long * 4, y: h * e.y + side[0] * thick * 0.78 + sway };
@@ -536,9 +633,11 @@ var PodraceScene = (function () {
     };
 
     // One engine from the side, painted once: a banded barrel, ribs, the dark exhaust and a cone in the intake
-    P.engine = function (id, e) {
+    P.engine = function (id, e, paint) {
         this.shapes = this.shapes || {};
-        if (this.shapes[id]) return this.shapes[id];
+        var key = id + (paint || ""), coat = PAINTS[paint];
+        if (this.shapes[key]) return this.shapes[key];
+        if (coat) e = { thick: e.thick, paint: coat.main, band: coat.mark, metal: e.metal };
         var W = 420, H = Math.round(W * e.thick), PAD = 24, c = canvas(W, H), g = c.getContext("2d"), m = H / 2, i;
         function barrel(x0, x1, r0, r1, colour) {
             var s = g.createLinearGradient(0, m - Math.max(r0, r1), 0, m + Math.max(r0, r1));
@@ -590,7 +689,7 @@ var PodraceScene = (function () {
         }
         done.sx = (W + PAD * 2) / W;
         done.sy = (H + PAD) / H;
-        return this.shapes[id] = done;
+        return this.shapes[key] = done;
     };
 
     P.drawBits = function (g, lane) {
@@ -676,6 +775,42 @@ var PodraceScene = (function () {
             g.lineTo(px + t, py - tall);
             g.fill();
         }
+    };
+
+    /** A Podracer with its engines in a paint, as one picture, for the Merchant and the podium. ready(canvas) */
+    PodraceScene.portrait = function (id, paint, ready) {
+        var img = new Image();
+        img.onload = function () {
+            var e = ENGINES[id], w = 300, h = w * img.height / img.width, wide = e ? w * (0.5 + e.x + e.long + 0.06) : w, c = canvas(wide, h), g = c.getContext("2d");
+            g.drawImage(painted(img, id, paint), 0, 0, w, h);
+            if (e) {
+                g.translate(w / 2, h / 2);
+                var still = Object.create(P);
+                still.reduced = true;
+                still.t = still.speed = 0;
+                still.makePuffs();
+                still.drawEngines(g, { id: id, w: w, hh: h, hot: 0, paint: paint }, e);
+            }
+            ready(c);
+        };
+        img.src = "images/podrace/sprite-" + id + ".webp";
+    };
+    PodraceScene.PAINTS = PAINTS;
+    /** The same paint for a picture of the page. */
+    PodraceScene.coat = function (img, id, paint) {
+        if (PAINTS[paint])
+            img.addEventListener("load", function () { img.src = painted(img, id, paint).toDataURL(); }, { once: true });
+    };
+
+    /** Whether the looks that others bought are shown: one switch for the card tables (displaySettings.js) and the races. */
+    PodraceScene.othersLooks = function (set) {
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("gempTableDisplay")) || {}; } catch (e) { /* nothing saved */ }
+        if (set !== undefined) {
+            saved.looks = saved["phone.looks"] = set;
+            try { localStorage.setItem("gempTableDisplay", JSON.stringify(saved)); } catch (e) { /* storage is blocked: for this page only */ }
+        }
+        return saved[Math.min(screen.width, screen.height) <= 600 && "phone.looks" in saved ? "phone.looks" : "looks"] !== false;
     };
 
     return PodraceScene;

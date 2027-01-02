@@ -57,8 +57,8 @@ public class FreeTableRequestTests {
     public void whatPlayersWearIsSeenByAllAndKept() throws Exception {
         //test: card backs and table mats (#2003), as they are when the page is opened; who wears nothing has nothing in the answer
         Looks looks = mock(Looks.class);
-        when(looks.atTable("Lisa", Side.LIGHT)).thenReturn(new SeatLook("Moff", "light-hoth", "mat-endor"));
-        when(looks.atTable("Lisa", Side.DARK)).thenReturn(new SeatLook("Moff", "", "mat-endor"));
+        when(looks.atTable("Lisa", Side.LIGHT)).thenReturn(new SeatLook("Moff", "light-hoth", "mat-endor", ""));
+        when(looks.atTable("Lisa", Side.DARK)).thenReturn(new SeatLook("Moff", "", "mat-endor", ""));
         f.context.put(Looks.class, looks);
         _handler = new FreeTableRequestHandler(f.context, POLLING);
         String bill = f.member("Bill"), lisa = f.member("Lisa"), code = post("/open", "open=false", bill).getString("code");

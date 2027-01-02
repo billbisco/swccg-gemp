@@ -182,7 +182,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 #chatBox .chatMessages a { color: var(--sun); }
 #chatBox .chatTalk { flex: none; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: #20110a; box-shadow: inset 0 0 0 1px #7d5a3c; color: var(--bone); font-size: 16px; }
 .pr-menu { left: 76px; bottom: var(--gap); width: 300px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-.pr-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
+.pr-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; } .pr-looks { width: 22px; height: 22px; margin: 0; accent-color: #ffc83d; }
 .pr-volume { width: 130px; height: 44px; accent-color: var(--sun); }
 .pr-pace { display: flex; }
 #podrace .pr-pace button { min-height: 44px; padding: 0 14px; border: 0; background: #20110a; font-weight: 600; }

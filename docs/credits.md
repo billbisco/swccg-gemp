@@ -28,7 +28,7 @@ the server: the payment and the pages follow (they ask `GET /credits`). A missin
 | Joining an event's queue | `scheduled_tournament.cost`, 0 unless given; events that players make are free | `AbstractTournamentQueue` |
 | A foil | `foil` 500 and four copies of the card | `MerchantService.tradeForFoil` |
 | A foil without any copies | `foilStraight` 2,000; every card on the Merchant's list | `MerchantService.buyFoil` |
-| Titles, card backs, table mats | `price` in `looks.json`: 250, 500 and 1,000 | `Looks.buy`; see "Looks" |
+| Titles, card backs, table mats, paints for Podracers | `price` in `looks.json`: 250, 500, 1,000 and 500 | `Looks.buy`; see "Looks" |
 | Cards, packs, boxes | The Merchant's prices | `SimpleMerchant`, `ProductPrice` |
 | Bets lost | The bet | as for bets won |
 
@@ -62,16 +62,16 @@ visitors, so they can be played again with the account.
 
 ## Looks
 
-Titles, card backs and table mats (#2003), at the Merchant under "Looks". They are for the eye: nothing in a game depends on them, and
+Titles, card backs, table mats and paints for Podracers (#2003), at the Merchant under "Looks". They are for the eye: nothing in a game depends on them, and
 nothing that is earned is ever sold.
 
 **The items** are `src/gemp-swccg-server/src/main/resources/looks.json`, in the shop's order. A mistake in it stops the server at
 its start. Each has
 
-- `id`: never change one, accounts own it by this name. A card back's starts with its side: `light-hoth`; a mat's with `mat-`.
-- `kind`: `back-light`, `back-dark`, `mat` or `title`; `name`; `line`, one short line for the shop.
+- `id`: never change one, accounts own it by this name. A card back's starts with its side: `light-hoth`; a mat's with `mat-`, a paint's with `pod-`.
+- `kind`: `back-light`, `back-dark`, `mat`, `pod` or `title`; `name`; `line`, one short line for the shop.
 - `price`, or instead `earned`: the achievement that gives it. Who has the achievement has the item; nothing is stored for it.
-- `picture`, for a back: always `images/backs/<side>cardback-<rest of the id>.webp`; for a mat `images/mats/<rest of the id>.webp`. The game page makes the address from
+- `picture`, for a back: always `images/backs/<side>cardback-<rest of the id>.webp`; for a mat `images/mats/<rest of the id>.webp`. Titles and paints have none. The game page makes the address from
   the id, and finds the side in it.
 
 A title has at most 20 letters, and no comma. Take none that looks like staff ("Administrator", "Judge") and none that insults.
@@ -82,6 +82,10 @@ Dark; Light ones have a bright rim, Dark ones a dark one. Stay under 30 KB.
 
 A new table mat: the same in `tools/paint-table-mats.py`. It is a place from above, 7 to 3, and every mat ends with the same low
 brightness, because white words and bright cards lie on it. Any part of it may be cut off: keep what matters near the middle. Stay under 60 KB.
+
+A new paint: an entry in `PAINTS` in `podraceScene.js` with the same id: a main color, a second one, and where that goes. It is put on every
+Podracer in the browser, with the canvas's blending: the picture loses its own color and takes the new one, so light, dirt and lines
+stay. Pilots, plates, pennants and numbers keep their colors. The shop makes its pictures the same way.
 
 **Who owns and wears what** is in `player_look` and `player_look_choice` (`src/db-scripts/update_add_player_looks.sql`; the server
 makes them on first use). An account has an item once, and the item, the payment and the line in the credit history are saved in
@@ -101,13 +105,17 @@ narrow (five or more opponents on the Art table, three or more on a phone) the t
 the numbers stay what one sees first. The Classic table has none: it has backgrounds of its own, and no side that is only one player's.
 At the free table mats and backs show too. The server asks for them when a player opens the page (`FreeTable.wears`).
 
+**In a Podrace** the paint is on whichever Podracer its owner races, for everybody in the race, who watches, and in the replay: `paint` in the
+racer's part of the answer. The race for two takes it from `SeatLook`, like a table; at the race for up to eight `RaceTable.paint` notes it as a step
+when its owner opens the page, and it goes along into the next race. The menu of both pages has the same switch as the tables.
+
 "Show other players' looks" (Settings, or Display on the Art and 3D tables) is kept by the browser and on at first.
 Off, a player sees only their own.
 
 `GET /looks` is the shop for the signed-in player; `POST /looks/buy` (`item`, `price` as shown) and `POST /looks/wear` (`kind`, `item`)
 answer with it too.
 
-Titles are not shown in the Game Hall or the chat, nor at the minigames' tables.
+Titles are not shown in the Game Hall or the chat, nor at the minigames' tables. Racers of the house race unpainted.
 
 ## Open
 

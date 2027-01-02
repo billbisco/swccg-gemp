@@ -169,6 +169,7 @@ public class RaceTableTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void newcomersWatchAndAreInTheNextRace() {
         RaceTable table = table(2, 7);
         assertEquals(8, table.size());
@@ -184,6 +185,11 @@ public class RaceTableTests {
         assertFalse(table.sit("P9", _now), "eight is the most");
         for (int i = 4; i <= 8; i++)
             table.leave("P" + i, _now);
+        // the paint somebody bought (#2003) is on their Podracer, also while they wait, and on nobody else's
+        assertTrue(table.paint("P3", "pod-red-five", _now) && table.paint("P2", "pod-hyperspace", _now));
+        assertFalse(table.paint("P3", "pod-red-five", _now) || table.paint("P9", "pod-red-five", _now));
+        List<Map<String, Object>> shown = (List<Map<String, Object>>) table.view("P1", 0, _now).get("seats");
+        assertEquals(List.of("pod-hyperspace"), shown.stream().map(seat -> seat.get("paint")).filter(java.util.Objects::nonNull).toList());
         race(table, 3, new Random(4));
         //test2: after the race one may take another Podracer; the podium still shows the old one
         assertTrue(table.racer("P2", "anakin", _now));
@@ -204,6 +210,8 @@ public class RaceTableTests {
         assertEquals("anakin", racers.get("P2"));
         assertEquals("ben", racers.get("P3"));
         assertEquals(List.of(table), _closed);
+        for (Map<String, Object> seat : (List<Map<String, Object>>) next.view("P1", 0, _now).get("seats"))
+            assertEquals("P2".equals(seat.get("name")) ? "pod-hyperspace" : "P3".equals(seat.get("name")) ? "pod-red-five" : null, seat.get("paint"));
         //test3: when the host sleeps, somebody else starts it
         race(next, 3, new Random(5));
         _now += RaceTable.HOST_FIRST_MS + 1;

@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Titles, card backs and table mats (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
+ * Titles, card backs, table mats and paints for Podracers (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
  * change nothing in a game. An item that an achievement gives is not in the table of bought items: whoever has the
  * achievement has it.
  */
@@ -71,6 +71,7 @@ public class Looks {
             case BACK_LIGHT -> "Light card back: ";
             case BACK_DARK -> "Dark card back: ";
             case MAT -> "Table mat: ";
+            case POD -> "Podracer paint: ";
         } + item.name();
     }
 
@@ -116,10 +117,10 @@ public class Looks {
             Map<String, String> worn = player == null ? Map.of() : _dao.worn(player.getId());
             if (worn.isEmpty())
                 return null;
-            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT);
+            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT), pod = now(player, worn, LookCatalog.Kind.POD);
             LookCatalog.Item back = side == null ? null : now(player, worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
-            return title == null && back == null && mat == null ? null
-                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id());
+            return title == null && back == null && mat == null && pod == null ? null
+                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id(), pod == null ? "" : pod.id());
         } catch (RuntimeException exp) {
             LOG.error("The looks of " + playerName + " can't be read", exp);
             return null;

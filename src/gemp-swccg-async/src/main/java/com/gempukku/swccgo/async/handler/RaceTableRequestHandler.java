@@ -7,7 +7,9 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.chat.ChatServer;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.state.SeatLook;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
+import com.gempukku.swccgo.looks.Looks;
 import com.gempukku.swccgo.podrace.PodraceRacers;
 import com.gempukku.swccgo.podrace.eight.RaceRecords;
 import com.gempukku.swccgo.podrace.eight.RaceTable;
@@ -43,6 +45,7 @@ public class RaceTableRequestHandler extends SwccgoServerRequestHandler implemen
     private final ChatServer _chatServer;
     private final RaceTables _tables;
     private final RaceRecords _records;
+    private final Looks _looks;
     /** Makes the replays of races that are over, so that nobody waits for it. */
     private final ExecutorService _later = Executors.newSingleThreadExecutor(work -> {
         Thread thread = new Thread(work, "podrace-replays");
@@ -53,6 +56,7 @@ public class RaceTableRequestHandler extends SwccgoServerRequestHandler implemen
     public RaceTableRequestHandler(Map<Type, Object> context) {
         super(context);
         _chatServer = extractObject(context, ChatServer.class);
+        _looks = (Looks) context.get(Looks.class);
         GameRecorder recorder = (GameRecorder) context.get(GameRecorder.class);
         _records = recorder == null ? null : recorder.podraces();
         _tables = new RaceTables(System::currentTimeMillis, this::closed, _records);
@@ -111,8 +115,12 @@ public class RaceTableRequestHandler extends SwccgoServerRequestHandler implemen
                 Map<String, Object> row = row(table);
                 row.put("viewer", viewer.getName());
                 json(responseWriter, row);
-            } else
-                json(responseWriter, view(table, viewer.getName(), getQueryParameterSafely(query, "race"), getQueryParameterSafely(query, "since")));
+            } else {
+                String race = getQueryParameterSafely(query, "race");
+                if (!String.valueOf(table.race()).equals(race)) // the page is opened
+                    paint(table, viewer.getName());
+                json(responseWriter, view(table, viewer.getName(), race, getQueryParameterSafely(query, "since")));
+            }
             return;
         }
         HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
@@ -171,6 +179,12 @@ public class RaceTableRequestHandler extends SwccgoServerRequestHandler implemen
         } finally {
             form.destroy();
         }
+    }
+
+    /** The paint that they bought goes on their Podracer (#2003). */
+    private void paint(RaceTable table, String name) {
+        SeatLook look = _looks == null ? null : _looks.atTable(name, null);
+        table.paint(name, look == null ? "" : look.pod(), System.currentTimeMillis());
     }
 
     /** Only what the page does not have: all of another race than the one it shows. */

@@ -76,6 +76,9 @@ public class RaceRecordsTests {
         RaceTable before = tables.open("P1", "anakin", false, false, 7);
         before.sit("P2", _now);
         before.racer("P2", "ben", _now);
+        before.paint("P2", "pod-hutt-slime", _now);
+        before.paint("P1", "pod-red-five", _now);
+        before.paint("P1", "", _now);
         before.start("P1", _now);
         race(before, 2, 3, new Random(1));
         String hash = before.hash();
@@ -84,6 +87,8 @@ public class RaceRecordsTests {
         RaceTable after = tables.all().get(0);
         assertEquals(hash, after.hash());
         assertEquals(2, after.people());
+        assertEquals("pod-hutt-slime", after.paintOf("P2"));
+        assertEquals("", after.paintOf("P1"));
         assertEquals(before.leg(), after.leg());
         assertNotNull(tables.find(before.code()));
         race(after, 2, 99, new Random(2));

@@ -289,7 +289,7 @@ var PodraceEight = (function () {
         this.root.classList.toggle("pr-watching", !this.racing);
         this.root.dataset.racers = v.racers.length;
         document.title = "Podrace for " + v.racers.length + " - Star Wars CCG";
-        this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base, ink: that.paint(r).ink, number: r.seat + 1 }; }));
+        this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base, ink: that.paint(r).ink, number: r.seat + 1, paint: that.coat(r) }; }));
         this.reach(true);
         this.q(".pr-help-goal").textContent = "The first race total over " + v.target + " that is also the highest wins.";
         this.buildPlate(v.racers[0], 0);
@@ -943,6 +943,7 @@ var PodraceEight = (function () {
             var r = order[k];
             if (!r) return;
             var step = podium.appendChild(el("div", "pe-step pe-step-" + (k + 1))), img = step.appendChild(el("img")), block = el("div", "pe-block");
+            if (r.sprite) PodraceScene.coat(img, r.racerId, that.coat(r));
             img.src = r.sprite || r.pod;
             img.alt = "";
             ["base", "edge", "mark", "ink"].forEach(function (c) { step.style.setProperty("--" + c, that.paint(r)[c]); });

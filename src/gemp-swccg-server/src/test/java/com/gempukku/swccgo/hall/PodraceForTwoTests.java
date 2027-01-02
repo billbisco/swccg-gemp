@@ -79,6 +79,16 @@ public class PodraceForTwoTests {
     }
 
     @Test
+    public void everybodySeesWhatThePodracersAreWearing() throws Exception {
+        //test: a paint (#2003), for both and for who watches; the other one has none
+        SwccgGameMediator game = race("anakin", "sebulba", false);
+        game.getGameState().setLooks(Map.of("Guest", new com.gempukku.swccgo.game.state.SeatLook("Moff", "", "", "pod-boonta-flames")));
+        for (String viewer : new String[]{"Host", "Guest", "Nosy"})
+            for (Map<String, Object> racer : racers(game, viewer))
+                assertEquals("Guest".equals(racer.get("seat")) ? "pod-boonta-flames" : null, racer.get("paint"));
+    }
+
+    @Test
     public void whoeverLeavesGivesTheRaceToTheOther() throws Exception {
         SwccgGameMediator game = race("anakin", "sebulba", false);
         game.getSwccgGame().playerLost("Guest", GameEndReason.LOSS__CONCEDED);

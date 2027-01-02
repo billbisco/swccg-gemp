@@ -1,5 +1,5 @@
 /**
- * "Looks" at the Merchant (#2003, docs/credits.md): titles, card backs and table mats, for the eye only. On the left is how others see
+ * "Looks" at the Merchant (#2003, docs/credits.md): titles, card backs, table mats and paints for Podracers, for the eye only. On the left is how others see
  * the player; pointing at an item or tapping its picture tries it on there. The server says what there is, what it costs and what the
  * player has and wears (GET /looks); every answer is drawn anew, so the page never counts credits itself.
  */
@@ -9,10 +9,12 @@ class LooksUi {
         {kind: "back-light", name: "Light card backs", none: "Usual back", noneLine: "The one on the real cards."},
         {kind: "back-dark", name: "Dark card backs", none: "Usual back", noneLine: "The one on the real cards."},
         {kind: "mat", name: "Table mats", none: "Bare table", noneLine: "Nothing to spill on.", note: "Your side of the 3D table and of the free table. On the Art table it lies quietly behind your numbers, and the Classic table has none."},
+        {kind: "pod", name: "Podracer paint", none: "As built", noneLine: "Dents included.", note: "For whichever Podracer you race. Everybody in the race sees it. It does not make you faster."},
         {kind: "title", name: "Titles", none: "No title", noneLine: "Just your name."}
     ];
 
-    static WORDS = {title: "title", mat: "table mat", "back-light": "card back", "back-dark": "card back"};
+    static BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    static WORDS = {title: "title", mat: "table mat", pod: "paint", "back-light": "card back", "back-dark": "card back"};
 
     /** changed(credits) is called when something was bought. */
     constructor(root, changed) {
@@ -22,6 +24,7 @@ class LooksUi {
         this.trying = null; // the item that is tried on now
         this.busy = false;
         this.note = "";
+        this.paints = new Map(); // what the paints look like, made here from the race's own pictures
         root.addEventListener("click", (e) => this.clicked(e));
         root.addEventListener("mouseover", (e) => { if (!LooksUi.touch()) this.tryOn(LooksUi.itemAt(e.target)); });
         root.addEventListener("focusin", (e) => this.tryOn(LooksUi.itemAt(e.target)));
@@ -32,6 +35,27 @@ class LooksUi {
     static itemAt(node) {
         const tile = node.closest("[data-item], [data-none]");
         return tile ? {id: tile.getAttribute("data-item") || null, kind: tile.getAttribute("data-kind")} : null;
+    }
+
+    /** An item's picture; a paint is shown on two Podracers once those are painted. */
+    picture(kind, id, picture) {
+        return kind === "pod" ? "<img alt='' class='lk-pod' data-paint='" + LooksUi.esc(id) + "' src='" + (this.paints.get(id) || LooksUi.BLANK) + "'>" : picture ? "<img alt='' loading='lazy' class='lk-" + kind + "' src='" + LooksUi.esc(picture) + "'>" : "";
+    }
+
+    paintPods() {
+        if (typeof PodraceScene === "undefined" || this.paints.size) return;
+        [""].concat(this.shop.items.filter((i) => i.kind === "pod").map((i) => i.id)).forEach((id) => {
+            this.paints.set(id, LooksUi.BLANK);
+            PodraceScene.portrait("sebulba", id, (far) => PodraceScene.portrait("anakin", id, (near) => {
+                const canvas = document.createElement("canvas"), pen = canvas.getContext("2d");
+                canvas.width = 630; canvas.height = 270;
+                const put = (pod, x, y, wide) => pen.drawImage(pod, x, y, wide, wide * pod.height / pod.width);
+                put(far, 190, 14, 420);
+                put(near, 16, 104, 500);
+                this.paints.set(id, canvas.toDataURL());
+                document.querySelectorAll("[data-paint='" + id + "']").forEach((image) => image.src = this.paints.get(id));
+            }));
+        });
     }
 
     open() {
@@ -99,7 +123,7 @@ class LooksUi {
         const box = document.createElement("dialog");
         box.className = "lk-ask";
         box.setAttribute("aria-label", "Buy " + item.name);
-        box.innerHTML = (item.picture ? "<img alt='' class='lk-" + item.kind + "' src='" + LooksUi.esc(item.picture) + "'>" : "") + "<div><h2>" + LooksUi.esc(item.name) + "</h2><p>Buy this " + LooksUi.WORDS[item.kind] + " for " + creditsText(item.price)
+        box.innerHTML = this.picture(item.kind, item.id, item.picture) + "<div><h2>" + LooksUi.esc(item.name) + "</h2><p>Buy this " + LooksUi.WORDS[item.kind] + " for " + creditsText(item.price)
             + "? It is yours for good.</p><p>You have " + creditsText(this.shop.credits) + " and keep " + creditsText(this.shop.credits - item.price) + ".</p><p class='lk-answers'><button type='button' class='lk-gold'>Buy and wear</button><button type='button'>Not now</button></p></div>";
         const answers = box.querySelectorAll("button"), close = () => { box.close(); };
         box.addEventListener("close", () => box.remove());
@@ -128,25 +152,26 @@ class LooksUi {
             + (this.note ? "<p class='lk-note' role='status'>" + LooksUi.esc(this.note) + "</p>" : "") + LooksUi.SECTIONS.map((s) => this.section(s)).join("") + "</div>";
         this.root.scrollTop = at[0];
         this.root.querySelector(".lk-shop").scrollTop = at[1];
+        this.paintPods();
         const again = focus && Array.from(this.root.querySelectorAll(focus.id ? "[data-item='" + focus.id + "']" : "[data-none][data-kind='" + focus.kind + "']")).map((e) => e.querySelector("button:not(:disabled)"))[0];
         if (again) again.focus({preventScroll: true});
     }
 
     preview() {
-        const title = this.shown("title"), mat = this.shown("mat"), name = LooksUi.esc(this.shop.player);
+        const title = this.shown("title"), mat = this.shown("mat"), pod = this.shown("pod"), name = LooksUi.esc(this.shop.player);
         const fan = (kind) => {
             const item = this.shown(kind), picture = LooksUi.esc(item ? item.picture : LooksUi.USUAL[kind]);
             return "<div class='lk-fan' role='img' aria-label='" + LooksUi.esc((kind === "back-light" ? "Light cards: " : "Dark cards: ") + (item ? item.name : "the usual back")) + "'>" + [-2, -1, 0, 1, 2].map((i) => "<img alt='' src='" + picture + "' style='--i:" + i + "'>").join("") + "</div>";
         };
-        return "<h2>How others see you</h2><div class='lk-strip'><b>" + name + "</b>" + (title ? "<span>" + LooksUi.esc(title.name) + "</span>" : "") + "</div><div class='lk-fans" + (mat ? " lk-onmat' style='background-image:url(" + LooksUi.esc(mat.picture) + ")" : "") + "'>" + fan("back-light") + fan("back-dark") + "</div>"
+        return "<h2>How others see you</h2><div class='lk-strip'><b>" + name + "</b>" + (title ? "<span>" + LooksUi.esc(title.name) + "</span>" : "") + "</div><div class='lk-fans" + (mat ? " lk-onmat' style='background-image:url(" + LooksUi.esc(mat.picture) + ")" : "") + "'>" + fan("back-light") + fan("back-dark") + "</div>" + (pod ? this.picture("pod", pod.id) : "")
             + "<p class='lk-have'>You have <b>" + formatPrice(this.shop.credits) + "</b></p><p class='lk-small'>Looks change nothing in a game. Others see them from your next game on, and can switch them off under Display.</p>";
     }
 
     section(section) {
         const items = this.shop.items.filter((i) => i.kind === section.kind), back = section.kind !== "title", usual = LooksUi.USUAL[section.kind], worn = this.worn(section.kind);
         const bought = items.filter((i) => i.price != null), earned = items.filter((i) => i.price == null);
-        const none = "<div class='lk-item' data-none='1' data-kind='" + section.kind + "'>" + (usual ? "<img alt='' src='" + usual + "'>" : back ? "<i class='lk-bare'></i>" : "") + "<div><h3>" + section.none + "</h3><p>" + section.noneLine + "</p></div>" + this.wearButton(section.kind, "", worn === null, section.none) + "</div>";
-        const grid = (list, first) => "<div class='" + (section.kind === "mat" ? "lk-backs lk-mats" : back ? "lk-backs" : "lk-titles") + "'>" + first + list.map((i) => this.tile(i)).join("") + "</div>";
+        const none = "<div class='lk-item' data-none='1' data-kind='" + section.kind + "'>" + (usual ? "<img alt='' src='" + usual + "'>" : section.kind === "pod" ? this.picture("pod", "") : back ? "<i class='lk-bare'></i>" : "") + "<div><h3>" + section.none + "</h3><p>" + section.noneLine + "</p></div>" + this.wearButton(section.kind, "", worn === null, section.none) + "</div>";
+        const grid = (list, first) => "<div class='" + (section.kind === "mat" || section.kind === "pod" ? "lk-backs lk-mats" : back ? "lk-backs" : "lk-titles") + "'>" + first + list.map((i) => this.tile(i)).join("") + "</div>";
         return "<section><h2>" + section.name + "</h2>" + (section.note ? "<p class='lk-small'>" + section.note + "</p>" : "") + grid(bought, none) + "</section>" + (earned.length ? "<section><h2>Earned " + section.name.toLowerCase() + "</h2><p class='lk-small'>These are not sold. Each comes with an achievement.</p>" + grid(earned, "") + "</section>" : "");
     }
 
@@ -156,7 +181,7 @@ class LooksUi {
             : item.price == null ? "<p class='lk-how'><b>" + esc(item.achievement) + ":</b> " + esc(item.how) + "</p>"
             : missing > 0 ? "<button type='button' disabled>" + formatPrice(item.price) + "</button><p class='lk-missing'>" + creditsText(missing) + " missing</p>"
             : "<button type='button' class='lk-gold' data-buy='" + esc(item.id) + "' aria-label='" + esc("Buy " + item.name + " for " + creditsText(item.price)) + "'>" + formatPrice(item.price) + "</button>";
-        return "<div class='lk-item" + (item.owned ? " lk-own" : "") + (item.price == null ? " lk-earned" : "") + "' data-item='" + esc(item.id) + "' data-kind='" + item.kind + "'>" + (item.picture ? "<img alt='' loading='lazy' src='" + esc(item.picture) + "'>" : "")
+        return "<div class='lk-item" + (item.owned ? " lk-own" : "") + (item.price == null ? " lk-earned" : "") + "' data-item='" + esc(item.id) + "' data-kind='" + item.kind + "'>" + this.picture(item.kind, item.id, item.picture)
             + "<div><h3>" + esc(item.name) + (item.price == null ? (item.owned ? "<em>Earned</em>" : "<em>To be earned</em>") : "") + "</h3><p>" + esc(item.line) + "</p></div>" + foot + "</div>";
     }
 

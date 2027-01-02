@@ -626,7 +626,7 @@ var PodraceTablePage = (function () {
         }
         document.title = "Podrace: " + v.racers.map(function (r) { return r.name; }).join(" against ");
         this.scene.setCourse(((v.info && v.info.course) || []).map(function (c) { return c.image; }));
-        this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base }; }));
+        this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base, paint: that.coat(r) }; }));
         this.q(".pr-help-goal").textContent = "The first race total over " + v.target + " that is also the higher one wins.";
         this.both(this.buildPlate);
         // The backs are on every card that is drawn: have them ready
@@ -638,6 +638,8 @@ var PodraceTablePage = (function () {
         if (this.helpDue && !((v.decision || {}).bet && (window.innerWidth < 1000 || window.innerHeight < 560))) this.showHelp();
     };
     T.showHelp = function () { this.helpDue = false; this.q(".pr-help").hidden = false; };
+    /** What the player painted their Podracer with (#2003); mine is always shown. */
+    T.coat = function (r) { return r.you || this.looks !== false ? r.paint : null; };
     T.paint = function (r) { return PAINT[r.racerId] || PAINT.sebulba; };
 
     T.buildPlate = function (r, i) {
@@ -1087,6 +1089,12 @@ var PodraceTablePage = (function () {
         function showPace() { paces.forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.pace === "fast") === that.fast ? "true" : "false"); }); that.root.classList.toggle("pr-fast", that.fast); }
         paces.forEach(function (b) { b.addEventListener("click", function () { that.fast = b.dataset.pace === "fast"; stored("podracePace", b.dataset.pace); showPace(); }); });
         showPace();
+        var looks = this.q(".pr-looks");
+        this.looks = looks.checked = PodraceScene.othersLooks();
+        looks.addEventListener("change", function () {
+            that.looks = PodraceScene.othersLooks(looks.checked);
+            that.both(function (r, i) { that.scene.repaint(i, that.coat(r)); });
+        });
         this.q(".pr-show-help").addEventListener("click", function () { that.panel("menu", false); that.q(".pr-help").hidden = false; });
         this.q(".pr-help-ok").addEventListener("click", function () { that.q(".pr-help").hidden = true; stored("podraceHelp", "seen"); });
         this.q(".pr-leave").addEventListener("click", function () { that.leave(); });
