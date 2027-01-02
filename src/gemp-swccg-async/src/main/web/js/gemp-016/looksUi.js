@@ -164,7 +164,10 @@ class LooksUi {
 
 /** The two tabs of the page: the Merchant's cards, and looks. "merchant.html#looks" opens the second one. */
 class MerchantTabs {
-    static HEIGHT = 44;
+    /** The place they take; none while a phone shows the filters. */
+    static height() {
+        return $("body").hasClass("filtersShown") ? 0 : 44;
+    }
 
     constructor(cards) {
         this.paid = false;

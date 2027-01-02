@@ -130,7 +130,7 @@ var GempSwccgMerchantUI = Class.extend({
         this.touchToggle = $("<button type='button' class='filtersToggle' aria-expanded='false'>Filters</button>").click(function () {
             that.filtersOpen = !that.filtersOpen;
             $(this).attr("aria-expanded", String(that.filtersOpen));
-            that.layoutTouch($(window).width(), $(window).height() - MerchantTabs.HEIGHT);
+            that.layoutTouch($(window).width(), $(window).height() - MerchantTabs.height());
         });
         this.touchBar = $("<div class='merchantBar'></div>").append(this.touchToggle, this.pocketDiv, this.hideMerchantDiv, this.countDiv);
         this.filterDiv.append(this.touchBar);
@@ -144,6 +144,8 @@ var GempSwccgMerchantUI = Class.extend({
         var beside = width >= 700 && height >= 600;   // a tablet has the filters beside the cards
         var filtersWidth = beside ? 340 : width, open = beside || this.filtersOpen;
         this.touchToggle.toggle(!beside);
+        $("body").toggleClass("filtersShown", open && !beside);   // the tabs give their place to the filters
+        height = $(window).height() - MerchantTabs.height();
         this.filterDiv.css({position:"absolute", left:0, top:0, width:width});
         this.touchBar.css({position:"absolute", left:0, top:44, width:width});
         var top = 44 + this.touchBar.outerHeight();

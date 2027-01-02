@@ -91,11 +91,11 @@
 
         function layoutUi(ui) {
             if (window.merchantTouch) {
-                ui.layoutTouch($(window).width(), $(window).height() - MerchantTabs.HEIGHT);
+                ui.layoutTouch($(window).width(), $(window).height() - MerchantTabs.height());
                 return;
             }
             var width = $(window).width();
-            var height = $(window).height() - MerchantTabs.HEIGHT;
+            var height = $(window).height() - MerchantTabs.height();
             if (width < 800)
                 width = 800;
             if (height < 400)

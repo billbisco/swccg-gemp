@@ -135,7 +135,7 @@ body { background: #000; }
 #merchantTabs button { padding: 0 18px; border: 0; border-bottom: 3px solid transparent; background: none; color: #b9c1ca; font: bold 15px Arial, sans-serif; cursor: pointer; }
 #merchantTabs button:hover { color: #fff; }
 #merchantTabs button[aria-selected=true] { color: #fff; border-bottom-color: #ffc767; }
-#main[hidden], #looks[hidden] { display: none; }
+#main[hidden], #looks[hidden], .filtersShown #merchantTabs { display: none; } .filtersShown #main { top: 0 !important; }
 #looks { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr); color: #eef1f4; font: 14px/19px Arial, sans-serif; }
 #looks h2 { margin: 0 0 10px; font-size: 17px; line-height: 22px; }
 #looks h3 { margin: 0; font-size: 15px; line-height: 19px; }
@@ -166,7 +166,7 @@ body { background: #000; }
 .lk-titles .lk-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 12px; background: #161b21; }
 .lk-titles .lk-item > div { flex: 1 1 140px; } .lk-titles .lk-own { box-shadow: inset 3px 0 0 #5fd068; }
 .lk-item h3 em { margin-left: 8px; padding: 0 5px; border: 1px solid #ffc767; color: #ffc767; font: 11px/15px Arial, sans-serif; vertical-align: 1px; }
-.lk-item .lk-how { flex: 1 1 100%; color: #cdd4db; } #looks .lk-item .lk-missing { margin-top: -8px; color: #ffb59c; } .lk-item > button:disabled:not([aria-pressed]) { padding: 0; } .lk-titles .lk-missing { flex: 1 1 100%; text-align: right; margin-top: -8px !important; }
+.lk-item .lk-how { flex: 1 1 100%; color: #cdd4db; } #looks .lk-item .lk-missing { margin-top: -8px; color: #ffb59c; } #looks .lk-item > button:disabled:not([aria-pressed]) { padding: 0; } .lk-titles .lk-missing { flex: 1 1 100%; text-align: right; margin-top: -8px !important; }
 .lk-ask { display: flex; gap: 18px; max-width: 440px; padding: 20px; border: 1px solid #68737f; border-radius: 6px; background: #161b21; color: #eef1f4; font: 15px/21px Arial, sans-serif; } .lk-ask:not([open]) { display: none; }
 .lk-ask::backdrop { background: rgba(0, 0, 0, .7); } .lk-ask img { width: 110px; height: 154px; border-radius: 6px; } .lk-ask h2 { margin: 0 0 8px; font-size: 19px; } .lk-ask p { margin: 0 0 10px; } .lk-ask .lk-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
 @media (max-width: 760px) {
@@ -174,7 +174,8 @@ body { background: #000; }
     .lk-me { position: sticky; top: 0; z-index: 2; padding: 8px 10px; border: 0; border-bottom: 1px solid #3a4048; overflow: hidden; }
     .lk-me h2, .lk-me .lk-small { display: none; }
     .lk-fans { grid-template-columns: 1fr 1fr; margin: 4px 0; } .lk-fan { height: 88px; } .lk-fan img { top: 9px; width: 52px; height: 73px; margin-left: -26px; border-radius: 3px; } .lk-strip { padding: 4px 10px; } .lk-have { font-size: 14px; }
-    .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-backs { grid-template-columns: 1fr 1fr; } .lk-titles { grid-template-columns: 1fr; }
+    .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-titles { grid-template-columns: 1fr; }
     #looks button, .lk-ask button { min-height: 44px; }
 }
+@media (max-width: 950px) and (max-height: 480px) { .lk-me { position: static; } }
 .foilMissing { display: inline-block; margin-left: 8px; color: #ffb59c; }
