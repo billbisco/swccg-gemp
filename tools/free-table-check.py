@@ -241,6 +241,10 @@ def fingers(browser, shots):
         x = page.evaluate("() => freeTable.scene.view.x")
         mid = t.spot(6, 2.5)
         touch([(mid["x"], mid["y"])], [(mid["x"] - 50, mid["y"])])
+        try:    # the next picture may take a moment on a slow machine
+            page.wait_for_function("(x) => freeTable.scene.view.x !== x", arg=x, timeout=5000)
+        except Exception:
+            pass
         check(name + ": beside the cards it moves the table", page.evaluate("() => freeTable.scene.view.x") != x and not t.sent())
         far = page.evaluate("() => freeTable.scene.view.far")
         c = (size[0] / 2, size[1] / 2)
