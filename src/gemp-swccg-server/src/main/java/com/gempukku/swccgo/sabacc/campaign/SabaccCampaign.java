@@ -1016,7 +1016,7 @@ public class SabaccCampaign {
         }
         body.put("pendingStory", pending);
         if (_rewards != null) {
-            body.put("credits", _rewards.describe(player));
+            body.put("credits", _rewards.describe(player, _book.chapters().size()));
             body.put("rewards", state.rewards);
         }
         body.put("prologueAvailable", _prologue.exists());

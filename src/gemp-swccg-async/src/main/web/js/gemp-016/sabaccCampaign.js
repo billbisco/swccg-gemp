@@ -267,11 +267,11 @@ var SabaccCampaignPage = (function () {
     };
 
     /** What finishing this chapter, or the campaign, still pays; null when it was paid. */
-    SabaccCampaignPage.prototype.stillPays = function (chapterNumber, chapters) {
+    SabaccCampaignPage.prototype.stillPays = function (chapterNumber) {
         var c = this.state.credits;
         if (!c || !(c.chapter > 0) || $.inArray(chapterNumber, c.paidChapters || []) >= 0)
             return null;
-        var all = chapterNumber === chapters && !c.paidCampaign && c.campaign > 0 ? " and the whole campaign " + accountCredits(c.campaign) + " more" : "";
+        var all = chapterNumber === c.chapters && !c.paidCampaign && c.campaign > 0 ? " and the whole campaign " + accountCredits(c.campaign) + " more" : "";
         return c.visitor ? "With a free account, finishing this chapter pays " + accountCredits(c.chapter) + all + "."
             : "Finishing this chapter pays " + accountCredits(c.chapter) + " to your account" + all + ".";
     };
@@ -411,7 +411,7 @@ var SabaccCampaignPage = (function () {
         head.append($("<div class='cp-chapter-num'></div>").text("Chapter " + (i + 1)));
         head.append($("<h2 class='cp-chapter-title'></h2>").text(ch.title || ""));
         head.append($("<div class='cp-chapter-place'></div>").text((ch.location || "") + (ch.variant ? " · " + this.variantName(ch.variant) + " Sabacc" : "")));
-        var pays = this.stillPays(i + 1, (this.state.chapters || []).length);
+        var pays = this.stillPays(i + 1);
         if (pays)
             head.append($("<div class='cp-chapter-pays'></div>").text(pays));
         if (ch.state === "done" && ch.prize && ch.prize.title)

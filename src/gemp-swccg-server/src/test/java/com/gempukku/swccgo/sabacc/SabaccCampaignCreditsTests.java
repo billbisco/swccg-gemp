@@ -104,7 +104,7 @@ public class SabaccCampaignCreditsTests {
         assertEquals(List.of("chapter2 200 " + AchievementCatalog.name(SabaccCampaignAwards.LANDO), "campaign0 1000 null"), news(_campaign.view("han")));
         assertEquals(1400, _collections.credits(_han));
         assertEquals("han +1000 Finished the Sabacc Campaign", _collections.history.get(2));
-        assertEquals("the page reads how it stands", Map.of("chapter", 200, "campaign", 1000, "foil", 500, "paidChapters", List.of(1, 2), "paidCampaign", true, "visitor", false),
+        assertEquals("the page reads how it stands", Map.of("chapter", 200, "campaign", 1000, "foil", 500, "chapters", 2, "paidChapters", List.of(1, 2), "paidCampaign", true, "visitor", false),
                 _campaign.view("han").get("credits"));
     }
 

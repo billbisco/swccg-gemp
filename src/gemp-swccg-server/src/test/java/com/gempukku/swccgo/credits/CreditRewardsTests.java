@@ -241,6 +241,13 @@ public class CreditRewardsTests {
     }
 
     @Test
+    public void aFreeLeagueTakesNothingAlsoFromAnEmptyPurse() {
+        Player rey = member(1, "Rey");
+        assertTrue(_collections.manager.removeCurrencyFromPlayerCollection("Joining a league", rey, com.gempukku.swccgo.db.vo.CollectionType.MY_CARDS, CreditTable.get().joinLeague));
+        assertEquals(0, _collections.credits(rey));
+    }
+
+    @Test
     public void aFailingPaymentDoesNotStopTheEndOfAGame() {
         member(1, "Rey");
         Player finn = member(2, "Finn");

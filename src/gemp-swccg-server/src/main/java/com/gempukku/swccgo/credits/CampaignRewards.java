@@ -113,7 +113,7 @@ public class CampaignRewards {
     }
 
     /** For the campaign's page: the amounts, and which of them this player had. */
-    public Map<String, Object> describe(String playerName) {
+    public Map<String, Object> describe(String playerName, int count) {
         CreditTable table = _credits.getTable();
         Set<String> paid = _credits.paid(playerName, CAMPAIGN);
         List<Integer> chapters = new ArrayList<>();
@@ -124,6 +124,7 @@ public class CampaignRewards {
         body.put("chapter", table.sabaccChapter);
         body.put("campaign", table.sabaccCampaign);
         body.put("foil", table.foil);
+        body.put("chapters", count);
         body.put("paidChapters", chapters);
         body.put("paidCampaign", paid.contains(FINISHED));
         body.put("visitor", GuestIdentity.isGuestId(playerName));
