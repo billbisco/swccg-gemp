@@ -44,3 +44,4 @@ body.new-table #flagMoment { display: none; }
 #feedback .fb-known { color: #ffd76a; }
 .card-detail-report { margin-top: 12px; }
 #afterGame .fb-places { margin: 8px 0; padding-left: 26px; } .fb-places:empty { display: none; }
+#afterGame .fb-credits { margin: 8px 0 0; } #afterGame .fb-paid { color: #ffd76a; font-weight: bold; }

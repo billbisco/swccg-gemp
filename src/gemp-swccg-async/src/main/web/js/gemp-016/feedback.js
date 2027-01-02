@@ -356,6 +356,19 @@ var FeedbackForm = {
         return list;
     },
 
+    /** What the game paid, or why not: the server's answer of GET /notices/after as a sentence. */
+    credits: function (paid) {
+        var name = playerNameText(paid.opponent || "");
+        switch (paid.why) {
+            case "paid": return "+" + creditsText(paid.credits) + " for playing " + name + ".";
+            case "same": return "No credits: you were already paid for a game with " + name + " this week.";
+            case "week": return "No credits: you were paid for " + paid.opponents + " opponents this week already. A new week starts on Monday.";
+            case "short": return "No credits: a game pays once it has had " + paid.turns + " turns, both players' together.";
+            case "visitor": return "No credits: " + name + " plays without an account.";
+            default: return "";
+        }
+    },
+
     /** The panel: how it ended, how it ran, and what one can do now. It stands beside the table and can be closed. */
     gameOver: function (where) {
         var that = this, ui = where.ui, others = Feedback.others(ui), box = $("<div id='afterGame'></div>");
@@ -383,8 +396,8 @@ var FeedbackForm = {
         var more = $("<div class='fb-more'></div>");
         if (!ui.guestMode && others.length > 0)
             more.append(button(others.length === 1 ? "Thank " + playerNameText(others[0]) : "Thank a player", function () { that.open({ui: ui}, "thank"); }), " ");
-        var flags = $("<div class='fb-flags'></div>");
-        box.append($("<p class='fb-result'></p>").text(FeedbackForm.ending(ReplayControls.lineText(where.result), $.grep(ui.allPlayerIds, function (id) { return id !== ui.bottomPlayerId; }))), FeedbackForm.places(ui), ask, flags, more);
+        var flags = $("<div class='fb-flags'></div>"), money = $("<p class='fb-credits' role='status'></p>").hide();
+        box.append($("<p class='fb-result'></p>").text(FeedbackForm.ending(ReplayControls.lineText(where.result), $.grep(ui.allPlayerIds, function (id) { return id !== ui.bottomPlayerId; }))), FeedbackForm.places(ui), money, ask, flags, more);
         // The log tells the places in a line of its own, which can come after the winner's
         setTimeout(function () { $(".fb-places", box).replaceWith(FeedbackForm.places(ui)); }, 1500);
         this.drawFlags(ui, flags);
@@ -413,7 +426,9 @@ var FeedbackForm = {
         box.closest(".ui-dialog").attr("tabindex", -1).focus();
         this.findReplay(function (id) {
             more.append($("<a target='_blank' rel='noopener noreferrer'></a>").attr("href", GEMP_UI_ROOT + "game.html?replayId=" + encodeURIComponent(id)).text("Watch the replay").button());
-        }, 3);
+        }, 3, !ui.guestMode && ui.allPlayerIds.length === 2 && others.length === 1 ? function (paid) {
+            money.toggleClass("fb-paid", paid.credits > 0).text(FeedbackForm.credits(paid)).show();
+        } : null);
     },
 
     /** The moments that were flagged during the game: each asks what was wrong. */
@@ -502,17 +517,26 @@ var FeedbackForm = {
         ask();
     },
 
-    /** The player's own replay, which is written when the game ends. The server never names the opponent's. */
-    findReplay: function (found, tries) {
+    /**
+     * The player's own replay, which is written when the game ends, and what the game paid them. The server never names the
+     * opponent's. Asks again until both are there; money is null in a game that pays nothing.
+     */
+    findReplay: function (found, tries, money) {
         var that = this;
         $.ajax({
             type: "GET", url: Feedback.server() + "/notices/after", cache: false, dataType: "json", data: {gameId: getUrlParam("gameId")},
             success: function (answer) {
                 that.replay = answer.replay;
-                if (answer.replay)
+                if (answer.credits && money) {
+                    money(answer.credits);
+                    money = null;
+                }
+                if (answer.replay && found) {
                     found(answer.replay);
-                else if (tries > 1)
-                    setTimeout(function () { that.findReplay(found, tries - 1); }, 2000);
+                    found = null;
+                }
+                if ((found || money) && tries > 1)
+                    setTimeout(function () { that.findReplay(found, tries - 1, money); }, 2000);
             }
         });
     }

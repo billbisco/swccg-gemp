@@ -24,6 +24,44 @@ function formatPrice(price) {
     return credits.toLocaleString("en-US") + creditIconHtml();
 }
 
+/** "150 credits", "1 credit": for sentences; formatPrice is for prices. */
+function creditsText(amount) {
+    return Number(amount || 0).toLocaleString("en-US") + (Number(amount) === 1 ? " credit" : " credits");
+}
+
+/** What a league or event asks to join. */
+function joinPrice(cost) {
+    return parseInt(cost, 10) > 0 ? formatPrice(cost) : "Free";
+}
+
+/** The amounts of credits that the site pays and asks (resources/credits.json on the server), asked from GET /credits. */
+var SiteCredits = {
+    /** done(amounts); never called when the server does not answer. */
+    ask: function (done) {
+        $.ajax({type: "GET", url: GEMP_SERVER + "/credits", cache: false, dataType: "json", timeout: 20000, success: done});
+    },
+
+    /** What a game between two people pays, for where a table is made. */
+    gameLine: function (amounts) {
+        if (!(amounts.game > 0 && amounts.opponentsPerWeek > 0))
+            return "";
+        var line = "A finished game between two people pays you both " + creditsText(amounts.game) + ", win or lose. Each opponent counts once a week, up to " + amounts.opponentsPerWeek + " a week.";
+        if (amounts.opponentsThisWeek >= amounts.opponentsPerWeek)
+            return line + " You have had them all this week.";
+        return amounts.opponentsThisWeek > 0 ? line + " You have had " + amounts.opponentsThisWeek + " this week." : line;
+    },
+
+    /** Puts the amounts into a page: <span data-credits="weekly"></span>. data-times="opponentsPerWeek" multiplies it by another. */
+    fill: function (root) {
+        SiteCredits.ask(function (amounts) {
+            $("[data-credits]", root).each(function () {
+                var amount = amounts[$(this).attr("data-credits")], times = $(this).attr("data-times");
+                $(this).text(Number(amount * (times ? amounts[times] : 1)).toLocaleString("en-US"));
+            });
+        });
+    }
+};
+
 function getDateString(date) {
     return date.substring(0, 4) + "-" + date.substring(4, 6) + "-" + date.substring(6, 8);
 }

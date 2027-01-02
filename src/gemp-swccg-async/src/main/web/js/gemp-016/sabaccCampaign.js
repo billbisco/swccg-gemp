@@ -206,12 +206,74 @@ var SabaccCampaignPage = (function () {
             this.openTable(state.activeGameId);
         else
             CampaignHost.uncover();
+        if (!(state.pendingStory && state.pendingStory.length))
+            this.showRewards();
         if (this.bossBeaten && !(state.pendingStory && state.pendingStory.length)) {
             var boss = this.bossBeaten;
             this.bossBeaten = null;
             if (window.Visitor && Visitor.guest())
-                Visitor.afterBoss(boss);
+                Visitor.afterBoss(boss, null, (state.credits || {}).chapter);
         }
+    };
+
+    /** "200 credits": of the account, not of the purse. */
+    function accountCredits(amount) {
+        return Number(amount || 0).toLocaleString("en-US") + (amount === 1 ? " credit" : " credits");
+    }
+
+    /**
+     * What was finished, once its story has been told: the achievements and the credits for the account, on one screen. The
+     * server keeps them until they were seen.
+     */
+    SabaccCampaignPage.prototype.showRewards = function () {
+        var that = this, state = this.state, news = state.rewards || [], credits = state.credits || {};
+        if (!news.length || $(".cp-reward").length)
+            return;
+        var finished = $.grep(news, function (n) { return n.what === "campaign"; }).length > 0;
+        var last = news[news.length - 1], total = 0, list = $("<ul></ul>");
+        $.each(news, function (i, n) {
+            total += n.credits;
+            var chapter = n.chapter ? (state.chapters || [])[n.chapter - 1] : null;
+            var name = n.what === "campaign" ? "The whole campaign" : n.what === "prologue" ? "The prologue" : "Chapter " + n.chapter + (chapter && chapter.title ? ": " + chapter.title : "");
+            var row = $("<li></li>").append($("<span class='cp-reward-what'></span>").text(name),
+                $("<span class='cp-reward-credits'></span>").text(n.credits ? "+" + accountCredits(n.credits) : "paid before"));
+            if (n.achievement)
+                row.append($("<span class='cp-reward-achievement'></span>").text("Achievement: " + n.achievement));
+            list.append(row);
+        });
+        var title = finished ? "You finished the Sabacc Campaign" : last.what === "prologue" ? "You finished the prologue" : "You finished chapter " + last.chapter;
+        var box = $("<div class='cp-reward-box'></div>").append($("<h2 id='cp-reward-title'></h2>").text(title), list);
+        if (total > 0) {
+            var foils = credits.foil > 0 ? Math.floor(total / credits.foil) : 0;
+            box.append($("<p class='cp-reward-total'></p>").text(accountCredits(total) + " are on your account."));
+            if (foils > 0)
+                box.append($("<p></p>").text("That pays the Merchant's fee for " + (foils === 1 ? "a foil" : foils + " foils") + ". Each also takes four copies of the card."));
+        } else
+            box.append($("<p></p>").text("The credits for this are paid once, and you have had them."));
+        var layer = $("<div class='cp-reward' role='dialog' aria-modal='true' aria-labelledby='cp-reward-title'></div>");
+        var close = function () {
+            layer.remove();
+            state.rewards = [];
+            that.post("/sabacc/campaign/rewards/seen", {}, function () { });
+        };
+        box.append($("<button type='button' class='cp-btn cp-btn-primary'>Continue</button>").click(close));
+        layer.append(box).keydown(function (e) {
+            if (e.which === 27)
+                close();
+            e.stopPropagation();
+        });
+        $("body").append(layer);
+        layer.find("button").focus();
+    };
+
+    /** What finishing this chapter, or the campaign, still pays; null when it was paid. */
+    SabaccCampaignPage.prototype.stillPays = function (chapterNumber, chapters) {
+        var c = this.state.credits;
+        if (!c || !(c.chapter > 0) || $.inArray(chapterNumber, c.paidChapters || []) >= 0)
+            return null;
+        var all = chapterNumber === chapters && !c.paidCampaign && c.campaign > 0 ? " and the whole campaign " + accountCredits(c.campaign) + " more" : "";
+        return c.visitor ? "With a free account, finishing this chapter pays " + accountCredits(c.chapter) + all + "."
+            : "Finishing this chapter pays " + accountCredits(c.chapter) + " to your account" + all + ".";
     };
 
     SabaccCampaignPage.prototype.drawSound = function () {
@@ -279,6 +341,10 @@ var SabaccCampaignPage = (function () {
         $(".cp-story-again, .cp-restart, .cp-dot").hide();
         var box = $("<div class='cp-start'></div>");
         box.append($("<p></p>").text("Lando Calrissian took everything you had at his table, then left you on Tatooine with a handful of credits. Play your way off the planet, find him, and win it all back."));
+        var c = this.state.credits;
+        if (c && c.chapter > 0 && !c.paidCampaign)
+            box.append($("<p class='cp-start-pays'></p>").text((c.visitor ? "With a free account, each chapter pays " : "Each chapter pays ") + accountCredits(c.chapter)
+                + (c.visitor ? "" : " to your account") + " the first time you finish it, and the whole campaign " + accountCredits(c.campaign) + " more."));
         var go = $("<button type='button' class='cp-btn cp-btn-primary'>Begin</button>");
         go.click(function () {
             if (that.busy)
@@ -345,6 +411,9 @@ var SabaccCampaignPage = (function () {
         head.append($("<div class='cp-chapter-num'></div>").text("Chapter " + (i + 1)));
         head.append($("<h2 class='cp-chapter-title'></h2>").text(ch.title || ""));
         head.append($("<div class='cp-chapter-place'></div>").text((ch.location || "") + (ch.variant ? " · " + this.variantName(ch.variant) + " Sabacc" : "")));
+        var pays = this.stillPays(i + 1, (this.state.chapters || []).length);
+        if (pays)
+            head.append($("<div class='cp-chapter-pays'></div>").text(pays));
         if (ch.state === "done" && ch.prize && ch.prize.title)
             head.append($("<div class='cp-chapter-prize'></div>").text("Won: " + ch.prize.title));
         if (ch.arrival && ch.arrival.length) {
