@@ -15,7 +15,6 @@ import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsFromSabaccHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsFromSabaccHandOrFromTableEffect;
-import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.SabaccTotalCalculatedResult;
@@ -23,6 +22,7 @@ import com.gempukku.swccgo.logic.timing.results.SabaccWinnerDeterminedResult;
 
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -198,10 +198,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         gameState.sendMessage(GameUtils.getFullName(_sabaccInterrupt) + " game begins");
 
                         // Check which players are allowed to use wild cards
-                        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, _playerId)) {
+                        if (!SabaccTable.mayUseWildCards(game, _playerId)) {
                             _wildCardsForPlayer = Filters.none;
                         }
-                        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, _opponent)) {
+                        if (!SabaccTable.mayUseWildCards(game, _opponent)) {
                             _wildCardsForOpponent = Filters.none;
                         }
 
@@ -1123,7 +1123,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     }
 
     private Filterable getWildCardsFilterAsPerk(SwccgGame game, String playerId) {
-        if (!game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, playerId)) {
+        if (SabaccTable.mayUseWildCards(game, playerId)) {
             // At a sabacc table both players play by the Interrupt's rules, perks included, whoever is seated
             if (_tableHandListener != null && _wildCardPerks != null && !_wildCardPerks.isEmpty())
                 return _wildCardPerks.values().iterator().next();
