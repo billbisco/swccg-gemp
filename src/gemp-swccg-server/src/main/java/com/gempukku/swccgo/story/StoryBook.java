@@ -36,7 +36,14 @@ public class StoryBook {
     public Map<String, Game> games = new LinkedHashMap<>();
     public Map<String, Place> places = new LinkedHashMap<>();
     public List<StoryScenario.Banter> banter = new ArrayList<>();
-    public Map<String, Map<String, Integer>> decks = new LinkedHashMap<>();
+    /** The Dark Side's decks: "1_194*2", ... in order. A game takes as many from the top as the player's deck has cards. */
+    public Map<String, List<String>> decks = new LinkedHashMap<>();
+    /** What every player starts with beside the two packs. */
+    public List<String> startDeck = new ArrayList<>();
+    /** Ids of the games that are fought against enemies who walk the map. */
+    public List<String> wandering = new ArrayList<>();
+    /** Cards that get the player around faster, and the map's name for that. */
+    public Map<String, String> vehicles = new LinkedHashMap<>();
     /** One of these for a won patrol or a delivery. */
     public List<String> pool = new ArrayList<>();
     public Map<String, String> patrolSite = new LinkedHashMap<>();
@@ -119,6 +126,8 @@ public class StoryBook {
         public String id;
         public String label;
         public String hint;
+        /** Credits the player needs for it and pays. */
+        public int cost;
         /** True for what moves the story on. */
         public boolean story;
         @JSONField(name = "do")
@@ -134,10 +143,21 @@ public class StoryBook {
         public String text;
         public String town;
         public boolean delivery;
+        /** Cards are bought and sold here. */
+        public Shop shop;
         public Integer x;
         public Integer y;
         public Map<String, Place> spots = new LinkedHashMap<>();
         public List<Option> actions = new ArrayList<>();
+    }
+
+    public static class Shop {
+        public String keeper;
+        public List<Integer> sets = new ArrayList<>();
+        /** The set of its booster packs, if it has any. */
+        public Integer pack;
+        /** With this flag everything costs a fifth less: these people remember the player. */
+        public String friend;
     }
 
     public static class Objective extends Conditional {
@@ -163,11 +183,17 @@ public class StoryBook {
         public String title;
         public String opponent;
         public String goal;
-        public String light;
+        /** The Dark Side's deck in {@link #decks}. The Light Side plays the player's own. */
         public String dark;
-        /** "1_129>106_8": one copy of the first card is replaced by the second, by side. */
-        public Map<String, List<String>> swap = new LinkedHashMap<>();
-        /** Cards the Light Side cannot do without: lent for the game if the deck lacks them. */
+        /** "1_129>106_8": one copy of the first card of the Dark Side's deck is replaced by the second. */
+        public List<String> swap = new ArrayList<>();
+        /** What the enemy says when they stop the player, and their picture. */
+        public String greeting;
+        public String portrait;
+        /** What a win pays, and what a loss costs (never more than the player has). */
+        public int credits;
+        public int fee;
+        /** Cards the Light Side cannot do without: lent for the game, on top of the deck, if it lacks them. */
         public List<String> essential = new ArrayList<>();
         /** Fought where the player is. */
         public boolean place;
@@ -183,7 +209,7 @@ public class StoryBook {
         public String next;
     }
 
-    private static String read(String path) {
+    static String read(String path) {
         try (InputStream in = StoryBook.class.getResourceAsStream(path)) {
             if (in == null)
                 throw new IllegalStateException(path + " is missing");

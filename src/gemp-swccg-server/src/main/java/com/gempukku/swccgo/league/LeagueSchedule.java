@@ -184,7 +184,7 @@ public class LeagueSchedule {
                     s = null;
                 }
                 if (s == null)
-                    throw new IllegalArgumentException("Serie " + (i + 1) + " must be an object {format, duration, matches}.");
+                    throw new IllegalArgumentException("Series " + (i + 1) + " must be an object {format, duration, matches}.");
                 // #119: optional "options": {optionId: value} for the serie's game setup
                 java.util.Map<String, String> options = new java.util.LinkedHashMap<>();
                 Object optionsValue = s.get("options");

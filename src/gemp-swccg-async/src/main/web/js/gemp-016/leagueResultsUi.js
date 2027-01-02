@@ -217,7 +217,7 @@ var LeagueResultsUI = Class.extend({
             var series = league.getElementsByTagName("serie");
             for (var j = 0; j < series.length; j++) {
                 var serie = series[j];
-                matchResults.append("<div>Serie " + (j + 1) + "</div>");
+                matchResults.append("<div>Series " + (j + 1) + "</div>");
                 var matchGroup = $("<table class='standings'><tr><th>Winner</th><th>Loser</th></tr></table>");
                 var matches = serie.getElementsByTagName("match");
                 for (var k = 0; k < matches.length; k++) {
@@ -266,14 +266,14 @@ var LeagueResultsUI = Class.extend({
                 target.append(formatDiv);
                 target.append($("<div><b>Collection:</b> </div>").append(document.createTextNode(collection == null ? "" : collection)));
 
-                serieContent.append("<div>Maximum ranked matches in serie: " + parseInt(maxMatches) + "</div>");
+                serieContent.append("<div>Maximum ranked matches in series: " + parseInt(maxMatches) + "</div>");
 
                 var serieStandings = serie.getElementsByTagName("standing");
                 if (serieStandings.length > 0)
                     serieContent.append(this.createStandingsTable(serieStandings, leagueType));
                 tabDiv.append(serieContent);
 
-                tabNavigation.append($("<li></li>").append($("<a></a>").attr("href", "#" + idPrefix + "serie" + j).text("Serie " + (j + 1))));
+                tabNavigation.append($("<li></li>").append($("<a></a>").attr("href", "#" + idPrefix + "serie" + j).text("Series " + (j + 1))));
             }
 
             tabDiv.tabs();

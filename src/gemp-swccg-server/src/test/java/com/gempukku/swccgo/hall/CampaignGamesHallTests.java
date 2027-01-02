@@ -212,6 +212,7 @@ public class CampaignGamesHallTests {
         StoryCampaignRig rig = new StoryCampaignRig(NAME, new com.gempukku.swccgo.game.save.InMemoryGameSaveDAO());
         String id = (String) rig.campaigns.create(NAME, "Dann", "corellian", "spy").get("id");
         com.gempukku.swccgo.story.StoryProgress progress = com.gempukku.swccgo.story.StoryProgress.fromJson(rig.dao.load(NAME, id));
+        progress.flags.add("scene2");
         progress.step = "game:entry";
         progress.running = new com.gempukku.swccgo.story.StoryProgress.Running();
         progress.running.game = "entry";

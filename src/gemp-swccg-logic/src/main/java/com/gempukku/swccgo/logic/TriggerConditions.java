@@ -457,7 +457,7 @@ public class TriggerConditions {
     }
 
     /**
-     * Determines if a card accepeted by the played card filter is being played/deployed.
+     * Determines if a card accepted by the played card filter is being played/deployed.
      * @param game the game
      * @param effect the effect
      * @param playedCardFilter the played card filter
@@ -476,7 +476,7 @@ public class TriggerConditions {
     }
 
     /**
-     * Determines if a card accepeted by the played card filter is being deployed for specified reason.
+     * Determines if a card accepted by the played card filter is being deployed for specified reason.
      * @param game the game
      * @param effect the effect
      * @param playedCardFilter the played card filter
@@ -497,7 +497,7 @@ public class TriggerConditions {
     }
 
     /**
-     * Determines if a card accepeted by the played card filter is being played/deployed as an 'insert' card.
+     * Determines if a card accepted by the played card filter is being played/deployed as an 'insert' card.
      * @param game the game
      * @param effect the effect
      * @param playedCardFilter the played card filter
@@ -517,7 +517,7 @@ public class TriggerConditions {
     }
 
     /**
-     * Determines if a card accepeted by the played card filter is being played/deployed by the specified player.
+     * Determines if a card accepted by the played card filter is being played/deployed by the specified player.
      * @param game the game
      * @param effect the effect
      * @param playerId the player
@@ -537,7 +537,7 @@ public class TriggerConditions {
     }
 
     /**
-     * Determines if a card accepeted by the played card filter is being played/deployed by the specified player.
+     * Determines if a card accepted by the played card filter is being played/deployed by the specified player.
      * @param game the game
      * @param effect the effect
      * @param playerId the player
@@ -3846,7 +3846,7 @@ public class TriggerConditions {
 
 
     /**
-     * Determins if a destiny draw was just drawn for the given Destiny Type
+     * Determines if a destiny draw was just drawn for the given Destiny Type
      * @param game the game
      * @param effectResult the effect result
      * @param type  Destiny Draw type  (Battle Destiny, To Power, etc)

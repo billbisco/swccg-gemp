@@ -1,7 +1,7 @@
 // The overworld of a story campaign (docs/story-campaign.md): a canvas with the camera on the walking token. The map, its
 // tiles, speeds and places come from the server (GET /story/map). Tiles load as the camera comes near and are let go
 // when it leaves; a tile that is missing shows as sand. The page (storyCampaign.js) gets to know what happens:
-//   new StoryMap(box, map, {places, at, x, y, safe}, {onEnter(placeId), onStop(x, y), onPatrol(near, x, y)})
+//   new StoryMap(box, map, {places, at, x, y, safe}, {onEnter(placeId), onStop(x, y), onPatrol(near, x, y, enemy)})
 // It knows nothing about the story itself.
 var StoryMap = (function () {
     var SAND = "#d9b36c";
@@ -108,8 +108,8 @@ var StoryMap = (function () {
         this.still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
         this.lines = map.roads.map(function (way) { return [map.places[way[0]], map.places[way[1]]]; });
         this.rough = map.regions.filter(function (r) { return map.speed.rough_regions.indexOf(r.name) >= 0; });
-        this.troopers = map.patrols.home.slice(0, map.patrols.count).map(function (home) {
-            return { x: home[0], y: home[1], tx: home[0], ty: home[1], wait: Math.random() * 2, home: home };
+        this.troopers = map.patrols.home.map(function (home) {
+            return { x: home[0], y: home[1], tx: home[0], ty: home[1], wait: Math.random() * 2, home: home, enemy: home[2] };
         });
         this.update(state);
         var at = state.at && map.places[state.at];
@@ -146,6 +146,7 @@ var StoryMap = (function () {
     StoryMap.prototype.update = function (state) {
         this.places = state.places;
         this.safe = state.safe;
+        this.mode = state.mode || "foot";
         this.grace = this.map.patrols.grace;
     };
 
@@ -236,7 +237,7 @@ var StoryMap = (function () {
         this.path = [];
         this.camera(1);
         if (!this.safe && Math.random() < 0.25)
-            this.caught();
+            this.caught(this.troopers[Math.floor(Math.random() * this.troopers.length)]);
         else if (goal)
             this.enter(goal);
     };
@@ -247,7 +248,7 @@ var StoryMap = (function () {
             on = map.speed.road;
         else if (this.rough.some(function (r) { return isInside(x, y, { points: r.poly }); }))
             on = map.speed.rough;
-        return map.speed.walk * on * map.speed.modes.foot;
+        return map.speed.walk * on * (map.speed.modes[this.mode] || 1);
     };
 
     StoryMap.prototype.enter = function (id) {
@@ -277,12 +278,12 @@ var StoryMap = (function () {
         return best;
     };
 
-    StoryMap.prototype.caught = function () {
+    StoryMap.prototype.caught = function (by) {
         this.path = [];
         this.goal = null;
         this.keys = {};
         this.asleep = true;
-        this.events.onPatrol(this.near(), Math.round(this.x), Math.round(this.y));
+        this.events.onPatrol(this.near(), Math.round(this.x), Math.round(this.y), by.enemy);
     };
 
     StoryMap.prototype.wake = function () {
@@ -348,7 +349,7 @@ var StoryMap = (function () {
             var t = this.troopers[i], far = Math.hypot(this.x - t.x, this.y - t.y);
             t.chasing = !hidden && this.grace <= 0 && far < p.sight;
             if (t.chasing && far < p.touch) {
-                this.caught();
+                this.caught(t);
                 return;
             }
             var tx = t.chasing ? this.x : t.tx, ty = t.chasing ? this.y : t.ty, d = Math.hypot(tx - t.x, ty - t.y);
@@ -466,22 +467,39 @@ var StoryMap = (function () {
         this.pen.drawImage(this.token, frame * w, ROWS[this.facing] * h, w, h, this.x - wide / 2, this.y - tall * 0.955, wide, tall);
     };
 
-    /** A sandtrooper on a dewback, drawn: a stand-in until there is a picture of one this small. */
+    /** Body, head, and what they ride, if anything. */
+    var LOOKS = {
+        troopers: { name: "Stormtroopers", body: "#f1efe6", head: "#f1efe6" },
+        patrol: { name: "Sandtroopers", body: "#f1efe6", head: "#f1efe6", mount: "#6f6a4c" },
+        raiders: { name: "Tusken Raiders", body: "#a9875a", head: "#c9b48c" },
+        thugs: { name: "Thugs", body: "#4a4f63", head: "#4f8a5b" },
+        hunters: { name: "Bounty hunters", body: "#5a3a2c", head: "#8a8f4a" }
+    };
+
+    /** An enemy, drawn: a stand-in until there are pictures of them this small. */
     StoryMap.prototype.drawTrooper = function (t) {
-        var pen = this.pen;
-        this.shadow(t.x, t.y, 17);
+        var pen = this.pen, look = LOOKS[t.enemy] || LOOKS.troopers;
+        this.shadow(t.x, t.y, look.mount ? 26 : 17);
         pen.save();
         pen.translate(t.x, t.y);
-        pen.scale(t.left ? -1 : 1, 1);
-        pen.fillStyle = "#6f6a4c";
-        pen.beginPath();
-        pen.ellipse(0, -9, 16, 7, 0, 0, Math.PI * 2);
-        pen.ellipse(17, -14, 6, 4, -0.4, 0, Math.PI * 2);
-        pen.fill();
-        pen.fillRect(-10, -6, 4, 6);
-        pen.fillRect(7, -6, 4, 6);
-        pen.fillStyle = "#f1efe6";
-        pen.fillRect(-4, -25, 8, 13);
+        pen.scale(t.left ? -1.7 : 1.7, 1.7);
+        if (look.mount) {
+            pen.fillStyle = look.mount;
+            pen.beginPath();
+            pen.ellipse(0, -9, 16, 7, 0, 0, Math.PI * 2);
+            pen.ellipse(17, -14, 6, 4, -0.4, 0, Math.PI * 2);
+            pen.fill();
+            pen.fillRect(-10, -6, 4, 6);
+            pen.fillRect(7, -6, 4, 6);
+        } else {
+            pen.translate(0, 6);
+            pen.fillStyle = "#2b2118";
+            pen.fillRect(-4, -13, 3, 7);
+            pen.fillRect(1, -13, 3, 7);
+        }
+        pen.fillStyle = look.body;
+        pen.fillRect(-5, -26, 10, 14);
+        pen.fillStyle = look.head;
         pen.beginPath();
         pen.arc(0, -28, 5, 0, Math.PI * 2);
         pen.fill();
@@ -492,8 +510,15 @@ var StoryMap = (function () {
             pen.fillStyle = "#ff5a3c";
             pen.font = "700 20px Inter, Arial, sans-serif";
             pen.textAlign = "center";
-            pen.fillText("!", t.x, t.y - 40);
+            pen.fillText("!", t.x, t.y - 64);
         }
+        pen.font = "600 15px Inter, Arial, sans-serif";
+        pen.textAlign = "center";
+        pen.lineWidth = 4;
+        pen.strokeStyle = "rgba(20, 12, 6, 0.85)";
+        pen.strokeText(look.name, t.x, t.y + 24);
+        pen.fillStyle = "#ffe9c4";
+        pen.fillText(look.name, t.x, t.y + 24);
     };
 
     StoryMap.prototype.remove = function () {

@@ -195,7 +195,7 @@ var StoryCampaignPage = (function () {
         box.append(el("div", "st-kicker", body.campaign + ". Step " + (step + 1) + " of 3")).append(el("h1", "", now.title));
         if (now.lead)
             box.append(el("p", "st-lead", now.lead));
-        var columns = el("div", "st-columns-two"), list = el("div", "st-pick"), detail = el("div", "st-detail").attr("aria-live", "polite");
+        var columns = el("div", "st-columns-two"), list = el("div", "st-pick"), detail = el("div", "st-detail").attr("aria-live", "polite"), peek = el("div", "st-peek");
         function describe() {
             var one = find(now.key);
             detail.empty();
@@ -205,6 +205,7 @@ var StoryCampaignPage = (function () {
             if (one.home)
                 detail.append(el("p", "st-small", "Home: " + one.home));
             detail.append(el("h3", "", "You start with")).append(that.cards(one.cards));
+            peek.empty().append(el("div", "st-peek-text").append(el("b", "", one.name)).append(el("span", "", " starts with"))).append(that.cards(one.cards));
         }
         function choose(id) {
             picked[now.key] = id;
@@ -243,7 +244,7 @@ var StoryCampaignPage = (function () {
         if (now.key)
             row.append(button("Surprise me", "", function () { choose(now.all[Math.floor(Math.random() * now.all.length)].id); }));
         row.append(button("Back", "st-quiet", function () { if (step) go(step - 1); else that.home(); }));
-        box.append(row);
+        box.append(now.key ? el("div", "st-foot").append(peek).append(row) : el("div", "st-foot").append(row));
         box.submit(function (e) {
             e.preventDefault();
             if (now.key)
@@ -264,9 +265,7 @@ var StoryCampaignPage = (function () {
         $.each(cards, function (i, one) {
             var url = Card.getImageUrl(one.card);
             var card = $("<button type='button' class='st-handcard'></button>").attr("aria-label", one.title + (one.copies > 1 ? ", " + one.copies + " copies" : "") + ". Show it large").click(function () {
-                var panel = that.panel(one.title);
-                panel.removeClass("st-wide").append($("<img class='st-large'>").attr("src", url).attr("alt", one.title));
-                that.close(panel);
+                that.large(one);
             });
             card.append($("<img alt='' loading='lazy'>").attr("src", url)).append(el("span", "st-handname", (one.copies > 1 ? one.copies + "× " : "") + one.title));
             row.append(card);
@@ -277,7 +276,9 @@ var StoryCampaignPage = (function () {
     /** Cards that have just joined the player's, before the story goes on. */
     StoryCampaignPage.prototype.joined = function (cards, done) {
         var box = this.stage("tosche-station", true);
-        box.append(el("div", "st-kicker", "New cards")).append(el("h2", "", cards.length > 1 ? "These are yours now" : "This is yours now"));
+        box.append(el("div", "st-kicker", "New cards")).append(el("h2", "", cards.length > 10 ? "Your first deck: 25 cards" : cards.length > 1 ? "These are yours now" : "This is yours now"));
+        if (cards.length > 10)
+            box.append(el("p", "", "With the cards you have, these make your first deck. Change it with Decks whenever you like."));
         box.append(this.cards(cards).addClass("st-hand-big")).append(el("div", "st-row").append(button("Continue", "st-main", done)));
         box.find(".st-main").focus();
     };
@@ -328,7 +329,8 @@ var StoryCampaignPage = (function () {
         if (step !== "map")
             this.place = null;
         // Cards given by a scene are shown before the next one starts; on the map the line at the bottom tells of them
-        if (step === "scene" && (now.newCards || []).length && !now.scene.beat && this.shownCards !== now.id + now.step) {
+        // (a whole deck is shown there as well)
+        if ((step === "scene" && !now.scene.beat || step === "map" && (now.newCards || []).length > 5) && (now.newCards || []).length && this.shownCards !== now.id + now.step) {
             this.shownCards = now.id + now.step;
             this.clear();
             this.joined(now.newCards, function () { that.show(now); });
@@ -355,10 +357,14 @@ var StoryCampaignPage = (function () {
         var shown = [];
         if ((now.newAchievements || []).length)
             shown.push("Achievement earned: " + now.newAchievements.join(", "));
-        if (news.length && step === "map")
-            shown.push("New cards: " + news.join(", "));
+        if (now.lost)
+            shown.push("You lost " + now.lost + " credits");
+        if (news.length && step === "map" && this.shownCards !== now.id + now.step)
+            shown.push("You got: " + news.join(", "));
         if (shown.length)
             this.toast(shown.join(". "));
+        if (step === "map")
+            this.shownCards = null;
     };
 
     StoryCampaignPage.prototype.showScene = function (scene) {
@@ -375,7 +381,7 @@ var StoryCampaignPage = (function () {
             var one = $.extend({}, beat);
             one.bg = beat.bg ? StoryArt.url(beat.bg) : undefined;
             one.cut = beat.cut ? StoryArt.url(beat.cut) : undefined;
-            one.portrait = beat.portrait ? StoryArt.url(beat.portrait === "me" ? me : beat.portrait) : undefined;
+            one.portrait = beat.portrait ? StoryArt.url(beat.portrait === "me" ? me : beat.portrait === "family" ? "holo-" + me : beat.portrait) : undefined;
             if (i < scene.beat) {
                 bg = one.bg || bg;
                 return null;
@@ -482,65 +488,128 @@ var StoryCampaignPage = (function () {
         $.each(briefing.enemies, function () { where.append(el("li", "", this.site + ": " + this.cards.join(", "))); });
         box.append(where);
         if (briefing.loans.length) {
-            box.append(el("p", "st-small", "Lent to you for this game:"));
-            var loans = el("ul", "st-list");
-            $.each(briefing.loans, function () { loans.append(el("li", "", this.card + ", in place of " + this.instead)); });
+            box.append(el("p", "st-small", "Lent to you for this battle, on top of your deck:"));
+            var loans = el("ul", "st-list st-columns");
+            $.each(briefing.loans, function () { loans.append(el("li", "", (this.copies > 1 ? this.copies + "× " : "") + this.title)); });
             box.append(loans);
         }
         box.append(el("div", "st-row").append(button("Start", "st-main", function () { that.send("briefing", { start: true }, function (now) { that.show(now); that.play(now.game); }); }))
-            .append(button(briefing.ownDeck ? "Change your deck" : "Build your own deck", "", function () { that.deck(briefing); }))
+            .append(button("Your decks", "", function () { that.deckBuilder(function () { that.show(that.now); }); }))
             .append(button("Not yet", "st-quiet", function () { that.send("briefing", { start: false }); })));
-        box.append(el("p", "st-small", briefing.ownDeck ? "You are using your own deck." : "You are using the deck Biggs put together."));
+        box.append(el("p", "st-small", "You use deck " + (this.now.deck + 1) + ". Both sides have " + briefing.cards + " cards."));
     };
 
-    /** A deck of cards the campaign has: more or fewer of each, 60 in all. */
-    StoryCampaignPage.prototype.deck = function (briefing) {
-        var that = this, count = {}, total = 0;
-        this.clear();
-        var box = this.stage("hidden-landing-site", true);
-        box.append(el("h2", "", "Your deck"));
-        var sum = el("p", "st-sum").attr("aria-live", "polite");
-        box.append(sum);
-        // It opens with the deck in use as far as the cards are owned, filled up to 60 with the other cards owned
-        var used = {}, room = 60;
-        $.each(briefing.deck, function () { used[this.card] = this.copies; });
-        $.each(this.now.collection, function () {
-            count[this.card] = Math.min(used[this.card] || 0, this.copies);
-            room -= count[this.card];
-        });
-        $.each(this.now.collection, function () {
-            var more = Math.min(room, this.copies - count[this.card]);
-            count[this.card] += more;
-            room -= more;
-        });
-        var list = el("div", "st-cards"), save;
-        function add() {
-            total = 0;
-            $.each(count, function (card, copies) { total += copies; });
-            sum.text(total + " of 60 cards");
-            save.prop("disabled", total !== 60);
+    /**
+     * The player's decks. Every card owned is listed with how many are in the deck; a press on its name shows it large.
+     * @param back what to draw afterwards
+     */
+    StoryCampaignPage.prototype.deckBuilder = function (back, slot) {
+        var that = this, now = this.now, at = slot == null ? now.deck : slot, count = $.extend({}, now.decks[at] || now.decks[now.deck]);
+        var box = this.panel("Your decks").addClass("st-builder"), tabs = el("div", "st-tabs").attr("role", "tablist"), sum = el("p", "st-sum").attr("aria-live", "polite");
+        for (var i = 0; i < Math.min(now.slots, now.decks.length + 1); i++) {
+            (function (i) {
+                tabs.append(button(i < now.decks.length ? "Deck " + (i + 1) + (i === now.deck ? " (in use)" : "") : "New deck", i === at ? "st-main" : "", function () { that.deckBuilder(back, i); })
+                    .attr("role", "tab").attr("aria-selected", String(i === at)));
+            })(i);
         }
-        $.each(this.now.collection.slice().sort(function (a, b) { return a.title < b.title ? -1 : a.title > b.title ? 1 : 0; }), function (i, own) {
-            var number = el("span", "st-number", count[own.card] + " / " + own.copies);
+        box.append(tabs).append(sum);
+        var list = el("div", "st-cards"), save, room = now.largest;
+        function add() {
+            var total = 0;
+            $.each(count, function (card, copies) { total += copies; });
+            sum.text(total + " cards. Your deck can have " + (room > now.smallest ? now.smallest + " to " + room : room) + "." + (room < 60 ? " Each Force Link makes room for one more." : ""));
+            save.prop("disabled", total < now.smallest || total > room);
+        }
+        $.each(now.collection.slice().sort(function (a, b) { return a.title < b.title ? -1 : a.title > b.title ? 1 : 0; }), function (i, own) {
+            count[own.card] = Math.min(count[own.card] || 0, own.copies);
+            var number = el("span", "st-number", count[own.card] + " / " + own.copies), row = el("div", "st-cardrow").toggleClass("st-in", count[own.card] > 0);
             function change(by) {
                 count[own.card] = Math.max(0, Math.min(own.copies, count[own.card] + by));
                 number.text(count[own.card] + " / " + own.copies);
+                row.toggleClass("st-in", count[own.card] > 0);
                 add();
             }
-            list.append(el("div", "st-cardrow").append(el("span", "st-cardname", own.title))
+            list.append(row.append($("<button type='button' class='st-cardname'></button>").text(own.title).click(function () { that.large(own); }))
                 .append(button("\u2212", "st-step", function () { change(-1); }).attr("aria-label", "One fewer " + own.title))
                 .append(number)
                 .append(button("+", "st-step", function () { change(1); }).attr("aria-label", "One more " + own.title)));
         });
-        save = button("Use this deck", "st-main", function () {
+        function done(now) {
+            $(".st-panel").remove();
+            that.now = now;
+            back();
+        }
+        save = button("Save and use this deck", "st-main", function () {
             var cards = {};
             $.each(count, function (card, copies) { if (copies > 0) cards[card] = copies; });
-            that.send("deck", { cards: JSON.stringify(cards) });
+            that.send("deck", { slot: at, cards: JSON.stringify(cards) }, done);
         });
-        box.append(list).append(el("div", "st-row").append(save)
-            .append(button("Use Biggs's deck", "", function () { that.send("deck", {}); }))
-            .append(button("Back", "st-quiet", function () { that.show(that.now); })));
+        var row = el("div", "st-row").append(save);
+        if (at !== now.deck && at < now.decks.length)
+            row.append(button("Use it as it is", "", function () { that.send("use-deck", { slot: at }, done); }));
+        box.append(list).append(row.append(button("Close", "st-quiet", function () { $(".st-panel").remove(); })));
         add();
+    };
+
+    /** One card, large, over whatever is open. */
+    StoryCampaignPage.prototype.large = function (one) {
+        var panel = el("div", "st-panel st-over-panel").attr("role", "dialog").attr("aria-modal", "true").attr("aria-label", one.title);
+        function close() { panel.remove(); }
+        panel.append(el("div", "st-card").append($("<img class='st-large'>").attr("src", Card.getImageUrl(one.card)).attr("alt", one.title))
+            .append(el("div", "st-row").append(button("Close", "", close)))).click(function (e) { if (e.target === panel[0]) close(); });
+        $("body").append(panel);
+        panel.find("button").focus();
+    };
+
+    // ---- shops
+
+    StoryCampaignPage.prototype.openShop = function () {
+        var that = this;
+        this.send("shop", { place: this.place.id, spot: this.place.spot, "do": "look" }, function (now) { that.showShop(now); });
+    };
+
+    StoryCampaignPage.prototype.showShop = function (now) {
+        var that = this, shop = now.shop, box;
+        this.now = now;
+        this.drawMap();
+        box = this.panel("Cards for sale");
+        function trade(what, card) {
+            that.send("shop", { place: shop.place, spot: shop.spot, "do": what, card: card }, function (then) {
+                that.showShop(then);
+                if ((then.newCards || []).length > 1)
+                    that.opened(then.newCards);
+            });
+        }
+        box.append(el("p", "", shop.keeper)).append(el("p", "st-sum", "You have " + now.credits + " credits."));
+        var row = el("div", "st-hand st-hand-shop");
+        $.each(shop.buy, function (i, one) {
+            row.append(el("div", "st-ware").append(that.cards([one]).children()).append(button(one.price + " credits", "st-main", function () { trade("buy", one.card); })
+                .prop("disabled", one.price > now.credits).attr("aria-label", "Buy " + one.title + " for " + one.price + " credits")));
+        });
+        if (!shop.buy.length)
+            row.append(el("p", "", "Sold out."));
+        box.append(row);
+        if (shop.pack)
+            box.append(el("div", "st-row").append(button("Booster pack, Light Side cards only: " + shop.pack.price + " credits", "", function () { trade("pack"); }).prop("disabled", shop.pack.price > now.credits)));
+        box.append(el("p", "st-small", "New cards come in after " + (shop.restock === 1 ? "one more battle." : shop.restock + " more battles.")));
+        if (shop.sell.length) {
+            var mine = $("<details></details>").append($("<summary></summary>").text("Sell cards that are in none of your decks (" + shop.sell.length + ")")), list = el("div", "st-cards");
+            $.each(shop.sell, function (i, one) {
+                list.append(el("div", "st-cardrow").append($("<button type='button' class='st-cardname'></button>").text((one.copies > 1 ? one.copies + "× " : "") + one.title).click(function () { that.large(one); }))
+                    .append(button("Sell for " + one.price, "", function () { trade("sell", one.card); }).attr("aria-label", "Sell " + one.title + " for " + one.price + " credits")));
+            });
+            box.append(mine.append(list));
+            mine.prop("open", !!this.selling).on("toggle", function () { that.selling = this.open; });
+        }
+        this.close(box);
+    };
+
+    /** What was in a booster pack. */
+    StoryCampaignPage.prototype.opened = function (cards) {
+        var panel = el("div", "st-panel st-over-panel").attr("role", "dialog").attr("aria-modal", "true"), box = el("div", "st-card st-wide");
+        box.append(el("h2", "", "In the pack")).append(this.cards(cards).addClass("st-hand-big")).append(el("div", "st-row").append(button("Continue", "st-main", function () { panel.remove(); })));
+        $("body").append(panel.append(box));
+        box.find(".st-main").focus();
     };
 
     // ---- the prefect's office
@@ -608,7 +677,7 @@ var StoryCampaignPage = (function () {
                 that.send("walk", { place: id, x: out.x, y: out.y });
             },
             onStop: function (x, y) { that.send("walk", { x: x, y: y }); },
-            onPatrol: function (near, x, y) { that.send("patrol", { near: near, x: x, y: y }); }
+            onPatrol: function (near, x, y, enemy) { that.send("patrol", { near: near, x: x, y: y, enemy: enemy }); }
         });
         page.append(el("div", "st-hud")).append(el("div", "st-over"));
         this.drawMap();
@@ -621,9 +690,11 @@ var StoryCampaignPage = (function () {
         var goal = el("div", "st-goal").append(el("div", "st-goal-text", now.objective.text));
         if (now.map.carrying)
             goal.append(el("div", "st-small", "You carry a package from " + now.map.carrying + "."));
+        goal.append(el("div", "st-purse", now.credits + " credits, " + now.links + (now.links === 1 ? " Force Link" : " Force Links")));
         hud.append(goal);
         hud.append(el("div", "st-tools")
             .append(button("Places", "", function () { that.places(); }))
+            .append(button("Decks", "", function () { that.deckBuilder(function () { that.drawMap(); }); }))
             .append(button("Journal", "", function () { that.journal(); }))
             .append(button("Overview", "", function () { that.overview(); }))
             .append(button("Campaigns", "", function () { that.home(); })));
@@ -635,11 +706,12 @@ var StoryCampaignPage = (function () {
             this.world.wake();
     };
 
-    StoryCampaignPage.prototype.drawPatrol = function (over, site) {
+    StoryCampaignPage.prototype.drawPatrol = function (over, met) {
         var that = this, box = el("div", "st-card");
         this.world.asleep = true;
-        box.append(el("div", "st-portrait").css("background-image", picture("sandtrooper"))).append(el("h2", "", "“You there. Identification.”"));
-        box.append(el("p", "", "A patrol of sandtroopers stops you near " + site + "."));
+        box.append(el("div", "st-portrait").css("background-image", picture(met.portrait))).append(el("h2", "", met.greeting));
+        box.append(el("p", "", met.name + ", near " + met.site + "."));
+        box.append(el("p", "st-small", "If you win: " + met.credits + " credits and a card. If you lose: " + (met.fee ? met.fee + " credits." : "nothing; you have nothing left to take.")));
         box.append(el("div", "st-row").append(button("Fight", "st-main", function () {
             that.send("patrol-answer", { fight: true }, function (now) { that.show(now); that.play(now.game); });
         })).append(button("Run", "", function () { that.send("patrol-answer", { fight: false }); })));
@@ -660,8 +732,10 @@ var StoryCampaignPage = (function () {
             that.send("act", { place: id, spot: that.place.spot, action: action.id });
         }
         var list = el("div", "st-options");
+        if (shown.shop)
+            list.append(button("Look at the cards for sale", "", function () { that.openShop(); }));
         $.each(shown.actions, function (i, action) {
-            var one = button(action.label, action.story ? "st-main" : "", function () { act(action); });
+            var one = button(action.label + (action.cost ? " (" + action.cost + " credits)" : ""), action.story ? "st-main" : "", function () { act(action); });
             if (action.hint)
                 one.append(el("span", "st-hint", action.hint));
             list.append(one);
@@ -672,8 +746,8 @@ var StoryCampaignPage = (function () {
                 over.empty();
                 that.drawPlace(over);
             }
-            var todo = there.actions.length, story = there.actions.some(function (a) { return a.story; });
-            list.append(button(there.name, story ? "st-main" : "", open).append(todo ? el("span", "st-hint", story ? "Your way on" : "Somebody wants to talk") : ""));
+            var todo = there.actions.length || there.shop, story = there.actions.some(function (a) { return a.story; });
+            list.append(button(there.name, story ? "st-main" : "", open).append(todo ? el("span", "st-hint", story ? "Your way on" : there.actions.length ? "Somebody wants to talk" : "Cards for sale") : ""));
             page.append(button(there.name, "st-spot" + (todo ? " st-spot-busy" : ""), open).css({ left: there.x + "%", top: there.y + "%" }).attr("tabindex", "-1").attr("aria-hidden", "true"));
         });
         box.append(list);

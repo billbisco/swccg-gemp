@@ -1897,7 +1897,7 @@ public interface SwccgCardBlueprint {
 
     /**
      * Returns if this should be excluded from the deck builder
-     * @return true if this should be excluded from the deck buider
+     * @return true if this should be excluded from the deck builder
      */
     boolean excludeFromDeckBuilder();
 

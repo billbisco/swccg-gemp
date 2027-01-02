@@ -57,8 +57,17 @@ public class StoryProgress {
     public int deliveries;
     public Sneak sneak;
     public Running running;
-    /** The player's own deck for the next game with a briefing; null for the one that comes with it. */
-    public Map<String, Integer> ownDeck;
+    /** The player's decks, and the one in use. The first is made when the story gives the starting cards. */
+    public List<Map<String, Integer>> decks = new ArrayList<>();
+    public int deck;
+    public int credits;
+    /** Credits the last game cost, for the page to show once. */
+    public int lost;
+    /** Force Links: each lets a deck have one card more. */
+    public int links;
+    /** Games that were played to their end. */
+    public int games;
+    public Map<String, StoryShop.Stock> shops = new LinkedHashMap<>();
     /** The campaign as it was before the answer to Biggs, so that it can be taken back. */
     public String checkpoint;
     public long startedAt;

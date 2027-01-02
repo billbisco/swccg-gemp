@@ -64,9 +64,9 @@ public class LeagueSetupTests {
 
     @Test
     public void LeagueSetupRefusesOptionsTheFormatOrALeagueCannotUse() {
-        assertEquals("series[0].options: Serie 1: \"Starting: credits\" is not used in Open",
+        assertEquals("series[0].options: Series 1: \"Starting: credits\" is not used in Open",
                 message(_factory, LeagueFactoryTests.constructed("Bad", 20261101, new LeagueFactory.Serie("open", 7, 10, Map.of("startingCredits", "4")))));
-        assertEquals("series[1].options: Serie 2: \"Timer: game\" can't be changed in this kind of game",
+        assertEquals("series[1].options: Series 2: \"Timer: game\" can't be changed in this kind of game",
                 message(_factory, LeagueFactoryTests.constructed("Bad", 20261101, new LeagueFactory.Serie("open", 7, 10),
                         new LeagueFactory.Serie("open", 7, 10, Map.of("timer", "blitz")))));
         assertNotNull(message(_factory, LeagueFactoryTests.constructed("Bad", 20261101, new LeagueFactory.Serie("open", 7, 10, Map.of("deckSize", "101")))));

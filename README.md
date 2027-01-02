@@ -1,6 +1,6 @@
 # swccg-gemp
 
-Independent GEMP server for playing Star Wars Customizeable Card game  (SWCCG) in a browser. The program takes care of the rules so you don't have to.
+Independent GEMP server for playing the Star Wars Customizable Card Game (SWCCG) in a browser. The program takes care of the rules so you don't have to.
 
 Site: https://www.swccggemp.com/
 Play: https://play.swccggemp.com/  

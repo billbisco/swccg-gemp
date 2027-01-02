@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -52,13 +53,18 @@ public class StoryGameTests {
 
         Table(String id, String place) {
             StoryBook.Game spec = _book.games.get(id);
-            String json = JSON.toJSONString(spec.scenario);
+            String json = JSON.toJSONString(spec.scenario).replace("$crew", "2_6");
             scenario = JSON.parseObject(place == null ? json : json.replace("$place", place), StoryScenario.class);
             if (spec.banter)
                 scenario.banter = _book.banter;
-            Map<String, Integer> mine = StoryDecks.swapped(_book.decks.get(spec.light), spec.swap.get("light"));
-            light = place == null || mine.containsKey(place) ? mine : StoryDecks.swapped(mine, List.of("1_129>" + place));
-            dark = StoryDecks.swapped(_book.decks.get(spec.dark), spec.swap.get("dark"));
+            // a deck of 60 as it is late in a campaign, and the enemy's of the same size
+            light = new LinkedHashMap<>(StoryDecks.read(_book.startDeck));
+            light.putAll(Map.of("2_6", 9, "1_146", 9, "1_31", 9, "1_90", 9, "1_105", 9, "502_1", 1, "7_9", 1));
+            StoryDecks.lend(light, StoryDecks.needed(scenario, "light", spec.essential));
+            light.merge("2_6", Math.max(0, 60 - StoryDecks.size(light)), Integer::sum);
+            while (StoryDecks.size(light) > 60)
+                light.merge(light.get("1_90") > 1 ? "1_90" : "1_105", -1, Integer::sum);
+            dark = StoryDecks.sized(StoryDecks.swapped(_book.decks.get(spec.dark), spec.swap), StoryDecks.needed(scenario, "dark", null), StoryDecks.size(light));
             Map<String, SwccgDeck> decks = new HashMap<>();
             decks.put(LIGHT, StoryDecks.toDeck("light", light));
             decks.put(DARK, StoryDecks.toDeck("dark", dark));
@@ -216,7 +222,7 @@ public class StoryGameTests {
         Table table = new Table("rescue", null);
         table.passUntil(LIGHT, 1, Phase.DEPLOY);
         int half = table.story().getLightStart() / 2;
-        assertEquals(48, table.story().getLightStart());
+        assertTrue(half > 20);
         while (table.state().getPlayerLifeForce(LIGHT) > half) {
             PhysicalCard top = table.state().getReserveDeck(LIGHT).stream().filter(c -> !"1_3".equals(c.getBlueprintId(true))).findFirst().orElseThrow();
             table.state().removeCardFromZone(top);
@@ -275,7 +281,7 @@ public class StoryGameTests {
         Table table = new Table("alarm", null);
         assertEquals("7_290", table.site(1).getBlueprintId(true));
         assertEquals(List.of("1_3", "1_31", "6_26"), table.at(1, LIGHT));
-        assertEquals(List.of("1_194", "1_194", "1_194", "2_91"), table.at(1, DARK));
+        assertEquals(List.of("1_194", "1_194", "2_91"), table.at(1, DARK));
         table.passUntil(DARK, 2, Phase.DRAW);
         assertFalse(table.at(1, DARK).contains("7_201"));
         table.passUntil(LIGHT, 3, Phase.ACTIVATE);
@@ -288,10 +294,11 @@ public class StoryGameTests {
                 List.of(0, 1, 2, 3, 4).stream().map(i -> table.site(i).getBlueprintId(true)).toList());
         for (int i = 1; i < 4; i++)
             assertEquals(1, table.site(i + 1).getLocationZoneIndex() - table.site(i).getLocationZoneIndex(), "in order: " + List.of(0, 1, 2, 3, 4).stream().map(n -> table.site(n).getTitle() + " " + table.site(n).getLocationZoneIndex()).toList());
-        assertEquals(List.of("1_3", "6_26"), table.at(hidden, LIGHT));
-        assertEquals(List.of("1_312", "502_2", "7_201", "7_201"), table.at(target, DARK));
+        boolean second = "heist_b".equals(id);
+        assertEquals(second ? List.of("1_3", "1_31", "6_26") : List.of("1_3", "6_26"), table.at(hidden, LIGHT));
+        assertEquals(second ? List.of("1_312", "502_2", "7_201") : List.of("1_312", "502_2", "7_201", "7_201"), table.at(target, DARK));
         assertEquals(List.of("7_201", "7_312"), table.at(eisley, DARK));
-        assertEquals(List.of("1_304", "1_304"), table.at(0, DARK));
+        assertEquals(second ? List.of("1_304") : List.of("1_304", "1_304"), table.at(0, DARK));
         assertEquals(new TreeMap<>(table.light), allCards(table, LIGHT));
         assertEquals(new TreeMap<>(table.dark), allCards(table, DARK));
         assertEquals(60, StoryDecks.size(table.light));

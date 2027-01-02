@@ -806,7 +806,7 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
      * @param card the card
      * @param target the target card
      * @param deploymentRestrictionsOption specifies which deployment restrictions are to be ignored, or null
-     * @param skipForceIconsOrPresenceCheck the skip checking sufficent Force icons or presence
+     * @param skipForceIconsOrPresenceCheck the skip checking sufficient Force icons or presence
      * @return true if card ignores location deployment restrictions when deploying to target
      */
     default boolean ignoresLocationDeploymentRestrictions(GameState gameState, PhysicalCard card, PhysicalCard target, DeploymentRestrictionsOption deploymentRestrictionsOption, boolean skipForceIconsOrPresenceCheck) {

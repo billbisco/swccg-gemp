@@ -69,9 +69,9 @@ public final class StoryCampaignTable implements StoryCampaigns.Table {
     }
 
     @Override
-    public boolean isObjective(String blueprintId) {
+    public boolean isCharacter(String blueprintId) {
         SwccgCardBlueprint blueprint = blueprint(blueprintId);
-        return blueprint != null && blueprint.getCardCategory() == CardCategory.OBJECTIVE;
+        return blueprint != null && blueprint.getCardCategory() == CardCategory.CHARACTER;
     }
 
     @Override

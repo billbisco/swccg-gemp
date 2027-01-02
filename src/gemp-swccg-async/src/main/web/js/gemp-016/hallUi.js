@@ -1153,7 +1153,7 @@ var GempSwccgHallUI = Class.extend({
 
         var leagueOptions = $("<div id='league-table-options' class='inner-table-form'></div>");
         leagueOptions.append("<h1 class='play-form-heading play-league-heading'>Open League Table <span class='info-toggle' data-for='help-league' role='button' tabindex='0' title='What is this?' aria-expanded='false'>i</span></h1>");
-        leagueOptions.append("<div id='help-league' class='info-text' style='display:none'>League games are ranked: each win or loss counts toward the league's standings, within the league's limits on games per serie and per opponent. They always use the Competitive timer and cannot be private or invite-only.</div>");
+        leagueOptions.append("<div id='help-league' class='info-text' style='display:none'>League games are ranked: each win or loss counts toward the league's standings, within the league's limits on games per series and per opponent. They always use the Competitive timer and cannot be private or invite-only.</div>");
 
         var blurb = $("<div class='flex-vert table-blurb'></div>");
         blurb.append(document.createTextNode("Leagues are multi-week or multi-month events where players compete in many matches across days to improve their skills and hone their craft."));
