@@ -202,6 +202,12 @@
                         </table>
                         <div id="unfinishedGames"></div>
                     </section>
+                    <!-- Only for who has never played a game here (BigGames.meetNewcomer) -->
+                    <section id="firstGame" aria-labelledby="firstGameHeader" hidden>
+                        <div><h2 id="firstGameHeader">New here?</h2><p>Play your first game against the computer. A ready-made deck is there for you.</p></div>
+                        <button type="button" id="first-game-button">Play a first game</button>
+                        <button type="button" id="first-game-close">Not now</button>
+                    </section>
                     <button type="button" id="waitingTablesHeader" class="eventHeader waitingTables" aria-expanded="true" aria-controls="waitingTablesContent">Waiting Tables<span class="count">(0)</span></button>
                     <div id="waitingTablesContent" class="visibilityToggle">
                         <table class="tables waitingTables">
