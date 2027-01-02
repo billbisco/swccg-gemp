@@ -202,7 +202,7 @@ $(function () {
 			if (serie.getAttribute("options"))
 				container.append($("<div></div>").html("<b>Game options:</b> ").append(document.createTextNode(serie.getAttribute("options"))));
 			container.append($("<div></div>").html("<b>Collection:</b> ").append(document.createTextNode(serie.getAttribute("collection"))));
-			container.append($("<div></div>").text("Maximum ranked matches in serie: " + serie.getAttribute("maxMatches")));
+			container.append($("<div></div>").text("Maximum ranked matches in series: " + serie.getAttribute("maxMatches")));
 		}
 	};
 
@@ -243,7 +243,7 @@ $(function () {
 			if (serie.options)
 				container.append($("<div></div>").html("<b>Game options:</b> ").append(document.createTextNode(serie.options)));
 			container.append($("<div></div>").html("<b>Collection:</b> ").append(document.createTextNode(serie.collection)));
-			container.append($("<div></div>").text("Maximum ranked matches in serie: " + serie.maxMatches));
+			container.append($("<div></div>").text("Maximum ranked matches in series: " + serie.maxMatches));
 		}
 	};
 
@@ -428,7 +428,7 @@ $(function () {
 			rows.append(buildSerieRow(type, list[i], multi));
 		editor.append(rows);
 		if (multi) {
-			editor.append($("<button type='button' class='serie-add'>Add serie</button>").button().click(function () {
+			editor.append($("<button type='button' class='serie-add'>Add series</button>").button().click(function () {
 				rows.append(buildSerieRow(type, defaultSerie(), true));
 				refreshSerieRows(editor);
 			}));
@@ -625,7 +625,7 @@ $(function () {
 		$("#league-start-label").text(scheduling ? "Next league starts" : "Start date");
 		$("#help-start").text(scheduling
 			? "The day the next league of this schedule begins (server time). Later leagues follow at the interval below; each is created the given number of days before it starts."
-			: "The day the first serie opens for play (server time). Players can sign up as soon as the league exists, and the league stays listed for two days after its last serie ends.");
+			: "The day the first series opens for play (server time). Players can sign up as soon as the league exists, and the league stays listed for two days after its last series ends.");
 	};
 
 	$("#league-repeat").on("change", function () {
@@ -779,15 +779,15 @@ $(function () {
 		}
 		for (var i = 0; i < series.length; i++) {
 			if (series[i].optionsError) {
-				setResult(resultdiv, "Serie " + (i + 1) + ": " + series[i].optionsError, "error");
+				setResult(resultdiv, "Series " + (i + 1) + ": " + series[i].optionsError, "error");
 				return false;
 			}
 			if (!series[i].format) {
-				setResult(resultdiv, "Please pick a format for every serie.", "error");
+				setResult(resultdiv, "Please pick a format for every series.", "error");
 				return false;
 			}
 			if (series[i].duration < 1 || series[i].matches < 1) {
-				setResult(resultdiv, "Each serie needs at least one day and one match.", "error");
+				setResult(resultdiv, "Each series needs at least one day and one match.", "error");
 				return false;
 			}
 		}
@@ -1398,7 +1398,7 @@ function leagueErrorMap(outputControl, callback) {
 					<div class="label-column"><span id="league-start-label">Start date</span> <span class="info-toggle" data-for="help-start">i</span></div>
 					<input type="date" id="league-start" class="flex-fill">
 				</div>
-				<div id="help-start" class="info-text" hidden>The day the first serie opens for play (server time). Players can sign up as soon as the league exists, and the league stays listed for two days after its last serie ends.</div>
+				<div id="help-start" class="info-text" hidden>The day the first series opens for play (server time). Players can sign up as soon as the league exists, and the league stays listed for two days after its last series ends.</div>
 
 				<div class="flex-horiz field-row">
 					<div class="label-column">Invite only <span class="info-toggle" data-for="help-invite">i</span></div>
@@ -1461,9 +1461,9 @@ function leagueErrorMap(outputControl, callback) {
 			<div id="oneoff-block" class="form-section">
 				<div class="section-title"><span id="oneoff-title">Format</span> <span class="info-toggle" data-for="help-series">i</span></div>
 				<div id="help-series" class="info-text" hidden>
-					<span id="help-series-sealed">A sealed league has one serie per pack of its product: the days and the match limit apply to each. Players open their packs when they join.</span>
-					<span id="help-series-draft">A draft league has one serie; players draft their pool from the hall once it has started. The days and the match limit apply to the serie.</span>
-					<span id="help-series-constructed">Each serie runs for the given number of days, one after the other, in its own format; only the first "max matches" ranked games count per player in each.</span>
+					<span id="help-series-sealed">A sealed league has one series per pack of its product: the days and the match limit apply to each. Players open their packs when they join.</span>
+					<span id="help-series-draft">A draft league has one series; players draft their pool from the hall once it has started. The days and the match limit apply to the series.</span>
+					<span id="help-series-constructed">Each series runs for the given number of days, one after the other, in its own format; only the first "max matches" ranked games count per player in each.</span>
 				</div>
 				<div id="constructed-formats-note" class="info-text" style="display:none">The hall's format list has not loaded, so the formats offered here are this page's own copy.</div>
 				<div id="oneoff-series" class="serie-editor"></div>

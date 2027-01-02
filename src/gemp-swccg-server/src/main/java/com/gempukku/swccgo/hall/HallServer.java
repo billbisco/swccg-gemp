@@ -554,7 +554,7 @@ public class HallServer extends AbstractServer {
 
                     leagueSerie = _leagueService.getCurrentLeagueSeries(league);
                     if (leagueSerie == null)
-                        throw new HallException("There is no ongoing serie for that league");
+                        throw new HallException("There is no ongoing series for that league");
 
                     if (!_leagueService.canPlayRankedGame(league, leagueSerie, player.getName()))
                         throw new HallException("You have already played max games in league");
@@ -3844,7 +3844,7 @@ public class HallServer extends AbstractServer {
             if (_motd != null) {
                 visitor.motd(_motd);
             } else {
-                _motd = "Welcome to GEMP for Star Wars Customizeable Card Game! Start or Join games and have fun!";
+                _motd = "Welcome to GEMP for the Star Wars Customizable Card Game! Start or join a game and have fun!";
                 visitor.motd(_motd);
             }
             if (_shutdown)

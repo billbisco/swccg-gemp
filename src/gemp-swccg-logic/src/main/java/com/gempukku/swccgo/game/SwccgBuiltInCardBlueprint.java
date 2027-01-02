@@ -17,7 +17,7 @@ public interface SwccgBuiltInCardBlueprint {
 
     /**
      * Sets the card the permanent built-in is on.
-     * @param card the card the permanent build-in is on
+     * @param card the card the permanent built-in is on
      */
     void setPhysicalCard(PhysicalCard card);
 
