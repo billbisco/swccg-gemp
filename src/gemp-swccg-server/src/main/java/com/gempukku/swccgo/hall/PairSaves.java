@@ -64,7 +64,8 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         List<GameSaveHeader> found = new ArrayList<>();
         for (String gameId : savedGameIds()) {
             GameSaveHeader header = header(gameId);
-            if (header != null && seatOf(header, player) != null)
+            // For some hours minigames were saved too, which can't be continued: they hold nobody up
+            if (header != null && seatOf(header, player) != null && !HallServer.miniGameEvent(header.tournamentName))
                 found.add(header);
         }
         return found;
