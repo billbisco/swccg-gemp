@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Titles and card backs (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
+ * Titles, card backs and table mats (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
  * change nothing in a game. An item that an achievement gives is not in the table of bought items: whoever has the
  * achievement has it.
  */
@@ -66,7 +66,12 @@ public class Looks {
     }
 
     private static String reason(LookCatalog.Item item) {
-        return (item.kind() == LookCatalog.Kind.TITLE ? "Title: " : item.kind() == LookCatalog.Kind.BACK_LIGHT ? "Light card back: " : "Dark card back: ") + item.name();
+        return switch (item.kind()) {
+            case TITLE -> "Title: ";
+            case BACK_LIGHT -> "Light card back: ";
+            case BACK_DARK -> "Dark card back: ";
+            case MAT -> "Table mat: ";
+        } + item.name();
     }
 
     /**
@@ -91,6 +96,12 @@ public class Looks {
         return item != null && item.kind() == kind ? item : null;
     }
 
+    /** What is worn of a kind, and really the player's: an achievement can be taken back, or stay behind when accounts are merged. */
+    private LookCatalog.Item now(Player player, Map<String, String> worn, LookCatalog.Kind kind) {
+        LookCatalog.Item item = worn(worn, kind);
+        return item != null && item.earned() != null && !has(player.getId(), item) ? null : item;
+    }
+
     /**
      * How a player sits at a table.
      *
@@ -105,14 +116,10 @@ public class Looks {
             Map<String, String> worn = player == null ? Map.of() : _dao.worn(player.getId());
             if (worn.isEmpty())
                 return null;
-            LookCatalog.Item title = worn(worn, LookCatalog.Kind.TITLE);
-            LookCatalog.Item back = side == null ? null : worn(worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
-            // An achievement can be taken back, or stay behind when accounts are merged
-            if (title != null && title.earned() != null && !has(player.getId(), title))
-                title = null;
-            if (back != null && back.earned() != null && !has(player.getId(), back))
-                back = null;
-            return title == null && back == null ? null : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id());
+            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT);
+            LookCatalog.Item back = side == null ? null : now(player, worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
+            return title == null && back == null && mat == null ? null
+                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id());
         } catch (RuntimeException exp) {
             LOG.error("The looks of " + playerName + " can't be read", exp);
             return null;

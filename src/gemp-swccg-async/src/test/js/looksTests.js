@@ -1,4 +1,4 @@
-// Titles and card backs (#2003): which picture a card back has on the table, whose title is shown, and the shop at the Merchant.
+// Titles, card backs and table mats (#2003): which picture a card back has on the table, whose title is shown, and the shop at the Merchant.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2] + '/';
 const load = (files, globals) => {
@@ -17,7 +17,7 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     const card = (blueprint, owner, zone) => run('(b, z, o) => new Card(b, null, null, false, z, 1, o)')(blueprint, zone || 'FORCE_PILE', owner);
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light, 'nobody wears anything');
     const ui = Object.assign({}, run('GempSwccgGameUI'), {allPlayerIds: ['Rey', 'Vader', 'Han'], bottomPlayerId: 'Rey', spectatorMode: false, replayMode: false,
-        sentTitles: ['Smuggler', 'Moff', ''], sentBacks: ['light-hoth', 'dark-trench', '']});
+        sentTitles: ['Smuggler', 'Moff', ''], sentBacks: ['light-hoth', 'dark-trench', ''], sentMats: ['mat-endor', 'mat-../x', '']});
     ui.useLooks();
     const hoth = 'images/backs/lightcardback-hoth.webp', trench = 'images/backs/darkcardback-trench.webp';
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, hoth);
@@ -39,6 +39,11 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light);
     assert.strictEqual(card('-1_2', 'Vader').imageUrl, usual.dark);
 
+    // A table mat is a picture of ours or nothing
+    ui.useLooks();
+    assert.deepStrictEqual(Object.assign({}, ui.playerMats), {Rey: 'images/mats/endor.webp', Vader: '', Han: ''});
+    ui.sentMats[1] = 'mat-hoth';
+
     // The switch: off, only mine; in a replay or for who watches, nobody's. A card on the table follows at once
     ui.useLooks();
     const mine = card('-1_1', 'Rey'), theirs = card('-1_2', 'Vader');
@@ -47,6 +52,7 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     ui.useLooks();
     assert.deepStrictEqual([mine.wearBack(), theirs.wearBack(), mine.imageUrl, theirs.imageUrl], [false, true, hoth, usual.dark]);
     assert.deepStrictEqual(Object.assign({}, ui.playerTitles), {Rey: 'Smuggler'});
+    assert.deepStrictEqual(Object.assign({}, ui.playerMats), {Rey: 'images/mats/endor.webp'});
     on = true;
     ui.useLooks();
     assert.ok(theirs.wearBack() && theirs.imageUrl === trench);
@@ -93,8 +99,8 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.ok(!root.innerHTML.includes("data-buy='light-hoth'") && root.innerHTML.includes('190 credits missing'));
     assert.ok(root.innerHTML.includes("data-buy='title-moff'") && !root.innerHTML.includes("data-buy='title-a-new-hope'"));
     assert.ok(root.innerHTML.includes('To be earned') && root.innerHTML.includes('You win.') && !root.innerHTML.includes('undefined') && !root.innerHTML.includes('NaN'));
-    // The usual back and no title are there, and worn at first
-    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 3);
+    // The usual backs, the bare table and no title are there, and worn at first
+    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 4);
     // Buying asks once, pays once, then wears it
     const press = (name, value) => ({target: {closest: (what) => what === 'button' ? {disabled: false, hasAttribute: (a) => a === name, getAttribute: () => value} : null}});
     root.listeners.click(press('data-buy', 'title-moff'));

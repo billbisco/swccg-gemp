@@ -206,6 +206,7 @@ const Table3dLayout = {
             z += h + o.STRIP;
         });
         putStrips(farSeats, false);
+        const farEnd = z;
         lines.forEach((line, n) => {
             if (n) z += o.LINE;
             const top = z, siteZ = z + line.far;
@@ -240,13 +241,20 @@ const Table3dLayout = {
             z += line.far + line.site + line.near;
         });
         if (!lines.length) z += 3;
+        // What a player's table mat covers: with two players each their half, with more each their own place
+        const middle = (farEnd + z) / 2;
         putStrips(nearSeats, true);
+        const rugs = model.players.map((p) => {
+            const a = areas[p.index], x = width / 2 + o.EDGE - .2;
+            return Object.assign({player: p.index}, model.players.length > 2 ? {x0: a.x0 - .2, x1: a.x1 + .2, z0: a.z0 - .22, z1: a.z1 + .22}
+                : p.near ? {x0: -x, x1: x, z0: middle + .05, z1: z + o.EDGE - .45} : {x0: -x, x1: x, z0: .25 - o.EDGE, z1: middle - .05});
+        });
 
         // The middle of the table is 0
         const move = z / 2, all = [items, labels, slots, hands];
         all.forEach((list) => list.forEach((i) => i.z -= move));
-        mats.concat(Object.values(areas)).forEach((m) => { m.z0 -= move; m.z1 -= move; });
-        return {areas: areas, items: items, labels: labels, mats: mats, slots: slots, hands: hands, width: width + 2 * o.EDGE, depth: z + 2 * o.EDGE,
+        mats.concat(Object.values(areas), rugs).forEach((m) => { m.z0 -= move; m.z1 -= move; });
+        return {areas: areas, rugs: rugs, items: items, labels: labels, mats: mats, slots: slots, hands: hands, width: width + 2 * o.EDGE, depth: z + 2 * o.EDGE,
             places: places.map((p) => p.at && {x: p.at.x, z: (p.at.z0 + p.at.z1) / 2 - move, w: p.at.w, h: p.at.z1 - p.at.z0})};
     }
 };

@@ -29,6 +29,7 @@ it, a screen reader reads it, and whatever asks "where is this card" finds it.
 - Who does not use it loads nothing of it. Who does loads about 150 KB once (compressed).
 - A frame is drawn only when something changes. A table where nothing moves costs the graphics card nothing.
 - All cards share one shape. Their edges, shadows and glows are one draw call each. No lights, no shadow maps.
+- A table mat that a player bought (docs/credits.md, "Looks") is one picture of 15 to 50 KB, loaded once. Without one nothing is loaded.
 - Cards use the small pictures (200 pixels). The whole scan is used only for the cards that are large on the screen, at most
   24 (8 on a phone). Pictures nobody shows are given back, all but the last 30.
 - Leaving 3D gives back everything. "Simple graphics" takes all movement away.

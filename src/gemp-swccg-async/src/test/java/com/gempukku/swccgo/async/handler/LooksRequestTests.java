@@ -65,7 +65,7 @@ public class LooksRequestTests {
         JsonObject shop = ask("", null, _bill);
         assertEquals(300, shop.get("credits").getAsInt());
         assertEquals("Bill", shop.get("player").getAsString());
-        assertEquals(28, shop.getAsJsonArray("items").size());
+        assertEquals(LookCatalog.get().items().size(), shop.getAsJsonArray("items").size());
         assertFalse(item(shop, "title-moff").get("owned").getAsBoolean());
         //test2: bought, worn, taken off
         shop = ask("/buy", "item=title-moff&price=250", _bill);
@@ -89,12 +89,12 @@ public class LooksRequestTests {
     }
 
     @Test
-    public void EveryBackHasItsPictureAndItIsSmall() {
+    public void EveryItemHasItsPictureAndItIsSmall() {
         for (LookCatalog.Item item : LookCatalog.get().items())
             if (item.picture() != null) {
                 File picture = new File("src/main/web/" + item.picture());
                 assertTrue(picture.isFile(), item.picture());
-                assertTrue(picture.length() < 30_000, item.picture() + " is small");
+                assertTrue(picture.length() < (item.kind() == LookCatalog.Kind.MAT ? 60_000 : 30_000), item.picture() + " is small");
             }
     }
 }

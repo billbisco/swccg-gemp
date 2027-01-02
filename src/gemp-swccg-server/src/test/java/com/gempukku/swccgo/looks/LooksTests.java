@@ -63,12 +63,15 @@ public class LooksTests {
 
     @Test
     public void theFileHasWhatWasAgreed() {
-        int titles = 0, earned = 0, light = 0, dark = 0;
+        int titles = 0, earned = 0, light = 0, dark = 0, mats = 0;
         for (LookCatalog.Item item : LookCatalog.get().items()) {
             if (item.kind() == LookCatalog.Kind.TITLE) {
                 titles += item.earned() == null ? 1 : 0;
                 earned += item.earned() == null ? 0 : 1;
                 assertEquals(item.earned() == null ? 250 : 0, item.price(), item.id());
+            } else if (item.kind() == LookCatalog.Kind.MAT) {
+                mats++;
+                assertEquals(1000, item.price(), item.id());
             } else {
                 assertEquals(500, item.price(), item.id());
                 light += item.kind() == LookCatalog.Kind.BACK_LIGHT ? 1 : 0;
@@ -78,7 +81,7 @@ public class LooksTests {
             if (item.earned() != null)
                 assertFalse(AchievementCatalog.retired(item.earned()), item.id() + " can still be earned");
         }
-        assertEquals(List.of(15, 5, 4, 4), List.of(titles, earned, light, dark));
+        assertEquals(List.of(15, 5, 4, 4, 5), List.of(titles, earned, light, dark, mats));
     }
 
     @Test
@@ -89,6 +92,7 @@ public class LooksTests {
                 one("title-a", "title", "Moff", "\"price\":5,\"earned\":\"ten-games\""), one("title-a", "title", "Moff", "\"earned\":\"no-such-thing\""),
                 one("title-a", "title", "Moff, Tarkin", "\"price\":5"), one("title-a", "title", "Somebody With A Long Name", "\"price\":5"),
                 one("title-a", "hat", "Moff", "\"price\":5"), one("light-a", "back-dark", "Moff", "\"price\":5,\"picture\":\"images/backs/lightcardback-a.webp\""),
+                one("mat-a", "mat", "Moff", "\"price\":5"), one("a", "mat", "Moff", "\"price\":5,\"picture\":\"images/mats/a.webp\""),
                 one("light-a", "back-light", "Moff", "\"price\":5,\"picture\":\"https://example.com/a.webp\""),
                 one("title-a", "title", "Moff", "\"price\":5") + "," + one("title-a", "title", "Moff", "\"price\":5")})
             assertThrows(IllegalArgumentException.class, () -> LookCatalog.parse("[" + wrong + "]"), wrong);
@@ -173,6 +177,11 @@ public class LooksTests {
         assertEquals(new SeatLook("Smuggler", ""), _looks.atTable("Rey", Side.DARK));
         assertEquals(true, shown("light-hoth").get("worn"));
         assertEquals(false, shown("title-moff").get("worn"));
+        //test: a table mat, whichever side they play
+        _dao.add(7, "mat-endor", 1000, 1);
+        assertTrue(_looks.wear(_rey, LookCatalog.Kind.MAT, "mat-endor"));
+        assertEquals(new SeatLook("Smuggler", "", "mat-endor"), _looks.atTable("Rey", Side.DARK));
+        assertTrue(_looks.wear(_rey, LookCatalog.Kind.MAT, null));
         //test3: none
         assertTrue(_looks.wear(_rey, LookCatalog.Kind.TITLE, null));
         assertTrue(_looks.wear(_rey, LookCatalog.Kind.BACK_LIGHT, null));

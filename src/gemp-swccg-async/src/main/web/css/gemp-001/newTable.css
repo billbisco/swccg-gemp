@@ -24,8 +24,8 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 
 /* Players' strips */
 .nt-seats { flex: none; display: flex; gap: 5px; }
-.nt-seat { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 5px 10px; background: #1a1f25; border-left: 5px solid var(--nt-seat); }
-.nt-turn { background: #2d3843; }
+.nt-seat { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 5px 10px; background: #1a1f25 center/cover; border-left: 5px solid var(--nt-seat); }
+.nt-turn { background-color: #2d3843; }
 .nt-gone { opacity: .5; }
 .nt-who { flex: 0 1 170px; min-width: 70px; } .nt-name { display: flex; align-items: center; gap: 6px; }
 .nt-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--nt-ink, var(--nt-seat)); }

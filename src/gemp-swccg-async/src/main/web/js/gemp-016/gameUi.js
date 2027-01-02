@@ -6230,17 +6230,19 @@ var GempSwccgGameUI = Class.extend({
     },
 
     /**
-     * The titles and card backs that players wear (#2003), as the server said when the table was set. Switched off, only my own
-     * are shown. Nothing in the game depends on them.
+     * The titles, card backs and table mats that players wear (#2003), as the server said when the table was set. Switched off,
+     * only my own are shown. Nothing in the game depends on them.
      */
     useLooks: function () {
         var all = !window.gameViews || window.gameViews.settings.get("looks"), me = this.spectatorMode || this.replayMode ? null : this.bottomPlayerId, that = this;
         this.playerTitles = {};
+        this.playerMats = {};
         Card.backs = {};
         $.each(this.allPlayerIds, function (i, id) {
             if (all || id === me) {
                 that.playerTitles[id] = (that.sentTitles || [])[i] || "";
                 Card.backs[id] = (that.sentBacks || [])[i] || "";
+                that.playerMats[id] = Card.matUrl((that.sentMats || [])[i]);
             }
         });
     },
@@ -6271,6 +6273,7 @@ var GempSwccgGameUI = Class.extend({
         this.playerSides = element.getAttribute("sides");
         this.sentTitles = (element.getAttribute("titles") || "").split(",");
         this.sentBacks = (element.getAttribute("backs") || "").split(",");
+        this.sentMats = (element.getAttribute("mats") || "").split(",");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
 

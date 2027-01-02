@@ -162,20 +162,22 @@ body { background: #000; }
 .lk-backs .lk-item { display: flex; flex-direction: column; gap: 8px; }
 .lk-backs img { align-self: flex-start; width: 100%; max-width: 168px; height: auto; aspect-ratio: 350 / 490; border-radius: 9px; }
 .lk-backs .lk-item > div { flex: 1; } .lk-backs .lk-item > button { align-self: flex-start; } .lk-item p { color: #b9c1ca; font-size: 13px; line-height: 17px; }
+.lk-mats { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } .lk-mats img, .lk-bare { width: 100%; max-width: none; aspect-ratio: 7 / 3; border-radius: 7px; } .lk-bare { background: radial-gradient(#315374, #142c46); }
+.lk-onmat { padding: 0 8px; border-radius: 9px; background-position: center; background-size: cover; }
 .lk-titles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
 .lk-titles .lk-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 12px; background: #161b21; }
 .lk-titles .lk-item > div { flex: 1 1 140px; } .lk-titles .lk-own { box-shadow: inset 3px 0 0 #5fd068; }
 .lk-item h3 em { margin-left: 8px; padding: 0 5px; border: 1px solid #ffc767; color: #ffc767; font: 11px/15px Arial, sans-serif; vertical-align: 1px; }
 .lk-item .lk-how { flex: 1 1 100%; color: #cdd4db; } #looks .lk-item .lk-missing { margin-top: -8px; color: #ffb59c; } #looks .lk-item > button:disabled:not([aria-pressed]) { padding: 0; } .lk-titles .lk-missing { flex: 1 1 100%; text-align: right; margin-top: -8px !important; }
 .lk-ask { display: flex; gap: 18px; max-width: 440px; padding: 20px; border: 1px solid #68737f; border-radius: 6px; background: #161b21; color: #eef1f4; font: 15px/21px Arial, sans-serif; } .lk-ask:not([open]) { display: none; }
-.lk-ask::backdrop { background: rgba(0, 0, 0, .7); } .lk-ask img { width: 110px; height: 154px; border-radius: 6px; } .lk-ask h2 { margin: 0 0 8px; font-size: 19px; } .lk-ask p { margin: 0 0 10px; } .lk-ask .lk-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.lk-ask::backdrop { background: rgba(0, 0, 0, .7); } .lk-ask img { width: 110px; height: 154px; border-radius: 6px; } .lk-ask img.lk-mat { width: 196px; height: 84px; } .lk-ask h2 { margin: 0 0 8px; font-size: 19px; } .lk-ask p { margin: 0 0 10px; } .lk-ask .lk-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
 @media (max-width: 760px) {
     #looks { display: block; overflow-y: auto; }
     .lk-me { position: sticky; top: 0; z-index: 2; padding: 8px 10px; border: 0; border-bottom: 1px solid #3a4048; overflow: hidden; }
     .lk-me h2, .lk-me .lk-small { display: none; }
     .lk-fans { grid-template-columns: 1fr 1fr; margin: 4px 0; } .lk-fan { height: 88px; } .lk-fan img { top: 9px; width: 52px; height: 73px; margin-left: -26px; border-radius: 3px; } .lk-strip { padding: 4px 10px; } .lk-have { font-size: 14px; }
-    .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-titles { grid-template-columns: 1fr; }
-    #looks button, .lk-ask button { min-height: 44px; }
+    .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-titles { grid-template-columns: 1fr; } .lk-mats { grid-template-columns: 1fr 1fr; }
+    #looks button, .lk-ask button { min-height: 44px; } .lk-ask:has(.lk-mat) { flex-direction: column; } .lk-ask img.lk-mat { width: 100%; height: auto; }
 }
 @media (max-width: 950px) and (max-height: 480px) { .lk-me { position: static; } }
 .foilMissing { display: inline-block; margin-left: 8px; color: #ffb59c; }

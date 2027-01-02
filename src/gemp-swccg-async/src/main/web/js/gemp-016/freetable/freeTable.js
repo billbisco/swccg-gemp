@@ -24,7 +24,7 @@ class FreeTable {
         this.count = 0;
         this.pictures = {};
         this.many = 1;
-        this.set = Object.assign({guides: true, snap: true, facing: true, kitchen: false, simple: false}, this.kept());
+        this.set = Object.assign({guides: true, snap: true, facing: true, looks: true, kitchen: false, simple: false}, this.kept());
         this.facts = new CardFacts(GEMP_SERVER, () => this.redraw());
     }
 
@@ -216,10 +216,7 @@ class FreeTable {
     /** The small picture and the scan of a card: {small, full}. */
     picture(card) {
         if (!card) return {small: null, full: null};
-        if (!card.b) {
-            const own = "images/cardback-" + (card.dark ? "dark" : "light") + ".jpg";
-            return {small: own, full: own};
-        }
+        if (!card.b) return this.back(!!card.dark, card.by);
         const key = card.b + (card.other ? "!" : "");
         if (!this.pictures[key]) {
             const c = new Card(card.b), url = card.other ? c.backSideImageUrl : c.imageUrl;
@@ -339,7 +336,12 @@ class FreeTable {
         this.drawing = requestAnimationFrame(() => { this.drawing = 0; this.draw(); });
     }
 
-    back(dark) { const own = "images/cardback-" + (dark ? "dark" : "light") + ".jpg"; return {small: own, full: own}; }
+    /** What a player bought at the Merchant (#2003); what others wear can be switched off. */
+    worn(seat) { const s = this.model.seat(seat); return s && s.look && (this.set.looks || seat === this.model.me) ? s.look : {}; }
+    back(dark, seat) {
+        const side = dark ? "dark" : "light", own = Card.chosenBack(this.worn(seat)[side], side) || "images/cardback-" + side + ".jpg";
+        return {small: own, full: own};
+    }
     color(seat) { return FreeTable.COLORS[(seat || 0) % 8]; }
     css(seat) { return "#" + this.color(seat).toString(16).padStart(6, "0"); }
 
@@ -358,7 +360,7 @@ class FreeTable {
         this.q("[data-tool=undo]").hidden = m.me === null;
         if (!this.scene) return;
         const plan = m.plan({
-            guides: this.set.guides, back: (dark) => this.back(dark),
+            guides: this.set.guides, back: (dark, seat) => this.back(dark, seat), mat: (seat) => Card.matUrl(this.worn(seat).mat),
             glow: (thing) => m.picked.has(thing.i) ? 0xffffff : this.hands.over === thing.i ? 0x5fd068 : thing.held !== undefined && thing.held !== m.me ? this.color(thing.held) : thing.destiny ? 0xffe14d : undefined
         });
         this.plan = plan;
@@ -800,7 +802,7 @@ class FreeTable {
         const away = m.table.seats.filter((s) => !s.here && s.seat !== m.me);
         box.innerHTML = "<div class='ft-head'><b>The table</b><button type='button' class='ft-close' aria-label='Close the menu'>&#215;</button></div><h3>For everybody" + (host ? "" : " (" + FreeTable.esc(m.table.host) + " decides)") + "</h3>"
             + check("anybody", m.table.anybody, "Everybody may move all cards on the table") + check("watch", m.table.watch, "Who has the link may watch") + check("open", m.table.open, "Listed for everybody who looks for a table")
-            + "<h3>For me</h3>" + check("guides", this.set.guides, "Places marked on the table", true) + check("snap", this.set.snap, "Cards snap into rows", true) + check("facing", this.set.facing, "All cards face me", true) + check("kitchen", this.set.kitchen, "Kitchen table", true) + check("simple", this.set.simple, "No movement", true)
+            + "<h3>For me</h3>" + check("guides", this.set.guides, "Places marked on the table", true) + check("snap", this.set.snap, "Cards snap into rows", true) + check("facing", this.set.facing, "All cards face me", true) + check("looks", this.set.looks, "Other players' looks", true) + check("kitchen", this.set.kitchen, "Kitchen table", true) + check("simple", this.set.simple, "No movement", true)
             + (m.me === null ? "" : "<h3>Do</h3><div class='ft-acts'>" + (m.table.game ? "<button type='button' data-menu='start'>New game</button>" : "") + (m.seat(m.me).deck ? "<button type='button' data-menu='clear'>Take my cards off</button>" : "") + "<button type='button' data-menu='longer'>Longer table</button>" + away.map((s) => host ? "<button type='button' data-menu='free' data-seat='" + s.seat + "'>Free " + FreeTable.esc(s.name) + "'s seat</button>" : "").join("") + "<a href='freetable.html'>Leave, keep my seat</a><button type='button' data-menu='getUp'>Get up for good</button></div>");
         box.querySelectorAll("[data-set]").forEach((e) => e.onchange = () => this.keep(e.getAttribute("data-set"), e.checked));
         box.querySelectorAll("[data-rule]").forEach((e) => e.onchange = () => this.send({do: "settings", [e.getAttribute("data-rule")]: e.checked}));

@@ -1,5 +1,5 @@
 /**
- * "Looks" at the Merchant (#2003, docs/credits.md): titles and card backs, for the eye only. On the left is how others see
+ * "Looks" at the Merchant (#2003, docs/credits.md): titles, card backs and table mats, for the eye only. On the left is how others see
  * the player; pointing at an item or tapping its picture tries it on there. The server says what there is, what it costs and what the
  * player has and wears (GET /looks); every answer is drawn anew, so the page never counts credits itself.
  */
@@ -8,8 +8,11 @@ class LooksUi {
     static SECTIONS = [
         {kind: "back-light", name: "Light card backs", none: "Usual back", noneLine: "The one on the real cards."},
         {kind: "back-dark", name: "Dark card backs", none: "Usual back", noneLine: "The one on the real cards."},
+        {kind: "mat", name: "Table mats", none: "Bare table", noneLine: "Nothing to spill on.", note: "Your side of the 3D table and of the free table. On the Art table it lies quietly behind your numbers, and the Classic table has none."},
         {kind: "title", name: "Titles", none: "No title", noneLine: "Just your name."}
     ];
+
+    static WORDS = {title: "title", mat: "table mat", "back-light": "card back", "back-dark": "card back"};
 
     /** changed(credits) is called when something was bought. */
     constructor(root, changed) {
@@ -96,7 +99,7 @@ class LooksUi {
         const box = document.createElement("dialog");
         box.className = "lk-ask";
         box.setAttribute("aria-label", "Buy " + item.name);
-        box.innerHTML = (item.picture ? "<img alt='' src='" + LooksUi.esc(item.picture) + "'>" : "") + "<div><h2>" + LooksUi.esc(item.name) + "</h2><p>Buy this " + (item.kind === "title" ? "title" : "card back") + " for " + creditsText(item.price)
+        box.innerHTML = (item.picture ? "<img alt='' class='lk-" + item.kind + "' src='" + LooksUi.esc(item.picture) + "'>" : "") + "<div><h2>" + LooksUi.esc(item.name) + "</h2><p>Buy this " + LooksUi.WORDS[item.kind] + " for " + creditsText(item.price)
             + "? It is yours for good.</p><p>You have " + creditsText(this.shop.credits) + " and keep " + creditsText(this.shop.credits - item.price) + ".</p><p class='lk-answers'><button type='button' class='lk-gold'>Buy and wear</button><button type='button'>Not now</button></p></div>";
         const answers = box.querySelectorAll("button"), close = () => { box.close(); };
         box.addEventListener("close", () => box.remove());
@@ -130,21 +133,21 @@ class LooksUi {
     }
 
     preview() {
-        const title = this.shown("title"), name = LooksUi.esc(this.shop.player);
+        const title = this.shown("title"), mat = this.shown("mat"), name = LooksUi.esc(this.shop.player);
         const fan = (kind) => {
             const item = this.shown(kind), picture = LooksUi.esc(item ? item.picture : LooksUi.USUAL[kind]);
             return "<div class='lk-fan' role='img' aria-label='" + LooksUi.esc((kind === "back-light" ? "Light cards: " : "Dark cards: ") + (item ? item.name : "the usual back")) + "'>" + [-2, -1, 0, 1, 2].map((i) => "<img alt='' src='" + picture + "' style='--i:" + i + "'>").join("") + "</div>";
         };
-        return "<h2>How others see you</h2><div class='lk-strip'><b>" + name + "</b>" + (title ? "<span>" + LooksUi.esc(title.name) + "</span>" : "") + "</div><div class='lk-fans'>" + fan("back-light") + fan("back-dark") + "</div>"
+        return "<h2>How others see you</h2><div class='lk-strip'><b>" + name + "</b>" + (title ? "<span>" + LooksUi.esc(title.name) + "</span>" : "") + "</div><div class='lk-fans" + (mat ? " lk-onmat' style='background-image:url(" + LooksUi.esc(mat.picture) + ")" : "") + "'>" + fan("back-light") + fan("back-dark") + "</div>"
             + "<p class='lk-have'>You have <b>" + formatPrice(this.shop.credits) + "</b></p><p class='lk-small'>Looks change nothing in a game. Others see them from your next game on, and can switch them off under Display.</p>";
     }
 
     section(section) {
-        const items = this.shop.items.filter((i) => i.kind === section.kind), back = section.kind !== "title", worn = this.worn(section.kind);
+        const items = this.shop.items.filter((i) => i.kind === section.kind), back = section.kind !== "title", usual = LooksUi.USUAL[section.kind], worn = this.worn(section.kind);
         const bought = items.filter((i) => i.price != null), earned = items.filter((i) => i.price == null);
-        const none = "<div class='lk-item' data-none='1' data-kind='" + section.kind + "'>" + (back ? "<img alt='' src='" + LooksUi.USUAL[section.kind] + "'>" : "") + "<div><h3>" + section.none + "</h3><p>" + section.noneLine + "</p></div>" + this.wearButton(section.kind, "", worn === null, section.none) + "</div>";
-        const grid = (list, first) => "<div class='" + (back ? "lk-backs" : "lk-titles") + "'>" + first + list.map((i) => this.tile(i)).join("") + "</div>";
-        return "<section><h2>" + section.name + "</h2>" + grid(bought, none) + "</section>" + (earned.length ? "<section><h2>Earned " + section.name.toLowerCase() + "</h2><p class='lk-small'>These are not sold. Each comes with an achievement.</p>" + grid(earned, "") + "</section>" : "");
+        const none = "<div class='lk-item' data-none='1' data-kind='" + section.kind + "'>" + (usual ? "<img alt='' src='" + usual + "'>" : back ? "<i class='lk-bare'></i>" : "") + "<div><h3>" + section.none + "</h3><p>" + section.noneLine + "</p></div>" + this.wearButton(section.kind, "", worn === null, section.none) + "</div>";
+        const grid = (list, first) => "<div class='" + (section.kind === "mat" ? "lk-backs lk-mats" : back ? "lk-backs" : "lk-titles") + "'>" + first + list.map((i) => this.tile(i)).join("") + "</div>";
+        return "<section><h2>" + section.name + "</h2>" + (section.note ? "<p class='lk-small'>" + section.note + "</p>" : "") + grid(bought, none) + "</section>" + (earned.length ? "<section><h2>Earned " + section.name.toLowerCase() + "</h2><p class='lk-small'>These are not sold. Each comes with an achievement.</p>" + grid(earned, "") + "</section>" : "");
     }
 
     tile(item) {

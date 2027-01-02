@@ -189,7 +189,7 @@ class FreeTableModel {
 
     /**
      * Everything for the scene (freeTableScene.js), in the form of Table3dLayout.plan: items, hands, slots, mats and labels.
-     * options: {guides, selected(id)}
+     * options: {guides, glow(thing), back(dark, seat), mat(seat): the picture of a player's table mat or ""}
      */
     plan(options) {
         const t = this.table, width = t.x1 - t.x0, items = [], labels = [], slots = [], order = Array.from(this.things.values()).sort((a, b) => a.l - b.l), rad = Math.PI / 180;
@@ -223,6 +223,7 @@ class FreeTableModel {
                 card: Object.assign({glow: options.glow ? options.glow(thing) : undefined}, thing.top)
             };
             if (!pile) item.card.back = undefined;
+            if (thing.top && !thing.top.b) item.card.by = thing.o; // whose back it has
             this.lay(item, items);
             if (where.held) item.y += .45;
             const from = this.came.get(thing.i);
@@ -234,13 +235,16 @@ class FreeTableModel {
         });
         const hands = t.seats.filter((s) => s.seat !== this.me && s.hand > 0).map((s) => {
             const at = this.toScreen(s.x, (s.far ? -1 : 1) * (t.half + .15));
-            return {player: s.seat, count: s.hand, x: at.x, z: at.z, back: options.back ? options.back(s.dark) : null};
+            return {player: s.seat, count: s.hand, x: at.x, z: at.z, back: options.back ? options.back(s.dark, s.seat) : null};
         });
         t.seats.forEach((s) => {
             const at = this.toScreen(s.x, (s.far ? -1 : 1) * (t.half + (s.seat === this.me ? -.05 : .1)));
             if (s.seat !== this.me && t.seats.length > 2) labels.push({key: "s" + s.seat, kind: "seat", seat: s.seat, x: at.x, y: s.hand ? 1.5 : .1, z: at.z, text: s.name});
         });
-        const mats = [];
+        const mats = [], rugs = !options.mat ? [] : t.seats.map((s) => {
+            const c = this.toScreen(s.x, 0).x, near = s.far === this.far;
+            return {player: s.seat, x0: c - 8.85, x1: c + 8.85, z0: near ? .62 : .1 - t.half, z1: near ? t.half - .1 : -.62, picture: options.mat(s.seat)};
+        });
         if (options.guides) {
             mats.push({x0: -width / 2 + .7, x1: width / 2 - .5, z0: -.52, z1: .52, name: null});
             t.seats.forEach((s) => {
@@ -250,7 +254,7 @@ class FreeTableModel {
                 box(-8.45, 8.45, 1.2, 3.75); // characters, ships and vehicles
             });
         }
-        return {width: width, depth: t.half * 2, items: items, slots: slots, mats: mats, hands: hands, labels: labels, areas: [], places: [], carry: carry};
+        return {width: width, depth: t.half * 2, items: items, slots: slots, mats: mats, rugs: rugs, hands: hands, labels: labels, areas: [], places: [], carry: carry};
     }
 
     pileLabel(thing, at, y) {

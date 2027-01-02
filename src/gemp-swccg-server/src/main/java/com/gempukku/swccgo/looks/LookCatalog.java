@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles and card backs, looks only. An entry
+ * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles, card backs, table mats, looks only. An entry
  * that is not right stops the server at its start, not a purchase later.
  */
 public final class LookCatalog {
@@ -25,7 +25,7 @@ public final class LookCatalog {
 
     /** One of each can be worn. The code is what the file, the page and the table player_look_choice say. */
     public enum Kind {
-        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title");
+        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title"), MAT("mat");
 
         public final String code;
 
@@ -42,8 +42,9 @@ public final class LookCatalog {
     }
 
     /**
-     * @param id      never changed: accounts own it by this name. A back's starts with its side, and its picture is
-     *                images/backs/&lt;side&gt;cardback-&lt;the rest&gt;.webp, where the game page finds it
+     * @param id      never changed: accounts own it by this name. It starts with its kind (a back's with its side), and its
+     *                picture is images/backs/&lt;side&gt;cardback-&lt;the rest&gt;.webp or images/mats/&lt;the rest&gt;.webp, where the
+     *                game page finds it
      * @param price   in credits; 0 for an item that is only earned
      * @param picture null for a title
      * @param earned  the achievement that gives it, or null for an item that is bought
@@ -81,8 +82,13 @@ public final class LookCatalog {
     }
 
     private static String picture(Item item) {
-        String side = item.kind() == Kind.BACK_LIGHT ? "light" : "dark";
-        return "images/backs/" + side + "cardback-" + (item.id().startsWith(side + "-") ? item.id().substring(side.length() + 1) : "?") + ".webp";
+        String start = switch (item.kind()) {
+            case BACK_LIGHT -> "light";
+            case BACK_DARK -> "dark";
+            case TITLE, MAT -> item.kind().code;
+        };
+        String folder = item.kind() == Kind.MAT ? "images/mats/" : "images/backs/" + start + "cardback-";
+        return folder + (item.id().startsWith(start + "-") ? item.id().substring(start.length() + 1) : "?") + ".webp";
     }
 
     public static LookCatalog get() {

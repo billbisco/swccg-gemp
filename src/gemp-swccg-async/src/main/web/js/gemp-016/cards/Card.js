@@ -249,9 +249,19 @@ class Card {
         const side = /(light|dark)cardback/.exec(url || "");
         if (!side)
             return url;
-        const chosen = /^(light|dark)-([a-z0-9-]+)$/.exec(Card.backs[owner] || "");
-        return chosen && chosen[1] === side[1] ? "images/backs/" + side[1] + "cardback-" + chosen[2] + ".webp"
-            : Card.getImageUrl(side[1] === "light" ? "-1_1" : "-1_2");
+        return Card.chosenBack(Card.backs[owner], side[1]) || Card.getImageUrl(side[1] === "light" ? "-1_1" : "-1_2");
+    }
+
+    /** The picture of a back such as "light-hoth", when it is one of this side; else "". */
+    static chosenBack(id, side) {
+        const chosen = /^(light|dark)-([a-z0-9-]+)$/.exec(id || "");
+        return chosen && chosen[1] === side ? "images/backs/" + side + "cardback-" + chosen[2] + ".webp" : "";
+    }
+
+    /** The picture of a table mat (#2003) such as "mat-hoth"; "" without one. */
+    static matUrl(id) {
+        const name = /^mat-([a-z0-9-]+)$/.exec(id || "");
+        return name ? "images/mats/" + name[1] + ".webp" : "";
     }
 
     /** Called again when the owner or the choice of backs has changed. True: the picture on the table is another one now. */

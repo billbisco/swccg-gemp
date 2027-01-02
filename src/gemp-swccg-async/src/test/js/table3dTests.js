@@ -67,6 +67,18 @@ const apart = (a, b) => a.x1 <= b.x0 + .01 || b.x1 <= a.x0 + .01 || a.z1 <= b.z0
     assert.ok(eight.depth / eight.width > 1.2, 'eight players on a phone: several rows of seats')
 }
 
+// The table mats (#2003): with two each their half, with more each their own place; on the table, and never one on another
+[[2, 9], [2, 0], [3, 5], [4, 7], [8, 7]].forEach(([n, count]) => [.5, 1.6].forEach((aspect) => {
+    const model = table(n, count), p = plan(model, aspect), what = [n, count, aspect].join();
+    assert.strictEqual(p.rugs.length, n, what);
+    p.rugs.forEach((r, i) => {
+        assert.ok(r.x0 >= -p.width / 2 && r.x1 <= p.width / 2 && r.z0 >= -p.depth / 2 && r.z1 <= p.depth / 2 && r.x1 - r.x0 > 1 && r.z1 - r.z0 > 1, what + JSON.stringify(r));
+        p.rugs.slice(i + 1).forEach((q) => assert.ok(r.x1 <= q.x0 || q.x1 <= r.x0 || r.z1 <= q.z0 || q.z1 <= r.z0, what));
+        const a = p.areas[r.player];
+        assert.ok(r.x0 <= a.x0 && r.x1 >= a.x1 && r.z0 <= a.z0 && r.z1 >= a.z1, 'their piles lie on it: ' + what);
+    });
+}));
+
 // The fan: inside its room, symmetric, never more turned than allowed, and wide enough strips for a finger
 for (let n = 1; n <= 40; n++) [[1000, 170, false], [500, 110, false], [370, 420, true], [560, 250, true]].forEach(([width, height, touch]) => {
     const f = TableLayout.fan(n, width, height, touch), places = Array.from({length: n}, (_, i) => TableLayout.fanPlace(i, n, f.rows)), each = Math.ceil(n / f.rows), step = f.w + f.gap, what = JSON.stringify([n, width, height, f]);

@@ -218,6 +218,7 @@ export class Table3dScene {
         this.asked = 0;
         this.hovered = null;
         this.width = this.height = 1;
+        this.rugs = {meshes: [], pictures: new Map(), look: "[]"};
         this.shapes();
         this.onLost = (e) => { e.preventDefault(); this.away = true; clearTimeout(this.waitLost); this.waitLost = setTimeout(() => { if (this.away && !document.hidden) this.o.lost(); }, 4000); };
         this.onBack = () => { this.away = false; clearTimeout(this.waitLost); this.request(); };
@@ -236,6 +237,7 @@ export class Table3dScene {
             s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y);
             return s;
         };
+        this.round = round;
         const face = (w, h) => {
             const g = new THREE.ShapeGeometry(round(w, h, CORNER), 4), at = g.attributes.position, uv = g.attributes.uv;
             for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / w + .5, at.getY(i) / h + .5);
@@ -312,6 +314,7 @@ export class Table3dScene {
         left.forEach((key) => this.remove(key));
         this.fans(plan);
         this.ground(plan);
+        this.layRugs((plan.rugs || []).filter((r) => r.picture));
         this.home(first);
         this.moved = true;
         this.request();
@@ -424,6 +427,45 @@ export class Table3dScene {
             // Read from bottom to top: the sheet itself is turned, so its length is its x
             name.scale.set(3.4, 1, .425); name.rotation.y = Math.PI / 2;
         });
+    }
+
+    /** The mats that players bought (#2003), each on its player's side. Nothing is loaded without one; each picture once. */
+    layRugs(rugs) {
+        const look = JSON.stringify(rugs), all = this.rugs;
+        if (all.look === look)
+            return;
+        all.look = look;
+        this.clearRugs();
+        all.pictures.forEach((one, url) => { if (!rugs.some((r) => r.picture === url)) { one.texture.dispose(); one.image.onload = null; all.pictures.delete(url); } });
+        rugs.forEach((rug) => {
+            let one = all.pictures.get(rug.picture);
+            if (!one) {
+                const image = new Image(), texture = new THREE.Texture(image);
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.anisotropy = this.pictures.sharpness;
+                one = {image: image, texture: texture, ready: false};
+                all.pictures.set(rug.picture, one);
+                image.onload = () => { one.ready = texture.needsUpdate = true; all.meshes.forEach((m) => m.visible = m.visible || m.of === one); this.request(); };
+                image.src = rug.picture; // it lies there once it has come; without it the table is as usual
+            }
+            const w = rug.x1 - rug.x0, h = rug.z1 - rug.z0, aspect = 7 / 3, across = Math.min(1, w / h / aspect), down = Math.min(1, h * aspect / w);
+            [[.05, null], [0, one.texture]].forEach(([hem, map]) => {
+                const shape = new THREE.ShapeGeometry(this.round(w + 2 * hem, h + 2 * hem, .2 + hem), 5), at = shape.attributes.position, uv = shape.attributes.uv;
+                for (let i = 0; i < at.count; i++) uv.setXY(i, .5 + at.getX(i) / w * across, .5 + at.getY(i) / h * down); // the middle of the picture, never squeezed
+                const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({map: map, color: map ? 0xffffff : 0x05080c, transparent: true, depthWrite: false}));
+                mesh.rotation.x = FLAT;
+                mesh.position.set((rug.x0 + rug.x1) / 2, map ? .0017 : .0015, (rug.z0 + rug.z1) / 2);
+                mesh.renderOrder = map ? -1 : -2; // under everything else that lies flat
+                mesh.visible = one.ready;
+                mesh.of = one;
+                this.scene.add(mesh);
+                all.meshes.push(mesh);
+            });
+        });
+    }
+
+    clearRugs() {
+        this.rugs.meshes.splice(0).forEach((m) => { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     }
 
     fire() {
@@ -791,7 +833,7 @@ export class Table3dScene {
     /** For the checks (tools/table-3d-check.py). */
     stats() {
         const info = this.renderer.info;
-        return {frames: this.frames, textures: info.memory.textures, geometries: info.memory.geometries, calls: info.render.calls, triangles: info.render.triangles, cards: this.cards.size, pictures: this.pictures.all.size,
+        return {frames: this.frames, textures: info.memory.textures, geometries: info.memory.geometries, calls: info.render.calls, triangles: info.render.triangles, cards: this.cards.size, rugs: this.rugs.meshes.filter((m) => m.visible).length / 2, pictures: this.pictures.all.size,
             failed: Array.from(this.pictures.all.values()).filter((p) => p.failed).length, loading: Array.from(this.pictures.all.values()).filter((p) => !p.ready).length, ratio: this.renderer.getPixelRatio(), moving: !!this.asked || !!this.flight};
     }
 
@@ -806,6 +848,7 @@ export class Table3dScene {
         (this.fanCards || []).forEach((m) => m.mesh.material.dispose());
         this.fixed.forEach((m) => { if (m.own) { m.material.map.dispose(); m.material.dispose(); } });
         this.clearRoom();
+        this.layRugs([]);
         this.pictures.dispose();
         Object.values(this.many).forEach((m) => m.dispose());
         Object.values(this.materials).forEach((m) => m.dispose());

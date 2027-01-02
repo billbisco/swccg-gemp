@@ -4,10 +4,13 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.gempukku.polling.LongPollingSystem;
 import com.gempukku.swccgo.async.HttpProcessingException;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.DeckDAO;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.state.SeatLook;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import com.gempukku.swccgo.looks.Looks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +51,30 @@ public class FreeTableRequestTests {
         f.context.put(SwccgCardBlueprintLibrary.class, LIBRARY);
         f.context.put(GameRecorder.class, new GameRecorder(null, null, null, _root));
         _handler = new FreeTableRequestHandler(f.context, POLLING);
+    }
+
+    @Test
+    public void whatPlayersWearIsSeenByAllAndKept() throws Exception {
+        //test: card backs and table mats (#2003), as they are when the page is opened; who wears nothing has nothing in the answer
+        Looks looks = mock(Looks.class);
+        when(looks.atTable("Lisa", Side.LIGHT)).thenReturn(new SeatLook("Moff", "light-hoth", "mat-endor"));
+        when(looks.atTable("Lisa", Side.DARK)).thenReturn(new SeatLook("Moff", "", "mat-endor"));
+        f.context.put(Looks.class, looks);
+        _handler = new FreeTableRequestHandler(f.context, POLLING);
+        String bill = f.member("Bill"), lisa = f.member("Lisa"), code = post("/open", "open=false", bill).getString("code");
+        post("/" + code + "/sit", "since=", lisa);
+        get("/" + code, lisa);
+        JSONObject view = get("/" + code, bill);
+        assertNull(view.getJSONObject("table").getJSONArray("seats").getJSONObject(0).get("look"));
+        assertEquals(java.util.Map.of("light", "light-hoth", "dark", "", "mat", "mat-endor"), view.getJSONObject("table").getJSONArray("seats").getJSONObject(1).getJSONObject("look"));
+        //test: nothing new, no news
+        String at = view.getString("at");
+        get("/" + code, lisa);
+        assertEquals(at, get("/" + code, bill).getString("at"));
+        //test: taken off
+        when(looks.atTable(eq("Lisa"), any())).thenReturn(null);
+        get("/" + code, lisa);
+        assertNull(get("/" + code, bill).getJSONObject("table").getJSONArray("seats").getJSONObject(1).get("look"));
     }
 
     private JSONObject get(String path, String cookie) throws Exception {

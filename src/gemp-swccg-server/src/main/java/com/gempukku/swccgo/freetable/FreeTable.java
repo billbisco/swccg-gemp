@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -61,6 +62,8 @@ public final class FreeTable {
         final int number;
         String name;
         boolean dark, deck, starting;
+        /** What the player wears (#2003): light, dark and mat, each the id of an item or "". Null without any. */
+        JSONObject worn;
         List<Held> hand = new ArrayList<>();
         long handVersion, handStamp;
         // not kept
@@ -222,6 +225,23 @@ public final class FreeTable {
         tableChanged();
         kept();
         return true;
+    }
+
+    /** What this player wears (#2003); for the eye only. "" is the usual one. */
+    public synchronized void wears(String name, String light, String dark, String mat) {
+        Seat seat = seatOf(name);
+        JSONObject look = null;
+        if (!light.isEmpty() || !dark.isEmpty() || !mat.isEmpty()) {
+            look = new JSONObject(true);
+            look.put("light", light);
+            look.put("dark", dark);
+            look.put("mat", mat);
+        }
+        if (seat == null || Objects.equals(look, seat.worn))
+            return;
+        seat.worn = look;
+        tableChanged();
+        kept();
     }
 
     /** Gets up for good: their cards leave the table with them, and what they held of others is laid down. */
@@ -1800,6 +1820,8 @@ public final class FreeTable {
                 row.put("dark", seat.dark);
                 row.put("starting", seat.starting);
                 row.put("looks", seat.look == null ? null : seat.look.pile);
+                if (seat.worn != null)
+                    row.put("look", seat.worn);
                 seats.add(row);
             }
         table.put("seats", seats);
@@ -1958,6 +1980,7 @@ public final class FreeTable {
                 seat.hand.forEach(held -> hand.add(held.card.save()));
                 row.put("hand", hand);
                 row.put("looks", seat.look != null && seat.look.all ? seat.look.pile : null);
+                row.put("worn", seat.worn);
                 row.put("done", new JSONArray(new ArrayList<>(seat.done)));
                 seats.add(row);
             }
@@ -2002,6 +2025,7 @@ public final class FreeTable {
             seat.dark = row.getBooleanValue("dark");
             seat.deck = row.getBooleanValue("deck");
             seat.starting = row.getBooleanValue("starting");
+            seat.worn = row.getJSONObject("worn");
             for (Object card : row.getJSONArray("hand"))
                 seat.hand.add(new Held(id("h"), Card.load((JSONArray) card)));
             row.getJSONArray("done").forEach(number -> seat.done.add(String.valueOf(number)));

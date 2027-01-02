@@ -14,6 +14,7 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
   6. a battle: the camera goes there and comes back, the numbers stand on the page;
   7. nothing is drawn while nothing moves; over 500 events the pictures on the graphics card stay within their number, and
      leaving 3D gives everything back;
+     with table mats (#2003) as little as without: one picture for each, none without one;
   8. the kitchen table is remembered;
   9. the hand as a fan on the Classic table (only when asked for) and on the Art table of a phone;
  10. games with 3, 4, 6 and 8 players, also with partners: every card once, on the screen and found where it is seen, a name
@@ -324,6 +325,30 @@ def budget(browser, phone):
     p.close()
 
 
+def mats(browser, shots):
+    full, wear = globals()["FULL"], lambda events, mine, yours: events.replace('<ge type="P" ', '<ge type="P" titles="," backs="," mats="%s,%s" ' % (yours, mine), 1)
+    for mine, yours, pictures in (("", "", 0), ("mat-endor", "", 1), ("mat-hoth", "mat-hoth", 1), ("mat-endor", "mat-dune-sea", 2)):
+        globals()["FULL"] = lambda: wear(full(), mine, yours)
+        try:
+            p = Page(browser)
+        finally:
+            globals()["FULL"] = full
+        p.page.wait_for_timeout(600)
+        p.still()
+        name, asked, s = "table mats %s and %s: " % (mine or "none", yours or "none"), [u for u in p.asked if "/mats/" in u], p.stats()
+        report(name + "%d pictures, on the table" % pictures, len(asked) == pictures and s["rugs"] == bool(mine) + bool(yours), [asked, s["rugs"]])
+        p.page.wait_for_timeout(1500)
+        report(name + "no frame while nothing moves", p.stats()["frames"] == s["frames"])
+        if shots:
+            p.page.screenshot(path=os.path.join(shots, "mats-%s-%s.png" % (mine or "none", yours or "none")))
+        p.js("() => { gameViews.settings.toggle('looks'); gameViews.lookChanged(); }")
+        p.page.wait_for_timeout(600)
+        report(name + "switched off, only mine lies there", p.stats()["rugs"] == bool(mine), p.stats()["rugs"])
+        left = p.js("() => { const info = gameViews.solid.scene.renderer.info.memory; gameViews.use('new'); return [info.textures, info.geometries]; }")
+        report(name + "leaving 3D gives everything back", left == [0, 0], left)
+        p.close()
+
+
 def settings(browser, shots):
     p = Page(browser)
     p.page.locator("[data-tool=menu]").click()
@@ -464,6 +489,7 @@ def main():
             budget(browser, phone)
         answers(browser)
         battle(browser, shots)
+        mats(browser, shots)
         settings(browser, shots)
         other_fans(browser, shots)
         big_games(browser, shots)

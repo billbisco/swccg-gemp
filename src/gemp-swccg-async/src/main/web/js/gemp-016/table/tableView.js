@@ -298,6 +298,11 @@ class TableView {
         return player.title ? "<small class='nt-title'>" + TableView.esc(player.title) + "</small>" : "";
     }
 
+    /** The player's table mat (#2003), quiet behind their strip. */
+    mat(player) {
+        return player.mat ? " style='background-image:linear-gradient(90deg,rgba(18,22,27,.72),rgba(18,22,27,.3)),url(" + TableView.esc(player.mat) + ")'" : "";
+    }
+
     /** A Podrace of a big game in one line: everybody's total, and what the server says about the next destiny and the end. */
     race(race) {
         if (!race)
@@ -365,7 +370,7 @@ class TableView {
         const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
         if (this.model.spectator && player.mine) words = ["You look from here", words].filter(Boolean).join(", ");
         const button = small || watch !== "";
-        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + (choosing ? " nt-asks" : "") + "'>"
+        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + (choosing ? " nt-asks" : "") + "'" + this.mat(player) + ">"
             + (watch ? "<button type='button' class='nt-who' aria-label='Look at the table from the place of " + TableView.esc(player.name) + "'>" : small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div>" + (this.phone() ? "" : choosing) + "<span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (button ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" && !this.model.race ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
