@@ -43,8 +43,8 @@
         });
 
     // My Account > the player's own details: name, roles and currency, from the player info the hall fetched
-    // (GET /playerStats/playerInfo) and the currency the hall's updates carry (hall.pocketValue).  Changing the
-    // password is not a thing a player can do here: the login page takes a one-time reset code an administrator issues.
+    // (GET /playerStats/playerInfo) and the currency the hall's updates carry (hall.pocketValue).  The
+    // password is no matter of this page: it belongs to the swccg.com account, and the sign-in page has "Forgot your password?".
     var AccountOverview = {
         ROLES: [
             {flag: "a", name: "Administrator"},
@@ -294,8 +294,8 @@
                     <dd id="pocketDiv" class="account-pocket"></dd>
                 </dl>
                 <p class="account-help">
-                    Need a new password? An administrator can issue you a one-time reset code: log in with it in place
-                    of your password and you will be asked to choose a new one.
+                    Forgot your password? Press &ldquo;Forgot your password?&rdquo; where you sign in. Where you are signed in, your name
+                    and the rest of your account are on <a href="/login/account">your swccg.com account page</a>.
                 </p>
             </section>
 

@@ -826,6 +826,8 @@ var CardFilter = Class.extend({
         var newerFields = ', ' + newerSelects + ', ' + newerCompares + ', ' + newerValues;
 
         var filterTable = $("<table id='filterTable' />");
+        // First what most people look for, a card by its name: on a phone the rest is a long way down
+        filterTable.append('<tr><td>' + this.nameLabel[0].outerHTML + '</td><td colspan="3">' + this.nameInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.productLabel[0].outerHTML + '</td><td>' + this.productSelect[0].outerHTML + '</td><td>'
                                       + this.rarityLabel[0].outerHTML + '</td><td>' + this.raritySelect[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.sideLabel[0].outerHTML + '</td><td>' + this.sideSelect[0].outerHTML + '</td><td>'
@@ -834,7 +836,6 @@ var CardFilter = Class.extend({
         filterTable.append('<tr><td>' + this.setLabel[0].outerHTML + '</td><td colspan="3">' + this.setSelect[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.cardTypeLabel[0].outerHTML + '</td><td colspan="3">' + this.cardTypeSelect[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td colspan="4"><div class="cardFilterText">Advanced filters</div></td></tr>');
-        filterTable.append('<tr><td>' + this.nameLabel[0].outerHTML + '</td><td colspan="3">' + this.nameInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.loreLabel[0].outerHTML + '</td><td colspan="3">' + this.loreInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.gametextLabel[0].outerHTML + '</td><td colspan="3">' + this.gametextInput[0].outerHTML + '</td></tr>');
         // Every filter is always shown: the lists first, then the numbers

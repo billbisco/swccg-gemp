@@ -604,8 +604,8 @@ var GempSwccgHallUI = Class.extend({
             $.cookie("unranked-table-last-timer", that.timerSelect.val(), { expires:365 });
         });
 
-        this.keepOpenCheckbox = $("<label class='play-private-label'><input type='checkbox' id='keepWindowOpenCheckbox'> Keep this Window Open</label>");
-        this.defaultFlowCheckbox = $("<label class='play-private-label'><input type='checkbox' id='defaultFlowCheckbox'> Open this Flow by Default</label>");
+        this.keepOpenCheckbox = $("<label class='play-private-label'><input type='checkbox' id='keepWindowOpenCheckbox'> Keep this window open</label>");
+        this.defaultFlowCheckbox = $("<label class='play-private-label'><input type='checkbox' id='defaultFlowCheckbox'> Always start with this choice</label>");
         this.defaultFlowCheckbox.find("input").change(function () {
             if (this.checked) {
                 $.cookie("play-default-flow", that.playMode, { expires:365 });
@@ -812,7 +812,7 @@ var GempSwccgHallUI = Class.extend({
         var backdrop = $("<div class='play-flow-backdrop' aria-hidden='true'></div>");
         backdrop.click(function () { that.closePlayOverlay(); });
 
-        var panel = $("<div class='play-flow-panel' role='dialog' aria-modal='true' aria-label='Create Table'></div>");
+        var panel = $("<div class='play-flow-panel' role='dialog' aria-modal='true' aria-label='Play'></div>");
 
         var header = $("<div class='play-flow-header'></div>");
         this.playBackButton = $("<button type='button' id='create-table-back-button' class='play-back-button'>&lt; Back</button>");
@@ -841,7 +841,7 @@ var GempSwccgHallUI = Class.extend({
             }
         });
         header.append(this.playBackButton);
-        this.playFlowTitle = $("<span class='play-flow-title'>Create Table</span>");
+        this.playFlowTitle = $("<span class='play-flow-title'>What do you want to play?</span>");
         header.append(this.playFlowTitle);
         header.append($("<button type='button' class='play-close-button' title='Close'>×</button>").click(function () {
             that.closePlayOverlay();
@@ -2338,14 +2338,32 @@ var GempSwccgHallUI = Class.extend({
         return true;
     },
 
+    /** For who has never played here: where to begin. It goes with the first game, or when it is not wanted. */
+    showFirstGame:function() {
+        var that = this, box = $("#firstGame");
+        if (!box.length || !box.prop("hidden") || BigGames.firstGameHidden())
+            return;
+        box.prop("hidden", false);
+        $("#first-game-button").button().click(function () {
+            that.showPlayForm("ai");
+            that.playOverlay.css("display", "flex");
+            $("body").addClass("play-flow-open");
+            that.playBackButton.focus();
+        });
+        $("#first-game-close").button().click(function () {
+            BigGames.hideFirstGame();
+            box.prop("hidden", true);
+        });
+    },
+
     setPlayFlowTitle:function(suffix) {
         if (this.playFlowTitle == null) {
             return;
         }
         if (suffix == null || suffix === "") {
-            this.playFlowTitle.text("Create Table");
+            this.playFlowTitle.text("What do you want to play?");
         } else {
-            this.playFlowTitle.text("Create Table ▸ " + suffix);
+            this.playFlowTitle.text("Play ▸ " + suffix);
         }
     },
 
@@ -4833,7 +4851,7 @@ var GempSwccgHallUI = Class.extend({
 
         this.comm.getHall(
             function(xml) {
-                BigGames.meetNewcomer(that.comm.url);
+                BigGames.meetNewcomer(that.comm.url, function () { that.showFirstGame(); });
                 that.processHall(xml);
             }, this.hallErrorMap());
     },

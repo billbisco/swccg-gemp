@@ -93,3 +93,10 @@ global.$ = {ajax: function (o) { asked++; o.success({documentElement: {getAttrib
 B.meetNewcomer("/server");
 B.meetNewcomer("/server");
 assert.deepStrictEqual([asked, kept], [1, {gempNewcomer: "1"}]);
+// the hall's "New here?" asks again on each visit, as long as there is no game; closed, it stays away
+let greeted = 0;
+B.meetNewcomer("/server", () => greeted++);
+assert.deepStrictEqual([asked, greeted], [2, 1]);
+B.hideFirstGame();
+B.meetNewcomer("/server", () => greeted++);
+assert.deepStrictEqual([asked, greeted], [2, 1]);

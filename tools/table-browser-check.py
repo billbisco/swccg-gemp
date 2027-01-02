@@ -908,6 +908,46 @@ def phones(p, report):
             report(f"Classic when the player chooses it, as wide as before, also next time: {name}", changed == kept == ["original", 980, 1], str([changed, kept]))
 
 
+
+def first_hour(p, report):
+    """What a new player stumbled over (ticket 1885): a button that says what it does, and achievements beside the end, not over it."""
+    start = '<ge type="P" allParticipantIds="you,me" participantId="me"/>' + PUT % ("1_290", 1, "me", "me", "LOCATIONS") + PUT % ("1_60", 60, "me", "me", "AT_LOCATION")
+    values = lambda what, of: "".join(f'<parameter name="{what}" value="{v}"/>' for v in of)
+    for size, view in (((390, 734), "new"), ((844, 390), "new"), ((1280, 860), "new"), ((1280, 860), "original")):
+        with Page(p, None, size, view, server=lambda what, _: '<gameState cn="1">' + (start if what == "/start" else "") + "</gameState>", touch=size[0] < 1000, is_mobile=size[0] < 1000) as t:
+            page, name = t.page, f"{size[0]}x{size[1]}, {view}"
+            page.evaluate("ui.settingsAutoAccept = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            for end, none in (("to cancel", "Cancel"), ("to stop", "Stop"), ("to leave it where it is", "Leave it")):
+                t.feed(f'<ge type="D" id="1" participantId="me" decisionType="CARD_SELECTION" text="Choose where to deploy Luke, or click \'Done\' {end}">' + values("min", [0]) + values("max", [2]) + values("cardId", [1, 60]) + "</ge>")
+                before = page.evaluate("$('.alertButtons #Done').text()"), page.evaluate("ui.alertText.text()")
+                page.evaluate("ui.selectionFunction('60')")
+                after = page.evaluate("$('.alertButtons #Done').text()")
+                report(f"a choice left alone is called {none}: {name}", before[0] == none and "Done" not in before[1] and before[1].startswith("Choose where to deploy Luke") and after == "Done", str([before, after]))
+                page.evaluate("ui.cleanupDecision()")
+            t.feed('<ge type="D" id="2" participantId="me" decisionType="ARBITRARY_CARDS" text="Choose card, or click \'Done\' to cancel">' + values("min", [0]) + values("max", [1]) + values("cardId", ["temp0"]) + values("blueprintId", ["1_20"]) + values("horizontal", ["false"])
+                   + values("selectable", ["true"]) + values("testingText", ["null"]) + values("backSideTestingText", ["null"]) + "</ge>")
+            button = page.locator(".ui-dialog-buttonpane button:visible")
+            report(f"also in a window of cards, and it cancels: {name}", button.inner_text() == "Cancel" and button.get_attribute("data-answer") == "done", button.inner_text())
+            button.click()
+            page.wait_for_timeout(200)
+            report(f"the answer is nothing: {name}", page.evaluate("ANSWERS") == [""], str(page.evaluate("ANSWERS")))
+            if view != "new":
+                report(f"no errors: {name}", not t.errors, str(t.errors[:3]))
+                continue
+            t.feed('<ge type="M" message="me is the winner due to: Opponent conceded"/>')
+            page.evaluate("for (let i = 0; i < 6; i++) ui.revealAchievementToast($(\"<div class='achievement-plaque'><div class='achievement-plaque-art'></div><div class='achievement-plaque-copy'><div class='achievement-plaque-name'>First victory of many \" + i + \"</div><div class='achievement-plaque-detail'>Win a game of Star Wars CCG</div></div></div>\")); 0")
+            page.wait_for_timeout(500)
+            page.screenshot(path=f"/tmp/end-{size[0]}.png")
+            free = """() => { const n = [...document.querySelectorAll('.achievement-plaque')].map((e) => e.getBoundingClientRect()), taken = [...document.querySelectorAll('.nt-news, .ui-dialog')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+                return [n.length > 0, n.every((r) => r.top >= 0 && r.bottom <= innerHeight), innerWidth >= 1000 || n.every((r) => taken.every((t) => r.top >= t.bottom || r.bottom <= t.top || r.left >= t.right))]; }"""
+            report(f"achievements leave the end and its window free: {name}", page.evaluate(free) == [True, True, True], str(page.evaluate(free)))
+            page.evaluate("$('.ui-dialog-content').each(function () { if ($(this).dialog('isOpen')) $(this).dialog('close'); }); 0")
+            page.wait_for_timeout(500)
+            way = "(() => { const r = document.querySelector('.nt-news [data-tool=hall]').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).getAttribute('data-tool'); })()"
+            report(f"and the way to the hall when the window is closed: {name}", page.evaluate(free) == [True, True, True] and page.evaluate(way) == "hall", str([page.evaluate(free), page.evaluate(way)]))
+            report(f"no errors: {name}", not t.errors, str(t.errors[:3]))
+
+
 # What the reveal shows over time: [card or line, its words, whether a question is open]
 REVEAL = """() => { window.LOG = []; const box = document.querySelector('#newTableDestiny'); window.WATCHING = new MutationObserver(() => {
   const s = [box.querySelector('.nt-destiny') ? 'card' : box.querySelector('.nt-dline') ? 'line' : '', box.innerText.replace(/\\s+/g, ' ').trim(), ui.pendingDecisionId != null];
@@ -1056,6 +1096,7 @@ def main(files):
 
         destinies(p, report)
         question_line(p, report)
+        first_hour(p, report)
         sabacc_of_two(p, report)
         big_log_and_strips(p, report)
         teams_and_races(p, report)

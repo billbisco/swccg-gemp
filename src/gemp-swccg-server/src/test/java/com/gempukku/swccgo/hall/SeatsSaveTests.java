@@ -230,7 +230,7 @@ public class SeatsSaveTests extends SeatsHallGame {
         _options = Map.ofEntries(Map.entry("teamForceDrains", "noLimit"), Map.entry("battlePayments", "fixed"), Map.entry("partnersJoinAttack", "true"),
                 Map.entry("trueOutOfPlay", "everyone"), Map.entry("uniqueCards", "perTeam"), Map.entry("sideCards", "eachOpponent"),
                 Map.entry("everyTurnLosses", "everyTurn"), Map.entry("opponentsTurnForce", "eachTurn"), Map.entry("insertCards", "eachPlayer"),
-                Map.entry("podraces", "perPlayer"), Map.entry("podraceLosers", "everybody"));
+                Map.entry("podraces", "perPlayer"), Map.entry("podraceLosers", "everybody"), Map.entry("presenceAllies", "true"));
         start("2v2v2", "Bill:dark", "BEGINNER:light", "Leia:dark", "ADVANCED:dark", "BEGINNER:light", "BEGINNER:dark");
         for (boolean snapshots : new boolean[]{true, false}) {
             int next = turns() + 3;
@@ -244,7 +244,7 @@ public class SeatsSaveTests extends SeatsHallGame {
             var location = _game.getGameState().getTopLocations().get(0);
             assertEquals(com.gempukku.swccgo.game.seats.SidePayments.Order.FIXED, seats.getPaymentOrder());
             assertTrue(seats.isPartnersMayJoinAttack());
-            assertEquals("fixed,noLimit,true,everyone,perTeam,eachOpponent,everyTurn,eachTurn,eachPlayer,perPlayer,everybody", String.join(",", seats.getTableRules().values()));
+            assertEquals("fixed,noLimit,true,everyone,perTeam,eachOpponent,everyTurn,eachTurn,eachPlayer,perPlayer,everybody,true", String.join(",", seats.getTableRules().values()));
             assertEquals(com.gempukku.swccgo.game.seats.SeatsInPlay.UniqueCards.PER_TEAM, seats.getUniqueCards());
             assertTrue(seats.isSideCardForEachOpponent() && seats.isEveryTurnCounted() && seats.isForceEachOpponentsTurn());
             assertTrue("no limit", !drainedAfterADrain(location));

@@ -4546,6 +4546,7 @@ public class HallServer extends AbstractServer {
             seats.setPodraces("unlimited".equals(podraces) ? SeatsInPlay.Podraces.UNLIMITED
                     : "perPlayer".equals(podraces) ? SeatsInPlay.Podraces.ONE_PER_PLAYER : SeatsInPlay.Podraces.ONE_PER_GAME);
             seats.setEverybodyElseLosesPodrace("everybody".equals(gameSetup.get(GameOptions.PODRACE_LOSERS, optionFormat)));
+            seats.setPresenceCountsAllies("true".equals(gameSetup.get(GameOptions.PRESENCE_ALLIES, optionFormat)));
             seats.setPartnersMayJoinAttack("true".equals(gameSetup.get(GameOptions.PARTNERS_JOIN_ATTACK, optionFormat)));
         }
         gameState.setOperativeRuleEnabled(gameSetup == null
