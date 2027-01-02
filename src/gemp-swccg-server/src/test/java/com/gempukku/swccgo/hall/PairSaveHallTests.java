@@ -237,6 +237,35 @@ public class PairSaveHallTests {
     }
 
     @Test
+    public void ASaveThatNoLongerReplaysCanBeConceded() throws Exception {
+        String gameId = startGame(_leia, _han);
+        playUntilTurn(game(gameId), _leia, _han, 3);
+        stopAndStart();
+        GameSave save = _dao.load(gameId);
+        save.getHeader().replayable = false;
+        _dao.save(gameId, PairSaves.OWNER, save);
+        _server.hallServer.concedeSavedGame(_leia, gameId);
+        assertEquals("Han", game(gameId).getWinner());
+        assertTrue(_server.hallServer.unfinishedGames(_leia).isEmpty());
+        assertTrue(_server.hallServer.unfinishedGames(_han).isEmpty());
+        assertNull(_dao.load(gameId));
+    }
+
+    @Test
+    public void AMinigameHoldsNobodyUp() throws Exception {
+        for (String name : new String[]{"Asteroid Dogfight", "Never Tell Me The Odds"}) {
+            String gameId = startGame(_leia, _han);
+            playUntilTurn(game(gameId), _leia, _han, 2);
+            stopAndStart();
+            GameSave save = _dao.load(gameId);
+            save.getHeader().tournamentName = name;
+            _dao.save(gameId, PairSaves.OWNER, save);
+        }
+        assertTrue(_server.hallServer.unfinishedGames(_leia).isEmpty());
+        _server.hallServer.refuseIfAtCap(_leia);
+    }
+
+    @Test
     public void AThirdUnfinishedGameIsRefused() throws Exception {
         startGame(_leia, _han);
         startGame(_leia, _luke);
