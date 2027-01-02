@@ -853,10 +853,12 @@ var SabaccScenes = (function () {
                 box.append(el("div", "ss-stake-art").append($("<img alt=''>").attr("src", url)));
             if (stake.label)
                 box.append(el("div", "ss-caption").text(fill(stake.label, vars)));
-            var counter = el("div", "ss-credits").text("+0");
-            box.append(counter);
             stage.append(box);
             var total = parseInt(stake.credits, 10) || 0, start = null, length = 1600;
+            if (!total)
+                return 2400;   // everything on the table: no sum to count up to
+            var counter = el("div", "ss-credits").text("+0");
+            box.append(counter);
             function tick(now) {
                 if (done)
                     return;
