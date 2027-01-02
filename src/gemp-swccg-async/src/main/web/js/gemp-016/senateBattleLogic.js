@@ -83,8 +83,8 @@ var SenateBattleLogic = (function () {
     /** A senator's name without the title, where there is little room. */
     function shortName(name) { return String(name || "").replace(/^(Queen|Senator|Chancellor|Supreme Chancellor|Grand Moff|Admiral) /, ""); }
 
-    /** How long an event is on, in milliseconds: long enough to read what is said. */
-    function time(e) {
+    /** How long an event is on, in milliseconds: long enough to read what is said, and a card of theirs. Your own card you know. */
+    function time(e, own) {
         var read = e.line ? 900 + 44 * e.line.length : 0, ms;
         switch (e.type) {
             case "banter": ms = Math.min(6200, read); break;
@@ -95,9 +95,10 @@ var SenateBattleLogic = (function () {
             case "chair": ms = Math.max(1200, Math.min(5000, read)); break;
             case "motion": ms = 4200; break;
             case "position": ms = 1900; break;
-            case "card": ms = 2700; break;
-            case "flip": ms = 3600; break;
-            case "text": case "effect": case "sense": case "look": case "initiative": ms = 2600; break;
+            case "card": case "effect": ms = own ? 1900 : 5000; break;
+            case "flip": ms = 6500; break;
+            case "text": ms = own ? 1900 : 3600; break;
+            case "sense": case "look": case "initiative": ms = 2600; break;
             case "destiny": ms = 2100; break;
             case "change": case "cancelled": case "note": ms = 1700; break;
             case "totals": ms = 3200; break;
@@ -118,7 +119,7 @@ var SenateBattleLogic = (function () {
         (view.sides || []).forEach(function (s) {
             var now = shown.seats[s.seat] = { position: s.position || null, majority: !!s.majority, total: s.total, draws: s.battleDestinies, drawn: [], floor: (s.floor || []).map(copy) };
             NUMBERS.forEach(function (n) { now[n] = s[n] || 0; });
-            if (s.objective) now.objective = objective(s.objective.blueprintId, !!s.objective.flipped, s.objective);
+            if (s.objective) now.objective = objective(s.objective.blueprintId, !!s.objective.flipped);
         });
         // the destinies of this battle, from what has happened
         var since = 0;
@@ -128,10 +129,10 @@ var SenateBattleLogic = (function () {
         if (/^(motion|turn)$/.test(view.phase)) Object.keys(shown.seats).forEach(function (seat) { shown.seats[seat].drawn = []; shown.seats[seat].waiting = null; });
         return shown;
     }
-    /** An Objective with this side up; its text is known only for the side that is up at the server. */
-    function objective(blueprintId, flipped, known) {
+    /** An Objective with this side up. */
+    function objective(blueprintId, flipped) {
         var front = String(blueprintId).replace("_BACK", "");
-        return { front: front, blueprintId: front + (flipped ? "_BACK" : ""), flipped: flipped, title: (OBJECTIVES[front] || [])[flipped ? 1 : 0] || "", text: known && !!known.flipped === flipped ? known.text : "" };
+        return { front: front, blueprintId: front + (flipped ? "_BACK" : ""), flipped: flipped, title: (OBJECTIVES[front] || [])[flipped ? 1 : 0] || "" };
     }
     /** Who counts for the Objective of a side: the senators on its side of the floor. */
     function senators(shown, seat) { return standing(shown, seat).filter(function (x) { return x.senator.senator; }).length; }
@@ -154,7 +155,7 @@ var SenateBattleLogic = (function () {
             s.majority = false;
             s.drawn = [];
             s.floor = s.floor.filter(function (d) { return d.leader; });
-            if (s.objective) s.objective = objective(s.objective.front, false, ((view.sides || []).filter(function (x) { return x.seat === seat; })[0] || {}).objective);
+            if (s.objective) s.objective = objective(s.objective.front, false);
         });
         return shown;
     }

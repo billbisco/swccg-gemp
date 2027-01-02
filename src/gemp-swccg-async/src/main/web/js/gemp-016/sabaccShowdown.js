@@ -149,7 +149,16 @@ if (typeof module !== "undefined" && module.exports)
         var box = this.$(".sb-opponent-cards .sb-card-box").eq(swap.index).addClass("sb-swapped");
         box.children("img.sb-card").wrap("<div class='sb-turn'></div>");
 
+        // Its place is kept from the start: the card must not move away from under a finger when the words come
+        var asked = !back && view.lastResult.callPending && view.role === "punter" && view.decision;
+        var prompt = asked ? this.cheatPrompt(asked).css("visibility", "hidden").appendTo(this.$(".sb-controls")) : null;
+
         var change = function () {
+            // The player who is asked to call this cheat can do it from the moment the card turns
+            if (asked) {
+                that.markCheatCards(asked, swap.index);
+                prompt.css("visibility", "");
+            }
             stage.removeClass("sb-showdown-tell").addClass("sb-showdown-change");
             that.turnCard(box, to, function () {
                 stage.addClass("sb-showdown-changed");

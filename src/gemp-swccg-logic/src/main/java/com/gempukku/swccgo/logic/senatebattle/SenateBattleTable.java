@@ -25,7 +25,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * that won more motions.</p>
  *
  * <p>The cards do what is printed on them, as far as that means anything at the Galactic Senate, and both sides have their
- * Objective on table. Lobbying is the only rule that is on no card. Do not add other texts to the cards: players know them.</p>
+ * Objective on table. Lobbying is the only rule that is on no card. Do not add other texts to the cards, and do not
+ * retell what is printed on them: the page shows the cards.</p>
  */
 public class SenateBattleTable {
     public static final int FULL_GAME = 4;
@@ -67,10 +68,9 @@ public class SenateBattleTable {
     private static final Set<Politician> LEADERS = EnumSet.of(Politician.LEIA, Politician.MON_MOTHMA, Politician.TARKIN, Politician.MOTTI);
     /** Who has politics but is no senator, and who is no senator at all. */
     private static final Set<Politician> NO_SENATORS = EnumSet.of(Politician.AMIDALA, Politician.VALORUM, Politician.MAS_AMEDDA, Politician.SEI_TARIA, Politician.SIO_BIBBLE,
-            Politician.RUNE_HAAKO, Politician.TARKIN, Politician.MOTTI, Politician.GUARD_LIGHT, Politician.GUARD_DARK);
+            Politician.TARKIN, Politician.MOTTI);
     private static final Set<Politician> MAJORITY = EnumSet.of(Politician.PALPATINE, Politician.TENDAU_BENDON, Politician.LIANA_MERIAN, Politician.LOTT_DOD,
             Politician.ORN_FREE_TAA, Politician.TOONBUCK_TOORA, Politician.EDCEL_BAR_GANE, Politician.YEB_YEB_ADEMTHORN);
-    private static final String NOTHING = "Nothing else on this card works at the Senate alone.";
 
     private final Map<String, Boolean> _flipped = new ConcurrentHashMap<>();
 
@@ -207,7 +207,7 @@ public class SenateBattleTable {
         return LEADERS.contains(politician) ? 2 * OBJECTIVE_BONUS : politician.getPolitics();
     }
 
-        public static boolean needsMajority(Politician politician) {
+    public static boolean needsMajority(Politician politician) {
         return MAJORITY.contains(politician);
     }
 
@@ -317,15 +317,8 @@ public class SenateBattleTable {
         Politician politician = senator.getPolitician();
         if (home == null)
             return politician.getForfeit();
-        if (politician == Politician.RUNE_HAAKO)
-            for (Delegation side : getDelegations())
-                for (Senator each : side.getFloor())
-                    if (each.getPolitician().isGuard() && !each.isDiscredited())
-                        return 0;
         int forfeit = politician.getForfeit();
-        if (politician == Politician.RUNE_HAAKO && has(home, Politician.LOTT_DOD))
-            forfeit += 2;
-        if (home.count(Tactic.SECURITY_CONTROL) > 0 && politician.getAbility() < 4 && !LEADERS.contains(politician) && !politician.isGuard())
+        if (home.count(Tactic.SECURITY_CONTROL) > 0 && politician.getAbility() < 4 && !LEADERS.contains(politician))
             forfeit += 2;
         return forfeit;
     }
@@ -447,17 +440,6 @@ public class SenateBattleTable {
         return side.getSide() == Side.LIGHT ? isFlipped(side) ? "Sanity And Compassion" : "Plead My Case To The Senate" : isFlipped(side) ? "I Will Make It Legal" : "My Lord, Is That Legal?";
     }
 
-    /** What the side that is up does here. */
-    public String getObjectiveText(Delegation side) {
-        boolean light = side.getSide() == Side.LIGHT;
-        if (!isFlipped(side))
-            return "Rebel and Imperial leaders of ability < 4 are politics +2. You may deploy cards on your Political Effects to table. Flip this card if you have 3 senators (or 2 senators, at least one with a "
-                    + (light ? "peace" : "blockade") + " agenda) at the Senate.";
-        return "Once in your turn, may use 3 Force to place up to two random cards from their hand into their Used Pile. Once in your turn, may take a Political Effect into hand from Reserve Deck; reshuffle. "
-                + "Your senators are destiny +2 (or +3 with " + (light ? "an order" : "an ambition") + " agenda) when drawn for battle destiny. May use 2 Force to place all cards on your Political Effects in Used Pile. "
-                + "Flip this card if you have less than two senators at the Senate.";
-    }
-
     public boolean isFlipped(Delegation side) {
         return Boolean.TRUE.equals(_flipped.get(side.getSeat()));
     }
@@ -491,95 +473,6 @@ public class SenateBattleTable {
 
     public static boolean isLeaderOfWar(Politician politician) {
         return LEADERS.contains(politician);
-    }
-
-    public static String text(Politician politician) {
-        String majority = MAJORITY.contains(politician) ? "While you have a senate majority: " : "";
-        switch (politician) {
-            case AMIDALA:
-                return "May be placed on your Political Effect instead of a senator. Immune to attrition < 3.";
-            case PALPATINE:
-                return majority + "once each turn, when they have just drawn battle destiny, use 1 Force to add its number to your total. Always: Amidala is politics +1.";
-            case VALORUM:
-                return "They may use X Force: Valorum is politics -X for the rest of the turn.";
-            case YARUA:
-                return "Once each turn, use 1 Force: a senator with a wealth agenda is politics -2 this turn.";
-            case MAS_AMEDDA:
-            case SEI_TARIA:
-                return "With Valorum: your Force generation is +1.";
-            case TENDAU_BENDON:
-                return majority + "once each turn, place your hand in the Used Pile to draw up to 4 cards.";
-            case LIANA_MERIAN:
-                return majority + "once in the battle on a motion of theirs, when they have just drawn battle destiny: they must use or lose 2 Force, or it is 0.";
-            case SIO_BIBBLE:
-                return "With Amidala: your Force generation is +2.";
-            case LOTT_DOD:
-                return majority + "once each turn, take any card of your Force Pile into hand; reshuffle. Always: your other Neimoidians are forfeit +2.";
-            case ORN_FREE_TAA:
-                return majority + "once each turn, take a battle destiny you have just drawn into hand.";
-            case PASSEL_ARGENTE:
-                return "Politics +X. X = their senators at the Senate.";
-            case TOONBUCK_TOORA:
-                return majority + "once each turn, attrition against them is +1 for each character with an ambition agenda at the Senate, theirs too.";
-            case EDCEL_BAR_GANE:
-                return majority + "they may not draw more than one battle destiny.";
-            case TIKKES:
-                return "Once each turn, draw the bottom card of your Force Pile into hand.";
-            case YEB_YEB_ADEMTHORN:
-                return majority + "once in your turn, look at the top card of their Reserve Deck. Leave it, or lose 1 Force to make it lost.";
-            case RUNE_HAAKO:
-                return "In battle, name a number: if the next card they draw for destiny is that number, it is 0. When you initiate the battle, retrieve 1 Force.";
-            case GUARD_LIGHT:
-            case GUARD_DARK:
-                return "Once each turn, use 1 Force: a senator of yours is politics +2. Characters without politics are forfeit 0 here, except Coruscant Guards.";
-            case LEIA:
-            case MON_MOTHMA:
-            case TARKIN:
-            case MOTTI:
-                return "A leader of ability < 4: politics +2 from each Objective. The game text is canceled at the Senate.";
-            default:
-                return NOTHING;
-        }
-    }
-
-    public static String text(Tactic tactic, String blueprintId) {
-        switch (tactic) {
-            case VOTE_NOW:
-                return "In your turn, draw destiny. If destiny > 2, draw up to X cards, 4 at most. X = your politics minus theirs.";
-            case MIGHT:
-                return "Once per game, retrieve 1 Force for each of your senators at the Senate. (Immune to Sense.) OR take a senator" + (blueprintId.equals("12_61") ? " (or Coruscant Guard, Sei Taria or Mas Amedda)" : " (or Coruscant Guard)") + " into hand from Reserve Deck; reshuffle.";
-            case LEADERSHIP:
-                return "If you have a senate majority, activate 1 Force. OR if they have one, place a " + (blueprintId.equals("12_64") ? "character with politics" : "senator") + " of yours in Used Pile to place a character of theirs in theirs. (Immune to Sense.)";
-            case ACCUSATIONS:
-                return "LOST. In your turn, a " + (blueprintId.equals("12_56") ? "senator" : "character with politics") + " of theirs has no game text and politics 0 this turn.";
-            case PAYROLL:
-                return "A character of theirs with an agenda that a senator of yours has: your senator gets its politics this turn, and it has 0.";
-            case SECURITY_CONTROL:
-                return "Your unique Republic characters of ability < 4 are forfeit +2. (Immune to Alter.)";
-            case HOVERCAM:
-                return (blueprintId.equals("14_35") ? "Amidala is politics +1. " : "") + "While you have a senate majority, your Force generation is +3.";
-            case BOARD:
-                return "Use 3 Force to take one Effect of any kind into hand from Reserve Deck; reshuffle.";
-            case ALTER:
-                return "LOST. Draw destiny. If destiny < ability of a character of yours, an Effect of theirs is canceled.";
-            case SENSE:
-                return "LOST. If they just played an Interrupt, draw destiny. If destiny < ability of a character of yours, it is canceled.";
-            case SUBTRACT:
-                return "If no senator here, you may place a senator here from hand to subtract 3 from a battle destiny just drawn. " + (blueprintId.equals("12_40")
-                        ? "If an order agenda here, once in your turn look at the top 2 cards of a Reserve Deck; replace in any order."
-                        : "If a taxation agenda here, once in your turn activate 1 Force; they must use 1 Force.");
-            case ADD:
-                return "If no senator here, you may place a senator here from hand to add 3 to a battle destiny just drawn." + (blueprintId.equals("12_48")
-                        ? " If a taxation agenda here, once in your turn place a card from hand on Used Pile; they must use 1 Force or lose 1 Force." : "");
-            case GO_BACK:
-                return "USED: In your turn, take a character of yours with politics into hand. LOST: In the battle, add one battle destiny; a Republic character of yours has politics 0.";
-            case STAY_HERE:
-                return "A character of yours with a peace or order agenda. Draw destiny: politics +X and immune to attrition < X this turn. X = that destiny. (Immune to Sense.)";
-            case LEAVING:
-                return "Use 3 Force to deploy on table. In a battle they initiated, when you have nobody left to forfeit, place this out of play to cancel all remaining battle damage. (Immune to Alter.)";
-            default:
-                throw new IllegalArgumentException("No text for " + tactic);
-        }
     }
 
     /** Whether Alter can cancel this Effect. */

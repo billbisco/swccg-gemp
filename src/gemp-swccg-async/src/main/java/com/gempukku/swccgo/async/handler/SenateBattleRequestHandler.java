@@ -72,7 +72,6 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             l.put("world", leader.getWorld());
             l.put("card", leader.getPolitician().getBlueprintId());
             l.put("politics", leader.getPolitician().getPolitics());
-            l.put("about", SenateBattleLeaders.about(leader.getPolitician()));
             l.put("blurb", leader.getBlurb());
             l.put("portrait", leader.getPortrait());
             l.put("deck", leader.shownDeck(_library));

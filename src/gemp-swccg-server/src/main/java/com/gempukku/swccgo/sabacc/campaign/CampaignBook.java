@@ -84,6 +84,7 @@ public final class CampaignBook {
     private final List<Chapter> _chapters;
     private final List<String> _landoDealers;
     private final List<Page> _epilogue;
+    private List<Page> _badEnding = List.of();
     private Map<String, Double> _landoPays = Map.of();
     private boolean _bankRefills = true;
     private int _pityBets = 3;
@@ -182,6 +183,8 @@ public final class CampaignBook {
             book._landoPays = Collections.unmodifiableMap(pays);
         }
         book._hidden = Collections.unmodifiableSet(hidden);
+        if (finale != null)
+            book._badEnding = pages(finale.getJSONArray("badEnding"));
         if (root.containsKey("bankRefills"))
             book._bankRefills = root.getBooleanValue("bankRefills");
         if (pity != null && pity.containsKey("bets"))
@@ -253,6 +256,11 @@ public final class CampaignBook {
         return _epilogue;
     }
 
+    /** Lando's last stand, and nobody called his cheat: the other ending. */
+    public List<Page> badEnding() {
+        return _badEnding;
+    }
+
     /**
      * True for a chapter the journey map keeps out of sight until it opens ("hidden": true in campaign.json; Bill,
      * 25 Dec 2026: show the way to Jabba's Palace, not what comes after).
@@ -286,6 +294,7 @@ public final class CampaignBook {
         all.add(_prologue);
         all.add(_pityPages);
         all.add(_epilogue);
+        all.add(_badEnding);
         for (Chapter chapter : _chapters) {
             all.add(chapter.intro());
             all.add(chapter.outro());

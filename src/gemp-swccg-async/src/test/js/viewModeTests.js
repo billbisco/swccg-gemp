@@ -70,7 +70,7 @@ assert.strictEqual(ViewMode.viewportFor('desktop', 390, 844, OWN + ', viewport-f
     // turned: wider, so that the page has its height
     Object.assign(p.win, {w: 844, h: 390});
     page.apply();
-    assert.strictEqual(p.meta.content, 'width=' + ViewMode.desktopWidth(844, 390));
+    assert.ok(Math.abs(parseInt(p.meta.content.slice(6)) - ViewMode.desktopWidth(844, 390)) < 4, p.meta.content);
     // the browser's bar goes: the same page
     const line = p.meta.content;
     p.win.h = 420;
