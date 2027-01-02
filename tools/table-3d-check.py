@@ -427,6 +427,15 @@ def big_games(browser, shots):
         (strip.tap if phone else strip.click)()
         p.page.wait_for_timeout(700)
         report(name + "a player's strip is the answer", [a.get("decisionValue") for a in p.answers] == [["0"]], p.answers)
+        ends = "; ".join("%d. p%d%s" % (i, i, " (out in round 9: Life Force depleted)" if i > 1 else "") for i in range(1, n + 1))
+        p.js("(lines) => { lines.forEach((l) => ui.chatBox.appendMessage(l, 'gameMessage')); gameViews.solid.changed && gameViews.solid.changed(); }", ["p1 is the winner due to: everybody else is out of the game", "Order of finish: " + ends])
+        try:
+            p.page.wait_for_selector(".nt-news .nt-order", timeout=8000)
+            p.page.wait_for_timeout(600)
+            over = p.js("""() => { const n = document.querySelector('.nt-news').getBoundingClientRect(); return [...document.querySelectorAll('.t3-cameras button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && r.top < n.bottom && r.bottom > n.top; }).length; }""")
+        except Exception as e:
+            over = str(e)[:200]
+        report(name + "at the end no camera button covers the result", over == 0, over)
         p.close()
 
 

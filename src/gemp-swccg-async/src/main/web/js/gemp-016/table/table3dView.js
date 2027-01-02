@@ -74,9 +74,9 @@ class Table3dView extends TableView {
 
     fitQuestion() {
         super.fitQuestion();
-        // The buttons for the camera stand below the opponent's strip, on a phone also below the numbers of a fight
-        const far = this.phone() && this.board[0].querySelector(".t3-fight") || this.board[0].querySelector(".t3-seats");
-        if (far) this.measureTo("--t3-top", far.offsetTop + far.offsetHeight + 6);
+        // The buttons for the camera stand below the opponents' strips and the result, on a phone also below the numbers of a fight
+        const above = [".t3-seats", ".nt-news"].concat(this.phone() ? ".t3-fight" : []).map((s) => this.board[0].querySelector(s)).filter((e) => e);
+        if (above.length) this.measureTo("--t3-top", Math.max(...above.map((e) => e.offsetTop + e.offsetHeight)) + 6);
     }
 
     // ---- the table
