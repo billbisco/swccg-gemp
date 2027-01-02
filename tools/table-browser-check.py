@@ -23,8 +23,10 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
-import gzip, mimetypes, os, re, sys, urllib.parse, zlib
-from playwright.sync_api import sync_playwright
+# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz
+import gzip, os, re, sys, urllib.parse, zlib
+import check_browser
+from check_browser import launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -80,7 +82,7 @@ def read(path):
 class Page:
     def __init__(self, playwright, xml, size, view, server=None, touch=False, **more):
         """server: a game instead of a replay; it answers (what, parameters) with xml."""
-        self.browser = playwright.chromium.launch()
+        self.browser = launch(playwright)
         self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch, **more)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
@@ -102,7 +104,7 @@ class Page:
             elif "/gemp-swccg-server" in path:
                 route.fulfill(body="<x/>", content_type="text/xml")
             elif os.path.isfile(local):
-                route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+                send_file(route, local)
             elif re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
                 route.fulfill(body=PICTURE, content_type="image/svg+xml")
             else:
@@ -126,6 +128,7 @@ class Page:
 # What can be chosen and cannot be pressed anywhere, also after scrolling to it: [card id, what lies on it]
 COVERED = """(hand) => [...document.querySelectorAll('#newTable .nt-can')].filter((e) => !!e.closest('.nt-hand') === hand || innerWidth > 700).map((e) => {
   e.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  if (e.closest('.nt-folded.nt-pick, .nt-place-folded.nt-pick')) return null; // its system is a tile that glows: a tap opens it
   const r = e.getBoundingClientRect(); let on = r.width ? '' : 'not shown';
   for (const x of [.5, .1, .9, .3, .7]) for (const y of [.5, .1, .9, .3, .7]) {
     const hit = document.elementFromPoint(r.left + x * r.width, r.top + y * r.height);
@@ -558,25 +561,26 @@ def fingers_and_sizes(p, report):
     with Page(p, '<gameReplay>' + start + '</gameReplay>', (390, 844), "new", touch=True) as t:
         page = t.page
         t.feed(start + cards)
-        pointer = page.context.new_cdp_session(page)
-        finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
-        first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
-        for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+        if check_browser.ENGINE == "chromium":    # only there Playwright can hold a finger down and move it
+            pointer = page.context.new_cdp_session(page)
+            finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
+            first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
+            for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+                finger("touchStart", first["x"] + 30, first["y"] + 50)
+                page.wait_for_timeout(wait)
+                for i in range(1, 16):
+                    finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+                finger("touchEnd")
+                page.wait_for_timeout(200)
+                report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
             finger("touchStart", first["x"] + 30, first["y"] + 50)
-            page.wait_for_timeout(wait)
-            for i in range(1, 16):
-                finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+            page.wait_for_timeout(500)
             finger("touchEnd")
-            page.wait_for_timeout(200)
-            report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
-        finger("touchStart", first["x"] + 30, first["y"] + 50)
-        page.wait_for_timeout(500)
-        finger("touchEnd")
-        page.wait_for_timeout(300)
-        report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
-        page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
+            page.wait_for_timeout(300)
+            report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
+            page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
         for name, card, button in (("the other side", "4", "[data-turn]"), ("the next card of a face-down stack", "8", "[data-next]")):
@@ -1017,6 +1021,8 @@ def main(files):
         nonlocal failed
         failed += not good
         print(("ok    " if good else "FAILED ") + what, more)
+        if not good:
+            check_browser.failed(what)
 
     with sync_playwright() as p:
         for path in files:
@@ -1069,7 +1075,8 @@ def main(files):
         whom_help_keys(p, report)
         battles_of_several(p, report)
         pictures_and_simple(p, report)
-        phones(p, report)
+        if check_browser.ENGINE != "firefox":    # it knows no phone screens
+            phones(p, report)
         game_rules(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)

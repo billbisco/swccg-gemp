@@ -8,8 +8,10 @@ stand-in server of hall-browser-check.py. In each place of the hall it looks for
 that moves sideways, something that sticks out, a button or field lower or narrower than 40 px, a field whose text is so small that
 the phone zooms in. HALL_WEB: another folder of web files, for pictures of an older version. LOOK=1: only pictures.
 """
+# desktop is not one of them: it only makes pictures
+# run-checks: parts phone sideways tablet windows flow deckbuilder pages leagues director
 import datetime, importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 argv, sys.argv = sys.argv, sys.argv[:1]
 spec = importlib.util.spec_from_file_location("hall_browser_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
@@ -552,7 +554,7 @@ def director(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages), ("leagues", leagues), ("director", director)):
             if not ONLY or name in ONLY:
                 part(chromium)

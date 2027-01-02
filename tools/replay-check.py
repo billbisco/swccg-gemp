@@ -12,9 +12,10 @@ at its end (name.json). For each game, on both tables:
   4. the inspector tells about a card what was written down up to that moment, in an old replay what the table shows, and
      nothing about a card that lies face down; a link to a moment opens at that moment.
 """
-import json, mimetypes, os, re, sys, time, urllib.parse, zlib
+# run-checks: arguments {games}/boards {pictures}
+import json, os, re, sys, time, urllib.parse, zlib
 import xml.etree.ElementTree as ET
-from playwright.sync_api import sync_playwright
+from check_browser import failed, launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -34,6 +35,7 @@ def report(what, good, more=""):
     print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)[:600]), flush=True)
     if not good:
         FAILED.append(what)
+        failed(what)
 
 
 def expected(events, count):
@@ -62,7 +64,7 @@ def differ(a, b):
 
 class Page:
     def __init__(self, playwright, data, view, more="", size=(1280, 800), touch=False):
-        self.browser = playwright.chromium.launch()
+        self.browser = launch(playwright)
         self.page = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch).new_page()
         self.errors, self.asked = [], []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
@@ -88,7 +90,7 @@ class Page:
         elif "/gemp-swccg-server" in path:
             route.fulfill(body="<x/>", content_type="text/xml")
         elif os.path.isfile(local):
-            route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+            send_file(route, local)
         elif re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
             route.fulfill(body=PICTURE, content_type="image/svg+xml")
         else:

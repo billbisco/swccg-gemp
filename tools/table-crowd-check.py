@@ -8,8 +8,9 @@ names that can be read, stacks that open, nothing that scrolls sideways. Then dr
 recorded games in both tables, at the sizes of SIZES, and saves a picture of each. CARD_PICTURES is a site that has /cards;
 without it the cards are blue.
 """
+# run-checks: arguments {pictures} {games}/tables/ffa3-wc96-1-p1.xml.gz
 import hashlib, importlib.util, json, os, re, sys, urllib.parse, urllib.request
-from playwright.sync_api import sync_playwright
+from check_browser import ENGINE, failed, sync_playwright
 
 spec = importlib.util.spec_from_file_location("checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "table-browser-check.py"))
 checks = importlib.util.module_from_spec(spec)
@@ -124,6 +125,7 @@ def check(p):
         print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)[:500]), flush=True)
         if not good:
             wrong.append(what)
+            failed(what)
 
     serve = lambda what, parameters: '<gameState cn="1">' + "".join(CROWD) + "</gameState>" if what == "/start" else "{}" if what == "/passing" else '<update cn="1"/>'
     for size, box in SIZES.items():
@@ -173,11 +175,11 @@ def main():
         original = checks.Page.__init__
 
         def init(self, playwright, *a, **k):
-            launch = playwright.chromium.launch
+            launch = getattr(playwright, ENGINE).launch
 
             class Browser:
                 """The page with real cards: their pictures and facts come from the site."""
-                def __init__(self): self.b = launch()
+                def __init__(self): self.b = launch(args=["--font-render-hinting=none"] if ENGINE == "chromium" else [])
                 def close(self): self.b.close()
                 def new_page(self, **more):
                     page = self.b.new_page(**more)
@@ -196,7 +198,7 @@ def main():
                     page.route = routed
                     return page
 
-            original(self, type("P", (), {"chromium": type("C", (), {"launch": staticmethod(lambda: Browser())})})(), *a, **k)
+            original(self, type("P", (), {ENGINE: type("C", (), {"launch": staticmethod(lambda **_: Browser())})})(), *a, **k)
         checks.Page.__init__ = init
     with sync_playwright() as p:
         wrong = [] if only else check(p)

@@ -8,8 +8,9 @@ it (name-taken.xml.gz) and what it heard in a game with the same answers that ne
 Both are played on the page of a live game, as the server sends them, in both tables. Then the pages must show the same:
 every card and where it is drawn, the battle, the numbers, the question; no script may fail.
 """
+# run-checks: arguments {games}/undos
 import importlib.util, os, re, sys, time, zlib
-from playwright.sync_api import sync_playwright
+from check_browser import failed, sync_playwright
 
 SPEC = importlib.util.spec_from_file_location("checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "table-browser-check.py"))
 CHECKS = importlib.util.module_from_spec(SPEC)
@@ -78,7 +79,7 @@ def show(p, events, view, name):
         if "--time" in sys.argv:
             print(f"      {name}: {len(chunks)} parts, {time.time() - started:.0f} s", flush=True)
         live = t.page.evaluate("[ui.replayMode, gameViews.current]")
-        return t.page.evaluate(SHOWN), t.errors, live
+        return t.page.evaluate(SHOWN), t.errors, live, t.page.screenshot()
 
 
 def around(one, other):
@@ -95,8 +96,8 @@ def main():
             name = file[:-len("-taken.xml.gz")]
             taken, never = read(os.path.join(folder, file)), read(os.path.join(folder, name + "-never.xml.gz"))
             for view in ("original", "new"):
-                a, errors, live = show(p, taken, view, name)
-                b, more, _ = show(p, never, view, name)
+                a, errors, live, picture = show(p, taken, view, name)
+                b, more, _, other = show(p, never, view, name)
                 wrong = {k: [b.get(k), a.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
                 good = not wrong and not errors and not more and len(a) > 25 and live == [False, view]
                 fight = a["battleLocationIndex"] != "null"
@@ -104,6 +105,8 @@ def main():
                       + ("" if good else "   " + str([live, errors[:2], more[:2], {k: around(*v) for k, v in list(wrong.items())[:8]}])), flush=True)
                 if not good:
                     FAILED.append(name)
+                    failed(f"{name} {view} taken", picture)
+                    failed(f"{name} {view} never", other)
     print("all right" if not FAILED else f"{len(FAILED)} wrong")
     sys.exit(1 if FAILED else 0)
 

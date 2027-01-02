@@ -11,6 +11,7 @@ button, nothing runs off the page sideways, no text is smaller than 12 pixels, a
 
 --shots also keeps a picture of each fault; --all-shots of everything.
 """
+# run-checks: not here: it has a job of its own, in campaign-scenes.yml
 import argparse, concurrent.futures, http.server, json, mimetypes, os, re, subprocess, sys, threading, time
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright

@@ -4,7 +4,7 @@
     tools/set-picker-check.py [folder for pictures]
 """
 import importlib.util, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -14,7 +14,7 @@ FIELD, ROWS = "#setSelect + .sp-button", ".sp-popup .sp-option .sp-label"
 
 def main():
     with sync_playwright() as p:
-        browser, server = p.chromium.launch(), hall.Server()
+        browser, server = launch(p), hall.Server()
 
         def last(kind="/collection/"):
             return [q.get("filter", "") for m, path, q, f in server.asked if path.startswith(kind)][-1].split()
