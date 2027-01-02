@@ -105,6 +105,24 @@ public class DbNoticeDAOTests {
                 assertTrue(notices.addFixed(LEIA, 7, "Luke: too strong", new Date(22)));
                 assertEquals("fixed null Luke: too strong", notices.to(HAN, 1).stream().map(n -> n.kind() + " " + n.from() + " " + n.words()).findFirst().orElseThrow());
                 assertEquals(2, notices.countUnseen(HAN));
+                //test4c: gifts (#2003): once for each thing, and how many since; one that is not paid for after all is not told
+                assertTrue(notices.addGift(BILL, HAN, "mat-hoth", "force mat-hoth", new Date(30)));
+                assertFalse(notices.addGift(BILL, HAN, "mat-hoth", "game mat-hoth", new Date(31)));
+                assertTrue(notices.addGift(BILL, LEIA, "mat-hoth", "game mat-hoth", new Date(40)));
+                assertEquals(2, notices.giftsSince(BILL, new Date(30)));
+                assertEquals(1, notices.giftsSince(BILL, new Date(31)));
+                assertEquals(0, notices.giftsSince(HAN, new Date(0)));
+                try {
+                    new DbCollectionDAO(access, new com.gempukku.swccgo.collection.CollectionSerializer()).runInTransaction(() -> {
+                        assertTrue(notices.addGift(BILL, HAN, "title-moff", "game title-moff", new Date(50)));
+                        assertEquals(2, notices.giftsSince(BILL, new Date(31)));
+                        throw new IllegalStateException("the collection could not be saved");
+                    });
+                    fail();
+                } catch (IllegalStateException expected) {
+                    assertEquals(1, notices.giftsSince(BILL, new Date(31)));
+                }
+                run(source, "DELETE FROM player_notice WHERE kind = 'gift'");
                 notices.addFixed(BILL, 8, "the hall", new Date(23));
                 run(source, "DELETE FROM player_notice WHERE kind = 'fixed' AND to_id <> " + BILL);
                 //test5: a merged account takes its thanks along; what the two said to each other goes

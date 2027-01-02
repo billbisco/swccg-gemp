@@ -18,8 +18,17 @@ K = 2                                # painted twice as large, then made smaller
 W, H = 350 * K, 490 * K
 PLATE = (18 * K, 16 * K, 332 * K, 472 * K)
 DISC = {"light": (175.5, 232, 133.5), "dark": (177, 246, 134)}   # the medallion: middle and radius, in the usual back
-Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
-U, V = X / W, Y / H
+
+
+def canvas(w, h):
+    """The size that is painted from now on: also for the table mats (paint-table-mats.py)."""
+    global W, H, X, Y, U, V
+    W, H = w, h
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    U, V = X / W, Y / H
+
+
+canvas(W, H)
 
 
 def rgb(text):

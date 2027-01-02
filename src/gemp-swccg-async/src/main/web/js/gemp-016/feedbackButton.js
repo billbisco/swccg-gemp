@@ -181,7 +181,7 @@ var Feedback = {
                 var fresh = $.grep(answer.notices, function (notice) { return notice["new"] && Feedback.wanted(notice); });
                 if (fresh.length === 0 || that.notices === 0 || $("#notices-button").length)
                     return;
-                $("<button type='button' id='notices-button' class='toolbar-button'></button>").text(fresh[0].kind === "thanks" ? "Somebody thanked you" : "News about your report")
+                $("<button type='button' id='notices-button' class='toolbar-button'></button>").text(fresh[0].kind === "gift" ? "You got a gift" : fresh[0].kind === "thanks" ? "Somebody thanked you" : "News about your report")
                     .insertAfter("#feedback-button").button().click(function () { Feedback.open({hall: hall}, "notices"); });
             }
         });

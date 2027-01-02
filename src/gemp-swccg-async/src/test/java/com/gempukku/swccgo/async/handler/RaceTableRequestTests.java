@@ -4,13 +4,18 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.state.SeatLook;
+import com.gempukku.swccgo.looks.Looks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /** A Podrace for up to eight over HTTP (#2021). */
 public class RaceTableRequestTests {
@@ -41,6 +46,23 @@ public class RaceTableRequestTests {
         var writer = new RecordingResponseWriter();
         _handler.handleRequest(path, Requests.post("/gemp-swccg-server/raceTable" + path, form, cookie), f.context, writer, null);
         return JSON.parseObject(writer.body);
+    }
+
+    @Test
+    public void thePaintComesWithThePage() throws Exception {
+        //test: what a player bought (#2003) is on their Podracer once they look at the race, and only asked for then
+        Looks looks = mock(Looks.class);
+        when(looks.atTable("Rey", null)).thenReturn(new SeatLook("", "", "", "pod-red-five"));
+        f.context.put(Looks.class, looks);
+        restart();
+        String bill = f.member("Bill"), rey = f.member("Rey"), link = "/" + post("/open", "racer=sebulba&house=1", bill).getString("code");
+        post(link + "/sit", "", rey);
+        String race = get(link, "", rey).getString("race");
+        for (int i = 0; i < 3; i++)
+            get(link, "?race=" + race + "&since=0", rey);
+        verify(looks, times(1)).atTable("Rey", null);
+        List<Object> paints = get(link, "", bill).getJSONArray("seats").stream().map(seat -> ((JSONObject) seat).get("paint")).filter(Objects::nonNull).toList();
+        assertEquals(List.of("pod-red-five"), paints);
     }
 
     @Test

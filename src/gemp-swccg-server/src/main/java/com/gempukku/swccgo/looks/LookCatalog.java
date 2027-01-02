@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles and card backs, looks only. An entry
+ * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles, card backs, table mats and paints for Podracers, looks only. An entry
  * that is not right stops the server at its start, not a purchase later.
  */
 public final class LookCatalog {
@@ -25,7 +25,7 @@ public final class LookCatalog {
 
     /** One of each can be worn. The code is what the file, the page and the table player_look_choice say. */
     public enum Kind {
-        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title");
+        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title"), MAT("mat"), POD("pod");
 
         public final String code;
 
@@ -42,17 +42,18 @@ public final class LookCatalog {
     }
 
     /**
-     * @param id      never changed: accounts own it by this name. A back's starts with its side, and its picture is
-     *                images/backs/&lt;side&gt;cardback-&lt;the rest&gt;.webp, where the game page finds it
+     * @param id      never changed: accounts own it by this name. It starts with its kind (a back's with its side), and its
+     *                picture is images/backs/&lt;side&gt;cardback-&lt;the rest&gt;.webp or images/mats/&lt;the rest&gt;.webp, where the
+     *                game page finds it
      * @param price   in credits; 0 for an item that is only earned
-     * @param picture null for a title
+     * @param picture null for a title, and for a paint: podraceScene.js puts that on every Podracer
      * @param earned  the achievement that gives it, or null for an item that is bought
      */
     public record Item(String id, Kind kind, String name, String line, int price, String picture, String earned) {
     }
 
     /** Short enough for one line beside a name on a phone; no comma, which separates the seats in a game's events. */
-    private static final Pattern NAME = Pattern.compile("[A-Z][A-Za-z' -]{1,19}"), ID = Pattern.compile("[a-z][a-z0-9-]{2,49}");
+    private static final Pattern NAME = Pattern.compile("[A-Z][A-Za-z' -]{1,19}"), ID = Pattern.compile("[a-z][a-z0-9-]{2,44}");
 
     private final Map<String, Item> _items = new LinkedHashMap<>();
 
@@ -74,15 +75,21 @@ public final class LookCatalog {
                 : item.line() == null || item.line().isBlank() ? "its line"
                 : priced == (item.earned() != null) || (priced && item.price() <= 0) ? "a price above 0, or what earns it"
                 : item.earned() != null && !AchievementCatalog.ids().contains(item.earned()) ? "an achievement that exists"
-                : item.kind() == Kind.TITLE ? (item.picture() == null ? null : "no picture")
+                : item.kind() == Kind.POD && !item.id().startsWith("pod-") ? "an id that starts with pod-"
+                : item.kind() == Kind.TITLE || item.kind() == Kind.POD ? (item.picture() == null ? null : "no picture")
                 : picture(item).equals(item.picture()) ? null : "the picture " + picture(item);
         if (wrong != null)
             throw new IllegalArgumentException("looks.json: " + item.id() + " needs " + wrong);
     }
 
     private static String picture(Item item) {
-        String side = item.kind() == Kind.BACK_LIGHT ? "light" : "dark";
-        return "images/backs/" + side + "cardback-" + (item.id().startsWith(side + "-") ? item.id().substring(side.length() + 1) : "?") + ".webp";
+        String start = switch (item.kind()) {
+            case BACK_LIGHT -> "light";
+            case BACK_DARK -> "dark";
+            case TITLE, MAT, POD -> item.kind().code;
+        };
+        String folder = item.kind() == Kind.MAT ? "images/mats/" : "images/backs/" + start + "cardback-";
+        return folder + (item.id().startsWith(start + "-") ? item.id().substring(start.length() + 1) : "?") + ".webp";
     }
 
     public static LookCatalog get() {

@@ -32,13 +32,13 @@ LONG = "A_rather_long_player_name%d"
 # ---------------------------------------------------------------- the servers
 
 def looks():
-    """The Merchant's titles and card backs (looks.json) for a player with 400 credits who has two of them."""
+    """The Merchant's looks (looks.json) for a player with 600 credits who has two of them."""
     items = []
     for item in json.load(open(os.path.join(HERE, "..", "src", "gemp-swccg-server", "src", "main", "resources", "looks.json"), encoding="utf-8")):
         if item.get("earned"):
             item.update(achievement="Return Of The Jedi", how="You win the game after being behind by 20 or more Life Force.")
         items.append(dict(item, owned=item["id"] in ("light-hoth", "title-nerf-herder"), worn=item["id"] == "light-hoth"))
-    return {"player": LONG % 1, "credits": 400, "items": items}
+    return {"player": LONG % 1, "credits": 600, "items": items, "gifts": {"left": 2, "perDay": 3, "taken": True}}
 
 
 class Server(phone.Full):
@@ -339,7 +339,7 @@ STATES = {
     "decks.html": [Flow("find", "decks.html", Finder, [("decks", None)]), Flow("deck", "decks.html?deck=t1", Finder, [("a deck", None)])],
     "merchant.html": [Flow("merchant", "merchant.html", Server, [("cards", None), ("the filters", "$('.filtersToggle:visible').click()"), ("buy?", "$('.filtersToggle[aria-expanded=true]').click(); $('.sellPrice').eq(1).click()"),
                                                                  ("a card", CLOSE + "; $('.card .actionArea').eq(2).trigger($.Event('click', {which: 2}))")]),
-                      Flow("looks", "merchant.html#looks", lambda: Server({"/looks": looks()}), [("card backs", None), ("titles", "document.querySelector('[data-item=title-high-roller]').scrollIntoView()"), ("buy it?", "document.querySelector('[data-buy=title-moff]').click()")])],
+                      Flow("looks", "merchant.html#looks", lambda: Server({"/looks": looks()}), [("card backs", None), ("table mats", "document.querySelector('[data-item=mat-endor]').scrollIntoView()"), ("Podracer paint", "document.querySelector('[data-item=pod-hyperspace]').scrollIntoView()", after(900)), ("titles", "document.querySelector('[data-item=title-high-roller]').scrollIntoView()"), ("buy it?", "document.querySelector('[data-buy=title-moff]').click()"), ("give it?", "document.querySelector('.lk-ask').close(); document.querySelector('[data-give=pod-hyperspace]').click()")])],
     "draft.html": [Flow("draft", "draft.html?tournamentId=x", Drafter, [("choose", None), ("a card", click("#picksDiv .card .actionArea", 2))])],
     "soloDraft.html": [Flow("solo draft", "soloDraft.html?leagueType=x", Drafter, [("choose", None), ("a card", "$('#picksDiv .card .actionArea').eq(2).trigger($.Event('click', {which: 2}))")])],
     "campaign.html": [Flow("campaign", "campaign.html", lambda: Server({"/sabacc/campaign": CAMPAIGN}), [("chapter", None), ("the story", "$('.cp-story-again').click()", after(900))])],

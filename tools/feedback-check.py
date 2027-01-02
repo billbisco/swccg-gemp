@@ -12,7 +12,7 @@ spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path
 hall = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hall)
 GAMES = [{"game": "r1", "playerId": 13, "player": "Leia Organa", "format": "Open", "time": hall.NOW}, {"game": "r0", "playerId": 14, "player": "Han", "format": "Open", "time": hall.NOW - 86400000}]
-NOTICES = [{"kind": "thanks", "from": "Leia <i>O</i>", "words": "sport", "time": hall.NOW, "new": True}, {"kind": "thanks", "from": "Troll", "words": "deck", "time": hall.NOW, "new": True},
+NOTICES = [{"kind": "gift", "from": "Rey", "words": "suits", "gift": {"kind": "mat", "name": "Hoth"}, "time": hall.NOW, "new": True}, {"kind": "thanks", "from": "Leia <i>O</i>", "words": "sport", "time": hall.NOW, "new": True}, {"kind": "thanks", "from": "Troll", "words": "deck", "time": hall.NOW, "new": True},
            {"kind": "fixed", "from": None, "words": "Luke Skywalker: <b>too</b> strong", "time": hall.NOW, "new": False}, {"kind": "thanks", "from": "Han", "words": "learn", "time": hall.NOW - 86400000, "new": False}]
 LOG = ["Start of me's turn #1", "me activates 3 Force", "Start of Leia Organa's turn #1", "<div class='cardHint' value='1_19'>Luke</div> is <b>hit</b>", "Start of me's turn #2", "me draws a card"]
 
@@ -122,18 +122,18 @@ def in_hall(browser, width, height):
     press(page, "Close")
 
     page.evaluate("() => addMutedUser({name: 'troll'})")
-    server.notices = 2
+    server.notices = 3
     page.wait_for_function("() => window.hall")
     for route in page.held[:]:
         page.held.remove(route)
         route.fulfill(body=server.hall(), content_type="text/xml")
     page.wait_for_timeout(1500)
-    hall.check(f"{width}: the hall says that there are thanks, without a pop-up", page.locator("#notices-button").inner_text() == "Somebody thanked you" and page.locator(BOX).count() == 0)
+    hall.check(f"{width}: the hall says that there is a gift, without a pop-up", page.locator("#notices-button").inner_text() == "You got a gift" and page.locator(BOX).count() == 0)
     hall.picture(page, f"thanked-{width}")
     page.locator("#notices-button").click()
     page.wait_for_timeout(500)
     lines = page.locator(".fb-notices span").all_inner_texts()
-    hall.check(f"{width}: who thanks and for what, as text, and nobody who is muted", lines == ["Leia iOi thanked you: Good sport.", 'You told us about this: "Luke Skywalker: <b>too</b> strong" It is fixed. Thank you.', "Han thanked you: Helped me learn."], lines)
+    hall.check(f"{width}: who thanks and for what, as text, and nobody who is muted", lines == ['Rey gave you the table mat Hoth. "This one suits you."', "Leia iOi thanked you: Good sport.", 'You told us about this: "Luke Skywalker: <b>too</b> strong" It is fixed. Thank you.', "Han thanked you: Helped me learn."], lines)
     hall.check(f"{width}: read once, and the button is gone", server.sent()[-1][0] == "/notices/read" and page.locator("#notices-button").count() == 0)
     hall.picture(page, f"notices-{width}")
     hall.check(f"{width}: no script errors in the hall", not page.errors, page.errors)

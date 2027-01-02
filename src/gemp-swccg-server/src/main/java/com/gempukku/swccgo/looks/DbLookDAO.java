@@ -8,14 +8,16 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * {@link LookDAO} on the tables {@code player_look} and {@code player_look_choice} (db-scripts/update_add_player_looks.sql),
- * which it creates when missing. Rollback is DROP TABLE for both; what players bought is then gone, and not paid back.
+ * {@link LookDAO} on the tables {@code player_look}, {@code player_look_choice} and {@code player_gift_refusal}
+ * (db-scripts/update_add_player_looks.sql, update_add_gift_refusal.sql), which it creates when missing. Rollback is DROP TABLE for all; what players bought is then gone, and not paid back.
  */
 public class DbLookDAO implements LookDAO {
     static final String[] CREATE = {"CREATE TABLE IF NOT EXISTS player_look ("
@@ -30,6 +32,11 @@ public class DbLookDAO implements LookDAO {
             + "kind VARCHAR(20) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
             + "item VARCHAR(50) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
             + "PRIMARY KEY (player_id, kind)"
+            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
+            "CREATE TABLE IF NOT EXISTS player_gift_refusal ("
+            + "player_id INT(11) NOT NULL,"
+            + "from_id INT(11) NOT NULL,"
+            + "PRIMARY KEY (player_id, from_id)"
             + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin"};
 
     private final DbAccess _dbAccess;
@@ -124,20 +131,44 @@ public class DbLookDAO implements LookDAO {
         });
     }
 
-    private static boolean hasTables(Connection connection) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.TABLES"
-                + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('player_look', 'player_look_choice')");
+    @Override
+    public void refuse(int playerId, int fromId, boolean on) {
+        prepare();
+        run(on ? "INSERT IGNORE INTO player_gift_refusal (player_id, from_id) VALUES (?,?)" : "DELETE FROM player_gift_refusal WHERE player_id=? AND from_id=?", statement -> {
+            statement.setInt(1, playerId);
+            statement.setInt(2, fromId);
+            return statement.executeUpdate();
+        });
+    }
+
+    @Override
+    public boolean refuses(int playerId, int fromId) {
+        prepare();
+        return run("SELECT 1 FROM player_gift_refusal WHERE player_id=? AND from_id=?", statement -> {
+            statement.setInt(1, playerId);
+            statement.setInt(2, fromId);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next();
+            }
+        });
+    }
+
+    /** The columns with an account in them, of the tables that are there: a server may not have made them all yet. */
+    private static List<String[]> columns(Connection connection) throws SQLException {
+        List<String[]> columns = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement("SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
+                + " AND TABLE_NAME IN ('player_look', 'player_look_choice', 'player_gift_refusal') AND COLUMN_NAME IN ('player_id', 'from_id')");
              ResultSet rs = statement.executeQuery()) {
-            return rs.next() && rs.getInt(1) == 2;
+            while (rs.next())
+                columns.add(new String[]{rs.getString(1), rs.getString(2)});
         }
+        return columns;
     }
 
     /** An account is closed: what it bought and wore goes with its cards and credits. */
     public static void erase(Connection connection, int playerId) throws SQLException {
-        if (!hasTables(connection))
-            return;
-        for (String table : new String[]{"player_look", "player_look_choice"})
-            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + table + " WHERE player_id=?")) {
+        for (String[] column : columns(connection))
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + column[0] + " WHERE " + column[1] + "=?")) {
                 statement.setInt(1, playerId);
                 statement.executeUpdate();
             }
@@ -145,10 +176,8 @@ public class DbLookDAO implements LookDAO {
 
     /** Two accounts become one, which has what either bought. Where both wore something, the account that stays keeps its choice. */
     public static void merge(Connection connection, int fromId, int toId) throws SQLException {
-        if (!hasTables(connection))
-            return;
-        for (String table : new String[]{"player_look", "player_look_choice"})
-            try (PreparedStatement statement = connection.prepareStatement("UPDATE IGNORE " + table + " SET player_id=? WHERE player_id=?")) {
+        for (String[] column : columns(connection))
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE IGNORE " + column[0] + " SET " + column[1] + "=? WHERE " + column[1] + "=?")) {
                 statement.setInt(1, toId);
                 statement.setInt(2, fromId);
                 statement.executeUpdate();

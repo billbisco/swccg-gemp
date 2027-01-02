@@ -595,6 +595,15 @@ public class DbPlayerDAO implements PlayerDAO {
     }
 
     /** Tables whose name column holds the player's current name; game_history is left as it was at the table. */
+    /** Lines in other players' credit histories that name this player: "Game with Rey", "Gift from Rey: ...", "Gift to Rey: ...". */
+    private static void renameInCreditHistories(Connection conn, String oldName, String newName) throws SQLException {
+        exec(conn, "UPDATE transfer SET reason=? WHERE reason=?", "Game with " + newName, "Game with " + oldName);
+        for (String gift : new String[]{"Gift from ", "Gift to "}) {
+            String old = gift + oldName + ": ";
+            exec(conn, "UPDATE transfer SET reason=CONCAT(?, SUBSTRING(reason, ?)) WHERE LEFT(reason, ?)=?", gift + newName + ": ", old.length() + 1, old.length(), old);
+        }
+    }
+
     static final String[][] RENAME_COLUMNS = {
             {"league_participation", "player_name"},
             {"league_match", "winner"}, {"league_match", "loser"},
@@ -652,6 +661,7 @@ public class DbPlayerDAO implements PlayerDAO {
                     }
                 }
                 com.gempukku.swccgo.decks.DbDeckCatalogDAO.renamed(conn, oldName, newName);
+                renameInCreditHistories(conn, oldName, newName);
                 conn.commit();
                 return null;
             } catch (SQLException e) {
@@ -720,6 +730,7 @@ public class DbPlayerDAO implements PlayerDAO {
                     for (String[] tc : RENAME_COLUMNS)
                         exec(conn, "UPDATE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[1] + "=?", placeholder, oldName);
                     com.gempukku.swccgo.decks.DbDeckCatalogDAO.renamed(conn, oldName, placeholder);
+                    renameInCreditHistories(conn, oldName, placeholder);
                 }
                 for (String[] tc : ERASE_ID_COLUMNS)
                     exec(conn, "UPDATE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[2] + "=?", placeholder, playerId);
@@ -799,6 +810,7 @@ public class DbPlayerDAO implements PlayerDAO {
                 DbNoticeDAO.merge(conn, fromId, toId);
                 com.gempukku.swccgo.credits.DbCreditRewardDAO.merge(conn, fromId, toId);
                 com.gempukku.swccgo.looks.DbLookDAO.merge(conn, fromId, toId);
+                renameInCreditHistories(conn, fromName, toName);
                 com.gempukku.swccgo.achievements.DbAchievementAwardDAO.merge(conn, fromId, toId);
                 // League, Tournament, transfers, saved games: by name. A row the target already has stays with the source.
                 for (String[] tc : RENAME_COLUMNS)

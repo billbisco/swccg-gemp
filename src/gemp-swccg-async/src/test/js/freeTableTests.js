@@ -53,6 +53,13 @@ assert.strictEqual(near.p.hands.length, 2, 'my own hand is not on the table');
 const across = plan(1, true);
 assert.ok(across.of('t4').z > 0 && across.of('t3').z < 0);
 assert.ok(near.p.mats.length > 0 && m.plan({guides: false}).mats.length === 0, 'the places are only a help');
+assert.strictEqual(near.p.rugs.length, 0);
+// what players wear (#2003): a back is its owner's, a card that is seen has none, and a mat lies on its player's side
+const worn = m.plan({mat: (s) => s === 1 ? '' : 'mat' + s, back: (dark, s) => [dark, s]});
+assert.deepStrictEqual(worn.items.filter((i) => i.card.by !== undefined).map((i) => [i.id, i.card.by]), [['p1', 0]]);
+assert.ok(worn.hands.every((h) => h.back[1] === h.player));
+assert.deepStrictEqual(worn.rugs.map((r) => r.picture), ['mat0', '', 'mat2']);
+worn.rugs.forEach((r) => assert.ok(r.player === 1 ? r.z0 > 0 : r.z1 < 0, 'seen from the seat across'));
 console.log('ok 3');
 
 // laying down: on piles, in rows, side by side

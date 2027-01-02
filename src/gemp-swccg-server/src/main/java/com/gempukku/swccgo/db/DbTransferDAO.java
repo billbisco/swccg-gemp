@@ -30,6 +30,11 @@ public class DbTransferDAO implements TransferDAO {
             insertTransfer(notifyPlayer ? 1 : 0, player, reason, collectionName, currency, items, "to");
     }
 
+    @Override
+    public void addNote(String player, String reason, String collectionName) {
+        insertTransfer(0, player, reason, collectionName, 0, new DefaultCardCollection(), "to");
+    }
+
     private void insertTransfer(int notify, String player, String reason, String collectionName, int currency,
                                 CardCollection items, String direction) {
         try {

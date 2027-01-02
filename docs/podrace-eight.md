@@ -22,6 +22,8 @@ Two seats may have the same Podracer. Every seat has a color and a number, on th
 Podracer's own pilot is in the race already, somebody else drives it for the house: Graxol Kelvyyn, Dengar, Griff Mirtong, BoShek or
 Yade M'rak, whom the cards know as pilots or from the races and the betting around them. GEMP has no cards of the other pilots of the film.
 
+A paint that somebody bought for their Podracer ([credits.md](credits.md), "Looks") changes its picture and nothing else.
+
 ## What is not as in the full game
 
 - "Opponent" on a card is one Podracer that the player picks. One choice a leg: a pit card or an ability, not both.

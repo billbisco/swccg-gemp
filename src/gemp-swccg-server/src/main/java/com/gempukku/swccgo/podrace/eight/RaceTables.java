@@ -72,6 +72,7 @@ public final class RaceTables {
                 next.sit(person, begins);
                 next.racer(person, racer, begins);
             }
+            next.paint(person, over.paintOf(person), begins);
         });
         next.start(host, begins);
         _closed.accept(over);

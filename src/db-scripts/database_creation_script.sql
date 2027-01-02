@@ -163,6 +163,15 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
 
+-- #2003: from whom a player takes no gifts; from_id 0 is everybody. Rollback: DROP TABLE player_gift_refusal;
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_gift_refusal` (
+  `player_id` INT(11) NOT NULL ,
+  `from_id` INT(11) NOT NULL ,
+  PRIMARY KEY (`player_id`, `from_id`) )
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8
+COLLATE = utf8_bin;
+
 -- ticket 1447. Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`achievement_award` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,

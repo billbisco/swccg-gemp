@@ -10,4 +10,7 @@ public interface TransferDAO {
 
     void addTransferTo(boolean notifyPlayer, String player, String reason, String collectionName, int currency, CardCollection items);
     void addTransferFrom(String player, String reason, String collectionName, int currency, CardCollection items);
+
+    /** A line in the history for something that is neither credits nor cards: the two above leave out an empty one. */
+    void addNote(String player, String reason, String collectionName);
 }

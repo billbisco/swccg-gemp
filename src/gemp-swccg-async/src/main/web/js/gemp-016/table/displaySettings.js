@@ -15,7 +15,7 @@ class DisplaySettings {
         {key: "tips", label: "Tips for beginners", on: () => typeof location !== "undefined" && /[?&]guest=1(&|$)/.test(location.search)},
         {key: "asking", label: "Always/never ask signs", on: true},
         // What they chose at the Merchant (#2003). Switched off, my own stay; the Classic table has the switch in its Settings tab
-        {key: "looks", label: "Other players' card backs and titles", on: true},
+        {key: "looks", label: "Other players' looks", on: true},
         // On by itself when the browser asks for less movement (simpleGraphics.js)
         {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},
         {key: "log", label: "Chat and actions", on: true, phone: false},

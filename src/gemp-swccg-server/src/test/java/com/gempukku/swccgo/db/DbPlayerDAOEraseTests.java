@@ -58,10 +58,13 @@ public class DbPlayerDAOEraseTests {
                 st.execute(create);
             st.execute("INSERT INTO player_look(player_id,item,credits,bought_at) VALUES (10,'title-moff',250,0)");
             st.execute("INSERT INTO player_look_choice(player_id,kind,item) VALUES (10,'title','title-moff')");
+            st.execute("INSERT INTO player_gift_refusal(player_id,from_id) VALUES (10,11),(11,10)");
             st.execute("INSERT INTO player_game_settings(player_id,form,format,options) VALUES (10,'f','f','')");
             st.execute("INSERT INTO player_password_reset(player_id,code_hash,expires_at,created_at) VALUES (10,'h',0,0)");
             st.execute("INSERT INTO game_save(game_id,owner,header,move_log,updated_at) VALUES ('g1','Luke Sky','','',0)");
             st.execute("INSERT INTO transfer(player,name,notify,reason,currency,collection,transfer_date,direction) VALUES ('Luke Sky','gift',0,'r',0,'',0,'to')");
+            st.execute("INSERT INTO transfer(player,name,notify,reason,currency,collection,transfer_date,direction) VALUES "
+                    + "('Rey','a',0,'Game with Luke Sky',0,'',0,'to'),('Rey','b',0,'Gift from Luke Sky: Hoth',0,'',0,'to'),('Rey','c',0,'Gift to Luke Skywalker: Hoth',0,'',0,'from')");
             st.execute("UPDATE game_history SET game_setup='{\"v\":1,\"options\":{\"a\":\"Luke Sky\",\"b\":\"Luke Skywalker\"}}' WHERE winner='Luke Sky'");
             com.gempukku.swccgo.game.save.GameSaveHeader h = new com.gempukku.swccgo.game.save.GameSaveHeader();
             h.gameId = "g2";
@@ -118,7 +121,7 @@ public class DbPlayerDAOEraseTests {
         assertEquals(List.of("comp game", "league deck", "tourney deck"), list("SELECT name FROM deck WHERE player_id=10 ORDER BY name"));
         assertEquals(List.of("casual"), list("SELECT name FROM deck WHERE player_id=11"));
         assertEquals(List.of("11"), list("SELECT player_id FROM collection"));
-        for (String t : new String[]{"player_game_settings", "player_password_reset", "player_look", "player_look_choice"})
+        for (String t : new String[]{"player_game_settings", "player_password_reset", "player_look", "player_look_choice", "player_gift_refusal"})
             assertEquals(List.of("0"), list("SELECT COUNT(*) FROM " + t), t);
         //test: the closed member's own save is gone; another member's save with them in a seat shows the placeholder
         //(seats and move log, hashes and snapshot dropped); an unreadable one holding the name is deleted; a save
@@ -146,7 +149,8 @@ public class DbPlayerDAOEraseTests {
         assertEquals(List.of("Mynock 10|Leia|Mynock 10"), list("SELECT CONCAT(player_one,'|',player_two,'|',winner) FROM tournament_match"));
         assertEquals(List.of("Mynock 10|Leia"), list("SELECT CONCAT(winner,'|',loser) FROM league_match"));
         assertEquals(List.of("Mynock 10"), list("SELECT DISTINCT player FROM tournament_player"));
-        assertEquals(List.of("Mynock 10"), list("SELECT player FROM transfer"));
+        assertEquals(List.of("Mynock 10"), list("SELECT player FROM transfer WHERE name='gift'"));
+        assertEquals(List.of("Game with Mynock 10", "Gift from Mynock 10: Hoth", "Gift to Luke Skywalker: Hoth"), list("SELECT reason FROM transfer WHERE player='Rey' ORDER BY name"));
         assertEquals(4, dao.replaysOf(10).size(), "both seats of both games");
         assertNull(dao.erasePlayer(10, "Mynock 10"), "a retry is safe");
         //test: close account deactivates first (block step); the erase must still find the player

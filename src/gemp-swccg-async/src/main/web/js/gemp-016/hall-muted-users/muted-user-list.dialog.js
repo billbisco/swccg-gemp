@@ -56,6 +56,7 @@ function buildMutedUsersDialog() {
     });
 
     addMuteDialogEventListeners();
+    tellMutes();
 }
 
 function resetMutedDialogInput() {

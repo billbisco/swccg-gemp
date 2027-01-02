@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.game.state.SeatLook;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.podrace.PitCard;
 import com.gempukku.swccgo.logic.podrace.PodraceEvent;
@@ -109,6 +110,9 @@ public final class PodraceTableView {
             r.put("bonusText", sheet.getBonusText());
             r.putAll(sheet.pictures());
         }
+        SeatLook look = gameState == null ? null : gameState.getLook(racer.getSeat());
+        if (look != null && !look.pod().isEmpty())
+            r.put("paint", look.pod());
         if (gameState == null || racer.getPodracer() == null)
             return r;
         Map<String, Object> podracer = new LinkedHashMap<>();

@@ -1,14 +1,22 @@
-// The Podrace page's sounds, made in the browser (no sound files): engines, whoosh, cards, start lights, hits.
+// The Podrace page's sounds, made in the browser: engines, whoosh, cards, start lights, hits; and the music (audio/podrace).
 // Nothing sounds before the player has clicked or pressed a key. Volume and mute are remembered in this browser.
 var PodraceSound = (function () {
+    // One race begins with the one, the next with the other, and each follows the other
+    var TRACKS = ["desert-race", "darbuka-chase"];
+    // On the grid the music comes from behind the stands; on the last lap it hurries
+    var MOODS = { grid: { gain: 0.65, clear: 700, rate: 1 }, race: { gain: 1.1, clear: 20000, rate: 1 }, last: { gain: 1.2, clear: 20000, rate: 1.07 }, over: { gain: 0.65, clear: 20000, rate: 1 } };
+
     function PodraceSound() {
         this.volume = 40;
         this.muted = false;
+        this.musicOn = true;
         this.ctx = null;
+        this.next = 0;
         try {
             var saved = parseInt(window.localStorage.getItem("podraceVolume"), 10);
             if (!isNaN(saved)) this.volume = Math.max(0, Math.min(100, saved));
             this.muted = window.localStorage.getItem("podraceMuted") === "1";
+            this.musicOn = window.localStorage.getItem("podraceMusic") !== "0";
         } catch (e) { }
     }
 
@@ -16,6 +24,7 @@ var PodraceSound = (function () {
         try {
             window.localStorage.setItem("podraceVolume", String(this.volume));
             window.localStorage.setItem("podraceMuted", this.muted ? "1" : "0");
+            window.localStorage.setItem("podraceMusic", this.musicOn ? "1" : "0");
         } catch (e) { }
         this.level();
     };
@@ -25,6 +34,51 @@ var PodraceSound = (function () {
     PodraceSound.prototype.level = function () {
         if (this.master)
             this.master.gain.setTargetAtTime(this.on() && !this.quiet ? this.volume / 100 * 0.5 : 0, this.ctx.currentTime, 0.05);
+        this.playMusic();
+    };
+
+    /** Where the race is: "grid", "race", "last" (lap) or "over". A race begins with its music at the first bar. */
+    PodraceSound.prototype.mood = function (mood) {
+        if (mood === this.at) return;
+        var before = this.at;
+        this.at = mood;
+        if (this.track && before === "grid" && mood !== "over") this.track.currentTime = 0;
+        if (this.track && before === "over") this.startTrack(); // the next race has the other music
+        this.playMusic();
+    };
+    PodraceSound.prototype.startTrack = function () {
+        this.track.src = "audio/podrace/" + TRACKS[this.next++ % TRACKS.length] + ".mp3";
+        this.track.currentTime = 0;
+    };
+    /** Loaded when it is first heard, so who has the sound or the music off loads nothing. */
+    PodraceSound.prototype.playMusic = function () {
+        if (!this.master) return;
+        var heard = this.on() && this.musicOn && !this.quiet && !!this.at, c = this.ctx, that = this, mood = MOODS[this.at], t = c.currentTime;
+        if (heard && !this.track) {
+            try {
+                this.track = new Audio();
+                this.tune = c.createGain();
+                this.tune.gain.value = 0;
+                this.clear = c.createBiquadFilter();
+                this.clear.type = "lowpass";
+                this.clear.frequency.value = mood.clear;
+                // through the mixer: a phone may ignore the volume of an audio element
+                c.createMediaElementSource(this.track).connect(this.clear);
+                this.clear.connect(this.tune);
+                this.tune.connect(this.master);
+                this.track.addEventListener("ended", function () { that.startTrack(); that.playMusic(); });
+                this.startTrack();
+            } catch (e) { this.track = null; this.musicOn = false; return; }
+        }
+        if (!this.track) return;
+        if (!heard) { this.track.pause(); return; }
+        this.tune.gain.setTargetAtTime(mood.gain, t, 0.5);
+        this.clear.frequency.setTargetAtTime(mood.clear, t, 0.25);
+        this.track.defaultPlaybackRate = this.track.playbackRate = mood.rate;
+        if (this.track.paused) {
+            var playing = this.track.play();
+            if (playing && playing.catch) playing.catch(function () { });
+        }
     };
 
     /** Quiet while the page is hidden. */
@@ -80,7 +134,7 @@ var PodraceSound = (function () {
         if (!this.master || Math.abs(v - (this.lastSpeed || 0)) < 0.02) return;
         this.lastSpeed = v;
         var t = this.ctx.currentTime;
-        this.engine.gain.setTargetAtTime(0.10 + 0.30 * v, t, 0.12);
+        this.engine.gain.setTargetAtTime((0.10 + 0.30 * v) * (this.musicOn ? 0.65 : 1), t, 0.12);
         this.filter.frequency.setTargetAtTime(150 + 1100 * v, t, 0.12);
         this.voices.forEach(function (o) { o.osc.frequency.setTargetAtTime(o.hz * (1 + 1.1 * v), t, 0.15); });
     };

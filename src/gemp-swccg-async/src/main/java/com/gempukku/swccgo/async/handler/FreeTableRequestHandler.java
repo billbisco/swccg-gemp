@@ -11,13 +11,16 @@ import com.gempukku.polling.WaitingRequest;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.chat.ChatServer;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.freetable.CardKinds;
 import com.gempukku.swccgo.freetable.FreeTable;
 import com.gempukku.swccgo.freetable.FreeTables;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.state.SeatLook;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import com.gempukku.swccgo.looks.Looks;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -49,11 +52,13 @@ public class FreeTableRequestHandler extends SwccgoServerRequestHandler implemen
     private final ChatServer _chatServer;
     private final LongPollingSystem _polling;
     private final FreeTables _tables;
+    private final Looks _looks;
 
     public FreeTableRequestHandler(Map<Type, Object> context, LongPollingSystem polling) {
         super(context);
         _chatServer = extractObject(context, ChatServer.class);
         _polling = polling;
+        _looks = (Looks) context.get(Looks.class);
         GameRecorder recorder = (GameRecorder) context.get(GameRecorder.class);
         _tables = new FreeTables(CardKinds.from(extractObject(context, SwccgCardBlueprintLibrary.class)), System::currentTimeMillis, recorder == null ? null : recorder.freeTables(),
                 code -> _chatServer.createChatRoom(room(code), true, 120, null, true, false), code -> _chatServer.destroyChatRoom(room(code)));
@@ -92,6 +97,10 @@ public class FreeTableRequestHandler extends SwccgoServerRequestHandler implemen
         if (!table.hasSeat(name) && !(table.watchersAllowed() && "true".equals(getQueryParameterSafely(query, "watch")))) {
             json(responseWriter, row(table, player));
             return;
+        }
+        if (since == null && _looks != null && table.hasSeat(name)) { // the page is opened: as at a game's start
+            SeatLook light = _looks.atTable(name, Side.LIGHT), dark = _looks.atTable(name, Side.DARK);
+            table.wears(name, light == null ? "" : light.back(), dark == null ? "" : dark.back(), light != null ? light.mat() : dark != null ? dark.mat() : "");
         }
         if (since == null)
             json(responseWriter, table.view(name, null, System.currentTimeMillis()));

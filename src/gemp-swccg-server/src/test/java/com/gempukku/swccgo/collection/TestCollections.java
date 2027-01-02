@@ -53,6 +53,11 @@ public final class TestCollections {
             }
 
             @Override
+            public void addNote(String player, String reason, String collectionName) {
+                history.add(player + " " + reason);
+            }
+
+            @Override
             public void addTransferFrom(String player, String reason, String collectionName, int currency, CardCollection items) {
                 history.add(player + " -" + currency + " " + reason);
             }

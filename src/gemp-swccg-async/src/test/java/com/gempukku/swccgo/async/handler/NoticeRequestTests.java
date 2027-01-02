@@ -64,6 +64,13 @@ public class NoticeRequestTests {
     }
 
     @Test
+    public void AGiftSaysWhatItIs() throws Exception {
+        when(_stored.to(eq(12), anyInt())).thenReturn(List.of(new NoticeDAO.Notice(2, new Date(6), "gift", "vader", "force mat-death-star", false), new NoticeDAO.Notice(1, new Date(5), "gift", "vader", "game no-such-thing", true)));
+        assertEquals("{\"notices\":[{\"kind\":\"gift\",\"from\":\"vader\",\"words\":\"force\",\"gift\":{\"kind\":\"mat\",\"name\":\"Death Star\"},\"time\":6,\"new\":true},"
+                + "{\"kind\":\"gift\",\"from\":\"vader\",\"words\":\"game\",\"time\":5,\"new\":false}]}", ask("", null, _luke).body.replace("{\"name\":\"Death Star\",\"kind\":\"mat\"}", "{\"kind\":\"mat\",\"name\":\"Death Star\"}"));
+    }
+
+    @Test
     public void TheHallHearsOfNewOnesWithoutAskingTheDatabaseEachTime() throws Exception {
         when(_stored.countUnseen(12)).thenReturn(0, 1, 0);
         assertEquals(0, _notices.unseen(12));

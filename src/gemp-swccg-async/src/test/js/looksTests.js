@@ -1,4 +1,4 @@
-// Titles and card backs (#2003): which picture a card back has on the table, whose title is shown, and the shop at the Merchant.
+// Titles, card backs and table mats (#2003): which picture a card back has on the table, whose title is shown, and the shop at the Merchant.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2] + '/';
 const load = (files, globals) => {
@@ -17,7 +17,7 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     const card = (blueprint, owner, zone) => run('(b, z, o) => new Card(b, null, null, false, z, 1, o)')(blueprint, zone || 'FORCE_PILE', owner);
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light, 'nobody wears anything');
     const ui = Object.assign({}, run('GempSwccgGameUI'), {allPlayerIds: ['Rey', 'Vader', 'Han'], bottomPlayerId: 'Rey', spectatorMode: false, replayMode: false,
-        sentTitles: ['Smuggler', 'Moff', ''], sentBacks: ['light-hoth', 'dark-trench', '']});
+        sentTitles: ['Smuggler', 'Moff', ''], sentBacks: ['light-hoth', 'dark-trench', ''], sentMats: ['mat-endor', 'mat-../x', '']});
     ui.useLooks();
     const hoth = 'images/backs/lightcardback-hoth.webp', trench = 'images/backs/darkcardback-trench.webp';
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, hoth);
@@ -39,6 +39,11 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light);
     assert.strictEqual(card('-1_2', 'Vader').imageUrl, usual.dark);
 
+    // A table mat is a picture of ours or nothing
+    ui.useLooks();
+    assert.deepStrictEqual(Object.assign({}, ui.playerMats), {Rey: 'images/mats/endor.webp', Vader: '', Han: ''});
+    ui.sentMats[1] = 'mat-hoth';
+
     // The switch: off, only mine; in a replay or for who watches, nobody's. A card on the table follows at once
     ui.useLooks();
     const mine = card('-1_1', 'Rey'), theirs = card('-1_2', 'Vader');
@@ -47,6 +52,7 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     ui.useLooks();
     assert.deepStrictEqual([mine.wearBack(), theirs.wearBack(), mine.imageUrl, theirs.imageUrl], [false, true, hoth, usual.dark]);
     assert.deepStrictEqual(Object.assign({}, ui.playerTitles), {Rey: 'Smuggler'});
+    assert.deepStrictEqual(Object.assign({}, ui.playerMats), {Rey: 'images/mats/endor.webp'});
     on = true;
     ui.useLooks();
     assert.ok(theirs.wearBack() && theirs.imageUrl === trench);
@@ -93,8 +99,8 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.ok(!root.innerHTML.includes("data-buy='light-hoth'") && root.innerHTML.includes('190 credits missing'));
     assert.ok(root.innerHTML.includes("data-buy='title-moff'") && !root.innerHTML.includes("data-buy='title-a-new-hope'"));
     assert.ok(root.innerHTML.includes('To be earned') && root.innerHTML.includes('You win.') && !root.innerHTML.includes('undefined') && !root.innerHTML.includes('NaN'));
-    // The usual back and no title are there, and worn at first
-    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 3);
+    // The usual backs, the bare table and the unpainted Podracer and no title are there, and worn at first
+    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 5);
     // Buying asks once, pays once, then wears it
     const press = (name, value) => ({target: {closest: (what) => what === 'button' ? {disabled: false, hasAttribute: (a) => a === name, getAttribute: () => value} : null}});
     root.listeners.click(press('data-buy', 'title-moff'));
@@ -126,5 +132,45 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     other.open();
     asked[4].bad({status: 500});
     assert.ok(root.innerHTML.includes('Try again'));
+}
+
+// ---- the paints for Podracers
+{
+    const kept = {}, run = load(['podraceScene.js'], {window: {}, localStorage: {getItem: (k) => kept[k] || null, setItem: (k, v) => { kept[k] = v; }}, screen: {width: 1366, height: 768}});
+    const sold = JSON.parse(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/resources/looks.json', 'utf8')).filter((i) => i.kind === 'pod').map((i) => i.id);
+    assert.deepStrictEqual(Array.from(run('Object.keys(PodraceScene.PAINTS)')).sort(), sold.sort(), 'what is sold can be painted');
+    // One switch for the card tables and the races; whatever else the table keeps there stays
+    const others = run('PodraceScene.othersLooks');
+    assert.strictEqual(others(), true);
+    kept.gempTableDisplay = JSON.stringify({kitchen: true, looks: false});
+    assert.strictEqual(others(), false);
+    assert.strictEqual(others(true), true);
+    assert.deepStrictEqual(JSON.parse(kept.gempTableDisplay), {kitchen: true, looks: true, 'phone.looks': true});
+}
+
+// ---- gifts
+{
+    const words = /GIFT_WORDS = List\.of\((.*?)\)/.exec(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/java/com/gempukku/swccgo/looks/Looks.java', 'utf8'))[1].match(/\w+/g);
+    const mine = load(['looksUi.js'], {window: {}})('LooksUi.GIFTS'), form = load(['feedback.js'], {playerNameText: (n) => n})('FeedbackForm');
+    assert.deepStrictEqual(Object.keys(mine), words, 'the words of the shop are the server\'s');
+    assert.deepStrictEqual(Object.assign({}, form.GIFTS), Object.assign({}, mine), 'who gets the gift reads what the other one chose');
+    const say = (notice) => form.noticeText(Object.assign({kind: 'gift', from: 'Rey', words: 'suits'}, notice));
+    assert.strictEqual(say({gift: {kind: 'mat', name: 'Hoth'}}), 'Rey gave you the table mat Hoth. "This one suits you."');
+    assert.strictEqual(say({from: null, words: 'x'}), 'Somebody gave you a look. "Enjoy it!"');
+    Object.values(JSON.parse(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/resources/looks.json', 'utf8'))).forEach((i) => assert.ok(form.KINDS[i.kind], i.kind));
+
+    // Whom I mute can't send me gifts: the server hears of each change once, also of those from before, and again when it did not answer
+    const kept = {mutedUsers: JSON.stringify([{name: 'Jabba', reason: ''}])}, asked = [];
+    const window = {localStorage: {getItem: (k) => k in kept ? kept[k] : null, setItem: (k, v) => { kept[k] = v; }}, location: {href: ''}};
+    const run = load(['hall-muted-users/muted-user.functions.js'], {window, GEMP_SERVER: '', $: {ajax: (r) => asked.push(r)}});
+    const told = () => asked.splice(0).map((r) => { assert.strictEqual(r.url, '/looks/refuse'); if (r.data.from !== 'lost') r.success(); return r.data.from + ' ' + r.data.on; });
+    run('tellMutes')();
+    assert.deepStrictEqual(told(), ['jabba true']);
+    run('addMutedUser')({name: 'Greedo'});
+    assert.deepStrictEqual(told(), ['greedo true']);
+    run('addMutedUser')({name: 'lost'});
+    assert.deepStrictEqual(told(), ['lost true']);
+    run('removeMutedUser')('JABBA');
+    assert.deepStrictEqual(told(), ['lost true', 'jabba false']);
 }
 console.log('looks passed');

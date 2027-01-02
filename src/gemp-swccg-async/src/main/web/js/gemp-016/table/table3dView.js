@@ -128,6 +128,7 @@ class Table3dView extends TableView {
         const plan = Table3dLayout.plan(model, (width - insets.left) / Math.max(80, height - insets.top - insets.bottom),
             (name, index) => this.systemName(groups.find((g) => g.places.some((p) => p.index === model.locations[index].index)) || {name: name, places: []}));
         plan.hands.forEach((hand) => hand.back = this.backOf(model.players.find((p) => p.index === hand.player)));
+        plan.rugs.forEach((rug) => rug.picture = (model.players.find((p) => p.index === rug.player) || {}).mat);
         this.plan = plan;
 
         const show = this.settings.get("power") ? plan.labels : plan.labels.filter((l) => l.kind !== "power");

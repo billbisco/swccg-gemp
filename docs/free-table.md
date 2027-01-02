@@ -50,6 +50,11 @@ The first two sit across from each other, the next two beside them, and so on to
 lie in one row through the whole table. Players far apart: a click on a name goes to their place, a card dragged to the edge of the screen takes the
 table along, the ring has "Move to ...'s place", and cards of the hand can be played wherever the camera is.
 
+## Card backs and table mats
+
+What a player bought at the Merchant ([credits.md](credits.md), "Looks") is in their seat as `look`: a back for each side, and a mat. A card has the back
+of whoever has it on the table. "Table", "Other players' looks" switches those of the others off.
+
 ## Trying it without a server
 
     cd src && FREE_TABLE_PORT=8877 mvn -pl gemp-swccg-async -am test -Dtest=FreeTablePreview -Dsurefire.failIfNoSpecifiedTests=false

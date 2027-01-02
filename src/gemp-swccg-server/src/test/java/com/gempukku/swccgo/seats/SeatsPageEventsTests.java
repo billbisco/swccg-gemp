@@ -140,11 +140,12 @@ public class SeatsPageEventsTests {
         for (SeatPlan.Mode mode : new SeatPlan.Mode[]{SeatPlan.Mode.ONE_ON_ONE, SeatPlan.Mode.FREE_FOR_ALL_4}) {
             boolean two = mode == SeatPlan.Mode.ONE_ON_ONE;
             SeatsTable table = two ? SeatsTable.withStockDecks(mode, "wc96", D, L) : SeatsTable.withStockDecks(mode, "wc96", D, L, D, L);
-            table.state().setLooks(java.util.Map.of("p2", new com.gempukku.swccgo.game.state.SeatLook("Nerf Herder", "light-hoth")));
+            table.state().setLooks(java.util.Map.of("p2", new com.gempukku.swccgo.game.state.SeatLook("Nerf Herder", "light-hoth", "mat-endor", "pod-red-five")));
             for (String receiver : new String[]{"p1", "watcher"}) {
                 Element seats = first(events(table, receiver, receiver.equals("p1")), "P");
                 assertEquals(two ? ",Nerf Herder" : ",Nerf Herder,,", seats.getAttribute("titles"));
                 assertEquals(two ? ",light-hoth" : ",light-hoth,,", seats.getAttribute("backs"));
+                assertEquals(two ? ",mat-endor" : ",mat-endor,,", seats.getAttribute("mats"));
             }
         }
         // Going back puts a copy of the state in its place, and the table is told anew

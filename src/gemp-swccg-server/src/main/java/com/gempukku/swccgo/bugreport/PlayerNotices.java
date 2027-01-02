@@ -76,6 +76,30 @@ public class PlayerNotices {
         return told;
     }
 
+    /** Whether gifts can be told of: without that, none are sold. */
+    public boolean canTellGifts() {
+        return _notices.isAvailable();
+    }
+
+    /**
+     * Notes a gift for the player who gets it (#2003), in the transaction that pays for it.
+     *
+     * @param words the code of a message, and the item's id
+     * @return false when the account gave the other one this item already
+     */
+    public boolean gift(int from, int to, String item, String words) {
+        return _notices.addGift(from, to, item, words, new Date());
+    }
+
+    public int giftsSince(int from, Date since) {
+        return _notices.giftsSince(from, since);
+    }
+
+    /** There is something new for this account. */
+    public void changed(int account) {
+        _unseen.remove(account);
+    }
+
     public List<NoticeDAO.Notice> to(int account) {
         return _notices.isAvailable() ? _notices.to(account, MOST_SHOWN) : List.of();
     }

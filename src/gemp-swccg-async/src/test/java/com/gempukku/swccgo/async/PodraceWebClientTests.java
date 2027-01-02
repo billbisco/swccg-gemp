@@ -28,6 +28,7 @@ public class PodraceWebClientTests {
     public void theRacePage() throws Exception {
         runNodeTests("podraceTableTests.js", "podraceLogic.js");
         runNodeTests("lastBetTests.js", "lastBet.js");
+        runNodeTests("podraceSoundTests.js", "podraceSound.js");
     }
 
     @Test

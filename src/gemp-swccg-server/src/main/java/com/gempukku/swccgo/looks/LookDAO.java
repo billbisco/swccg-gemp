@@ -27,6 +27,13 @@ public interface LookDAO {
     /** @param item null takes off what is worn of this kind */
     void wear(int playerId, String kind, String item);
 
+    /** An account takes no gifts from another one that it has muted, or from nobody at all: {@code fromId} {@link #ANYBODY}. */
+    void refuse(int playerId, int fromId, boolean on);
+
+    boolean refuses(int playerId, int fromId);
+
+    int ANYBODY = 0;
+
     /** In memory, for tests and tools. */
     class InMemory implements LookDAO {
         private final Map<Integer, Set<String>> _owned = new HashMap<>();
@@ -45,6 +52,21 @@ public interface LookDAO {
         @Override
         public synchronized Map<String, String> worn(int playerId) {
             return new HashMap<>(_worn.getOrDefault(playerId, Map.of()));
+        }
+
+        private final Set<String> _refused = new TreeSet<>();
+
+        @Override
+        public synchronized void refuse(int playerId, int fromId, boolean on) {
+            if (on)
+                _refused.add(playerId + " " + fromId);
+            else
+                _refused.remove(playerId + " " + fromId);
+        }
+
+        @Override
+        public synchronized boolean refuses(int playerId, int fromId) {
+            return _refused.contains(playerId + " " + fromId);
         }
 
         @Override

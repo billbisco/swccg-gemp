@@ -2,6 +2,7 @@ package com.gempukku.swccgo.looks;
 
 import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.PlayerDAO;
@@ -13,21 +14,33 @@ import com.gempukku.swccgo.guest.GuestIdentity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Titles and card backs (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
+ * Titles, card backs, table mats and paints for Podracers (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
  * change nothing in a game. An item that an achievement gives is not in the table of bought items: whoever has the
  * achievement has it.
  */
 public class Looks {
     private static final Logger LOG = LogManager.getLogger(Looks.class);
+    /** The account of the deck library. */
+    private static final String LIBRARIAN = "Librarian";
 
     public enum Bought {YES, HAS_IT, NOT_ENOUGH, NOT_FOR_SALE, PRICE_CHANGED}
+
+    /** What came of a gift. */
+    public enum Gift {SENT, NOT_FOR_SALE, PRICE_CHANGED, NO_SUCH_WORDS, NO_SUCH_PLAYER, YOURSELF, HAS_IT, REFUSED, ENOUGH_TODAY, NOT_ENOUGH, NOT_AVAILABLE}
+
+    /** What can be said with a gift, as stored. feedback.js and looksUi.js have the words; nobody can write their own. */
+    public static final List<String> GIFT_WORDS = List.of("force", "game", "thanks", "welcome", "birthday", "suits");
 
     private final LookCatalog _catalog;
     private final LookDAO _dao;
@@ -41,6 +54,15 @@ public class Looks {
         _collections = collections;
         _achievements = achievements;
         _players = players;
+    }
+
+    private PlayerNotices _notices;
+    private int _giftsPerDay;
+
+    /** Without this nobody can give anything to others. */
+    public void setGifts(PlayerNotices notices, int perDay) {
+        _notices = notices;
+        _giftsPerDay = perDay;
     }
 
     /**
@@ -65,8 +87,87 @@ public class Looks {
         return paid ? Bought.YES : had[0] || _dao.owned(player.getId()).contains(id) ? Bought.HAS_IT : Bought.NOT_ENOUGH;
     }
 
+    /**
+     * Buys an item for somebody else. The credits, the item, the notice to the one who gets it and a line in both credit
+     * histories are saved together or not at all.
+     *
+     * @param to    the name as it was typed
+     * @param words one of {@link #GIFT_WORDS}
+     */
+    public Gift give(Player player, String id, int price, String to, String words) throws SQLException {
+        LookCatalog.Item item = _catalog.item(id);
+        if (_notices == null || !_notices.canTellGifts())
+            return Gift.NOT_AVAILABLE;
+        if (item == null || item.earned() != null)
+            return Gift.NOT_FOR_SALE;
+        if (price != item.price())
+            return Gift.PRICE_CHANGED;
+        if (words == null || !GIFT_WORDS.contains(words))
+            return Gift.NO_SUCH_WORDS;
+        Player friend = person(to);
+        if (friend == null)
+            return Gift.NO_SUCH_PLAYER;
+        if (friend.getId() == player.getId())
+            return Gift.YOURSELF;
+        _dao.prepare();
+        if (_dao.refuses(friend.getId(), player.getId()) || _dao.refuses(friend.getId(), LookDAO.ANYBODY))
+            return Gift.REFUSED;
+        if (_dao.owned(friend.getId()).contains(id))
+            return Gift.HAS_IT;
+        Date today = today();
+        Gift[] why = {Gift.NOT_ENOUGH};
+        boolean paid = _collections.removeCurrencyIfClaimed("Gift to " + friend.getName() + ": " + reason(item), player, CollectionType.MY_CARDS, item.price(),
+                friend, "Gift from " + player.getName() + ": " + reason(item), () -> {
+            // Asked here, where one gift of a player waits for the other: many clicks at once don't get around the limit
+            if (_notices.giftsSince(player.getId(), today) >= _giftsPerDay) {
+                why[0] = Gift.ENOUGH_TODAY;
+                return false;
+            }
+            if (!_dao.add(friend.getId(), item.id(), 0, System.currentTimeMillis())) {
+                why[0] = Gift.HAS_IT;
+                return false;
+            }
+            if (!_notices.gift(player.getId(), friend.getId(), item.id(), words + " " + item.id()))
+                throw new IllegalStateException(player.getName() + " gave " + item.id() + " to " + friend.getName() + " before"); // takes it all back
+            return true;
+        });
+        if (!paid)
+            return why[0];
+        _notices.changed(friend.getId());
+        return Gift.SENT;
+    }
+
+    /** Somebody with an account who plays; names may be typed in any case. */
+    private Player person(String name) throws SQLException {
+        Player person = name == null || name.isBlank() ? null : _players.findPlayerForLogin(name.trim());
+        return person == null || Player.isBot(person.getName()) || GuestIdentity.isGuestId(person.getName()) || LIBRARIAN.equals(person.getName())
+                || person.hasType(Player.Type.DEACTIVATED) || !person.hasType(Player.Type.UNBANNED) ? null : person;
+    }
+
+    /** When the day began, in GMT like the weeks of the allowance. */
+    private static Date today() {
+        return Date.from(Instant.now().truncatedTo(ChronoUnit.DAYS));
+    }
+
+    /**
+     * Takes no gifts from this player, whom the account has muted, or takes them again.
+     *
+     * @param from a name, or null for everybody
+     */
+    public void refuse(Player player, String from, boolean on) throws SQLException {
+        Player person = from == null ? null : _players.findPlayerForLogin(from.trim());
+        if (from == null || person != null)
+            _dao.refuse(player.getId(), from == null ? LookDAO.ANYBODY : person.getId(), on);
+    }
+
     private static String reason(LookCatalog.Item item) {
-        return (item.kind() == LookCatalog.Kind.TITLE ? "Title: " : item.kind() == LookCatalog.Kind.BACK_LIGHT ? "Light card back: " : "Dark card back: ") + item.name();
+        return switch (item.kind()) {
+            case TITLE -> "Title: ";
+            case BACK_LIGHT -> "Light card back: ";
+            case BACK_DARK -> "Dark card back: ";
+            case MAT -> "Table mat: ";
+            case POD -> "Podracer paint: ";
+        } + item.name();
     }
 
     /**
@@ -91,6 +192,12 @@ public class Looks {
         return item != null && item.kind() == kind ? item : null;
     }
 
+    /** What is worn of a kind, and really the player's: an achievement can be taken back, or stay behind when accounts are merged. */
+    private LookCatalog.Item now(Player player, Map<String, String> worn, LookCatalog.Kind kind) {
+        LookCatalog.Item item = worn(worn, kind);
+        return item != null && item.earned() != null && !has(player.getId(), item) ? null : item;
+    }
+
     /**
      * How a player sits at a table.
      *
@@ -105,14 +212,10 @@ public class Looks {
             Map<String, String> worn = player == null ? Map.of() : _dao.worn(player.getId());
             if (worn.isEmpty())
                 return null;
-            LookCatalog.Item title = worn(worn, LookCatalog.Kind.TITLE);
-            LookCatalog.Item back = side == null ? null : worn(worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
-            // An achievement can be taken back, or stay behind when accounts are merged
-            if (title != null && title.earned() != null && !has(player.getId(), title))
-                title = null;
-            if (back != null && back.earned() != null && !has(player.getId(), back))
-                back = null;
-            return title == null && back == null ? null : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id());
+            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT), pod = now(player, worn, LookCatalog.Kind.POD);
+            LookCatalog.Item back = side == null ? null : now(player, worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
+            return title == null && back == null && mat == null && pod == null ? null
+                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id(), pod == null ? "" : pod.id());
         } catch (RuntimeException exp) {
             LOG.error("The looks of " + playerName + " can't be read", exp);
             return null;
@@ -148,6 +251,9 @@ public class Looks {
         shop.put("player", player.getName());
         shop.put("credits", collection == null ? 0 : collection.getCurrency());
         shop.put("items", items);
+        if (_notices != null && _notices.canTellGifts())
+            shop.put("gifts", Map.of("left", Math.max(0, _giftsPerDay - _notices.giftsSince(player.getId(), today())), "perDay", _giftsPerDay,
+                    "taken", !_dao.refuses(player.getId(), LookDAO.ANYBODY)));
         return shop;
     }
 }
