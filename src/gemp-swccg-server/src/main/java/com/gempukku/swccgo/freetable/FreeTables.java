@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -39,6 +40,8 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class FreeTables {
     private static final Logger LOG = LogManager.getLogger(FreeTables.class);
+    /** In the replays folder. */
+    public static final String FOLDER = "~freetable";
     private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     static final long KEPT_MS = TimeUnit.DAYS.toMillis(30), REST_MS = TimeUnit.MINUTES.toMillis(30);
     /** How many tables one person may have a seat at, and all together in the memory. */
@@ -47,6 +50,9 @@ public final class FreeTables {
     /** What is known of a table without reading it. */
     private record Known(String host, List<String> people, long last) {
     }
+
+    /** The tables that this server plays on, by their folder: a name that changes has to change there too, not only in the file. */
+    private static final Map<File, FreeTables> PLAYED = new ConcurrentHashMap<>();
 
     private final Map<String, FreeTable> _tables = new LinkedHashMap<>();
     private final Map<String, Known> _known = new LinkedHashMap<>();
@@ -78,6 +84,8 @@ public final class FreeTables {
             if (table != null)
                 _known.put(table.code(), known(table));
         }
+        if (folder != null)
+            PLAYED.put(folder.getAbsoluteFile(), this);
     }
 
     private static Known known(FreeTable table) {
@@ -175,8 +183,23 @@ public final class FreeTables {
         });
     }
 
-    /** A player is called something else now, or has closed their account. */
-    public synchronized void rename(String oldName, String newName) {
+    /** A player is called something else now, or has closed their account ({@code KeptGameNames}). */
+    public static void rename(File folder, String oldName, String newName) {
+        FreeTables played = PLAYED.get(folder.getAbsoluteFile());
+        if (played == null && !folder.isDirectory())
+            return;
+        FreeTables tables = played != null ? played : new FreeTables(id -> new CardKinds.Kind("", false, false, false, false, ""), System::currentTimeMillis, folder, code -> {
+        }, code -> {
+        });
+        tables.rename(oldName, newName);
+        tables.flush();
+        if (played == null) {
+            PLAYED.remove(folder.getAbsoluteFile(), tables);
+            tables._writer.shutdown();
+        }
+    }
+
+    private synchronized void rename(String oldName, String newName) {
         for (String code : of(oldName).keySet()) {
             FreeTable table = find(code);
             if (table != null)

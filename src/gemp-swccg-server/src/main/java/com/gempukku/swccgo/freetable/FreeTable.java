@@ -563,7 +563,8 @@ public final class FreeTable {
         seat.here = true;
         boolean passing = Set.of("drag", "ping", "hold", "letGo").contains(what);
         _step = new Step(seat.number, _turn);
-        int lines = _lines.size();
+        List<Line> lines = new ArrayList<>(_lines);
+        List<JSONObject> events = new ArrayList<>(_events);
         try {
             switch (what) {
                 case "hold" -> hold(seat, move, now);
@@ -632,8 +633,10 @@ public final class FreeTable {
             }
         } catch (RuntimeException e) {
             restore(_step);
-            while (_lines.size() > lines)
-                _lines.remove(_lines.size() - 1);
+            _lines.clear();
+            _lines.addAll(lines);
+            _events.clear();
+            _events.addAll(events);
             return e instanceof Refused ? e.getMessage() : "That did not work.";
         }
         if (number != null) {

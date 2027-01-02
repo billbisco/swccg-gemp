@@ -424,7 +424,7 @@ public class FreeTableTests {
                 // the cards on the table and the numbers: only what lies there with its front up
                 assertSubset(cardsIn(String.valueOf(view.get("things"))), seen, other.who + " sees on the table, after " + move);
                 assertSubset(cardsIn(String.valueOf(view.get("table"))), public_, other.who + " hears of the table");
-                assertSubset(cardsIn(String.valueOf(view.get("log"))), public_, other.who + " reads, after " + move);
+                assertSubset(cardsIn(String.valueOf(view.get("log"))), public_, other.who + " reads " + view.get("log") + ", after " + move);
                 assertSubset(cardsIn(String.valueOf(view.get("events"))), public_, other.who + " hears");
                 assertSubset(cardsIn(String.valueOf(view.get("hand"))), hands.get(other.who), other.who + " has in hand");
                 Set<String> shown = new HashSet<>(public_);

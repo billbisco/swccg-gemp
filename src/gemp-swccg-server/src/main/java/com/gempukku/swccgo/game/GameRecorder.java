@@ -940,6 +940,11 @@ public class GameRecorder implements DecisionRecords {
         return new com.gempukku.swccgo.sabacc.full.FullTableRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);
     }
 
+    /** Where the free tables are kept (#2017). */
+    public File freeTables() {
+        return new File(replayRoot(), com.gempukku.swccgo.freetable.FreeTables.FOLDER);
+    }
+
     private File replayRoot() {
         return _replayRoot != null ? _replayRoot : new File(ApplicationConfiguration.getProperty("application.root"), "replays");
     }
