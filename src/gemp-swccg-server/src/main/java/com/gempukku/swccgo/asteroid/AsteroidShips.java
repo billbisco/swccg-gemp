@@ -177,7 +177,10 @@ public final class AsteroidShips {
             deck.addCard(getWeapon().blueprintId());
             boolean light = getSide() == Side.LIGHT;
             deck.addCard(light ? AsteroidTable.TRAFFIC_CONTROL : AsteroidTable.REACTOR_TERMINAL);
-            deck.addCard(light ? AsteroidTable.SYSTEM : DogfightCard.ASTEROID_FIELD_DARK.getBlueprintId());
+            if (light) {
+                deck.addCard(AsteroidTable.SYSTEM);
+                deck.addCard(AsteroidTable.BIG_ONE);
+            }
             for (String card : _cards)
                 deck.addCard(card);
             return deck;

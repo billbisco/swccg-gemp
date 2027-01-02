@@ -107,13 +107,14 @@ public class AsteroidGameProcess implements GameProcess {
             PhysicalCard terminal = takeFromDeck(gameState, seat, light ? AsteroidTable.TRAFFIC_CONTROL : AsteroidTable.REACTOR_TERMINAL);
             fighter.setTerminal(terminal);
             gameState.addCardToZone(terminal, Zone.SIDE_OF_TABLE, seat);
-            // The Light Side brings the system, the Dark Side the first asteroid sector
-            PhysicalCard location = takeFromDeck(gameState, seat, light ? AsteroidTable.SYSTEM : DogfightCard.ASTEROID_FIELD_DARK.getBlueprintId());
-            gameState.addCardToZone(location, Zone.SIDE_OF_TABLE, seat);
-            if (light)
-                _table.setSystem(location);
-            else
-                _table.addSector(location);
+            // The Light Side brings the system and the Big One
+            if (light) {
+                PhysicalCard system = takeFromDeck(gameState, seat, AsteroidTable.SYSTEM), bigOne = takeFromDeck(gameState, seat, AsteroidTable.BIG_ONE);
+                gameState.addCardToZone(system, Zone.SIDE_OF_TABLE, seat);
+                gameState.addCardToZone(bigOne, Zone.SIDE_OF_TABLE, seat);
+                _table.setSystem(system);
+                _table.addSector(bigOne);
+            }
             gameState.shuffleReserveDeck(seat);
             if (_table.isTutorial())
                 prepareFirstGame(gameState, fighter);
@@ -148,17 +149,16 @@ public class AsteroidGameProcess implements GameProcess {
         throw new IllegalStateException("The deck of " + seat + " needs " + blueprintId);
     }
 
-    /** In a first game the learner begins with cards to learn from, and the computer's asteroid sectors lie at the bottom. */
+    /** In a first game the learner begins with cards to learn from, and all other asteroid sectors lie at the bottom. */
     private void prepareFirstGame(GameState gameState, Dogfighter fighter) {
         List<PhysicalCard> cards = new ArrayList<>(gameState.getReserveDeck(fighter.getSeat()));
-        if (fighter.isAi()) {
-            for (PhysicalCard card : cards)
-                if (isSector(card)) {
-                    gameState.removeCardsFromZone(List.of(card));
-                    gameState.addCardToZone(card, Zone.RESERVE_DECK, card.getOwner());
-                }
+        for (PhysicalCard card : cards)
+            if (isSector(card)) {
+                gameState.removeCardsFromZone(List.of(card));
+                gameState.addCardToZone(card, Zone.RESERVE_DECK, card.getOwner());
+            }
+        if (fighter.isAi())
             return;
-        }
         for (DogfightCard wanted : FIRST_CARDS)
             for (PhysicalCard card : cards)
                 if (what(card) == wanted) {
@@ -430,7 +430,7 @@ public class AsteroidGameProcess implements GameProcess {
                 tell(game, "low", target);
             return false;
         }
-        log(game, "destroyed", target, target.getShipName() + " is destroyed.").with("cause", cause);
+        log(game, "destroyed", target, target.getShipName() + ("slug".equals(cause) ? " is eaten." : " is destroyed.")).with("cause", cause);
         finish(game, _table.getOther(target), cause);
         return true;
     }
@@ -524,7 +524,7 @@ public class AsteroidGameProcess implements GameProcess {
             case DEPLOY:
                 return hand(game, active).stream().anyMatch(card -> canDeploy(game, active, card));
             case BATTLE:
-                return !active.hasUsed("fire") && price(active, 0) <= force || inHand(game, active, DogfightCard.TALLON_ROLL) != null && canRoll(active);
+                return slugIsHungry(active) || canAttackSlug(active) || !active.hasUsed("fire") && price(active, 0) <= force || inHand(game, active, DogfightCard.TALLON_ROLL) != null && canRoll(active);
             case MOVE:
                 return active.has(Trait.FIRES_IN_MOVE_PHASE) && !active.hasUsed("moveFire") && price(active, 0) <= force;
             default:
@@ -537,7 +537,8 @@ public class AsteroidGameProcess implements GameProcess {
         if (what == null || what.getForce() > force(game, fighter))
             return false;
         return switch (what) {
-            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> _table.getSectors().size() < AsteroidTable.MOST_FIELDS;
+            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> _table.hasRoom();
+            case SPACE_SLUG_LIGHT, SPACE_SLUG_DARK -> fighter.getSlug() == null;
             case SPECIAL_MODIFICATIONS -> fighter.getModifications() == null;
             case BROKEN_CONCENTRATION -> fighter.getConcentration() == null;
             default -> false;
@@ -563,7 +564,9 @@ public class AsteroidGameProcess implements GameProcess {
         if (isSpent(fighter, card))
             return "Unique: once a turn";
         String when = switch (what) {
-            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> _table.getSectors().size() >= AsteroidTable.MOST_FIELDS ? "No more than 3 here" : "Deploy phase";
+            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> !_table.hasRoom() ? "No more than 3 here" : "Deploy phase";
+            case SPACE_SLUG_LIGHT, SPACE_SLUG_DARK -> fighter.getSlug() != null ? "One is there" : "Deploy phase";
+            case SHOO_SHOO -> !fighter.has(Trait.DROID_ABOARD) ? "Needs a droid" : "When a slug attacks";
             case SPECIAL_MODIFICATIONS -> fighter.getModifications() != null ? "Unique: on table" : "Deploy phase";
             case BROKEN_CONCENTRATION -> fighter.getConcentration() != null ? "Unique: on table" : "Deploy phase";
             case STAY_SHARP -> "Control phase";
@@ -606,6 +609,11 @@ public class AsteroidGameProcess implements GameProcess {
                 case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> {
                     if (deploys)
                         addCard(options, steps, "deploy", card, "Every asteroid destiny is +" + (_table.getSectorBonus() + 1) + " from now on, for both ships. Both may activate 1 more Force.", 0, 0, g -> deploySector(g, active, card));
+                }
+                case SPACE_SLUG_LIGHT, SPACE_SLUG_DARK -> {
+                    if (deploys)
+                        addCard(options, steps, "deploy", card, other.getSlug() != null ? "Two Space Slugs fight: each draws two destiny, and the lower total is lost."
+                                : "In each of your battle phases it attacks " + other.getShipName() + ": two destiny against power " + other.getPower() + ".", 2, 0, g -> deploySlug(g, active, card));
                 }
                 case SPECIAL_MODIFICATIONS -> {
                     if (deploys)
@@ -657,6 +665,12 @@ public class AsteroidGameProcess implements GameProcess {
                     null, 0, g -> askToSwap(g, active));
         if (_phase == BATTLE && !active.hasUsed("fire"))
             addShots(game, active, "Fire", "fire", options, steps);
+        if (_phase == BATTLE && canAttackSlug(active))
+            add(options, steps, "ability", "attackSlug", "Attack the Space Slug", "Instead of your shot. It is lost.", 0,
+                    ShownCard.of(other.getSlug()), 0, g -> attackSlug(g, active));
+        if (_phase == BATTLE && slugIsHungry(active))
+            add(options, steps, "ability", "slug", "Space Slug attacks", "Two destiny against power " + other.getPower() + ".", 0,
+                    ShownCard.of(active.getSlug()), 0, g -> slugAttacks(g, active));
         if (_phase == MOVE && active.has(Trait.FIRES_IN_MOVE_PHASE) && !active.hasUsed("moveFire"))
             addShots(game, active, "Fire with " + active.getShipName(), "moveFire", options, steps);
         if (_phase == DRAW && force > 0)
@@ -671,7 +685,12 @@ public class AsteroidGameProcess implements GameProcess {
         for (int phase = _phase + 1; phase <= DRAW; phase++)
             if (isWorthAStop(game, active, phase)) {
                 int to = phase;
-                add(options, steps, "phase", "next", "Go to your " + PHASES[phase] + " phase", null, 0, null, phase, g -> _phase = to);
+                add(options, steps, "phase", "next", "Go to your " + PHASES[phase] + " phase", null, 0, null, phase, g -> {
+                    // A creature attacks at the latest when the battle phase ends
+                    if (_phase == BATTLE && slugIsHungry(active))
+                        slugAttacks(g, active);
+                    _phase = to;
+                });
             }
         if (_phase == DRAW)
             options.add(new AsteroidOption("end", "end", "End your turn", null, 0, null, 0));
@@ -726,6 +745,131 @@ public class AsteroidGameProcess implements GameProcess {
         deploy(game, fighter, card);
         _table.addSector(card);
         log(game, "sector", fighter, "The field gets thicker: " + _table.getSectors().size() + " asteroid sectors. Each asteroid destiny is +" + _table.getSectorBonus() + ".").card(ShownCard.of(card));
+    }
+
+    // ---- the Space Slug
+
+    /** Whether a player's Space Slug still has to attack in this battle phase. */
+    private static boolean slugIsHungry(Dogfighter owner) {
+        return owner.getSlug() != null && !owner.hasUsed("slug");
+    }
+
+    /** An attack on a creature: power against its defense value. It takes the place of the shot. A ship that can't win has no use for it. */
+    private boolean canAttackSlug(Dogfighter fighter) {
+        return _table.getOther(fighter).getSlug() != null && !fighter.hasUsed("fire") && fighter.getPower() > AsteroidTable.SLUG_DEFENSE;
+    }
+
+    private void deploySlug(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
+        Dogfighter other = _table.getOther(fighter);
+        payForce(game, fighter, what(card).getForce());
+        deploy(game, fighter, card);
+        fighter.setSlug(card);
+        log(game, "slug", fighter, "This is no cave! A Space Slug lives in the Big One.").card(ShownCard.of(card));
+        if (other.getSlug() != null)
+            _todo.addFirst(g -> slugsFight(g, fighter));
+    }
+
+    /** Creatures that are no selective creatures attack each other as soon as they meet. */
+    private void slugsFight(SwccgGame game, Dogfighter fighter) {
+        Dogfighter other = _table.getOther(fighter);
+        List<Float> mine = drawFerocity(game, fighter), theirs = drawFerocity(game, other);
+        float one = sumOf(mine), two = sumOf(theirs);
+        log(game, "slugFight", fighter, "Two Space Slugs in one cave: " + number(one) + " for " + possessive(fighter.getName()) + ", " + number(two) + " for " + possessive(other.getName()) + ".")
+                .with("totals", java.util.Map.of(fighter.getSeat(), one, other.getSeat(), two));
+        if (one <= two)
+            loseSlug(game, fighter);
+        if (two <= one)
+            loseSlug(game, other);
+    }
+
+    private void loseSlug(SwccgGame game, Dogfighter owner) {
+        PhysicalCard slug = owner.getSlug();
+        owner.setSlug(null);
+        game.getGameState().removeCardsFromZone(List.of(slug));
+        put(game, slug, Zone.LOST_PILE);
+        log(game, "slugLost", owner, possessive(owner.getName()) + " Space Slug is lost.").card(ShownCard.of(slug));
+    }
+
+    private void attackSlug(SwccgGame game, Dogfighter fighter) {
+        fighter.use("fire");
+        log(game, "slugAttacked", fighter, fighter.getName() + " attacks the Space Slug: power " + fighter.getPower() + " against defense value " + AsteroidTable.SLUG_DEFENSE + ".");
+        loseSlug(game, _table.getOther(fighter));
+    }
+
+    private void slugAttacks(SwccgGame game, Dogfighter owner) {
+        Dogfighter target = _table.getOther(owner);
+        owner.use("slug");
+        log(game, "slugAttack", owner, "The Space Slug opens its mouth and goes for " + target.getShipName() + ".").card(ShownCard.of(owner.getSlug())).with("target", target.getSeat());
+        PhysicalCard shoo = target.has(Trait.DROID_ABOARD) ? inHand(game, target, DogfightCard.SHOO_SHOO) : null;
+        if (shoo == null) {
+            _todo.addFirst(g -> drawForSlug(g, owner));
+            return;
+        }
+        List<AsteroidOption> options = new ArrayList<>();
+        options.add(new AsteroidOption("card", "play", title(shoo), "Cancel this attack.", 0, ShownCard.of(shoo), 0));
+        options.add(new AsteroidOption("pass", "pass", "Let it come", null, 0, null, 0));
+        ask(game, target, "shoo", "The Space Slug goes for you", options, index -> _todo.addFirst(g -> {
+            if (index != 0) {
+                drawForSlug(g, owner);
+                return;
+            }
+            play(g, target, shoo, Zone.USED_PILE);
+            log(g, "slugShooed", target, "The attack of the Space Slug is canceled.");
+        }));
+    }
+
+    private void drawForSlug(SwccgGame game, Dogfighter owner) {
+        Dogfighter target = _table.getOther(owner);
+        List<Float> drawn = drawFerocity(game, owner);
+        float ferocity = sumOf(drawn);
+        log(game, "slugDestiny", owner, "Ferocity: " + numbers(drawn) + ", against power " + target.getPower() + ".").card(ShownCard.of(owner.getSlug()))
+                .with("target", target.getSeat()).with("drawn", drawn).with("total", ferocity).with("power", target.getPower());
+        if (target.getAbility() < AsteroidTable.ABILITY_FOR_DESTINY || ferocity <= target.getPower() || reserve(game, target) == 0) {
+            _todo.addFirst(g -> resolveSlug(g, owner, ferocity, 0));
+            return;
+        }
+        List<AsteroidOption> options = new ArrayList<>();
+        options.add(new AsteroidOption("ability", "destiny", "Draw destiny", "Ability " + target.getAbility() + ": add it to your power. " + number(ferocity - target.getPower()) + " or more saves you.", 0, null, 0));
+        options.add(new AsteroidOption("pass", "pass", "Take the hit", "Hull " + (target.getHull() - 1) + " of " + target.getFullHull() + ".", 0, null, 0));
+        ask(game, target, "slug", "The Space Slug: " + number(ferocity) + " against your power " + target.getPower(), options, index -> _todo.addFirst(g -> {
+            float added = 0;
+            PhysicalCard card = index == 0 ? drawDestiny(g, target) : null;
+            if (card != null) {
+                added = destiny(card);
+                log(g, "slugDefense", target, target.getName() + " draws " + title(card) + ": power " + number(target.getPower() + added) + " against " + number(ferocity) + ".").card(ShownCard.of(card)).with("value", added);
+            }
+            resolveSlug(g, owner, ferocity, added);
+        }));
+    }
+
+    private void resolveSlug(SwccgGame game, Dogfighter owner, float ferocity, float added) {
+        Dogfighter target = _table.getOther(owner);
+        if (ferocity <= target.getPower() + added)
+            log(game, "slugMissed", target, "The Space Slug snaps shut on nothing.");
+        else if (!damage(game, target, 1, "slug", "The Space Slug bites " + target.getShipName()))
+            tell(game, "slug", target);
+    }
+
+    /** Ferocity is two destiny; what can't be drawn adds nothing. */
+    private List<Float> drawFerocity(SwccgGame game, Dogfighter owner) {
+        List<Float> drawn = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            PhysicalCard card = drawDestiny(game, owner);
+            if (card != null)
+                drawn.add(destiny(card));
+        }
+        return drawn;
+    }
+
+    private static float sumOf(List<Float> drawn) {
+        float sum = 0;
+        for (float each : drawn)
+            sum += each;
+        return sum;
+    }
+
+    private static String numbers(List<Float> drawn) {
+        return drawn.size() == 2 ? number(drawn.get(0)) + " + " + number(drawn.get(1)) + " = " + number(sumOf(drawn)) : number(sumOf(drawn));
     }
 
     private void modify(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
@@ -948,6 +1092,7 @@ public class AsteroidGameProcess implements GameProcess {
         String summary = switch (cause) {
             case "sector" -> winner.getName() + " wins: an asteroid sector was drawn, and " + loser.getShipName() + " is destroyed at once.";
             case "asteroid" -> winner.getName() + " wins: the asteroids have destroyed " + loser.getShipName() + ".";
+            case "slug" -> winner.getName() + " wins: the Space Slug has eaten " + loser.getShipName() + ".";
             case "weapon" -> winner.getName() + " wins: " + loser.getShipName() + " is shot down.";
             default -> winner.getName() + " wins: " + winner.getShipName() + " has more of its hull left.";
         };

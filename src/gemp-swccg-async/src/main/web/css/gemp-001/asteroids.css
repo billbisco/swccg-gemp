@@ -33,6 +33,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 .as-field b { font-size: 16px; }
 .as-field span { font-size: 15px; color: var(--amber); }
 .as-field .as-small { width: 36px; }
+.as-field .as-slug { margin-left: 4px; outline: 2px solid var(--mine); outline-offset: 1px; }
 .as-tools { display: flex; justify-content: flex-end; gap: 6px; }
 #asteroids .as-tool { width: 40px; height: 40px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-weight: 700; font-size: 16px; line-height: 1; }
 #asteroids .as-tool:hover { border-color: #98a1b3; }
@@ -255,7 +256,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     #asteroids { --card: 62px; font-size: 14px; }
     .as-head { padding: 3px 8px; position: absolute !important; z-index: 5 !important; left: 0; right: 0; grid-template-columns: 1fr auto; pointer-events: none; }
     .as-head > * { pointer-events: auto; }
-    .as-head h1, .as-field .as-small { display: none; }
+    .as-head h1, .as-field .as-small:not(.as-slug) { display: none; }
+    .as-field .as-slug { width: 22px; }
     .as-field { justify-self: center; grid-column: 1; margin-left: 190px; padding: 0 8px; }
     .as-field p { flex-direction: row; gap: 8px; margin: 0 !important; }
     .as-field :is(b, span) { font-size: 13px; }
@@ -322,7 +324,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     #asteroids { --card: 88px; }
     .as-head { padding: 4px 8px; gap: 8px; }
     .as-field { padding: 2px 8px 2px 4px; }
-    .as-field .as-small { display: none; }
+    .as-field .as-small:not(.as-slug) { display: none; }
+    .as-field .as-slug { width: 24px; }
     .as-field b { font-size: 14px; }
     .as-field span { font-size: 13px; }
     .as-tools { gap: 4px; }

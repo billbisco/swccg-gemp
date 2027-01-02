@@ -232,9 +232,10 @@ var AsteroidPage = (function () {
         else if (s) {
             var line = words.appendChild(el("p", "as-adds"));
             line.appendChild(el("span", null, s.drawn));
-            if (s.extra) { line.appendChild(el("span", "as-extra", s.extra)); line.appendChild(el("b", null, "= " + s.total)); }
+            if (s.extra) line.appendChild(el("span", "as-extra", s.extra));
+            if (s.extra || s.what) { line.appendChild(el("b", null, "= " + s.total)); }
             line.appendChild(el("i", null, "against"));
-            line.appendChild(el("span", "as-maneuver-mark", "Maneuver " + s.maneuver));
+            line.appendChild(el("span", "as-maneuver-mark", (s.what || "Maneuver") + " " + s.maneuver));
             words.appendChild(el("b", "as-verdict" + (s.over !== "0" ? " as-over" : ""), s.over !== "0" ? "Over by " + s.over + ": a hit" : "Not over: a miss"));
         } else if (more.text) words.appendChild(el("p", null, more.text));
         if (!still()) this.replay(box, "as-pops");
@@ -284,6 +285,7 @@ var AsteroidPage = (function () {
         }
         this.call(this.words(e));
         if (e.cause === "weapon") this.space.bolt(this.shipOf(other), ship, true, this.boltOf(other), hit);
+        else if (e.cause === "slug") { this.middle(null); this.space.jaws(ship, true, hit); }
         else this.space.rock(ship, true, hit);
     };
     T.on_destroyed = function (e, i) {
@@ -292,6 +294,16 @@ var AsteroidPage = (function () {
         this.call(this.words(e));
         if (e.cause === "sector") this.space.rock(ship, true, boom, true); else boom();
     };
+    // the Space Slug: seen from the cave, with its teeth
+    T.on_slug = function (e, i) { this.middle(e.card, { over: "This is no cave!", text: "A Space Slug lives in the Big One", side: i }); this.call(""); };
+    T.on_slugAttack = function (e, i, other) {
+        this.middle(e.card, { over: "The Space Slug attacks", side: i });
+        this.call("Against " + this.view.sides[other].shipName);
+    };
+    T.on_slugDestiny = function (e, i) { this.middle(e.card, { over: "Ferocity", sum: L.sum(e), side: i }); };
+    T.on_slugDefense = function (e, i) { this.middle(e.card, { over: this.words(e), side: i }); this.call(""); };
+    T.on_slugMissed = function (e, i) { this.middle(null); this.space.jaws(this.shipOf(i), false); this.replay(this.shipOf(i), "as-dodges"); this.call(this.words(e)); };
+    T.on_slugFight = T.on_slugAttacked = T.on_slugLost = function (e) { this.middle(null); this.call(this.words(e)); };
     T.on_say = function (e, i) { this.bubble(i, this.words(e)); };
     T.on_tallonRoll = function (e, i) {
         this.middle(null);
@@ -534,11 +546,17 @@ var AsteroidPage = (function () {
         return b;
     };
     T.drawField = function () {
-        var v = this.stood, n = this.now.sectors, key = n + "," + v.sectors.length, box = this.q(".as-field"), that = this, words;
+        var v = this.stood, n = this.now.sectors, key = n + "," + v.sectors.length + "," + v.sides.map(function (s) { return s.slug ? s.slug.cardId : 0; }), box = this.q(".as-field"), that = this, words;
         if (this.fieldKey === key) return;
         this.fieldKey = key;
         clear(box);
         v.sectors.forEach(function (c) { box.appendChild(that.small(c, ["An asteroid sector. When it is drawn for asteroid destiny, the ship is destroyed at once."])); });
+        v.sides.forEach(function (s) {
+            if (!s.slug) return;
+            var b = box.appendChild(that.small(s.slug, [(s.you ? "Your" : that.who(s) + "'s") + " Space Slug. It attacks the other ship in each of " + (s.you ? "your" : "its player's") + " battle phases: two destiny against that ship's power."]));
+            b.classList.add("as-slug");
+            b.dataset.side = s.side;
+        });
         words = box.appendChild(el("p"));
         words.appendChild(el("b", null, n + " asteroid sector" + (n === 1 ? "" : "s")));
         words.appendChild(el("span", null, n > 1 ? "Asteroid destiny +" + (n - 1) : "Asteroid destiny +0"));
@@ -565,13 +583,14 @@ var AsteroidPage = (function () {
         });
     };
     T.drawNumbers = function (box, s, maneuver, force) {
-        var key = JSON.stringify([maneuver, force, s.handCount, s.onTable, s.evasive, s.targeted, s.weaponBonus]), that = this, cards, w = s.weapon;
+        var key = JSON.stringify([maneuver, force, s.handCount, s.onTable, s.evasive, s.targeted, s.weaponBonus, this.hunted(s)]), that = this, cards, w = s.weapon;
         if (box.dataset.key === key) return;
         box.dataset.key = key;
         clear(box);
         function stat(name, value, cls, title) { var p = box.appendChild(el("p", cls)); p.appendChild(el("b", null, String(value))); p.appendChild(el("span", null, name)); if (title) p.title = title; }
         stat("Maneuver", number(maneuver), "as-maneuver" + (maneuver > s.baseManeuver ? " as-up" : maneuver < s.baseManeuver ? " as-down" : ""), "A destiny total over this is a hit.");
         stat("Force", force, "as-force");
+        if (this.hunted(s)) stat("Power", s.power, "as-power", "What the Space Slug has to beat.");
         if (!s.you) stat("In hand", s.handCount, "as-hand-count");
         if (s.evasive) box.appendChild(el("p", "as-tag", "Asteroids \u22123"));
         if (s.targeted) box.appendChild(el("p", "as-tag as-tag-bad", "Destiny against +2"));
@@ -581,6 +600,8 @@ var AsteroidPage = (function () {
         cards.appendChild(this.small({ blueprintId: w.blueprintId, title: w.title }, [w.text.charAt(0).toUpperCase() + w.text.slice(1) + ".", s.note]));
         (s.onTable || []).forEach(function (c) { cards.appendChild(that.small(c, [])); });
     };
+    /** Whether the other player's Space Slug is after this ship. */
+    T.hunted = function (s) { return this.stood.sides.some(function (o) { return o !== s && o.seat !== s.seat && o.slug; }); };
     /** The deck as somebody who pays attention knows it: the next card first. */
     T.drawTrack = function (box, s) {
         var next = L.track(s.next, 10), that = this, ahead = L.sectorAhead(s.next) || (s.you ? null : L.returnedAhead(s.next)), key = JSON.stringify([next, ahead]), row, used = false;
@@ -664,11 +685,11 @@ var AsteroidPage = (function () {
         if (!d || places.prompt || d.ask === "bet") return;
         places.activate.slice().reverse().forEach(function (o, i) {
             var next = (that.stood.sides[0].next || [])[o.value], b = that.button(o, "as-activate" + (next && next.sector ? " as-rocky" : i === 0 ? " as-btn-main" : ""), o.value ? "Activate " + o.value : "Activate none");
-            b.appendChild(el("span", "as-btn-detail", !next || next.used ? "no card left" : next.sector ? "then: Asteroid Field!" : next.destiny != null ? "then on top: " + number(next.destiny) : "then on top: ?"));
+            b.appendChild(el("span", "as-btn-detail", !next || next.used ? "no card left" : next.sector ? "then: " + next.title + "!" : next.destiny != null ? "then on top: " + number(next.destiny) : "then on top: ?"));
             box.appendChild(b);
         });
         places.fire.forEach(function (o, i) { box.appendChild(that.button(o, "as-fire" + (i === places.fire.length - 1 ? " as-btn-fire" : ""))); });
-        places.ability.forEach(function (o) { box.appendChild(that.button(o, "as-ability")); });
+        places.ability.forEach(function (o) { box.appendChild(that.button(o, "as-ability", null, /slug/i.test(o.action))); });
         places.phase.slice(0, 1).forEach(function (o) { box.appendChild(that.button(o, "as-next" + (places.fire.length ? "" : " as-btn-main"))); });
         if (places.draw) box.appendChild(this.button(places.draw, "as-draw"));
         if (places.end) box.appendChild(this.button(places.end, "as-end as-btn-main"));
@@ -782,7 +803,8 @@ var AsteroidPage = (function () {
         head.appendChild(el("td"));
         v.sides.forEach(function (s) { head.appendChild(el("th", null, s.pilot)).appendChild(el("span", "as-person", that.people && !s.you ? s.seat : "")); });
         sums = v.sides.map(function (s) { var x = L.summary(v.events, s.seat); x.hull = Math.max(0, s.hull); return x; });
-        [["Hull left", "hull"], ["Damage by shots", "dealt"], ["Best weapon destiny", "best"], ["Damage from asteroids", "rockDamage"], ["Cards played", "cards"]].forEach(function (line) {
+        [["Hull left", "hull"], ["Damage by shots", "dealt"], ["Best weapon destiny", "best"], ["Damage from asteroids", "rockDamage"], ["Bites by the Space Slug", "bites"], ["Cards played", "cards"]].forEach(function (line) {
+            if (line[1] === "bites" && !sums.some(function (s) { return s.bites; })) return;
             var tr = table.appendChild(el("tr"));
             tr.appendChild(el("td", null, line[0]));
             sums.forEach(function (s) { tr.appendChild(el("td", null, number(s[line[1]]))); });
