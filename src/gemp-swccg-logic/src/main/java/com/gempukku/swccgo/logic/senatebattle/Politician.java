@@ -20,7 +20,7 @@ import static com.gempukku.swccgo.common.Agenda.WEALTH;
 
 /**
  * The politicians of the Senate Battle, with what is printed on their cards: deploy cost, ability, forfeit, politics and
- * agendas. What their game texts do at the Senate is in {@link SenateBattleTable#text}.
+ * agendas. Each of them has politics at the Senate, printed or from the Objectives.
  */
 public enum Politician {
     // ---- Light Side
@@ -35,7 +35,6 @@ public enum Politician {
     LIANA_MERIAN("12_11", "Liana Merian", 2, 3, 5, 2, agendas(PEACE, TRADE)),
     SIO_BIBBLE("13_42", "Sio Bibble", 2, 2, 5, 1, agendas(ORDER)),
     MON_MOTHMA("8_22", "Mon Mothma", 5, 3, 8, 0, agendas()),
-    GUARD_LIGHT("12_3", "Coruscant Guard", 2, 1, 4, 0, agendas()),
     LEIA("1_17", "Leia Organa", 3, 3, 6, 0, agendas()),
 
     // ---- Dark Side
@@ -48,10 +47,8 @@ public enum Politician {
     EDCEL_BAR_GANE("12_105", "Edcel Bar Gane", 3, 2, 5, 2, agendas(AMBITION)),
     TIKKES("12_122", "Tikkes", 3, 3, 6, 2, agendas(WEALTH)),
     YEB_YEB_ADEMTHORN("12_126", "Yeb Yeb Adem'thorn", 2, 2, 4, 2, agendas(TRADE, WEALTH)),
-    RUNE_HAAKO("12_117", "Rune Haako", 3, 3, 6, 0, agendas()),
     TARKIN("1_179", "Grand Moff Tarkin", 4, 3, 6, 0, agendas()),
-    MOTTI("1_164", "Admiral Motti", 3, 3, 5, 0, agendas()),
-    GUARD_DARK("12_100", "Coruscant Guard", 2, 1, 4, 0, agendas());
+    MOTTI("1_164", "Admiral Motti", 3, 3, 5, 0, agendas());
 
     private static final Map<String, Politician> BY_BLUEPRINT = new HashMap<>();
 
@@ -100,10 +97,6 @@ public enum Politician {
 
     public Side getSide() {
         return ordinal() <= LEIA.ordinal() ? Side.LIGHT : Side.DARK;
-    }
-
-    public boolean isGuard() {
-        return this == GUARD_LIGHT || this == GUARD_DARK;
     }
 
     /** The Force it takes to deploy. */

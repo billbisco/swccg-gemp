@@ -1,146 +1,146 @@
 {
  "2": {
   "aksmoe": {
-   "amidala": 47.0,
-   "horox": 45.5,
-   "palpatine": 47.1,
-   "valorum": 44.2,
-   "yarua": 49.6
+   "amidala": 51.1,
+   "horox": 52.2,
+   "palpatine": 50.4,
+   "valorum": 48.0,
+   "yarua": 58.0
   },
   "amidala": {
-   "aksmoe": 53.0,
-   "lottdod": 51.5,
-   "orn": 55.6,
-   "passel": 58.8,
-   "toonbuck": 51.6
+   "aksmoe": 48.9,
+   "lottdod": 51.4,
+   "orn": 51.7,
+   "passel": 54.4,
+   "toonbuck": 51.1
   },
   "horox": {
-   "aksmoe": 54.5,
-   "lottdod": 48.0,
-   "orn": 58.0,
-   "passel": 52.1,
-   "toonbuck": 51.5
+   "aksmoe": 47.8,
+   "lottdod": 46.3,
+   "orn": 50.8,
+   "passel": 47.8,
+   "toonbuck": 49.0
   },
   "lottdod": {
-   "amidala": 48.5,
-   "horox": 52.0,
-   "palpatine": 59.2,
-   "valorum": 50.0,
-   "yarua": 56.2
+   "amidala": 48.6,
+   "horox": 53.7,
+   "palpatine": 53.8,
+   "valorum": 47.5,
+   "yarua": 53.6
   },
   "orn": {
-   "amidala": 44.4,
-   "horox": 42.0,
-   "palpatine": 40.4,
-   "valorum": 41.4,
-   "yarua": 46.5
-  },
-  "palpatine": {
-   "aksmoe": 52.9,
-   "lottdod": 40.8,
-   "orn": 59.6,
-   "passel": 65.1,
-   "toonbuck": 52.8
-  },
-  "passel": {
-   "amidala": 41.2,
-   "horox": 47.9,
-   "palpatine": 34.9,
-   "valorum": 37.9,
-   "yarua": 51.9
-  },
-  "toonbuck": {
-   "amidala": 48.4,
-   "horox": 48.5,
-   "palpatine": 47.2,
-   "valorum": 46.4,
+   "amidala": 48.3,
+   "horox": 49.2,
+   "palpatine": 43.2,
+   "valorum": 44.2,
    "yarua": 53.0
   },
-  "valorum": {
-   "aksmoe": 55.8,
-   "lottdod": 50.0,
-   "orn": 58.6,
-   "passel": 62.1,
+  "palpatine": {
+   "aksmoe": 49.6,
+   "lottdod": 46.2,
+   "orn": 56.8,
+   "passel": 59.8,
    "toonbuck": 53.6
   },
+  "passel": {
+   "amidala": 45.6,
+   "horox": 52.2,
+   "palpatine": 40.2,
+   "valorum": 45.2,
+   "yarua": 55.5
+  },
+  "toonbuck": {
+   "amidala": 48.9,
+   "horox": 51.0,
+   "palpatine": 46.4,
+   "valorum": 46.0,
+   "yarua": 52.7
+  },
+  "valorum": {
+   "aksmoe": 52.0,
+   "lottdod": 52.5,
+   "orn": 55.8,
+   "passel": 54.8,
+   "toonbuck": 54.0
+  },
   "yarua": {
-   "aksmoe": 50.4,
-   "lottdod": 43.8,
-   "orn": 53.5,
-   "passel": 48.1,
-   "toonbuck": 47.0
+   "aksmoe": 42.0,
+   "lottdod": 46.4,
+   "orn": 47.0,
+   "passel": 44.5,
+   "toonbuck": 47.3
   }
  },
  "4": {
   "aksmoe": {
-   "amidala": 42.7,
-   "horox": 45.0,
-   "palpatine": 48.0,
-   "valorum": 38.4,
-   "yarua": 47.5
+   "amidala": 51.2,
+   "horox": 55.5,
+   "palpatine": 53.7,
+   "valorum": 49.2,
+   "yarua": 57.2
   },
   "amidala": {
-   "aksmoe": 57.3,
-   "lottdod": 52.1,
-   "orn": 58.4,
-   "passel": 58.1,
-   "toonbuck": 47.5
+   "aksmoe": 48.8,
+   "lottdod": 54.0,
+   "orn": 53.9,
+   "passel": 54.1,
+   "toonbuck": 47.8
   },
   "horox": {
-   "aksmoe": 55.0,
-   "lottdod": 50.5,
-   "orn": 57.5,
-   "passel": 45.5,
-   "toonbuck": 45.2
+   "aksmoe": 44.5,
+   "lottdod": 51.2,
+   "orn": 50.5,
+   "passel": 44.8,
+   "toonbuck": 43.9
   },
   "lottdod": {
-   "amidala": 47.9,
-   "horox": 49.5,
-   "palpatine": 61.3,
-   "valorum": 44.3,
-   "yarua": 54.2
+   "amidala": 46.0,
+   "horox": 48.8,
+   "palpatine": 56.0,
+   "valorum": 45.0,
+   "yarua": 52.1
   },
   "orn": {
-   "amidala": 41.6,
-   "horox": 42.5,
-   "palpatine": 46.8,
-   "valorum": 41.8,
-   "yarua": 47.9
+   "amidala": 46.1,
+   "horox": 49.5,
+   "palpatine": 48.6,
+   "valorum": 45.2,
+   "yarua": 53.0
   },
   "palpatine": {
-   "aksmoe": 52.0,
-   "lottdod": 38.7,
-   "orn": 53.2,
-   "passel": 58.0,
-   "toonbuck": 39.5
+   "aksmoe": 46.3,
+   "lottdod": 44.0,
+   "orn": 51.4,
+   "passel": 54.6,
+   "toonbuck": 44.1
   },
   "passel": {
-   "amidala": 41.9,
-   "horox": 54.5,
-   "palpatine": 42.0,
-   "valorum": 34.8,
-   "yarua": 56.0
+   "amidala": 45.9,
+   "horox": 55.2,
+   "palpatine": 45.4,
+   "valorum": 47.8,
+   "yarua": 58.1
   },
   "toonbuck": {
-   "amidala": 52.5,
-   "horox": 54.8,
-   "palpatine": 60.5,
-   "valorum": 47.0,
-   "yarua": 57.5
+   "amidala": 52.2,
+   "horox": 56.1,
+   "palpatine": 55.9,
+   "valorum": 46.1,
+   "yarua": 60.8
   },
   "valorum": {
-   "aksmoe": 61.6,
-   "lottdod": 55.7,
-   "orn": 58.2,
-   "passel": 65.2,
-   "toonbuck": 53.0
+   "aksmoe": 50.8,
+   "lottdod": 55.0,
+   "orn": 54.8,
+   "passel": 52.2,
+   "toonbuck": 53.9
   },
   "yarua": {
-   "aksmoe": 52.5,
-   "lottdod": 45.8,
-   "orn": 52.1,
-   "passel": 44.0,
-   "toonbuck": 42.5
+   "aksmoe": 42.8,
+   "lottdod": 47.9,
+   "orn": 47.0,
+   "passel": 41.9,
+   "toonbuck": 39.2
   }
  }
 }

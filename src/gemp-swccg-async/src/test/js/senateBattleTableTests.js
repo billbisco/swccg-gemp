@@ -15,6 +15,7 @@ assert.deepStrictEqual(L.pending([{ id: 3 }, { id: 1 }, { id: 2 }], 1).map(funct
 assert.strictEqual(L.newestId([{ id: 3 }, { id: 9 }]), 9);
 
 //test2: a long line stays longer than a short one
+assert.ok(L.time({ type: "card" }) > L.time({ type: "card" }, true), "a card of theirs has to be read");
 assert.ok(L.time({ type: "banter", line: "A long line about the trade routes" }) > L.time({ type: "banter", line: "No." }));
 
 //test3: what a card costs, and why it cannot be played now
@@ -96,9 +97,9 @@ assert.deepStrictEqual([sum.won, sum.dealt, sum.crossed, sum.forfeited, sum.best
 //test12: the Objectives flip on screen when they are seen to flip, not before
 var front = { blueprintId: "12_88", flipped: false, text: "front" }, flipped = { blueprintId: "12_88_BACK", flipped: true, text: "back" };
 var pv = view({ sides: [side("me", { objective: flipped, floor: [Object.assign({ senator: true }, yarua), { cardId: 8, politics: 4, senator: false }] }), side("them", { objective: Object.assign({}, front, { blueprintId: "12_179" }) })] }), ps = L.shownAtStart(pv);
-assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title, ps.seats.me.objective.text], ["12_88", "Plead My Case To The Senate", ""]);
+assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title], ["12_88", "Plead My Case To The Senate"]);
 L.apply(ps, { type: "flip", seat: "me", flipped: true, motion: 1 }, pv, {});
-assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title, ps.seats.me.objective.text], ["12_88_BACK", "Sanity And Compassion", "back"]);
+assert.deepStrictEqual([ps.seats.me.objective.blueprintId, ps.seats.me.objective.title], ["12_88_BACK", "Sanity And Compassion"]);
 assert.strictEqual(ps.seats.them.objective.blueprintId, "12_179");
 assert.strictEqual(L.senators(L.shownFrom(pv), "me"), 1, "only senators count");
 assert.strictEqual(L.shownFrom(view()).seats.me.objective, undefined);

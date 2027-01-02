@@ -86,7 +86,7 @@
       },
       {
        "do": "stand",
-       "coach": "You're at 10. Stand."
+       "coach": "You're at 10. Stand. Then watch his cards: when one changes, tap it!"
       }
      ]
     }
@@ -177,7 +177,7 @@
       },
       {
        "do": "stand",
-       "coach": "You're at 10. Stand."
+       "coach": "You're at 10. Stand. Then watch his cards: when one changes, tap it!"
       }
      ]
     }

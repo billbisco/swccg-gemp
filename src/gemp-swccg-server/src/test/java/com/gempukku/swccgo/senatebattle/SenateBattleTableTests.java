@@ -457,7 +457,7 @@ public class SenateBattleTableTests {
         again(battle, LIGHT);
         assertFalse("not a leader", battle.can(LIGHT, "lobby", leader));
         assertEquals("Amidala is no senator, so Passel has 2", 2, (int) battle.option(LIGHT, "lobby", passel.getCardId()).value());
-        assertTrue("says how likely it is", battle.option(LIGHT, "lobby", passel.getCardId()).detail().matches("Draw a card\\. If its number is higher than 2, .*(Chance: \\d+ in \\d+|You know your next card: it is( not)?)\\."));
+        assertTrue("says how likely it is", battle.option(LIGHT, "lobby", passel.getCardId()).detail().matches("Needs more than 2: (\\d+ in \\d+|your next card does (it|not))"));
         battle.next(LIGHT, 3);
         battle.choose(LIGHT, "lobby", tikkes);
         assertEquals(8, battle.force(LIGHT));
@@ -647,8 +647,6 @@ public class SenateBattleTableTests {
     @Test
     public void lottDodTakesFromTheForcePile() {
         Battle battle = turn(DARK);
-        Senator rune = battle.joins(DARK, Politician.RUNE_HAAKO);
-        assertEquals(8, battle.table.forfeit(rune));
         battle.force(DARK, 10);
         battle.choose(DARK, "lott_dod");
         assertEquals("pick", battle.table.getAsk(DARK));
@@ -669,22 +667,6 @@ public class SenateBattleTableTests {
         battle.choose(DARK, "orn_free_taa");
         assertEquals("it still counts", 9, battle.last("totals").getExtra().get(DARK));
         assertEquals(1, battle.last("took").getCards().size());
-    }
-
-    @Test
-    public void runeHaakoSaysANumber() {
-        for (int said : new int[]{5, 4}) {
-            Battle battle = turn(DARK, "amidala", "lottdod", motion(Issue.SPORT));
-            battle.joins(DARK, Politician.RUNE_HAAKO);
-            battle.end(DARK);
-            battle.next(LIGHT, 5);
-            battle.next(DARK, 1);
-            battle.end(LIGHT);
-            battle.choose(DARK, "rune_haako");
-            assertEquals("number", battle.table.getAsk(DARK));
-            battle.chooseValue(DARK, "number", said);
-            assertEquals(said == 5 ? 2 : 7, battle.last("totals").getExtra().get(LIGHT));
-        }
     }
 
     // ---- cards
@@ -860,7 +842,7 @@ public class SenateBattleTableTests {
         battle.choose(DARK, "might_fetch");
         for (SenateBattleOption option : battle.table.getOptions(DARK)) {
             Politician politician = Politician.forBlueprint(option.card().blueprintId());
-            assertTrue(politician.getName(), SenateBattleTable.isSenator(politician) || politician.isGuard());
+            assertTrue(politician.getName(), SenateBattleTable.isSenator(politician));
         }
         battle.chooseCard(DARK, battle.table.getOptions(DARK).get(0).card().blueprintId());
         assertEquals(1, battle.hand(DARK));

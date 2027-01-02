@@ -324,6 +324,7 @@ var SabaccTablePage = (function () {
         if (this.answeredDecisionId === decisionId)
             return;
         this.answeredDecisionId = decisionId;
+        clearTimeout(this.cheatTapTimer);
         this.$(".sb-controls button, .sb-centre button").attr("disabled", "disabled");
         this.comm.gameDecisionMade(decisionId, value, this.channelNumber, function (xml) {
             that.readChannel(xml);
@@ -1082,14 +1083,16 @@ var SabaccTablePage = (function () {
             // Close any open sheet so the dealer's cards are immediately visible and tappable (#1961)
             if (this.sheetOpen)
                 this.sheet(null);
-            // Tap the card that just switched, in a short window (Bill, 28 Dec 2026)
+            // Tap the card that just switched, in a short window (Bill, 28 Dec 2026); the button does the same
             var dealerName = (v.table && v.table.dealer) || "The dealer";
             var swap = v.lastResult && v.lastResult.swap;
-            box.append($("<div class='sb-ask sb-call-ask'></div>").text(dealerName + "'s hands moved a little too quickly…"));
             if (swap) {
-                box.append($("<div class='sb-call-note'></div>").text("Tap the card that just changed. You have a few seconds."));
-                that.armCheatTap(decision, swap.index);
+                var left = that.armCheatTap(decision, swap.index);
+                box.append(this.cheatPrompt(decision));
+                box.find(".sb-call-clock > div").css({ animationDuration: SabaccTablePage.CHEAT_MS + "ms",
+                    animationDelay: (left - SabaccTablePage.CHEAT_MS) + "ms", animationPlayState: "running" });
             } else {
+                box.append($("<div class='sb-ask sb-call-ask'></div>").text(dealerName + "'s hands moved a little too quickly…"));
                 box.append($("<div class='sb-call-note'></div>").text("Right: the hand is yours. Wrong: you lose your bet again."));
                 box.append($("<div class='sb-row'></div>")
                     .append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid sb-call-btn'>Call the cheat!</button>").bind("click", function () { that.decide(decision.id, "0"); }))
@@ -1103,22 +1106,56 @@ var SabaccTablePage = (function () {
         box.append(this.genericPrompt(decision));
     };
 
-    /** The punter taps the switched card, or the window runs out and the hand is lost. */
+    /** How long the punter has to call the cheat once the card has changed in front of them. */
+    SabaccTablePage.CHEAT_MS = 8000;
+
+    /**
+     * The punter taps the switched card (or the button), or the seconds run out and the hand is lost. The seconds belong
+     * to the question, not to the drawing: the table drawing itself again neither restarts nor stretches them.
+     */
     SabaccTablePage.prototype.armCheatTap = function (decision, index) {
         var that = this;
-        if (this.sheetOpen)
-            this.sheet(null);
-        if (this.cheatTapTimer)
-            clearTimeout(this.cheatTapTimer);
-        this.$(".sb-opponent-cards [data-dealer-card]").addClass("sb-cheat-target").css("cursor", "pointer").unbind("click.cheat").bind("click.cheat", function () {
-            var tapped = Number($(this).attr("data-dealer-card"));
-            if (that.cheatTapTimer)
-                clearTimeout(that.cheatTapTimer);
-            that.decide(decision.id, tapped === index ? "0" : "1");
+        var now = new Date().getTime();
+        if (!this.cheatCall || this.cheatCall.id !== decision.id)
+            this.cheatCall = { id: decision.id, until: now + SabaccTablePage.CHEAT_MS };
+        this.markCheatCards(decision, index);
+        clearTimeout(this.cheatTapTimer);
+        this.cheatTapTimer = setTimeout(function () { that.decide(decision.id, "1"); }, Math.max(0, this.cheatCall.until - now));
+        return this.cheatCall.until - now;
+    };
+
+    /** What to do about the card that changed, the seconds left (still until the table asks) and the button. */
+    SabaccTablePage.prototype.cheatPrompt = function (decision) {
+        var that = this;
+        return $("<div class='sb-call-prompt'></div>")
+            .append("<div class='sb-ask sb-call-ask sb-call-now' role='alert'>He cheated! Tap the card that changed!</div>")
+            .append("<div class='sb-call-clock' aria-hidden='true'><div></div></div>")
+            .append($("<div class='sb-row'></div>").append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid sb-call-btn'>Call the cheat!</button>")
+                .bind("click", function () { that.decide(decision.id, "0"); })));
+    };
+
+    /**
+     * Makes the changed card the one thing to touch. It answers as the finger lands: a tap that waits for the finger to
+     * lift again is lost when the table draws itself in between. Another card only shakes its head.
+     */
+    SabaccTablePage.prototype.markCheatCards = function (decision, index) {
+        var that = this;
+        this.$(".sb-opponent-cards [data-dealer-card]").each(function () {
+            var box = $(this), changed = Number(box.attr("data-dealer-card")) === index;
+            box.addClass("sb-cheat-target").toggleClass("sb-cheat-changed", changed).removeAttr("data-big-card");
+            if (changed && !box.children(".sb-cheat-tap").length)
+                box.append("<div class='sb-cheat-tap' aria-hidden='true'>TAP!</div>");
+            box.unbind(".cheat").bind("pointerdown.cheat click.cheat", function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (changed)
+                    that.decide(decision.id, "0");
+                else {
+                    box.removeClass("sb-cheat-wrong");
+                    setTimeout(function () { box.addClass("sb-cheat-wrong"); }, 20);
+                }
+            });
         });
-        this.cheatTapTimer = setTimeout(function () {
-            that.decide(decision.id, "1");
-        }, 5000);
     };
 
     SabaccTablePage.prototype.genericPrompt = function (decision) {
@@ -1543,6 +1580,9 @@ var SabaccTablePage = (function () {
     };
 
     SabaccTablePage.prototype.openPortraitZoom = function () {
+        // Not over a cheat being played or called: a quick tap beside the card must not cover it
+        if (this.showdownBusy || this.$(".sb-cheat-changed").length)
+            return;
         var src = this.$(".sb-portrait").attr("src");
         if (!src)
             return;

@@ -120,6 +120,8 @@ public class SabaccLastStandTests {
                                 SabaccPrologueContentTests.assertSwap(lando, table, 2, "1_235", "1_274");
                             assertNull("a miss is allowed at the last stand", script.refuse(game, player, decision, "1"));
                             refusedLettingGo = true;
+                            // The page shows the switch before anybody can tap: a call long after the question still counts
+                            Thread.sleep(5200);
                         }
                         else
                             assertNull(lando + ": no swap before the reveal", table.getLastSwap());
@@ -189,7 +191,7 @@ public class SabaccLastStandTests {
             + "{\"id\": \"cloudcity\", \"title\": \"Revenge\", \"location\": \"Cloud City: Casino\", \"variant\": \"CLOUD_CITY\","
             + " \"outro\": [{\"id\": \"cc-outro\", \"title\": \"Caught\", \"text\": \"caught\"}],"
             + " \"opponents\": [{\"dealerId\": \"lando-light\", \"role\": \"boss\", \"bank\": 400, \"minBet\": 10, \"maxBet\": 100}]}],"
-            + " \"finale\": {\"landoDealers\": [\"lando-light\", \"lando-dark\"], \"epilogue\": [{\"id\": \"epi\", \"title\": \"E\", \"text\": \"e\"}]}}";
+            + " \"finale\": {\"badEnding\": [{\"id\": \"bad\", \"title\": \"B\", \"text\": \"b\"}], \"landoDealers\": [\"lando-light\", \"lando-dark\"], \"epilogue\": [{\"id\": \"epi\", \"title\": \"E\", \"text\": \"e\"}]}}";
 
     @SuppressWarnings("unchecked")
     @Test
@@ -246,6 +248,8 @@ public class SabaccLastStandTests {
             ids.add((String) page.get("id"));
         assertTrue(ids.contains("cc-outro"));
         assertTrue(ids.contains("epi"));
+        assertFalse("no bad ending for a cheat called", ids.contains("bad"));
+        assertNotNull("the page can still play the scene of Lando being caught", campaign.prologueView(gameId).get("sceneAfter"));
 
         // Once he's beaten, sitting with him again is an ordinary table
         assertEquals("table-2", campaign.sit("bill", "lando-light"));
@@ -276,6 +280,11 @@ public class SabaccLastStandTests {
         Map<String, Object> view = campaign.view("bill");
         assertEquals(true, view.get("badEnding"));
         assertEquals(false, view.get("finished"));
+        assertEquals("the bad ending is waiting to be played", List.of("bad"), pendingIds(view));
+        assertNull("Lando wasn't caught: no such scene", campaign.prologueView("last-stand-1").get("sceneAfter"));
+        assertEquals("the player can try again", 500, view.get("purse"));
+        campaign.seen("bill", "bad");
+        assertTrue(pendingIds(campaign.view("bill")).isEmpty());
         state = CampaignState.fromJson(dao.load("bill"));
         assertFalse(state.beaten.contains(key));
 
@@ -284,6 +293,52 @@ public class SabaccLastStandTests {
         dao.save("bill", state.toJson());
         assertEquals("last-stand-2", campaign.sit("bill", "lando-light"));
         assertEquals(2, opened.size());
+
+        // Missed again: it plays again. Called at last: the good ending, and the bad one is over
+        table = (LastStandTable) opened.get(1);
+        table.settle(1, 500, new SabaccHandResult(true, "dealer", false, false, false, "dealer", 11f, "bill", 10f, List.of(), List.of()), -500);
+        table.onTableEvent(null, "close", null);
+        assertEquals(List.of("bad"), pendingIds(campaign.view("bill")));
+        campaign.seen("bill", "bad");
+        campaign.sit("bill", "lando-light");
+        table = (LastStandTable) opened.get(2);
+        table.settle(1, 500, new SabaccHandResult(true, "bill", false, false, false, "dealer", 11f, "bill", 10f, List.of(), List.of()), 500);
+        table.onTableEvent(null, "close", null);
+        view = campaign.view("bill");
+        assertEquals(true, view.get("finished"));
+        assertEquals(false, view.get("badEnding"));
+        assertEquals(List.of("cc-outro", "epi"), pendingIds(view));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> pendingIds(Map<String, Object> view) {
+        List<String> ids = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) view.get("pendingStory"))
+            ids.add((String) page.get("id"));
+        return ids;
+    }
+
+    /** The real campaign has a bad ending to play, with the Lando who was at the table. */
+    @SuppressWarnings("unchecked")
+    @Test
+    public void theCampaignHasABadEndingForEitherLando() throws Exception {
+        assertFalse(CampaignBook.get().badEnding().isEmpty());
+        for (String lando : CampaignBook.get().landoDealers()) {
+            SabaccCampaignDAO.InMemory dao = new SabaccCampaignDAO.InMemory();
+            SabaccCampaign campaign = new SabaccCampaign(dao, CampaignBook.get(), SabaccDealers.get(), new Random(1), () -> 1000L);
+            campaign.start("bill", false);
+            CampaignState state = CampaignState.fromJson(dao.load("bill"));
+            state.landoDealer = lando;
+            state.pending.clear();
+            for (CampaignBook.Page page : CampaignBook.get().badEnding())
+                state.pending.add(page.id());
+            dao.save("bill", state.toJson());
+            Map<String, Object> view = campaign.view("bill");
+            assertEquals(CampaignBook.get().badEnding().size(), pendingIds(view).size());
+            String cinema = view.get("pendingStory").toString();
+            assertTrue(lando, cinema.contains(lando + ".jpg"));
+            assertFalse(lando, cinema.contains(("lando-dark".equals(lando) ? "lando-light" : "lando-dark") + ".jpg"));
+        }
     }
 
     /**
