@@ -3540,30 +3540,6 @@ var GempSwccgGameUI = Class.extend({
         $("#main").append(this.gameStateElem);
         this.initializeTimerUI();
 
-        //        for (var i = 0; i < this.allPlayerIds.length; i++) {
-        //            var showBut = $("<div class='slimButton'>+</div>").button().click(
-        //                    (function (playerIndex) {
-        //                        return function () {
-        //                            $(".player").each(
-        //                                    function (index) {
-        //                                        if (index == playerIndex) {
-        //                                            if ($(this).hasClass("opened")) {
-        //                                                $(this).removeClass("opened");
-        //                                                $("#outOfPlay" + playerIndex).css({display:"none"});
-        //                                                $("#forceGeneration" + playerIndex).css({display:"none"});
-        //                                            } else {
-        //                                                $(this).addClass("opened");
-        //                                                $("#outOfPlay" + playerIndex).css({display:"table-cell"});
-        //                                                $("#forceGeneration" + playerIndex).css({display:"table-cell"});
-        //                                            }
-        //                                        }
-        //                                    });
-        //                        };
-        //                    })(i));
-        //
-        //            $("#showStats" + i).append(showBut);
-        //        }
-
         for (var i = 0; i < this.allPlayerIds.length; i++) {
             $("#outOfPlay" + i).addClass("clickable").click(
                 (function (index) {
@@ -4392,42 +4368,6 @@ var GempSwccgGameUI = Class.extend({
             timerAlertHtml += "<div class='timerAlertHint'>(0 seconds disables a row)</div></div>";
             $("#settingsBox").append(timerAlertHtml);
 
-            //$("#settingsBox").append("<br />Phases to auto-pass if no actions to perform<br />");
-            //$("#settingsBox").append("<input id='autoPassACTIVATE' type='checkbox' value='selected' /><label for='autoPassACTIVATE'>Activate</label> ");
-            //$("#settingsBox").append("<input id='autoPassCONTROL' type='checkbox' value='selected' /><label for='autoPassCONTROL'>Control</label> ");
-            //$("#settingsBox").append("<input id='autoPassDEPLOY' type='checkbox' value='selected' /><label for='autoPassDEPLOY'>Deploy</label> ");
-            //$("#settingsBox").append("<input id='autoPassBATTLE' type='checkbox' value='selected' /><label for='autoPassBATTLE'>Battle</label> ");
-            //$("#settingsBox").append("<input id='autoPassMOVE' type='checkbox' value='selected' /><label for='autoPassMOVE'>Move</label> ");
-            //$("#settingsBox").append("<input id='autoPassDRAW' type='checkbox' value='selected' /><label for='autoPassDRAW'>Draw</label> ");
-
-            //var autoPassPhases = $.cookie("autoPassPhases");
-            //if (autoPassPhases == null)
-            //    autoPassPhases = "ACTIVATE0CONTROL0DEPLOY0BATTLE0MOVE0DRAW";
-
-            //var passPhasesArr = autoPassPhases.split("0");
-            //for (var i = 0; i < passPhasesArr.length; i++) {
-            //    $("#autoPass" + passPhasesArr[i]).prop("checked", true);
-            //}
-
-            //$("#autoPassACTIVATE,#autoPassCONTROL,#autoPassDEPLOY,#autoPassBATTLE,#autoPassMOVE,#autoPassDRAW").bind("change", function () {
-            //    var newAutoPassPhases = "";
-            //    if ($("#autoPassACTIVATE").prop("checked"))
-            //        newAutoPassPhases += "0ACTIVATE";
-            //    if ($("#autoPassCONTROL").prop("checked"))
-            //        newAutoPassPhases += "0CONTROL";
-            //    if ($("#autoPassDEPLOY").prop("checked"))
-            //        newAutoPassPhases += "0DEPLOY";
-            //    if ($("#autoPassBATTLE").prop("checked"))
-            //        newAutoPassPhases += "0BATTLE";
-            //    if ($("#autoPassMOVE").prop("checked"))
-            //        newAutoPassPhases += "0MOVE";
-            //    if ($("#autoPassDRAW").prop("checked"))
-            //        newAutoPassPhases += "0DRAW";
-            //
-            //    if (newAutoPassPhases.length > 0)
-            //        newAutoPassPhases = newAutoPassPhases.substr(1);
-            //    $.cookie("autoPassPhases", newAutoPassPhases, { expires:365 });
-            //});
         }
 
         var playerListener = function (players, infos) {
