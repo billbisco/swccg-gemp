@@ -87,6 +87,19 @@ const seat = (n, name, more) => Object.assign({seat: n, name: name, points: 100,
 const view = {me: 2, turn: 5, phase: 'draw', seats: [seat(0, 'Rey'), seat(2, 'Finn'), seat(5, 'Poe'), seat(7, 'Jyn')]};
 assert.deepStrictEqual(Full.others(view).map((s) => s.name), ['Poe', 'Jyn', 'Rey']);
 assert.strictEqual(Full.status(view), 'Poe is thinking\u2026');
+{
+    // The computers think together, up to the next person
+    const seat = (n, house, passed) => ({seat: n, name: 'S' + n, house, in: true, passed: !!passed, points: 5});
+    const table = {phase: 'draw', turn: 6, me: 2, seats: [seat(0, true), seat(1, true, true), seat(2, false), seat(3, true), seat(6, true), seat(7, true)]};
+    assert.deepStrictEqual([...Full.thinking(table)], [6, 7, 0]);
+    assert.strictEqual(Full.status(table), 'The computers are thinking\u2026');
+    table.turn = 3;
+    assert.deepStrictEqual([...Full.thinking(table)], [3, 6, 7, 0]);
+    table.seats[2].passed = true;
+    assert.deepStrictEqual([...Full.thinking(table)], [3, 6, 7, 0]);
+    table.turn = 2; table.seats[2].passed = false;
+    assert.deepStrictEqual([...Full.thinking(table)], [2]);
+}
 assert.strictEqual(Full.status(Object.assign({}, view, {me: 5})), 'Another card?');
 assert.strictEqual(Full.status(Object.assign({}, view, {phase: 'bet', me: 5, result: 'Rey wins the hand with 11.'})), 'Rey wins the hand with 11. You name the next bet.');
 assert.strictEqual(Full.note(seat(0, 'Rey', {shown: {total: 11, change: 15}}), view), '11: +15');

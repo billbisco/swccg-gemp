@@ -405,7 +405,23 @@ var SabaccFull = {
         }
         if (view.phase === "bet")
             return (view.result ? view.result + " " : "") + (mine ? "You name the next bet." : turn ? turn.name + " names the next bet." : "");
-        return mine ? "Another card?" : turn ? turn.name + " is thinking\u2026" : "";
+        return mine ? "Another card?" : this.thinking(view).length > 1 ? "The computers are thinking\u2026" : turn ? turn.name + " is thinking\u2026" : "";
+    },
+
+    /** Who thinks about a card now: a person alone, the computers all together up to the next person. */
+    thinking: function (view) {
+        var out = [], first = view.seats.filter(function (s) { return s.seat === view.turn; })[0];
+        if (view.phase !== "draw" || !first)
+            return out;
+        for (var i = 0; i < 8; i++) {
+            var s = view.seats.filter(function (o) { return o.seat === (view.turn + i) % 8; })[0];
+            if (!s || !s["in"] || s.passed)
+                continue;
+            if (i && (!s.house || !first.house))
+                break;
+            out.push(s.seat);
+        }
+        return out;
     },
 
     /** What stands on a seat after the hand, and while somebody does not play. */
@@ -416,7 +432,7 @@ var SabaccFull = {
         }
         if (s.leaving) return "Leaving";
         if (!s.in) return !s.points ? "Out of points" : view.phase === "draw" ? "Next hand" : "";
-        return s.passed ? "Passes" : view.turn === s.seat ? "Thinking\u2026" : "";
+        return s.passed ? "Passes" : this.thinking(view).indexOf(s.seat) >= 0 ? "Thinking\u2026" : "";
     },
 
     /** The house's gamblers go by their name without rank, so that it fits: Doallyn, Jabba, Lando. */
@@ -598,7 +614,7 @@ var SabaccFull = {
     },
 
     fill: function (node, s, view, o, i) {
-        var turn = !o.show && view.turn === s.seat && view.phase !== "waiting";
+        var turn = !o.show && view.phase !== "waiting" && (view.turn === s.seat || this.thinking(view).indexOf(s.seat) >= 0);
         this.src(node.find(".sf-face img"), s.portrait);
         node.toggleClass("sf-house", s.house).toggleClass("sf-turn", turn).toggleClass("sf-out", !s.in && !s.shown && view.phase !== "waiting" && view.hand > 0)
             .toggleClass("sf-won", !!(s.shown && s.shown.won && !o.show)).toggleClass("sf-lost", !!(s.shown && !s.shown.won)).toggleClass("sf-passed", !!s.passed && !s.shown);
@@ -766,8 +782,8 @@ var SabaccFull = {
             seat = this.looked.seat;
         else if (this.speaker && now < this.speaker.until)
             seat = this.speaker.seat;
-        else if (turn != null && turn !== view.me)
-            seat = turn;
+        else if (turn != null && turn !== view.me && (o.show || this.thinking(view).length < 2))
+            seat = turn; // when several computers think at once, the dealer stands there
         var node = seat == null ? null : this.nodeOf(seat), s = node ? node.data("s") : null, d = view.dealer || {};
         this.src(box.find(".sf-face img"), s ? s.portrait : d.portrait);
         box.find(".sf-plate b").text(s ? this.short(s) : d.name || "");
