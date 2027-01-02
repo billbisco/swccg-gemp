@@ -1,6 +1,8 @@
-// The race itself, on one canvas: the course's site art panning by, the ground rushing under it, both Podracers with
+// The race itself, on one canvas: the course's site art panning by, the ground rushing under it, the Podracers with
 // their dust, smoke, sparks and flames, the dust wall between two sites and the finish line. It knows nothing about
-// the rules: podraceTable.js tells it who leads, who surges, who is hit and which site the race has reached.
+// the rules: podraceTable.js tells it who leads, who surges, who is hit and which site the race has reached. In a field
+// of more than two (podraceEight.js, setField) the first Podracer is the near, large one, the others race in lanes behind
+// it, smaller, and each flies a pennant with its color and number.
 var PodraceScene = (function () {
     var TAU = Math.PI * 2;
     // Width of each cut-out against the others, so five very different pictures race at one scale
@@ -138,7 +140,7 @@ var PodraceScene = (function () {
     P.setRacers = function (racers) {
         this.pods = racers.map(function (r, i) {
             var pod = { id: r.racerId, lane: i, x: 0, lurch: 0, tilt: 0, bob: Math.random() * 6, damaged: false, hot: 0, burn: 0, size: r.sprite ? SIZE[r.racerId] || 1 : 0.72,
-                colour: r.colour, framed: !r.sprite, img: new Image() };
+                colour: r.colour, ink: r.ink, number: r.number, framed: !r.sprite, img: new Image() };
             pod.img.onload = function () { pod.ready = true; };
             pod.img.onerror = function () {
                 if (!pod.framed && r.pod) { pod.framed = true; pod.size = 0.72; pod.img.src = r.pod; }
@@ -153,6 +155,21 @@ var PodraceScene = (function () {
         var share = Math.max(-1, Math.min(1, gap / 14));
         this.gap = share === 0 ? 0 : (share < 0 ? -1 : 1) * Math.pow(Math.abs(share), 0.7);
     };
+
+    /**
+     * How far each Podracer is ahead of the first one, in race total, in a race of more than two. The camera stays with
+     * the first one; however far the others are ahead or behind, they stay in the picture.
+     */
+    P.setField = function (gaps, now) {
+        this.pods.forEach(function (pod, i) {
+            var far = Math.max(-1, Math.min(1, (gaps[i] || 0) / 16));
+            // (side by side at the start they would hide each other, so every lane has its own place)
+            pod.share = i === 0 ? 0 : (far < 0 ? -1 : 1) * Math.pow(Math.abs(far), 0.75) + (((i * 0.618 + 0.2) % 1) - 0.5) * (this.view.grid ? 1.7 : 0.62) * (1 - Math.abs(far) * 0.6);
+            if (now) pod.x = pod.share * this.view.spread;
+        }, this);
+    };
+
+    P.isField = function () { return this.pods.length > 2; };
 
     /** Returns whether the scenery changes. */
     P.setSite = function (i, now) {
@@ -244,33 +261,39 @@ var PodraceScene = (function () {
         if (this.wipe < 1) this.wipe = Math.min(1, this.wipe + dt / 0.9);
         if (this.onSpeed) this.onSpeed(this.speed);
 
-        var base = this.base = Math.min(this.w * v.size, this.h * 0.55);
+        var base = this.base = Math.min(this.w * v.size, this.h * 0.55), field = this.isField(), many = this.pods.length - 1;
         this.pods.forEach(function (pod, i) {
             var side = i === 0 ? 1 : -1, near = i === 0;
             pod.lurch = Math.max(0, pod.lurch - dt * 0.75);
             pod.hot = Math.max(0, pod.hot - dt * 0.8);
             pod.burn = Math.max(0, pod.burn - dt);
-            var want = (that.gap || 0) * side * v.spread + pod.lurch * 0.09 - side * 0.015, before = pod.x;
+            var want = (field ? (pod.share || 0) * v.spread : (that.gap || 0) * side * v.spread - side * 0.015) + pod.lurch * (field && !near ? 0.05 : 0.09), before = pod.x;
             pod.x = ease(pod.x, want, 2.6, dt);
             if (dt > 0)
                 pod.tilt = ease(pod.tilt, Math.max(-0.1, Math.min(0.1, -(pod.x - before) / dt * 0.35)) - that.speed * 0.012, 6, dt);
-            pod.w = base * pod.size * (near ? 1 : 0.82);
+            // lanes of a field, from the far one to the one right behind the first Podracer
+            var depth = many > 1 ? (i - 1) / (many - 1) : 1;
+            pod.w = base * pod.size * (near ? 1 : field ? v.small * (0.84 + 0.32 * depth) : 0.82);
             pod.hh = pod.ready ? pod.w * pod.img.height / pod.img.width : pod.w * 0.5;
             var rock = that.reduced ? 0 : Math.sin(that.t * (2.1 + i * 0.4) + pod.bob) * that.h * 0.006 + Math.sin(that.t * 23 + i) * that.speed * 1.6;
             if (pod.damaged && !that.reduced) rock += Math.sin(that.t * 31) * 2.2 + (Math.sin(that.t * 5.3) > 0.93 ? 7 : 0);
-            var lane = that.h * (v.y + (near ? v.lane : -v.lane));
+            var lane = that.h * (field && !near ? v.top + (v.bottom - v.top) * depth : v.y + (near ? v.lane : -v.lane));
             pod.px = that.w * (v.x + pod.x);
+            if (field) { // whole, with the engines that fly ahead of it
+                var e = ENGINES[pod.id], nose = pod.w * (e && !pod.framed ? e.x + e.long / 2 : 0.5);
+                pod.px = Math.max(pod.w * 0.5 + 6, Math.min(that.w * (v.right || 1) - nose - 6, pod.px));
+            }
             pod.py = lane - pod.hh * 0.18 + rock;
-            pod.floor = lane + pod.hh * 0.32 + base * 0.055;
+            pod.floor = lane + pod.hh * 0.32 + (field && !near ? pod.w * 0.07 : base * 0.055);
             if (that.reduced || dt <= 0) return;
-            var per = dt * 60;
+            var per = dt * 60 * (field && !near ? 2.2 / many : 1), dust = field && !near ? base * v.small * 1.2 : base; // eight of them raise no more dust than three
             if (Math.random() < (0.10 + that.speed * 0.9) * per)
-                that.bits.push({ kind: "dust", lane: i, x: pod.px - pod.w * rand(0.1, 0.5), y: pod.floor + rand(-8, 6), vx: -120 - that.speed * rand(500, 900), vy: rand(-46, -8), life: rand(0.6, 1.3), age: 0, size: rand(0.10, 0.24) * base * (0.6 + that.speed) });
+                that.bits.push({ kind: "dust", lane: i, x: pod.px - pod.w * rand(0.1, 0.5), y: pod.floor + rand(-8, 6), vx: -120 - that.speed * rand(500, 900), vy: rand(-46, -8), life: rand(0.6, 1.3), age: 0, size: rand(0.10, 0.24) * dust * (0.6 + that.speed) });
             if (pod.damaged && Math.random() < 0.6 * per)
-                that.bits.push({ kind: "smoke", lane: i, x: pod.px + pod.w * rand(-0.15, 0.1), y: pod.py - pod.hh * rand(0, 0.25), vx: -90 - that.speed * 620, vy: rand(-70, -30), life: rand(0.9, 1.9), age: 0, size: rand(0.2, 0.4) * base });
+                that.bits.push({ kind: "smoke", lane: i, x: pod.px + pod.w * rand(-0.15, 0.1), y: pod.py - pod.hh * rand(0, 0.25), vx: -90 - that.speed * 620, vy: rand(-70, -30), life: rand(0.9, 1.9), age: 0, size: rand(0.2, 0.4) * dust });
             if (pod.damaged && Math.random() < 0.05 * per) that.sparks(pod, 3);
             if (pod.burn > 0 && Math.random() < 0.95 * per)
-                that.bits.push({ kind: "fire", lane: i, x: pod.px + pod.w * rand(-0.3, 0.2), y: pod.py + pod.hh * rand(-0.2, 0.2), vx: -160 - that.speed * 500, vy: rand(-90, -10), life: rand(0.25, 0.6), age: 0, size: rand(0.12, 0.3) * base });
+                that.bits.push({ kind: "fire", lane: i, x: pod.px + pod.w * rand(-0.3, 0.2), y: pod.py + pod.hh * rand(-0.2, 0.2), vx: -160 - that.speed * 500, vy: rand(-90, -10), life: rand(0.25, 0.6), age: 0, size: rand(0.12, 0.3) * dust });
         });
 
         this.bits = this.bits.filter(function (b) {
@@ -344,9 +367,11 @@ var PodraceScene = (function () {
         this.haze(g);
         this.light(g);
         if (this.gate) this.drawGate(g, false);
-        this.drawBits(g, 1);
-        if (this.pods[1]) this.drawPod(g, this.pods[1]);
-        if (this.pods[0]) { this.drawBits(g, 0); this.drawPod(g, this.pods[0]); }
+        for (var i = 1; i <= this.pods.length; i++) { // the near one last
+            var lane = i % this.pods.length;
+            this.drawBits(g, lane);
+            this.drawPod(g, this.pods[lane]);
+        }
         this.drawSparks(g);
         if (this.gate) this.drawGate(g, true);
         if (!this.reduced) {
@@ -417,6 +442,43 @@ var PodraceScene = (function () {
             g.drawImage(pod.img, -w / 2, -h / 2, w, h);
             if (ENGINES[pod.id]) this.drawEngines(g, pod, ENGINES[pod.id]);
         }
+        g.restore();
+        if (pod.number != null) this.drawPennant(g, pod);
+    };
+
+    // Two of them may be the same Podracer: a pennant in the color of the plate, with its number, and a stripe on the sand
+    P.drawPennant = function (g, pod) {
+        var high = Math.max(17, Math.min(30, this.base * 0.13)), wide = high * 1.5, mast = high * 0.9, wave = this.reduced ? 0 : Math.sin(this.t * 9 + pod.bob) * high * 0.1;
+        var x = pod.px - pod.w * 0.2, y = pod.py - pod.hh * 0.34 - mast;
+        g.save();
+        g.fillStyle = pod.colour;
+        g.globalAlpha = 0.85;
+        g.beginPath();
+        g.ellipse(pod.px - pod.w * 0.02, pod.floor, pod.w * 0.3, Math.max(2, pod.w * 0.014), 0, 0, TAU);
+        g.fill();
+        g.globalAlpha = 1;
+        g.strokeStyle = "#1d120b";
+        g.lineWidth = Math.max(2, high * 0.11);
+        g.beginPath();
+        g.moveTo(x, y - high * 0.1);
+        g.lineTo(x, pod.py - pod.hh * 0.1);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x - wide, y + wave);
+        g.lineTo(x - wide * 0.82, y + high / 2 + wave);
+        g.lineTo(x - wide, y + high + wave);
+        g.lineTo(x, y + high);
+        g.closePath();
+        g.fillStyle = pod.colour;
+        g.fill();
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.fillStyle = pod.ink || "#fff";
+        g.font = "italic 700 " + Math.round(high * 0.86) + "px Inter, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(pod.number, x - wide * 0.42, y + high * 0.54 + wave * 0.5);
         g.restore();
     };
 
@@ -576,7 +638,7 @@ var PodraceScene = (function () {
 
     // The finish: a chequered strip on the sand between two pylons with a red banner over the course
     P.drawGate = function (g, front) {
-        var v = this.view, x = this.gate.x * this.w, y0 = this.h * (v.y - v.lane) - this.h * 0.01, y1 = this.h * (v.y + v.lane) + this.h * 0.16, lean = this.h * 0.07;
+        var v = this.view, x = this.gate.x * this.w, y0 = this.h * (this.isField() ? v.top : v.y - v.lane) - this.h * 0.01, y1 = this.h * (v.y + v.lane) + this.h * 0.16, lean = this.h * 0.07;
         var pole = this.h * 0.42, wide = this.h * 0.022, n = 12;
         if (!front)
             for (var i = 0; i < n * 2; i++) {

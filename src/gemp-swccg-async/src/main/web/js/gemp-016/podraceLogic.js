@@ -193,7 +193,8 @@ var PodraceLogic = (function () {
 
     /** Milliseconds a group takes at normal pace. Everything has an end, also what nobody knows. */
     var TIME = { grid: 2300, bet: 2300, leg: 250, force: 0, race: 2100, raced: 500, repaired: 800, play: 1300, ability: 1100,
-        cancel: 1000, destiny: 1300, damaged: 1000, jam: 800, remove: 900, swap: 900, peek: 700, lap: 900, pitCard: 700, say: 0, finish: 2800 };
+        cancel: 1000, destiny: 1300, damaged: 1000, jam: 800, remove: 900, swap: 900, peek: 700, lap: 900, pitCard: 700, say: 0, finish: 2800,
+        draws: 3000, pit: 1550, late: 950 }; // of a race for up to eight (podraceEight.js)
     function time(kind, fast) {
         var ms = TIME.hasOwnProperty(kind) ? TIME[kind] : 300;
         return Math.round(ms * (fast ? 0.5 : 1));

@@ -69,7 +69,8 @@ public abstract class CrowdRecords<T extends CrowdTable> implements CrowdTable.K
     private final Supplier<File> _root;
     private final GameHistoryService _history;
     private final Function<String, Integer> _account;
-    private final Map<String, String> _ids = new ConcurrentHashMap<>();
+    /** By the table itself: the next Podrace has the same code. */
+    private final Map<CrowdTable, String> _ids = new ConcurrentHashMap<>();
     private final Set<String> _stopped = ConcurrentHashMap.newKeySet();
 
     /**
@@ -119,7 +120,7 @@ public abstract class CrowdRecords<T extends CrowdTable> implements CrowdTable.K
 
     /** @param header of a table that was just opened ({@link #header}) */
     public void begin(T table, GameSaveHeader header) {
-        _ids.put(table.code(), header.gameId);
+        _ids.put(table, header.gameId);
         _stopped.remove(table.code());
         _decisions.begin(header);
         try {
@@ -145,7 +146,7 @@ public abstract class CrowdRecords<T extends CrowdTable> implements CrowdTable.K
 
     @Override
     public void played(CrowdTable table, String who, String what) {
-        String id = _ids.get(table.code());
+        String id = _ids.get(table);
         if (id != null)
             _decisions.answered(id, who, what, table::hash);
     }
@@ -165,7 +166,7 @@ public abstract class CrowdRecords<T extends CrowdTable> implements CrowdTable.K
                 T table = make(header);
                 repeat(table, log.getEntries(), () -> {
                 });
-                _ids.put(table.code(), id);
+                _ids.put(table, id);
                 _decisions.continueFrom(header, log);
                 table.keepIn(this);
                 table.back(now);
@@ -188,7 +189,7 @@ public abstract class CrowdRecords<T extends CrowdTable> implements CrowdTable.K
 
     /** Everybody has left: the replay is made, and everybody who played has it in their history. */
     public void closed(T table, long now) {
-        String id = _ids.remove(table.code());
+        String id = _ids.remove(table);
         if (id == null)
             return;
         table.keepIn(null);

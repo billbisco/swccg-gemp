@@ -4,8 +4,10 @@ import com.gempukku.swccgo.podrace.eight.RaceCards.Card;
 import com.gempukku.swccgo.podrace.eight.RaceField.Option;
 import com.gempukku.swccgo.podrace.eight.RaceField.Racer;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * What a racer of the house does in the pits. It knows what a player knows: everything on the table, its own hand and
@@ -17,10 +19,15 @@ final class HouseRacer {
     private static final double WORTH_PLAYING = 1.6, FORCE = 0.6;
     /** So far the worth of an option may be off: the house is no calculator, and not all of it picks the same victim. */
     private static final double MOOD = 1.6;
+    /** The house's racers don't all go for the same one: only the first hit in a leg counts. */
+    private static final double TAKEN = 1.5;
 
     private final RaceField _field;
     private final int _target;
     private final Random _random;
+    /** Who has chosen for the house in this leg. */
+    private final Set<Integer> _picked = new HashSet<>();
+    private int _leg;
 
     HouseRacer(RaceField field, int target, Random random) {
         _field = field;
@@ -29,6 +36,9 @@ final class HouseRacer {
     }
 
     void choose(Racer me) {
+        if (_leg != _field.leg())
+            _picked.clear();
+        _leg = _field.leg();
         int best = -1;
         Integer bestTarget = null;
         double bestWorth = 0;
@@ -43,7 +53,7 @@ final class HouseRacer {
                 }
             } else
                 for (int seat : option.targets().keySet()) {
-                    double worth = worth(me, option, _field.racer(seat)) + _random.nextDouble() * MOOD - MOOD / 2;
+                    double worth = worth(me, option, _field.racer(seat)) + _random.nextDouble() * MOOD - MOOD / 2 - (isTaken(seat) ? TAKEN : 0);
                     if (worth > bestWorth) {
                         bestWorth = worth;
                         best = i;
@@ -52,6 +62,14 @@ final class HouseRacer {
                 }
         }
         _field.choose(me, best, bestTarget);
+        _picked.add(me.seat);
+    }
+
+    private boolean isTaken(int seat) {
+        for (Racer racer : _field.racers())
+            if (_picked.contains(racer.seat) && racer.target != null && racer.target == seat)
+                return true;
+        return false;
     }
 
     /** The end is near: a card kept is a card wasted. */

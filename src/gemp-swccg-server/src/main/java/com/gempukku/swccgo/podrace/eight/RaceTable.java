@@ -472,13 +472,13 @@ public final class RaceTable implements CrowdTable {
         return best;
     }
 
-    /** "Sebulba", or "Sebulba 6" when somebody else is called that already. */
+    /** "Ben Quadinaros", or "Ben 6" when somebody else is called that already. */
     private String houseName(Seat seat) {
-        String name = seat.racer.getName();
+        String name = seat.racer.getName(), numbered = name.split(" ")[0] + " " + (seat.number + 1);
         for (Seat other : _seats)
             if (other != null && other != seat && other.name.equals(name))
-                return name + " " + (seat.number + 1);
-        return _waiting.containsKey(name) ? name + " " + (seat.number + 1) : name;
+                return numbered;
+        return _waiting.containsKey(name) ? numbered : name;
     }
 
     private Seat seatOf(String name) {
@@ -792,6 +792,7 @@ public final class RaceTable implements CrowdTable {
             o.put("detail", option.detail());
             o.put("cost", option.cost());
             o.put("card", option.card() != null ? RaceField.shown(option.card(), null) : null);
+            o.put("with", option.with() != null ? RaceField.shown(option.with(), racer) : null);
             List<Map<String, Object>> targets = new ArrayList<>();
             option.targets().forEach((seat, hint) -> targets.add(Map.of("seat", seat, "hint", hint)));
             o.put("targets", targets);
