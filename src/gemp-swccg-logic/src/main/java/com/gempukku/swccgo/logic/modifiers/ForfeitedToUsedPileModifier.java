@@ -10,7 +10,7 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 public class ForfeitedToUsedPileModifier extends AbstractModifier {
 
     /**
-     * Creates a modifier that causes cards accepeted by the filter to go to Used Pile (instead of Lost Pile) when forfeited.
+     * Creates a modifier that causes cards accepted by the filter to go to Used Pile (instead of Lost Pile) when forfeited.
      * @param source the source of the modifier
      * @param affectFilter the filter
      */
@@ -19,7 +19,7 @@ public class ForfeitedToUsedPileModifier extends AbstractModifier {
     }
 
     /**
-     * Creates a modifier that causes cards accepeted by the filter to go to Used Pile (instead of Lost Pile) when forfeited.
+     * Creates a modifier that causes cards accepted by the filter to go to Used Pile (instead of Lost Pile) when forfeited.
      * @param source the source of the modifier
      * @param affectFilter the filter
      * @param condition the condition that must be fulfilled for the modifier to be in effect

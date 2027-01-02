@@ -491,7 +491,7 @@ var EventCalendarUI = Class.extend({
         if (event.kind == "league" && event.series && event.series.length > 1) {
             for (var s = 1; s < event.series.length; s++) {
                 var serie = event.series[s];
-                lines.push((serie.name || ("Serie " + (s + 1))) + " starts " + serie.start
+                lines.push((serie.name || ("Series " + (s + 1))) + " starts " + serie.start
                     + (serie.format ? " (" + serie.format + ")" : ""));
             }
         }
@@ -583,13 +583,13 @@ var EventCalendarUI = Class.extend({
             panel.append($("<div class='calendar-details-desc'></div>").html(event.description));
 
         if (event.series && event.series.length > 0) {
-            var table = $("<table class='calendar-details-series'><thead><tr><th></th><th>Serie</th><th>Format</th><th>Dates</th></tr></thead></table>");
+            var table = $("<table class='calendar-details-series'><thead><tr><th></th><th>Series</th><th>Format</th><th>Dates</th></tr></thead></table>");
             var body = $("<tbody></tbody>");
             for (var s = 0; s < event.series.length; s++) {
                 var serie = event.series[s];
                 var row = $("<tr></tr>");
                 row.append($("<td></td>").text(s + 1));
-                row.append($("<td></td>").text(serie.name && serie.name != "Serie " + (s + 1) ? serie.name : ""));
+                row.append($("<td></td>").text(serie.name && serie.name != "Series " + (s + 1) ? serie.name : ""));
                 row.append($("<td></td>").text(serie.format || ""));
                 row.append($("<td></td>").text(serie.start + " to " + serie.end));
                 body.append(row);
@@ -791,10 +791,10 @@ EventCalendarUI.fact = function (label, value, isHtml) {
     return fact.append(v);
 };
 
-// The serie's own name ("Serie 2" unless an admin named it); the format is in the tooltip and the details panel.
+// The serie's own name ("Series 2" unless an admin named it); the format is in the tooltip and the details panel.
 EventCalendarUI.serieLabel = function (series, index) {
     var serie = series[index];
-    return serie.name || ("Serie " + (index + 1));
+    return serie.name || ("Series " + (index + 1));
 };
 
 EventCalendarUI.weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

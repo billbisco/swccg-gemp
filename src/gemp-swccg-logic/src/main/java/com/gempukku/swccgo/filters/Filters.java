@@ -2113,7 +2113,7 @@ public class Filters {
     }
 
     /**
-     * Filter that accepts cards that have a printed alterate destiny > X.
+     * Filter that accepts cards that have a printed alternate destiny > X.
      * An alternate destiny is the second destiny listed on a card. R2-D2 has a printedDestiny of 2 and a printedAlternateDestiny of 5
      * If a card only has one destiny number (e.g. 99.99% of cards) then its printedAlternateDestiny is the same as its printedDestiny
      *
@@ -7425,7 +7425,7 @@ public class Filters {
                                 validDestination = true;
                                 toLocation = physicalCard;
                             } else {
-                                // Check that starship has sufficent capacity
+                                // Check that starship has sufficient capacity
                                 if (cardToMove.getBlueprint().getCardCategory() == CardCategory.CHARACTER || cardToMove.getBlueprint().isMovesLikeCharacter()) {
                                     Filter filter = Filters.or(Filters.hasAvailablePilotCapacity(cardToMove), Filters.hasAvailablePassengerCapacity(cardToMove));
                                     if (filter.accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -7690,7 +7690,7 @@ public class Filters {
                     return false;
                 }
 
-                // 4) Check that starship/vehicle has sufficent capacity
+                // 4) Check that starship/vehicle has sufficient capacity
                 if (cardToMove.getBlueprint().getCardCategory() == CardCategory.CHARACTER || cardToMove.getBlueprint().isMovesLikeCharacter()) {
                     Filter filter = Filters.or(Filters.hasAvailablePilotCapacity(cardToMove), Filters.hasAvailablePassengerCapacity(cardToMove));
                     if (Filters.and(filter).accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -8003,7 +8003,7 @@ public class Filters {
                     return false;
                 }
 
-                // 5) Check that starship/vehicle has sufficent capacity
+                // 5) Check that starship/vehicle has sufficient capacity
                 if (physicalCard.getBlueprint().getCardCategory() == CardCategory.STARSHIP
                         || physicalCard.getBlueprint().getCardCategory() == CardCategory.VEHICLE) {
 
@@ -8140,7 +8140,7 @@ public class Filters {
 
                 boolean validDestination = false;
 
-                // 3) If physically at a location, check if the destination is present with the card and has sufficent capacity
+                // 3) If physically at a location, check if the destination is present with the card and has sufficient capacity
                 // (or if destination is a related starship site to a starship present with that may be embarked to)
                 if (atLocation != null) {
 
@@ -8149,7 +8149,7 @@ public class Filters {
                         return false;
                     }
 
-                    // Check that starship/vehicle has sufficent capacity
+                    // Check that starship/vehicle has sufficient capacity
                     if (cardToMove.getBlueprint().getCardCategory() == CardCategory.CHARACTER || cardToMove.getBlueprint().isMovesLikeCharacter()) {
                         Filter filter = Filters.or(Filters.hasAvailablePilotCapacity(cardToMove), Filters.hasAvailablePassengerCapacity(cardToMove));
                         if (Filters.and(filter).accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -8179,7 +8179,7 @@ public class Filters {
                     if (physicalCard.getAttachedTo() != null && Filters.sameCardId(physicalCard.getAttachedTo()).accepts(gameState, modifiersQuerying, attachedTo)
                             && (physicalCard.isInCargoHoldAsStarfighterOrTIE() || physicalCard.isInCargoHoldAsVehicle() || physicalCard.isInCargoHoldAsCapitalStarship())) {
 
-                        // Check that starship/vehicle has sufficent capacity
+                        // Check that starship/vehicle has sufficient capacity
                         if (cardToMove.getBlueprint().getCardCategory() == CardCategory.CHARACTER || cardToMove.getBlueprint().isMovesLikeCharacter()) {
                             Filter filter = Filters.or(Filters.hasAvailablePilotCapacity(cardToMove), Filters.hasAvailablePassengerCapacity(cardToMove));
                             if (Filters.and(filter).accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -8279,7 +8279,7 @@ public class Filters {
                             return false;
                         }
 
-                        // Check that starship/vehicle has sufficent capacity
+                        // Check that starship/vehicle has sufficient capacity
                         if (cardToMove.getBlueprint().getCardCategory() == CardCategory.CHARACTER || cardToMove.getBlueprint().isMovesLikeCharacter()) {
                             Filter filter = Filters.or(Filters.hasAvailablePilotCapacity(cardToMove), Filters.hasAvailablePassengerCapacity(cardToMove));
                             if (Filters.and(filter).accepts(gameState, modifiersQuerying, physicalCard)) {

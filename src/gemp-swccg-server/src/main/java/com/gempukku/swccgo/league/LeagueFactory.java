@@ -149,19 +149,19 @@ public class LeagueFactory {
         if (definition.timePerPlayerMinutes < 1)
             throw new LeagueDefinitionException("timePerPlayerMinutes", "The time per player must be at least 1 minute.");
         if (definition.series == null || definition.series.isEmpty())
-            throw new LeagueDefinitionException("series", "At least one serie must be defined.");
+            throw new LeagueDefinitionException("series", "At least one series must be defined.");
         List<Serie> series = definition.kind == Kind.CONSTRUCTED ? definition.series : definition.series.subList(0, 1);
         for (int i = 0; i < series.size(); i++) {
             Serie serie = series.get(i);
             String where = "series[" + i + "]";
             if (serie == null || StringUtils.isBlank(serie.format()))
-                throw new LeagueDefinitionException(where + ".format", "Serie " + (i + 1) + " has no format.");
+                throw new LeagueDefinitionException(where + ".format", "Series " + (i + 1) + " has no format.");
             if (serie.format().contains(","))
-                throw new LeagueDefinitionException(where + ".format", "Serie " + (i + 1) + ": a format code cannot contain a comma.");
+                throw new LeagueDefinitionException(where + ".format", "Series " + (i + 1) + ": a format code cannot contain a comma.");
             if (serie.duration() < 1)
-                throw new LeagueDefinitionException(where + ".duration", "Serie " + (i + 1) + " must last at least one day.");
+                throw new LeagueDefinitionException(where + ".duration", "Series " + (i + 1) + " must last at least one day.");
             if (serie.maxMatches() < 1)
-                throw new LeagueDefinitionException(where + ".matches", "Serie " + (i + 1) + " must allow at least one match.");
+                throw new LeagueDefinitionException(where + ".matches", "Series " + (i + 1) + " must allow at least one match.");
             switch (definition.kind) {
                 case SEALED -> {
                     if (SealedLeagueType.getLeagueType(serie.format()) == null)
@@ -208,7 +208,7 @@ public class LeagueFactory {
                 try {
                     setup = com.gempukku.swccgo.game.setup.GameSetup.of(base, raw, com.gempukku.swccgo.game.setup.GameOption.Scope.LEAGUE);
                 } catch (IllegalArgumentException exp) {
-                    throw new LeagueDefinitionException("series[" + i + "].options", "Serie " + (i + 1) + ": " + exp.getMessage());
+                    throw new LeagueDefinitionException("series[" + i + "].options", "Series " + (i + 1) + ": " + exp.getMessage());
                 }
                 anyOptions |= !setup.isDefault();
                 setups.add(setup.isDefault() ? "null" : setup.toJson());
@@ -239,7 +239,7 @@ public class LeagueFactory {
             throw new LeagueDefinitionException("series", "The league definition produces no series.");
         for (LeagueSeriesData serie : built) {
             if (_formatLibrary.getFormat(serie.getFormat()) == null)
-                throw new LeagueDefinitionException("series", "Serie '" + serie.getName() + "' plays an unknown format '" + serie.getFormat() + "'.");
+                throw new LeagueDefinitionException("series", "Series '" + serie.getName() + "' plays an unknown format '" + serie.getFormat() + "'.");
         }
 
         int start = built.get(0).getStart();

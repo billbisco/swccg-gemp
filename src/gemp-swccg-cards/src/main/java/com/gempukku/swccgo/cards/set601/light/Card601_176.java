@@ -70,7 +70,7 @@ public class Card601_176 extends AbstractNormalEffect {
                 && GameConditions.hasLostPile(game, playerId)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-            action.setText("Retreive a card into hand");
+            action.setText("Retrieve a card into hand");
             action.setActionMsg("Retrieve a non-character card into hand");
             // Update usage limit(s)
             action.appendUsage(
