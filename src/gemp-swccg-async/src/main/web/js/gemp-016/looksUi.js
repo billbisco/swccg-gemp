@@ -1,0 +1,193 @@
+/**
+ * "Looks" at the Merchant (#2003, docs/credits.md): titles and card backs, for the eye only. On the left is how others see
+ * the player; pointing at an item or tapping its picture tries it on there. The server says what there is, what it costs and what the
+ * player has and wears (GET /looks); every answer is drawn anew, so the page never counts credits itself.
+ */
+class LooksUi {
+    static USUAL = {"back-light": "images/cardback-light.jpg", "back-dark": "images/cardback-dark.jpg"};
+    static SECTIONS = [
+        {kind: "back-light", name: "Light card backs", none: "Usual back", noneLine: "The one on the real cards."},
+        {kind: "back-dark", name: "Dark card backs", none: "Usual back", noneLine: "The one on the real cards."},
+        {kind: "title", name: "Titles", none: "No title", noneLine: "Just your name."}
+    ];
+
+    /** changed(credits) is called when something was bought. */
+    constructor(root, changed) {
+        this.root = root;
+        this.changed = changed;
+        this.shop = null;
+        this.trying = null; // the item that is tried on now
+        this.busy = false;
+        this.note = "";
+        root.addEventListener("click", (e) => this.clicked(e));
+        root.addEventListener("mouseover", (e) => { if (!LooksUi.touch()) this.tryOn(LooksUi.itemAt(e.target)); });
+        root.addEventListener("focusin", (e) => this.tryOn(LooksUi.itemAt(e.target)));
+    }
+
+    static touch() { return typeof window !== "undefined" && window.merchantTouch === true; }
+    static esc(text) { return String(text == null ? "" : text).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+    static itemAt(node) {
+        const tile = node.closest("[data-item], [data-none]");
+        return tile ? {id: tile.getAttribute("data-item") || null, kind: tile.getAttribute("data-kind")} : null;
+    }
+
+    open() {
+        if (!this.shop && !this.busy)
+            this.ask("GET", "", {});
+    }
+
+    ask(method, path, data, done) {
+        this.busy = true;
+        $.ajax({type: method, url: GEMP_SERVER + "/looks" + path, data: data, cache: false, dataType: "json", timeout: 20000})
+            .done((shop) => {
+                this.busy = false;
+                this.shop = shop;
+                this.note = LooksUi.said(shop.said);
+                this.draw();
+                if (done && !shop.said) done();
+            })
+            .fail((xhr) => {
+                this.busy = false;
+                this.note = xhr.status === 401 ? "Sign in to see what you have." : "That did not work. Try again in a moment.";
+                this.draw();
+            });
+    }
+
+    /** Why nothing was bought, in words. */
+    static said(why) {
+        return !why ? "" : why === "not enough" ? "You do not have enough credits for that." : why === "has it" ? "You have that already. Nothing was paid."
+            : why === "price changed" ? "The price has changed. This is the new one." : "That is not for sale.";
+    }
+
+    item(id) { return this.shop.items.find((i) => i.id === id) || null; }
+    worn(kind) { return this.shop.items.find((i) => i.kind === kind && i.worn) || null; }
+
+    /** What the preview shows of this kind: what is tried on, or else what is worn. */
+    shown(kind) {
+        return this.trying && this.trying.kind === kind ? this.item(this.trying.id) : this.worn(kind);
+    }
+
+    tryOn(what) {
+        if (!this.shop || JSON.stringify(what) === JSON.stringify(this.trying))
+            return;
+        this.trying = what;
+        const preview = this.root.querySelector(".lk-me");
+        if (preview) preview.innerHTML = this.preview();
+    }
+
+    clicked(event) {
+        const button = event.target.closest("button");
+        if (!button) {
+            if (LooksUi.touch()) this.tryOn(LooksUi.itemAt(event.target));
+            return;
+        }
+        if (this.busy || button.disabled)
+            return;
+        if (button.hasAttribute("data-again"))
+            this.ask("GET", "", {});
+        else if (button.hasAttribute("data-wear"))
+            this.ask("POST", "/wear", {kind: button.getAttribute("data-kind"), item: button.getAttribute("data-wear")});
+        else if (button.hasAttribute("data-buy"))
+            this.confirm(this.item(button.getAttribute("data-buy")));
+    }
+
+    /** Asks once. The answer can be pressed once: the window is gone with it. */
+    confirm(item) {
+        const box = document.createElement("dialog");
+        box.className = "lk-ask";
+        box.setAttribute("aria-label", "Buy " + item.name);
+        box.innerHTML = (item.picture ? "<img alt='' src='" + LooksUi.esc(item.picture) + "'>" : "") + "<div><h2>" + LooksUi.esc(item.name) + "</h2><p>Buy this " + (item.kind === "title" ? "title" : "card back") + " for " + creditsText(item.price)
+            + "? It is yours for good.</p><p>You have " + creditsText(this.shop.credits) + " and keep " + creditsText(this.shop.credits - item.price) + ".</p><p class='lk-answers'><button type='button' class='lk-gold'>Buy and wear</button><button type='button'>Not now</button></p></div>";
+        const answers = box.querySelectorAll("button"), close = () => { box.close(); };
+        box.addEventListener("close", () => box.remove());
+        answers[0].addEventListener("click", () => {
+            answers[0].disabled = true;
+            close();
+            this.ask("POST", "/buy", {item: item.id, price: item.price}, () => {
+                this.changed(this.shop.credits);
+                this.ask("POST", "/wear", {kind: item.kind, item: item.id});
+            });
+        });
+        answers[1].addEventListener("click", close);
+        document.body.appendChild(box);
+        box.showModal();
+    }
+
+    // ---- drawing
+
+    draw() {
+        if (!this.shop) {
+            this.root.innerHTML = "<p class='lk-note' role='status'>" + LooksUi.esc(this.note) + " <button type='button' data-again='1'>Try again</button></p>";
+            return;
+        }
+        const focus = document.activeElement && this.root.contains(document.activeElement) ? LooksUi.itemAt(document.activeElement) : null, list = this.root.querySelector(".lk-shop"), at = [this.root.scrollTop, list ? list.scrollTop : 0];
+        this.root.innerHTML = "<aside class='lk-me'>" + this.preview() + "</aside><div class='lk-shop'>"
+            + (this.note ? "<p class='lk-note' role='status'>" + LooksUi.esc(this.note) + "</p>" : "") + LooksUi.SECTIONS.map((s) => this.section(s)).join("") + "</div>";
+        this.root.scrollTop = at[0];
+        this.root.querySelector(".lk-shop").scrollTop = at[1];
+        const again = focus && Array.from(this.root.querySelectorAll(focus.id ? "[data-item='" + focus.id + "']" : "[data-none][data-kind='" + focus.kind + "']")).map((e) => e.querySelector("button:not(:disabled)"))[0];
+        if (again) again.focus({preventScroll: true});
+    }
+
+    preview() {
+        const title = this.shown("title"), name = LooksUi.esc(this.shop.player);
+        const fan = (kind) => {
+            const item = this.shown(kind), picture = LooksUi.esc(item ? item.picture : LooksUi.USUAL[kind]);
+            return "<div class='lk-fan' role='img' aria-label='" + LooksUi.esc((kind === "back-light" ? "Light cards: " : "Dark cards: ") + (item ? item.name : "the usual back")) + "'>" + [-2, -1, 0, 1, 2].map((i) => "<img alt='' src='" + picture + "' style='--i:" + i + "'>").join("") + "</div>";
+        };
+        return "<h2>How others see you</h2><div class='lk-strip'><b>" + name + "</b>" + (title ? "<span>" + LooksUi.esc(title.name) + "</span>" : "") + "</div><div class='lk-fans'>" + fan("back-light") + fan("back-dark") + "</div>"
+            + "<p class='lk-have'>You have <b>" + formatPrice(this.shop.credits) + "</b></p><p class='lk-small'>Looks change nothing in a game. Others see them from your next game on, and can switch them off under Display.</p>";
+    }
+
+    section(section) {
+        const items = this.shop.items.filter((i) => i.kind === section.kind), back = section.kind !== "title", worn = this.worn(section.kind);
+        const bought = items.filter((i) => i.price != null), earned = items.filter((i) => i.price == null);
+        const none = "<div class='lk-item' data-none='1' data-kind='" + section.kind + "'>" + (back ? "<img alt='' src='" + LooksUi.USUAL[section.kind] + "'>" : "") + "<div><h3>" + section.none + "</h3><p>" + section.noneLine + "</p></div>" + this.wearButton(section.kind, "", worn === null, section.none) + "</div>";
+        const grid = (list, first) => "<div class='" + (back ? "lk-backs" : "lk-titles") + "'>" + first + list.map((i) => this.tile(i)).join("") + "</div>";
+        return "<section><h2>" + section.name + "</h2>" + grid(bought, none) + "</section>" + (earned.length ? "<section><h2>Earned " + section.name.toLowerCase() + "</h2><p class='lk-small'>These are not sold. Each comes with an achievement.</p>" + grid(earned, "") + "</section>" : "");
+    }
+
+    tile(item) {
+        const esc = LooksUi.esc, missing = item.owned || item.price == null ? 0 : item.price - this.shop.credits;
+        const foot = item.owned ? this.wearButton(item.kind, item.id, item.worn, item.name)
+            : item.price == null ? "<p class='lk-how'><b>" + esc(item.achievement) + ":</b> " + esc(item.how) + "</p>"
+            : missing > 0 ? "<button type='button' disabled>" + formatPrice(item.price) + "</button><p class='lk-missing'>" + creditsText(missing) + " missing</p>"
+            : "<button type='button' class='lk-gold' data-buy='" + esc(item.id) + "' aria-label='" + esc("Buy " + item.name + " for " + creditsText(item.price)) + "'>" + formatPrice(item.price) + "</button>";
+        return "<div class='lk-item" + (item.owned ? " lk-own" : "") + (item.price == null ? " lk-earned" : "") + "' data-item='" + esc(item.id) + "' data-kind='" + item.kind + "'>" + (item.picture ? "<img alt='' loading='lazy' src='" + esc(item.picture) + "'>" : "")
+            + "<div><h3>" + esc(item.name) + (item.price == null ? (item.owned ? "<em>Earned</em>" : "<em>To be earned</em>") : "") + "</h3><p>" + esc(item.line) + "</p></div>" + foot + "</div>";
+    }
+
+    wearButton(kind, id, worn, name) {
+        return "<button type='button' data-kind='" + kind + "' data-wear='" + LooksUi.esc(id) + "' aria-pressed='" + worn + "' aria-label='" + LooksUi.esc((worn ? "Wearing " : "Wear ") + name) + "'" + (worn ? " disabled" : "") + ">" + (worn ? "Wearing" : "Wear") + "</button>";
+    }
+}
+
+/** The two tabs of the page: the Merchant's cards, and looks. "merchant.html#looks" opens the second one. */
+class MerchantTabs {
+    /** The place they take; none while a phone shows the filters. */
+    static height() {
+        return $("body").hasClass("filtersShown") ? 0 : 44;
+    }
+
+    constructor(cards) {
+        this.paid = false;
+        this.looks = new LooksUi(document.getElementById("looks"), () => { this.paid = true; });
+        this.buttons = Array.from(document.querySelectorAll("#merchantTabs button"));
+        this.cards = cards;
+        this.buttons.forEach((b) => b.addEventListener("click", () => this.show(b.getAttribute("data-tab"))));
+        this.show(location.hash === "#looks" ? "looks" : "cards");
+    }
+
+    show(tab) {
+        this.buttons.forEach((b) => b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === tab)));
+        document.getElementById("main").hidden = tab !== "cards";
+        document.getElementById("looks").hidden = tab !== "looks";
+        history.replaceState(null, "", location.pathname + location.search + (tab === "looks" ? "#looks" : ""));
+        if (tab === "looks")
+            this.looks.open();
+        else if (this.paid) { // the credits on the other tab are old
+            this.paid = false;
+            this.cards.cardFilter.getCollection();
+        }
+    }
+}

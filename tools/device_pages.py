@@ -31,6 +31,16 @@ LONG = "A_rather_long_player_name%d"
 
 # ---------------------------------------------------------------- the servers
 
+def looks():
+    """The Merchant's titles and card backs (looks.json) for a player with 400 credits who has two of them."""
+    items = []
+    for item in json.load(open(os.path.join(HERE, "..", "src", "gemp-swccg-server", "src", "main", "resources", "looks.json"), encoding="utf-8")):
+        if item.get("earned"):
+            item.update(achievement="Return Of The Jedi", how="You win the game after being behind by 20 or more Life Force.")
+        items.append(dict(item, owned=item["id"] in ("light-hoth", "title-nerf-herder"), worn=item["id"] == "light-hoth"))
+    return {"player": LONG % 1, "credits": 400, "items": items}
+
+
 class Server(phone.Full):
     """The full stand-in of the phone check, with tables and decks, and more: {path: answer or function of (method, query, form)}."""
     def __init__(self, more=None, signed_in=True):
@@ -289,6 +299,15 @@ def full_table(phase, turn, people=8):
     return table_server({"/guest/visit": VISIT, "/fullTable/*": answer})
 
 
+def free_table(name):
+    """The free table as FreeTable.view told it once (tools/free-table-views.json); nothing happens after that."""
+    def answer(method, path, query, form):
+        if method == "POST":
+            return {}
+        return None if "since" in query else json.load(open(os.path.join(HERE, "free-table-views.json"), encoding="utf-8"))[name]
+    return table_server({"/guest/visit": VISIT, "/freeTable/*": answer})
+
+
 def race_eight(state):
     """Podracing for up to eight as the server told it in a race (tools/minigame-views/podrace-eight.json)."""
     with open(os.path.join(HERE, "minigame-views", "podrace-eight.json"), encoding="utf-8") as f:
@@ -319,7 +338,8 @@ STATES = {
                    Flow("test server", "index.html", lambda: Server({"/testAccounts": ("text/html", "")}, signed_in=False), [("sign in on Test", None, {"main": "#signInButton"})])],
     "decks.html": [Flow("find", "decks.html", Finder, [("decks", None)]), Flow("deck", "decks.html?deck=t1", Finder, [("a deck", None)])],
     "merchant.html": [Flow("merchant", "merchant.html", Server, [("cards", None), ("the filters", "$('.filtersToggle:visible').click()"), ("buy?", "$('.filtersToggle[aria-expanded=true]').click(); $('.sellPrice').eq(1).click()"),
-                                                                 ("a card", CLOSE + "; $('.card .actionArea').eq(2).trigger($.Event('click', {which: 2}))")])],
+                                                                 ("a card", CLOSE + "; $('.card .actionArea').eq(2).trigger($.Event('click', {which: 2}))")]),
+                      Flow("looks", "merchant.html#looks", lambda: Server({"/looks": looks()}), [("card backs", None), ("titles", "document.querySelector('[data-item=title-high-roller]').scrollIntoView()"), ("buy it?", "document.querySelector('[data-buy=title-moff]').click()")])],
     "draft.html": [Flow("draft", "draft.html?tournamentId=x", Drafter, [("choose", None), ("a card", click("#picksDiv .card .actionArea", 2))])],
     "soloDraft.html": [Flow("solo draft", "soloDraft.html?leagueType=x", Drafter, [("choose", None), ("a card", "$('#picksDiv .card .actionArea').eq(2).trigger($.Event('click', {which: 2}))")])],
     "campaign.html": [Flow("campaign", "campaign.html", lambda: Server({"/sabacc/campaign": CAMPAIGN}), [("chapter", None), ("the story", "$('.cp-story-again').click()", after(900))])],
@@ -332,6 +352,11 @@ STATES = {
     "sabacc-full.html": [Flow("full " + name, "sabacc-full.html?code=ABC234", full_table(phase, turn, people), [(name, None, {"wait": 1800})] + more) for name, phase, turn, people, more in (
         ("bet", "bet", 0, 8, [("invite", "document.querySelector('.sf-tool-invite').click()"), ("the chat", "document.querySelector('.sf-sheet .sf-btn:last-child').click(); document.querySelector('.sf-tool-chat').click()"), ("the rules", "document.querySelector('.sf-tool-rules').click()")]), ("draw", "draw", 0, 8, []), ("five of us", "draw", 3, 5, []))]
         + [Flow("full door", "sabacc-full.html?code=ABC234", table_server({"/guest/visit": VISIT, "/fullTable/*": {**ROW, "viewer": "me"}}), [("the door", None, after(900))])],
+    "freetable.html": [Flow("free " + name, "freetable.html?code=ABC234", free_table(view), [(state, None, {"wait": 2500, "main": main})] + more) for name, view, state, main, more in (
+        ("two", "two", "two at a table", "[data-do=endTurn]", [("invite", "document.querySelector('[data-tool=invite]').click()"), ("help", "freeTable.sheet(null); freeTable.panel('help')"), ("the table's menu", "freeTable.panel('menu')"), ("the log", "freeTable.panel('log')"), ("a deck", "freeTable.panel(null); freeTable.chooseDeck()", after(900))]),
+        ("looking", "looking", "looks through a pile", "[data-look=shuffle]", []), ("eight", "eight", "eight at a table", "[data-do=endTurn]", []))]
+        + [Flow("free door", "freetable.html", table_server({"/guest/visit": VISIT, "/freeTable": {"mine": [{"code": "ABC234", "people": ["me", LONG % 2]}], "tables": [{"code": "ABC235", "host": LONG % 3, "people": [LONG % 3]}]}}), [("open a table", None, {"wait": 900, "main": ".fr-big"})]),
+           Flow("free guest", "freetable.html?code=ABC234", table_server({"/guest/visit": VISIT, "/freeTable/*": {"code": "ABC234", "host": LONG % 3, "people": [LONG % 3, LONG % 4], "room": True, "watch": True, "viewer": "me"}}), [("sit down", None, {"wait": 900, "main": ".fr-big"})])],
     "podrace-eight.html": [Flow("eight " + name, "podrace-eight.html?code=ABC234", race_eight(name), [(name, None, {"wait": 2500})] + more) for name, more in (
         ("grid", [("invite", "document.querySelector('.pe-tool-invite').click()")]), ("pits", [("whom", "(() => { const p = podracePage; p.decide(p.view.decision.options.filter(o => o.targets && o.targets.length > 1)[0]); })()"), ("the chat", "podracePage.aim(null); document.querySelector('.pr-tool-chat').click()"), ("how to race", "podracePage.panel('', false); document.querySelector('.pr-show-help').click()")]),
         ("watching", []), ("podium", []))]
@@ -429,7 +454,7 @@ def open_page(browser, engine, device, sideways, flow, width=None):
         links = "".join(re.findall(r"<link[^>]*stylesheet[^>]*>", shell)) + "".join(re.findall(r"<script[^>]*src=\"js/(?:jquery|gemp-016/(?:common|commonUi|playPaths|inheritance|communication))[^>]*></script>", shell))
         html = '<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Part</title>' + links + "</head><body>" + open(os.path.join(WEB, url[5:]), encoding="utf-8").read() + "</body></html>"
     else:
-        html = open(os.path.join(WEB, url.split("?")[0]), encoding="utf-8").read()
+        html = open(os.path.join(WEB, re.split("[?#]", url)[0]), encoding="utf-8").read()
     cover = "viewport-fit=cover" in html
     wide, high, insets, tall = shape(device, sideways, cover)
     screen = device["screen"][::-1] if sideways else device["screen"]

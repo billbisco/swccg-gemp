@@ -16,6 +16,7 @@ NOT_IN_THE_BUILD = {
     "com.gempukku.swccgo.ai.LargeDeckBenchmark": "a measurement, run by hand with -Dgemp.bench=true",
     "com.gempukku.swccgo.ai.BoardScalingBenchmark": "a measurement, run by hand with -Dgemp.bench=true",
     "com.gempukku.swccgo.hall.MinigameViewsDump": "writes tools/minigame-views for the phone check, run by hand with -Dminigame.views=FOLDER",
+    "com.gempukku.swccgo.async.handler.FreeTablePreview": "a local server for the free table, run by hand (docs/free-table.md)",
     "com.gempukku.swccgo.odds.OddsPreview": "a local preview of the page, run by hand with ODDS_PREVIEW_PORT set",
 }
 COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)

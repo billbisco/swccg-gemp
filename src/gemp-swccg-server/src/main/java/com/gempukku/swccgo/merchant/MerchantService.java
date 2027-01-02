@@ -24,6 +24,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 public class MerchantService {
     public static final int TRADE_FOIL_COST = com.gempukku.swccgo.credits.CreditTable.get().foil;
+    /** A foil without giving four copies for it. */
+    public static final int FOIL_COST = com.gempukku.swccgo.credits.CreditTable.get().foilStraight;
     private Merchant _merchant;
     private long _priceGuaranteeExpire = 1000 * 60 * 5;
     private Map<String, PriceGuarantee> _priceGuarantees = Collections.synchronizedMap(new LRUMap(100));
@@ -335,6 +337,24 @@ public class MerchantService {
         finally {
             lock.unlock();
         }
+    }
+
+    /** Whether the Merchant sells a foil of this card: a card on its list, as it is without any extras. */
+    public boolean sellsFoil(String blueprintId) {
+        return blueprintId.contains("_") && !BlueprintModifiers.isModified(blueprintId) && _merchantableStrings.contains(blueprintId);
+    }
+
+    /**
+     * Sells a foil for credits alone (#2003).
+     * @param price what the page showed
+     */
+    public void buyFoil(Player player, String blueprintId, int price) throws MerchantException {
+        if (!sellsFoil(blueprintId))
+            throw new MerchantException("The Merchant has no foil of this card");
+        if (price != FOIL_COST)
+            throw new MerchantException("The price has changed. Open the page again to see the new one");
+        if (!_collectionsManager.buyCardToPlayerCollection(player, _permanentCollection, blueprintId + "*", FOIL_COST))
+            throw new MerchantException("You do not have enough credits for that");
     }
 
     /**

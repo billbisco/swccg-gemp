@@ -47,10 +47,17 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
         return _channelNumber;
     }
 
+    private Map<String, SeatLook> _looks;
+
+    @Override
+    public void setLooks(Map<String, SeatLook> looks) {
+        _looks = looks;
+    }
+
     @Override
     public void setPlayerOrder(List<String> participants) {
         List<String> participantIds = new LinkedList<String>(participants);
-        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(participantIds));
+        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(participantIds).looks(_looks));
     }
 
     @Override
@@ -60,7 +67,7 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
 
     @Override
     public void setSeats(SeatPlan seatPlan, Map<String, String> tableRules) {
-        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan).tableRules(tableRules));
+        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan).tableRules(tableRules).looks(_looks));
     }
 
     @Override

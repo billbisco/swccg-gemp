@@ -9,7 +9,7 @@
 .t3-key { position: absolute; pointer-events: none; outline: 0 !important; } .t3-key:focus-visible { outline: 3px solid #ffe14d !important; outline-offset: 2px; }
 
 .t3-seats { gap: 5px; } .t3-seat.nt-seat { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px 16px; min-height: 0; height: auto; padding: 4px 12px; border-radius: 6px; background: rgba(13, 16, 19, .78); }
-.t3-seat .nt-who { display: flex; align-items: center; gap: 8px; min-width: 0; } .t3-seat .nt-numbers { display: flex; gap: 14px; margin: 0; } .t3-seat .nt-out { min-height: 0; }
+.t3-seat .nt-who { flex: 0 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; } .t3-seat .nt-numbers { display: flex; gap: 14px; margin: 0; } .t3-seat .nt-out { min-height: 0; }
 .t3-seats.nt-mine { position: absolute; left: 5px; bottom: calc(var(--nt-ask-top, 222px) + 6px); z-index: 3; }
 
 .t3-cameras { position: absolute; left: 5px; top: var(--t3-top, 60px); display: flex; flex-direction: column; gap: 4px; z-index: 3; }

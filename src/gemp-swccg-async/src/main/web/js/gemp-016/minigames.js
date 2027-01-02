@@ -122,6 +122,18 @@ var Minigames = {
             }
         });
         $.ajax({
+            url: GEMP_SERVER + "/freeTable", dataType: "json", timeout: 20000,
+            success: function (body) {
+                var box = $(".mg-free").nextAll(".mg-free-tables").remove().end();
+                $.each((body && body.tables || []).slice(0, 4), function (i, table) {
+                    box.after($("<a class='mg-seat mg-free-tables'></a>").attr("href", "freetable.html?code=" + encodeURIComponent(table.code))
+                        .append($("<span></span>").append($("<b></b>").text(table.host)).append(document.createTextNode(" has a seat free at a free table" + (table.people.length > 1 ? " (" + table.people.length + " are there)" : ""))))
+                        .append("<em>Sit down</em>"));
+                });
+            },
+            error: function (xhr) { if (xhr.status === 404) $(".mg-free").remove(); }
+        });
+        $.ajax({
             url: GEMP_SERVER + "/raceTable", dataType: "json", timeout: 20000,
             success: function (body) {
                 var box = $(".mg-races").empty();

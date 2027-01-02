@@ -219,6 +219,12 @@ public class ServerBuilder {
                 extract(objectMap, CollectionsManager.class), extract(objectMap, PlayerDAO.class));
         objectMap.put(com.gempukku.swccgo.credits.CreditRewards.class, credits);
         extract(objectMap, SwccgoServer.class).setCreditRewards(credits);
+        com.gempukku.swccgo.looks.Looks looks = new com.gempukku.swccgo.looks.Looks(
+                com.gempukku.swccgo.looks.LookCatalog.get(),
+                extract(objectMap, com.gempukku.swccgo.looks.LookDAO.class),
+                extract(objectMap, CollectionsManager.class), extract(objectMap, AchievementAwardDAO.class), extract(objectMap, PlayerDAO.class));
+        objectMap.put(com.gempukku.swccgo.looks.Looks.class, looks);
+        extract(objectMap, SwccgoServer.class).setLooks(looks);
         // Beside the replays: that folder outlives a deploy
         GameCaptures captures = new GameCaptures(java.nio.file.Path.of(com.gempukku.swccgo.common.ApplicationConfiguration.getProperty("application.root"), "replays", "captures"));
         objectMap.put(GameCaptures.class, captures);

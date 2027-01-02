@@ -16,6 +16,7 @@ var GempSwccgMerchantUI = Class.extend({
 
     currencyCount:null,
     foilCost:null, // what a foil costs beside 4 copies of the card, from the server
+    foilStraight:null, // and without any copies (#2003)
     ownedCompareSelect:'GREATER_THAN_OR_EQUAL_TO',
     ownedMin:0,
     hideMerchant:false,
@@ -129,7 +130,7 @@ var GempSwccgMerchantUI = Class.extend({
         this.touchToggle = $("<button type='button' class='filtersToggle' aria-expanded='false'>Filters</button>").click(function () {
             that.filtersOpen = !that.filtersOpen;
             $(this).attr("aria-expanded", String(that.filtersOpen));
-            that.layoutTouch($(window).width(), $(window).height());
+            that.layoutTouch($(window).width(), $(window).height() - MerchantTabs.height());
         });
         this.touchBar = $("<div class='merchantBar'></div>").append(this.touchToggle, this.pocketDiv, this.hideMerchantDiv, this.countDiv);
         this.filterDiv.append(this.touchBar);
@@ -143,6 +144,8 @@ var GempSwccgMerchantUI = Class.extend({
         var beside = width >= 700 && height >= 600;   // a tablet has the filters beside the cards
         var filtersWidth = beside ? 340 : width, open = beside || this.filtersOpen;
         this.touchToggle.toggle(!beside);
+        $("body").toggleClass("filtersShown", open && !beside);   // the tabs give their place to the filters
+        height = $(window).height() - MerchantTabs.height();
         this.filterDiv.css({position:"absolute", left:0, top:0, width:width});
         this.touchBar.css({position:"absolute", left:0, top:44, width:width});
         var top = 44 + this.touchBar.outerHeight();
@@ -247,6 +250,7 @@ var GempSwccgMerchantUI = Class.extend({
         $(".card", this.cardsDiv).remove();
         this.currencyCount = rootElem.getAttribute("currency");
         this.foilCost = rootElem.getAttribute("foilCost");
+        this.foilStraight = rootElem.getAttribute("foilStraight");
         this.pocketDiv.html(formatPrice(this.currencyCount));
     },
 
@@ -340,24 +344,32 @@ var GempSwccgMerchantUI = Class.extend({
                     }
                     cardDiv.append(sellBut);
                 }
-                if (tradeFoil == "true") {
-                    var tradeFoilBut = $("<div class='tradeFoil'><span>Trade 4 for foil</span></div>").button();
-                    tradeFoilBut.click(
-                            function () {
-                                that.displayMerchantAction(card, "Do you want to trade 4 of this card and " + formatPrice(that.foilCost) + " for a foil version of the card?",
-                                        function () {
-                                            that.comm.tradeInFoil(blueprintId, function () {
-                                                that.cardFilter.getCollection();
-                                            });
-                                        });
-                            });
-                    cardDiv.append(tradeFoilBut);
+                if (tradeFoil == "true" || elem.getAttribute("foil") == "true") {
+                    var foilBut = $("<div class='tradeFoil'><span>Foil</span></div>").button();
+                    foilBut.click(function () {
+                        that.askFoil(card, blueprintId, tradeFoil == "true", elem.getAttribute("foil") == "true", count);
+                    });
+                    cardDiv.append(foilBut);
                 }
             }
         }
     },
 
-    displayMerchantAction:function (card, text, yesFunc) {
+    /** The two ways to a foil: four copies and a fee, or credits alone. What is not possible now says what is missing. */
+    askFoil:function (card, blueprintId, trades, sells, count) {
+        var that = this, credits = parseInt(this.currencyCount, 10), again = function () { that.cardFilter.getCollection(); };
+        var answers = [], missing = function (price) { return creditsText(price - credits) + " missing"; };
+        if (trades || sells)
+            answers.push({label: "Trade 4 copies and " + formatPrice(this.foilCost), why: trades ? "" : count < 4 ? "You have " + count + (count == 1 ? " copy" : " copies") : missing(this.foilCost),
+                run: function () { that.comm.tradeInFoil(blueprintId, again); }});
+        if (sells)
+            answers.push({label: "Buy for " + formatPrice(this.foilStraight), why: credits < this.foilStraight ? missing(this.foilStraight) : "",
+                run: function () { that.comm.buyFoil(blueprintId, that.foilStraight, again); }});
+        this.displayMerchantAction(card, "A foil of this card. It plays the same and shines.", null, answers);
+    },
+
+    /** answers: in place of Yes, [{label, why, run}]; one with a why can't be pressed and says it. */
+    displayMerchantAction:function (card, text, yesFunc, answers) {
         var that = this;
         this.questionDialog.html("");
         this.questionDialog.html("<div style='scroll: auto'></div>");
@@ -366,12 +378,18 @@ var GempSwccgMerchantUI = Class.extend({
         this.questionDialog.append(floatCardDiv);
         var questionDiv = $("<div id='cardEffects'>" + text + "</div>");
         questionDiv.append("<br/>");
-        questionDiv.append($("<button>Yes</button>").button().click(
+        $.each(answers || [{label: "Yes", run: yesFunc}], function (i, answer) {
+            questionDiv.append($("<button>" + answer.label + "</button>").button({disabled: !!answer.why}).click(
                 function () {
                     that.questionDialog.dialog("close");
-                    yesFunc();
+                    answer.run();
                 }));
-        questionDiv.append($("<button>No</button>").button().click(
+            if (answer.why)
+                questionDiv.append($("<div class='foilMissing'></div>").text(answer.why));
+            if (answers)
+                questionDiv.append("<br/>");
+        });
+        questionDiv.append($("<button></button>").text(answers ? "Not now" : "No").button().click(
                 function () {
                     that.questionDialog.dialog("close");
                 }));

@@ -17,7 +17,7 @@ import java.util.Set;
  * The table is created on first use. Rollback is {@code DROP TABLE achievement_award}.
  */
 public class DbAchievementAwardDAO implements AchievementAwardDAO {
-    private static final String CREATE = "CREATE TABLE IF NOT EXISTS achievement_award ("
+    public static final String CREATE = "CREATE TABLE IF NOT EXISTS achievement_award ("
             + "id INT(11) NOT NULL AUTO_INCREMENT,"
             + "player_id INT(11) NOT NULL,"
             + "achievement_id VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
@@ -281,6 +281,18 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Unable to hand over a visitor's achievements", e);
+        }
+    }
+
+    /** Two accounts become one, which has what either earned. Part of the caller's transaction. */
+    public static void merge(Connection connection, int fromId, int toId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("UPDATE IGNORE achievement_award SET player_id=? WHERE player_id=?")) {
+            statement.setInt(1, toId);
+            statement.setInt(2, fromId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            if (!"42S02".equals(e.getSQLState())) // nobody has earned anything yet, so there is no table
+                throw e;
         }
     }
 }

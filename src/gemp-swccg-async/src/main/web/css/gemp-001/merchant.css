@@ -128,3 +128,54 @@ body.merchantTouch { margin: 0; font: 14px Arial, sans-serif; }
 .merchantTouch .merchantAsk button.ui-button { font-size: 16px; }
 /* the handle of a slider is seen on its bar */
 body .ui-slider .ui-slider-handle { border-color: #dddddd; }
+
+/* ---- the tabs, and "Looks" (#2003, looksUi.js) ---- */
+body { background: #000; }
+#merchantTabs { position: absolute; left: 0; top: 0; right: 0; display: flex; gap: 2px; height: 42px; padding: 0 5px; border-bottom: 2px solid #3a4048; background: #0d1013; }
+#merchantTabs button { padding: 0 18px; border: 0; border-bottom: 3px solid transparent; background: none; color: #b9c1ca; font: bold 15px Arial, sans-serif; cursor: pointer; }
+#merchantTabs button:hover { color: #fff; }
+#merchantTabs button[aria-selected=true] { color: #fff; border-bottom-color: #ffc767; }
+#main[hidden], #looks[hidden], .filtersShown #merchantTabs { display: none; } .filtersShown #main { top: 0 !important; }
+#looks { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr); color: #eef1f4; font: 14px/19px Arial, sans-serif; }
+#looks h2 { margin: 0 0 10px; font-size: 17px; line-height: 22px; }
+#looks h3 { margin: 0; font-size: 15px; line-height: 19px; }
+#looks p { margin: 0; }
+#looks button, .lk-ask button { min-height: 36px; padding: 0 14px; border: 1px solid #68737f; border-radius: 4px; background: #1b2127; color: #eef1f4; font: bold 14px Arial, sans-serif; cursor: pointer; }
+#looks button:hover:not(:disabled), .lk-ask button:hover { border-color: #fff; }
+#looks button:focus-visible, .lk-ask button:focus-visible, #merchantTabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#looks button:disabled { opacity: 1; border-color: transparent; background: none; color: #99a3ad; cursor: default; }
+#looks button[aria-pressed=true] { background: #20382a; color: #8fe39a; }
+#looks button.lk-gold, .lk-ask button.lk-gold { border-color: #ffc767; background: #3a2c10; color: #ffe0a6; }
+.lk-me { padding: 18px; border-right: 1px solid #3a4048; background: #12161b; overflow-y: auto; }
+.lk-strip { display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-left: 5px solid #ffc767; background: #1b2127; white-space: nowrap; }
+.lk-strip b { overflow: hidden; text-overflow: ellipsis; color: #ffc767; font-size: 18px; line-height: 24px; }
+.lk-strip span { flex: none; color: #cdd4db; }
+.lk-fans { display: grid; gap: 6px; margin: 14px 0 12px; }
+.lk-fan { position: relative; height: 172px; overflow: hidden; }
+.lk-fan img { position: absolute; left: 50%; top: 18px; width: 100px; height: 140px; margin-left: -50px; border-radius: 5px; box-shadow: -2px 1px 6px rgba(0, 0, 0, .7); transform-origin: 50% 260%; transform: rotate(calc(var(--i) * 6.5deg)); }
+.lk-have { font-size: 16px; } #looks .lk-small { margin-top: 6px; color: #b9c1ca; font-size: 13px; line-height: 17px; }
+.lk-shop { padding: 18px 20px 30px; overflow-y: auto; }
+.lk-shop section { margin-bottom: 26px; } #looks .lk-shop section > .lk-small { margin: -6px 0 10px; }
+.lk-note { padding: 10px 12px; margin-bottom: 14px !important; border-left: 4px solid #ffc767; background: #1b2127; }
+#looks > .lk-note { margin: 18px; grid-column: 1 / 3; }
+.lk-backs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+.lk-backs .lk-item { display: flex; flex-direction: column; gap: 8px; }
+.lk-backs img { align-self: flex-start; width: 100%; max-width: 168px; height: auto; aspect-ratio: 350 / 490; border-radius: 9px; }
+.lk-backs .lk-item > div { flex: 1; } .lk-backs .lk-item > button { align-self: flex-start; } .lk-item p { color: #b9c1ca; font-size: 13px; line-height: 17px; }
+.lk-titles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+.lk-titles .lk-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 12px; background: #161b21; }
+.lk-titles .lk-item > div { flex: 1 1 140px; } .lk-titles .lk-own { box-shadow: inset 3px 0 0 #5fd068; }
+.lk-item h3 em { margin-left: 8px; padding: 0 5px; border: 1px solid #ffc767; color: #ffc767; font: 11px/15px Arial, sans-serif; vertical-align: 1px; }
+.lk-item .lk-how { flex: 1 1 100%; color: #cdd4db; } #looks .lk-item .lk-missing { margin-top: -8px; color: #ffb59c; } #looks .lk-item > button:disabled:not([aria-pressed]) { padding: 0; } .lk-titles .lk-missing { flex: 1 1 100%; text-align: right; margin-top: -8px !important; }
+.lk-ask { display: flex; gap: 18px; max-width: 440px; padding: 20px; border: 1px solid #68737f; border-radius: 6px; background: #161b21; color: #eef1f4; font: 15px/21px Arial, sans-serif; } .lk-ask:not([open]) { display: none; }
+.lk-ask::backdrop { background: rgba(0, 0, 0, .7); } .lk-ask img { width: 110px; height: 154px; border-radius: 6px; } .lk-ask h2 { margin: 0 0 8px; font-size: 19px; } .lk-ask p { margin: 0 0 10px; } .lk-ask .lk-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+@media (max-width: 760px) {
+    #looks { display: block; overflow-y: auto; }
+    .lk-me { position: sticky; top: 0; z-index: 2; padding: 8px 10px; border: 0; border-bottom: 1px solid #3a4048; overflow: hidden; }
+    .lk-me h2, .lk-me .lk-small { display: none; }
+    .lk-fans { grid-template-columns: 1fr 1fr; margin: 4px 0; } .lk-fan { height: 88px; } .lk-fan img { top: 9px; width: 52px; height: 73px; margin-left: -26px; border-radius: 3px; } .lk-strip { padding: 4px 10px; } .lk-have { font-size: 14px; }
+    .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-titles { grid-template-columns: 1fr; }
+    #looks button, .lk-ask button { min-height: 44px; }
+}
+@media (max-width: 950px) and (max-height: 480px) { .lk-me { position: static; } }
+.foilMissing { display: inline-block; margin-left: 8px; color: #ffb59c; }

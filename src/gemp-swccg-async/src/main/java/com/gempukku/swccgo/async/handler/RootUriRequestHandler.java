@@ -33,6 +33,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final AnnouncementRequestHandler _announcementRequestHandler;
     private final NoticeRequestHandler _noticeRequestHandler;
     private final CreditsRequestHandler _creditsRequestHandler;
+    private final LooksRequestHandler _looksRequestHandler;
     private final DeployRequestHandler _deployRequestHandler;
     private final DeliveryRequestHandler _deliveryRequestHandler;
     private final GameRequestHandler _gameRequestHandler;
@@ -46,6 +47,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final WompHuntRequestHandler _wompHuntRequestHandler;
     private final FriendRequestHandler _friendRequestHandler;
     private final FullTableRequestHandler _fullTableRequestHandler;
+    private final FreeTableRequestHandler _freeTableRequestHandler;
     private final RaceTableRequestHandler _raceTableRequestHandler;
     private final PodraceRequestHandler _podraceRequestHandler;
     private final LightsaberRequestHandler _lightsaberRequestHandler;
@@ -103,6 +105,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _collectionRequestHandler = new CollectionRequestHandler(context);
         _noticeRequestHandler = new NoticeRequestHandler(context);
         _creditsRequestHandler = new CreditsRequestHandler(context);
+        _looksRequestHandler = new LooksRequestHandler(context);
         _deployRequestHandler = new DeployRequestHandler(context);
         _announcementRequestHandler = new AnnouncementRequestHandler(context);
         _deliveryRequestHandler = new DeliveryRequestHandler(context);
@@ -117,6 +120,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _wompHuntRequestHandler = new WompHuntRequestHandler(context);
         _friendRequestHandler = new FriendRequestHandler(context);
         _fullTableRequestHandler = new FullTableRequestHandler(context);
+        _freeTableRequestHandler = new FreeTableRequestHandler(context, longPollingSystem);
         _raceTableRequestHandler = new RaceTableRequestHandler(context);
         _podraceRequestHandler = new PodraceRequestHandler(context);
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
@@ -160,6 +164,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
      */
     static boolean sabaccEnabled() {
         String value = ApplicationConfiguration.getProperty("sabacc.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** The free table (#2017) is open; {@code freetable.enabled=false} in gemp-swccg.properties closes it. */
+    static boolean freeTableEnabled() {
+        String value = ApplicationConfiguration.getProperty("freetable.enabled");
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
@@ -351,6 +361,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                     throw new HttpProcessingException(404);
                 _fullTableRequestHandler.handleRequest(new io.netty.handler.codec.http.QueryStringDecoder(uri).path().substring(_serverContextPath.length() + "fullTable".length()), request,
                         context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "freeTable")) {
+                if (!freeTableEnabled())
+                    throw new HttpProcessingException(404);
+                _freeTableRequestHandler.handleRequest(new io.netty.handler.codec.http.QueryStringDecoder(uri).path().substring(_serverContextPath.length() + "freeTable".length()), request,
+                        context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "raceTable")) {
                 if (!podraceEnabled())
                     throw new HttpProcessingException(404);
@@ -449,6 +464,8 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         responseWriter, remoteIp);
             } else if (uri.equals(_serverContextPath + "credits")) {
                 _creditsRequestHandler.handleRequest("", request, context, responseWriter, remoteIp);
+            } else if (uri.equals(_serverContextPath + "looks") || uri.startsWith(_serverContextPath + "looks/")) {
+                _looksRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 5), request, context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "delivery")) {
                 _deliveryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request, context,
                         responseWriter, remoteIp);

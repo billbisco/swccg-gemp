@@ -293,6 +293,11 @@ class TableView {
         return this.many() ? "<i class='nt-num nt-s" + this.color(player) + "'>" + player.number + "</i>" : "";
     }
 
+    /** The title a player chose (#2003), beside the name in their strip. */
+    titleTag(player) {
+        return player.title ? "<small class='nt-title'>" + TableView.esc(player.title) + "</small>" : "";
+    }
+
     /** A Podrace of a big game in one line: everybody's total, and what the server says about the next destiny and the end. */
     race(race) {
         if (!race)
@@ -353,7 +358,7 @@ class TableView {
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         // On a phone only the time has room beside the name, or three dots in a game without clocks
         const choosing = player.choosing ? "<em class='nt-choosing-now'" + (this.phone() ? " aria-label='Choosing'" : "") + ">" + (this.phone() ? player.choosing.clock || "..." : ("Choosing " + player.choosing.clock).trim()) + "</em>" : "";
-        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (this.phone() && choosing ? choosing : small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em class='nt-turnword'>Turn</em>" : "")
+        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + this.titleTag(player) + (this.phone() && choosing ? choosing : small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em class='nt-turnword'>Turn</em>" : "")
             + (small && player.side.length ? "<i class='nt-sidecount' title='On their side of the table'>" + player.side.length + (player.side.length === 1 ? " card" : " cards") + "</i>" : "");
         let words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
         // Somebody who only watches looks from the place they tap
@@ -1657,7 +1662,7 @@ class TableView {
             }
             case "data-stack": this.stackOpen = String(this.stackOpen) === value ? null : this.cardOf(value).card.cardId; this.menuOpen = this.askingOpen = this.handOpen = false; break;
             case "data-seat": this.seatOpen = this.seatOpen === player ? null : player; this.seatPointed = null; break;
-            case "data-choice": this.settings.toggle(value); if (value === "simple") this.actions.look(); break;
+            case "data-choice": this.settings.toggle(value); if (value === "simple" || value === "looks") this.actions.look(); break;
             case "data-preset": this.ui.passing.preset(value); break;
             case "data-mark": this.ui.passing.wants(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);

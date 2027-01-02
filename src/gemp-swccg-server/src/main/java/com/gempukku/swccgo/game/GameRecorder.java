@@ -940,6 +940,11 @@ public class GameRecorder implements DecisionRecords {
         return new com.gempukku.swccgo.sabacc.full.FullTableRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);
     }
 
+    /** Where the free tables are kept (#2017). */
+    public File freeTables() {
+        return new File(replayRoot(), com.gempukku.swccgo.freetable.FreeTables.FOLDER);
+    }
+
     /** The same of the Podraces for up to eight. */
     public com.gempukku.swccgo.podrace.eight.RaceRecords podraces() {
         return new com.gempukku.swccgo.podrace.eight.RaceRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);

@@ -3530,7 +3530,7 @@ var GempSwccgGameUI = Class.extend({
                 politicsTotalClass = "lightPoliticsTotal"
             }
 
-            this.gameStateElem.append("<div class='player'>" + (i + 1) + ". " + $("<div/>").text(playerNameText(this.allPlayerIds[i])).html() + "<div id='clock" + i + "' class='clock'></div><div class='phase'></div>"
+            this.gameStateElem.append("<div class='player'>" + (i + 1) + ". " + $("<div/>").text(playerNameText(this.allPlayerIds[i])).html() + this.titleHtml(this.allPlayerIds[i]) + "<div id='clock" + i + "' class='clock'></div><div class='phase'></div>"
                 + "<div class='playerStats'><div id='hand" + i + "' class='" + handClass + "'></div><div id='sabaccHand" + i + "' class='" + sabaccHandClass + "'></div><div id='showStats" + i + "' class='showStats'></div><div id='outOfPlay" + i + "' class='" + outOfPlayClass + "'></div><div id='forceGeneration" + i + "' class='" + forceGenerationClass + "'></div><div id='politicsTotal" + i + "' class='" + politicsTotalClass + "'></div><div id='raceTotal" + i + "' class='" + raceTotalClass + "'></div></div></div>");
         }
         this.gameStateElem.append("<div id='clock-1' class='decisionClock'></div>");
@@ -3539,30 +3539,6 @@ var GempSwccgGameUI = Class.extend({
 
         $("#main").append(this.gameStateElem);
         this.initializeTimerUI();
-
-        //        for (var i = 0; i < this.allPlayerIds.length; i++) {
-        //            var showBut = $("<div class='slimButton'>+</div>").button().click(
-        //                    (function (playerIndex) {
-        //                        return function () {
-        //                            $(".player").each(
-        //                                    function (index) {
-        //                                        if (index == playerIndex) {
-        //                                            if ($(this).hasClass("opened")) {
-        //                                                $(this).removeClass("opened");
-        //                                                $("#outOfPlay" + playerIndex).css({display:"none"});
-        //                                                $("#forceGeneration" + playerIndex).css({display:"none"});
-        //                                            } else {
-        //                                                $(this).addClass("opened");
-        //                                                $("#outOfPlay" + playerIndex).css({display:"table-cell"});
-        //                                                $("#forceGeneration" + playerIndex).css({display:"table-cell"});
-        //                                            }
-        //                                        }
-        //                                    });
-        //                        };
-        //                    })(i));
-        //
-        //            $("#showStats" + i).append(showBut);
-        //        }
 
         for (var i = 0; i < this.allPlayerIds.length; i++) {
             $("#outOfPlay" + i).addClass("clickable").click(
@@ -4392,42 +4368,6 @@ var GempSwccgGameUI = Class.extend({
             timerAlertHtml += "<div class='timerAlertHint'>(0 seconds disables a row)</div></div>";
             $("#settingsBox").append(timerAlertHtml);
 
-            //$("#settingsBox").append("<br />Phases to auto-pass if no actions to perform<br />");
-            //$("#settingsBox").append("<input id='autoPassACTIVATE' type='checkbox' value='selected' /><label for='autoPassACTIVATE'>Activate</label> ");
-            //$("#settingsBox").append("<input id='autoPassCONTROL' type='checkbox' value='selected' /><label for='autoPassCONTROL'>Control</label> ");
-            //$("#settingsBox").append("<input id='autoPassDEPLOY' type='checkbox' value='selected' /><label for='autoPassDEPLOY'>Deploy</label> ");
-            //$("#settingsBox").append("<input id='autoPassBATTLE' type='checkbox' value='selected' /><label for='autoPassBATTLE'>Battle</label> ");
-            //$("#settingsBox").append("<input id='autoPassMOVE' type='checkbox' value='selected' /><label for='autoPassMOVE'>Move</label> ");
-            //$("#settingsBox").append("<input id='autoPassDRAW' type='checkbox' value='selected' /><label for='autoPassDRAW'>Draw</label> ");
-
-            //var autoPassPhases = $.cookie("autoPassPhases");
-            //if (autoPassPhases == null)
-            //    autoPassPhases = "ACTIVATE0CONTROL0DEPLOY0BATTLE0MOVE0DRAW";
-
-            //var passPhasesArr = autoPassPhases.split("0");
-            //for (var i = 0; i < passPhasesArr.length; i++) {
-            //    $("#autoPass" + passPhasesArr[i]).prop("checked", true);
-            //}
-
-            //$("#autoPassACTIVATE,#autoPassCONTROL,#autoPassDEPLOY,#autoPassBATTLE,#autoPassMOVE,#autoPassDRAW").bind("change", function () {
-            //    var newAutoPassPhases = "";
-            //    if ($("#autoPassACTIVATE").prop("checked"))
-            //        newAutoPassPhases += "0ACTIVATE";
-            //    if ($("#autoPassCONTROL").prop("checked"))
-            //        newAutoPassPhases += "0CONTROL";
-            //    if ($("#autoPassDEPLOY").prop("checked"))
-            //        newAutoPassPhases += "0DEPLOY";
-            //    if ($("#autoPassBATTLE").prop("checked"))
-            //        newAutoPassPhases += "0BATTLE";
-            //    if ($("#autoPassMOVE").prop("checked"))
-            //        newAutoPassPhases += "0MOVE";
-            //    if ($("#autoPassDRAW").prop("checked"))
-            //        newAutoPassPhases += "0DRAW";
-            //
-            //    if (newAutoPassPhases.length > 0)
-            //        newAutoPassPhases = newAutoPassPhases.substr(1);
-            //    $.cookie("autoPassPhases", newAutoPassPhases, { expires:365 });
-            //});
         }
 
         var playerListener = function (players, infos) {
@@ -6289,11 +6229,48 @@ var GempSwccgGameUI = Class.extend({
         this.topOfUsedPilePlayer.layoutCards();
     },
 
+    /**
+     * The titles and card backs that players wear (#2003), as the server said when the table was set. Switched off, only my own
+     * are shown. Nothing in the game depends on them.
+     */
+    useLooks: function () {
+        var all = !window.gameViews || window.gameViews.settings.get("looks"), me = this.spectatorMode || this.replayMode ? null : this.bottomPlayerId, that = this;
+        this.playerTitles = {};
+        Card.backs = {};
+        $.each(this.allPlayerIds, function (i, id) {
+            if (all || id === me) {
+                that.playerTitles[id] = (that.sentTitles || [])[i] || "";
+                Card.backs[id] = (that.sentBacks || [])[i] || "";
+            }
+        });
+    },
+
+    /** The switch was used: the cards and names that are on the page change at once. */
+    looksChanged: function () {
+        if (!this.allPlayerIds)
+            return;
+        this.useLooks();
+        $(".card").each(function () {
+            var card = $(this).data("card");
+            if (card && card.wearBack && card.wearBack())
+                Card.setFaceSrc($("> img", this), card.getTableImageUrl());
+        });
+        var that = this;
+        $(".player-title").each(function () { $(this).text(that.playerTitles[$(this).attr("data-player")] || ""); });
+    },
+
+    /** A player's title beside the name on the Classic table; empty without one. */
+    titleHtml: function (playerId) {
+        return $("<span class='player-title'></span>").attr("data-player", playerId).text((this.playerTitles || {})[playerId] || "")[0].outerHTML;
+    },
+
     participant: function (element) {
         var participantId = element.getAttribute("participantId");
         this.allPlayerIds = element.getAttribute("allParticipantIds").split(",");
         this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (ticket 25)
         this.playerSides = element.getAttribute("sides");
+        this.sentTitles = (element.getAttribute("titles") || "").split(",");
+        this.sentBacks = (element.getAttribute("backs") || "").split(",");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
 
@@ -6312,6 +6289,7 @@ var GempSwccgGameUI = Class.extend({
         if (this.allHandsMode)
             this.spectatorMode = false;
 
+        this.useLooks();
         this.initializeGameUI();
         this.layoutUI(true);
         if (window.gameViews)

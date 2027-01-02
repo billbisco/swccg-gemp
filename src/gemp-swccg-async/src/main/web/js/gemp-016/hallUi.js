@@ -866,6 +866,9 @@ var GempSwccgHallUI = Class.extend({
         this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
         this.playSabaccChoice.button().click(function () { that.showSabaccPanel(); });
         this.playSelectionPanel.append(this.playTournamentChoice);
+        // The free table (ticket 2017) has a page of its own
+        this.playSelectionPanel.append($("<button type='button' id='free-table-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><path d='M9 12h24l7 20H2z' fill='#2f5f8f'/><rect x='13' y='6' width='10' height='14' rx='1.5' fill='#f2c14e' transform='rotate(-12 18 13)'/><rect x='22' y='15' width='10' height='14' rx='1.5' fill='#dfeaf6' transform='rotate(9 27 22)'/></svg><span>Free Table</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>No rules: lay down your decks and move the cards yourselves. For one to eight.</span></button>")
+            .button().click(function () { window.location.href = "freetable.html"; }));
         // Sabacc is a Beta on Test and Play (ticket 1641)
         this.playSelectionPanel.append(this.playSabaccChoice);
         // The Light Side Campaign has a page of its own; shown once the server has it

@@ -54,6 +54,10 @@ public class DbPlayerDAOEraseTests {
             st.execute("INSERT INTO league_match(league_type,season_type,winner,loser) VALUES ('L1','S','Luke Sky','Leia')");
             st.execute("INSERT INTO tournament_match(tournament_id,round,player_one,player_two,winner) VALUES ('T1',1,'Luke Sky','Leia','Luke Sky')");
             st.execute("INSERT INTO collection(player_id,type,collection) VALUES (10,'permanent',''),(11,'permanent','')");
+            for (String create : com.gempukku.swccgo.looks.DbLookDAOTests.tables())
+                st.execute(create);
+            st.execute("INSERT INTO player_look(player_id,item,credits,bought_at) VALUES (10,'title-moff',250,0)");
+            st.execute("INSERT INTO player_look_choice(player_id,kind,item) VALUES (10,'title','title-moff')");
             st.execute("INSERT INTO player_game_settings(player_id,form,format,options) VALUES (10,'f','f','')");
             st.execute("INSERT INTO player_password_reset(player_id,code_hash,expires_at,created_at) VALUES (10,'h',0,0)");
             st.execute("INSERT INTO game_save(game_id,owner,header,move_log,updated_at) VALUES ('g1','Luke Sky','','',0)");
@@ -114,7 +118,7 @@ public class DbPlayerDAOEraseTests {
         assertEquals(List.of("comp game", "league deck", "tourney deck"), list("SELECT name FROM deck WHERE player_id=10 ORDER BY name"));
         assertEquals(List.of("casual"), list("SELECT name FROM deck WHERE player_id=11"));
         assertEquals(List.of("11"), list("SELECT player_id FROM collection"));
-        for (String t : new String[]{"player_game_settings", "player_password_reset"})
+        for (String t : new String[]{"player_game_settings", "player_password_reset", "player_look", "player_look_choice"})
             assertEquals(List.of("0"), list("SELECT COUNT(*) FROM " + t), t);
         //test: the closed member's own save is gone; another member's save with them in a seat shows the placeholder
         //(seats and move log, hashes and snapshot dropped); an unreadable one holding the name is deleted; a save

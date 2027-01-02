@@ -1,0 +1,130 @@
+// Titles and card backs (#2003): which picture a card back has on the table, whose title is shown, and the shop at the Merchant.
+const assert = require('assert'), fs = require('fs'), vm = require('vm');
+const dir = process.argv[2] + '/';
+const load = (files, globals) => {
+    const context = vm.createContext(Object.assign({console}, globals));
+    files.forEach((file) => vm.runInContext(fs.readFileSync(dir + file, 'utf8'), context, {filename: file}));
+    return (expression) => vm.runInContext(expression, context);
+};
+// jQuery only as far as this needs it
+const text = (value) => ({text(v) { value = v; return this; }, attr() { return this; }, get 0() { return {outerHTML: value}; }});
+const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one, i) => each(i, one))});
+
+// ---- the card backs
+{
+    const window = {}, run = load(['cards/CardImages.js', 'cards/Card.js', 'gameUi.js'], {window, $, Class: {extend: (members) => members}}), Card = run('Card');
+    const usual = {light: 'https://swccg.com/gemp/lightcardback.png', dark: 'https://swccg.com/gemp/darkcardback.png'};
+    const card = (blueprint, owner, zone) => run('(b, z, o) => new Card(b, null, null, false, z, 1, o)')(blueprint, zone || 'FORCE_PILE', owner);
+    assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light, 'nobody wears anything');
+    const ui = Object.assign({}, run('GempSwccgGameUI'), {allPlayerIds: ['Rey', 'Vader', 'Han'], bottomPlayerId: 'Rey', spectatorMode: false, replayMode: false,
+        sentTitles: ['Smuggler', 'Moff', ''], sentBacks: ['light-hoth', 'dark-trench', '']});
+    ui.useLooks();
+    const hoth = 'images/backs/lightcardback-hoth.webp', trench = 'images/backs/darkcardback-trench.webp';
+    assert.strictEqual(card('-1_1', 'Rey').imageUrl, hoth);
+    assert.strictEqual(card('-1_2', 'Vader').imageUrl, trench);
+    assert.strictEqual(card('-1_1', 'Han').imageUrl, usual.light);
+    // A back says which side the card is of, always: a Dark card among the Light player's keeps the Dark back
+    assert.strictEqual(card('-1_2', 'Rey').imageUrl, usual.dark);
+    // Fronts stay; face down, a card that I may look at has my back. The next owner's card is not taken from the first one's
+    const luke = card('1_19', 'Rey', 'STACKED_FACE_DOWN');
+    assert.ok(/lukeskywalker/.test(luke.imageUrl));
+    assert.strictEqual(luke.getTableImageUrl(), hoth);
+    assert.strictEqual(card('1_19', 'Han', 'STACKED_FACE_DOWN').getTableImageUrl(), usual.light);
+    assert.ok(/lukeskywalker/.test(card('1_19', 'Rey', 'AT_LOCATION').getTableImageUrl()));
+    // The pages that look for a back by its name still find it
+    assert.ok(hoth.includes('lightcardback') && trench.includes('darkcardback'));
+    assert.strictEqual(Card.thumbnailUrl(hoth), hoth, 'it has no smaller picture');
+    // Nothing but a name goes into an address
+    Card.backs = {Rey: 'light-../../x', Vader: 'light-hoth'};
+    assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light);
+    assert.strictEqual(card('-1_2', 'Vader').imageUrl, usual.dark);
+
+    // The switch: off, only mine; in a replay or for who watches, nobody's. A card on the table follows at once
+    ui.useLooks();
+    const mine = card('-1_1', 'Rey'), theirs = card('-1_2', 'Vader');
+    let on = false;
+    window.gameViews = {settings: {get: (key) => key === 'looks' && on}};
+    ui.useLooks();
+    assert.deepStrictEqual([mine.wearBack(), theirs.wearBack(), mine.imageUrl, theirs.imageUrl], [false, true, hoth, usual.dark]);
+    assert.deepStrictEqual(Object.assign({}, ui.playerTitles), {Rey: 'Smuggler'});
+    on = true;
+    ui.useLooks();
+    assert.ok(theirs.wearBack() && theirs.imageUrl === trench);
+    assert.deepStrictEqual(Object.assign({}, ui.playerTitles), {Rey: 'Smuggler', Vader: 'Moff', Han: ''});
+    on = false;
+    ui.replayMode = true;
+    ui.useLooks();
+    assert.deepStrictEqual(Object.assign({}, ui.playerTitles), {});
+    // A game recorded before there were looks
+    Object.assign(ui, {sentTitles: [''], sentBacks: ['']});
+    on = true;
+    ui.useLooks();
+    assert.strictEqual(card('-1_1', 'Rey').imageUrl, usual.light);
+    // Another owner, another back
+    Object.assign(ui, {sentBacks: ['light-hoth', '', 'light-endor']});
+    ui.useLooks();
+    const moved = card('-1_1', 'Rey');
+    moved.owner = 'Han';
+    assert.ok(moved.wearBack() && moved.imageUrl === 'images/backs/lightcardback-endor.webp');
+}
+
+// ---- the shop
+{
+    const asked = [], dialogs = [];
+    const button = () => ({disabled: false, listeners: {}, addEventListener(type, f) { this.listeners[type] = f; }});
+    const document = {activeElement: null, body: {appendChild: (d) => dialogs.push(d)}, createElement: () => {
+        const d = Object.assign(button(), {buttons: [button(), button()], open: false, setAttribute() {}, querySelectorAll() { return this.buttons; }, showModal() { this.open = true; }, close() { this.open = false; }, remove() {}});
+        return d;
+    }};
+    const ajax = (request) => { asked.push(request); const r = {done(f) { request.ok = f; return r; }, fail(f) { request.bad = f; return r; }}; return r; };
+    const run = load(['looksUi.js'], {$: {ajax}, GEMP_SERVER: '', document, window: {}, formatPrice: (n) => n + 'c', creditsText: (n) => n + ' credits'});
+    const list = {scrollTop: 0}, root = {innerHTML: '', scrollTop: 0, listeners: {}, addEventListener(type, f) { this.listeners[type] = f; }, contains: () => false, querySelector(what) { return this.innerHTML.includes(what.slice(1)) ? list : null; }, querySelectorAll: () => []};
+    const moff = {id: 'title-moff', kind: 'title', name: 'Moff', line: 'Words.', price: 250, owned: false, worn: false}, hoth = {id: 'light-hoth', kind: 'back-light', name: 'Hoth', line: 'Cold.', picture: 'images/backs/lightcardback-hoth.webp', price: 500, owned: false, worn: false};
+    const hope = {id: 'title-a-new-hope', kind: 'title', name: 'A New Hope', line: 'Words.', achievement: 'Return Of The Jedi', how: 'You win.', owned: false, worn: false};
+    const shop = (credits, more) => Object.assign({player: '<b>Rey', credits, items: [hoth, moff, hope]}, more);
+    let paid = 0;
+    const looks = new (run('LooksUi'))(root, () => paid++);
+    looks.open();
+    looks.open();
+    assert.deepStrictEqual(asked.map((a) => a.type + a.url), ['GET/looks'], 'asked once');
+    asked[0].ok(shop(310));
+    assert.ok(root.innerHTML.includes('&lt;b&gt;Rey') && !root.innerHTML.includes('<b>Rey'), 'names are text');
+    // Too dear: no way to buy it, and how many are missing. What is earned has no price, and says how
+    assert.ok(!root.innerHTML.includes("data-buy='light-hoth'") && root.innerHTML.includes('190 credits missing'));
+    assert.ok(root.innerHTML.includes("data-buy='title-moff'") && !root.innerHTML.includes("data-buy='title-a-new-hope'"));
+    assert.ok(root.innerHTML.includes('To be earned') && root.innerHTML.includes('You win.') && !root.innerHTML.includes('undefined') && !root.innerHTML.includes('NaN'));
+    // The usual back and no title are there, and worn at first
+    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 3);
+    // Buying asks once, pays once, then wears it
+    const press = (name, value) => ({target: {closest: (what) => what === 'button' ? {disabled: false, hasAttribute: (a) => a === name, getAttribute: () => value} : null}});
+    root.listeners.click(press('data-buy', 'title-moff'));
+    assert.strictEqual(asked.length, 1, 'nothing is bought before the answer');
+    assert.ok(dialogs[0].open && dialogs[0].innerHTML.includes('250 credits') && dialogs[0].innerHTML.includes('keep 60 credits'));
+    dialogs[0].buttons[0].listeners.click();
+    assert.ok(dialogs[0].buttons[0].disabled && !dialogs[0].open);
+    root.listeners.click(press('data-buy', 'title-moff'));
+    assert.strictEqual(dialogs.length, 1, 'no second question while the first purchase is on its way');
+    assert.deepStrictEqual(Object.assign({}, asked[1].data), {item: 'title-moff', price: 250});
+    moff.owned = true;
+    asked[1].ok(shop(60));
+    assert.strictEqual(paid, 1);
+    assert.deepStrictEqual([asked[2].url, Object.assign({}, asked[2].data)], ['/looks/wear', {kind: 'title', item: 'title-moff'}]);
+    moff.worn = true;
+    asked[2].ok(shop(60));
+    assert.ok(/lk-strip[^]*Moff/.test(root.innerHTML));
+    // Not bought after all: said, and not worn
+    root.listeners.click(press('data-buy', 'light-hoth'));
+    dialogs[1].buttons[0].listeners.click();
+    asked[3].ok(shop(60, {said: 'not enough'}));
+    assert.ok(asked.length === 4 && paid === 1 && root.innerHTML.includes('You do not have enough credits'));
+    dialogs.length = 0;
+    root.listeners.click(press('data-buy', 'light-hoth'));
+    dialogs[0].buttons[1].listeners.click();
+    assert.strictEqual(asked.length, 4, 'Not now buys nothing');
+    // No answer
+    const other = new (run('LooksUi'))(root, () => {});
+    other.open();
+    asked[4].bad({status: 500});
+    assert.ok(root.innerHTML.includes('Try again'));
+}
+console.log('looks passed');

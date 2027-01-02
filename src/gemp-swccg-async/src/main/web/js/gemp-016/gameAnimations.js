@@ -754,6 +754,8 @@ var GameAnimations = Class.extend({
                 cardData.zone = zone;
                 card.toggle(!that._isFrozenPileZone(zone));
                 cardData.owner = participantId;
+                if (cardData.wearBack())
+                    Card.setFaceSrc($("> img", card), cardData.getTableImageUrl());
                 cardData.locationIndex = locationIndex;
 
                 // Check if card is supposed to be frozen

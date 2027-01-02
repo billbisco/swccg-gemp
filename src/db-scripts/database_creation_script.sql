@@ -143,6 +143,26 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
 
+-- #2003: titles and card backs that players bought, and what they wear. Rollback: DROP TABLE player_look, player_look_choice;
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_look` (
+  `player_id` INT(11) NOT NULL ,
+  `item` VARCHAR(50) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  `credits` INT(11) NOT NULL ,
+  `bought_at` DECIMAL(20,0) NOT NULL ,
+  PRIMARY KEY (`player_id`, `item`) )
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8
+COLLATE = utf8_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_look_choice` (
+  `player_id` INT(11) NOT NULL ,
+  `kind` VARCHAR(20) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  `item` VARCHAR(50) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  PRIMARY KEY (`player_id`, `kind`) )
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8
+COLLATE = utf8_bin;
+
 -- ticket 1447. Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`achievement_award` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,

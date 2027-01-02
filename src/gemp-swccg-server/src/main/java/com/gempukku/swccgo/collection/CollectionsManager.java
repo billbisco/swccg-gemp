@@ -450,6 +450,32 @@ public class CollectionsManager {
         });
     }
 
+    /**
+     * Takes credits if there are enough and {@code claim} says yes. It is asked in the transaction that changes the
+     * collection: a payment and the note of what it was for are saved together or not at all (#2003).
+     *
+     * @return whether the credits were taken
+     */
+    public boolean removeCurrencyIfClaimed(String reason, Player player, CollectionType collectionType, int currency, BooleanSupplier claim) {
+        return writeCollection(player, collectionType.getCode(), () -> {
+            final CardCollection playerCollection = getPlayerCollection(player, collectionType.getCode());
+            if (playerCollection == null || currency <= 0)
+                return false;
+            final MutableCardCollection mutableCardCollection = new DefaultCardCollection(playerCollection);
+            if (!mutableCardCollection.removeCurrency(currency))
+                return false;
+            final boolean[] paid = new boolean[1];
+            _collectionDAO.runInTransaction(() -> {
+                if (!claim.getAsBoolean())
+                    return;
+                _transferDAO.addTransferFrom(player.getName(), reason, collectionType.getFullName(), currency, new DefaultCardCollection());
+                setPlayerCollection(player, collectionType.getCode(), mutableCardCollection);
+                paid[0] = true;
+            });
+            return paid[0];
+        });
+    }
+
     public boolean removeCurrencyFromPlayerCollection(String reason, Player player, CollectionType collectionType, int currency) {
         return writeCollection(player, collectionType.getCode(), () -> {
             final CardCollection playerCollection = getPlayerCollection(player, collectionType.getCode());

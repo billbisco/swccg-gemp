@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.game;
 
 import com.gempukku.swccgo.db.EraseRewriter;
+import com.gempukku.swccgo.freetable.FreeTables;
 import com.gempukku.swccgo.podrace.eight.RaceRecords;
 import com.gempukku.swccgo.sabacc.full.FullTableRecords;
 import com.google.gson.Gson;
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * A closed or merged account (tickets 524 and 247): the player's name in what is kept of a game beside each seat's own replay
  * (#1902). That is the public view and the view of all hands, the list of views, the decision records and the replays of
- * the sabacc tables for up to eight. Safe to do again.
+ * the sabacc tables for up to eight, and the seats at the free tables. Safe to do again.
  */
 public final class KeptGameNames {
     private KeptGameNames() {
@@ -33,6 +34,7 @@ public final class KeptGameNames {
         // A record has names and no accounts
         for (File file : files(new File(root, "records"), ".header.json"))
             record(file, oldName, newName);
+        FreeTables.rename(new File(root, FreeTables.FOLDER), oldName, newName);
         for (String[] replay : replays)
             if (replay[1].startsWith(FullTableRecords.ID))
                 FullTableRecords.rename(new File(new File(root, "~sabacc"), replay[1] + ".json.gz"), oldName, newName);

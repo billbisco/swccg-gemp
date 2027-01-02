@@ -63,6 +63,7 @@ the reason. They don't fail a run. One that is good again does, until its entry 
 | `deck-undo` | undo and redo in the deck builder, in every layout |
 | `event-page` | the page of an event and the ways to it |
 | `feedback` | Feedback in the hall and in a game, the end of a game, thanks |
+| `free-table` | the free table: dragging, the ring, keys, fingers, a lost connection, eight players ([free-table.md](free-table.md)) |
 | `hall-browser` | the hall's lists, pickers and forms, help with decks, game options, format definitions |
 | `hall-phone` | the hall and the deck builder on phones and tablets: nothing sticks out, everything can be pressed with a finger |
 | `hotkeys` | the keyboard shortcuts and their settings |
