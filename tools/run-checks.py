@@ -203,6 +203,9 @@ def main():
     for check in share(checks, i, n):
         print("%s%s in %s" % ("::group::" if github else "\n== ", check[0], args.engine), flush=True)
         result = run(check, args.engine, out, args.limit)
+        if any("Target crashed" in f["what"] for f in result["failures"]):    # the browser itself fell over, for want of memory: that says nothing about the page
+            print("the browser crashed, once more", flush=True)
+            result = run(check, args.engine, out, args.limit)
         results.append(result)
         if github:
             print("::endgroup::")
