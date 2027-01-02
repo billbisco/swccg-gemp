@@ -1,0 +1,66 @@
+/* The Mobile / Desktop view switch on pages that adopt it: js/gemp-016/viewMode.js, docs/view-switch.md (#1962). */
+.gv-to-desktop[hidden], .gv-menu[hidden], .gv-back[hidden] { display: none !important; }
+.gv-to-desktop svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the way back, outside the page: its place and size come from the script */
+.gv-back { position: fixed; z-index: 2147483000; left: 0; top: 0; box-sizing: border-box; height: 44px; padding: 0 18px; border: 1px solid #f3d28f; border-radius: 22px; background: #15100a; color: #f6dc9e;
+    font: 700 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; transform-origin: 0 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); cursor: pointer; touch-action: manipulation; }
+.gv-back:focus-visible { outline: 3px solid #b9cdf0; outline-offset: 2px; }
+.gv-note { position: fixed; z-index: 2147483001; left: 5%; right: 5%; top: 30%; padding: 24px; border: 2px solid #f3d28f; border-radius: 18px; background: #15100a; color: #f6ead4; font: 600 32px/1.3 Inter, system-ui, sans-serif; text-align: center; }
+
+/* the three choices in the page's menu */
+.gv-menu { box-sizing: border-box; width: 100%; font-size: 14px; font-weight: 600; text-align: left; }
+.gv-menu .gv-choice { display: flex; gap: 4px; margin-top: 4px; }
+.gv-menu .gv-choice button { flex: 1 1 auto; box-sizing: border-box; width: auto; min-width: 0; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; border: 1px solid #a89a80; border-radius: 6px; background: #14110d !important; color: #f6ead4 !important; font: 600 14px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.gv-menu .gv-choice button[aria-pressed="true"] { border-color: #f3d28f; background: #e2b15a !important; color: #1a1208 !important; }
+
+/* Desktop view on a phone: below the page a strip stays free for the way back, so that it covers nothing. */
+html.gv-desktop { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.gv-desktop body { padding-bottom: var(--gv-strip); }
+/* A page that fills the window ends above the strip. The transform makes the body what its fixed parts go by. */
+html.gv-desktop.gv-fill body { box-sizing: border-box; min-height: 0; height: calc(100vh - var(--gv-strip)); padding-bottom: 0; transform: translateZ(0); }
+@supports (height: 100dvh) { html.gv-desktop.gv-fill body { height: calc(100dvh - var(--gv-strip)); } }
+html.gv-desktop.gv-fill body > :is(#podrace, #lightsaber, #asteroids, #odds, #senate, #hunt) { height: 100%; }
+
+/* Womp Hunt: one finger aims, two enlarge. */
+html.gv-desktop #sky { touch-action: pinch-zoom; }
+#hunt-view { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 9; width: 48px; height: 42px; padding: 9px 12px; border: 1px solid #e6c27a; border-radius: 16px; background: rgba(12, 8, 5, 0.84); color: #e6c27a; cursor: pointer; }
+.hunt-audio ~ .gv-menu { color: #e6c27a; }
+
+/* Sabacc for up to eight, and the campaign's map */
+.sf-tool.gv-to-desktop { width: 44px; padding: 8px 9px; }
+.sf-hand-no { white-space: nowrap; }
+@media (max-width: 420px) { .sf-top nav { gap: 4px; } .sf-tool { padding: 0 8px; } .sf-tool.gv-to-desktop { width: 38px; padding: 8px 6px; } }
+@media (max-width: 350px) { .sf-tool.gv-to-desktop { display: none; } }
+.sf-rules .gv-menu { padding: 0 16px 16px; }
+button.cp-back.gv-to-desktop { box-sizing: border-box; width: 44px; height: 40px; padding: 8px 10px; border: 0; cursor: pointer; }
+.cp-foot .gv-menu { max-width: 320px; margin: 0 auto 10px; }
+
+/* The smallest screens have room for no fifth button beside the title: the music is in the menu too. */
+@media (max-width: 350px), (max-height: 560px) and (max-width: 960px) { html.gv-hand :is(.as-tool-sound, .od-tool-sound) { display: none; } }
+
+/* Senate battle: its cards go by the height of the window, which has the strip in it; and the smallest screens need the room for the score. */
+html.gv-desktop #senate#senate { --card: calc((100vh - var(--gv-strip)) * 0.19); }
+@media (orientation: landscape) { html.gv-desktop #senate#senate { --card: calc((100vh - var(--gv-strip)) * 0.17); } html.gv-desktop .sb-floor { grid-auto-columns: minmax(0, 104px); } html.gv-desktop .sb-side-1 .sb-floor { justify-content: end; } }
+@media (max-width: 350px) { .sb-tool.gv-to-desktop { display: none; } }
+
+/* Lightsaber: upright, the tools stand beside the choices and a third one would lie on the cards, so this one goes under the name. */
+@media (max-width: 640px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { position: fixed; left: 8px; top: 96px; } }
+@media (max-width: 640px) and (max-height: 599px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { .ls-menu { width: 370px; padding: 6px 14px; gap: 2px; } .ls-menu .gv-menu { display: flex; align-items: center; gap: 10px; } .ls-menu .gv-choice { flex: none; margin: 0; } }
+
+/* The Game Hall: the button stands in the row under the tabs, the choice is behind "Account, sign out, more" on a phone. */
+#hall-view { box-sizing: border-box; width: 48px; height: 40px; padding: 7px 11px; border: 1px solid #777777; border-radius: 4px; background: #333333; color: #ffffff; cursor: pointer; }
+#hall-view svg { width: 24px; height: 24px; }
+#infoButtons > .gv-menu { display: flex; align-items: center; gap: 8px; width: auto; font-size: 13px; color: #ffffff; }
+#infoButtons > .gv-menu .gv-choice { margin: 0; }
+html.gv-desktop #infoButtons > .gv-menu .gv-choice button { height: 30px; min-height: 30px; font-size: 13px; }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    html.gv-hand #infoButtons { position: relative; margin-right: 54px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+    #hall-view { position: absolute; top: 0; right: -54px; }
+    #infoButtons > .gv-menu { order: 2; grid-column: 1 / -1; margin-right: -54px; }
+    body:not(.hall-more-open) #infoButtons > .gv-menu { display: none; }
+}
+/* The hall divides the height of the window among its lists and the chat; its windows may still use all of it. */
+html.gv-desktop.gv-column { height: calc(100% - 8px - var(--gv-strip)); }
+html.gv-desktop.gv-column body { padding-bottom: 0; }

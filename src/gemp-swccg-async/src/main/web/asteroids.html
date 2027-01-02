@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/asteroids.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("asteroids");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
@@ -46,6 +49,7 @@
             <button type="button" class="as-tool as-tool-help" aria-label="How a dogfight works" title="How a dogfight works">?</button>
             <button type="button" class="as-tool as-tool-chat" aria-label="Chat and log" title="Chat and log" aria-expanded="false"></button>
             <button type="button" class="as-tool as-tool-sound" aria-label="Turn the music off" title="Music"></button>
+            <button type="button" class="as-tool gv-to-desktop" hidden></button>
             <button type="button" class="as-tool as-tool-menu" aria-label="Game menu" title="Menu" aria-expanded="false"></button>
         </nav>
     </header>
@@ -83,6 +87,7 @@
         <label>Music volume <input type="range" class="as-volume" min="0" max="100" step="5"></label>
         <label>Card size when you point at one <input type="range" class="as-size" min="0" max="100" step="10"></label>
         <p class="as-credit">Music: &#8220;<a href="https://opengameart.org/content/determined-pursuit-epic-orchestra-loop" target="_blank" rel="noopener">Determined Pursuit</a>&#8221; by Emma_MA (CC0)</p>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
         <button type="button" class="as-btn as-leave">Leave the game</button>
     </aside>
     <aside class="as-panel as-help" hidden>

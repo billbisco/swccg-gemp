@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Womp Hunt</title>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/wompHunt.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("womphunt");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
@@ -27,10 +30,12 @@
     <button id="thrust-gun" type="button">THRUST</button>
     <div id="thrust-meter"><b>THRUST</b><i></i></div>
     <div id="gun-hint">Hold to fire · right mouse is heavy · tap the gun button to switch</div>
+    <button id="hunt-view" class="gv-to-desktop" type="button" hidden></button>
     <button id="hunt-options" type="button" aria-expanded="false" aria-controls="hunt-audio">OPTIONS</button>
     <div id="hunt-audio" hidden>
         <div id="hunt-music" class="hunt-audio"><button id="music-btn" type="button" aria-label="Mute the music"></button><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Music volume"></div>
         <div id="hunt-sfx" class="hunt-audio"><button id="sfx-btn" type="button" aria-label="Mute sound effects"></button><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Sound effects volume"></div>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
     </div>
     <div id="clips"></div>
     <div id="scene-fade"></div>

@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" class="gv-column">
 
 <head>
     <title>Gemp-Swccg - Main Hall</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("hall");</script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
     <meta name="apple-mobile-web-app-title" content="SWCCG Play">
@@ -28,6 +30,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/announcement.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/bugReport.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hallPhone.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
 
     <!-- jQuery 3.6 and jQuery UI 1.13, as on every page. -->
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
@@ -172,6 +175,9 @@
                     <!-- on a phone the links above are behind this one (hallPhone.js) -->
                     <a id="find-decks-more" class="toolbar-button hall-phone-only" href="decks.html" target="_blank" rel="opener"><span>Find decks</span></a>
                     <button type="button" id="home-screen-button" class="toolbar-button" hidden><span>Play on your home screen</span></button>
+                    <!-- on a phone or tablet: viewMode.js -->
+                    <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
+                    <button type="button" id="hall-view" class="gv-to-desktop" hidden></button>
                     <button type="button" id="hall-more-toggle" class="hall-phone-only" aria-expanded="false" aria-controls="infoButtons">Account, sign out, more</button>
                 </div>
                 <div class="flex-horiz" id="messageArea">
