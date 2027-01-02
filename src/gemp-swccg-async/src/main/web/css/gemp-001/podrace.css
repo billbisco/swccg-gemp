@@ -300,7 +300,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
     .pr-finish { bottom: 8px; padding-bottom: 12px; gap: 8px; }
 }
 @media (max-width: 640px) and (max-height: 620px) and (orientation: portrait) {
-    .pr-map { display: none; } .pr-tools { top: 224px; left: calc(50% - 72px); }
+    .pr-map { display: none; } .pr-tools { top: 224px; left: calc(50% - 97px); }
 }
 @media (max-width: 350px) and (orientation: portrait) {
     #podrace .pr-cam { width: 42px; } .pr-name { font-size: 12px; letter-spacing: -0.02em; } .pr-total { font-size: 26px; }

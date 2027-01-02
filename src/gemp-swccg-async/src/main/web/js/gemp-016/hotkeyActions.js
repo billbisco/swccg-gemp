@@ -408,7 +408,7 @@ class GameHotkeys {
         if (under)
             return under;
         for (const dialog of this.questions()) {
-            const button = HotkeyPage.shown(dialog) ? HotkeyPage.all(".ui-dialog-buttonpane button", dialog).find((b) => words.indexOf(b.textContent.trim()) >= 0) : null;
+            const button = HotkeyPage.shown(dialog) ? HotkeyPage.all(".ui-dialog-buttonpane button", dialog).find((b) => words.indexOf(b.textContent.trim()) >= 0 || id === "Done" && b.getAttribute("data-answer") === "done") : null;
             if (HotkeyPage.ready(button))
                 return button;
         }

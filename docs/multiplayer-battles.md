@@ -41,6 +41,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 
 **Cards that name characters, not owners** (Bill, 07:14; for ALL games, also same side against same side with two players)
 - "If Luke and Leia are in a battle together" (Skywalkers) needs no owner and no side: one may be a teammate's and one an opponent's. Only words such as "your" or "opponent's" restrict it.
+- Exception (#1908): with more than two players Jedi Presence and Dark Jedi Presence double only their player's own characters; with the table option `presenceAllies` also those of allies in the battle; never the other side's.
 
 **Order and joining** (Bill, 07:14)
 - The order inside a side is drawn once when the battle starts and kept.

@@ -45,6 +45,8 @@ public final class GameOptions {
     public static final String PODRACES = "podraces";
     /** Who loses a Podrace: "one" or "everybody" who is not on the winner's team. */
     public static final String PODRACE_LOSERS = "podraceLosers";
+    /** Whether Jedi Presence and Dark Jedi Presence also double allies in the same battle. */
+    public static final String PRESENCE_ALLIES = "presenceAllies";
     /** With teams: whether teammates of an attacker are asked to join. */
     public static final String PARTNERS_JOIN_ATTACK = "partnersJoinAttack";
     public static final String DECK_SIZE = "deckSize";
@@ -174,6 +176,14 @@ public final class GameOptions {
                 .choice("one", "The player with the lowest total", "Players: one Podrace loser")
                 .choice("everybody", "Everybody not on the winner's team", "Players: multiple Podrace losers")
                 .build());
+        // #1908
+        register(GameOption.builder(PRESENCE_ALLIES, Kind.MODE, Type.BOOLEAN, "Players: Jedi Presence counts allies")
+                .help("Jedi Presence and Dark Jedi Presence also double the power of Rebels or Imperials that allies have in the same battle.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "false")
+                .shortLabel(v -> "true".equals(v) ? "Players: Jedi Presence counts allies" : "Players: Jedi Presence counts your own cards only")
+                .build());
         register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
                 .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")
                 .scopes(Scope.CASUAL, Scope.BOT)
@@ -299,7 +309,7 @@ public final class GameOptions {
 
     private static final List<String> ONLY_FOR_TEAMS = List.of(TEAM_NO_DUPLICATES, TEAM_FORCE_DRAINS, PARTNERS_JOIN_ATTACK);
     private static final List<String> ONLY_FOR_BIG_TABLES = List.of(BATTLE_PAYMENTS, TRUE_OUT_OF_PLAY, UNIQUE_CARDS, SIDE_CARDS,
-            EVERY_TURN_LOSSES, OPPONENTS_TURN_FORCE, INSERT_CARDS, PODRACES, PODRACE_LOSERS);
+            EVERY_TURN_LOSSES, OPPONENTS_TURN_FORCE, INSERT_CARDS, PODRACES, PODRACE_LOSERS, PRESENCE_ALLIES);
 
     private GameOptions() {
     }

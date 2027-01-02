@@ -3479,6 +3479,7 @@ var GempSwccgGameUI = Class.extend({
             this.hand = new NormalCardGroup($("#main"), function (card) {
                 return (card.zone == "HAND" && (!that.allHandsMode || card.owner == that.bottomPlayerId));
             });
+            this.hand.isHand = true;
             // All hands: the other player's hand, face up, along the top of the table
             this.otherHand = !this.allHandsMode ? null : new NormalCardGroup($("#main"), function (card) {
                 return (card.zone == "HAND" && card.owner != that.bottomPlayerId);
@@ -4111,7 +4112,7 @@ var GempSwccgGameUI = Class.extend({
 
         var backgroundSettingsToAppend = "";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<br /><label for='gameBackgroundSetting'>Background: </label><select name='gameBackgroundSetting' id='gameBackgroundSetting' onchange='gameBackgroundSettingChange();'>";
-        backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='darkHive' "+darkHiveSelected+">Dark Hive</option>";
+        backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='darkHive' "+darkHiveSelected+">Black honeycomb</option>";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='darkHyperspeed' "+darkHyperspeedSelected+">Dark Hyperspeed</option>";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='hyperRoute' "+hyperRouteSelected+">Hyper Route</option>";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='black' "+blackSelected+">Black</option>";
@@ -6629,7 +6630,8 @@ var GempSwccgGameUI = Class.extend({
     arbitraryCardsDecision: function (decision) {
         var id = decision.getAttribute("id");
         var startingCredits = this.getDecisionParameter(decision, "startingCredits");
-        var text = decision.getAttribute("text");
+        var words = this.wordsOfNone(decision.getAttribute("text"));
+        var text = words.text;
 
         var min = this.getDecisionParameter(decision, "min");
         var max = this.getDecisionParameter(decision, "max");
@@ -6749,8 +6751,10 @@ var GempSwccgGameUI = Class.extend({
                     processButtons();
                 };
             if (selectedCardIds.length >= min)
-                buttons["Done"] = function () {
-                    finishChoice();
+                buttons["Done"] = {
+                    text: selectedCardIds.length > 0 ? "Done" : words.none,
+                    "data-answer": "done", // for the keys: it is this one, whatever it says
+                    click: function () { finishChoice(); }
                 };
             that.cardActionDialog.dialog("option", "buttons", buttons);
         };
@@ -7326,10 +7330,21 @@ var GempSwccgGameUI = Class.extend({
         $('.ui-dialog :button').blur();
     },
 
+    /**
+     * The server words a choice that can be left alone as "..., or click 'Done' to cancel". A button that says what it
+     * does needs no such explanation: {text, none}, none being the button's word while nothing is chosen.
+     */
+    wordsOfNone: function (text) {
+        var end = /,? or click 'Done' to (cancel|stop|leave it where it is)$/.exec(text || "");
+        return end == null ? { text: text, none: "Done" }
+            : { text: text.substring(0, end.index), none: end[1] === "cancel" ? "Cancel" : end[1] === "stop" ? "Stop" : "Leave it" };
+    },
+
     // Choosing some number of cards, for example to target
     cardSelectionDecision: function (decision) {
         var id = decision.getAttribute("id");
-        var text = decision.getAttribute("text");
+        var words = this.wordsOfNone(decision.getAttribute("text"));
+        var text = words.text;
 
         var min = this.getDecisionParameter(decision, "min");
         var max = this.getDecisionParameter(decision, "max");
@@ -7380,7 +7395,7 @@ var GempSwccgGameUI = Class.extend({
             }
             if (selectedCardIds.length >= min) {
                 if (that.alertButtons != null)
-                    that.alertButtons.append($("<button id='Done' style='float: right'>Done</button>").text(passTo && selectedCardIds.length == 0 ? "Pass to " + passTo : "Done"));
+                    that.alertButtons.append($("<button id='Done' style='float: right'>Done</button>").text(selectedCardIds.length > 0 ? "Done" : passTo ? "Pass to " + passTo : words.none));
                 $("#Done").button().click(function () {
                     finishChoice();
                 });
@@ -8092,6 +8107,38 @@ var GempSwccgGameUI = Class.extend({
             return;
         this.achievementSlot = $("<div id='achievementPlaqueLayer'></div>");
         $(document.body).append(this.achievementSlot);
+        // The end of the game may be told while they stand there, or the phone is turned
+        var that = this, slot = this.achievementSlot;
+        var watch = setInterval(function () {
+            if (slot.parent().length == 0) clearInterval(watch);
+            else that.placeAchievementSlot();
+        }, 250);
+    },
+
+    /**
+     * Never over how the game ended, its window and the way back to the hall: on a phone they stand in the largest free
+     * piece of the height, as many as fit there.
+     */
+    placeAchievementSlot: function () {
+        var slot = this.achievementSlot, news = $("#newTable .nt-news:visible");
+        if (slot == null)
+            return;
+        var place = { top: "", bottom: "" }, most = 4;
+        if (news.length > 0 && typeof PhoneScreen !== "undefined" && PhoneScreen.is()) {
+            var left = window.innerWidth - 18 - Math.min(360, window.innerWidth - 36), high = window.innerHeight, from = 0, best = [0, 0];
+            var taken = news.add(".ui-dialog:visible").get().map(function (e) { return e.getBoundingClientRect(); })
+                .filter(function (box) { return box.right > left; }).sort(function (a, b) { return a.top - b.top; });
+            taken.concat({ top: high, bottom: high }).forEach(function (box) {
+                if (box.top - from > best[1] - best[0])
+                    best = [from, box.top];
+                from = Math.max(from, box.bottom);
+            });
+            most = Math.max(1, Math.min(4, Math.floor((best[1] - best[0] - 8) / 92)));
+            place = { top: best[0] + 4 + "px", bottom: "auto" };
+        }
+        slot.css(place);
+        var plaques = $(".achievement-plaque", slot);
+        plaques.slice(0, Math.max(0, plaques.length - most)).remove();
     },
 
     showNextAchievement: function () {
@@ -8172,6 +8219,7 @@ var GempSwccgGameUI = Class.extend({
             $(".achievement-plaque", layer).first().remove();
         layer.append(plaque);
         plaque.addClass("achievement-toast-in");
+        this.placeAchievementSlot();
         this.bumpAchievementStack(before);
         var hold = setTimeout(function () {
             that.dismissAchievementToast(plaque);

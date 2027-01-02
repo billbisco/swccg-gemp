@@ -100,7 +100,7 @@
    "purse": 0,
    "housePays": 1.0,
    "portrait": "images/sabacc/lando-light.png",
-   "background": "images/sabacc/prologue/casino-light.jpg",
+   "background": "images/sabacc/prologue/casino-dark.jpg",
    "hands": [
     {
      "bet": 0,
@@ -123,7 +123,7 @@
      "sceneBefore": {
       "beats": [
        {
-        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
         "speaker": "Lando Calrissian",
         "portrait": "images/sabacc/people/lando-light.jpg",
         "text": "Well, old buddy. You've nearly cleaned me out. One more hand: everything you've got against everything I've got.",
@@ -141,7 +141,7 @@
      "sceneAfter": {
       "beats": [
        {
-        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
         "sound": "audio/sabacc/campaign/caught.mp3",
         "effect": "flash",
         "text": "Lando is caught!"
@@ -151,10 +151,10 @@
         "portrait": "images/sabacc/people/lando-light.jpg",
         "text": "All right, all right! Keep your voice down. You caught me.",
         "effect": "shake",
-        "bg": "images/sabacc/prologue/casino-light.jpg"
+        "bg": "images/sabacc/prologue/casino-dark.jpg"
        },
        {
-        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
         "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
        }
       ]

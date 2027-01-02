@@ -247,7 +247,7 @@ class TableView {
     /** A large card has a place of its own in the hand, which a fan has not. */
     fanned() {
         const choice = this.id === "3d" ? "fan3d" : "fan";
-        return this.settings.get(choice) && !(this.phone() && this.id === "new") && !this.model.hand.concat(this.model.extra).some((c) => c.large);
+        return this.settings.get(choice) && !this.model.hand.concat(this.model.extra).some((c) => c.large);
     }
 
     /** In a fan the card's place stays still and only its face is turned and raised, so that it cannot flicker under the mouse. */
@@ -815,11 +815,12 @@ class TableView {
     }
 
     menu() {
-        const choices = DisplaySettings.offered(this.id, this.phone()).map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
+        const choices = DisplaySettings.offered(this.id).map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
-        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === this.id) + "'>" + v.label + "</button>").join("") + "</div>" : "")
+        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === this.id) + "'>" + v.label + "</button>").join("") + "</div>" : "")
+            + "<button type='button' class='nt-biglink' data-tool='help'>What the marks mean</button>"
             + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + (this.ui.rulesKnown ? "<button type='button' data-tool='rules'>Game rules</button>" : "") + "</div></div>";
     }
 

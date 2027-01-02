@@ -56,6 +56,11 @@ class GameViews {
         return this.view.destiny;
     }
 
+    /** Whether the Classic table shows my hand as a fan. */
+    fansHand() {
+        return this.current === "original" && this.settings.get("fanClassic");
+    }
+
     /** Whether one of our own tables is on the screen, not the original page. */
     drawn() {
         return this.current !== "original";
@@ -95,6 +100,8 @@ class GameViews {
         $("#settingsBox").prepend("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
         $("#settingsBox").delegate("select", "change", () => this.changed()); // background and foil
         $("#settingsBox .tableViewSwitch").after("<div><input type='checkbox' id='simpleGraphics'><label for='simpleGraphics' title='Cards jump to their place, foil does not shimmer, no soft shadows. For slow devices.'>Simple graphics (no movement)</label></div>");
+        $("#simpleGraphics").parent().after("<div><input type='checkbox' id='fanClassic'><label for='fanClassic' title='Your cards overlap as if you held them. The Art and the 3D table have a choice of their own, under Display.'>Hand as a fan (Classic table)</label></div>");
+        this.fanBox = $("#fanClassic").change(() => { this.settings.toggle("fanClassic"); this.lookChanged(); this.ui.layoutUI(false); });
         this.simple = $("#simpleGraphics").change(() => { this.settings.toggle("simple"); this.lookChanged(); });
         this.select = $("#tableView");
         this.select.change(() => this.use(this.select.val()));
@@ -106,6 +113,7 @@ class GameViews {
     lookChanged() {
         SimpleGraphics.use(this.settings.get("simple"));
         this.simple.prop("checked", SimpleGraphics.on);
+        this.fanBox.prop("checked", this.settings.get("fanClassic"));
         this.changed();
     }
 

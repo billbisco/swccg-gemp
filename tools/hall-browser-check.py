@@ -55,6 +55,7 @@ class Server:
 
     no_catalog = False   # the format descriptions can't be had
     options = False      # the forms have game options
+    history = 2          # how many games the player has played
     failing = {}         # path: HTTP status, for requests that go wrong
     rules = {"format": "Open", "options": {"Deck size": "80", "Timer": "Default (default)"}, "pool": ["Banned: <b>Card</b>"]}
     OPTIONS = (("deckSize", "INTEGER", "Deck size", "60", {"min": 40, "max": 100}, ()), ("noShields", "BOOLEAN", "Shields: none", "false", {}, ()),
@@ -124,7 +125,7 @@ class Server:
         if path.startswith("/replay/") and path.endswith("/rules"):
             return "application/json", json.dumps({} if "old" in path else self.rules)
         if path == "/gameHistory":
-            return "text/xml", xml("gameHistory", {"playerId": "me", "count": 2, "total": 2, "start": 0}, "".join(xml("historyEntry", {"winner": "me", "loser": "you", "opponent": "you", "result": "W",
+            return "text/xml", xml("gameHistory", {"playerId": "me", "count": 2, "total": self.history, "start": 0}, "".join(xml("historyEntry", {"winner": "me", "loser": "you", "opponent": "you", "result": "W",
                 "formatName": "Open", "gameRecordingId": id, "startTime": NOW - 9e6, "endTime": NOW}) for id in ("new1", "old1")))
         if path == "/league/7":
             return "text/xml", self.league
@@ -780,6 +781,7 @@ def first_game(browser):
     server.OPTIONS = (("sameSide", "BOOLEAN", "Deck: same side allowed", "true", {}, ()),)
     server.library = [xml("darkDeck", {}, "Beginner Dark"), xml("darkDeck", {}, "Beginner Jabba"), xml("lightDeck", {}, "Beginner Light")]
     page = open_page(browser, server, "hall.html")
+    check("who has games in the history gets no first steps", page.locator("#firstGame:visible").count() == 0)
     play_form(page, "playAiChoice")
     page.wait_for_timeout(700)
     offered = lambda: [b for b in (page.evaluate(HELP) or [["", [""]]])[0][1] if "library" in b]
@@ -795,6 +797,25 @@ def first_game(browser):
     page.wait_for_timeout(1300)
     check("they come when it is closed", news.count() == 1)
     check("no script errors on the way to the first game", not page.errors, page.errors)
+    close(page)
+    # Nothing in the history: the hall says where to begin, until the first game is played or it is closed
+    server = Server()
+    server.options, server.mine, server.history = True, [], 0
+    page = open_page(browser, server, "hall.html")
+    page.wait_for_selector("#firstGame:visible", timeout=5000)
+    picture(page, "first-game")
+    page.click("#first-game-button")
+    page.wait_for_timeout(500)
+    check("its button opens the form for a game against a bot", page.evaluate("() => hall.playMode") == "ai" and page.locator("#create-table-popup .play-flow-panel:visible").count() == 1)
+    check("the window is called what its button is called", page.locator(".play-flow-title").inner_text() == "Play \u25b8 Bot", page.locator(".play-flow-title").inner_text())
+    page.evaluate("() => hall.closePlayOverlay()")
+    page.reload()
+    page.wait_for_selector("#firstGame:visible", timeout=5000)
+    server.history = 1
+    page.reload()
+    page.wait_for_timeout(1500)
+    check("after the first game it is gone", page.locator("#firstGame:visible").count() == 0)
+    check("no script errors with the first steps", not page.errors, page.errors)
     close(page)
 
 

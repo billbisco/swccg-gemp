@@ -110,6 +110,8 @@ var CampaignHost = (function () {
                 all[i].removeAttribute("inert");
         }
         document.body.classList.toggle("ch-playing", asleep);
+        if (typeof ViewMode !== "undefined")
+            ViewMode.pause(asleep);  // the game has its own view switch (#1962)
     }
 
     function play(opts) {

@@ -451,6 +451,31 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts the cards whose owner Jedi Presence or Dark Jedi Presence counts (#1908). For two players: everybody,
+     * as printed. With more players: the owner of the source card, and with the table option also allies in the battle; never
+     * the other side.
+     * @param sourceCard the Interrupt
+     * @return Filter
+     */
+    public static Filter countedByPresence(PhysicalCard sourceCard) {
+        final Integer permSourceCardId = sourceCard.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                if (gameState.getSeatsInPlay() == null)
+                    return true;
+                String player = gameState.findCardByPermanentId(permSourceCardId).getOwner();
+                return player.equals(physicalCard.getOwner())
+                        || gameState.getSeatsInPlay().isPresenceCountsAllies() && gameState.areAlliesInBattle(player, physicalCard.getOwner());
+            }
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
+                return accepts(gameState, modifiersQuerying, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards of the other players in the team of the source card's owner (only with more than two
      * players).
      * @param sourceCard the source card

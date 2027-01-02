@@ -50,7 +50,7 @@ public class Card15_138 extends Card1_116 {
         List<PlayInterruptAction> actions = new ArrayList<>();
         List<PlayInterruptAction> destinyActions = super.getGameTextTopLevelActions(playerId, game, self);
         if (destinyActions != null) actions.addAll(destinyActions);
-        Filter jediFilter = Filters.and(Filters.your(self), Filters.Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.and(Filters.Rebel, Filters.canBeTargetedBy(self))));
+        Filter jediFilter = Filters.and(Filters.your(self), Filters.Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.and(Filters.Rebel, Filters.countedByPresence(self), Filters.canBeTargetedBy(self))));
 
         // Check condition(s)
         if (GameConditions.isDuringBattle(game)
@@ -76,7 +76,7 @@ public class Card15_138 extends Card1_116 {
                                             // Get the final targeted card(s)
                                             PhysicalCard finalJedi = action.getPrimaryTargetCard(targetGroupId1);
                                             // Perform result(s)
-                                            final Collection<PhysicalCard> rebels = Filters.filterActive(game, self, Filters.and(Filters.Rebel,
+                                            final Collection<PhysicalCard> rebels = Filters.filterActive(game, self, Filters.and(Filters.Rebel, Filters.countedByPresence(self),
                                                     Filters.not(finalJedi), Filters.participatingInBattle, Filters.canBeTargetedBy(self)));
                                             if (!rebels.isEmpty()) {
                                                 action.appendEffect(

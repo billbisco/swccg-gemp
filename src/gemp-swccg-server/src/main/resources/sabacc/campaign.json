@@ -107,7 +107,8 @@
        "speaker": "R'kik D'nec",
        "portrait": "images/sabacc/rkik.png",
        "effect": "shake",
-       "text": "Eee! R'kik m'bah! Ka-tee oo-nah? (Eee! R'kik is beaten! What will it take for you to leave us and not come back?)"
+       "text": "Eee! R'kik m'bah! Ka-tee oo-nah?",
+       "means": "Eee! R'kik is beaten! What will it take for you to leave us and not come back?"
       },
       {
        "speaker": "You",
@@ -116,7 +117,8 @@
       {
        "speaker": "R'kik D'nec",
        "portrait": "images/sabacc/rkik.png",
-       "text": "Jik. Jabba. Utinni! (Done. Jabba. Go!)"
+       "text": "Jik. Jabba. Utinni!",
+       "means": "Done. Jabba. Go!"
       },
       {
        "flight": "dune-crossing"
@@ -129,8 +131,9 @@
       {
        "speaker": "Ke Chu Ke Kukuta",
        "portrait": "images/sabacc/people/kukuta.png",
-       "text": "Chuba! Haku yo kudu? (Hey! Who are you, and what do you want?)",
-       "bg": "images/sabacc/campaign/palace-exterior.jpg"
+       "text": "Chuba! Haku yo kudu?",
+       "bg": "images/sabacc/campaign/palace-exterior.jpg",
+       "means": "Hey! Who are you, and what do you want?"
       },
       {
        "speaker": "You",
@@ -142,11 +145,21 @@
        "hold": 900
       },
       {
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
        "speaker": "Bib Fortuna",
        "portrait": "images/sabacc/people/bib.png",
-       "text": "Koona t'chuta? (A tip, then.) Wait. When Jabba is ready, you will be called.",
-       "bg": "images/sabacc/campaign/palace-entrance.jpg",
-       "transition": "fade"
+       "text": "Achuta, koochoo. Jabba na tuta. Moulee-rah?",
+       "means": "Greetings, little one. Jabba sees nobody today. Did you bring me something?"
+      },
+      {
+       "speaker": "You",
+       "text": "A few credits, for your trouble."
+      },
+      {
+       "speaker": "Bib Fortuna",
+       "portrait": "images/sabacc/people/bib.png",
+       "text": "Dopa, dopa. Kee-bah nolya. Jabba tuta, koochoo.",
+       "means": "Good, good. Come in and wait. When Jabba is ready, you will be called."
       }
      ],
      "flights": {
@@ -277,7 +290,8 @@
        "transition": "fade",
        "speaker": "Bib Fortuna",
        "portrait": "images/sabacc/people/bib.png",
-       "text": "Achuta. (Wait here.) Jabba sees no one yet."
+       "text": "Kee-bah, koochoo. Bata wanga, bata moulee-rah. Mee jah, Jabba tuta.",
+       "means": "Sit, little one. Beat the gamblers here, and Jabba will want to see you."
       },
       {
        "bg": "images/sabacc/campaign/palace-antechamber.jpg",
@@ -306,17 +320,40 @@
       {
        "bg": "images/sabacc/campaign/palace-audience.jpg",
        "transition": "fade",
+       "effect": "shake",
        "speaker": "Jabba the Hutt",
        "portrait": "images/sabacc/campaign/jabba.png",
-       "effect": "shake",
-       "text": "Koong ah Jabba! (Jabba roars.) Kapa tonka! (A bet is a bet!) Take the ship."
+       "text": "Boska! Na, na, na! Stoopa wanga!",
+       "means": "Impossible! No, no, no! Stupid cards!"
+      },
+      {
+       "speaker": "Jabba the Hutt",
+       "portrait": "images/sabacc/campaign/jabba.png",
+       "text": "Ho ho ho. Kava wanga, koochoo. Bata jee bata.",
+       "means": "Ho ho ho. You play bravely, little one. A bet is a bet, and I pay mine."
+      },
+      {
+       "speaker": "Jabba the Hutt",
+       "portrait": "images/sabacc/campaign/jabba.png",
+       "text": "Nolya Bom Vimdin bargon. Jah! Na bo shuda Tatooine. Chuta!",
+       "means": "Take Bom Vimdin's ship. It is yours now, and nobody on Tatooine will touch you. Go!"
       },
       {
        "bg": "images/sabacc/campaign/palace-audience.jpg",
-       "transition": "fade",
        "speaker": "Bom Vimdin, Advosze",
        "portrait": "images/sabacc/people/bom.jpg",
-       "text": "That is my ship. Jabba took it. Now you are taking it."
+       "text": "Hrrask! Vhoka shu-tem! Jabba vhoka, krrik vhoka!",
+       "means": "Hold on! That is my ship! First Jabba takes it, and now a deadbeat!"
+      },
+      {
+       "speaker": "You",
+       "text": "You dropped me in the desert with it. I'd call that even."
+      },
+      {
+       "speaker": "Bom Vimdin, Advosze",
+       "portrait": "images/sabacc/people/bom.jpg",
+       "text": "Ohk-tor... Zhaal vasha, krrik.",
+       "means": "Fair enough... I should have kept those fifty credits, deadbeat."
       },
       {
        "bg": "images/sabacc/campaign/docking-bay-94.jpg",
@@ -535,52 +572,60 @@
       {
        "speaker": "Officer Evax",
        "portrait": "images/sabacc/people/officer-evax.png",
-       "text": "Your ship stays here until the release is signed."
+       "text": "This landing craft was reported stolen by its pilot. It stays in this bay until the release is signed."
       },
       {
        "speaker": "You",
-       "text": "Then show me the officer who can sign it."
+       "text": "And who signs it?"
+      },
+      {
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "Lieutenant Treidum, up in the gantry office. For a fee."
       }
      ],
      "flights": {
       "to-death-star": {
        "craft": {
         "image": "images/sabacc/campaign/star-destroyer-cut.webp",
-        "size": 34,
+        "size": 30,
         "ratio": 0.507,
         "start": {
-         "x": -30,
-         "y": 6,
-         "scale": 0.45,
+         "x": -36,
+         "y": 10,
+         "scale": 0.9,
          "tilt": 0
         }
        },
        "stages": [
         {
          "name": "approach",
-         "ms": 4200,
-         "still": 2200,
+         "ms": 4600,
+         "still": 2600,
          "craft": {
-          "x": -8,
-          "scale": 0.7
+          "x": -20,
+          "y": 6,
+          "scale": 0.5
          },
          "layers": [
           {
-           "fill": "#02040a"
+           "image": "images/sabacc/campaign/stars.webp"
           },
           {
-           "image": "images/sabacc/campaign/death-star.jpg",
-           "size": 40,
+           "image": "images/sabacc/campaign/death-star-cut.webp",
+           "size": 50,
            "path": [
             {
              "at": 0,
-             "x": 28,
-             "scale": 0.25
+             "x": 18,
+             "y": -2,
+             "scale": 0.5
             },
             {
-             "at": 4200,
-             "x": 16,
-             "scale": 1.35
+             "at": 4600,
+             "x": 14,
+             "y": -2,
+             "scale": 1.0
             }
            ]
           }
@@ -591,13 +636,31 @@
          "ms": 2600,
          "still": 1500,
          "craft": {
-          "x": -16,
-          "scale": 0.4
+          "x": 0,
+          "y": 2,
+          "scale": 0.08
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/death-star.jpg",
-           "in": 400
+           "image": "images/sabacc/campaign/stars.webp"
+          },
+          {
+           "image": "images/sabacc/campaign/death-star-cut.webp",
+           "size": 50,
+           "path": [
+            {
+             "at": 0,
+             "x": 14,
+             "y": -2,
+             "scale": 1.0
+            },
+            {
+             "at": 2600,
+             "x": 0,
+             "y": 0,
+             "scale": 1.3
+            }
+           ]
           }
          ]
         }
@@ -608,13 +671,42 @@
     {
      "id": "deathstar-intro-2",
      "title": "Docking Bay 327",
-     "text": "The hangar troopers will play. The gantry officer holds the release.",
+     "text": "The release has its price. The Death Star is full of bored troopers with pay in their pockets, and they love sabacc.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "transition": "fade",
        "speaker": "Officer Evax",
        "portrait": "images/sabacc/people/officer-evax.png",
-       "text": "The fee is not small. The troopers here will play you for it."
+       "text": "The fee is not small. You may use the communication devices here to procure more money."
+      },
+      {
+       "speaker": "You",
+       "text": "Call who? Everybody I know wants money from me."
+      },
+      {
+       "bg": "images/sabacc/campaign/ds-level-4-corridor.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "This place is enormous. Troopers in every corridor."
+      },
+      {
+       "bg": "images/sabacc/campaign/ds-conference-room.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "Troopers on guard, troopers off duty. All of them paid, and nowhere to spend it."
+      },
+      {
+       "bg": "images/sabacc/campaign/ds-detention-control.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "And every one of them eager for a game of sabacc."
+      },
+      {
+       "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "So that's how I do it. Win their pay, pay Treidum's bribe, and fly my ship out of here."
       }
      ]
     }
@@ -687,8 +779,8 @@
          "ms": 2600,
          "still": 1400,
          "craft": {
-          "x": 20,
-          "y": -8,
+          "x": 26,
+          "y": -14,
           "scale": 0.28,
           "gear": 0,
           "wing": 1,
@@ -696,8 +788,27 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/death-star.jpg",
+           "image": "images/sabacc/campaign/stars.webp",
            "in": 400
+          },
+          {
+           "image": "images/sabacc/campaign/death-star-cut.webp",
+           "size": 50,
+           "in": 400,
+           "path": [
+            {
+             "at": 0,
+             "x": -3,
+             "y": 0,
+             "scale": 1.35
+            },
+            {
+             "at": 2600,
+             "x": -8,
+             "y": 0,
+             "scale": 1.0
+            }
+           ]
           }
          ]
         }
@@ -733,88 +844,16 @@
        "text": "Then you can explain it on Yavin. Stay with us."
       },
       {
-       "flight": "to-yavin"
+       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "transition": "fade",
+       "hold": 1800
       },
       {
        "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
-       "text": "The escort forces the ship down at the docking bay."
+       "text": "Gold Squadron escorts you to the fourth moon of Yavin, and down to a hidden base."
       }
-     ],
-     "flights": {
-      "to-yavin": {
-       "craft": {
-        "image": "images/sabacc/prologue/flight/craft-body.webp",
-        "size": 32,
-        "ratio": 0.965,
-        "start": {
-         "x": -24,
-         "y": 8,
-         "scale": 0.5,
-         "tilt": 0,
-         "wing": 1,
-         "gear": 0,
-         "glow": 0.7
-        },
-        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
-        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
-        "hinge": 65.8,
-        "engine": [
-         93.5,
-         50.5
-        ]
-       },
-       "stages": [
-        {
-         "name": "escort",
-         "ms": 3600,
-         "still": 1800,
-         "craft": {
-          "x": 16,
-          "scale": 0.62,
-          "gear": 0,
-          "wing": 1,
-          "glow": 0.7
-         },
-         "layers": [
-          {
-           "image": "images/sabacc/campaign/page-gold2.png",
-           "path": [
-            {
-             "at": 0,
-             "x": 6
-            },
-            {
-             "at": 3600,
-             "x": -8
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "name": "yavin",
-         "ms": 2800,
-         "still": 1500,
-         "craft": {
-          "x": 0,
-          "y": 10,
-          "scale": 0.4,
-          "gear": 1,
-          "wing": 0,
-          "glow": 0.3,
-          "lift": 0.4
-         },
-         "layers": [
-          {
-           "image": "images/sabacc/campaign/yavin-docking-bay.jpg",
-           "in": 500
-          }
-         ]
-        }
-       ]
-      }
-     }
+     ]
     }
    ],
    "prize": {
@@ -909,46 +948,66 @@
    "outro": [
     {
      "id": "yavin-outro-1",
-     "title": "The tip",
-     "text": "Willard names Cloud City. Two years have passed, Imperial patrols slow the way, and you rebuild the purse before Bespin.",
+     "title": "Lying low",
+     "text": "The Rebels clear you and let you go. You lie low for two years, one quiet system after another, until it is safe to go to Cloud City.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "speaker": "Commander Willard",
        "portrait": "images/sabacc/campaign/willard.png",
-       "text": "Lando Calrissian is Baron Administrator of Cloud City. That news is not new. Two years have gone since the battle here."
-      },
-      {
-       "speaker": "You",
-       "text": "Then I need a quiet way there, and credits for the trip."
+       "text": "You have emptied every pocket on this base. No Imperial spy would dare to draw that much attention."
       },
       {
        "speaker": "Commander Willard",
        "portrait": "images/sabacc/campaign/willard.png",
-       "text": "Imperial patrols closed the fast lanes. Take the long way. Play where they are not looking."
-      },
-      {
-       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
-       "transition": "fade",
-       "text": "Months pass in quiet ports. Odd jobs, back-room sabacc, and a purse built up one careful hand at a time."
+       "text": "You are cleared. Your ship is fueled, and you are free to go."
       },
       {
        "speaker": "You",
-       "text": "Enough for fuel. Enough for Bespin."
+       "text": "Then I'm off to Cloud City. Lando Calrissian still has the ship he cheated me out of."
+      },
+      {
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Not yet, if you want to get there. The Death Star is gone, the Empire knows about this base, and it stops every ship it sees. We are leaving too. Lie low until it looks elsewhere."
+      },
+      {
+       "bg": "images/sabacc/campaign/sys-ord-mantell.jpg",
+       "transition": "fade",
+       "text": "So you lie low. Odd jobs, no questions asked."
+      },
+      {
+       "bg": "images/sabacc/campaign/sys-nal-hutta.jpg",
+       "transition": "fade",
+       "text": "Back-room sabacc for small pots, and never twice at the same table."
+      },
+      {
+       "bg": "images/sabacc/campaign/sys-kiffex.jpg",
+       "transition": "fade",
+       "text": "When the Imperial patrols come, you are gone before breakfast."
+      },
+      {
+       "bg": "images/sabacc/campaign/sys-tibrin.jpg",
+       "transition": "fade",
+       "text": "Another system, another name. The purse grows, one careful hand at a time."
+      },
+      {
+       "bg": "images/sabacc/campaign/sys-kashyyyk.jpg",
+       "transition": "fade",
+       "text": "Two years go by."
+      },
+      {
+       "speaker": "You",
+       "text": "Long enough. The Empire has forgotten me. I haven't forgotten Lando."
       },
       {
        "flight": "to-bespin"
       },
       {
-       "bg": "images/sabacc/prologue/bespin-system.jpg",
+       "bg": "images/sabacc/campaign/cc-east-platform.jpg",
        "transition": "fade",
-       "hold": 1200
-      },
-      {
-       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
-       "transition": "fade",
-       "hold": 1400
+       "hold": 1800
       }
      ],
      "flights": {
@@ -958,13 +1017,13 @@
         "size": 32,
         "ratio": 0.965,
         "start": {
-         "x": -24,
-         "y": 8,
-         "scale": 0.5,
+         "x": -30,
+         "y": 14,
+         "scale": 0.3,
          "tilt": 0,
-         "wing": 0,
-         "gear": 1,
-         "glow": 0.2
+         "wing": 1,
+         "gear": 0,
+         "glow": 0.7
         },
         "wing": "images/sabacc/prologue/flight/craft-wing.webp",
         "gear": "images/sabacc/prologue/flight/craft-gear.webp",
@@ -976,26 +1035,8 @@
        },
        "stages": [
         {
-         "name": "leave",
-         "ms": 2800,
-         "still": 1400,
-         "craft": {
-          "x": 18,
-          "y": -6,
-          "scale": 0.35,
-          "gear": 0,
-          "wing": 1,
-          "glow": 0.85
-         },
-         "layers": [
-          {
-           "image": "images/sabacc/campaign/yavin-docking-bay.jpg"
-          }
-         ]
-        },
-        {
          "name": "bespin",
-         "ms": 3200,
+         "ms": 3400,
          "still": 1700,
          "craft": {
           "x": 0,
@@ -1017,13 +1058,12 @@
          "ms": 2800,
          "still": 1500,
          "craft": {
-          "x": 0,
-          "y": 10,
-          "scale": 0.5,
-          "gear": 1,
-          "wing": 0,
-          "glow": 0.3,
-          "lift": 0.3
+          "x": 4,
+          "y": -16,
+          "scale": 0.14,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.6
          },
          "layers": [
           {
@@ -1038,8 +1078,8 @@
     }
    ],
    "prize": {
-    "title": "The tip",
-    "text": "Lando runs Cloud City now. And he still keeps a card up his sleeve."
+    "title": "Your ship, and a clean name",
+    "text": "The Rebels let you go. Lando still runs Cloud City, and he still keeps a card up his sleeve."
    },
    "opponents": [
     {
@@ -1090,7 +1130,7 @@
    "title": "Revenge",
    "location": "Cloud City: Casino",
    "variant": "Cloud City",
-   "art": "bg-cloud-ls.png",
+   "art": "prologue/casino-dark.jpg",
    "intro": [
     {
      "id": "cloudcity-intro-1",
@@ -1098,15 +1138,16 @@
      "text": "The casino glitters above the clouds. Lando does not sit with nobodies.",
      "beats": [
       {
-       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
-       "transition": "fade",
-       "hold": 1400
-      },
-      {
-       "bg": "images/sabacc/bg-cloud-ls.png",
+       "bg": "images/sabacc/campaign/cc-east-platform.jpg",
        "transition": "fade",
        "speaker": "You",
-       "text": "Two years on, he is Baron. I still want the ship back."
+       "text": "Cloud City, East Platform. Last time Lobot was waiting for me. This time nobody knows I'm here."
+      },
+      {
+       "bg": "images/sabacc/prologue/casino-dark.jpg",
+       "transition": "fade",
+       "speaker": "You",
+       "text": "Two years, and Lando is still the Baron Administrator. I still want my ship back."
       },
       {
        "text": "Lando does not sit with nobodies. The casino tables come first."
@@ -1119,7 +1160,7 @@
      "text": "When Lando's hands move too quickly, he may be cheating. This time you can call it.",
      "beats": [
       {
-       "bg": "images/sabacc/bg-cloud-ls.png",
+       "bg": "images/sabacc/prologue/casino-dark.jpg",
        "transition": "fade",
        "speaker": "You",
        "text": "Watch his hands. A true call wins the hand. A false call costs double."
@@ -1134,7 +1175,7 @@
      "text": "The casino sees the catch. Shocked faces, then Lobot, then Lando names the new administrator.",
      "beats": [
       {
-       "bg": "images/sabacc/prologue/casino-light.jpg",
+       "bg": "images/sabacc/prologue/casino-dark.jpg",
        "transition": "fade",
        "cut": "images/sabacc/people/miner.jpg",
        "caption": "The miner stares.",
@@ -1164,7 +1205,7 @@
        "hold": 1600
       },
       {
-       "bg": "images/sabacc/prologue/casino-light.jpg",
+       "bg": "images/sabacc/prologue/casino-dark.jpg",
        "speaker": "Lando Calrissian",
        "portrait": "images/sabacc/people/lando-light.jpg",
        "text": "Ladies and gentlemen. I have found the right person to take over administration of the Cloud City Casino.",
@@ -1273,7 +1314,7 @@
     "text": "Eleven. Sabacc. Lando rakes in the credits, and the Lucky Break leaves without you. Again.",
     "beats": [
      {
-      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "bg": "images/sabacc/prologue/casino-dark.jpg",
       "transition": "fade",
       "sound": "audio/sabacc/campaign/boom.mp3",
       "text": "Eleven. Sabacc. You saw his hands move. You said nothing."
@@ -1292,7 +1333,7 @@
       "hold": 1900
      },
      {
-      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "bg": "images/sabacc/prologue/casino-dark.jpg",
       "speaker": "Lando Calrissian",
       "portrait": "images/sabacc/people/lando-light.jpg",
       "text": "Keep what's in your purse. I'm not a monster. The ship stays with me, though."
@@ -1328,14 +1369,14 @@
       "text": "The Lucky Break sits ready, yours again."
      },
      {
-      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "bg": "images/sabacc/prologue/casino-dark.jpg",
       "transition": "fade",
       "speaker": "Lando Calrissian",
       "portrait": "images/sabacc/people/lando-light.jpg",
       "text": "Your name is over the tables. The whole thing was a misunderstanding. First round is mine."
      },
      {
-      "bg": "images/sabacc/bg-cloud-ls.png",
+      "bg": "images/sabacc/prologue/casino-dark.jpg",
       "transition": "fade",
       "text": "Cloud City is quiet. You have the ship, a share of the house, and a chair that is finally yours."
      }
@@ -1344,12 +1385,23 @@
    {
     "id": "epilogue-2",
     "title": "Old buddy",
-    "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it.",
+    "text": "A week later a 50 credit chit arrives, with a note. Hey, buddy! How's it going over there, running the casino? Up for a rematch sometime? Oh, and by the way, in case you didn't know: 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You decide to frame the credit chit and the note together.",
     "beats": [
      {
-      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "bg": "images/sabacc/prologue/casino-dark.jpg",
       "transition": "fade",
-      "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it."
+      "text": "A week later a 50 credit chit arrives, with a note."
+     },
+     {
+      "speaker": "Lando's note",
+      "text": "Hey, buddy! How's it going over there, running the casino? Up for a rematch sometime?"
+     },
+     {
+      "speaker": "Lando's note",
+      "text": "Oh, and by the way, in case you didn't know: 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend."
+     },
+     {
+      "text": "You decide to frame the credit chit and the note together."
      }
     ]
    }
