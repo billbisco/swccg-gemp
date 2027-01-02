@@ -733,7 +733,7 @@ var AsteroidPage = (function () {
             face.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(c, c.title, lines, options); });
             if (c.whyNot && !L.canPlay(options)) foot.appendChild(el("span", "as-card-why", c.whyNot));
             options.forEach(function (o) {
-                var label = o.action === "return" ? "To Used Pile" : o.action === "self" ? "On yourself" : o.action === "other" ? "On them" : o.label;
+                var label = o.action === "return" ? "To Used Pile" : o.action === "self" ? "On you" : o.action === "other" ? "On them" : o.label;
                 var b = foot.appendChild(el("button", "as-card-do" + (o.action === "return" ? " as-card-back" : ""), label + (o.cost ? " (" + o.cost + ")" : "")));
                 b.title = o.detail || "";
                 b.addEventListener("click", function (e) { e.stopPropagation(); that.decide(o); });
