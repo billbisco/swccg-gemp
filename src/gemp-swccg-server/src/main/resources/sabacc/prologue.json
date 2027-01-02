@@ -1384,7 +1384,7 @@
               "shake": 5,
               "still": 1200,
               "craft": {"y": 13.4, "lift": 1, "glow": 0.35},
-              "say": {"speaker": "Bom Vimdin, Advosze", "text": "Vrakka! (Hold on!)", "delay": 500, "ms": 2200},
+              "say": {"speaker": "Bom Vimdin, Advosze", "text": "Vrakka!", "means": "Hold on!", "delay": 500, "ms": 2200},
               "layers": [
                 {"fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)", "stay": 4600},
                 {
@@ -1669,7 +1669,7 @@
         {
           "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
-          "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
+          "text": "Hrrask! Vhoka tem, krrik.", "means": "In you go, deadbeat.",
           "parked": "bespin-tatooine",
           "aside": true,
           "cast": [
@@ -1692,7 +1692,7 @@
         {
           "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
-          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)",
+          "text": "Tatooine. Shu-vasha.", "means": "Tatooine. Cheap fuel.",
           "aside": true
         },
         {
@@ -1707,7 +1707,7 @@
         },
         {
           "speaker": "Bom Vimdin, Advosze",
-          "text": "Hrrask, krrik. Vhoka ohk-tor. (Out you get, deadbeat. Look at you. I almost feel sorry for you.)"
+          "text": "Hrrask, krrik. Vhoka ohk-tor.", "means": "Out you get, deadbeat. Look at you. I almost feel sorry for you."
         },
         {
           "toss": {
@@ -1731,7 +1731,7 @@
         },
         {
           "speaker": "Bom Vimdin, Advosze",
-          "text": "Zhaal vasha. Krrik ohk-tor. (Fifty credits. Even deadbeats have to eat. Win some more, and pay Lando back.)"
+          "text": "Zhaal vasha. Krrik ohk-tor.", "means": "Fifty credits. Even deadbeats have to eat. Win some more, and pay Lando back."
         },
         {
           "flight": "desert-liftoff"

@@ -3,6 +3,7 @@
 //   bg          a background (a path, or "card:<blueprintId>" for a card's picture)
 //   transition  how the background arrives: "cut" (default), "fade", "transform" (a red flash and a shake: Lando
 //               turning to the Dark side), "eyelid" (black, opening from the middle, like waking up), "flash"
+//   means       what an alien's line (text) says, shown under it; also in a stage's `say`
 //   speaker, portrait, text    a line of dialogue. The portrait is the speaker's picture (the art cut out of the card,
 //               never the card itself: Bill, 25 Dec 2026), shown large in the middle with the dialogue box below it.
 //               It stays on screen, dimmed, while the player answers, until someone else speaks or the place changes
@@ -519,8 +520,8 @@ var SabaccScenes = (function () {
         var sky = el("div", "ss-flight"), subtitle = el("div", "ss-subtitle").attr("aria-live", "polite");
         var vars = opts.vars || {};
         var dialog = el("div", "ss-dialog").hide();
-        var who = el("div", "ss-who"), text = el("div", "ss-text");
-        dialog.append(el("div", "ss-words").append(who).append(text)).append(el("div", "ss-next").text("Next \u203a"));
+        var who = el("div", "ss-who"), text = el("div", "ss-text"), means = el("div", "ss-means");
+        dialog.append(el("div", "ss-words").append(who).append(text).append(means)).append(el("div", "ss-next").text("Next \u203a"));
         var top = el("div", "ss-top");
         var sound = $("<button type='button' class='ss-sound'></button>");
         var paint = function () { sound.text(Music.level() > 0 ? "Sound on" : "Sound off"); };
@@ -651,7 +652,8 @@ var SabaccScenes = (function () {
             subtitle.toggleClass("ss-in", !!now);
             if (now)
                 subtitle.empty().append(now.speaker ? el("div", "ss-who").text(fill(now.speaker, vars)) : "")
-                    .append(el("div", "ss-text").text(fill(now.text, vars)));
+                    .append(el("div", "ss-text").toggleClass("ss-alien", !!now.means).text(fill(now.text, vars)))
+                    .append(now.means ? el("div", "ss-means").text(fill(now.means, vars)) : "");
         }
 
         /** Starts the sounds of the stages that begin by now. */
@@ -1091,7 +1093,8 @@ var SabaccScenes = (function () {
             if (beat.text) {
                 who.toggle(!!beat.speaker).text(fill(beat.speaker || "", vars));
                 dialog.toggleClass("ss-holding", !!beat.hold);
-                text.text(fill(beat.text, vars));
+                text.text(fill(beat.text, vars)).toggleClass("ss-alien", !!beat.means);
+                means.toggle(!!beat.means).text(fill(beat.means || "", vars));
                 dialog.toggleClass("ss-narration", !beat.speaker).show()
                     .removeClass("ss-in");
                 setTimeout(function () { dialog.addClass("ss-in"); }, 20);
