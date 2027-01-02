@@ -22,7 +22,7 @@ import java.util.Map;
  *   <li>GET /story: the player's campaigns, and who they can be in a new one</li>
  *   <li>GET /story/map: the overworld</li>
  *   <li>GET /story/{id}: a campaign as it stands</li>
- *   <li>POST /story/new: name, species</li>
+ *   <li>POST /story/new: name, species, profession</li>
  *   <li>POST /story/{id}/{what}: what the player does. Answers the campaign as it stands then, or {error}; "play" answers
  *   {gameId}</li>
  * </ul>
@@ -88,7 +88,7 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
 
     private Object act(String player, String path, HttpPostRequestDecoder post) throws Exception {
         if (path.equals("new"))
-            return _campaigns.create(player, text(post, "name"), text(post, "species"));
+            return _campaigns.create(player, text(post, "name"), text(post, "species"), text(post, "profession"));
         int slash = path.indexOf('/');
         if (slash < 0)
             throw new HttpProcessingException(404);

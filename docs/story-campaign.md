@@ -1,7 +1,8 @@
 # The story campaigns
 
-The Light Side Campaign's prologue, *Biggs's Recruit*, is the first. A player picks a character, reads scenes, walks Tatooine and plays
-SWCCG games against the bot. The page is `story-campaign.html`; the Hall's "Light Side Campaign: Biggs's Recruit" button opens it.
+*SWCCG: The Greater Cause*, the Light Side's campaign, is the first; its prologue is *Biggs's Recruit*. A player picks a species, a
+profession and a name, reads scenes, walks Tatooine and plays
+SWCCG games against the bot. The page is `story-campaign.html`; the Hall's "SWCCG: The Greater Cause" button opens it.
 
 ## Who can see it
 
@@ -24,7 +25,7 @@ seven achievements to the wiki's Achievements page.
 | The service that moves a campaign on | `com.gempukku.swccgo.story.StoryCampaigns` |
 | What a story game does differently (start, rescue, taking the ship) | `com.gempukku.swccgo.logic.story` |
 | The two campaign cards | set 502: Fixer `502_1`, Captain Kosh `502_2` |
-| Formats (hidden from the Hall) | `story_arrest`, `story_patrol`, `story_entry`, `story_alarm`, `story_heist` in `swccgFormats.json` |
+| Formats (hidden from the Hall) | `story_patrol`, `story_entry`, `story_alarm`, `story_heist` in `swccgFormats.json` |
 | Achievement rows | `achievements/catalog-b91.json` |
 
 ## Replacing pictures
@@ -57,7 +58,7 @@ An **effect** is one string in a `do` list:
 | `flag:x`, `unflag:x` | remembers or forgets something; `flags` has the words for it in the Galactic State |
 | `grant:card*2` | gives cards |
 | `keep:card` | gives a card unless the campaign has one |
-| `collect:L1` | gives a whole deck of the book |
+| `fill:L1` | brings the cards up to a whole deck of the book |
 | `pool` | gives one card of the `pool` |
 | `reveal:place` | shows a hidden place on the map |
 | `at:place` | puts the player there |
@@ -70,6 +71,17 @@ name, and the portrait `me` their picture.
 An **achievement** is earned when the campaign has all flags of its `if` and none of its `unless`. A game in which the rescue came gives
 the flag `<game>_rescued`. Two planned ones have no row yet, because nothing can earn them before chapter 1: *Every Name On The List*
 (the flags `warned_…` keep count) and *Just A Ride* (`heist_b` with `reluctant`).
+
+## Who the player is
+
+`species` and `professions` in the book: a name, a line of text, and `cards`, the pack of five that the choice gives (`"7_13*2"`). Species
+have a `group` they are shown in and a `home`, if the campaign goes there. Each Operative is in the pack of one species. In games with the
+book's deck the two packs take the place of its last cards. A campaign has the flags `is:<species>` and `is:<profession>`, so a line of a
+scene, an action or an objective can be for one of them only (`"if": ["is:smuggler"]`).
+
+A scene may open with a `crawl` (`title` and `lines`), which rolls up over the stars before its first line.
+
+When steps of the book are taken out or renamed, a campaign that stood at one of them begins again at `start`, with its cards.
 
 ## A story game
 

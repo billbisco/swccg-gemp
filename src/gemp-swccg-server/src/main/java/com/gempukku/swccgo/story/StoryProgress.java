@@ -21,8 +21,8 @@ public class StoryProgress {
     public String name;
     public String species;
     public String rank = "contact";
-    // For later: not asked in the prologue
     public String profession;
+    // For later: not asked in the prologue
     public String outfit;
     public String portraitOverride;
     public String family;
@@ -48,13 +48,13 @@ public class StoryProgress {
     public Map<String, Integer> collection = new LinkedHashMap<>();
     /** What the last steps gave, for the page to show once. */
     public List<String> news = new ArrayList<>();
+    /** The same as cards: blueprint id, copies. */
+    public Map<String, Integer> newCards = new LinkedHashMap<>();
     /** Achievements earned in this campaign, and of those the ones the page has not shown yet. */
     public List<String> achievements = new ArrayList<>();
     public List<String> newAchievements = new ArrayList<>();
     public String deliveryFrom;
     public int deliveries;
-    /** Blueprint ids of the characters the Empire captured during the arrest. */
-    public List<String> captured = new ArrayList<>();
     public Sneak sneak;
     public Running running;
     /** The player's own deck for the next game with a briefing; null for the one that comes with it. */

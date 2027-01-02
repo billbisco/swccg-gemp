@@ -2,7 +2,7 @@
   {
     "id": "story-could-use-a-friend",
     "name": "Could Use A Friend",
-    "description": "You finish the arrest at Docking Bay 94 in the Light Side campaign after Biggs arrives.",
+    "description": "You get away from Docking Bay 94 with Biggs in the Light Side campaign.",
     "points": 1,
     "group": "Game",
     "side": "Generic"
@@ -10,7 +10,7 @@
   {
     "id": "story-not-without-a-fight",
     "name": "Not Without A Fight",
-    "description": "You deplete Captain Kosh's Force in the arrest in the Light Side campaign.",
+    "description": "You win a battle against an Imperial patrol in the Light Side campaign.",
     "points": 3,
     "group": "Game",
     "side": "Generic"

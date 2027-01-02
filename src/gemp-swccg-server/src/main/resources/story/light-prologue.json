@@ -1,33 +1,203 @@
 {
  "id": "biggs-recruit",
  "side": "light",
- "title": "Biggs's Recruit",
- "campaign": "Light Side Campaign",
+ "title": "Prologue: Biggs's Recruit",
+ "campaign": "SWCCG: The Greater Cause",
  "species": [
   {
-   "id": "human",
-   "name": "Human",
-   "card": "2_6"
+   "id": "corellian",
+   "name": "Corellian",
+   "group": "Human",
+   "home": "Corellia",
+   "text": "Born beside the shipyards. Corellians fly early, bargain hard and hate being told where to land.",
+   "cards": [
+    "7_13*2",
+    "2_6",
+    "6_25",
+    "6_31"
+   ]
   },
   {
-   "id": "rodian",
-   "name": "Rodian",
-   "card": "2_104"
+   "id": "alderaanian",
+   "name": "Alderaanian",
+   "group": "Human",
+   "home": "Alderaan",
+   "text": "From a world of mountains and music that gave up its weapons. Home is always one call away.",
+   "cards": [
+    "7_1*2",
+    "1_28*2",
+    "8_4"
+   ]
   },
   {
-   "id": "twilek",
-   "name": "Twi'lek",
-   "card": "6_29"
+   "id": "ralltiiri",
+   "name": "Ralltiiri",
+   "group": "Human",
+   "home": "Ralltiir",
+   "text": "A banker's world with a stubborn streak. The Empire has started to take an interest in it.",
+   "cards": [
+    "7_39*2",
+    "7_38",
+    "3_11",
+    "1_69"
+   ]
   },
   {
    "id": "wookiee",
    "name": "Wookiee",
-   "card": "7_50"
+   "group": "Far from home",
+   "home": "Kashyyyk",
+   "text": "Strong, loyal, and a long way from the trees. The Empire sells your people as labor.",
+   "cards": [
+    "7_24*2",
+    "7_50*2",
+    "2_77"
+   ]
+  },
+  {
+   "id": "rodian",
+   "name": "Rodian",
+   "group": "Far from home",
+   "home": "Tibrin",
+   "text": "A hunter by tradition. Some of your people now hunt Imperial patrols on Tibrin.",
+   "cards": [
+    "7_47*3",
+    "6_19",
+    "1_153"
+   ]
   },
   {
    "id": "ishi-tib",
    "name": "Ishi Tib",
-   "card": "6_19"
+   "group": "Far from home",
+   "home": "Tibrin",
+   "text": "A careful planner from the reefs of Tibrin. Everything has an order, even trouble.",
+   "cards": [
+    "6_19*3",
+    "6_39",
+    "7_20"
+   ]
+  },
+  {
+   "id": "gran",
+   "name": "Gran",
+   "group": "Far from home",
+   "home": "Bothawui",
+   "text": "Three eyes and no taste for violence. Gran settle things by talking.",
+   "cards": [
+    "7_6*2",
+    "6_17*2",
+    "7_5"
+   ]
+  },
+  {
+   "id": "bothan",
+   "name": "Bothan",
+   "group": "Far from home",
+   "home": "Bothawui",
+   "text": "Ambitious, resourceful and always listening. Your people trade in secrets.",
+   "cards": [
+    "7_5*3",
+    "2_17",
+    "2_40"
+   ]
+  },
+  {
+   "id": "snivvian",
+   "name": "Snivvian",
+   "group": "Far from home",
+   "home": "Kiffex",
+   "text": "An artist's heart and a scout's nose, raised in the cold and the dark.",
+   "cards": [
+    "7_26*2",
+    "6_41",
+    "2_24",
+    "6_15"
+   ]
+  },
+  {
+   "id": "hnemthe",
+   "name": "H'nemthe",
+   "group": "Far from home",
+   "home": "Anoat",
+   "text": "A starfarer whose people left home when the Empire came. Others call you sly.",
+   "cards": [
+    "7_2*2",
+    "6_18*3"
+   ]
+  },
+  {
+   "id": "bith",
+   "name": "Bith",
+   "group": "Far from home",
+   "home": "Clak'dor VII",
+   "text": "You hear what others miss. Your homeworld was ruined long ago, and its music was not.",
+   "cards": [
+    "7_10*2",
+    "2_11",
+    "2_13",
+    "2_7"
+   ]
+  },
+  {
+   "id": "kitonak",
+   "name": "Kitonak",
+   "group": "Far from home",
+   "home": "Kirdo III",
+   "text": "Patient as the desert. Nothing has ever hurried you, and nothing will.",
+   "cards": [
+    "7_27*2",
+    "6_23*2",
+    "6_11"
+   ]
+  },
+  {
+   "id": "ithorian",
+   "name": "Ithorian",
+   "group": "Wanderers",
+   "text": "A gentle grower of trees who sees no reason for any of this.",
+   "cards": [
+    "6_20*2",
+    "1_20",
+    "12_18",
+    "11_2"
+   ]
+  },
+  {
+   "id": "jawa",
+   "name": "Jawa",
+   "group": "Wanderers",
+   "home": "Tatooine",
+   "text": "Tatooine is home. Anything left lying around is stock.",
+   "cards": [
+    "1_12*2",
+    "7_45",
+    "6_22",
+    "6_5"
+   ]
+  },
+  {
+   "id": "saurin",
+   "name": "Saurin",
+   "group": "Wanderers",
+   "text": "A droid trader's eye and a fighter's training. Your family sells both.",
+   "cards": [
+    "2_20*2",
+    "6_14",
+    "1_64*2"
+   ]
+  },
+  {
+   "id": "elom",
+   "name": "Elom",
+   "group": "Wanderers",
+   "text": "The Empire took your homeworld. You find doors it forgot to lock.",
+   "cards": [
+    "6_12*2",
+    "6_43",
+    "2_40",
+    "2_56"
+   ]
   }
  ],
  "ranks": {
@@ -35,7 +205,9 @@
   "organizer": "Cell organizer"
  },
  "flags": {
-  "arrest_won": "You drove off the patrol at Docking Bay 94",
+  "filter_given": "You gave Ardon Crell a water filter on trust",
+  "filter_kept": "You sent Ardon Crell away without a water filter",
+  "biggs_joined": "Biggs Darklighter got you out of Docking Bay 94",
   "entry_fight": "You fought your way into the prefect's office",
   "entry_sneak": "You slipped past the guards into the prefect's office",
   "files": "You have the garrison's patrol schedule and the list of the accused",
@@ -55,29 +227,262 @@
   "heist_b": "You stole a Sentinel-class landing craft",
   "prologue_biggs_recruit": "You left Tatooine with Biggs"
  },
- "start": "scene:intro",
+ "start": "scene:crawl",
  "scenes": {
-  "intro": {
+  "crawl": {
+   "crawl": {
+    "title": "The Greater Cause",
+    "lines": [
+     "It is a time of easy choices. The GALACTIC EMPIRE promises order to every world that does not ask what it costs, and most have learned not to ask.",
+     "On the edge of the galaxy, a small-time broker has stayed out of trouble with one simple rule: other people's problems belong to other people.",
+     "Today a freighter is coming in to land on the desert planet TATOOINE, with an honest cargo and nothing to hide. High above it, an Imperial Star Destroyer is closing in on a Rebel ship...."
+    ]
+   },
    "beats": [
     {
      "transition": "fade",
      "bg": "tatooine",
-     "cut": "devastator",
-     "caption": "Above Tatooine, the Devastator takes the Tantive IV.",
-     "hold": 4200
+     "caption": "Above Tatooine",
+     "hold": 1200
+    }
+   ],
+   "next": "scene:landing"
+  },
+  "landing": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "tatooine",
+     "cut": "freighter",
+     "caption": "Your freighter. Three days late, and in no hurry.",
+     "hold": 3600
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "Spaceport control wants a manifest.",
+     "portrait": "leslomy",
+     "transition": "fade",
+     "bg": "tatooine"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Water filters. For once it's even true.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "And what are you, if they ask?",
+     "portrait": "leslomy"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Same as always. A broker.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker with a false floor in the cargo hold.",
+     "portrait": "leslomy",
+     "if": [
+      "is:smuggler"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "That one's nearly honest. You'd sell your own landing gear.",
+     "portrait": "leslomy",
+     "if": [
+      "is:trader"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who won our last engine overhaul at sabacc.",
+     "portrait": "leslomy",
+     "if": [
+      "is:gambler"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker. So whose silverware is that in the galley?",
+     "portrait": "leslomy",
+     "if": [
+      "is:thief"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who knows what the customs officer had for breakfast.",
+     "portrait": "leslomy",
+     "if": [
+      "is:spy"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who knows every canyon on a planet we've never been to.",
+     "portrait": "leslomy",
+     "if": [
+      "is:scout"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who still makes the bunk as if an inspection is coming.",
+     "portrait": "leslomy",
+     "if": [
+      "is:trooper"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker with hydraulic fluid up to the elbows.",
+     "portrait": "leslomy",
+     "if": [
+      "is:mechanic"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who keeps bandages where the cargo should be.",
+     "portrait": "leslomy",
+     "if": [
+      "is:medic"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who only haggles in tune.",
+     "portrait": "leslomy",
+     "if": [
+      "is:musician"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker with half a vaporator in pieces on the bridge.",
+     "portrait": "leslomy",
+     "if": [
+      "is:moisture-farmer"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker with two sets of books.",
+     "portrait": "leslomy",
+     "if": [
+      "is:accountant"
+     ]
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "A broker who knew about that ion storm before the sensors did.",
+     "portrait": "leslomy",
+     "if": [
+      "is:mystic"
+     ]
+    },
+    {
+     "speaker": "{name}",
+     "text": "It says broker on the form.",
+     "portrait": "me"
     },
     {
      "transition": "fade",
-     "bg": "farewell",
-     "caption": "Camie and Fixer see you off.",
-     "hold": 3200
+     "bg": "tatooine",
+     "cut": "devastator",
+     "caption": "High above you, the Devastator takes the Tantive IV.",
+     "hold": 4200,
+     "effect": "shake"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "That's a Star Destroyer. It's firing on somebody.",
+     "portrait": "leslomy",
+     "transition": "fade",
+     "bg": "tatooine"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Then it isn't firing on us. Take us down.",
+     "portrait": "me"
     },
     {
      "transition": "fade",
      "bg": "docking-bay-94",
-     "cut": "yt1300",
-     "caption": "Docking Bay 94. Your freighter landed this morning.",
-     "hold": 3200
+     "caption": "Docking Bay 94, Mos Eisley",
+     "hold": 2600
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "Somebody up there needed help.",
+     "portrait": "leslomy"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Somebody always does. I've got filters to deliver.",
+     "portrait": "me"
+    }
+   ],
+   "next": "scene:delivery"
+  },
+  "delivery": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "marketplace",
+     "caption": "By noon, all the filters but one are sold.",
+     "hold": 3000
+    },
+    {
+     "speaker": "Ardon Crell",
+     "text": "That one would fix my vaporator. I'm forty credits short. I can send the rest after the harvest.",
+     "portrait": "vapor-crell"
+    }
+   ],
+   "next": "choose:filter"
+  },
+  "filter_given": {
+   "beats": [
+    {
+     "speaker": "Ardon Crell",
+     "text": "You don't even know me.",
+     "portrait": "vapor-crell",
+     "bg": "marketplace"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I know where you live. You just told me how dry it is.",
+     "portrait": "me"
+    }
+   ],
+   "next": "scene:rescue"
+  },
+  "filter_kept": {
+   "beats": [
+    {
+     "speaker": "Ardon Crell",
+     "text": "Then it'll be a dry season.",
+     "portrait": "vapor-crell",
+     "bg": "marketplace"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Sorry to hear it. Not my problem.",
+     "portrait": "me"
+    }
+   ],
+   "next": "scene:rescue"
+  },
+  "rescue": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "docking-bay-94",
+     "cut": "freighter",
+     "caption": "Back at Docking Bay 94, somebody is waiting beside your ship.",
+     "hold": 3400
     },
     {
      "speaker": "Kosh",
@@ -95,74 +500,28 @@
      "speaker": "Kosh",
      "text": "Aiding the Rebellion. Write it up.",
      "portrait": "kosh"
-    }
-   ],
-   "next": "game:arrest"
-  },
-  "arrest_fled": {
-   "beats": [
+    },
     {
-     "speaker": "Biggs",
-     "text": "What did you do to make the Empire so mad at you?",
-     "portrait": "biggs",
-     "transition": "fade",
-     "bg": "mos-eisley"
+     "speaker": "Sandtrooper",
+     "text": "Hands where I can see them.",
+     "portrait": "sandtrooper"
     },
     {
      "speaker": "{name}",
-     "text": "I landed.",
-     "portrait": "me"
-    }
-   ],
-   "next": "scene:scene2"
-  },
-  "arrest_fled_early": {
-   "beats": [
-    {
-     "speaker": "Biggs",
-     "text": "Looks like you could use a friend. Bring your people, this way!",
-     "portrait": "biggs",
-     "transition": "fade",
-     "bg": "mos-eisley"
-    },
-    {
-     "speaker": "{name}",
-     "text": "Who are you?",
+     "text": "There's been a mistake. Somebody call somebody.",
      "portrait": "me"
     },
     {
-     "speaker": "Biggs",
-     "text": "Someone who's late. Move!",
-     "portrait": "biggs"
-    },
-    {
-     "speaker": "Biggs",
-     "text": "What did you do to make the Empire so mad at you?",
-     "portrait": "biggs"
-    },
-    {
-     "speaker": "{name}",
-     "text": "I landed.",
-     "portrait": "me"
-    }
-   ],
-   "next": "scene:scene2"
-  },
-  "arrest_won": {
-   "beats": [
-    {
-     "transition": "fade",
+     "transition": "flash",
      "bg": "docking-bay-94",
-     "cut": "sandtrooper",
-     "caption": "The patrol falls back. Your ship stays locked down.",
-     "hold": 3200
+     "effect": "shake",
+     "caption": "Two shots from the gate. Two sandtroopers go down.",
+     "hold": 3000
     },
     {
      "speaker": "Biggs",
-     "text": "You drove them off. They'll be back with more, and your ship is still impounded.",
-     "portrait": "biggs",
-     "transition": "fade",
-     "bg": "docking-bay-94"
+     "text": "Looks like you could use a friend.",
+     "portrait": "biggs"
     },
     {
      "speaker": "{name}",
@@ -171,9 +530,47 @@
     },
     {
      "speaker": "Biggs",
-     "text": "Someone who's late. Move!",
+     "text": "Someone who's late. Can you use one of these?",
+     "portrait": "biggs"
+    },
+    {
+     "transition": "cut",
+     "bg": "docking-bay-94",
+     "caption": "He throws you a blaster.",
+     "hold": 2200
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'm a broker!",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Today you're a broker with a blaster. Move!",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "What did you do to make the Empire so mad at you?",
+     "portrait": "biggs",
+     "transition": "fade",
+     "bg": "mos-eisley"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I landed.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "Biggs Darklighter. I know a place with a roof. Come on.",
      "portrait": "biggs"
     }
+   ],
+   "do": [
+    "flag:biggs_joined",
+    "keep:1_3",
+    "keep:1_152"
    ],
    "next": "scene:scene2"
   },
@@ -288,6 +685,7 @@
     }
    ],
    "do": [
+    "fill:L1",
     "flag:scene2",
     "at:tosche_station",
     "safe"
@@ -548,7 +946,7 @@
     {
      "transition": "fade",
      "bg": "docking-bay-94",
-     "cut": "yt1300",
+     "cut": "freighter",
      "caption": "Your freighter lifts out of Docking Bay 94.",
      "hold": 3600
     },
@@ -744,7 +1142,7 @@
     "flag:job_debnoli",
     "grant:7_14",
     "grant:1_152",
-    "grant:7_144"
+    "grant:8_80"
    ],
    "next": "map"
   },
@@ -784,6 +1182,30 @@
      "portrait": "vapor-crell",
      "transition": "fade",
      "bg": "farm"
+    },
+    {
+     "speaker": "Ardon Crell",
+     "text": "You let me have that filter when I couldn't pay. I told everybody at the cooperative.",
+     "portrait": "vapor-crell",
+     "if": [
+      "filter_given"
+     ]
+    },
+    {
+     "speaker": "Ardon Crell",
+     "text": "You're the one who wouldn't sell me that filter. Didn't think I'd see you again.",
+     "portrait": "vapor-crell",
+     "if": [
+      "filter_kept"
+     ]
+    },
+    {
+     "speaker": "{name}",
+     "text": "I know. I was a different kind of broker that day.",
+     "portrait": "me",
+     "if": [
+      "filter_kept"
+     ]
     },
     {
      "speaker": "{name}",
@@ -886,6 +1308,29 @@
   }
  },
  "choices": {
+  "filter": {
+   "bg": "marketplace",
+   "portrait": "vapor-crell",
+   "text": "Ardon Crell is forty credits short for the last filter.",
+   "options": [
+    {
+     "id": "give",
+     "label": "“Take it. Pay me when you can.”",
+     "do": [
+      "flag:filter_given"
+     ],
+     "next": "scene:filter_given"
+    },
+    {
+     "id": "keep",
+     "label": "“No credits, no filter.”",
+     "do": [
+      "flag:filter_kept"
+     ],
+     "next": "scene:filter_kept"
+    }
+   ]
+  },
   "entry": {
    "bg": "mos-eisley",
    "text": "How do you get into the prefect's office?",
@@ -1033,119 +1478,6 @@
   }
  },
  "games": {
-  "arrest": {
-   "format": "story_arrest",
-   "title": "The Arrest",
-   "opponent": "Captain Kosh's patrol",
-   "light": "L1",
-   "dark": "D1",
-   "goal": "Hold out until help arrives. Losing here is part of the story.",
-   "scenario": {
-    "sites": [
-     {
-      "card": "1_129",
-      "side": "light"
-     },
-     {
-      "card": "1_133",
-      "side": "light"
-     }
-    ],
-    "start": [
-     {
-      "side": "light",
-      "card": "6_26",
-      "site": 0
-     },
-     {
-      "side": "light",
-      "card": "2_6",
-      "site": 0
-     },
-     {
-      "side": "dark",
-      "card": "7_201",
-      "site": 0
-     },
-     {
-      "side": "dark",
-      "card": "7_201",
-      "site": 0
-     },
-     {
-      "side": "dark",
-      "card": "7_201",
-      "site": 0
-     },
-     {
-      "side": "dark",
-      "card": "2_92",
-      "site": 0
-     }
-    ],
-    "hands": {
-     "light": [
-      "1_31",
-      "2_6",
-      "6_53",
-      "4_48",
-      "1_152"
-     ]
-    },
-    "rescue": {
-     "card": "1_3",
-     "site": 1,
-     "earlyTurn": 2,
-     "lateTurn": 3,
-     "withdraw": true
-    },
-    "lines": {
-     "rescue": [
-      {
-       "speaker": "Biggs",
-       "text": "Looks like you could use a friend."
-      },
-      {
-       "speaker": "{name}",
-       "text": "Who are you?"
-      },
-      {
-       "speaker": "Biggs",
-       "text": "Someone who's late. Move!"
-      }
-     ]
-    }
-   },
-   "results": {
-    "won": {
-     "do": [
-      "collect:L1",
-      "grant:1_153",
-      "flag:arrest_won"
-     ],
-     "next": "scene:arrest_won"
-    },
-    "withdrew": {
-     "do": [
-      "collect:L1"
-     ],
-     "next": "scene:arrest_fled"
-    },
-    "lost": {
-     "do": [
-      "collect:L1"
-     ],
-     "next": "scene:arrest_fled"
-    },
-    "lostEarly": {
-     "do": [
-      "collect:L1"
-     ],
-     "next": "scene:arrest_fled_early"
-    }
-   },
-   "banter": true
-  },
   "patrol": {
    "format": "story_patrol",
    "title": "Patrol",
@@ -1191,6 +1523,7 @@
    "results": {
     "won": {
      "do": [
+      "flag:patrol_won",
       "pool",
       "safe"
      ],
@@ -1493,7 +1826,7 @@
     "4_48",
     "6_53",
     "1_129",
-    "8_80"
+    "7_144"
    ],
    "scenario": {
     "sites": [
@@ -1576,7 +1909,7 @@
      ]
     },
     "ship": {
-     "card": "8_80",
+     "card": "7_144",
      "side": "light",
      "site": 4,
      "goal": 0
@@ -1594,7 +1927,7 @@
     "won": {
      "do": [
       "flag:heist_a",
-      "keep:8_80"
+      "keep:7_144"
      ],
      "next": "scene:ending_a"
     },
@@ -1614,7 +1947,7 @@
    "goal": "Control the Imperial Landing Site, take over the Sentinel in your control phase, and fly it to the Tatooine system with a pilot aboard.",
    "swap": {
     "light": [
-     "8_80>7_33"
+     "7_144>7_33"
     ],
     "dark": [
      "1_304>7_307",
@@ -1775,7 +2108,7 @@
        "id": "job_debnoli",
        "label": "Help Debnoli get his blaster back",
        "next": "scene:job_debnoli",
-       "hint": "A fight. Reward: Debnoli, a Blaster and a Medium Bulk Freighter",
+       "hint": "A fight. Reward: Debnoli, a Blaster and a YT-1300 Transport",
        "if": [
         "answered",
         "warned_debnoli"
@@ -2158,7 +2491,7 @@
    "502_1": 1,
    "1_12": 4,
    "2_15": 2,
-   "8_80": 1,
+   "7_144": 1,
    "1115_22": 1,
    "1_129": 1,
    "1_133": 1,
@@ -2233,13 +2566,13 @@
   {
    "id": "story-could-use-a-friend",
    "if": [
-    "arrest_rescued"
+    "biggs_joined"
    ]
   },
   {
    "id": "story-not-without-a-fight",
    "if": [
-    "arrest_won"
+    "patrol_won"
    ]
   },
   {
@@ -2380,6 +2713,163 @@
    ],
    "text": "Break into the prefect's office in Mos Eisley.",
    "place": "mos_eisley"
+  }
+ ],
+ "professions": [
+  {
+   "id": "smuggler",
+   "name": "Smuggler",
+   "text": "Cargo nobody declares, and a second way off every planet.",
+   "cards": [
+    "11_15",
+    "7_38",
+    "6_34",
+    "1_63",
+    "5_56"
+   ]
+  },
+  {
+   "id": "trader",
+   "name": "Trader",
+   "text": "Everything has a price. You know it before the seller does.",
+   "cards": [
+    "7_15",
+    "1_33",
+    "5_9",
+    "1_112",
+    "1_151"
+   ]
+  },
+  {
+   "id": "gambler",
+   "name": "Gambler",
+   "text": "The odds are a suggestion.",
+   "cards": [
+    "6_38",
+    "1_9",
+    "6_10",
+    "7_109",
+    "5_48"
+   ]
+  },
+  {
+   "id": "thief",
+   "name": "Thief",
+   "text": "Other people's locks are your open doors.",
+   "cards": [
+    "1_14",
+    "6_9",
+    "7_49",
+    "2_36",
+    "5_34"
+   ]
+  },
+  {
+   "id": "spy",
+   "name": "Spy",
+   "text": "You read other people's messages and never send any.",
+   "cards": [
+    "3_26",
+    "2_5",
+    "2_14",
+    "2_40",
+    "3_48"
+   ]
+  },
+  {
+   "id": "scout",
+   "name": "Scout",
+   "text": "You find the way first and explain it later.",
+   "cards": [
+    "2_1",
+    "1_30",
+    "7_25",
+    "6_46",
+    "2_38"
+   ]
+  },
+  {
+   "id": "trooper",
+   "name": "Trooper",
+   "text": "You served in your homeworld's defense force and put that life away.",
+   "cards": [
+    "1_28",
+    "106_6",
+    "2_18",
+    "1_26",
+    "3_19"
+   ]
+  },
+  {
+   "id": "mechanic",
+   "name": "Mechanic",
+   "text": "If it rattles, you have already heard it.",
+   "cards": [
+    "6_40",
+    "3_24",
+    "1_25",
+    "2_75",
+    "7_22"
+   ]
+  },
+  {
+   "id": "medic",
+   "name": "Medic",
+   "text": "You have seen what blasters do. You carry the other thing.",
+   "cards": [
+    "8_5",
+    "3_1",
+    "3_9",
+    "3_32",
+    "7_89"
+   ]
+  },
+  {
+   "id": "musician",
+   "name": "Musician",
+   "text": "You have played every port on the Rim, and some of them paid.",
+   "cards": [
+    "6_29",
+    "7_23",
+    "102_5",
+    "6_28",
+    "1_115"
+   ]
+  },
+  {
+   "id": "moisture-farmer",
+   "name": "Moisture Farmer",
+   "text": "You grew up fixing vaporators and swore you would never go back.",
+   "cards": [
+    "7_33*2",
+    "6_2",
+    "1_41",
+    "1_37"
+   ]
+  },
+  {
+   "id": "accountant",
+   "name": "Accountant",
+   "text": "Numbers talk. Most people wish they wouldn't.",
+   "cards": [
+    "6_27",
+    "6_44",
+    "5_4",
+    "7_20",
+    "6_39"
+   ]
+  },
+  {
+   "id": "mystic",
+   "name": "Mystic",
+   "text": "You notice things before they happen, and keep that to yourself.",
+   "cards": [
+    "1_16",
+    "6_37",
+    "6_8",
+    "7_34",
+    "2_49"
+   ]
   }
  ]
 }

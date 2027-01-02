@@ -66,7 +66,7 @@ public class StoryCampaignClosedTests {
             assertNotFound(Requests.get(STORY, player), "play.swccg.com");
             assertNotFound(Requests.get(STORY + "/map", player), "play.swccg.com");
             assertNotFound(Requests.get(STORY + "/some-campaign", player), "play.swccg.com");
-            assertNotFound(Requests.post(STORY + "/new", "name=Dann&species=rodian", player), "play.swccg.com");
+            assertNotFound(Requests.post(STORY + "/new", "name=Dann&species=rodian&profession=smuggler", player), "play.swccg.com");
         }
         assertNotFound(Requests.get(STORY, player), "another-name.example");
     }
@@ -75,7 +75,7 @@ public class StoryCampaignClosedTests {
     public void OnPlayAnAdministratorCanPlayIt() throws Exception {
         flag("false");
         send(Requests.get(STORY, admin()), "play.swccg.com");
-        send(Requests.post(STORY + "/new", "name=Dann&species=rodian", admin()), "play.swccg.com");
+        send(Requests.post(STORY + "/new", "name=Dann&species=rodian&profession=smuggler", admin()), "play.swccg.com");
     }
 
     @Test
