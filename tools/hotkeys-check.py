@@ -100,7 +100,7 @@ class Server:
             what = path[len("/game/1"):]
             if not what and request.method == "GET":
                 put = "".join(f'<ge type="PCIP" blueprintId="1_{i}" cardId="{i}" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>' for i in CARDS) if self.seat == "me" else ""
-                return xml(f'<gameState cn="1"><ge type="P" allParticipantIds="me,you" participantId="{self.seat}"/>{put}{self.next()}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>')
+                return xml(f'<gameState cn="1"><ge type="P" allParticipantIds="me,you" participantId="{self.seat}"/><ge type="TC" participantId="me"/><ge type="GPC" phase="Deploy (turn #3)"/>{put}{self.next()}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>')
             if "decisionId" in form:
                 self.answers.append(form["decisionId"][0] + ":" + form.get("decisionValue", [""])[0])
                 return xml(f'<update cn="1">{self.next()}</update>')

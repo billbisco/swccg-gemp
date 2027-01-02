@@ -55,6 +55,7 @@ class DestinyReveal {
         this.fight = null;      // which fight the draws belong to
         this.draws = {};        // by player: {by type: {values, open, total, unsure}}
         this.shown = null;
+        this.again = false;     // the log is being sent again, up to the next draw
         this.totals = {};       // each player's side: its total when last seen
         this.box = $("<div id='newTableDestiny' aria-hidden='true'></div>").appendTo(view.root);
         ["pointerdown", "keydown"].forEach((name) => document.addEventListener(name, () => this.end(), true));
@@ -104,6 +105,16 @@ class DestinyReveal {
         return all.some((n) => isNaN(n)) ? null : Math.round(all.reduce((a, b) => a + b, 0) * 100) / 100;
     }
 
+    /** The whole game is sent again, as after an undo: what was drawn or said may not have happened. */
+    restart() {
+        this.end();
+        this.hush();
+        this.fight = null;
+        this.draws = {};
+        this.totals = {};
+        this.again = true;
+    }
+
     record(player, type) {
         const mine = this.draws[player] = this.draws[player] || {};
         return mine[type] = mine[type] || {values: [], open: [], total: null, unsure: false};
@@ -127,7 +138,7 @@ class DestinyReveal {
             record.open = [];
             record.total = total.value;
             record.unsure = false;
-            if (this.seen(total.player))
+            if (!this.again && this.seen(total.player))
                 this.says({player: total.player, type: total.type, total: total.value, power: this.totals[total.player] || null, several: several});
         } else if (DestinyReveal.changes(message))
             Object.keys(this.draws).forEach((p) => Object.values(this.draws[p]).forEach((r) => { r.unsure = r.unsure || r.open.length > 0; }));
@@ -173,6 +184,7 @@ class DestinyReveal {
 
     /** lasts: how long the table waits for it, 0 when it does not. */
     show(element, lasts) {
+        this.again = false;
         const player = element.getAttribute("participantId"), speed = this.view.ui.animations.replaySpeed;
         if (!this.seen(player) || speed < .05)
             return;

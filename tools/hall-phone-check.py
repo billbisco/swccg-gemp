@@ -116,8 +116,10 @@ def windows(browser):
         look(page, name + "-sabacc")
         page.evaluate("() => { hall.showPlayForm('casual'); hall.openDeckEditor({deck: null, format: 'open', formatName: 'Open', saved: () => {}}); }")
         frame = page.frames[-1]
-        frame.wait_for_selector("#joinFixBar")
+        frame.wait_for_selector("#joinFixBar", state="attached")
         page.wait_for_timeout(1200)
+        frame.locator("#deckTabs button").first.tap()    # an empty deck opens on the cards
+        page.wait_for_timeout(300)
         in_frame(page, frame, name + "-editor")
         frame.locator("#deckTabs button", has_text="Cards").tap()
         page.wait_for_timeout(300)
@@ -171,7 +173,8 @@ def flow(browser):
         page.locator(".hall-filter-toggle").tap()
         page.locator(".hall-filter-fields input:visible").last.fill("rather")
         page.wait_for_timeout(400)
-        h.check(name + ": the lists can be searched", "3 of 5 tables shown" in page.locator(".hall-filter-count").inner_text(), page.locator(".hall-filter-count").inner_text())
+        # my own two tables stand above the lists, and no filter hides them
+        h.check(name + ": the lists can be searched", "1 of 3 tables shown" in page.locator(".hall-filter-count").inner_text(), page.locator(".hall-filter-count").inner_text())
         page.locator(".hall-filter-toggle").tap()
         page.locator("tr.tablet1 button", has_text="Join table").tap()
         page.wait_for_timeout(500)

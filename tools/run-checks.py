@@ -113,6 +113,7 @@ def run(check, engine, out, limit):
 
     result = {"name": name, "engine": engine, "script": "tools/" + os.path.basename(path), "seconds": round(time.time() - began), "code": code,
               "checks": sum(line.startswith("ok ") or bool(BAD.match(line)) for line in lines), "failures": [], "known": 0}
+    after = False    # right after a failure: its details follow
     for line in lines:
         bad, picture = BAD.match(line), re.match(r"\s+picture: (.*)", line)
         if bad:
@@ -121,6 +122,9 @@ def run(check, engine, out, limit):
             result.setdefault("broken", []).append(picture[1])
         elif picture and result["failures"]:
             result["failures"][-1]["pictures"].append(picture[1])
+        elif after and re.match(r"\s{8}", line) and len(result["failures"][-1]["what"]) < 600:    # what was seen, in lines of its own
+            result["failures"][-1]["what"] += "   " + line.strip()
+        after = bool(bad) or after and line.startswith(" ")
     broken = [line for line in lines if re.match(r"[\w.]*(Error|Exception)(:|$)|stopped after", line) and "CancelledError" not in line]    # cancelled: a page closed while it was still asking for something
     if code and (broken or not result["failures"]):
         why = broken or [line for line in lines if line.strip()] or ["it said nothing"]

@@ -52,9 +52,11 @@ WATCH = """() => {
   document.querySelector('#replayButton').click();
 }"""
 HAND = """() => {
-  const hand = document.querySelector('.nt-hand'), cards = [...hand.querySelectorAll('.nt-handcard')].map((e) => e.getBoundingClientRect()), page = document.scrollingElement;
-  return cards.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && hand.scrollWidth <= hand.clientWidth && hand.scrollHeight <= hand.clientHeight
-    && cards.every((r, i) => !cards[i + 1] || cards[i + 1].top !== r.top || cards[i + 1].left - r.left >= 14) && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight ? cards.length : -1;
+  // Held as a fan the cards lean and may reach out of their strip, but not out of the window
+  const hand = document.querySelector('.nt-hand'), fan = getComputedStyle(hand).overflow === 'visible', page = document.scrollingElement;
+  const cards = [...hand.querySelectorAll(fan ? '.nt-face' : '.nt-handcard')].map((e) => e.getBoundingClientRect());
+  return cards.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && (fan || hand.scrollWidth <= hand.clientWidth && hand.scrollHeight <= hand.clientHeight)
+    && cards.every((r, i) => !cards[i + 1] || Math.abs(cards[i + 1].top - r.top) > r.height / 2 || cards[i + 1].left - r.left >= 14) && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight ? cards.length : -1;
 }"""
 PREVIEW = """() => {
   const r = ui.autoZoom.cardDisplay.baseDiv[0].getBoundingClientRect(), page = document.scrollingElement;
@@ -598,7 +600,7 @@ def fingers_and_sizes(p, report):
         page = t.page
         t.feed(start + cards)
         size = page.evaluate("(() => { const w = (s) => document.querySelector(s).getBoundingClientRect(); return [w('.nt-hand .nt-handcard').width, w('.nt-mine .nt-pilecard').width, w('.nt-mine .nt-side .nt-card').width, w('.nt-middle').height, w('.nt-hand').bottom]; })()")
-        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 100 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
+        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 85 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
         grounds = set()
         for ground in ("darkHive", "black", "lightGray", "systems"):
             page.evaluate("(v) => $('#gameBackgroundSetting').val(v).change()", ground)

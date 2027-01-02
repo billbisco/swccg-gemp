@@ -70,7 +70,7 @@ def in_hall(browser, width, height):
     page = hall.open_page(browser, server, "hall.html", width, height)
     text = lambda: page.locator("#feedback").inner_text()
     buttons = page.evaluate("() => [...document.querySelectorAll('#infoButtons > *')].map((e) => e.id).slice(0, 2)")
-    hall.check(f"{width}: one Feedback button in place of the two", buttons == ["feedback-button", "how-to-test-button"], buttons)
+    hall.check(f"{width}: one Feedback button, and the wiki beside it", buttons == ["feedback-button", "wiki-button"], buttons)
     page.locator("#feedback-button").click()
     page.wait_for_timeout(500)
     hall.check(f"{width}: four choices", page.locator(".fb-choices b").all_inner_texts() == ["Something I like", "An idea", "Something is broken", "About a player"], text())

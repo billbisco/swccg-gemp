@@ -292,7 +292,12 @@
         this.scene.background = new THREE.Color(0x9ec4e0);
         this.scene.fog = new THREE.Fog(0xd7c09a, 55, 260);
         this.camera = new THREE.PerspectiveCamera(72, 1, 0.15, 480);
-        this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+        try {
+            this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+        } catch (e) {
+            this.ok = false;    // a browser without 3D gets the flat canyon
+            return;
+        }
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.shadowMap.enabled = true;

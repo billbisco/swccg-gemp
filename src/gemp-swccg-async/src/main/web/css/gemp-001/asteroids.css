@@ -352,7 +352,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-numbers p { height: 28px; padding: 1px 6px; gap: 4px; font-size: 13px; }
     .as-numbers p b { font-size: 16px; }
     .as-small { width: 20px; }
-    .as-track { padding: 3px 6px 5px; font-size: 12.5px; white-space: nowrap; }
+    .as-track { padding: 3px 6px 5px; font-size: min(12.5px, 3.7vw); white-space: nowrap; }
     .as-chips { gap: 2px; }
     .as-chip { height: 28px; font-size: 14px; line-height: 26px; border-radius: 4px; }
     .as-chip:nth-of-type(n+8) { display: none; }
