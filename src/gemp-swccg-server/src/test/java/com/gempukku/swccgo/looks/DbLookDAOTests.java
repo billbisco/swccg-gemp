@@ -16,6 +16,11 @@ import static org.junit.Assert.*;
 
 /** The looks in a real MariaDB. Only with -Dgemp.test.dbUrl, as DbCreditRewardDAOTests. */
 public class DbLookDAOTests {
+    /** The statements with which the server makes the tables, for the tests of closing and merging accounts. */
+    public static String[] tables() {
+        return DbLookDAO.CREATE.clone();
+    }
+
     private static final int REY = 1900000041, FINN = 1900000042;
 
     @Test

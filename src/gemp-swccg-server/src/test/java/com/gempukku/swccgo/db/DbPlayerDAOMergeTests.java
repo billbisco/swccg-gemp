@@ -45,6 +45,10 @@ public class DbPlayerDAOMergeTests {
             st.execute("SET SESSION sql_mode=''");
             st.execute("INSERT INTO player(id,name,password,type) VALUES (20,'Main One','x','u'),(21,'Extra Two','x','u'),(22,'Other','x','u')");
             st.execute("INSERT INTO deck(player_id,name,type,contents) VALUES (20,'shared','LS','a'),(21,'shared','LS','b'),(21,'only extra','DS','c')");
+            for (String create : com.gempukku.swccgo.looks.DbLookDAOTests.tables())
+                st.execute(create);
+            st.execute("INSERT INTO player_look(player_id,item,credits,bought_at) VALUES (20,'title-moff',250,0),(21,'title-moff',250,0),(21,'light-hoth',500,0)");
+            st.execute("INSERT INTO player_look_choice(player_id,kind,item) VALUES (20,'title','title-moff'),(21,'title','title-smuggler'),(21,'back-light','light-hoth')");
             st.execute("INSERT INTO collection(player_id,type,collection) VALUES (20,'permanent','a'),(21,'permanent','b'),(21,'extra kind','c')");
             st.execute("INSERT INTO game_history(winner,loser,win_reason,lose_reason,start_date,end_date,winner_deck_name,loser_deck_name,tournament,league_type,sealed_league_type,winner_id,loser_id,win_recording_id,lose_recording_id,game_setup) VALUES "
                     + "('Extra Two','Other','w','l',0,0,'x','y','','','',21,22,'m1','m2','{\"a\":\"Extra Two\"}'),"
@@ -78,6 +82,11 @@ public class DbPlayerDAOMergeTests {
         assertEquals(2, dao.gamesOf(21));
         assertEquals(1, dao.gamesOf(20));
         assertNull(dao.mergePlayer(21, 20));
+        //test: titles and card backs of both; what the account that stays wears is kept (#2003)
+        assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='title-moff'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='light-hoth'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM player_look_choice WHERE player_id=20 AND kind='title' AND item='title-moff'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM player_look_choice WHERE player_id=20 AND kind='back-light' AND item='light-hoth'"));
         assertEquals(0, dao.gamesOf(21));
         assertEquals(3, dao.gamesOf(20));
         assertEquals(0, count("SELECT COUNT(*) FROM game_history WHERE winner='Extra Two' OR loser='Extra Two'"));
