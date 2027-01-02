@@ -89,6 +89,35 @@ public class FullTableTests {
             }
     }
 
+    /** Seven gamblers of the house take as long as one: a person waits for a round of them once, not seven times. */
+    @Test
+    public void theHouseThinksAllAtOnce() {
+        for (long seed = 1; seed <= 20; seed++) {
+            FullTable table = table("rkik", 1, 7, seed);
+            long waited = 0, rounds = 0, hands = 0;
+            for (int step = 0; step < 4_000 && hands < 12; step++) {
+                _now += 50;
+                Map<String, Object> view = view(table, "P0");
+                Object turn = view.get("turn");
+                if (turn != null && turn.equals(view.get("me"))) {
+                    if (waited > 0)
+                        rounds++;
+                    assertTrue(waited <= FullTable.HOUSE_MS + 50, "waited " + waited);
+                    waited = 0;
+                    if ("bet".equals(view.get("phase"))) {
+                        assertTrue(table.bet("P0", 1, _now));
+                        hands++;
+                    } else
+                        table.draw("P0", ((Number) seats(view).stream().filter(s -> "P0".equals(s.get("name"))).findFirst().orElseThrow().get("count")).intValue() < 4, _now);
+                } else if ("draw".equals(view.get("phase")) && seats(view).stream().anyMatch(s -> "P0".equals(s.get("name")) && Boolean.FALSE.equals(s.get("passed")) && Boolean.TRUE.equals(s.get("in"))))
+                    waited += 50;
+                else
+                    waited = 0;
+            }
+            assertTrue(rounds > 0);
+        }
+    }
+
     @Test
     public void theHouseKeepsSeatsWarmAndGetsUpForPeople() {
         FullTable table = table("rkik", 1, 7, 5);

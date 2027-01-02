@@ -40,7 +40,11 @@ public final class FullTable implements CrowdTable {
     static final long BET_MS = 45_000, DRAW_MS = 45_000;
     /** The hands lie open this long before the next bet can be named by the clock or by the house: longer the more there are. */
     static final long LOOK_MS = 5_000, LOOK_HAND_MS = 450, LOOK_MANY_MS = 1_500;
-    static final long HOUSE_MS = 1_300;
+    /**
+     * The gamblers of the house think all at the same time, each from their cards on: this long, shorter when no person
+     * plays on. After a person they wait a moment, so that one sees what the person did.
+     */
+    static final long HOUSE_MS = 1_300, HOUSE_ALONE_MS = 800, HOUSE_BEAT_MS = 400;
     /** A person whose page has not asked for this long is gone. */
     static final long AWAY_MS = 150_000;
     /** A person who let the time run out this often in a row is asked to get up. */
@@ -81,6 +85,8 @@ public final class FullTable implements CrowdTable {
         /** Hands won in a row, shared ones too. */
         int streak;
         int hands;
+        /** Since when a gambler of the house has thought about the next card. */
+        long thinks;
         final List<SabaccValues.Card> hand = new ArrayList<>();
         final List<SabaccValues.Card> shoe = new ArrayList<>();
         Shown shown;
@@ -115,6 +121,8 @@ public final class FullTable implements CrowdTable {
     private int _bettor = -1;
     private int _turn = -1;
     private long _since;
+    /** The last one to draw or pass was a person. */
+    private boolean _afterPerson;
     private long _handEnded;
     private long _look;
     private Map<String, Object> _dealerSays;
@@ -214,7 +222,7 @@ public final class FullTable implements CrowdTable {
         _since = now;
         for (Seat seat : _seats)
             if (seat != null)
-                seat.seen = now;
+                seat.seen = seat.thinks = now;
         _lastPerson = now;
         changed();
         kept(CLOCK, "back", now);
@@ -596,8 +604,9 @@ public final class FullTable implements CrowdTable {
                 }
             } else if (_phase == Phase.DRAW && _turn >= 0) {
                 Seat seat = _seats[_turn];
-                if (seat.house != null && now >= _since + HOUSE_MS) {
-                    act(seat, wantsCard(seat), _since + HOUSE_MS);
+                long ready = seat.house != null ? houseReady(seat) : 0;
+                if (seat.house != null && now >= ready) {
+                    act(seat, wantsCard(seat), ready);
                     continue;
                 }
                 if (seat.house == null && now >= _since + DRAW_MS) {
@@ -608,6 +617,14 @@ public final class FullTable implements CrowdTable {
             }
             return;
         }
+    }
+
+    /** When the gambler of the house who is up has decided: with the others who sit before the next person, all in one moment. */
+    private long houseReady(Seat seat) {
+        boolean people = false;
+        for (Seat other : _seats)
+            people |= other != null && other.house == null && other.in && !other.passed;
+        return Math.max(seat.thinks + (people ? HOUSE_MS : HOUSE_ALONE_MS), _since + (_afterPerson ? HOUSE_BEAT_MS : 0));
     }
 
     /** When the next bet can be named by the clock or by the house: everybody has seen the last hands. */
@@ -680,6 +697,7 @@ public final class FullTable implements CrowdTable {
         _bet = bet;
         _hand++;
         _phase = Phase.DRAW;
+        _afterPerson = false;
         _result = null;
         log("Hand " + _hand + ": " + _seats[_bettor].name + " bets " + bet + ".");
         boolean perfect = false;
@@ -689,6 +707,7 @@ public final class FullTable implements CrowdTable {
             seat.shown = null;
             seat.hand.clear();
             seat.in = !seat.leaving && seat.points > 0;
+            seat.thinks = now;
             seat.passed = !seat.in;
             seat.stake = seat.in ? Math.min(bet, seat.points) : 0;
             if (!seat.in)
@@ -735,6 +754,8 @@ public final class FullTable implements CrowdTable {
             seat.passed = true;
         if (seat.hand.size() >= MOST_CARDS)
             seat.passed = true;
+        seat.thinks = now;
+        _afterPerson = seat.house == null;
         changed();
         nextTurn(now);
     }

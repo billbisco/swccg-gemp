@@ -272,13 +272,60 @@ public class SabaccCampaignContentTests {
         assertTrue(lastStand.contains("Lando is caught!"));
         assertTrue(lastStand.contains("audio/sabacc/campaign/caught.mp3"));
         assertTrue(lastStand.contains("Keep your voice down"));
-        assertTrue(lastStand.contains("tears up your marker"));
+        // the marker goes after the speech, not before the shocked faces
+        assertFalse(lastStand.contains("your marker"));
+        assertTrue(cinema.indexOf("And my marker?") > cinema.indexOf("cheer in relief"));
+        assertTrue(cinema.contains("He tears it up"));
         java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
         org.junit.Assume.assumeTrue(web.isDirectory());
         for (String sound : new String[]{"caught.mp3", "boom.mp3", "lobot.mp3", "cheer.mp3"})
             assertTrue(sound, new java.io.File(web, "audio/sabacc/campaign/" + sound).isFile());
         for (String face : new String[]{"miner.jpg", "wiorkettle.jpg", "ugnaught.jpg", "lobot-light.jpg"})
             assertTrue(face, new java.io.File(web, "images/sabacc/people/" + face).isFile());
+    }
+
+    /** The landing craft is drawn with the nose to the left: none of its flights carries it to the right. */
+    @Test
+    public void theLandingCraftFliesNoseFirst() throws Exception {
+        int[] flights = {0};
+        for (String file : new String[]{"campaign.json", "prologue.json"})
+            flights(resource(file), (name, flight) -> {
+                JSONObject craft = flight.getJSONObject("craft");
+                if (craft == null || !String.valueOf(craft.getString("image")).matches(".*/craft-body.webp"))
+                    return;
+                flights[0]++;
+                double x = craft.getJSONObject("start").getDoubleValue("x");
+                for (Object stage : flight.getJSONArray("stages")) {
+                    JSONObject to = ((JSONObject) stage).getJSONObject("craft");
+                    if (to == null || !to.containsKey("x"))
+                        continue;
+                    assertTrue(name + " flies backwards from " + x + " to " + to.getDoubleValue("x"), to.getDoubleValue("x") <= x + 15);   // it may drift a little while the view follows it
+                    x = to.getDoubleValue("x");
+                }
+            });
+        assertTrue("flights of the landing craft: " + flights[0], flights[0] >= 7);
+    }
+
+    /** A picture behind a scene fills the screen: a small scan looks coarse there. */
+    @Test
+    public void sceneBackgroundsAreLargePictures() throws Exception {
+        java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
+        org.junit.Assume.assumeTrue(web.isDirectory());
+        for (String file : new String[]{"campaign.json", "prologue.json", "last-stand.json"}) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"(?:bg|cut)\"\\s*:\\s*\"([^\"]+\\.(?:jpg|png))\"").matcher(resource(file).toJSONString());
+            while (m.find())
+                assertTrue(file + ": " + m.group(1), javax.imageio.ImageIO.read(new java.io.File(web, m.group(1))).getWidth() >= 800);
+        }
+    }
+
+    private static void flights(Object node, java.util.function.BiConsumer<String, JSONObject> flight) {
+        if (node instanceof JSONObject) {
+            JSONObject o = (JSONObject) node;
+            if (o.get("flights") instanceof JSONObject)
+                o.getJSONObject("flights").forEach((name, f) -> flight.accept(name, (JSONObject) f));
+            o.values().forEach(v -> flights(v, flight));
+        } else if (node instanceof JSONArray)
+            ((JSONArray) node).forEach(v -> flights(v, flight));
     }
 
     /** In the scenes an alien speaks his own language, and the whole of it is translated on a line of its own. */

@@ -816,6 +816,19 @@ def first_game(browser):
     page.wait_for_timeout(1500)
     check("after the first game it is gone", page.locator("#firstGame:visible").count() == 0)
     check("no script errors with the first steps", not page.errors, page.errors)
+    # Somebody who is not signed in is told what the hall is for, and gets back to it
+    page.evaluate("() => { clearTimeout(hall.hallUpdateTimer); hall.hallErrorMap()['401'](); }")
+    page.wait_for_timeout(300)
+    window = page.locator(".ui-dialog:visible", has_text="Sign in to play")
+    content = window.locator(".ui-dialog-content")
+    check("without an account the hall offers to sign in", window.locator("button", has_text="Sign in").count() == 1 and "an account is free" in content.inner_text()
+          and content.evaluate("(e) => e.scrollHeight <= e.clientHeight + 1"), window.all_inner_texts())
+    picture(page, "sign-in")
+    went = []
+    page.on("framenavigated", lambda frame: went.append(frame.url))
+    window.locator("button", has_text="Sign in").click()
+    page.wait_for_timeout(1200)   # the stand-in server knows this player, so the sign-in page sends them on at once
+    check("and signing in leads back to the hall", "index.html?return=" in went[0] and "/hall.html" in page.url, went)
     close(page)
 
 

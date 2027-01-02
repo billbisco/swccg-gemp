@@ -51,9 +51,12 @@
       "beats": [
        {
         "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "cut": "images/sabacc/people/lando-dark.jpg",
+        "caption": "Lando is caught!",
+        "focus": 52,
         "sound": "audio/sabacc/campaign/caught.mp3",
         "effect": "flash",
-        "text": "Lando is caught!"
+        "hold": 1900
        },
        {
         "speaker": "Lando Calrissian",
@@ -64,7 +67,7 @@
        },
        {
         "bg": "images/sabacc/prologue/casino-dark.jpg",
-        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+        "text": "The room goes silent. Every head in the Casino turns."
        }
       ]
      },
@@ -142,9 +145,12 @@
       "beats": [
        {
         "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "cut": "images/sabacc/people/lando-light.jpg",
+        "caption": "Lando is caught!",
+        "focus": 52,
         "sound": "audio/sabacc/campaign/caught.mp3",
         "effect": "flash",
-        "text": "Lando is caught!"
+        "hold": 1900
        },
        {
         "speaker": "Lando Calrissian",
@@ -155,7 +161,7 @@
        },
        {
         "bg": "images/sabacc/prologue/casino-dark.jpg",
-        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+        "text": "The room goes silent. Every head in the Casino turns."
        }
       ]
      },
