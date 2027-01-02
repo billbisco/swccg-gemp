@@ -143,6 +143,7 @@ class FreeTable {
             success: (view) => {
                 this.online(true);
                 if (!view.at) {
+                    if (this.sits && !this.watching && !view.viewer) return this.signedOut();
                     if (this.sits) return this.gone("You have no seat here any more", "Your cards are off the table.");
                     this.atTheDoor(view);
                     this.timer = setTimeout(() => this.look(), 4000);
@@ -158,6 +159,25 @@ class FreeTable {
                 this.timer = setTimeout(() => this.look(), this.failed = Math.min(10000, (this.failed || 500) * 2));
             }
         });
+    }
+
+    /** The server was started again and has forgotten who this is: signs in anew and comes back, with the steps not yet done. */
+    signedOut() {
+        if (this.leaving) return;
+        this.leaving = true;
+        try { if (this.steps.length) sessionStorage.setItem("gempFreeTable." + this.code, JSON.stringify(this.steps.map((s) => s.move))); } catch (e) { /* storage is blocked */ }
+        if (typeof swccgSilentSignIn === "function" && swccgSilentSignIn()) return;
+        this.gone("You are signed out", "Your seat and your cards are still there. Sign in and go on.");
+        this.door.find(".fr-big").text("Sign in").attr("href", GEMP_SERVER.indexOf("/play/") === 0 ? GEMP_SERVER + "/oidc/start?return=" + encodeURIComponent(location.pathname + location.search) : "index.html").on("click", () => Visitor.comeBackTo("freetable.html?code=" + this.code));
+    }
+
+    /** Steps from before that the server may not have heard; what it has done already it does not do again. */
+    unfinished() {
+        try {
+            const key = "gempFreeTable." + this.code, steps = JSON.parse(sessionStorage.getItem(key)) || [];
+            sessionStorage.removeItem(key);
+            steps.forEach((move) => this.send(move));
+        } catch (e) { /* none */ }
     }
 
     online(yes) {
@@ -240,6 +260,7 @@ class FreeTable {
                 this.next();
             },
             error: (xhr) => {
+                if (xhr.status === 401) return this.signedOut();
                 if (xhr.status >= 400 && xhr.status < 500) { // it will not be taken the next time either
                     this.steps.shift();
                     this.sending = false;
@@ -309,6 +330,7 @@ class FreeTable {
     /** The first look at the table: who has no deck yet chooses one. */
     welcomed() {
         const me = this.model.seat(this.model.me);
+        if (me) this.unfinished();
         if (me && !me.deck) this.chooseDeck();
     }
 
