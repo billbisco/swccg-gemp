@@ -289,6 +289,13 @@ def full_table(phase, turn, people=8):
     return table_server({"/guest/visit": VISIT, "/fullTable/*": answer})
 
 
+def race_eight(state):
+    """Podracing for up to eight as the server told it in a race (tools/minigame-views/podrace-eight.json)."""
+    with open(os.path.join(HERE, "minigame-views", "podrace-eight.json"), encoding="utf-8") as f:
+        view = json.load(f)[state]
+    return table_server({"/guest/visit": VISIT, "/raceTable/*": view})
+
+
 def views(name, path, prefix, wanted):
     """A minigame in the states that its phone check has recorded (tools/minigame-views), if it is there."""
     file = os.path.join(HERE, "minigame-views", name + ".json")
@@ -321,10 +328,14 @@ STATES = {
        for name, c in (("podrace", "pr"), ("senate", "se"), ("lightsaber", "ls"))},
     "friend.html": [Flow("friend " + game, "friend.html?game=" + game, table_server({"/guest/visit": VISIT, "/asteroids/setup": {}, "/odds/setup": {}}), [("choose", None, {"main": ".fr-big"})]) for game in ("sabacc", "podrace", "lightsaber", "senate", "asteroids", "odds")]
         + [Flow("friend " + who, "friend.html?code=ABC234", table_server({"/guest/visit": VISIT if more["me"] else VISITOR, "/friend/ABC234": {**SEAT, **more}}), [(who, None, after(900))]) for who, more in (("host", {"mine": True, "host": "me", "me": "me"}), ("guest", {"me": "me"}), ("visitor", {"me": None}))],
-    "minigames.html": [Flow("minigames", "minigames.html", table_server({"/guest/visit": VISIT, "/fullTable": {"tables": [ROW]}, "/friend": {"seats": [SEAT]}, "/sabacc/campaign": CAMPAIGN}), [("minigames", None, after(900))])],
+    "minigames.html": [Flow("minigames", "minigames.html", table_server({"/guest/visit": VISIT, "/fullTable": {"tables": [ROW]}, "/raceTable": {"tables": [{**ROW, "portrait": "images/podrace/pod-sebulba.webp"}]}, "/friend": {"seats": [SEAT]}, "/sabacc/campaign": CAMPAIGN}), [("minigames", None, after(900))])],
     "sabacc-full.html": [Flow("full " + name, "sabacc-full.html?code=ABC234", full_table(phase, turn, people), [(name, None, {"wait": 1800})] + more) for name, phase, turn, people, more in (
         ("bet", "bet", 0, 8, [("invite", "document.querySelector('.sf-tool-invite').click()"), ("the chat", "document.querySelector('.sf-sheet .sf-btn:last-child').click(); document.querySelector('.sf-tool-chat').click()"), ("the rules", "document.querySelector('.sf-tool-rules').click()")]), ("draw", "draw", 0, 8, []), ("five of us", "draw", 3, 5, []))]
         + [Flow("full door", "sabacc-full.html?code=ABC234", table_server({"/guest/visit": VISIT, "/fullTable/*": {**ROW, "viewer": "me"}}), [("the door", None, after(900))])],
+    "podrace-eight.html": [Flow("eight " + name, "podrace-eight.html?code=ABC234", race_eight(name), [(name, None, {"wait": 2500})] + more) for name, more in (
+        ("grid", [("invite", "document.querySelector('.pe-tool-invite').click()")]), ("pits", [("whom", "(() => { const p = podracePage; p.decide(p.view.decision.options.filter(o => o.targets && o.targets.length > 1)[0]); })()"), ("the chat", "podracePage.aim(null); document.querySelector('.pr-tool-chat').click()"), ("how to race", "podracePage.panel('', false); document.querySelector('.pr-show-help').click()")]),
+        ("watching", []), ("podium", []))]
+        + [Flow("eight door", "podrace-eight.html?code=ABC234", table_server({"/guest/visit": VISIT, "/raceTable/*": {**ROW, "viewer": "me", "name": "Podrace", "racing": True, "portrait": "images/podrace/pod-sebulba.webp"}}), [("the door", None, after(900))])],
     "asteroids.html": views("asteroids", "asteroids.html", "as", ("activate", "aim", "bet")), "odds.html": views("odds", "odds.html", "od", ("activate", "before", "lose", "bet")),
     "senate-battle.html": views("senatebattle", "senate-battle.html", "sb", ("battle", "bet")),
     "howtotest.html": [Flow("how to test", "howtotest.html", LOOKS, [("the cards", None)])],

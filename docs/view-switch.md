@@ -9,6 +9,7 @@ The choice has nothing to do with Classic or Art on the game table, or with the 
 | Sabacc | `sabacc` | Menu, Options |
 | Podrace, Lightsaber, Asteroid Dogfight, Never Tell Me The Odds, Senate (battle and debate) | `podrace`, `lightsaber`, `asteroids`, `odds`, `senatebattle`, `senate` | Menu |
 | Sabacc for up to eight | `sabaccfull` | under the rules |
+| Podracing for up to eight | `podraceeight` | Menu |
 | The Sabacc campaign's map | `sabacccampaign` | at the foot |
 | Womp Hunt | `womphunt` | Options |
 | Game Hall | `hall` | "Account, sign out, more"; on a tablet beside the buttons |

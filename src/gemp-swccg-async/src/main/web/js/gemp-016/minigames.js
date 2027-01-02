@@ -112,12 +112,24 @@ var Minigames = {
         $.ajax({
             url: GEMP_SERVER + "/fullTable", dataType: "json", timeout: 20000,
             success: function (body) {
-                var box = $(".mg-tables").empty();
+                var box = $(".mg-tables").not(".mg-races").empty();
                 $.each((body && body.tables || []).slice(0, 4), function (i, table) {
                     box.append($("<a class='mg-seat'></a>").attr("href", "sabacc-full.html?code=" + encodeURIComponent(table.code))
                         .append($("<img alt=''>").attr("src", table.portrait))
                         .append($("<span></span>").append($("<b></b>").text(table.host)).append(document.createTextNode(" has a seat free at a " + table.name + " table" + (table.people > 1 ? " (" + table.people + " are there)" : ""))))
                         .append("<em>Sit down</em>"));
+                });
+            }
+        });
+        $.ajax({
+            url: GEMP_SERVER + "/raceTable", dataType: "json", timeout: 20000,
+            success: function (body) {
+                var box = $(".mg-races").empty();
+                $.each((body && body.tables || []).slice(0, 4), function (i, race) {
+                    box.append($("<a class='mg-seat'></a>").attr("href", "podrace-eight.html?code=" + encodeURIComponent(race.code))
+                        .append($("<img alt=''>").attr("src", race.portrait))
+                        .append($("<span></span>").append($("<b></b>").text(race.host)).append(document.createTextNode(" has a Podracer free" + (race.people > 1 ? " (" + race.people + " are there)" : ""))))
+                        .append("<em>Race</em>"));
                 });
             }
         });

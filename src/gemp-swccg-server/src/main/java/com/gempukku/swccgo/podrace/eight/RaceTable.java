@@ -56,6 +56,13 @@ public final class RaceTable implements CrowdTable {
     /** GRID: people line up. DRAW: the lights, or the last pit stops are being shown. PITS: everybody chooses. */
     public enum Phase {GRID, DRAW, PITS, OVER}
 
+    /**
+     * Who drives for the house when the pilot of a Podracer is in the race already: others whom the cards know from the
+     * races and the betting around them, or as pilots. They have no lines and keep quiet.
+     */
+    static final Map<String, String> STAND_INS = Map.of("anakin", "Graxol Kelvyyn", "sebulba", "Dengar", "teemto", "Griff Mirtong", "dud", "BoShek", "ben", "Yade M'rak");
+    static final List<String> MORE_STAND_INS = List.of("Djas Puhr", "Yotts Orren", "Lathe", "Gamall Wironicc", "Rachalt Hyst", "Daroe", "Jawa", "Pit Droid");
+
     /** Stands for the clock in the steps. No name holds a "!". */
     static final String CLOCK = "!clock";
 
@@ -472,13 +479,15 @@ public final class RaceTable implements CrowdTable {
         return best;
     }
 
-    /** "Ben Quadinaros", or "Ben 6" when somebody else is called that already. */
+    /** The Podracer's own pilot, or somebody else when that one is in the race: no two are called the same. */
     private String houseName(Seat seat) {
-        String name = seat.racer.getName(), numbered = name.split(" ")[0] + " " + (seat.number + 1);
+        List<String> names = new ArrayList<>(List.of(seat.racer.getName(), STAND_INS.get(seat.racer.getId())));
+        names.addAll(MORE_STAND_INS);
         for (Seat other : _seats)
-            if (other != null && other != seat && other.name.equals(name))
-                return numbered;
-        return _waiting.containsKey(name) ? numbered : name;
+            if (other != null && other != seat)
+                names.remove(other.name);
+        names.removeAll(_waiting.keySet());
+        return names.get(0);
     }
 
     private Seat seatOf(String name) {
@@ -615,10 +624,15 @@ public final class RaceTable implements CrowdTable {
 
     // ---- what the house's racers say
 
+    /** Whether the house's racer here is the Podracer's own pilot, who has something to say. */
+    private static boolean isPilot(Seat seat) {
+        return seat != null && seat.house && seat.name.equals(seat.racer.getName());
+    }
+
     private List<Seat> housesSeats() {
         List<Seat> seats = new ArrayList<>();
         for (Seat seat : _seats)
-            if (seat != null && seat.house)
+            if (isPilot(seat))
                 seats.add(seat);
         return seats;
     }
@@ -632,9 +646,9 @@ public final class RaceTable implements CrowdTable {
         List<Seat> big = new ArrayList<>(), bad = new ArrayList<>();
         for (Map<String, Object> draw : (List<Map<String, Object>>) _field.events().get(_field.events().size() - 1).get("draws")) {
             Seat seat = _seats[(int) draw.get("seat")];
-            if (seat.house && (int) draw.get("sum") >= 8)
+            if (isPilot(seat) && (int) draw.get("sum") >= 8)
                 big.add(seat);
-            else if (seat.house && (int) draw.get("sum") <= 3 && !((List<?>) draw.get("cards")).isEmpty())
+            else if (isPilot(seat) && (int) draw.get("sum") <= 3 && !((List<?>) draw.get("cards")).isEmpty())
                 bad.add(seat);
         }
         boolean happy = bad.isEmpty() || !big.isEmpty() && _talk.nextBoolean();
@@ -645,14 +659,14 @@ public final class RaceTable implements CrowdTable {
         if (_field.isOver()) {
             List<Racer> order = _field.order();
             Seat winner = _seats[order.get(0).seat], last = _seats[order.get(order.size() - 1).seat];
-            say(List.of(winner.house ? "win" : "lose"), winner.house ? List.of(winner) : last.house ? List.of(last) : housesSeats(), now);
+            say(List.of(isPilot(winner) ? "win" : "lose"), isPilot(winner) ? List.of(winner) : isPilot(last) ? List.of(last) : housesSeats(), now);
             return;
         }
         for (Map<String, Object> event : shown)
             if (List.of("hit", "done").contains(String.valueOf(event.get("result"))) && event.containsKey("target") && _talk.nextInt(3) > 0) {
                 Seat by = _seats[(int) event.get("seat")], on = _seats[(int) event.get("target")];
-                Seat speaker = on.house && (!by.house || _talk.nextBoolean()) ? on : by;
-                if (speaker.house) {
+                Seat speaker = isPilot(on) && (!isPilot(by) || _talk.nextBoolean()) ? on : by;
+                if (isPilot(speaker)) {
                     say(speaker == by ? List.of("hit") : _field.racer(on.number).damaged ? List.of("damaged", "gotHit") : List.of("gotHit"), List.of(speaker), now);
                     return;
                 }
@@ -745,6 +759,8 @@ public final class RaceTable implements CrowdTable {
         s.put("bonusText", sheet.getBonusText());
         s.put("next", seat.racer.getId());
         s.putAll(sheet.pictures());
+        if (seat.house && !isPilot(seat))
+            s.remove("pilot"); // that is somebody else's face
         s.put("podracer", Map.of("cardId", seat.number, "blueprintId", sheet.getPodracer(), "title", RaceCards.title(sheet.getPodracer())));
         if (racer != null) {
             s.put("total", racer.total());
@@ -776,7 +792,7 @@ public final class RaceTable implements CrowdTable {
         cards.sort(Comparator.comparing((Card card) -> card.pit() == null));
         for (Card card : cards) {
             Map<String, Object> c = RaceField.shown(card, null);
-            c.put("short", card.pit() != null ? text(card.pit()) : "No racing text: " + ("LIGHT".equals(racer.sheet.getSide()) ? "Podrace Prep or Either Way, You Win can race it." : "here it can only be held."));
+            c.put("short", card.pit() != null ? text(card.pit()) : "No racing text." + ("LIGHT".equals(racer.sheet.getSide()) ? " Podrace Prep or Either Way, You Win can race it." : ""));
             c.put("cost", card.pit() != null ? card.pit().getCost() : null);
             hand.add(c);
         }
@@ -812,20 +828,21 @@ public final class RaceTable implements CrowdTable {
         return own;
     }
 
-    /** What a pit card does here, where it is not the same as in a race for two. */
+    /** What a pit card does here, in so few words that all of it stands beside the card. */
     private static String text(PitCard card) {
         return switch (card) {
-            case HIT_RACER -> "Pick somebody within 4 of your race total and draw destiny. If it beats their Podracer, it is 'damaged' and draws no race destiny next leg.";
-            case PIT_CREWS, LOSING_TRACK -> "Pick somebody and draw destiny. If it beats their Podracer, it is 'damaged'. Or use 1 Force: 'repair' your Podracer.";
-            case PODRACER_COLLISION -> "Pick somebody: one of their race destinies, at random, goes back to hand.";
-            case START_YOUR_ENGINES -> "Look at the top 3 cards of your Reserve Deck. The highest stays on top; the others are lost.";
-            case TUSKEN_RAIDER -> "Pick somebody and draw destiny. If it is more than 3, what they placed this leg goes back to hand.";
-            case A_STEP_BACKWARD -> "The top race destiny of every Podracer goes to the Used Pile.";
-            case NECK_AND_NECK -> "Pick somebody less than 4 apart from you: they draw no race destiny next leg.";
+            case PIT_DROID -> "Lose your top race destiny and draw another. Or use 1 Force: 'repair'.";
+            case HIT_RACER -> "Somebody within 4 of you. Destiny hits: 'damaged', and no race destiny next leg.";
+            case PIT_CREWS, LOSING_TRACK -> "Destiny hits: somebody is 'damaged'. Or use 1 Force: 'repair'.";
+            case PODRACER_COLLISION -> "One of somebody's race destinies, at random, goes back to hand.";
+            case START_YOUR_ENGINES -> "The highest of your next 3 cards stays on top. The others are lost.";
+            case TUSKEN_RAIDER -> "Destiny over 3: what somebody placed this leg goes back to hand.";
+            case A_STEP_BACKWARD -> "Every Podracer loses its top race destiny, yours too.";
+            case NECK_AND_NECK -> "Somebody less than 4 apart from you draws no race destiny next leg.";
             case PODRACE_PREP -> "Next leg, race a card from your hand instead of drawing.";
             case TOO_CLOSE_FOR_COMFORT -> "Cancels the next Hit Racer or Podracer Collision on you, by itself.";
-            case EITHER_WAY_YOU_WIN -> "Exchange a card in your hand with your lowest race destiny.";
-            default -> card.getText();
+            case EITHER_WAY_YOU_WIN -> "Exchange a card in hand with your lowest race destiny.";
+            case PODRACER_BAY -> "Exchange your top race destiny with the top card of your Lost Pile.";
         };
     }
 

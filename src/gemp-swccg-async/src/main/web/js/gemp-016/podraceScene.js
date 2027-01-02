@@ -83,7 +83,10 @@ var PodraceScene = (function () {
     };
 
     /** Where the race is drawn, as shares of the window: the page leaves the rest to its panels. */
-    P.setView = function (view) { this.view = view; };
+    P.setView = function (view, slow) {
+        this.viewTo = slow && !this.reduced ? view : null;
+        if (!this.viewTo) this.view = view;
+    };
 
     P.setCourse = function (urls) {
         this.sites = urls.map(function (url) { return { url: url, img: null, ready: false }; });
@@ -249,7 +252,12 @@ var PodraceScene = (function () {
     };
 
     P.step = function (dt) {
-        var that = this, v = this.view;
+        var that = this, v = this.view, to = this.viewTo, key;
+        if (to) { // the race moves to its new place
+            v = this.view = Object.assign({}, to, v);
+            for (key in to) v[key] = typeof to[key] === "number" ? ease(v[key], to[key], 5, dt) : to[key];
+            if (Math.abs(v.y - to.y) < 0.001) { this.view = v = to; this.viewTo = null; }
+        }
         this.t += dt;
         this.push = Math.max(0, this.push - dt * (0.35 + this.push * 0.55));
         this.speed = ease(this.speed, Math.min(1.1, this.cruise + this.push), 3.4, dt);

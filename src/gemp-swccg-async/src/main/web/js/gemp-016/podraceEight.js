@@ -251,20 +251,34 @@ var PodraceEight = (function () {
     };
 
     T.layout = function () {
-        var w = this.root.clientWidth || window.innerWidth, h = this.root.clientHeight || window.innerHeight, scene = this.scene;
-        if (w <= 640 && h > w) scene.setView({ x: 0.36, y: h <= 700 ? 0.485 : 0.5, lane: 0.045, size: 0.5, small: 0.5, spread: 0.3, ground: 0.34, top: h <= 700 ? 0.385 : 0.375, bottom: h <= 700 ? 0.475 : 0.49 });
-        else if (h <= 520) scene.setView({ x: 0.42, y: 0.475, lane: 0.1, size: 0.24, small: 0.5, spread: 0.22, ground: 0.42, top: 0.36, bottom: 0.53, right: 0.8 });
-        else scene.setView({ x: 0.36, y: 0.555, lane: 0.09, size: w < 1100 ? 0.3 : 0.25, small: 0.55, spread: 0.36, ground: 0.44, top: 0.335, bottom: 0.57, right: w < 1100 ? 0.78 : 0.83 });
-        // On the grid nobody is ahead: they stand in rows over the whole width, above the panel
-        if (this.view && this.view.phase === "grid") scene.setView($.extend({}, scene.view, { grid: true, y: scene.view.y - (h <= 520 ? 0.1 : w <= 640 ? 0 : 0.14), top: scene.view.top - 0.03, bottom: scene.view.bottom - (h <= 520 ? 0.14 : w <= 640 ? 0.04 : 0.17) }));
-        scene.resize();
+        this.stance(false);
+        this.scene.resize();
         if (this.view) { this.drawStacks(); this.fitHand(); }
     };
+    /** Where the race runs. On a phone upright it gives way to the buttons while the pits are open, and has their room else. */
+    T.stance = function (slow) {
+        var w = this.root.clientWidth || window.innerWidth, h = this.root.clientHeight || window.innerHeight, scene = this.scene, view, low = h <= 700, pits = this.root.classList.contains("pe-pits");
+        if (w <= 640 && h > w) view = pits ? { x: 0.36, y: low ? 0.485 : 0.48, lane: 0.045, size: 0.5, small: 0.5, spread: 0.3, ground: 0.34, top: low ? 0.385 : 0.365, bottom: low ? 0.475 : 0.47 }
+            : { x: 0.36, y: low ? 0.655 : 0.64, lane: 0.05, size: 0.54, small: 0.5, spread: 0.32, ground: 0.5, top: low ? 0.57 : 0.53, bottom: low ? 0.645 : 0.635 };
+        else if (h <= 520) view = ({ x: 0.4, y: 0.475, lane: 0.1, size: 0.24, small: 0.5, spread: 0.22, ground: 0.42, top: 0.36, bottom: 0.53, right: 0.77 });
+        else view = ({ x: 0.36, y: 0.555, lane: 0.09, size: w < 1100 ? 0.3 : 0.25, small: 0.55, spread: 0.36, ground: 0.44, top: 0.335, bottom: 0.57, right: w < 1100 ? 0.74 : 0.78 });
+        // On the grid nobody is ahead: they stand in rows over the whole width, above the panel
+        if (this.view && this.view.phase === "grid") view = w <= 640 && h > w ? $.extend(view, { grid: true, y: low ? 0.455 : 0.5, top: low ? 0.35 : 0.34, bottom: low ? 0.44 : 0.48, ground: 0.34 }) : $.extend(view, { grid: true, y: view.y - (h <= 520 ? 0.1 : 0.14), top: view.top - 0.03, bottom: view.bottom - (h <= 520 ? 0.14 : 0.17) });
+        scene.setView(view, slow);
+    };
 
-    /** On a low phone there is room for the cards, and what they do is one tap away. */
+    /** What a card does stands beside it, all of it; where there is no room for that, it is one tap away. */
     T.fitHand = function () {
-        Base.prototype.fitHand.call(this);
-        if (window.innerWidth <= 640 && window.innerHeight <= 700) this.q(".pr-hand").classList.remove("pr-beside");
+        var box = this.q(".pr-hand"), n = Math.max(1, box.querySelectorAll(".pr-pit").length), each = (box.clientWidth - 14 * (n - 1)) / n;
+        box.classList.toggle("pr-beside", window.innerHeight > (window.innerWidth <= 640 ? 700 : 520) && each >= 196);
+        box.classList.toggle("pe-narrow", each < 240);
+    };
+    /** The pits are open and there is something to say: the buttons have their place. */
+    T.pits = function () {
+        var on = !!this.view && this.view.phase === "pits" && !this.playing && !this.queue.length || !this.racing && !this.record;
+        if (on === this.root.classList.contains("pe-pits")) return;
+        this.root.classList.toggle("pe-pits", on);
+        this.stance(true);
     };
 
     T.dress = function () {
@@ -302,6 +316,7 @@ var PodraceEight = (function () {
     /** Everybody else, as small plates: on a computer one under the other, on a phone side by side, always first place first. */
     T.buildField = function () {
         var that = this, list = clear(this.q(".pe-field"));
+        this.orderKey = null;
         this.rows = {};
         this.view.racers.forEach(function (r, i) {
             if (i === 0) return;
@@ -317,6 +332,7 @@ var PodraceEight = (function () {
             words.appendChild(el("span", "pe-state"));
             plate.appendChild(el("span", "pr-total", "0"));
             plate.addEventListener("click", function (e) { e.stopPropagation(); that.pressRow(r.seat); });
+            plate.insertBefore(el("i", "pe-mark"), plate.lastChild);
             row.appendChild(plate);
             row.appendChild(el("span", "pe-draw"));
             list.appendChild(row);
@@ -337,12 +353,16 @@ var PodraceEight = (function () {
             else {
                 if (s.damaged) state.appendChild(el("span", "pr-flag pr-flag-damaged", "Damaged"));
                 if (s.noDraw) state.appendChild(el("span", "pr-flag", "Jammed"));
-                if (!s.damaged && !s.noDraw) state.appendChild(el("span", null, r.gone ? "Has left" : grid ? (r.house ? "House racer" : r.name) : r.asleep ? "Asleep" : "Force " + (s.force || 0)));
+                if (!s.damaged && !s.noDraw) state.appendChild(el("span", null, r.gone ? "Has left" : grid ? (r.house && r.who === r.name ? "House racer" : r.name.split(" ")[0] + "'s Podracer") : v.phase === "pits" && !this.playing && !r.house ? (r.ready ? "Has chosen" : r.asleep ? "Asleep" : "Choosing\u2026") : "Force " + (s.force || 0)));
             }
-            row.classList.toggle("pe-ready", v.phase === "pits" && !this.playing && !!r.ready);
+            // While the pits are open: who has chosen, and which person is still thinking
+            var asked = v.phase === "pits" && !this.playing && !this.queue.length, thinks = asked && !r.ready && !r.asleep;
+            row.classList.toggle("pe-ready", asked && !!r.ready);
+            row.classList.toggle("pe-thinks", thinks);
+            row.querySelector(".pe-mark").textContent = !asked ? "" : r.ready ? "\u2713" : r.asleep ? "z" : "?";
             row.classList.toggle("pe-target", !!target);
             row.classList.toggle("pr-hurt", !!s.damaged);
-            row.firstChild.setAttribute("aria-label", "Number " + (r.seat + 1) + ", " + r.who + (r.who !== r.name ? " as " + r.name : "") + (grid ? "" : ", place " + this.place(r.seat) + ", race total " + number(s.total || 0) + (s.damaged ? ", damaged" : "") + (s.noDraw ? ", draws nothing next leg" : "")) + (target ? ". Pick: " + target.hint : ""));
+            row.firstChild.setAttribute("aria-label", "Number " + (r.seat + 1) + ", " + r.who + (r.who !== r.name ? " as " + r.name : "") + (grid ? "" : ", place " + this.place(r.seat) + ", race total " + number(s.total || 0) + (s.damaged ? ", damaged" : "") + (s.noDraw ? ", draws nothing next leg" : "") + (v.phase === "pits" ? r.ready ? ", has chosen" : ", is choosing" : "")) + (target ? ". Pick: " + target.hint : ""));
             old[r.seat] = row.getBoundingClientRect();
         });
         // First place first; who moves up slides there
@@ -439,6 +459,7 @@ var PodraceEight = (function () {
         var that = this;
         Base.prototype.beat_grid.call(this, events, at);
         at(0, function () { that.q(".pr-finish").hidden = true; that.root.classList.remove("pr-finishing", "pr-photo", "pr-ended"); });
+        at(0.05, function () { that.speak(); });
         at(0.76, function () { that.both(function (r, i) { if (i > 1) that.scene.surge(i, 4); }); });
     };
 
@@ -476,7 +497,7 @@ var PodraceEight = (function () {
     T.myDraw = function (d, e, at) {
         var that = this, racer = this.view.racers[0], slot, flips = [];
         at(0, function () {
-            slot = el("div", "pr-slot pr-slot-mid");
+            slot = el("div", "pr-slot pr-slot-mid pe-mine");
             slot.dataset.cards = Math.max(1, d.cards.length);
             that.q(".pr-stage").appendChild(slot);
         });
@@ -716,6 +737,7 @@ var PodraceEight = (function () {
     };
 
     T.drawChoices = function () {
+        this.pits();
         var v = this.view, box = this.q(".pr-actions"), me = v.racers[0], that = this;
         if (!v || v.finished || v.phase === "grid") { clear(box); this.choicesKey = null; if (this.aiming) this.aim(null); return; }
         var open = this.open(), key = [open && open.id, !!this.playing || this.queue.length > 0, v.phase, me.choice, me.target, this.sent, v.waiting].join();
@@ -762,7 +784,7 @@ var PodraceEight = (function () {
         node.style.setProperty("--left", Math.max(0, Math.min(1, (left || 0) / 20)));
         node.classList.toggle("pe-hurry", left != null && left < 6);
         var text = left != null && left < 10 ? Math.max(0, Math.ceil(left)) + "" : "";
-        if (node.textContent !== text) { node.textContent = text; if (left < 4 && text && this.open()) this.sound.play("tick"); }
+        if (node.textContent !== text) { node.textContent = text; }
         var mine = this.open() && document.hidden;
         if (mine !== this.calling) { this.calling = mine; document.title = (mine ? "The pits are open! " : "") + "Podrace for " + this.view.racers.length + " - Star Wars CCG"; }
     };
@@ -1015,7 +1037,7 @@ var PodraceEight = (function () {
                 that.take($.extend({}, next, { version: that.now }));
             }
             that.roll();
-        }, this.playing || this.queue.length ? 200 : Math.max(150, Math.min(1800, next.at - this.list[this.now].at)));
+        }, this.playing || this.queue.length ? 200 : Math.max(150, Math.min(this.view.phase === "grid" ? 400 : 1800, next.at - this.list[this.now].at)));
     };
     T.replayBar = function (id) {
         var that = this, bar = el("div", "pe-replay"), select = el("select"), leg = function (step) {
