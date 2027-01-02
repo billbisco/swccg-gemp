@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.logic.sabacc;
 
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+
 /**
  * Settings for a game played as a sabacc table (ticket 89) rather than a normal game of the card game.
  *
@@ -365,6 +368,16 @@ public class SabaccTable {
         while (_says.size() > 10)
             _says.remove(0);
         return say;
+    }
+
+    /**
+     * May this player use wild cards in the sabacc now played? At a sabacc table always: there both players count as
+     * gamblers ({@link SabaccVariant#describeTablePerks}), so Cloud City: Casino's "Unless you have a gambler here, you may
+     * not use wild cards" stops neither of them. In the card game the cards on the table decide.
+     */
+    public static boolean mayUseWildCards(SwccgGame game, String playerId) {
+        return game.getSabaccTable() != null
+                || !game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, playerId);
     }
 
     public boolean isWildAndCloneCards() {
