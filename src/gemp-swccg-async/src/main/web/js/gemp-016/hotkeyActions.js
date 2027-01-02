@@ -569,7 +569,28 @@ class GameHotkeys {
         if (active)
             this.press(active);
         else
-            this.done(this.confirmKey()).click();
+            this.goesOn().click();
+    }
+
+    /** OK or Done; and where a question has neither, Enter is Pass ("Choose Activate action or Pass"). Not for "Pass to ...". */
+    goesOn() {
+        const key = this.confirmKey();
+        return this.done(key) || (key === "Enter" && !this.yesOrNo() ? this.button("Pass", []) : null);
+    }
+
+    /**
+     * Space, P or Enter at a question to pass, while the hotkeys are switched off: says so, instead of doing nothing, and
+     * switches them on when the player wants that.
+     */
+    off(name) {
+        if (["Space", "P", "Enter"].indexOf(name) < 0 || this.offNote || !this.asked("game.pass") || !this.pass())
+            return;
+        const make = HotkeysWindow.make, keys = window.GempHotkeys.hotkeys, id = this.ui.pendingDecisionId;
+        const close = () => { clearInterval(wait); note.remove(); this.offNote = null; };
+        const note = this.offNote = make("div", {class: "hk-off-note", role: "status"}, "Hotkeys are switched off. ",
+            make("button", {type: "button", click: () => { close(); keys.setOn(true); }}, "Switch them on"), make("button", {type: "button", "aria-label": "Close", click: close}, "\u00d7"));
+        const wait = setInterval(() => { if (this.ui.pendingDecisionId !== id) close(); }, 500);
+        document.body.append(note);
     }
 
     card() {
@@ -616,9 +637,9 @@ class GameHotkeys {
         const tabs = () => free() && !!document.getElementById("bottomLeftTabs");
         const replay = () => free() && !!this.ui.replay;
         return [
-            {id: "game.pass", key: "Space", also: "P", answers: true, label: "Pass", help: "P also works while a button or a card has the focus", control: () => this.pass(), enabled: () => this.asked("game.pass") && !!this.pass(), run: () => this.pass().click()},
+            {id: "game.pass", key: "Space", also: "P", answers: true, label: "Pass", help: "P also works while a button or a card has the focus. Enter passes too, when there is no OK or Done", control: () => this.pass(), enabled: () => this.asked("game.pass") && !!this.pass(), run: () => this.pass().click()},
             {id: "game.confirm", key: "Enter", answers: true, label: "OK or Done", help: "On a card or button, Enter presses that first", control: () => this.done(this.confirmKey()), inField: (field, name) => name === "Enter" && GameHotkeys.isAnswerList(field),
-                enabled: () => this.asked("game.confirm") && !!(this.active() || this.done(this.confirmKey())), run: () => this.confirm()},
+                enabled: () => this.asked("game.confirm") && !!(this.active() || this.goesOn()), run: () => this.confirm()},
             {id: "game.log", key: "L", label: "Open the game log", help: "On the Art table it also closes it", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=log]") : document.querySelector("#bottomLeftTabs a[href='#chatBox']"), enabled: tabs, run: () => this.log()},
             {id: "game.panel", key: "S", label: "Open or close the display settings", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=menu]") : document.querySelector("#bottomLeftTabs a[href='#settingsBox']"), enabled: tabs, run: () => this.panel()},
             {id: "game.inspect", key: "I", label: "Show or close the details of a card", help: "The card you went to, or the one under the mouse",
@@ -668,6 +689,7 @@ window.GempHotkeys = {
         hotkeys.changed = () => { this.showKeys(); this.window.draw(); };
         if (this.game)
             this.game.watch();
+        hotkeys.whenOff = (name) => { if (this.game) this.game.off(name); };
         hotkeys.listen();
         const hint = (e) => this.hint(e.target);
         document.addEventListener("mouseover", hint);
