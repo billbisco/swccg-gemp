@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 
 import java.util.*;
@@ -101,8 +102,7 @@ public final class SabaccHand {
                     if (perksForEveryone || Filters.and(perk.getKey()).accepts(gameState, modifiers, character))
                         clonePerk = perk.getValue();
         }
-        boolean mayNotUseWild = modifiers.hasFlagActive(gameState,
-                com.gempukku.swccgo.logic.modifiers.ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, playerId);
+        boolean mayNotUseWild = !SabaccTable.mayUseWildCards(game, playerId);
         int[] range = variant != null ? variant.wildRange() : new int[]{1, 6};
 
         List<Slot> slots = new ArrayList<>();
@@ -110,7 +110,7 @@ public final class SabaccHand {
             PhysicalCard cloned = card.getSabaccCardCloned();
             float set = card.getSabaccValue();
             int destiny = Math.round(modifiers.getDestiny(gameState, card));
-            if (cloned != null)
+            if (cloned != null && isInSabaccHand(card)) // in the deck it is what it copied in an earlier hand
                 slots.add(new Slot(card, Kind.FIXED, Math.round(cloned.getSabaccValue()), null));
             else if (set >= 0 && isInSabaccHand(card))
                 slots.add(new Slot(card, Kind.FIXED, Math.round(set), null));
