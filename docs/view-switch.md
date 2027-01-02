@@ -15,8 +15,8 @@ The choice has nothing to do with Classic or Art on the game table, or with the 
 
 ## What the player sees
 
-- **Mobile view**: a button with a screen on it among the page's tools. On the smallest phones (Sabacc for eight under 350 px
-  wide, Lightsaber under 600 px high) there is no room for it, and the choice is in the menu only.
+- **Mobile view**: a button with a screen on it among the page's tools. On the smallest phones (Sabacc for eight and the Senate
+  battle up to 350 px wide, Lightsaber under 600 px high) there is no room for it, and the choice is in the menu only.
 - **Desktop view**: a button "Mobile view" in the lower right corner, always at its real size, also when the page is enlarged.
   Below the page a strip stays free for it, so it covers nothing. The top corner is where most games have their own buttons.
 - **Automatic** is the Mobile view. If the browser itself asks for the desktop site, it is the Desktop view. Some browsers keep

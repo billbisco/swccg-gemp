@@ -39,6 +39,11 @@ button.cp-back.gv-to-desktop { box-sizing: border-box; width: 44px; height: 40px
 /* The smallest screens have room for no fifth button beside the title: the music is in the menu too. */
 @media (max-width: 350px), (max-height: 560px) and (max-width: 960px) { html.gv-hand :is(.as-tool-sound, .od-tool-sound) { display: none; } }
 
+/* Senate battle: its cards go by the height of the window, which has the strip in it; and the smallest screens need the room for the score. */
+html.gv-desktop #senate#senate { --card: calc((100vh - var(--gv-strip)) * 0.19); }
+@media (orientation: landscape) { html.gv-desktop #senate#senate { --card: calc((100vh - var(--gv-strip)) * 0.17); } html.gv-desktop .sb-floor { grid-auto-columns: minmax(0, 104px); } html.gv-desktop .sb-side-1 .sb-floor { justify-content: end; } }
+@media (max-width: 350px) { .sb-tool.gv-to-desktop { display: none; } }
+
 /* Lightsaber: upright, the tools stand beside the choices and a third one would lie on the cards, so this one goes under the name. */
 @media (max-width: 640px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { position: fixed; left: 8px; top: 96px; } }
 @media (max-width: 640px) and (max-height: 599px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { display: none; } }
