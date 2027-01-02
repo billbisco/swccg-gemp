@@ -70,7 +70,7 @@
 .sf-chip[aria-pressed="true"] { border-color: #f6dc9e; background: #6b4f20; }
 #sabaccFull button:focus-visible { outline: 3px solid #b9cdf0; outline-offset: 2px; }
 
-#sabaccFull > .sf-panel { position: absolute; z-index: 20; right: 12px; top: 64px; width: min(360px, calc(100vw - 24px)); max-height: calc(100% - 80px); display: flex; flex-direction: column; border: 1px solid #8a7550; border-radius: 14px; background: #17110b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); }
+#sabaccFull > .sf-panel { position: absolute; z-index: 20; right: calc(12px + env(safe-area-inset-right)); top: 64px; width: min(360px, calc(100vw - 24px)); max-height: calc(100% - 80px); display: flex; flex-direction: column; border: 1px solid #8a7550; border-radius: 14px; background: #17110b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); }
 #sabaccFull > .sf-panel[hidden] { display: none; }
 .sf-chat { height: min(420px, 60vh); }
 .sf-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 14px; color: #e2b15a; }

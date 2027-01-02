@@ -290,7 +290,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-pane-log li { padding: 2px 0; } .ls-log-round { margin-top: 10px; font: 700 16px Cinzel, Inter, serif; } .ls-log-score { font-weight: 700; } .ls-log-say { font-style: italic; color: var(--steel); }
 #chatBox .chatMessages { flex: 1; min-height: 0; overflow-y: auto; font: 400 13px/1.45 Inter, sans-serif; color: var(--core); } #chatBox .chatMessages a { color: var(--steel); }
 #chatBox .chatTalk { flex: none; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 2px; background: #05070a; box-shadow: inset 0 0 0 1px #56616f; color: var(--core); font-size: 16px; }
-.ls-menu { left: 74px; bottom: var(--gap); width: 300px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ls-menu { left: 74px; bottom: var(--gap); width: 300px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; } .ls-menu > * { flex: none; }
 .ls-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; } .ls-volume { width: 130px; height: 44px; accent-color: var(--b0); }
 .ls-pace { display: flex; } #lightsaber .ls-pace button { min-height: 44px; padding: 0 14px; border: 0; background: #05070a; font-weight: 600; } #lightsaber .ls-pace button[aria-pressed="true"] { background: var(--core); color: var(--ink); }
 #lightsaber .ls-menu-link { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
