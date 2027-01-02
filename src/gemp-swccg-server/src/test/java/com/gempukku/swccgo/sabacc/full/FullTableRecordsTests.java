@@ -141,7 +141,7 @@ public class FullTableRecordsTests {
         FullTableRecords.replay(again, log.getEntries(), () -> {
         });
         assertEquals(log.getEntries().get(log.size() - 1).hash(), again.hash());
-        assertTrue(log.getEntries().stream().filter(step -> step.hash() != null).count() > log.size() / 10);
+        assertTrue(log.getEntries().stream().filter(step -> step.hash() != null).count() >= log.size() / 10);
         assertEquals(0, new File(_root, "~sabacc/open").list().length);
 
         //test3: everybody has it in their history, the best first

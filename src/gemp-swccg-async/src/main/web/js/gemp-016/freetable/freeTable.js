@@ -323,7 +323,7 @@ class FreeTable {
     }
 
     noPicture(e) {
-        if (window.console) console.error(e);
+        if (window.console) console.warn(e);
         this.gone("This table can't be drawn here", "It needs WebGL, which this browser does not offer. Try another browser, or turn on hardware acceleration in its settings.");
     }
 

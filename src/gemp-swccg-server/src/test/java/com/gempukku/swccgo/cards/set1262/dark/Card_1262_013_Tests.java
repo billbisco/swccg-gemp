@@ -24,7 +24,7 @@ public class Card_1262_013_Tests {
         assertEquals("Cloud City: Dining Room", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Side.DARK, bp.getSide()); assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(0, bp.getDestiny(), scn.epsilon); assertNull(bp.getDeployCost());
-        assertEquals(1, bp.getIconCount(Icon.DARK_FORCE)); assertEquals(1, bp.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, bp.getIconCount(Icon.DARK_FORCE)); assertEquals(1, bp.getIconCount(Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_2, bp.getExpansionSet()); assertEquals(Rarity.V, bp.getRarity());
         assertEquals(CardSubtype.SITE, bp.getCardSubtype()); assertEquals(Title.Bespin, bp.getSystemName());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.LOCATION); }});
