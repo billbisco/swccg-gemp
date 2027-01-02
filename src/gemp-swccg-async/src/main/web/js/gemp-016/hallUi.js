@@ -4879,7 +4879,7 @@ var GempSwccgHallUI = Class.extend({
             "401":function() {
                 if (that.connection)
                     that.connection.set("disconnected", {message: "You are not logged in.", action: "login"});
-                that.showErrorDialog("Authentication error", "You are not logged in", false, true);
+                that.showErrorDialog("Sign in to play", "The Game Hall is for players with an account, and an account is free. Sign in or make one, and you come back here.", false, true, true);
             },
             "410":function() {
                 // The server has not heard from this page for a minute (a computer that slept, a tab the browser put to
@@ -4895,8 +4895,14 @@ var GempSwccgHallUI = Class.extend({
         };
     },
 
-    showErrorDialog:function(title, text, reloadButton, mainPageButton) {
+    showErrorDialog:function(title, text, reloadButton, mainPageButton, signInButton) {
         var buttons = {};
+        if (signInButton) {
+            buttons["Sign in"] =
+                function () {
+                    location.href = "index.html?return=" + encodeURIComponent(window.location.pathname + window.location.search);
+                };
+        }
         if (reloadButton) {
             buttons["Refresh page"] =
                 function () {
@@ -4913,7 +4919,7 @@ var GempSwccgHallUI = Class.extend({
         var dialog = $("<div></div>").dialog({
             title: title,
             resizable: false,
-            height: 160,
+            height: "auto",
             modal: true,
             buttons: buttons
         }).text(text);
