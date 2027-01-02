@@ -154,7 +154,7 @@ class FreeTableHands {
         if (h.kind === "right") this.scene.around(-(p.x - h.last.x) * .006, -(p.y - h.last.y) * .005);
         if (h.kind === "frame") this.frame(h.start, p);
         h.last = p;
-        if (h.kind === "cards") this.carry(p);
+        if (h.kind === "cards") { this.carry(p); this.atEdge(); }
     }
 
     /** The mouse is over something: its card is shown large. */
@@ -245,6 +245,26 @@ class FreeTableHands {
         const tip = h.to === "hand" ? (h.from === "hand" ? "" : "Into my hand") : h.to !== "table" ? "Give to " + m.seat(seat).name : h.over ? "On " + (over.name ? "the " + over.name : "the pile") : "";
         this.tip(tip, p);
         page.redraw();
+    }
+
+    /** With cards in hand at the left or right edge the table goes on: to players far away. */
+    atEdge() {
+        if (this.edging) return;
+        const step = () => {
+            const h = this.hold, x = h && h.last.x, w = this.canvas.clientWidth, way = !h || h.kind !== "cards" || h.to === "hand" ? 0 : x < 24 ? -1 : x > w - 24 ? 1 : 0;
+            if (!way || !this.scene) { this.edging = 0; return; }
+            this.scene.steer({x: this.scene.view.x + way * this.scene.view.far * .012});
+            this.carry(h.last);
+            this.edging = requestAnimationFrame(step);
+        };
+        this.edging = requestAnimationFrame(step);
+    }
+
+    /** In front of somebody's place, at the middle row. */
+    sendTo(ids, seat) {
+        const roots = ids.filter((id) => !ids.includes((this.m.things.get(id) || {}).on)), z = seat.far ? -1.75 : 1.75;
+        this.page.send({do: "move", m: roots.map((id, i) => [id, seat.x + (i - (roots.length - 1) / 2) * 1.1, z])}, (error) => { if (!error) this.page.visit(seat.seat); });
+        this.m.picked.clear();
     }
 
     places() {
@@ -434,6 +454,7 @@ class FreeTableHands {
             top.b ? ["Read the card", () => page.details(top)] : own ? ["Look at it", () => send({do: "look", p: thing.i})] : null,
             ["Turn upside down", () => send({do: "turn", t: ids, by: 180})],
             own ? ["On top of the Reserve Deck", () => this.toPile(ids, "reserve")] : null, own ? ["Under the Reserve Deck", () => this.toPile(ids, "reserve", true)] : null,
+            ...(m.table.seats.length > 2 ? this.others().map((s) => ["Move to " + s.name + "'s place", () => this.sendTo(ids, s)]) : []),
             own ? ["On the Force Pile", () => this.toPile(ids, "force")] : null, own && m.pile("outside") ? ["Outside the deck", () => this.toPile(ids, "outside")] : null
         ].concat(own ? this.others().map((s) => ["Give to " + s.name, () => send({do: "put", t: ids, to: "seat" + s.seat})]) : []))]);
         this.openRing(p, many > 1 ? many + " cards" : page.title(top), entries, thing.i);

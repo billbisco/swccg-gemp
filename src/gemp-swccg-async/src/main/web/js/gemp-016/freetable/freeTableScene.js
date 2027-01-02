@@ -63,7 +63,13 @@ export class FreeTableScene extends Table3dScene {
     preset(name) {
         if (name === "all") {
             this.own = true;
-            this.fly(this.fitting(this.all(), .45, 0));
+            // a long table is seen from beside its end, so that it goes across the whole screen and not in a thin line
+            const box = this.all(), long = (box.x1 - box.x0) / (box.z1 - box.z0), wide = this.width / Math.max(200, this.height - this.insets.bottom - this.insets.top);
+            if (long < wide * 1.5) return this.fly(this.fitting(box, .45, 0));
+            const insets = this.insets;
+            this.insets = Object.assign({}, insets, {left: Math.max(insets.left, this.width > 760 ? 100 : 0)}); // beside the buttons
+            this.fly(this.fitting(box, .8, long > wide * 2 ? .5 : .35));
+            this.insets = insets;
         } else
             super.preset(name);
     }

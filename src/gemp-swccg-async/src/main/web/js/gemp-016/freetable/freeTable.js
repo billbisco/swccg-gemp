@@ -279,6 +279,7 @@ class FreeTable {
         $(this.root).on("click", ".ft-close", () => this.panel(null));
         $(this.root).on("click", "[data-do]", (e) => this.press(e.currentTarget.getAttribute("data-do"), e.currentTarget));
         $(this.root).on("click", ".ft-player", (e) => this.visit(Number(e.currentTarget.getAttribute("data-seat"))));
+        $(this.root).on("click", ".ft-mark[data-seat]", (e) => this.visit(Number(e.currentTarget.getAttribute("data-seat"))));
         $(this.root).on("click", ".ft-sheet", (e) => { if (e.target === this.q(".ft-sheet")) this.sheet(null); });
         $(window).on("resize", () => this.redraw());
         setInterval(() => this.ticker(), 1000);
@@ -359,6 +360,7 @@ class FreeTable {
                 element.className = "ft-mark ft-" + l.kind + (l.text === "0" && l.kind === "pile" ? " ft-none" : "");
                 element.innerHTML = l.kind === "pile" ? "<b>" + FreeTable.esc(l.text) + "</b>" + (l.name ? "<span>" + FreeTable.esc(l.name) + "</span>" : "") + (l.looked ? "<i>being searched</i>" : "") : l.kind === "counter" ? "<b>" + FreeTable.esc(l.text) + "</b>" + (l.name ? "<span>" + FreeTable.esc(l.name) + "</span>" : "") : l.kind === "seat" ? "<b>" + FreeTable.esc(l.text) + "</b>" : FreeTable.esc(l.text);
                 if (l.kind === "pile" && l.owner >= 0 || l.kind === "seat") element.style.setProperty("--ft-seat", this.css(l.kind === "seat" ? l.seat : l.owner));
+                if (l.kind === "seat") element.setAttribute("data-seat", l.seat);
                 if (l.id) element.setAttribute("data-pile", l.id); else element.removeAttribute("data-pile");
             }
             now.set(l.key, {x: l.x, y: l.y, z: l.z, kind: l.kind, id: l.id, element: element});
@@ -389,15 +391,16 @@ class FreeTable {
     // ---- who is here
 
     players() {
-        const m = this.model, html = m.table.seats.map((s) => "<button type='button' class='ft-player" + (s.here ? "" : " ft-gone") + (m.table.turn === s.seat && m.table.game ? " ft-up" : "") + "' data-seat='" + s.seat + "' style='--ft-seat:" + this.css(s.seat) + "' title='" + FreeTable.esc(s.seat === m.me ? "My seat" : "Look at " + s.name + "'s place") + "'><b>" + FreeTable.esc(s.name) + "</b><span>"
-            + (s.here ? "" : "away, ") + (s.starting ? "choosing the start" : s.hand + " in hand") + "</span></button>").join("") + (m.table.watchers.length ? "<span class='ft-watchers'>" + m.table.watchers.length + " watching</span>" : "");
+        const m = this.model, html = m.table.seats.map((s) => "<button type='button' class='ft-player" + (s.here ? "" : " ft-gone") + (m.table.turn === s.seat && m.table.game ? " ft-up" : "") + "' data-seat='" + s.seat + "' style='--ft-seat:" + this.css(s.seat) + "' title='" + FreeTable.esc(s.seat === m.me ? "My seat" : "Look at " + s.name + "'s place, " + s.hand + " cards in hand") + "'><b>" + FreeTable.esc(s.name) + "</b><span>"
+            + (s.here ? "" : "away, ") + (s.starting ? "choosing the start" : s.hand + (m.table.seats.length > 3 ? "" : " in hand")) + "</span></button>").join("") + (m.table.watchers.length ? "<span class='ft-watchers'>" + m.table.watchers.length + " watching</span>" : "");
         if (html !== this.playersHtml) this.q(".ft-players").innerHTML = this.playersHtml = html;
     }
 
     visit(seat) {
         const s = this.model.seat(seat);
         if (!s || !this.scene) return;
-        if (seat === this.model.me) return this.scene.preset("seat");
+        if (seat === this.model.me) return this.camera("seat");
+        this.root.classList.remove("ft-overview");
         this.scene.visitSeat(this.model.toScreen(s.x, 0).x, s.far === this.model.far);
     }
 
@@ -406,6 +409,7 @@ class FreeTable {
         const order = ["seat", "above", "all"];
         this.view = name === "next" ? order[(order.indexOf(this.view || "seat") + 1) % 3] : name;
         this.scene.preset(this.view);
+        this.root.classList.toggle("ft-overview", this.view === "all"); // the whole table has all of the screen
     }
 
     // ---- my hand
@@ -584,7 +588,7 @@ class FreeTable {
         if (!line) { line = document.createElement("p"); line.setAttribute("data-line", l[0]); box.appendChild(line); }
         line.textContent = l[2];
         line.style.setProperty("--ft-seat", this.css(l[1]));
-        line.until = Date.now() + 9000;
+        line.until = Date.now() + 7000;
         while (box.children.length > (this.phone ? 2 : 5)) box.firstChild.remove();
     }
 

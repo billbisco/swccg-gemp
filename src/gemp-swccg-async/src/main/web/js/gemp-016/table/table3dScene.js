@@ -497,7 +497,7 @@ export class Table3dScene {
 
     /** The view from this angle in which a box on the table just fills the free part of the screen. */
     fitting(box, tilt, turn, closest) {
-        const camera = this.camera.clone(), view = {x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2, far: 20, tilt: tilt, turn: turn};
+        const camera = this.camera.clone(), view = {x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2, far: Math.max(20, (box.x1 - box.x0) * 1.4), tilt: tilt, turn: turn};
         const i = this.insets, left = i.left / this.width * 2 - 1, right = 1 - i.right / this.width * 2, top = 1 - i.top / this.height * 2, bottom = i.bottom / this.height * 2 - 1;
         const corners = [[box.x0, box.z0], [box.x1, box.z0], [box.x0, box.z1], [box.x1, box.z1]], point = new THREE.Vector3();
         for (let n = 0; n < 14; n++) {
