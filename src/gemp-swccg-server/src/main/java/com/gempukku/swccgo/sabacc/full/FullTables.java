@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.sabacc.full;
 
+import com.gempukku.swccgo.crowd.TableCodes;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
 
 import java.security.SecureRandom;
@@ -13,8 +14,6 @@ import java.util.function.LongSupplier;
 
 /** The full sabacc tables of this server (#91). With records they are there again after a restart (#1902). */
 public final class FullTables {
-    private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
     private final Map<String, FullTable> _tables = new LinkedHashMap<>();
     private final SecureRandom _random = new SecureRandom();
     private final LongSupplier _clock;
@@ -49,13 +48,7 @@ public final class FullTables {
         prune();
         if (SabaccValues.of(house) == null)
             return null;
-        String code;
-        do {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 6; i++)
-                sb.append(LETTERS.charAt(_random.nextInt(LETTERS.length())));
-            code = sb.toString();
-        } while (_tables.containsKey(code));
+        String code = TableCodes.next(_random, _tables::containsKey);
         GameSaveHeader header = FullTableRecords.header(code, host, house, open, Math.max(0, Math.min(FullTable.SEATS - 1, gamblers)), _random.nextLong(), _clock.getAsLong());
         FullTable table = FullTableRecords.table(header);
         if (_records != null)
