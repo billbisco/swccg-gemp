@@ -51,7 +51,7 @@ var StoryCampaignPage = (function () {
             type: "GET", url: GEMP_SERVER + path, cache: false, dataType: "json", timeout: 30000,
             data: participantId != null ? { participantId: participantId } : {},
             success: function (body) {
-                document.title = "Light Side Campaign";
+                document.title = "SWCCG: The Greater Cause";
                 if (body && body.error && failed)
                     failed();
                 else
@@ -150,7 +150,7 @@ var StoryCampaignPage = (function () {
         var page = el("div", "st-home").css("background-image", picture("dune-sea"));
         var box = el("div", "st-card");
         box.append(el("div", "st-kicker", body.campaign)).append(el("h1", "", body.title));
-        box.append(el("p", "st-lead", "An Imperial captain has your ship and a file with your name on it. Get out of Tatooine."));
+        box.append(el("p", "st-lead", "A small-time broker, an honest cargo, and the worst possible day to land on Tatooine."));
         $.each(body.campaigns, function (i, one) {
             var row = el("div", "st-save");
             row.append(el("div", "st-face").css("background-image", picture(one.species)));
@@ -174,39 +174,138 @@ var StoryCampaignPage = (function () {
         this.root.append(page.append(box));
     };
 
-    StoryCampaignPage.prototype.create = function (body) {
-        var that = this, chosen = null;
+    /**
+     * Who the player is: species, then profession, then a name. Each choice shows at once the cards it starts with.
+     * picked keeps what was chosen while going back and forth.
+     */
+    StoryCampaignPage.prototype.create = function (body, at, picked) {
+        var that = this, step = at || 0;
+        picked = picked || { species: body.species[0].id, profession: body.professions[0].id, name: "" };
+        var STEPS = [
+            { key: "species", all: body.species, title: "Who are you?", lead: "Your people give you your first five cards, and some of them have a home you will see again." },
+            { key: "profession", all: body.professions, title: "What do you really do?", lead: "You tell the Empire you are a broker. This is the truth, and five more cards." },
+            { title: "What is your name?" }
+        ], now = STEPS[step];
+        function find(key) {
+            return $.grep(body[key === "species" ? "species" : "professions"], function (one) { return one.id === picked[key]; })[0];
+        }
+        function go(to) { that.create(body, to, picked); }
         this.clear();
-        var page = el("div", "st-home").css("background-image", picture("docking-bay-94")), box = el("form", "st-card st-wide");
-        box.append(el("div", "st-kicker", body.campaign)).append(el("h1", "", "Who are you?"));
-        box.append(el("p", "st-lead", "A freight broker with one ship and no politics."));
-        var people = el("div", "st-people").attr("role", "radiogroup").attr("aria-label", "Species");
-        $.each(body.species, function (i, species) {
-            var one = $("<label class='st-person'></label>");
-            var radio = $("<input type='radio' name='species'>").val(species.id).change(function () {
-                chosen = species.id;
-                $(".st-person").removeClass("st-chosen");
-                one.addClass("st-chosen");
+        var page = el("div", "st-home st-create").css("background-image", picture("docking-bay-94")), box = el("form", "st-card st-sheet");
+        box.append(el("div", "st-kicker", body.campaign + ". Step " + (step + 1) + " of 3")).append(el("h1", "", now.title));
+        if (now.lead)
+            box.append(el("p", "st-lead", now.lead));
+        var columns = el("div", "st-columns-two"), list = el("div", "st-pick"), detail = el("div", "st-detail").attr("aria-live", "polite");
+        function describe() {
+            var one = find(now.key);
+            detail.empty();
+            if (now.key === "species")
+                detail.append(el("div", "st-portrait").css("background-image", picture(one.id)));
+            detail.append(el("h2", "", one.name)).append(el("p", "", one.text));
+            if (one.home)
+                detail.append(el("p", "st-small", "Home: " + one.home));
+            detail.append(el("h3", "", "You start with")).append(that.cards(one.cards));
+        }
+        function choose(id) {
+            picked[now.key] = id;
+            list.find("input").filter(function () { return this.value === id; }).prop("checked", true);
+            list.find(".st-person").each(function () { $(this).toggleClass("st-chosen", $(this).find("input").prop("checked")); });
+            describe();
+        }
+        if (now.key) {
+            var group = null, people = null;
+            list.attr("role", "radiogroup").attr("aria-label", now.title);
+            $.each(now.all, function (i, one) {
+                if (!people || one.group !== group) {
+                    group = one.group;
+                    if (group)
+                        list.append(el("h3", "", group));
+                    people = el("div", "st-people" + (now.key === "species" ? "" : " st-people-plain"));
+                    list.append(people);
+                }
+                var radio = $("<input type='radio'>").attr("name", now.key).val(one.id).change(function () { choose(one.id); });
+                var label = $("<label class='st-person'></label>").append(radio);
+                if (now.key === "species")
+                    label.append(el("span", "st-person-art").css("background-image", picture(one.id)));
+                people.append(label.append(el("span", "st-person-name", one.name)));
             });
-            one.append(radio).append(el("span", "st-person-art").css("background-image", picture(species.id))).append(el("span", "st-person-name", species.name));
-            people.append(one);
-            if (i === 0) {
-                radio.prop("checked", true);
-                one.addClass("st-chosen");
-                chosen = species.id;
-            }
-        });
-        box.append(people);
-        var name = $("<input type='text' id='st-name' autocomplete='off' spellcheck='false'>").attr("maxlength", 60);
-        box.append($("<label class='st-label' for='st-name'></label>").text("Your name (up to " + body.longestName + " characters)")).append(name);
-        box.append(el("div", "st-row").append($("<button type='submit' class='st-button st-main'></button>").text("Begin"))
-            .append(button("Back", "st-quiet", function () { that.home(); })));
+            columns.append(list).append(detail);
+            box.append(columns);
+            choose(picked[now.key]);
+        } else {
+            var people1 = find("species"), trade = find("profession");
+            box.append(el("p", "st-lead", people1.name + " " + trade.name.toLowerCase() + ". On the form it says broker."));
+            var name = $("<input type='text' id='st-name' autocomplete='off' spellcheck='false'>").attr("maxlength", 60).val(picked.name).on("input", function () { picked.name = this.value; });
+            box.append($("<label class='st-label' for='st-name'></label>").text("Your name (up to " + body.longestName + " characters)")).append(name);
+            box.append(el("h3", "", "Your first ten cards")).append(this.cards(people1.cards.concat(trade.cards)));
+        }
+        var row = el("div", "st-row").append($("<button type='submit' class='st-button st-main'></button>").text(now.key ? "Next" : "Begin"));
+        if (now.key)
+            row.append(button("Surprise me", "", function () { choose(now.all[Math.floor(Math.random() * now.all.length)].id); }));
+        row.append(button("Back", "st-quiet", function () { if (step) go(step - 1); else that.home(); }));
+        box.append(row);
         box.submit(function (e) {
             e.preventDefault();
-            that.send("new", { name: name.val(), species: chosen });
+            if (now.key)
+                go(step + 1);
+            else
+                that.send("new", { name: picked.name, species: picked.species, profession: picked.profession });
         });
         this.root.append(page.append(box));
-        name.focus();
+        if (now.key)
+            list.find("input:checked").focus();
+        else
+            box.find("#st-name").focus();
+    };
+
+    /** Card pictures with their names; pressing one shows it large. */
+    StoryCampaignPage.prototype.cards = function (cards) {
+        var that = this, row = el("div", "st-hand");
+        $.each(cards, function (i, one) {
+            var url = Card.getImageUrl(one.card);
+            var card = $("<button type='button' class='st-handcard'></button>").attr("aria-label", one.title + (one.copies > 1 ? ", " + one.copies + " copies" : "") + ". Show it large").click(function () {
+                var panel = that.panel(one.title);
+                panel.removeClass("st-wide").append($("<img class='st-large'>").attr("src", url).attr("alt", one.title));
+                that.close(panel);
+            });
+            card.append($("<img alt='' loading='lazy'>").attr("src", url)).append(el("span", "st-handname", (one.copies > 1 ? one.copies + "× " : "") + one.title));
+            row.append(card);
+        });
+        return row;
+    };
+
+    /** Cards that have just joined the player's, before the story goes on. */
+    StoryCampaignPage.prototype.joined = function (cards, done) {
+        var box = this.stage("tosche-station", true);
+        box.append(el("div", "st-kicker", "New cards")).append(el("h2", "", cards.length > 1 ? "These are yours now" : "This is yours now"));
+        box.append(this.cards(cards).addClass("st-hand-big")).append(el("div", "st-row").append(button("Continue", "st-main", done)));
+        box.find(".st-main").focus();
+    };
+
+    /** The opening words, rolling up over the stars. With reduced motion they stand still. */
+    StoryCampaignPage.prototype.crawl = function (crawl, done) {
+        var page = el("div", "st-crawl"), text = el("div", "st-crawl-text"), over = false;
+        function end() {
+            if (over)
+                return;
+            over = true;
+            $(document).off("keydown.crawl");
+            done();
+        }
+        text.append($("<img class='st-crawl-logo' alt='Star Wars Customizable Card Game'>").attr("src", "https://swccg.com/swccg_gold64.png").on("error", function () { $(this).remove(); }));
+        text.append(el("h1", "", crawl.title));
+        $.each(crawl.lines, function (i, line) { text.append(el("p", "", line)); });
+        page.append(el("div", "st-crawl-view").append(text)).append(button("Skip", "st-crawl-skip", end));
+        text.on("animationend", end);
+        $(document).on("keydown.crawl", function (e) {
+            if (e.which === 27 || e.which === 13 || e.which === 32) {
+                e.preventDefault();
+                end();
+            }
+        });
+        this.root.append(page);
+        this.scene = { stop: function () { over = true; $(document).off("keydown.crawl"); } };
+        page.find("button").focus();
     };
 
     /** A question in the page's own look. */
@@ -223,11 +322,19 @@ var StoryCampaignPage = (function () {
     // ---- one step of the story
 
     StoryCampaignPage.prototype.show = function (now) {
-        var step = now.step.split(":")[0], news = now.news || [];
+        var that = this, step = now.step.split(":")[0], news = now.news || [];
         this.now = now;
         window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + encodeURIComponent(now.id));
         if (step !== "map")
             this.place = null;
+        // Cards given by a scene are shown before the next one starts; on the map the line at the bottom tells of them
+        if (step === "scene" && (now.newCards || []).length && !now.scene.beat && this.shownCards !== now.id + now.step) {
+            this.shownCards = now.id + now.step;
+            this.clear();
+            this.joined(now.newCards, function () { that.show(now); });
+            CampaignHost.uncover();
+            return;
+        }
         if (step === "map" && this.world && this.root.children(".st-map").length) {
             this.drawMap();
         } else {
@@ -256,6 +363,14 @@ var StoryCampaignPage = (function () {
 
     StoryCampaignPage.prototype.showScene = function (scene) {
         var that = this, me = this.now.species, bg = null;
+        if (scene.crawl && !scene.beat && this.crawled !== this.now.id) {
+            CampaignHost.uncover();
+            this.crawl(scene.crawl, function () {
+                that.crawled = that.now.id;
+                that.show(that.now);
+            });
+            return;
+        }
         var beats = $.map(scene.beats, function (beat, i) {
             var one = $.extend({}, beat);
             one.bg = beat.bg ? StoryArt.url(beat.bg) : undefined;
@@ -609,7 +724,7 @@ var StoryCampaignPage = (function () {
     StoryCampaignPage.prototype.journal = function () {
         var that = this, now = this.now, box = this.panel("Galactic State");
         box.append(el("div", "st-save").append(el("div", "st-face").css("background-image", picture(now.species)))
-            .append(el("div", "st-save-text").append(el("div", "st-save-name", now.name)).append(el("div", "st-small", now.rank))));
+            .append(el("div", "st-save-text").append(el("div", "st-save-name", now.name)).append(el("div", "st-small", (now.who ? now.who + ", " : "") + now.rank))));
         var list = el("ul", "st-list");
         $.each(now.galacticState, function (i, line) { list.append(el("li", "", line)); });
         box.append(list);

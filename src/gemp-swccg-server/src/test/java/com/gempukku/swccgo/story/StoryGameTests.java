@@ -35,6 +35,15 @@ public class StoryGameTests {
     private static final String LIGHT = "Traveller", DARK = "Empire";
     private final StoryBook _book = StoryBook.lightPrologue();
 
+    {
+        // No game of the book has a rescue at the moment; the engine can do it, and this is how it is written
+        try (var in = StoryGameTests.class.getResourceAsStream("/story/rescue-game.json")) {
+            _book.games.put("rescue", JSON.parseObject(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), StoryBook.Game.class));
+        } catch (java.io.IOException exp) {
+            throw new IllegalStateException(exp);
+        }
+    }
+
     private final class Table {
         final DefaultSwccgGame game;
         final DefaultUserFeedback feedback = new DefaultUserFeedback();
@@ -172,8 +181,8 @@ public class StoryGameTests {
     }
 
     @Test
-    public void theArrestIsSetUpAsWritten() {
-        Table table = new Table("arrest", null);
+    public void aRescueIsSetUpAsWritten() {
+        Table table = new Table("rescue", null);
         assertEquals("1_129", table.site(0).getBlueprintId(true));
         assertEquals("1_133", table.site(1).getBlueprintId(true));
         assertEquals(1, Math.abs(table.site(0).getLocationZoneIndex() - table.site(1).getLocationZoneIndex()), "next to each other");
@@ -191,7 +200,7 @@ public class StoryGameTests {
 
     @Test
     public void biggsComesOnTheThirdTurn() throws Exception {
-        Table table = new Table("arrest", null);
+        Table table = new Table("rescue", null);
         table.passUntil(LIGHT, 2, Phase.ACTIVATE);
         assertFalse(table.story().isRescued());
         assertFalse(table.offers("Withdraw"));
@@ -204,7 +213,7 @@ public class StoryGameTests {
 
     @Test
     public void biggsComesOnTheSecondTurnWhenHalfIsGone() throws Exception {
-        Table table = new Table("arrest", null);
+        Table table = new Table("rescue", null);
         table.passUntil(LIGHT, 1, Phase.DEPLOY);
         int half = table.story().getLightStart() / 2;
         assertEquals(48, table.story().getLightStart());
@@ -219,7 +228,7 @@ public class StoryGameTests {
 
     @Test
     public void thePlayerLeavesWithBiggs() throws Exception {
-        Table table = new Table("arrest", null);
+        Table table = new Table("rescue", null);
         table.passUntil(LIGHT, 3, Phase.MOVE);
         table.choose("Withdraw");
         assertEquals(StoryState.WITHDREW, table.story().getOutcome());
@@ -313,7 +322,7 @@ public class StoryGameTests {
 
     @Test
     public void theFreighterIsTakenBack() throws Exception {
-        heist("heist_a", List.of("1_289", "1115_22", "7_133", "1_133", "1_129"), 1, 3, 4, "8_80");
+        heist("heist_a", List.of("1_289", "1115_22", "7_133", "1_133", "1_129"), 1, 3, 4, "7_144");
     }
 
     /** SWCCG keeps Mos Eisley at the end of Tatooine's exterior sites, so the landing site lies at the other end. */

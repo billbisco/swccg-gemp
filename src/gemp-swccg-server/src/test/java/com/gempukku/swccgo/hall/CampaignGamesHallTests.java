@@ -210,11 +210,11 @@ public class CampaignGamesHallTests {
     @Test
     public void aStoryGameIsSeenByItsPlayerOnly() throws Exception {
         StoryCampaignRig rig = new StoryCampaignRig(NAME, new com.gempukku.swccgo.game.save.InMemoryGameSaveDAO());
-        String id = (String) rig.campaigns.create(NAME, "Dann", "human").get("id");
+        String id = (String) rig.campaigns.create(NAME, "Dann", "corellian", "spy").get("id");
         com.gempukku.swccgo.story.StoryProgress progress = com.gempukku.swccgo.story.StoryProgress.fromJson(rig.dao.load(NAME, id));
-        progress.step = "game:arrest";
+        progress.step = "game:entry";
         progress.running = new com.gempukku.swccgo.story.StoryProgress.Running();
-        progress.running.game = "arrest";
+        progress.running.game = "entry";
         rig.dao.save(NAME, id, progress.toJson());
         String gameId = (String) rig.campaigns.play(NAME, id).get("gameId");
         HallPage mine = new HallPage(), another = new HallPage();

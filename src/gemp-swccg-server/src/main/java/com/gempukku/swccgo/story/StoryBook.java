@@ -22,7 +22,9 @@ public class StoryBook {
     public String side;
     public String title;
     public String campaign;
-    public List<Species> species = new ArrayList<>();
+    /** Who a player can be, and what they did before. Each choice is a pack of fixed cards to start with. */
+    public List<Background> species = new ArrayList<>();
+    public List<Background> professions = new ArrayList<>();
     public Map<String, String> ranks = new LinkedHashMap<>();
     /** What the player reads about a flag in the Galactic State. */
     public Map<String, String> flags = new LinkedHashMap<>();
@@ -45,10 +47,40 @@ public class StoryBook {
     /** Earned once the campaign has these flags (rows in achievements/catalog-b91.json). */
     public List<Achievement> achievements = new ArrayList<>();
 
-    public static class Species {
+    public static class Background {
         public String id;
         public String name;
-        public String card;
+        /** Species are shown in these groups. */
+        public String group;
+        /** The homeworld, if the campaign goes there. */
+        public String home;
+        public String text;
+        /** "7_13*2": the cards of the pack. */
+        public List<String> cards = new ArrayList<>();
+
+        public Map<String, Integer> pack() {
+            Map<String, Integer> pack = new LinkedHashMap<>();
+            for (String card : cards) {
+                String[] copies = card.split("\\*");
+                pack.merge(copies[0], copies.length > 1 ? Integer.parseInt(copies[1]) : 1, Integer::sum);
+            }
+            return pack;
+        }
+    }
+
+    public static Background find(List<Background> all, String id) {
+        return all.stream().filter(one -> one.id.equals(id)).findFirst().orElse(null);
+    }
+
+    /** Whether the book still has this step: a campaign saved before the story changed may stand at one that is gone. */
+    public boolean hasStep(String step) {
+        String what = step.substring(step.indexOf(':') + 1);
+        return switch (step.substring(0, Math.max(0, step.indexOf(':')))) {
+            case "scene" -> scenes.containsKey(what);
+            case "choose" -> choices.containsKey(what);
+            case "game", "brief" -> games.containsKey(what);
+            default -> true;
+        };
     }
 
     /** Something that is only there with these flags and without those. */
@@ -67,6 +99,8 @@ public class StoryBook {
     }
 
     public static class Scene {
+        /** Words that roll up the screen before the first line: a title and lines. */
+        public JSONObject crawl;
         public List<JSONObject> beats = new ArrayList<>();
         @JSONField(name = "do")
         public List<String> effects = new ArrayList<>();
