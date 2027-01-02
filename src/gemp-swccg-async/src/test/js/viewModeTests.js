@@ -133,6 +133,6 @@ for (const more of [{ua: MAC, touch: 0, coarse: false}, {bare: true}]) {
         assert.ok(text.indexOf('name="viewport"') > 0 && text.indexOf('name="viewport"') < text.indexOf('ViewMode.adopt'), file + ': the viewport line comes first');
         assert.ok(text.includes('css/gemp-001/viewMode.css') && /gv-to-desktop/.test(text) && /gv-menu" hidden>.*gv-choice/.test(text), file);
     }
-    assert.deepStrictEqual(Object.keys(games).sort(), ['asteroids', 'hall', 'lightsaber', 'odds', 'podrace', 'sabacccampaign', 'sabaccfull', 'senate', 'senatebattle', 'womphunt']);
+    assert.deepStrictEqual(Object.keys(games).sort(), ['asteroids', 'hall', 'lightsaber', 'odds', 'podrace', 'podraceeight', 'sabacccampaign', 'sabaccfull', 'senate', 'senatebattle', 'womphunt']);
 }
 console.log('viewModeTests: ok');

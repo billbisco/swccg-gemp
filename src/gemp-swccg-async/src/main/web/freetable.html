@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Free table - Star Wars CCG</title>
+    <meta name="description" content="A table without rules: lay down your deck and move the cards yourselves. For up to eight.">
+    <meta name="robots" content="noindex">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/minigames.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/friend.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/freeTable.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/cardFacts.js"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableLayout.js"></script>
+    <script type="text/javascript" src="js/gemp-016/pickerSettings.js"></script>
+    <script type="text/javascript" src="js/gemp-016/searchPicker.js"></script>
+    <script type="text/javascript" src="js/gemp-016/deckPicker.js"></script>
+    <script type="text/javascript" src="js/gemp-016/freetable/freeTableModel.js"></script>
+    <script type="text/javascript" src="js/gemp-016/freetable/freeTableHands.js"></script>
+    <script type="text/javascript" src="js/gemp-016/freetable/freeTable.js"></script>
+</head>
+<body>
+<header class="mg-head ft-door-only">
+    <a class="mg-logo" href="https://swccg.com/"><img src="https://swccg.com/swccg_gold64.png" alt="Star Wars CCG: swccg.com" width="94" height="64"></a>
+    <a href="minigames.html">Minigames</a>
+    <a href="hall.html">Game Hall</a>
+</header>
+<main class="fr ft-door ft-door-only" aria-live="polite"></main>
+<div id="freeTable" hidden>
+    <canvas class="ft-canvas" aria-label="The table"></canvas>
+    <div class="ft-marks" aria-hidden="true"></div>
+    <div class="ft-frame" hidden></div>
+    <header class="ft-top">
+        <div class="ft-players" role="group" aria-label="Players"></div>
+        <nav aria-label="Table menu">
+            <button type="button" class="ft-tool" data-tool="undo" title="Take back my last step (Ctrl+Z)">Undo</button>
+            <button type="button" class="ft-tool" data-tool="invite">Invite</button>
+            <button type="button" class="ft-tool ft-tool-chat" data-tool="chat" aria-expanded="false">Chat</button>
+            <button type="button" class="ft-tool" data-tool="log" aria-expanded="false">Log</button>
+            <button type="button" class="ft-tool" data-tool="help" aria-expanded="false">Help</button>
+            <button type="button" class="ft-tool" data-tool="menu" aria-expanded="false">Table</button>
+        </nav>
+    </header>
+    <div class="ft-cameras" role="group" aria-label="Look at the table">
+        <button type="button" data-camera="seat">My seat</button>
+        <button type="button" data-camera="above">From above</button>
+        <button type="button" data-camera="all">Whole table</button>
+        <button type="button" data-camera="next">View</button>
+        <button type="button" class="ft-select" aria-pressed="false">Select</button>
+    </div>
+    <div class="ft-lines" aria-live="polite"></div>
+    <section class="ft-destiny" aria-live="assertive" hidden></section>
+    <section class="ft-big" aria-hidden="true" hidden></section>
+    <div class="ft-chips" role="status"></div>
+    <section class="ft-force" aria-label="My piles" hidden></section>
+    <section class="ft-hand" aria-label="My hand"></section>
+    <div class="ft-tip" hidden></div>
+    <div class="ft-reader" hidden></div>
+    <aside class="ft-panel ft-look" hidden></aside>
+    <aside class="ft-panel ft-chat" hidden><div class="ft-head"><b>Chat</b><button type="button" class="ft-close" aria-label="Close the chat">&#215;</button></div><div id="chatBox"></div></aside>
+    <aside class="ft-panel ft-log" hidden><div class="ft-head"><b>What happened</b><button type="button" class="ft-close" aria-label="Close the log">&#215;</button></div><ol></ol></aside>
+    <aside class="ft-panel ft-help" hidden></aside>
+    <aside class="ft-panel ft-menu" hidden></aside>
+    <div class="ft-ring" hidden></div>
+    <div class="ft-sheet" role="dialog" aria-modal="true" hidden></div>
+    <div class="ft-away" role="alert" hidden>Connection lost. Trying again&#8230;</div>
+</div>
+</body>
+</html>

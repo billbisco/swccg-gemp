@@ -154,7 +154,7 @@ var GameHistoryUI = Class.extend({
     /** Opens the rules this game was played with, which are in its replay. */
     rulesButton:function (playerId, recordingId) {
         var that = this;
-        if (!recordingId || GameHistoryUI.isSabaccTable(recordingId) || !window.GameRules || !this.communication.getReplayRules)
+        if (!recordingId || GameHistoryUI.isSabaccTable(recordingId) || GameHistoryUI.isPodrace(recordingId) || !window.GameRules || !this.communication.getReplayRules)
             return $();
         return $("<button type='button' class='gh-rules' title='The options this game was played with'>rules</button>").on("click", function () {
             GameRules.open("Rules of this game", function (found, failed) {
@@ -668,11 +668,17 @@ GameHistoryUI.replayLink = function (playerId, recordingId) {
         return "game.html?replayId=" + encodeURIComponent(recordingId);
     if (GameHistoryUI.isSabaccTable(recordingId))
         return "sabacc-full.html?replay=" + encodeURIComponent(recordingId) + "&view=" + encodeURIComponent(playerId);
+    if (GameHistoryUI.isPodrace(recordingId))
+        return "podrace-eight.html?replay=" + encodeURIComponent(recordingId) + "&view=" + encodeURIComponent(playerId);
     return "game.html?replayId=" + encodeURIComponent("~game$" + recordingId) + "&view=" + encodeURIComponent(playerId);
 };
 /** A sabacc table for up to eight has a replay on its own page, and no list of options (FullTableRecords). */
 GameHistoryUI.isSabaccTable = function (recordingId) {
     return /^sabacc-[A-Z0-9]+-/.test(recordingId || "");
+};
+/** So has a Podrace for up to eight (RaceRecords). */
+GameHistoryUI.isPodrace = function (recordingId) {
+    return /^podrace-[A-Z0-9]+-/.test(recordingId || "");
 };
 GameHistoryUI.withLabels = function (table) {
     var titles = table.find("thead th").map(function () { return $(this).text(); }).get();

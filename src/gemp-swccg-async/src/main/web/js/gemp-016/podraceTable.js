@@ -758,7 +758,7 @@ var PodraceTablePage = (function () {
             mark.appendChild(title);
             return mark;
         });
-        this.tokens = [1, 0].map(function (k) { return make("circle", { r: 6.5, "class": "pr-token pr-token-" + k }); }).reverse();
+        this.tokens = this.view.racers.map(function (r, k) { return k; }).reverse().map(function (k) { return make("circle", { r: 6.5, "class": "pr-token pr-token-" + k }); }).reverse();
         this.mapSize = [W, H];
         clear(this.q(".pr-map")).appendChild(svg);
     };
@@ -1159,10 +1159,12 @@ var PodraceTablePage = (function () {
         stay.focus();
     };
 
+    PodraceTablePage.tools = { el: el, clear: clear, number: number, stored: stored };
     return PodraceTablePage;
 })();
 
 $(document).ready(function () {
+    if (window.PodraceEight) return; // the race for up to eight builds on this page (podraceEight.js)
     window.podracePage = new PodraceTablePage();
     window.podracePage.start();
 });

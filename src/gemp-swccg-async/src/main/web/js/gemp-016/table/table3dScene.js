@@ -297,7 +297,9 @@ export class Table3dScene {
                 this.cards.set(key, card);
                 // A new card comes from the hand of its player; the top of a pile is just there
                 const hand = plan.hands.find((h) => h.player === item.player);
-                if (!first && !this.simple && !item.pile)
+                if (!first && !this.simple && item.from)
+                    this.glide(card, item.from, to, now, true);
+                else if (!first && !this.simple && !item.pile)
                     this.glide(card, item.near === false ? {x: hand ? hand.x : 0, y: 1, z: -plan.depth / 2, yaw: 0} : {x: 0, y: 2.5, z: plan.depth / 2 + 1, yaw: 0}, to, now, true);
             } else if (Math.abs(card.to.x - to.x) + Math.abs(card.to.y - to.y) + Math.abs(card.to.z - to.z) + Math.abs(card.to.yaw - to.yaw) > .001) {
                 if (this.simple || first) { card.at = Object.assign({}, to); card.move = null; }
@@ -495,7 +497,7 @@ export class Table3dScene {
 
     /** The view from this angle in which a box on the table just fills the free part of the screen. */
     fitting(box, tilt, turn, closest) {
-        const camera = this.camera.clone(), view = {x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2, far: 20, tilt: tilt, turn: turn};
+        const camera = this.camera.clone(), view = {x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2, far: Math.max(20, (box.x1 - box.x0) * 1.4), tilt: tilt, turn: turn};
         const i = this.insets, left = i.left / this.width * 2 - 1, right = 1 - i.right / this.width * 2, top = 1 - i.top / this.height * 2, bottom = i.bottom / this.height * 2 - 1;
         const corners = [[box.x0, box.z0], [box.x1, box.z0], [box.x0, box.z1], [box.x1, box.z1]], point = new THREE.Vector3();
         for (let n = 0; n < 14; n++) {
@@ -692,7 +694,7 @@ export class Table3dScene {
         }
         this.cards.forEach((card) => {
             if (card.move) {
-                const m = card.move, t = part(m.start, Table3dScene.MOVE), e = ease(t);
+                const m = card.move, t = part(m.start, m.time || Table3dScene.MOVE), e = m.time ? t : ease(t); // what somebody drags goes evenly
                 ["x", "y", "z", "yaw"].forEach((k) => card.at[k] = m.from[k] + (m.to[k] - m.from[k]) * e);
                 card.at.y += Math.sin(t * Math.PI) * m.high;
                 if (t === 1) { card.move = null; card.at = Object.assign({}, m.to); } else busy = true;
@@ -737,12 +739,12 @@ export class Table3dScene {
             turn.setFromEuler(angles.set(0, card.at.yaw, 0));
             matrix.compose(at.set(card.at.x + .03 + high * .12, item.y + .0012, card.at.z + .05 + high * .2), turn, size.set((item.w + spread) * 1.25, 1, (item.h + spread) * 1.25));
             shadow.setMatrixAt(i, matrix);
-            const state = item.card.state === "can" || item.card.state === "picked" ? item.card.state : item.card.lit ? "lit" : "";
+            const state = item.card.glow ? "own" : item.card.state === "can" || item.card.state === "picked" ? item.card.state : item.card.lit ? "lit" : "";
             if (state) {
                 const wide = item.lying ? item.h : item.w, long = item.lying ? item.w : item.h, more = .1 + this.view.far * .004; // as wide on the screen from far away
                 matrix.compose(at.set(card.at.x, y + item.thick + .0008, card.at.z), item.lying ? turn.clone().multiply(quarter) : turn, size.set((wide + more) * 1.1, 1, (long + more) * 1.08));
                 glow.setMatrixAt(lit, matrix);
-                glow.setColorAt(lit++, color.set(GLOW[state]));
+                glow.setColorAt(lit++, color.set(item.card.glow || GLOW[state]));
             }
             i++;
         });

@@ -10,6 +10,7 @@ import com.gempukku.swccgo.db.vo.GameHistoryEntry;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.podrace.eight.RaceRecords;
 import com.gempukku.swccgo.sabacc.full.FullTableRecords;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
@@ -70,7 +71,7 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
         for (BigGameDAO.Game game : _gameHistoryService.getBigGames(owner, start, count)) {
             SeatPlan.Mode mode = SeatPlan.Mode.of(game.mode());
             Map<String, Object> shown = new LinkedHashMap<>();
-            shown.put("mode", mode != null ? mode.getLabel() : FullTableRecords.MODE.equals(game.mode()) ? "Sabacc for up to eight" : game.mode());
+            shown.put("mode", mode != null ? mode.getLabel() : FullTableRecords.MODE.equals(game.mode()) ? "Sabacc for up to eight" : RaceRecords.MODE.equals(game.mode()) ? "Podracing for up to eight" : game.mode());
             shown.put("format", game.formatName());
             shown.put("event", game.event());
             shown.put("start", game.start().getTime());

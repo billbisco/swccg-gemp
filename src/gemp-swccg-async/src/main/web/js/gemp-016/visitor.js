@@ -86,7 +86,7 @@ var Visitor = {
         try {
             var kept = JSON.parse(window.localStorage.getItem("gempAfterAccount"));
             window.localStorage.removeItem("gempAfterAccount");
-            return kept && Date.now() - kept.at < 3600000 && /^(friend|sabacc-full)\.html\?code=[A-Z0-9]+$|^friend\.html(\?game=[a-z]+)?$/.test(kept.page) ? kept.page : null;
+            return kept && Date.now() - kept.at < 3600000 && /^(friend|sabacc-full|podrace-eight|freetable)\.html\?code=[A-Z0-9]+$|^freetable\.html$|^friend\.html(\?game=[a-z]+(&many=8)?)?$/.test(kept.page) ? kept.page : null;
         } catch (e) {
             return null;
         }
