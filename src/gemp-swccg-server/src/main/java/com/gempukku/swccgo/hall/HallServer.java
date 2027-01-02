@@ -840,7 +840,7 @@ public class HallServer extends AbstractServer {
         _hallDataAccessLock.writeLock().lock();
         try {
             ensurePlayNowRoom();
-            final PlayNowBot bot = PlayNowBot.OZZEL;
+            final PlayNowBot bot = story.clever() ? PlayNowBot.STORY : PlayNowBot.OZZEL;
             SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
                     new SwccgGameParticipant(story.player(), story.light()),
                     new SwccgGameParticipant(bot.getPlayerId(), story.dark())};
@@ -2667,6 +2667,9 @@ public class HallServer extends AbstractServer {
     /** @param withRecords whether the bot may greet its opponent with their record against it: only in a game for two */
     private SwccgAiController createAiForSkill(String aiSkill, boolean withRecords) {
         String normalized = normalizeAiSkill(aiSkill);
+        if ("SHARP".equals(normalized) || "ADVANCED".equals(normalized) && withRecords) {
+            return new RandoCalAi(true);
+        }
         if ("ADVANCED".equals(normalized)) {
             return new AdvancedAi();
         }

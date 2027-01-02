@@ -1,16 +1,18 @@
 package com.gempukku.swccgo.guest;
 
-import com.gempukku.swccgo.ai.models.AdvancedAi;
 import com.gempukku.swccgo.ai.models.BeginnerAi;
+import com.gempukku.swccgo.ai.models.rando.RandoCalAi;
 import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.game.Player;
 
 import java.util.Locale;
 
-/** The bots offered for Play now. Both are deterministic, which saved games rely on. */
+/** The bots offered for Play now, and the one that the tougher enemies of a story campaign play with. */
 public enum PlayNowBot {
     OZZEL("ozzel", Player.AI_BEGINNER_ID, "BEGINNER"),
-    YODA("yoda", Player.AI_ADVANCED_ID, "ADVANCED");
+    YODA("yoda", Player.AI_ADVANCED_ID, "ADVANCED"),
+    /** Plays like Yoda under the name that every enemy of a campaign has. Not offered for Play now. */
+    STORY("story", Player.AI_BEGINNER_ID, "SHARP");
 
     private final String _code;
     private final String _playerId;
@@ -37,7 +39,7 @@ public enum PlayNowBot {
     }
 
     public SwccgAiController newController() {
-        return this == YODA ? new AdvancedAi() : new BeginnerAi();
+        return this == OZZEL ? new BeginnerAi() : new RandoCalAi(true);
     }
 
     /** @return the bot, or null if the code is not one of ours */
@@ -75,6 +77,6 @@ public enum PlayNowBot {
     /** {@code bot=} wins when it is one of ours; otherwise {@code difficulty=}. */
     public static PlayNowBot fromChoice(String bot, String difficulty) {
         PlayNowBot fromBot = fromCode(bot);
-        return fromBot != null ? fromBot : fromDifficulty(difficulty);
+        return fromBot != null && fromBot != STORY ? fromBot : fromDifficulty(difficulty);
     }
 }

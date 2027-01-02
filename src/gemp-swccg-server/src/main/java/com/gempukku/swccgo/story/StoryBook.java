@@ -198,6 +198,8 @@ public class StoryBook {
         /** Fought where the player is. */
         public boolean place;
         public boolean banter;
+        /** The enemy plans ahead instead of playing whatever comes to hand. */
+        public boolean clever;
         public StoryScenario scenario;
         /** By outcome: "won", "lost", "withdrew", "lostEarly" (before help came). */
         public Map<String, Result> results = new LinkedHashMap<>();
