@@ -8,33 +8,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The decks of a story campaign's games: the book's decks with a game's changes, or the player's own with what it lacks lent. */
+/** The decks of a story campaign's games: the player's own with what a game needs lent, and an enemy's of the same size. */
 public final class StoryDecks {
-    public static final int SIZE = 60;
+    /** The smallest deck, and the one a campaign starts with; each Force Link lets it grow by a card, up to the largest. */
+    public static final int SIZE = 25;
+    public static final int LARGEST = 60;
+    public static final int SLOTS = 3;
 
     private StoryDecks() {
-    }
-
-    static Map<String, Integer> swapped(Map<String, Integer> deck, List<String> swaps) {
-        Map<String, Integer> result = new LinkedHashMap<>(deck);
-        if (swaps != null) {
-            for (String swap : swaps) {
-                String[] cards = swap.split(">");
-                remove(result, cards[0]);
-                result.merge(cards[1], 1, Integer::sum);
-            }
-        }
-        return result;
-    }
-
-    private static void remove(Map<String, Integer> deck, String card) {
-        Integer copies = deck.get(card);
-        if (copies == null)
-            throw new IllegalArgumentException("There is no " + card + " in the deck");
-        if (copies == 1)
-            deck.remove(card);
-        else
-            deck.put(card, copies - 1);
     }
 
     static int size(Map<String, Integer> deck) {
@@ -70,33 +51,67 @@ public final class StoryDecks {
         return needed;
     }
 
-    /** A card lent for one game, and the card that made room for it. */
-    public record Loan(String card, String instead) {
+    /** A card lent for one game. */
+    public record Loan(String card, int copies) {
     }
 
-    /**
-     * Puts what a game needs into the deck, in place of its last cards that the game does not need.
-     * @param isObjective Objectives are never taken out
-     * @return what was lent
-     */
-    static List<Loan> lend(Map<String, Integer> deck, Map<String, Integer> needed, java.util.function.Predicate<String> isObjective) {
+    /** Puts what a game needs into the deck, on top of its own cards. @return what was lent */
+    static List<Loan> lend(Map<String, Integer> deck, Map<String, Integer> needed) {
         List<Loan> loans = new ArrayList<>();
-        for (Map.Entry<String, Integer> need : needed.entrySet()) {
-            while (deck.getOrDefault(need.getKey(), 0) < need.getValue()) {
-                List<String> cards = new ArrayList<>(deck.keySet());
-                String instead = null;
-                for (int i = cards.size() - 1; i >= 0 && instead == null; i--) {
-                    String card = cards.get(i);
-                    if (deck.get(card) > needed.getOrDefault(card, 0) && !isObjective.test(card))
-                        instead = card;
+        needed.forEach((card, copies) -> {
+            int more = copies - deck.getOrDefault(card, 0);
+            if (more > 0) {
+                deck.put(card, copies);
+                loans.add(new Loan(card, more));
+            }
+        });
+        return loans;
+    }
+
+    /** "1_194*2", "7_201": card, copies. */
+    static Map<String, Integer> read(List<String> cards) {
+        Map<String, Integer> deck = new LinkedHashMap<>();
+        for (String one : cards) {
+            String[] parts = one.split("\\*");
+            deck.merge(parts[0], parts.length > 1 ? Integer.parseInt(parts[1]) : 1, Integer::sum);
+        }
+        return deck;
+    }
+
+    /** An enemy's deck of this size: what the game needs, then the cards of the list from the top until it is full. */
+    static Map<String, Integer> sized(List<String> cards, Map<String, Integer> needed, int size) {
+        Map<String, Integer> deck = new LinkedHashMap<>(needed), spare = new LinkedHashMap<>(needed);
+        int room = size - size(deck);
+        for (int round = 0; room > 0 && round < 10; round++) {
+            for (String one : cards) {
+                String[] parts = one.split("\\*");
+                for (int i = parts.length > 1 ? Integer.parseInt(parts[1]) : 1; i > 0 && room > 0; i--) {
+                    // a card the game needs is one of the list's
+                    if (spare.getOrDefault(parts[0], 0) > 0) {
+                        spare.merge(parts[0], -1, Integer::sum);
+                        continue;
+                    }
+                    deck.merge(parts[0], 1, Integer::sum);
+                    room--;
                 }
-                if (instead == null)
-                    throw new IllegalStateException("No room in the deck for " + need.getKey());
-                remove(deck, instead);
-                deck.merge(need.getKey(), 1, Integer::sum);
-                loans.add(new Loan(need.getKey(), instead));
             }
         }
-        return loans;
+        return deck;
+    }
+
+    static List<String> swapped(List<String> cards, List<String> swaps) {
+        List<String> result = new ArrayList<>();
+        read(cards).forEach((card, copies) -> {
+            for (int i = 0; i < copies; i++)
+                result.add(card);
+        });
+        for (String swap : swaps) {
+            String[] parts = swap.split(">");
+            int at = result.indexOf(parts[0]);
+            if (at < 0)
+                throw new IllegalArgumentException("There is no " + parts[0] + " in the deck");
+            result.set(at, parts[1]);
+        }
+        return result;
     }
 }

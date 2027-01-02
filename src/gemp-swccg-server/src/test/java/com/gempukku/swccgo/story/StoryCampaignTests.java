@@ -53,8 +53,8 @@ public class StoryCampaignTests {
         }
 
         @Override
-        public boolean isObjective(String blueprintId) {
-            return false;
+        public boolean isCharacter(String blueprintId) {
+            return VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(blueprintId).getCardCategory() == com.gempukku.swccgo.common.CardCategory.CHARACTER;
         }
 
         @Override
@@ -92,7 +92,7 @@ public class StoryCampaignTests {
 
     /** Reads scenes until there is something else to do. */
     private String readOn() throws Exception {
-        for (int i = 0; i < 20 && now().getString("step").startsWith("scene:"); i++)
+        for (int i = 0; i < 30 && now().getString("step").startsWith("scene:"); i++)
             _campaigns.read(ME, _id, now().getJSONObject("scene").getString("id"), 0, true);
         return now().getString("step");
     }
@@ -170,7 +170,7 @@ public class StoryCampaignTests {
         _campaigns.choose(ME, _id, "keep");
         readOn();
         _campaigns.walk(ME, _id, "mos_eisley", 1, 1);
-        _campaigns.patrol(ME, _id, "mos_eisley", 5, 5);
+        _campaigns.patrol(ME, _id, "mos_eisley", 5, 5, "troopers");
         _campaigns.answerPatrol(ME, _id, true);
         _campaigns.play(ME, _id);
         assertTrue(_games.last.scenario().banter.stream().flatMap(b -> b.lines.stream()).anyMatch(line -> "&lt;b&gt;Test&lt;/b&gt;".equals(line.speaker)));
@@ -215,7 +215,7 @@ public class StoryCampaignTests {
         _campaigns.choose(ME, _id, branch);
         JSONObject briefing = now().getJSONObject("briefing");
         assertEquals(3, briefing.getJSONArray("enemies").size());
-        assertTrue(briefing.getJSONArray("loans").isEmpty());
+        assertFalse(briefing.getJSONArray("loans").isEmpty());
         _campaigns.leaveBriefing(ME, _id, true);
         game(false, null);
         assertEquals("choose:failed", readOn());
@@ -225,7 +225,7 @@ public class StoryCampaignTests {
         assertEquals(before, StoryDecks.size(progress().collection));
         _campaigns.leaveBriefing(ME, _id, true);
         game(true, StoryState.WON);
-        assertEquals(60, _games.last.light().getCards().size());
+        assertEquals(_games.last.light().getCards().size(), _games.last.dark().getCards().size());
         String last = "";
         for (int i = 0; i < 5 && now().getString("step").startsWith("scene:"); i++) {
             last = now().getJSONObject("scene").getJSONArray("beats").toString();
@@ -278,27 +278,29 @@ public class StoryCampaignTests {
     @Test
     public void aPatrolWaitsForAnAnswerAndThenLeavesThePlayerAlone() throws Exception {
         toTheMap();
-        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.patrol(ME, _id, "jawa_camp", 5, 5), "the first way is safe");
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.patrol(ME, _id, "jawa_camp", 5, 5, "raiders"), "the first way is safe");
         _campaigns.walk(ME, _id, "mos_eisley", 1, 1);
-        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5);
-        String site = now().getJSONObject("map").getString("patrol");
-        _campaigns.patrol(ME, _id, "dune_sea", 9, 9);
-        assertEquals(site, now().getJSONObject("map").getString("patrol"), "looking again changes nothing");
+        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5, "raiders");
+        String met = now().getJSONObject("map").getString("patrol");
+        _campaigns.patrol(ME, _id, "dune_sea", 9, 9, "hunters");
+        assertEquals(met, now().getJSONObject("map").getString("patrol"), "looking again changes nothing");
         assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.walk(ME, _id, "mos_eisley", 1, 1));
         _campaigns.answerPatrol(ME, _id, false);
-        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.patrol(ME, _id, "jawa_camp", 5, 5));
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.patrol(ME, _id, "jawa_camp", 5, 5, "raiders"));
         _campaigns.walk(ME, _id, "jawa_camp", 1, 1);
-        int before = StoryDecks.size(progress().collection);
-        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5);
+        int before = StoryDecks.size(progress().collection), credits = progress().credits;
+        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5, "raiders");
         _campaigns.answerPatrol(ME, _id, true);
         game(true, StoryState.WON);
         assertEquals("1_131", _games.last.scenario().sites.get(0).card);
         assertEquals(before + 1, StoryDecks.size(progress().collection));
+        assertEquals(credits + 70, progress().credits);
         _campaigns.walk(ME, _id, "jawa_camp", 1, 1);
-        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5);
+        _campaigns.patrol(ME, _id, "jawa_camp", 5, 5, "raiders");
         _campaigns.answerPatrol(ME, _id, true);
         game(false, null);
         assertEquals("tosche_station", progress().at);
+        assertEquals(credits + 70 - 35, progress().credits, "a loss costs credits and no card");
         assertEquals(before + 1, StoryDecks.size(progress().collection));
     }
 
@@ -368,16 +370,19 @@ public class StoryCampaignTests {
         assertEquals("scene:crawl", now().getString("step"));
         assertNotNull(now().getJSONObject("scene").getJSONObject("crawl"));
         assertEquals(10, StoryDecks.size(progress().collection), "the cards of a Rodian and of a smuggler");
+        assertTrue(progress().decks.isEmpty());
         assertEquals("choose:filter", readOn());
         _campaigns.choose(ME, _id, "give");
         while (!"scene:scene2".equals(now().getString("step")))
             _campaigns.read(ME, _id, now().getJSONObject("scene").getString("id"), 0, true);
         assertEquals(0, _games.opened, "no game before the map");
-        assertEquals(Set.of("1_3", "1_152"), new HashSet<>(now().getJSONArray("newCards").stream().map(c -> ((JSONObject) c).getString("card")).toList()));
+        assertEquals(Set.of("1_3", "1_145", "1_152"), new HashSet<>(now().getJSONArray("newCards").stream().map(c -> ((JSONObject) c).getString("card")).toList()));
         assertEquals(List.of(ME + " story-could-use-a-friend"), _earned);
         assertEquals("map", readOn());
-        assertEquals(1, progress().copies("1_3"), "one Biggs, also after the loaned cards");
-        assertTrue(StoryDecks.size(progress().collection) >= 60);
+        assertEquals(1, progress().copies("1_3"));
+        assertEquals(25, StoryDecks.size(progress().collection));
+        assertEquals(List.of(progress().collection), progress().decks, "the first deck is every card there is");
+        assertEquals(100, progress().credits);
         assertTrue(now().getJSONArray("galacticState").contains("You gave Ardon Crell a water filter on trust"));
     }
 
@@ -400,31 +405,24 @@ public class StoryCampaignTests {
             for (String card : one.pack().keySet())
                 assertEquals(com.gempukku.swccgo.common.Side.LIGHT, VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(card).getSide(), card);
         }
-        // every pair makes a legal deck of 60 with all its cards, for a game with the book's deck and for the heist
+        // every pair makes a legal first deck of 25 that a game takes
         for (StoryBook.Background people : book.species) {
             for (StoryBook.Background trade : book.professions) {
-                StoryCampaigns campaigns = new StoryCampaigns(new StoryCampaignDAO.InMemory() {
-                    @Override
-                    public void save(String player, String id, String json) {
-                        StoryProgress progress = StoryProgress.fromJson(json);
-                        if (progress.running == null && !progress.has("there")) {
-                            progress.flags.add("there");
-                            progress.step = "game:entry";
-                            progress.running = new StoryProgress.Running();
-                            progress.running.game = "entry";
-                            json = progress.toJson();
-                        }
-                        super.save(player, id, json);
-                    }
-                }, book, new Random(3));
-                campaigns.setTable(_games);
-                String id = (String) campaigns.create(ME, "Dann", people.id, trade.id).get("id");
-                campaigns.play(ME, id);
-                var deck = _games.last.light();
-                assertEquals(60, deck.getCards().size());
-                VirtualTableScenario._formatLibrary.getFormat("story_entry").validateDeck(deck);
-                people.pack().forEach((card, copies) -> assertTrue(java.util.Collections.frequency(deck.getCards(), card) >= copies, people.id + " " + card));
-                trade.pack().forEach((card, copies) -> assertTrue(java.util.Collections.frequency(deck.getCards(), card) >= copies, trade.id + " " + card));
+                _id = (String) _campaigns.create("Pairs", "Dann", people.id, trade.id).get("id");
+                StoryProgress progress = StoryProgress.fromJson(_dao.load("Pairs", _id));
+                progress.flags.add("scene2");
+                progress.step = "game:entry";
+                progress.running = new StoryProgress.Running();
+                progress.running.game = "entry";
+                _dao.save("Pairs", _id, progress.toJson());
+                _campaigns.play("Pairs", _id);
+                assertEquals(25, StoryDecks.size(StoryProgress.fromJson(_dao.load("Pairs", _id)).decks.get(0)), people.id + " " + trade.id);
+                int size = _games.last.light().getCards().size();
+                assertTrue(size >= 25 && size <= 30, "a few cards lent at most: " + size);
+                assertEquals(size, _games.last.dark().getCards().size());
+                for (var deck : List.of(_games.last.light(), _games.last.dark()))
+                    VirtualTableScenario._formatLibrary.getFormat(_games.last.formatCode()).validateDeck(deck);
+                _campaigns.delete("Pairs", _id);
             }
         }
     }
@@ -442,25 +440,83 @@ public class StoryCampaignTests {
     }
 
     @Test
-    public void anOwnDeckIsLentWhatTheHeistNeeds() throws Exception {
+    public void decksAreMadeOfOwnCardsAndGrowWithForceLinks() throws Exception {
+        toTheMap();
+        Map<String, Integer> first = progress().decks.get(0);
+        Map<String, Integer> more = new LinkedHashMap<>(first);
+        more.merge("1_152", 1, Integer::sum);
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.saveDeck(ME, _id, 1, more), "one Blaster is owned");
+        StoryProgress progress = progress();
+        progress.collection.merge("1_152", 1, Integer::sum);
+        _dao.save(ME, _id, progress.toJson());
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.saveDeck(ME, _id, 1, more), "26 cards without a Force Link");
+        progress.links = 1;
+        _dao.save(ME, _id, progress.toJson());
+        _campaigns.saveDeck(ME, _id, 1, more);
+        assertEquals(1, progress().deck);
+        assertEquals(26, now().getIntValue("largest"));
+        Map<String, Integer> fewer = new LinkedHashMap<>(first);
+        fewer.remove("1_152");
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.saveDeck(ME, _id, 0, fewer), "24 cards");
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.saveDeck(ME, _id, 3, first), "there are three");
+        _campaigns.useDeck(ME, _id, 0);
+        assertEquals(0, progress().deck);
+    }
+
+    @Test
+    public void aShopBuysAndSells() throws Exception {
+        toTheMap();
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.shop(ME, _id, "dune_sea", null, "look", null), "no shop there");
+        JSONObject shop = JSON.parseObject(JSON.toJSONString(_campaigns.shop(ME, _id, "tosche_station", null, "look", null))).getJSONObject("shop");
+        assertEquals(6, shop.getJSONArray("buy").size());
+        assertEquals(shop, JSON.parseObject(JSON.toJSONString(_campaigns.shop(ME, _id, "tosche_station", null, "look", null))).getJSONObject("shop"), "the same cards until games were played");
+        String common = null, rare = null;
+        for (Object one : shop.getJSONArray("buy")) {
+            JSONObject card = (JSONObject) one;
+            if (card.getIntValue("price") == 30)
+                common = card.getString("card");
+            if (card.getIntValue("price") == 300)
+                rare = card.getString("card");
+        }
+        String cheap = common, dear = rare;
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.shop(ME, _id, "tosche_station", null, "buy", dear), "100 credits are not enough");
+        int had = progress().copies(cheap);
+        _campaigns.shop(ME, _id, "tosche_station", null, "buy", cheap);
+        assertEquals(70, progress().credits);
+        assertEquals(had + 1, progress().copies(cheap));
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.shop(ME, _id, "tosche_station", null, "buy", cheap), "sold");
+        _campaigns.shop(ME, _id, "tosche_station", null, "sell", cheap);
+        assertEquals(80, progress().credits);
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.shop(ME, _id, "tosche_station", null, "sell", "1_3"), "nobody buys Biggs");
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.shop(ME, _id, "tosche_station", null, "pack", null));
+        StoryProgress progress = progress();
+        progress.credits = 1000;
+        progress.games = 3;
+        _dao.save(ME, _id, progress.toJson());
+        int before = StoryDecks.size(progress.collection);
+        _campaigns.shop(ME, _id, "tosche_station", null, "pack", null);
+        assertEquals(750, progress().credits);
+        assertEquals(before + 8, StoryDecks.size(progress().collection));
+        assertEquals(3, progress().shops.get("tosche_station").since, "new cards came in");
+    }
+
+    @Test
+    public void theWellCostsAndIsRemembered() throws Exception {
         toTheAnswer(false);
         _campaigns.choose(ME, _id, "yes");
         readOn();
-        _campaigns.act(ME, _id, "hidden_landing_site", null, "signal");
-        _campaigns.choose(ME, _id, "light");
+        StoryProgress progress = progress();
+        progress.credits = 59;
+        _dao.save(ME, _id, progress.toJson());
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.act(ME, _id, "wayfar", null, "job_well"));
+        progress.credits = 60;
+        _dao.save(ME, _id, progress.toJson());
+        _campaigns.act(ME, _id, "wayfar", null, "job_well");
         readOn();
-        _campaigns.choose(ME, _id, "a");
-        Map<String, Integer> own = new LinkedHashMap<>(_campaigns.getBook().decks.get("L1"));
-        _campaigns.ownDeck(ME, _id, own);
-        assertEquals(Set.of("Medium Bulk Freighter", "Rebel Cell - Hidden Landing Site", "Tatooine: Tosche Station"),
-                new HashSet<>(now().getJSONObject("briefing").getJSONArray("loans").stream().map(l -> ((JSONObject) l).getString("card").replace("Tatooine: Rebel", "Rebel")).toList()));
-        own.merge("1_3", 1, Integer::sum);
-        own.merge("2_6", -1, Integer::sum);
-        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.ownDeck(ME, _id, own), "one Biggs is owned");
-        _campaigns.leaveBriefing(ME, _id, true);
-        _campaigns.play(ME, _id);
-        assertEquals(60, _games.last.light().getCards().size());
-        assertEquals(0, progress().copies("7_144"), "lent, not given");
+        assertEquals(0, progress().credits);
+        assertEquals(1, progress().links);
+        JSONObject shop = JSON.parseObject(JSON.toJSONString(_campaigns.shop(ME, _id, "wayfar", null, "look", null))).getJSONObject("shop");
+        assertEquals(Set.of(24, 72, 240), new HashSet<>(shop.getJSONArray("buy").stream().map(c -> ((JSONObject) c).getInteger("price")).toList()));
     }
 
     @Test
@@ -498,9 +554,15 @@ public class StoryCampaignTests {
             }
         }
         book.decks.forEach((name, deck) -> {
-            assertEquals(60, StoryDecks.size(deck), name);
-            deck.keySet().forEach(card -> assertNotNull(VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(card), card));
+            assertTrue(StoryDecks.size(StoryDecks.read(deck)) >= 25, name);
+            StoryDecks.read(deck).keySet().forEach(card -> assertNotNull(VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(card), card));
         });
+        assertEquals(15, StoryDecks.size(StoryDecks.read(book.startDeck)));
+        JSON.parseObject(StoryBook.read("/story/light-cards.json")).values().forEach(set -> ((JSONObject) set).values().forEach(cards ->
+                ((com.alibaba.fastjson.JSONArray) cards).forEach(card -> assertEquals(com.gempukku.swccgo.common.Side.LIGHT,
+                        VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint((String) card).getSide(), (String) card))));
+        JSON.parseObject(StoryBook.tatooineMap()).getJSONObject("patrols").getJSONArray("home").forEach(home ->
+                assertTrue(book.wandering.contains(((com.alibaba.fastjson.JSONArray) home).getString(2))));
         book.games.forEach((id, game) -> {
             assertNotNull(VirtualTableScenario._formatLibrary.getFormat(game.format), game.format);
             assertFalse(VirtualTableScenario._formatLibrary.getAllFormats().containsKey(game.format), game.format);
@@ -509,16 +571,9 @@ public class StoryCampaignTests {
         });
     }
 
-    /** The decks that come with the games are legal in their own formats; the campaign's own cards are legal nowhere else. */
+    /** The campaign's own cards are legal nowhere else. */
     @Test
-    public void formatsTakeTheCampaignsCards() throws Exception {
-        StoryBook book = StoryBook.lightPrologue();
-        for (StoryBook.Game game : book.games.values()) {
-            for (String side : List.of(StoryScenario.LIGHT, StoryScenario.DARK)) {
-                Map<String, Integer> deck = StoryDecks.swapped(book.decks.get(side.equals("light") ? game.light : game.dark), game.swap.get(side));
-                VirtualTableScenario._formatLibrary.getFormat(game.format).validateDeck(StoryDecks.toDeck("deck", deck));
-            }
-        }
+    public void formatsTakeTheCampaignsCards() {
         for (String format : VirtualTableScenario._formatLibrary.getHallFormats().keySet())
             for (String card : List.of("502_1", "502_2"))
                 assertThrows(com.gempukku.swccgo.game.DeckInvalidException.class,
@@ -536,12 +591,13 @@ public class StoryCampaignTests {
             progress.step = "game:" + game;
             progress.running = new StoryProgress.Running();
             progress.running.game = game;
-            progress.running.site = "patrol".equals(game) ? "7_120" : null;
+            progress.running.site = book.games.get(game).place ? "7_120" : null;
+            progress.flags.add("scene2");
             rig.dao.save(ME, id, progress.toJson());
 
             String gameId = (String) rig.campaigns.play(ME, id).get("gameId");
             assertEquals("story-campaign.html", rig.game(gameId).getCampaignPage());
-            assertEquals(book.games.get(game).format, rig.game(gameId).getFormat().getCode());
+            assertEquals(book.games.get(game).format, rig.game(gameId).getFormat().getBaseCode());
             if (!rig.play(gameId, 60)) {
                 String before = rig.hash(gameId);
                 assertTrue(rig.unload(gameId));

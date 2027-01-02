@@ -24,6 +24,8 @@ public class StoryCampaigns {
     private static final Logger LOG = LogManager.getLogger(StoryCampaigns.class);
     public static final int MOST_CAMPAIGNS = 10;
     public static final int LONGEST_NAME = 24;
+    /** What a delivered package pays. */
+    public static final int DELIVERY = 40;
 
     /** The player asked for something that can't be done now; the message is for them. */
     public static class StoryException extends Exception {
@@ -48,10 +50,11 @@ public class StoryCampaigns {
         /** Nobody will go on with this game. */
         void forget(String gameId);
 
+        /** A character that can be put on the table anywhere. */
+        boolean isCharacter(String blueprintId);
+
         /** @throws StoryException with what is wrong with the deck */
         void checkDeck(String formatCode, SwccgDeck deck) throws StoryException;
-
-        boolean isObjective(String blueprintId);
 
         String titleOf(String blueprintId);
     }
@@ -233,6 +236,12 @@ public class StoryCampaigns {
             progress.running = null;
             go(progress, _book.start);
         }
+        if (progress.decks.isEmpty() && progress.has("scene2")) {
+            // From before a campaign had decks of its own
+            Map<String, Integer> first = firstDeck(progress);
+            first.forEach((card, copies) -> progress.collection.merge(card, copies, Math::max));
+            progress.decks.add(first);
+        }
         return progress;
     }
 
@@ -284,7 +293,15 @@ public class StoryCampaigns {
                     give(progress, card[0], card.length > 1 ? Integer.parseInt(card[1]) : 1);
                 }
                 case "keep" -> give(progress, value, Math.max(0, 1 - progress.copies(value)));
-                case "fill" -> _book.decks.get(value).forEach((card, copies) -> progress.collection.merge(card, copies, Math::max));
+                case "deck" -> {
+                    Map<String, Integer> first = firstDeck(progress);
+                    first.forEach((card, copies) -> give(progress, card, copies - progress.copies(card)));
+                    progress.decks = new ArrayList<>(List.of(first));
+                    progress.deck = 0;
+                }
+                case "credits" -> progress.credits += Integer.parseInt(value);
+                case "link" -> progress.links = Math.min(StoryDecks.LARGEST - StoryDecks.SIZE, progress.links + 1);
+                case "rare", "uncommon", "common" -> give(progress, StoryShop.any(_random, List.of(1, 2), what.substring(0, 1).toUpperCase()), 1);
                 case "pool" -> give(progress, _book.pool.get(_random.nextInt(_book.pool.size())), 1);
                 case "reveal" -> progress.revealed.add(value);
                 case "at" -> moveTo(progress, value);
@@ -297,6 +314,7 @@ public class StoryCampaigns {
 
     private static void clearNews(StoryProgress progress) {
         progress.news.clear();
+        progress.lost = 0;
         progress.newCards.clear();
         progress.newAchievements.clear();
     }
@@ -356,6 +374,7 @@ public class StoryCampaigns {
         StoryBook.Option option = options.stream().filter(o -> o.id.equals(optionId) && o.applies(progress)).findFirst().orElse(null);
         expect(option != null);
         clearNews(progress);
+        pay(progress, option.cost);
         apply(progress, option.effects);
         go(progress, option.next);
     }
@@ -440,12 +459,12 @@ public class StoryCampaigns {
             expect(!progress.deliveryFrom.equals(placeId));
             progress.deliveryFrom = null;
             progress.deliveries++;
-            apply(progress, List.of("pool"));
+            apply(progress, List.of("pool", "credits:" + DELIVERY));
         }
     }
 
     /** A patrol caught the player on the way. It is saved before the player sees it, so looking again changes nothing. */
-    public Map<String, Object> patrol(String player, String id, String near, Integer x, Integer y) throws StoryException {
+    public Map<String, Object> patrol(String player, String id, String near, Integer x, Integer y, String enemy) throws StoryException {
         synchronized (lock(player)) {
             StoryProgress progress = load(player, id);
             expect("map".equals(progress.step));
@@ -457,7 +476,7 @@ public class StoryCampaigns {
             progress.y = y;
             StoryBook.Place place = _book.places.get(near);
             progress.running = new StoryProgress.Running();
-            progress.running.game = "patrol";
+            progress.running.game = _book.wandering.contains(enemy) ? enemy : _book.wandering.get(0);
             progress.running.accepted = false;
             progress.running.site = place != null ? place.site : _book.patrolSite.get("default");
             return save(player, progress);
@@ -477,6 +496,103 @@ public class StoryCampaigns {
             }
             return save(player, progress);
         }
+    }
+
+    // ---- shops
+
+    private StoryBook.Shop shopAt(StoryProgress progress, String placeId, String spotId) throws StoryException {
+        expect("map".equals(progress.step) && progress.running == null);
+        StoryBook.Place place = place(progress, placeId), spot = spotId == null ? place : place.spots.get(spotId);
+        expect(spot != null && spot.shop != null);
+        return spot.shop;
+    }
+
+    private StoryShop.Stock stock(StoryProgress progress, String placeId, StoryBook.Shop shop) {
+        StoryShop.Stock stock = progress.shops.get(placeId);
+        if (stock == null || progress.games - stock.since >= StoryShop.RESTOCK) {
+            stock = new StoryShop.Stock();
+            stock.since = progress.games;
+            stock.cards = StoryShop.stock(_random, shop.sets);
+            progress.shops.put(placeId, stock);
+        }
+        return stock;
+    }
+
+    private static int price(StoryProgress progress, StoryBook.Shop shop, int full) {
+        return shop.friend != null && progress.has(shop.friend) ? full * 4 / 5 : full;
+    }
+
+    /**
+     * What the player does in a shop; the answer has the shop as it is then.
+     * @param what "look", "buy", "sell" or "pack"
+     */
+    public Map<String, Object> shop(String player, String id, String placeId, String spotId, String what, String card) throws StoryException {
+        synchronized (lock(player)) {
+            StoryProgress progress = load(player, id);
+            StoryBook.Shop shop = shopAt(progress, placeId, spotId);
+            StoryShop.Stock stock = stock(progress, placeId, shop);
+            clearNews(progress);
+            switch (what == null ? "" : what) {
+                case "look" -> {
+                }
+                case "buy" -> {
+                    expect(card != null && stock.cards.contains(card));
+                    pay(progress, price(progress, shop, StoryShop.price(card)));
+                    stock.cards.remove(card);
+                    give(progress, card, 1);
+                }
+                case "pack" -> {
+                    expect(shop.pack != null);
+                    pay(progress, price(progress, shop, StoryShop.PACK_PRICE));
+                    StoryShop.pack(_random, shop.pack).forEach(one -> give(progress, one, 1));
+                }
+                case "sell" -> {
+                    expect(card != null && StoryShop.worth(card) > 0 && spare(progress, card) > 0);
+                    if (progress.collection.merge(card, -1, Integer::sum) <= 0)
+                        progress.collection.remove(card);
+                    progress.credits += StoryShop.worth(card);
+                }
+                default -> expect(false);
+            }
+            Map<String, Object> view = save(player, progress);
+            view.put("shop", shopView(progress, placeId, spotId, shop, stock));
+            return view;
+        }
+    }
+
+    private static void pay(StoryProgress progress, int credits) throws StoryException {
+        if (progress.credits < credits)
+            throw new StoryException("You need " + credits + " credits and have " + progress.credits + ".");
+        progress.credits -= credits;
+    }
+
+    /** Copies that are in none of the player's decks. */
+    private static int spare(StoryProgress progress, String card) {
+        int used = 0;
+        for (Map<String, Integer> deck : progress.decks)
+            used = Math.max(used, deck.getOrDefault(card, 0));
+        return progress.copies(card) - used;
+    }
+
+    private Map<String, Object> shopView(StoryProgress progress, String placeId, String spotId, StoryBook.Shop shop, StoryShop.Stock stock) {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("place", placeId);
+        view.put("spot", spotId);
+        view.put("keeper", shop.keeper);
+        List<Map<String, Object>> buy = new ArrayList<>(), sell = new ArrayList<>();
+        for (String card : stock.cards)
+            buy.add(Map.of("card", card, "title", title(card), "copies", 1, "price", price(progress, shop, StoryShop.price(card))));
+        progress.collection.forEach((card, copies) -> {
+            int spare = spare(progress, card);
+            if (spare > 0 && StoryShop.worth(card) > 0)
+                sell.add(Map.of("card", card, "title", title(card), "copies", spare, "price", StoryShop.worth(card)));
+        });
+        view.put("buy", buy);
+        view.put("sell", sell);
+        if (shop.pack != null)
+            view.put("pack", Map.of("set", shop.pack, "price", price(progress, shop, StoryShop.PACK_PRICE)));
+        view.put("restock", StoryShop.RESTOCK - (progress.games - stock.since));
+        return view;
     }
 
     // ---- past the guards
@@ -545,56 +661,68 @@ public class StoryCampaigns {
 
     // ---- the briefing
 
-    /** The deck for the game the briefing is about: the player's own, or the book's. Lends what the game needs. */
+    /** The two decks of a game: the player's own, with what the game needs on top, and an enemy's of the same size. */
     private record Ready(Map<String, Integer> light, Map<String, Integer> dark, List<StoryDecks.Loan> loans) {
     }
 
-    private Ready ready(StoryProgress progress, String gameId, boolean own) {
+    private Ready ready(StoryProgress progress, String gameId, StoryScenario scenario) {
         StoryBook.Game game = _book.games.get(gameId);
-        StoryScenario scenario = scenario(progress, gameId, null);
-        List<String> swaps = game.swap.get(StoryScenario.LIGHT);
-        boolean mine = own && progress.ownDeck != null;
-        Map<String, Integer> light = mine ? new LinkedHashMap<>(progress.ownDeck) : withPack(progress, StoryDecks.swapped(_book.decks.get(game.light), swaps),
-                StoryDecks.needed(scenario, StoryScenario.LIGHT, game.essential));
-        List<StoryDecks.Loan> loans = StoryDecks.lend(light, StoryDecks.needed(scenario, StoryScenario.LIGHT, game.essential), this::isObjective);
-        return new Ready(light, StoryDecks.swapped(_book.decks.get(game.dark), game.swap.get(StoryScenario.DARK)), loans);
+        Map<String, Integer> light = new LinkedHashMap<>(progress.decks.get(progress.deck));
+        List<StoryDecks.Loan> loans = StoryDecks.lend(light, StoryDecks.needed(scenario, StoryScenario.LIGHT, game.essential));
+        Map<String, Integer> dark = StoryDecks.sized(StoryDecks.swapped(_book.decks.get(game.dark), game.swap),
+                StoryDecks.needed(scenario, StoryScenario.DARK, null), StoryDecks.size(light));
+        return new Ready(light, dark, loans);
     }
 
-    /** The book's deck with the cards of the player's species and profession in it, in place of its last ones the game can do without. */
-    private Map<String, Integer> withPack(StoryProgress progress, Map<String, Integer> deck, Map<String, Integer> needed) {
-        Map<String, Integer> all = new LinkedHashMap<>(needed);
-        pack(progress).forEach((card, copies) -> all.merge(card, copies, Math::max));
-        StoryDecks.lend(deck, all, this::isObjective);
+    private static int largestDeck(StoryProgress progress) {
+        return Math.min(StoryDecks.LARGEST, StoryDecks.SIZE + progress.links);
+    }
+
+    /** The first deck: the cards of the species and the profession, and the ones everybody starts with. */
+    private Map<String, Integer> firstDeck(StoryProgress progress) {
+        Map<String, Integer> deck = pack(progress);
+        StoryDecks.read(_book.startDeck).forEach((card, copies) -> deck.merge(card, copies, Integer::sum));
         return deck;
     }
 
-    private boolean isObjective(String card) {
-        Table table = _table;
-        return table != null && table.isObjective(card);
-    }
-
-    /** The player's own deck for this game: cards of the campaign's collection only. An empty one goes back to the book's. */
-    public Map<String, Object> ownDeck(String player, String id, Map<String, Integer> cards) throws StoryException {
+    /** Keeps one of the player's decks: cards of the campaign's collection only. */
+    public Map<String, Object> saveDeck(String player, String id, int slot, Map<String, Integer> cards) throws StoryException {
         synchronized (lock(player)) {
             StoryProgress progress = load(player, id);
-            expect(progress.step.startsWith("brief:"));
-            if (cards == null || cards.isEmpty()) {
-                progress.ownDeck = null;
-                return save(player, progress);
-            }
+            expect(progress.running == null && !progress.decks.isEmpty() && slot >= 0 && slot < StoryDecks.SLOTS && slot <= progress.decks.size() && cards != null);
             for (Map.Entry<String, Integer> card : cards.entrySet()) {
                 if (card.getValue() == null || card.getValue() < 1 || card.getValue() > progress.copies(card.getKey()))
                     throw new StoryException("You don't have that many copies of " + title(card.getKey()) + ".");
             }
-            int size = StoryDecks.size(cards);
-            if (size != StoryDecks.SIZE)
-                throw new StoryException("A deck has " + StoryDecks.SIZE + " cards; this one has " + size + ".");
+            int size = StoryDecks.size(cards), most = largestDeck(progress);
+            if (size < StoryDecks.SIZE || size > most)
+                throw new StoryException("Your deck needs " + (most == StoryDecks.SIZE ? "" + most : StoryDecks.SIZE + " to " + most) + " cards; this one has " + size + ".");
             Table table = _table;
             if (table != null)
-                table.checkDeck(_book.games.get(progress.step.substring("brief:".length())).format, StoryDecks.toDeck("Your deck", cards));
-            progress.ownDeck = new LinkedHashMap<>(cards);
+                table.checkDeck(format(_book.games.get(_book.wandering.get(0)).format, size), StoryDecks.toDeck("Your deck", cards));
+            clearNews(progress);
+            if (slot == progress.decks.size())
+                progress.decks.add(new LinkedHashMap<>(cards));
+            else
+                progress.decks.set(slot, new LinkedHashMap<>(cards));
+            progress.deck = slot;
             return save(player, progress);
         }
+    }
+
+    public Map<String, Object> useDeck(String player, String id, int slot) throws StoryException {
+        synchronized (lock(player)) {
+            StoryProgress progress = load(player, id);
+            expect(progress.running == null && slot >= 0 && slot < progress.decks.size());
+            clearNews(progress);
+            progress.deck = slot;
+            return save(player, progress);
+        }
+    }
+
+    /** A format at this deck size (see {@link com.gempukku.swccgo.game.DeckSize}). */
+    private static String format(String code, int size) {
+        return size == StoryDecks.LARGEST ? code : com.gempukku.swccgo.game.DeckSize.code(code, size);
     }
 
     /** Out of the briefing: into the game, or back to where the signal is lit. */
@@ -619,6 +747,8 @@ public class StoryCampaigns {
         String json = JSON.toJSONString(game.scenario);
         if (site != null)
             json = json.replace("$place", site);
+        if (json.contains("$crew"))
+            json = json.replace("$crew", crew(progress));
         StoryScenario scenario = JSON.parseObject(json, StoryScenario.class);
         scenario.id = gameId;
         if (game.banter)
@@ -628,6 +758,14 @@ public class StoryCampaigns {
         scenario.lines.values().forEach(lines -> lines.forEach(line -> fill(line, name)));
         scenario.banter.forEach(banter -> banter.lines.forEach(line -> fill(line, name)));
         return scenario;
+    }
+
+    /** Somebody of the player's own people who stands beside Biggs when an enemy comes. */
+    private String crew(StoryProgress progress) {
+        Table table = _table;
+        List<String> deck = progress.decks.isEmpty() ? List.of() : new ArrayList<>(progress.decks.get(progress.deck).keySet());
+        List<String> able = deck.stream().filter(card -> table != null && !"1_3".equals(card) && table.isCharacter(card)).toList();
+        return able.isEmpty() ? "6_26" : able.get(_random.nextInt(able.size()));
     }
 
     private static void fill(StoryScenario.Line line, String name) {
@@ -650,20 +788,9 @@ public class StoryCampaigns {
                     return Map.of("gameId", running.gameId);
                 StoryBook.Game game = _book.games.get(running.game);
                 StoryScenario scenario = scenario(progress, running.game, running.site);
-                Map<String, Integer> light, dark;
-                if (game.essential.isEmpty()) {
-                    light = StoryDecks.swapped(_book.decks.get(game.light), game.swap.get(StoryScenario.LIGHT));
-                    if (running.site != null && !light.containsKey(running.site))
-                        light = StoryDecks.swapped(light, List.of("1_129>" + running.site));
-                    light = withPack(progress, light, StoryDecks.needed(scenario, StoryScenario.LIGHT, game.essential));
-                    dark = StoryDecks.swapped(_book.decks.get(game.dark), game.swap.get(StoryScenario.DARK));
-                } else {
-                    Ready ready = ready(progress, running.game, true);
-                    light = ready.light;
-                    dark = ready.dark;
-                }
-                running.gameId = _table.open(new GameToOpen(player, id, running.game, game.format, game.title, game.opponent,
-                        StoryDecks.toDeck(progress.name, light), StoryDecks.toDeck(game.opponent, dark), scenario));
+                Ready ready = ready(progress, running.game, scenario);
+                running.gameId = _table.open(new GameToOpen(player, id, running.game, format(game.format, StoryDecks.size(ready.light)), game.title, game.opponent,
+                        StoryDecks.toDeck(progress.name, ready.light), StoryDecks.toDeck(game.opponent, ready.dark), scenario));
                 save(player, progress);
                 return Map.of("gameId", running.gameId);
             } catch (StoryException exp) {
@@ -695,7 +822,17 @@ public class StoryCampaigns {
             if (state != null && state.isRescued())
                 progress.flags.add(progress.running.game + "_rescued");
             progress.running = null;
+            progress.games++;
             clearNews(progress);
+            if (StoryState.WON.equals(outcome)) {
+                progress.credits += game.credits;
+                if (game.credits > 0)
+                    progress.news.add(game.credits + " credits");
+            } else if (game.fee > 0) {
+                int lost = Math.min(progress.credits, game.fee);
+                progress.credits -= lost;
+                progress.lost = lost;
+            }
             apply(progress, result.effects);
             go(progress, result.next);
             save(player, progress);
@@ -740,6 +877,8 @@ public class StoryCampaigns {
                 one.put("hint", option.hint);
             if (option.story)
                 one.put("story", true);
+            if (option.cost > 0)
+                one.put("cost", option.cost);
             result.add(one);
         }
         return result;
@@ -751,6 +890,8 @@ public class StoryCampaigns {
         one.put("bg", place.bg);
         one.put("text", place.text);
         one.put("town", place.town);
+        if (place.shop != null)
+            one.put("shop", true);
         one.put("x", place.x);
         one.put("y", place.y);
         List<Map<String, Object>> actions = options(progress, place.actions);
@@ -758,7 +899,7 @@ public class StoryCampaigns {
             Map<String, Object> delivery = new LinkedHashMap<>();
             delivery.put("id", "delivery");
             delivery.put("label", progress.deliveryFrom == null ? "Pick up a package" : "Hand over the package");
-            delivery.put("hint", progress.deliveryFrom == null ? "Take it to another town or farm for a card" : "Reward: a card");
+            delivery.put("hint", progress.deliveryFrom == null ? "Take it to another town or farm for a card and " + DELIVERY + " credits" : "Reward: a card and " + DELIVERY + " credits");
             actions.add(delivery);
         }
         one.put("actions", actions);
@@ -787,11 +928,20 @@ public class StoryCampaigns {
         view.put("canGoBack", progress.checkpoint != null);
         view.put("galacticState", galacticState(progress));
         view.put("collection", cards(progress.collection));
+        view.put("credits", progress.credits);
+        view.put("lost", progress.lost);
+        view.put("links", progress.links);
+        view.put("decks", progress.decks);
+        view.put("deck", progress.deck);
+        view.put("smallest", StoryDecks.SIZE);
+        view.put("largest", largestDeck(progress));
+        view.put("slots", StoryDecks.SLOTS);
         String step = progress.step, what = step.substring(step.indexOf(':') + 1);
         if (step.startsWith("scene:")) {
             List<JSONObject> beats = new ArrayList<>();
             for (JSONObject beat : _book.scenes.get(what).beats)
-                if (beat.getJSONArray("if") == null || progress.flags.containsAll(strings(beat.getJSONArray("if"))))
+                if ((beat.getJSONArray("if") == null || progress.flags.containsAll(strings(beat.getJSONArray("if"))))
+                        && (beat.getJSONArray("unless") == null || strings(beat.getJSONArray("unless")).stream().noneMatch(progress::has)))
                     beats.add(beat);
             Map<String, Object> scene = new LinkedHashMap<>();
             scene.put("id", what);
@@ -837,8 +987,18 @@ public class StoryCampaigns {
             });
             map.put("places", places);
             map.put("carrying", progress.deliveryFrom == null ? null : _book.places.get(progress.deliveryFrom).name);
-            if (progress.running != null)
-                map.put("patrol", title(progress.running.site));
+            map.put("mode", _book.vehicles.entrySet().stream().filter(v -> progress.copies(v.getKey()) > 0).map(Map.Entry::getValue).findFirst().orElse("foot"));
+            if (progress.running != null) {
+                StoryBook.Game enemy = _book.games.get(progress.running.game);
+                Map<String, Object> met = new LinkedHashMap<>();
+                met.put("site", title(progress.running.site));
+                met.put("name", enemy.opponent);
+                met.put("greeting", enemy.greeting);
+                met.put("portrait", enemy.portrait);
+                met.put("credits", enemy.credits);
+                met.put("fee", Math.min(enemy.fee, progress.credits));
+                map.put("patrol", met);
+            }
             view.put("map", map);
         }
         return view;
@@ -855,7 +1015,7 @@ public class StoryCampaigns {
     }
 
     private Map<String, Object> briefing(StoryProgress progress, String gameId) {
-        Ready ready = ready(progress, gameId, true);
+        Ready ready = ready(progress, gameId, scenario(progress, gameId, null));
         Map<String, Object> one = gameView(gameId);
         StoryScenario scenario = _book.games.get(gameId).scenario;
         List<Map<String, Object>> enemies = new ArrayList<>();
@@ -872,11 +1032,8 @@ public class StoryCampaigns {
         }
         one.put("enemies", enemies);
         one.put("route", progress.has("office_fight") ? _book.flags.get("office_fight") : _book.flags.get("office_run"));
-        one.put("ownDeck", progress.ownDeck != null);
-        List<Map<String, Object>> deck = new ArrayList<>();
-        ready.light.forEach((card, copies) -> deck.add(Map.of("card", card, "title", title(card), "copies", copies)));
-        one.put("deck", deck);
-        one.put("loans", ready.loans.stream().map(loan -> Map.of("card", title(loan.card()), "instead", title(loan.instead()))).toList());
+        one.put("cards", StoryDecks.size(ready.light));
+        one.put("loans", ready.loans.stream().map(loan -> Map.of("card", loan.card(), "title", title(loan.card()), "copies", loan.copies())).toList());
         return one;
     }
 

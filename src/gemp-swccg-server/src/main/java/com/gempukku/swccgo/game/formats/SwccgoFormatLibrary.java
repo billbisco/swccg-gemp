@@ -301,7 +301,7 @@ public class SwccgoFormatLibrary {
         if (_optionAliasBase.containsKey(formatCode))
             return _optionAliasFormats.computeIfAbsent(formatCode, code -> effectiveFormat(GameSetup.of(
                     getFormat(_optionAliasBase.get(code)), _optionAliasOptions.get(code), com.gempukku.swccgo.game.setup.GameOption.Scope.CASUAL)));
-        return getDeckSizeFormat(formatCode, _allFormats);
+        return getDeckSizeFormat(formatCode, _unlistedFormats.containsKey(DeckSize.baseCode(formatCode)) ? _unlistedFormats : _allFormats);
     }
 
     /**
