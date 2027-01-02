@@ -799,6 +799,7 @@ public class DbPlayerDAO implements PlayerDAO {
                 DbNoticeDAO.merge(conn, fromId, toId);
                 com.gempukku.swccgo.credits.DbCreditRewardDAO.merge(conn, fromId, toId);
                 com.gempukku.swccgo.looks.DbLookDAO.merge(conn, fromId, toId);
+                com.gempukku.swccgo.achievements.DbAchievementAwardDAO.merge(conn, fromId, toId);
                 // League, Tournament, transfers, saved games: by name. A row the target already has stays with the source.
                 for (String[] tc : RENAME_COLUMNS)
                     exec(conn, "UPDATE IGNORE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[1] + "=?", toName, fromName);

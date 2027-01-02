@@ -49,6 +49,9 @@ public class DbPlayerDAOMergeTests {
                 st.execute(create);
             st.execute("INSERT INTO player_look(player_id,item,credits,bought_at) VALUES (20,'title-moff',250,0),(21,'title-moff',250,0),(21,'light-hoth',500,0)");
             st.execute("INSERT INTO player_look_choice(player_id,kind,item) VALUES (20,'title','title-moff'),(21,'title','title-smuggler'),(21,'back-light','light-hoth')");
+            st.execute("DROP TABLE IF EXISTS achievement_award");
+            st.execute(com.gempukku.swccgo.achievements.DbAchievementAwardDAO.CREATE);
+            st.execute("INSERT INTO achievement_award(player_id,achievement_id,game_id,metal,earned_at) VALUES (20,'a',0,'gold',1),(21,'a',0,'gold',2),(21,'b',7,'gold',3)");
             st.execute("INSERT INTO collection(player_id,type,collection) VALUES (20,'permanent','a'),(21,'permanent','b'),(21,'extra kind','c')");
             st.execute("INSERT INTO game_history(winner,loser,win_reason,lose_reason,start_date,end_date,winner_deck_name,loser_deck_name,tournament,league_type,sealed_league_type,winner_id,loser_id,win_recording_id,lose_recording_id,game_setup) VALUES "
                     + "('Extra Two','Other','w','l',0,0,'x','y','','','',21,22,'m1','m2','{\"a\":\"Extra Two\"}'),"
@@ -85,6 +88,8 @@ public class DbPlayerDAOMergeTests {
         //test: titles and card backs of both; what the account that stays wears is kept (#2003)
         assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='title-moff'"));
         assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='light-hoth'"));
+        assertEquals(2, count("SELECT COUNT(*) FROM achievement_award WHERE player_id=20"));
+        assertEquals(1, count("SELECT COUNT(*) FROM achievement_award WHERE player_id=20 AND achievement_id='a' AND earned_at=1"));
         assertEquals(1, count("SELECT COUNT(*) FROM player_look_choice WHERE player_id=20 AND kind='title' AND item='title-moff'"));
         assertEquals(1, count("SELECT COUNT(*) FROM player_look_choice WHERE player_id=20 AND kind='back-light' AND item='light-hoth'"));
         assertEquals(0, dao.gamesOf(21));
