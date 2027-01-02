@@ -218,8 +218,8 @@ class AutoZoom {
 		this.baseImageDiv = refCard[0];
 		var card = refCard.data("card");
 
-		// don't show preview image if card is animating
-		if (!$(this.baseImageDiv).hasClass('card-animating')) {
+		// don't show preview image if card is animating, or has just left the table under the mouse
+		if (card && !$(this.baseImageDiv).hasClass('card-animating')) {
 
 			let bp = card.bareBlueprint;
 			// don't show preview image if hovered card is the DS/LS card back art
