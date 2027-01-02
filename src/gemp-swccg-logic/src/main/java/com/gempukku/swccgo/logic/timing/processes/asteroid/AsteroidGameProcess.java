@@ -600,7 +600,7 @@ public class AsteroidGameProcess implements GameProcess {
         for (PhysicalCard card : hand(game, active)) {
             DogfightCard what = what(card);
             if (_phase == CONTROL)
-                add(options, steps, "card", "return", "Return to Used Pile", title(active.getTerminal()) + ": it goes face down on your Used Pile, which goes under your Reserve Deck at the end of the turn.", 0,
+                add(options, steps, "card", "return", "Return to Used Pile", title(active.getTerminal()) + ": face down, and under your Reserve Deck when the turn ends.", 0,
                         ShownCard.of(card), 0, g -> returnToUsedPile(g, active, card));
             if (what == null || what.getForce() > force || isSpent(active, card))
                 continue;

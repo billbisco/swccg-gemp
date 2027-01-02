@@ -375,12 +375,13 @@ var AsteroidPage = (function () {
         this.focusBack = document.activeElement;
         if (card) inner.appendChild(this.face(card.blueprintId, true));
         inner.appendChild(side);
-        side.appendChild(el("h2", null, title));
-        lines.forEach(function (line) { if (line) side.appendChild(el("p", null, line)); });
+        var more = side.appendChild(el("div", "as-dialog-more"));
+        more.appendChild(el("h2", null, title));
+        lines.forEach(function (line) { if (line) more.appendChild(el("p", null, line)); });
         (options || []).forEach(function (o) {
             // of a card, what it would do; of a senator, the name of the choice too
             var same = o.detail && (o.label === title || (options.length > 1 && o.card && o.kind === "card"));
-            side.appendChild(that.button(o, "as-btn-main", same ? o.detail : null, !same));
+            more.appendChild(that.button(o, "as-btn-main", same ? o.detail : null, !same));
         });
         close.addEventListener("click", function () { that.closeDialog(); });
         side.appendChild(close);
@@ -558,8 +559,12 @@ var AsteroidPage = (function () {
             b.dataset.side = s.side;
         });
         words = box.appendChild(el("p"));
-        words.appendChild(el("b", null, n + " asteroid sector" + (n === 1 ? "" : "s")));
-        words.appendChild(el("span", null, n > 1 ? "Asteroid destiny +" + (n - 1) : "Asteroid destiny +0"));
+        // beside a Space Slug there is less room on a phone: as-long goes there
+        [["b", n + " ", "asteroid ", "sector" + (n === 1 ? "" : "s")], ["span", "", "Asteroid ", "destiny +" + Math.max(0, n - 1)]].forEach(function (line) {
+            var node = words.appendChild(el(line[0], null, line[1]));
+            node.appendChild(el("i", "as-long", line[2]));
+            node.appendChild(document.createTextNode(line[3]));
+        });
         this.space.crowd(L.rocks(n, window.innerWidth));
     };
     T.drawSides = function () {
@@ -688,7 +693,7 @@ var AsteroidPage = (function () {
             b.appendChild(el("span", "as-btn-detail", !next || next.used ? "no card left" : next.sector ? "then: " + next.title + "!" : next.destiny != null ? "then on top: " + number(next.destiny) : "then on top: ?"));
             box.appendChild(b);
         });
-        places.fire.forEach(function (o, i) { box.appendChild(that.button(o, "as-fire" + (i === places.fire.length - 1 ? " as-btn-fire" : ""))); });
+        places.fire.forEach(function (o, i) { box.appendChild(that.button(o, "as-fire" + (i === places.fire.length - 1 ? " as-btn-fire" : ""), o.value ? "Fire +" + o.value : null)); });
         places.ability.forEach(function (o) { box.appendChild(that.button(o, "as-ability", null, /slug/i.test(o.action))); });
         places.phase.slice(0, 1).forEach(function (o) { box.appendChild(that.button(o, "as-next" + (places.fire.length ? "" : " as-btn-main"))); });
         if (places.draw) box.appendChild(this.button(places.draw, "as-draw"));
@@ -700,7 +705,8 @@ var AsteroidPage = (function () {
         box.hidden = !places.prompt;
         if (box.hidden) return;
         box.appendChild(el("h2", null, d.text));
-        row = box.appendChild(el("div", "as-prompt-row"));
+        var body = box.appendChild(el("div", "as-prompt-body"));
+        row = body.appendChild(el("div", "as-prompt-row"));
         d.options.forEach(function (o) {
             var b = el("button", "as-choice" + (o.kind === "pass" ? " as-choice-pass" : "")), words = el("span", "as-choice-words");
             if (o.card) { b.appendChild(that.face(o.card.blueprintId)); that.inspectable(b, o.card, o.detail ? [o.detail] : []); }
@@ -710,7 +716,8 @@ var AsteroidPage = (function () {
             if (o.detail) words.appendChild(el("span", null, o.detail));
             b.appendChild(words);
             b.addEventListener("click", function (e) { e.stopPropagation(); that.decide(o); });
-            row.appendChild(b);
+            // the way on stays beside what scrolls
+            (o.kind === "pass" ? body : row).appendChild(b);
         });
     };
     T.drawHand = function (places) {
