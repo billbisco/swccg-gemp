@@ -17,8 +17,9 @@ class DisplaySettings {
         // On by itself when the browser asks for less movement (simpleGraphics.js)
         {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},
         {key: "log", label: "Chat and actions", on: true, phone: false},
-        // The hand held as a fan (ticket 1954): each table has its own. The Art table of a phone shows the hand in lines
-        {key: "fan", label: "Hand as a fan", on: true, phone: false, views: ["new"], desktop: true},
+        // The hand held as a fan (ticket 1954): each table has its own; the one of the Classic table is in the Settings tab
+        {key: "fan", label: "Hand as a fan", on: true, views: ["new"]},
+        {key: "fanClassic", label: "Hand as a fan on the Classic table", on: false, views: ["original"]},
         {key: "fan3d", label: "Hand as a fan", on: true, views: ["3d"]},
         {key: "kitchen", label: "Kitchen table", on: false, views: ["3d"]}
     ];
@@ -50,8 +51,8 @@ class DisplaySettings {
     }
 
     /** What the menu of this table offers. */
-    static offered(view, phone) {
-        return DisplaySettings.CHOICES.filter((c) => (!c.views || c.views.indexOf(view) >= 0) && !(c.desktop && phone));
+    static offered(view) {
+        return DisplaySettings.CHOICES.filter((c) => !c.views || c.views.indexOf(view) >= 0);
     }
 
     toggle(key) {

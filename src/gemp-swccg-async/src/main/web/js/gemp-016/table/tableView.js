@@ -247,7 +247,7 @@ class TableView {
     /** A large card has a place of its own in the hand, which a fan has not. */
     fanned() {
         const choice = this.id === "3d" ? "fan3d" : "fan";
-        return this.settings.get(choice) && !(this.phone() && this.id === "new") && !this.model.hand.concat(this.model.extra).some((c) => c.large);
+        return this.settings.get(choice) && !this.model.hand.concat(this.model.extra).some((c) => c.large);
     }
 
     /** In a fan the card's place stays still and only its face is turned and raised, so that it cannot flicker under the mouse. */
@@ -815,7 +815,7 @@ class TableView {
     }
 
     menu() {
-        const choices = DisplaySettings.offered(this.id, this.phone()).map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
+        const choices = DisplaySettings.offered(this.id).map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
