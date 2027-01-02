@@ -88,8 +88,34 @@ assert.strictEqual(Full.status(Object.assign({}, view, {phase: 'bet', me: 5, res
 assert.strictEqual(Full.note(seat(0, 'Rey', {shown: {total: 11, change: 15}}), view), '11: +15');
 assert.strictEqual(Full.note(seat(0, 'Rey', {shown: {total: 14, change: -5}}), view), '14: \u22125');
 assert.strictEqual(Full.note(seat(0, 'Rey', {in: false, points: 0}), view), 'Out of points');
+assert.strictEqual(Full.note(seat(0, 'Rey', {in: false}), view), 'Next hand');
+assert.strictEqual(Full.note(seat(0, 'Rey', {in: false}), Object.assign({}, view, {phase: 'bet'})), '');
 for (let most = 1; most <= 400; most++)
     assert.ok(Full.bets(most).every((b) => b > 0 && b <= most) && Full.bets(most).includes(most), 'bets up to ' + most);
 assert.strictEqual(Full.short({house: true, name: 'Sergeant Doallyn'}), 'Doallyn');
 assert.strictEqual(Full.short({house: false, name: 'Trooper Dan'}), 'Trooper Dan');
+for (const [name, short] of [['Trooper Davin Felth', 'Felth'], ['Lt. Pol Treidum', 'Treidum'], ['Jabba the Hutt', 'Jabba'], ['Lando Calrissian', 'Lando'], ['Death Star Trooper', 'Trooper'], ['Corporal Grenwick', 'Grenwick'], ["R'kik D'nec", "R'kik D'nec"]])
+    assert.strictEqual(Full.short({house: true, name: name}), short);
+assert.strictEqual(Full.total(11), '11');
+assert.strictEqual(Full.total(14), '14, over');
+// everybody has a place of their own on the stage, from one's left around to one's right, clear of the dealer and of one's own hand
+for (const [w, h] of [[1440, 900], [1600, 900], [1440, 1200], [2400, 900]])
+    for (let n = 1; n <= 8; n++) {
+        const places = Full.places(n, w, h), high = (p) => p.w * 9 / 16 + 7 + p.card * 1.4;
+        assert.strictEqual(places.length, n);
+        places.forEach((p, i) => {
+            assert.ok(p.x >= 0 && p.x + p.w <= w && p.y >= 56 && p.y + high(p) <= h - 190, [n, w, h, i].join());
+            assert.ok(p.x + p.w <= w / 2 - 144 || p.x >= w / 2 + 144, 'clear of the dealer: ' + [n, w, h, i].join());
+            places.slice(0, i).forEach((q) => assert.ok(p.x >= q.x + q.w || q.x >= p.x + p.w || p.y >= q.y + high(q) - 4 || q.y >= p.y + high(p) - 4, 'overlap ' + [n, w, h, i].join()));
+        });
+    }
+const broke = {me: 2, phase: 'waiting', result: 'Finn wins the hand with 11.', seats: [seat(2, 'Finn'), seat(5, 'Poe', {points: 0})]};
+assert.strictEqual(Full.status(broke), 'Finn wins the hand with 11. Poe is out of points, and can come back in.');
+assert.strictEqual(Full.status(Object.assign({}, broke, {me: 5})), 'Finn wins the hand with 11. You are out of points.');
+// why the last two hands ended as they did
+const two = (a, b) => [Object.assign({seat: 2, name: 'Finn'}, a), Object.assign({seat: 5, name: 'Poe'}, b)];
+assert.strictEqual(Full.verdict(view, two({won: true, total: 11}, {total: 9})), 'You win');
+assert.strictEqual(Full.verdict(view, two({total: 11}, {won: true, total: 11})), 'Poe wins: fewer cards');
+assert.strictEqual(Full.verdict(view, two({won: true, total: 11, perfect: true}, {total: 9})), 'You win: perfect sabacc!');
+assert.strictEqual(Full.verdict(view, two({won: true, total: 11}, {won: true, total: 11})), 'Shared!');
 console.log('ok 3');

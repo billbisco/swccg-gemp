@@ -1,0 +1,391 @@
+{
+  "about": "What the house's own dealer says at the sabacc table for up to eight (#91). They deal and do not play, so nothing here is about their own cards. Events: open (the table opens); bet (a hand is dealt) or bigBet (a quarter of the bettor's points or more); showdown (the hands are turned over); perfect (somebody has a perfect sabacc); shared (several win together); streak (somebody's third win in a row). Each line is as in dealer-lines.json: say, means (only for an alien), mood (happy, angry, smug, bored, surprised, neutral). R'kik uses the Jawaese words of that file, and they mean the same. This table plays for points: never speak of money. notHere: lines of dealer-lines.json and campaign-lines.json that a gambler should not say at this table, because they speak as the house, about the other's bet or about the campaign.",
+  "dealers": {
+    "rkik": {
+      "open": [
+        {
+          "say": "Utinni! Kee-cha, m'aloo, kee-cha!",
+          "means": "Welcome! Sit, friend, sit!",
+          "mood": "happy"
+        },
+        {
+          "say": "M'um m'aloo! R'kik toong jik!",
+          "means": "Hello, friend! R'kik deals the cards!",
+          "mood": "happy"
+        },
+        {
+          "say": "Ooh-tah! Kee-cha. Tee-ka m'nee!",
+          "means": "A new face! Sit. Show me a bet!",
+          "mood": "smug"
+        }
+      ],
+      "bet": [
+        {
+          "say": "Teeka m'nee. Toong jik-jik!",
+          "means": "A small bet. Here come the cards!",
+          "mood": "neutral"
+        },
+        {
+          "say": "Kee-ba. Toong jik!",
+          "means": "Good. Deal the cards!",
+          "mood": "happy"
+        },
+        {
+          "say": "Ka-tee, ka-tee. Toong jik.",
+          "means": "Fine, fine. Deal the cards.",
+          "mood": "bored"
+        },
+        {
+          "say": "Toong jik! R'kik chee.",
+          "means": "Deal the cards! R'kik is watching.",
+          "mood": "neutral"
+        }
+      ],
+      "bigBet": [
+        {
+          "say": "Oo-tah-tah! M'nee-ka!",
+          "means": "Wow! A big bet!",
+          "mood": "surprised"
+        },
+        {
+          "say": "Oo-tah! Kee-ba, m'aloo, kee-ba!",
+          "means": "Ooh! Brave, friend, brave!",
+          "mood": "happy"
+        },
+        {
+          "say": "M'nee-ka! Hee-hee. Toong jik!",
+          "means": "A big bet! Heh-heh. Deal the cards!",
+          "mood": "smug"
+        }
+      ],
+      "showdown": [
+        {
+          "say": "Tee-ka toong! Tee-ka, tee-ka!",
+          "means": "Show the cards! Show, show!",
+          "mood": "happy"
+        },
+        {
+          "say": "Oo-nah... Ree-ka koo-tah?",
+          "means": "Hmm... Who wins?",
+          "mood": "neutral"
+        }
+      ],
+      "perfect": [
+        {
+          "say": "Koo-mah! Sabacc! Ootee-ka!",
+          "means": "Perfect! Sabacc! Pay double!",
+          "mood": "surprised"
+        },
+        {
+          "say": "Oo-tah-tah! Sabacc koo-mah!",
+          "means": "Wow! A perfect sabacc!",
+          "mood": "happy"
+        }
+      ],
+      "shared": [
+        {
+          "say": "Koo-tah... koo-tah? Oo-nah.",
+          "means": "This one wins... and this one? Hmm.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Teek! Hee-hee. Jik m'nee, jik m'nee.",
+          "means": "Even! Heh-heh. Points go here, points go there.",
+          "mood": "smug"
+        }
+      ],
+      "streak": [
+        {
+          "say": "Doo-wah?! R'kik chee, m'aloo.",
+          "means": "Three times?! R'kik is watching, friend.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Doo-wah koo-tah! Sheeka-ti?",
+          "means": "Three wins! Tusken spirits?",
+          "mood": "smug"
+        }
+      ]
+    },
+    "doallyn": {
+      "open": [
+        {
+          "say": "(through his breath mask) Sit. I deal. You lose.",
+          "mood": "neutral"
+        },
+        {
+          "say": "*hiss* Weapons under the table. Hands on it.",
+          "mood": "neutral"
+        },
+        {
+          "say": "*hiss* Eleven wins. Arguing does not.",
+          "mood": "bored"
+        }
+      ],
+      "bet": [
+        {
+          "say": "*hiss* Noted. Cards.",
+          "mood": "bored"
+        },
+        {
+          "say": "Bets down. Eyes down.",
+          "mood": "neutral"
+        },
+        {
+          "say": "*hiss* Cards. Breathe normally.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Two each. Count them yourselves.",
+          "mood": "bored"
+        }
+      ],
+      "bigBet": [
+        {
+          "say": "*hiss* Bold. Jabba will hear of it.",
+          "mood": "surprised"
+        },
+        {
+          "say": "*sharp hiss* That much? Cards.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Large bet. Large trapdoor.",
+          "mood": "smug"
+        }
+      ],
+      "showdown": [
+        {
+          "say": "Turn them over. Slowly.",
+          "mood": "neutral"
+        },
+        {
+          "say": "*hiss* Cards up. Then hands up.",
+          "mood": "smug"
+        }
+      ],
+      "perfect": [
+        {
+          "say": "*sharp hiss* Perfect sabacc. Pay double.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Eleven in two. Even the guards looked.",
+          "mood": "surprised"
+        }
+      ],
+      "shared": [
+        {
+          "say": "*hiss* Split it. Quietly.",
+          "mood": "bored"
+        },
+        {
+          "say": "Shared. No fighting. The rug is new.",
+          "mood": "neutral"
+        }
+      ],
+      "streak": [
+        {
+          "say": "*hiss* Three in a row. I am counting too.",
+          "mood": "smug"
+        },
+        {
+          "say": "Three wins. Mind where you stand.",
+          "mood": "smug"
+        }
+      ]
+    },
+    "hollis": {
+      "open": [
+        {
+          "say": "Pull up a crate. I deal, you shiver.",
+          "mood": "happy"
+        },
+        {
+          "say": "Welcome to Echo Base. Gloves off, cards close.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Grab a crate. No tauntauns at the table.",
+          "mood": "happy"
+        }
+      ],
+      "bet": [
+        {
+          "say": "Cards coming round, before they freeze.",
+          "mood": "happy"
+        },
+        {
+          "say": "Bet logged. Two each.",
+          "mood": "neutral"
+        },
+        {
+          "say": "All right, cards out. Mind the frost.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Here we go. Beats another patrol.",
+          "mood": "bored"
+        }
+      ],
+      "bigBet": [
+        {
+          "say": "Whoa. Somebody's feeling warm.",
+          "mood": "surprised"
+        },
+        {
+          "say": "That's a big bet for such a cold room.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Bold. I know a snowspeeder that needs you.",
+          "mood": "smug"
+        }
+      ],
+      "showdown": [
+        {
+          "say": "Cards over, troopers. Let's see 'em.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Moment of truth. Stop shivering.",
+          "mood": "smug"
+        }
+      ],
+      "perfect": [
+        {
+          "say": "Perfect sabacc! Pay double, no grumbling.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Eleven in two! That'll warm you up.",
+          "mood": "happy"
+        }
+      ],
+      "shared": [
+        {
+          "say": "Split it. Like the last heater.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Shared hand. See? Teamwork.",
+          "mood": "happy"
+        }
+      ],
+      "streak": [
+        {
+          "say": "Three straight! Somebody search that parka.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Three in a row. Want to lead a patrol?",
+          "mood": "smug"
+        }
+      ]
+    },
+    "lando-light": {
+      "open": [
+        {
+          "say": "Welcome to Cloud City. Tonight I only deal.",
+          "mood": "happy"
+        },
+        {
+          "say": "Have a seat. Look, nothing up my sleeves.",
+          "mood": "smug"
+        },
+        {
+          "say": "Sit down, sit down. Drinks are on the city.",
+          "mood": "happy"
+        }
+      ],
+      "bet": [
+        {
+          "say": "Bets are in. Here come the cards.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Easy does it. Two each.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Now we're talking. Cards, everyone.",
+          "mood": "happy"
+        },
+        {
+          "say": "Smooth. Just the way I'd have done it.",
+          "mood": "smug"
+        }
+      ],
+      "bigBet": [
+        {
+          "say": "Now that's what I like to see.",
+          "mood": "happy"
+        },
+        {
+          "say": "I've lost ships on smaller bets.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Big bet. Oh, I do miss playing.",
+          "mood": "smug"
+        }
+      ],
+      "showdown": [
+        {
+          "say": "All right, let's see them.",
+          "mood": "neutral"
+        },
+        {
+          "say": "Moment of truth, my friends.",
+          "mood": "smug"
+        }
+      ],
+      "perfect": [
+        {
+          "say": "Pure sabacc! Double. I'm almost jealous.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Eleven in two cards. Beautiful. Pay double.",
+          "mood": "happy"
+        }
+      ],
+      "shared": [
+        {
+          "say": "You'll have to share. Try it with a smile.",
+          "mood": "smug"
+        },
+        {
+          "say": "A shared hand. How very civilized.",
+          "mood": "happy"
+        }
+      ],
+      "streak": [
+        {
+          "say": "Three in a row! That used to be my trick.",
+          "mood": "surprised"
+        },
+        {
+          "say": "Three straight. Care to run a casino?",
+          "mood": "happy"
+        }
+      ]
+    }
+  },
+  "notHere": [
+    "Your bet.",
+    "Your stake. My odds.",
+    "Pay up front. House rules.",
+    "The fee rises with every hand.",
+    "Bet logged.",
+    "Bet logged. Deal 'em.",
+    "Stake recorded. Proceed.",
+    "*hiss* Noted.",
+    "The house thanks you.",
+    "What can I say? The house is kind to me.",
+    "Bata. Bata, koochoo.",
+    "Pure sabacc! You might actually beat him.",
+    "Inspection fee collected.",
+    "The base takes it."
+  ]
+}

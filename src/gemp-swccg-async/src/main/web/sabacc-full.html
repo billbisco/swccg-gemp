@@ -11,6 +11,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/minigames.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/friend.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/sabacc.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/sabacc-full.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
     <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
@@ -35,6 +36,7 @@
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/lastBet.js"></script>
     <script type="text/javascript" src="js/gemp-016/forTwo.js"></script>
+    <script type="text/javascript" src="js/gemp-016/sabaccMusic.js"></script>
     <script type="text/javascript" src="js/gemp-016/sabaccFull.js"></script>
 </head>
 <body>
@@ -45,19 +47,33 @@
 <main class="fr sf-door sf-door-only" aria-live="polite"></main>
 <div id="sabaccFull" hidden>
     <div class="sf-room" aria-hidden="true"></div>
+    <div class="sf-dusk" aria-hidden="true"></div>
+    <div class="sf-stage">
+        <div class="sf-felt" aria-hidden="true"></div>
+        <section class="sf-dealer" aria-label="The dealer"><div class="sf-face"><img alt=""></div><div class="sf-plate"><b></b><span>deals</span></div></section>
+        <section class="sf-spot" aria-hidden="true"><div class="sf-face"><img alt=""></div><div class="sf-plate"><b></b><span></span></div><div class="sf-hand"></div></section>
+        <section class="sf-seats" aria-label="The others at the table"></section>
+        <section class="sf-middle"><div class="sf-pot" aria-hidden="true"></div><p class="sf-status" role="status" aria-live="polite"></p></section>
+        <div class="sf-shoe" aria-hidden="true"></div>
+        <button type="button" class="sf-you" aria-label="Choose your face"><span class="sf-face"><img alt=""></span><span class="sf-plate"><b></b><span></span></span></button>
+        <section class="sf-mine" aria-label="Your hand"><div class="sf-hand"></div></section>
+        <div class="sb-medallion"><div class="sb-medallion-label">YOUR HAND</div><div class="sb-medallion-total">&#8211;</div></div>
+        <div class="sb-controls"></div>
+        <div class="sf-talk" aria-live="polite"></div>
+        <section class="sf-duel" hidden><div class="sf-duel-side"></div><div class="sf-duel-mid"></div><div class="sf-duel-side"></div></section>
+        <div class="sf-air" aria-hidden="true"></div>
+    </div>
     <header class="sf-top">
         <div class="sf-title"><h1></h1><span class="sf-hand-no"></span></div>
         <nav aria-label="Table menu">
             <button type="button" class="sf-tool sf-tool-invite">Invite</button>
             <button type="button" class="sf-tool sf-tool-chat" aria-expanded="false">Chat</button>
-            <button type="button" class="sf-tool sf-tool-rules" aria-expanded="false">Rules</button>
+            <button type="button" class="sf-tool sf-tool-rules" aria-expanded="false"><span>Rules</span></button>
             <button type="button" class="sf-tool gv-to-desktop" hidden></button>
+            <div class="sf-tool sb-music"><button type="button" class="sb-music-btn" aria-label="Mute the music"></button><input type="range" class="sb-volume" min="0" max="100" step="5" value="100" aria-label="Music volume"></div>
             <button type="button" class="sf-tool sf-tool-leave">Leave</button>
         </nav>
     </header>
-    <section class="sf-others" aria-label="The others at the table"></section>
-    <section class="sf-middle" aria-live="polite"><div class="sf-pot"></div><p class="sf-status"></p><p class="sf-clock" aria-live="off"></p></section>
-    <section class="sf-me" aria-label="Your hand"><div class="sf-mine"></div><div class="sf-cards"></div><div class="sf-actions"></div></section>
     <aside class="sf-panel sf-chat" hidden><div class="sf-panel-head"><b>Chat</b><button type="button" class="sf-close" aria-label="Close the chat">&#215;</button></div><div id="chatBox"></div></aside>
     <aside class="sf-panel sf-rules" hidden><div class="sf-panel-head"><b>The rules</b><button type="button" class="sf-close" aria-label="Close the rules">&#215;</button></div>
         <ul>
@@ -68,6 +84,7 @@
             <li>Your wild and clone cards always count at their best.</li>
             <li>You take turns naming the bet. Everybody is in.</li>
         </ul>
+        <div class="sf-row sf-more"><button type="button" class="sf-btn sf-face-btn">Choose your face</button><button type="button" class="sf-btn sf-leave-btn">Leave the table</button></div>
         <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div></aside>
     <div class="sf-sheet" role="dialog" aria-modal="true" hidden></div>
 </div>
