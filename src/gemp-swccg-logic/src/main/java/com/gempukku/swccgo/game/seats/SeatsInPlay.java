@@ -62,6 +62,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private boolean _everyTurnCounted;
     private boolean _forceEachOpponentsTurn;
     private boolean _sideCardForEachOpponent;
+    private boolean _presenceCountsAllies;
     private UniqueCards _uniqueCards = UniqueCards.PER_PLAYER;
     private int _round;
 
@@ -114,6 +115,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._everyTurnCounted = _everyTurnCounted;
         snapshot._forceEachOpponentsTurn = _forceEachOpponentsTurn;
         snapshot._sideCardForEachOpponent = _sideCardForEachOpponent;
+        snapshot._presenceCountsAllies = _presenceCountsAllies;
         snapshot._uniqueCards = _uniqueCards;
     }
 
@@ -347,6 +349,15 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         _sideCardForEachOpponent = eachOpponent;
     }
 
+    /** Whether Jedi Presence and Dark Jedi Presence also double the power of allies in the battle, not only their player's own characters (#1908). */
+    public boolean isPresenceCountsAllies() {
+        return _presenceCountsAllies;
+    }
+
+    public void setPresenceCountsAllies(boolean countsAllies) {
+        _presenceCountsAllies = countsAllies;
+    }
+
     /** How many of the same unique card may be on table. */
     public enum UniqueCards {
         /** One for each player. */
@@ -392,6 +403,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         rules.put("insertCards", _insertCardFromEachPlayer ? "eachPlayer" : "one");
         rules.put("podraces", _podraces == Podraces.UNLIMITED ? "unlimited" : _podraces == Podraces.ONE_PER_PLAYER ? "perPlayer" : "perGame");
         rules.put("podraceLosers", _everybodyElseLosesPodrace ? "everybody" : "one");
+        rules.put("presenceAllies", String.valueOf(_presenceCountsAllies));
         return rules;
     }
 

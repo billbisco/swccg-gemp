@@ -75,7 +75,8 @@ var BigGames = {
         opponentsTurnForce: {group: "Cards", label: "Force in opponents' turns"},
         insertCards: {group: "Cards", label: "Insert cards"},
         podraces: {group: "Cards", label: "Podraces"},
-        podraceLosers: {group: "Cards", label: "Podrace losers"}
+        podraceLosers: {group: "Cards", label: "Podrace losers"},
+        presenceAllies: {group: "Cards", label: "Jedi Presence counts allies"}
     },
 
     /** What each choice means while playing. The first choice is the usual one. */
@@ -131,6 +132,10 @@ var BigGames = {
         podraceLosers: {
             one: "Podrace: the player with the lowest total loses, never a teammate of the winner.",
             everybody: "Podrace: everybody who is not on the winner's team loses."
+        },
+        presenceAllies: {
+            "false": "Jedi Presence and Dark Jedi Presence double the power of your own other Rebels or Imperials in the battle, not those of allies.",
+            "true": "Jedi Presence and Dark Jedi Presence double the power of all other Rebels or Imperials on your side of the battle, allies' too."
         }
     },
 
