@@ -15,7 +15,8 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
   7. nothing is drawn while nothing moves; over 500 events the pictures on the graphics card stay within their number, and
      leaving 3D gives everything back;
   8. the kitchen table is remembered;
-  9. games with 3, 4, 6 and 8 players, also with partners: every card once, on the screen and found where it is seen, a name
+  9. the hand as a fan on the Classic table (only when asked for) and on the Art table of a phone;
+ 10. games with 3, 4, 6 and 8 players, also with partners: every card once, on the screen and found where it is seen, a name
      at everybody's piles, and the question "which player" answered with their strip.
 The end is an error (1) when anything is wrong.
 """
@@ -339,6 +340,54 @@ def settings(browser, shots):
     p.close()
 
 
+CLASSIC = """() => { const all = $('.card').filter((i, e) => $(e).data('card').zone === 'HAND').get(), at = all.map((e) => e.getBoundingClientRect());
+    return {cards: all.length, fans: all.filter((e) => e.classList.contains('handFan')).length, others: document.querySelectorAll('.handFan').length, inside: at.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 2), strip: Math.round(Math.min(...at.slice(1).map((r, i) => Math.abs(r.left - at[i].left)))), places: all.map((e) => e.style.cssText).join()}; }"""
+
+
+def other_fans(browser, shots):
+    p = Page(browser, "classic", question=choose(6, [401, 402]))
+    p.page.wait_for_function("() => window.gameViews && document.querySelectorAll('.card').length > 90", timeout=60000)
+    p.page.wait_for_timeout(1500)
+    before = p.js(CLASSIC)
+    report("Classic: no fan unless asked for", before["cards"] == 9 and before["others"] == 0, before["others"])
+    p.js("() => document.querySelector('#fanClassic').click()")
+    p.page.wait_for_timeout(500)
+    fan = p.js(CLASSIC)
+    report("Classic: the whole hand is a fan, and nothing else", fan["fans"] == fan["others"] == 9 and fan["inside"] and fan["strip"] >= 24, [fan[k] for k in ("fans", "others", "inside", "strip")])
+    if shots: p.page.screenshot(path=os.path.join(shots, "classic-fan.png"))
+    card = p.js("() => { const r = $('.card').filter((i, e) => $(e).data('card').cardId == 402)[0].getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+    x, y, seen = card[0] + 18, card[1] + card[3] * .6, []
+    p.page.mouse.move(x, y)
+    for _ in range(12):
+        p.page.wait_for_timeout(40)
+        seen.append(p.js("([x, y]) => $(document.elementFromPoint(x, y)).closest('.card').data('card').cardId", [x, y]))
+    report("Classic: the card under the mouse is raised without flicker", len(set(map(str, seen))) == 1, set(map(str, seen)))
+    p.page.mouse.click(x, y)
+    p.page.wait_for_timeout(700)
+    report("Classic: a click is the answer, once", len(p.answers) == 1 and p.answers[0].get("decisionValue") == [str(seen[0])], p.answers)
+    p.js("() => { const c = $('.card').filter((i, e) => $(e).data('card').cardId == 403); c.data('card').zone = 'SIDE_OF_TABLE'; ui.layoutUI(false); }")
+    p.page.wait_for_timeout(300)
+    report("Classic: a card that left the hand lies straight", not p.js("() => $('.card').filter((i, e) => $(e).data('card').cardId == 403).hasClass('handFan')") and p.js(CLASSIC)["others"] == 8)
+    p.js("() => { const c = $('.card').filter((i, e) => $(e).data('card').cardId == 403); c.data('card').zone = 'HAND'; document.querySelector('#fanClassic').click(); ui.layoutUI(false); }")
+    p.page.wait_for_timeout(400)
+    after = p.js(CLASSIC)
+    report("Classic: turned off, the hand lies as before", after["others"] == 0 and after["places"].replace(" ", "").split("--fan")[0][:40] == before["places"].replace(" ", "")[:40])
+    p.close()
+    p = Page(browser, "new", phone=True, question=choose(7, [401, 402]))
+    p.page.wait_for_function("() => window.gameViews && document.querySelectorAll('.nt-hand .nt-face').length === 9", timeout=60000)
+    p.page.wait_for_timeout(700)
+    faces = p.js("() => { const r = [...document.querySelectorAll('.nt-hand .nt-face')].map((e) => e.getBoundingClientRect()); return r.every((b) => b.left >= -1 && b.right <= innerWidth + 1 && b.top >= 0) && document.scrollingElement.scrollWidth <= innerWidth; }")
+    if shots: p.page.screenshot(path=os.path.join(shots, "art-phone-fan.png"))
+    card = p.page.locator(".nt-hand [data-card='402']")
+    card.tap(position={"x": 12, "y": 40})
+    p.page.wait_for_timeout(400)
+    first = len(p.answers)
+    card.tap(position={"x": 12, "y": 40})
+    p.page.wait_for_timeout(700)
+    report("Art on a phone: a fan on the screen; the first tap lifts, the second answers once", faces and first == 0 and [a.get("decisionValue") for a in p.answers] == [["402"]], [faces, first, p.answers])
+    p.close()
+
+
 def seats(n, teams):
     """A game of n in its sixth turn: 7 locations, everybody at one of them and at every third other."""
     ids = ["p%d" % i for i in range(1, n + 1)]
@@ -398,6 +447,7 @@ def main():
         answers(browser)
         battle(browser, shots)
         settings(browser, shots)
+        other_fans(browser, shots)
         big_games(browser, shots)
         browser.close()
     print("%d wrong" % len(failures) if failures else "all good")
