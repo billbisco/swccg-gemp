@@ -805,3 +805,9 @@ ul.ui-tabs-nav {
 }
 /* the handle of a slider is seen on its bar */
 body .ui-slider .ui-slider-handle { border-color: #dddddd; }
+
+/* My hand as a fan (ticket 1954). A raised card keeps its turn: so it always covers the place it came from and cannot flicker */
+.card.handFan { transform: var(--fan); transform-origin: 50% 100%; transition: transform .14s ease-out; box-shadow: -3px 0 7px rgba(0, 0, 0, .5); }
+.card.handFan:focus-visible { transform: var(--fan) scale(1.2); z-index: 41 !important; }
+@media (hover: hover) { .card.handFan:hover { transform: var(--fan) scale(1.2); z-index: 41 !important; } }
+body.simple-graphics .card.handFan { transition: none; }

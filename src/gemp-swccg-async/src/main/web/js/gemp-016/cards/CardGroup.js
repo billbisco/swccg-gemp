@@ -184,6 +184,10 @@ var NormalCardGroup = CardGroup.extend({
             this.layoutWithLargeCards(cardsToLayout);
             return;
         }
+        if (this.isHand && window.gameViews && window.gameViews.fansHand() && typeof TableLayout !== "undefined") {
+            this.layoutFan(cardsToLayout);
+            return;
+        }
 
         var proportionsArray = this.getCardsWithAttachmentWidthProportion(cardsToLayout);
 
@@ -204,6 +208,17 @@ var NormalCardGroup = CardGroup.extend({
             var cardData = cards[i].data("card");
             this.layoutWithoutRoom(cardData.attachedCards);
             this.layoutCard(cards[i], this.x, this.y, 0, 0, 10, cardData);
+        }
+    },
+
+    /** My hand as a fan (ticket 1954): one line of overlapping cards, in the middle; css/gemp-001/game.css turns and raises them. */
+    layoutFan:function (cards) {
+        var fan = TableLayout.fan(cards.length, this.width, this.height, false), step = fan.w + fan.gap, height = Math.floor(fan.w / Card.CardScale);
+        var left = this.x + Math.floor((this.width - step * (cards.length - 1) - fan.w) / 2), top = this.y + Math.max(0, Math.floor((this.height - height * (1 + TableLayout.FAN.fall)) / 2));
+        for (var i = 0; i < cards.length; i++) {
+            var f = TableLayout.fanPlace(i, cards.length, 1).f;
+            this.layoutCard(cards[i], left + i * step, top, fan.w, height, 10, cards[i].data("card"));
+            cards[i].addClass("handFan")[0].style.setProperty("--fan", "translateY(" + (f * f * fan.drop).toFixed(1) + "px) rotate(" + (f * fan.deg).toFixed(2) + "deg)");
         }
     },
 
@@ -755,6 +770,9 @@ function setOverlay(element, left, top, width, height) {
 
 /** Runs for every card at every layout, so without jQuery and without asking the browser for computed styles. */
 function layoutCardElem(cardElem, x, y, width, height, index) {
+    // Only the hand turns its cards (NormalCardGroup.layoutFan), and it says so each time
+    if (cardElem.hasClass("handFan"))
+        cardElem.removeClass("handFan");
     var cardData = cardElem.data("card");
     x = Math.floor(x);
     y = Math.floor(y);

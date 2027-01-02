@@ -42,6 +42,12 @@ come from swccg.com itself. `wiki.swccg.com` only redirects to `swccg.com/wiki/i
 asks `swccg.com` directly. The Test server is another address: swccg.com has to allow `https://test.swccg.com` for `/cards/` and
 `/wiki/images/`. The card backs come with GEMP (`images/cardback-light.jpg`, `-dark.jpg`). A picture that does not come is replaced by the card's name.
 
+## The hand as a fan
+
+`TableLayout.fan` says how large the cards are, how far they overlap and how much they are turned; it never scrolls. The 3D and the
+Art table show it unless it is turned off under Display, each for itself. The Classic table shows it when it is turned on in the
+Settings tab (`NormalCardGroup.layoutFan`). A hand with a large card keeps its usual lines.
+
 ## Three.js
 
 `js/three/three-r188-table.min.js` holds only the parts used here. To make it again, in an empty folder, with the export list

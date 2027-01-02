@@ -3479,6 +3479,7 @@ var GempSwccgGameUI = Class.extend({
             this.hand = new NormalCardGroup($("#main"), function (card) {
                 return (card.zone == "HAND" && (!that.allHandsMode || card.owner == that.bottomPlayerId));
             });
+            this.hand.isHand = true;
             // All hands: the other player's hand, face up, along the top of the table
             this.otherHand = !this.allHandsMode ? null : new NormalCardGroup($("#main"), function (card) {
                 return (card.zone == "HAND" && card.owner != that.bottomPlayerId);
