@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,6 +7,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/odds.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("odds");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
@@ -45,6 +48,7 @@
             <button type="button" class="od-tool od-tool-help" aria-label="How the game works" title="How the game works">?</button>
             <button type="button" class="od-tool od-tool-chat" aria-label="Chat and log" title="Chat and log" aria-expanded="false"></button>
             <button type="button" class="od-tool od-tool-sound" aria-label="Turn the music off" title="Music"></button>
+            <button type="button" class="od-tool gv-to-desktop" hidden></button>
             <button type="button" class="od-tool od-tool-menu" aria-label="Game menu" title="Menu" aria-expanded="false"></button>
         </nav>
     </header>
@@ -100,6 +104,7 @@
         <label>Music volume <input type="range" class="od-volume" min="0" max="100" step="5"></label>
         <label>Card size when you point at one <input type="range" class="od-size" min="0" max="100" step="10"></label>
         <p class="od-credit">Music: &#8220;<a href="https://opengameart.org/content/intrigue" target="_blank" rel="noopener">Intrigue</a>&#8221; by Alexandr Zhelanov (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
         <button type="button" class="od-btn od-leave">Leave the game</button>
     </aside>
     <aside class="od-panel od-help" hidden>

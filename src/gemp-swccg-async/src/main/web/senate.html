@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,6 +7,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/senate.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("senate");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
@@ -43,6 +46,7 @@
             <button type="button" class="se-tool se-tool-help" aria-label="How to debate" title="How to debate">?</button>
             <button type="button" class="se-tool se-tool-chat" aria-label="Chat and minutes" title="Chat and minutes" aria-expanded="false"></button>
             <button type="button" class="se-tool se-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+            <button type="button" class="se-tool gv-to-desktop" hidden></button>
             <button type="button" class="se-tool se-tool-menu" aria-label="Debate menu" title="Menu" aria-expanded="false"></button>
         </nav>
     </header>
@@ -83,6 +87,7 @@
         <label class="se-menu-row">Sound volume <input type="range" class="se-volume" min="0" max="100" step="5"></label>
         <div class="se-menu-row"><span id="se-pace-label">Pace</span>
             <div class="se-pace" role="group" aria-labelledby="se-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
         <button type="button" class="se-menu-link se-leave">Leave the debate</button>
     </aside>
     <aside class="se-panel se-help" hidden>

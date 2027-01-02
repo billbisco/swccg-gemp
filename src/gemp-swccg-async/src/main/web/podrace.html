@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,6 +7,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/podrace.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("podrace");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
@@ -59,6 +62,7 @@
     <nav class="pr-tools" aria-label="Race menu">
         <button type="button" class="pr-tool pr-tool-chat" aria-label="Chat and race log" title="Chat and race log" aria-expanded="false"></button>
         <button type="button" class="pr-tool pr-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+        <button type="button" class="pr-tool gv-to-desktop" hidden></button>
         <button type="button" class="pr-tool pr-tool-menu" aria-label="Race menu" title="Menu" aria-expanded="false"></button>
     </nav>
 
@@ -77,6 +81,7 @@
         <label class="pr-menu-row">Sound volume <input type="range" class="pr-volume" min="0" max="100" step="5"></label>
         <div class="pr-menu-row"><span id="pr-pace-label">Race pace</span>
             <div class="pr-pace" role="group" aria-labelledby="pr-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
         <button type="button" class="pr-menu-link pr-show-help">How to race</button>
         <button type="button" class="pr-menu-link pr-leave">Leave race</button>
     </aside>

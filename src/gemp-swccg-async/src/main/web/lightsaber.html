@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gv-fill">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,6 +7,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/lightsaber.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/viewMode.css">
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
+    <script type="text/javascript">ViewMode.adopt("lightsaber");</script>
     <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
@@ -62,6 +65,7 @@
     <nav class="ls-tools" aria-label="Duel menu">
         <button type="button" class="ls-tool ls-tool-chat" aria-label="Chat and duel log" title="Chat and duel log" aria-expanded="false"></button>
         <button type="button" class="ls-tool ls-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+        <button type="button" class="ls-tool gv-to-desktop" hidden></button>
         <button type="button" class="ls-tool ls-tool-menu" aria-label="Duel menu" title="Menu" aria-expanded="false"></button>
     </nav>
 
@@ -84,6 +88,7 @@
             <div class="ls-pace ls-track" role="group" aria-labelledby="ls-track-label"><button type="button" data-track="on">On</button><button type="button" data-track="off">Off</button></div></div>
         <div class="ls-menu-row"><span id="ls-tips-label">Tracking tips</span>
             <div class="ls-pace ls-tips" role="group" aria-labelledby="ls-tips-label"><button type="button" data-tips="on">On</button><button type="button" data-tips="off">Off</button></div></div>
+        <div class="gv-menu" hidden>View on this device<div class="gv-choice"></div></div>
         <button type="button" class="ls-menu-link ls-show-help">How to duel</button>
         <button type="button" class="ls-menu-link ls-leave">Leave the duel</button>
     </aside>
