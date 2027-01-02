@@ -43,3 +43,19 @@ button.cp-back.gv-to-desktop { box-sizing: border-box; width: 44px; height: 40px
 @media (max-width: 640px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { position: fixed; left: 8px; top: 96px; } }
 @media (max-width: 640px) and (max-height: 599px) and (orientation: portrait) { #lightsaber .ls-tool.gv-to-desktop { display: none; } }
 @media (max-height: 520px) and (orientation: landscape) { .ls-menu { width: 370px; padding: 6px 14px; gap: 2px; } .ls-menu .gv-menu { display: flex; align-items: center; gap: 10px; } .ls-menu .gv-choice { flex: none; margin: 0; } }
+
+/* The Game Hall: the button stands in the row under the tabs, the choice is behind "Account, sign out, more" on a phone. */
+#hall-view { box-sizing: border-box; width: 48px; height: 40px; padding: 7px 11px; border: 1px solid #777777; border-radius: 4px; background: #333333; color: #ffffff; cursor: pointer; }
+#hall-view svg { width: 24px; height: 24px; }
+#infoButtons > .gv-menu { display: flex; align-items: center; gap: 8px; width: auto; font-size: 13px; color: #ffffff; }
+#infoButtons > .gv-menu .gv-choice { margin: 0; }
+html.gv-desktop #infoButtons > .gv-menu .gv-choice button { height: 30px; min-height: 30px; font-size: 13px; }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    html.gv-hand #infoButtons { position: relative; margin-right: 54px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+    #hall-view { position: absolute; top: 0; right: -54px; }
+    #infoButtons > .gv-menu { order: 2; grid-column: 1 / -1; margin-right: -54px; }
+    body:not(.hall-more-open) #infoButtons > .gv-menu { display: none; }
+}
+/* The hall divides the height of the window among its lists and the chat; its windows may still use all of it. */
+html.gv-desktop.gv-column { height: calc(100% - 8px - var(--gv-strip)); }
+html.gv-desktop.gv-column body { padding-bottom: 0; }

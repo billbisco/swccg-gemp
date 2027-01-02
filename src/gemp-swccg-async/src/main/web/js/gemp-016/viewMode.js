@@ -120,7 +120,7 @@ var ViewMode = (function () {
 
     /** How wide the window of Desktop view is on a screen of w x h. */
     function desktopWidth(w, h) {
-        return Math.round(Math.max(WIDE, w * HIGH / Math.max(120, h - STRIP)));
+        return Math.round(Math.max(WIDE, w, w * HIGH / Math.max(120, h - STRIP)));
     }
 
     /** The viewport line for a view on a screen of w x h; own is the page's, for a phone. It never forbids enlarging. */
@@ -141,6 +141,7 @@ var ViewMode = (function () {
         this.win = win;
         this.doc = win.document;
         this.root = this.doc.documentElement;
+        try { this.store = win.localStorage; } catch (e) { this.store = null; }
         this.meta = this.doc.querySelector("meta[name=viewport]");
         this.own = this.line = this.meta ? this.meta.getAttribute("content") : "";
         // in a frame the page around it has the window; this page then just fits its frame
@@ -159,7 +160,7 @@ var ViewMode = (function () {
         return { w: real, h: real * h / Math.max(1, w) };
     };
 
-    Page.prototype.choice = function () { return this.picked || wanted(this.game, this.win.location.search); };
+    Page.prototype.choice = function () { return this.picked || wanted(this.game, this.win.location.search, this.store); };
 
     Page.prototype.active = function () {
         var choice = this.choice();
@@ -206,7 +207,7 @@ var ViewMode = (function () {
     };
 
     Page.prototype.pick = function (mode) {
-        this.picked = set(this.game, mode);  // from now on this counts, also against ?viewMode= in the address
+        this.picked = set(this.game, mode, this.store);  // from now on this counts, also against ?viewMode= in the address
         this.apply();
         var that = this;
         if (this.active() === "mobile" && this.site)
