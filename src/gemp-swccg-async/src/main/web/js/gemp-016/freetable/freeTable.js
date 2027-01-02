@@ -414,7 +414,7 @@ class FreeTable {
 
     players() {
         const m = this.model, html = m.table.seats.map((s) => "<button type='button' class='ft-player" + (s.here ? "" : " ft-gone") + (m.table.turn === s.seat && m.table.game ? " ft-up" : "") + "' data-seat='" + s.seat + "' style='--ft-seat:" + this.css(s.seat) + "' title='" + FreeTable.esc(s.seat === m.me ? "My seat" : "Look at " + s.name + "'s place, " + s.hand + " cards in hand") + "'><b>" + FreeTable.esc(s.name) + "</b><span>"
-            + (s.here ? "" : "away, ") + (s.starting ? "choosing the start" : s.hand + (m.table.seats.length > 3 ? "" : " in hand")) + "</span></button>").join("") + (m.table.watchers.length ? "<span class='ft-watchers'>" + m.table.watchers.length + " watching</span>" : "");
+            + (s.here || m.table.seats.length > 3 ? "" : "away, ") + (s.starting ? "choosing the start" : s.hand + (m.table.seats.length > 3 ? "" : " in hand")) + "</span></button>").join("") + (m.table.watchers.length ? "<span class='ft-watchers'>" + m.table.watchers.length + " watching</span>" : "");
         if (html !== this.playersHtml) this.q(".ft-players").innerHTML = this.playersHtml = html;
     }
 
@@ -634,6 +634,8 @@ class FreeTable {
         const fresh = this.lookKey === null || this.lookKey === undefined;
         this.lookKey = key;
         if (fresh) { this.pickedLook = new Set(); this.byKind = !!starting || look.cards.length > 20; }
+        const field = fresh ? null : box.querySelector("input[type=search]");
+        if (field) this.lookWords = field.value;
         const list = box.querySelector(".ft-cards"), scrolled = list ? list.scrollTop : 0, typing = box.querySelector("input") === document.activeElement;
         const order = ["OBJECTIVE", "LOCATION", "EFFECT", "INTERRUPT", "EPIC_EVENT", "JEDI_TEST", "ADMIRALS_ORDER", "CHARACTER", "STARSHIP", "VEHICLE", "WEAPON", "DEVICE", "CREATURE", "PODRACER", "DEFENSIVE_SHIELD"];
         const words = (this.lookWords || "").toLowerCase(), sorted = look.cards.map((c, i) => ({c: c, i: i, f: this.fact(c.b) || {}, t: this.title(c)})).filter((o) => !words || o.t.toLowerCase().indexOf(words) >= 0);
@@ -647,8 +649,10 @@ class FreeTable {
             + (starting ? "<div class='ft-acts'><button type='button' class='ft-main' data-do='ready'>Shuffle and draw 8</button></div>"
                 : "<div class='ft-acts'>" + act("hand", "To hand") + act("table", "On the table") + act("lost", "Lost Pile") + act("used", "Used Pile") + act(look.pile, "On top") + act("under", "Under it") + "</div>"
                 + "<div class='ft-acts'><button type='button' class='ft-main' data-look='shuffle'>Shuffle and close</button><button type='button' data-look='close'>" + (look.all ? "Close without shuffling" : "Close") + "</button></div>");
+        const fieldNow = box.querySelector("input[type=search]");
+        if (field && fieldNow) fieldNow.replaceWith(field); // the same field, with what is typed in it
         box.querySelector(".ft-cards").scrollTop = scrolled;
-        if (typing) { const input = box.querySelector("input"); input.focus(); input.setSelectionRange(99, 99); }
+        if (typing) { const input = box.querySelector("input"), at = input.value.length; input.focus(); if (input.type === "search") input.setSelectionRange(at, at); }
         box.querySelectorAll(".ft-in").forEach((e) => {
             e.firstChild.onload = function () { FreeTable.upright(this, e.classList.contains("ft-inwide")); };
             const card = look.cards.find((c) => c.k === e.getAttribute("data-look-card"));
