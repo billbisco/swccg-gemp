@@ -109,6 +109,8 @@ public final class GameSaveHeader {
         public static final String SABACC_CAMPAIGN = "sabacc-campaign";
         /** A table for up to eight, which is no game of the card engine: FullTable makes it again. */
         public static final String SABACC_FULL = "sabacc-full";
+        /** A Podrace for up to eight, which is none either: RaceTable makes it again. */
+        public static final String PODRACE_EIGHT = "podrace-eight";
 
         private static final java.util.Set<String> MADE_AGAIN = java.util.Set.of(SABACC, PODRACE, LIGHTSABER, SENATE, SENATE_BATTLE, ASTEROIDS, ODDS,
                 SABACC_TWO, PODRACE_TWO, LIGHTSABER_TWO, SENATE_BATTLE_TWO, ASTEROIDS_TWO, ODDS_TWO);

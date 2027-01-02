@@ -65,7 +65,7 @@ public class PodraceTableHost implements PodraceTableListener {
         return line;
     }
 
-    static JSONObject loadLines() {
+    public static JSONObject loadLines() {
         try (InputStream in = PodraceTableHost.class.getResourceAsStream("/podrace/lines.json")) {
             if (in == null)
                 return new JSONObject();

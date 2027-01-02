@@ -135,6 +135,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     views = {}      # game id: view
     seats = {}      # friend code: seat
     guest = False
+    race = {}       # of a Podrace for up to eight
 
     def log_message(self, *args):
         pass
@@ -177,6 +178,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send('<?xml version="1.0"?><chat roomName="Game">%s<user>%s</user><user>Wampa_Wrangler20</user></chat>' % (lines, THEM), 'text/xml')
         if len(parts) == 3 and parts[1] == 'view':
             return self.send(Handler.views.get(parts[2]) or {}, status=200 if parts[2] in Handler.views else 404)
+        if parts[0] == 'raceTable' and len(parts) >= 2:
+            return self.send(Handler.race)
         if path.endswith('/guest/visit'):
             return self.send({'guest': Handler.guest, 'loggedIn': not Handler.guest, 'days': 15, 'name': 'Wampa_Wrangler20'})
         if parts[0] == 'friend' and len(parts) == 2 and parts[1] in Handler.seats:
@@ -369,7 +372,7 @@ class Check:
 
     # ---- the pages around the games
     def around(self):
-        def look(what, url, must='', wait='main', then=None, guest=False):
+        def look(what, url, must='', wait='main', then=None, guest=False, pre=''):
             Handler.guest = guest
             self.resize(self.sizes[0])
             self.open(url)
@@ -377,7 +380,7 @@ class Check:
             self.page.wait_for_timeout(250)
             if then:
                 then()
-            self.measure(what, must)
+            self.measure(what, must, pre)
             Handler.guest = False
 
         def seat(**more):
@@ -411,6 +414,14 @@ class Check:
             self.page.evaluate('s => { Friend.EVERY = 1e6; clearTimeout(Friend.timer); Friend.friendIsHere(s); }', seat(mine=True, guest=THEM, gameId='g1'))
         look('friend: a game while waiting', 'friend.html?code=abc', '.fr-link .mg-btn, iframe', 'h1', wait)
         look('friend: the friend is here', 'friend.html?code=abc', '.fr-here .mg-btn, iframe', 'h1', here)
+        # Podracing for up to eight (#2021): the grid, a choice in the pits, whom a card is for, and the podium
+        with open(os.path.join(VIEWS, 'podrace-eight.json'), encoding='utf-8') as f:
+            races = json.load(f)
+        buttons = '.pr-actions .pr-btn, .pe-go .pr-btn, .pr-tray > .pr-btn, .pr-finish-links .pr-btn-draw'
+        aim = "(() => { const p = podracePage; p.decide(p.view.decision.options.filter(o => o.targets && o.targets.length > 1)[0]); })()"
+        for what, view, then in (('the grid', 'grid', None), ('the pits', 'pits', None), ('whom', 'pits', aim), ('watching', 'watching', None), ('the podium', 'podium', None)):
+            Handler.race = races[view]
+            look('podrace for eight: ' + what, 'podrace-eight.html?code=ABC234', buttons, '#podrace:not([hidden])', lambda: (self.page.wait_for_timeout(1500), then and self.page.evaluate(then)), pre='pr')
         look('odds page: choosing a side', 'odds.html', '.od-start', '.od-setup-side')
 
 

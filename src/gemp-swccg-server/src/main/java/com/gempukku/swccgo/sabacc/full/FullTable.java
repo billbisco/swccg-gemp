@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.sabacc.full;
 
 import com.gempukku.swccgo.ai.sabacc.SabaccHand;
+import com.gempukku.swccgo.crowd.CrowdTable;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
 
 import java.nio.charset.StandardCharsets;
@@ -29,9 +30,9 @@ import java.util.Set;
  * of its own: {@link #tick} moves it on whenever somebody looks. Everything takes the time as a parameter.</p>
  *
  * <p>The same seed and the same steps at the same times make the same table again. Each step that changed something goes to
- * the {@link Keeper}, and {@link #again} repeats it (#1902, FullTableRecords).</p>
+ * the {@link CrowdTable.Keeper}, and {@link #again} repeats it (#1902, FullTableRecords).</p>
  */
-public final class FullTable {
+public final class FullTable implements CrowdTable {
     public static final int SEATS = 8;
     public static final int POINTS = 100;
     static final int MOST_CARDS = 6;
@@ -54,15 +55,6 @@ public final class FullTable {
     private static final Set<String> NOT_CAST = Set.of("cc-technician", "ootoo", "tiree");
 
     public enum Phase {WAITING, BET, DRAW}
-
-    /** Is told each step that changed the table, right after it. */
-    interface Keeper {
-        /**
-         * @param who  the person, or {@link #CLOCK}
-         * @param what the step, its details and its time, as {@link #again} reads them
-         */
-        void played(FullTable table, String who, String what);
-    }
 
     /** Stands for the clock in the steps: the house played, or somebody's time ran out. No name holds a "!". */
     static final String CLOCK = "!clock";
@@ -150,6 +142,7 @@ public final class FullTable {
         goOn(now);
     }
 
+    @Override
     public String code() {
         return _code;
     }
@@ -169,8 +162,8 @@ public final class FullTable {
 
     // ---- the record
 
-    /** From now on the steps are kept there. */
-    synchronized void keepIn(Keeper keeper) {
+    @Override
+    public synchronized void keepIn(Keeper keeper) {
         _keeper = keeper;
     }
 
@@ -184,7 +177,8 @@ public final class FullTable {
      * Repeats a step that was kept. Nobody is sent away for being away here: that was a step of its own.
      * @throws IllegalStateException when the table is not where it was then
      */
-    synchronized void again(String who, String what) {
+    @Override
+    public synchronized void again(String who, String what) {
         String[] words = what.split(" ");
         long now = Long.parseLong(words[words.length - 1]);
         int version = _version;
@@ -215,7 +209,8 @@ public final class FullTable {
     }
 
     /** The server was away: whoever is up has all their time again, and nobody was gone. */
-    synchronized void back(long now) {
+    @Override
+    public synchronized void back(long now) {
         _since = now;
         for (Seat seat : _seats)
             if (seat != null)
@@ -226,7 +221,8 @@ public final class FullTable {
     }
 
     /** Short for where the table is: two tables with the same one play on alike. */
-    synchronized String hash() {
+    @Override
+    public synchronized String hash() {
         StringBuilder text = new StringBuilder().append(_phase).append(' ').append(_hand).append(' ').append(_bet).append(' ').append(_bettor).append(' ')
                 .append(_turn).append(' ').append(_host).append('\n');
         for (Seat seat : _seats)
@@ -270,7 +266,8 @@ public final class FullTable {
      * The table for a replay: as anybody may see it, and apart from that what only each seat knows, by seat number.
      * For a table that is over.
      */
-    synchronized Map<String, Object> frame() {
+    @Override
+    public synchronized Map<String, Object> frame() {
         Map<String, Object> view = look(null, _at);
         view.remove("me");
         view.remove("seconds");
