@@ -1279,7 +1279,7 @@
      "bank": 1600,
      "minBet": 80,
      "maxBet": 800,
-     "pays": 2.47,
+     "pays": 2.24,
      "blurb": "Brangus Glee, who has lost money in every casino in the galaxy and means to lose more."
     },
     {
@@ -1288,7 +1288,7 @@
      "bank": 4500,
      "minBet": 150,
      "maxBet": 460,
-     "pays": 1.48,
+     "pays": 1.23,
      "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Call him on it, and win his whole bank.",
      "requires": {
       "any": 2,
@@ -1304,8 +1304,8 @@
    "lando-dark"
   ],
   "landoPays": {
-   "lando-light": 1.48,
-   "lando-dark": 2.14
+   "lando-light": 1.23,
+   "lando-dark": 1.95
   },
   "badEnding": [
    {

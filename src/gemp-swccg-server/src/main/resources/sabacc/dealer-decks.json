@@ -448,7 +448,7 @@
    "lair": "7_111",
    "lairTitle": "Cloud City: Casino",
    "art": "lando-light.png",
-   "housePays": 1.0,
+   "housePays": 0.85,
    "housePaysFair": 1.05,
    "cheatRate": 0.15,
    "cards": [
@@ -522,7 +522,7 @@
    "lair": "7_269",
    "lairTitle": "Cloud City: Casino",
    "art": "lando-dark.png",
-   "housePays": 1.1,
+   "housePays": 0.95,
    "housePaysFair": 1.0,
    "cheatRate": 0.15,
    "cards": [
