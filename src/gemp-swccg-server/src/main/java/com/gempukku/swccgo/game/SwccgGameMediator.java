@@ -376,6 +376,17 @@ public class SwccgGameMediator {
         }
     }
 
+    private final Map<String, Map<String, Object>> _creditLines = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** What the finished game paid this player in credits, or why it paid nothing (#2001); null when there is nothing to say. */
+    public Map<String, Object> getCreditLine(String playerId) {
+        return _creditLines.get(playerId);
+    }
+
+    public void setCreditLine(String playerId, Map<String, Object> line) {
+        _creditLines.put(playerId, line);
+    }
+
     private volatile List<String> _replayIds = Collections.emptyList();
 
     /** The replays of this game, as the page game.html takes them. Empty until the game has ended, and when none is kept. */

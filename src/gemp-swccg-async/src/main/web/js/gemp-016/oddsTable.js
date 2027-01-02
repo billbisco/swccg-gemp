@@ -118,6 +118,8 @@ var OddsPage = (function () {
                     box.querySelector("input[value='fun']").checked = true;
                     box.querySelector("input[value='credits']").disabled = true;
                 }
+                if (body.tutorialPays)
+                    box.querySelector(".od-start-tutorial").textContent = "Play the tutorial (pays " + credits(body.tutorialPays) + ")";
                 box.querySelector(".od-setup-credits").textContent = body.credits ? "You have " + credits(body.credits) + ". A win pays " + B.number(body.pays) + " for each credit you bet." : "For fun needs no credits.";
                 show();
                 box.querySelector(".od-setup-friend").hidden = false;
@@ -849,6 +851,8 @@ var OddsPage = (function () {
             tr.appendChild(el("td", null, line[0]));
             sums.forEach(function (s) { tr.appendChild(el("td", null, String(s[line[1]]))); });
         });
+        if (v.reward && v.reward.credits)
+            words.appendChild(el("p", "od-money", "+" + credits(v.reward.credits) + " on your account for finishing the tutorial."));
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "od-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         links = words.appendChild(el("div", "od-finish-links"));

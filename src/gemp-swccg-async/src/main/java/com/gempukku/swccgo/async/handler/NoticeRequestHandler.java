@@ -25,7 +25,8 @@ import java.util.Map;
  * <ul>
  * <li>{@code GET /notices}: thanks and other small notices; {@code POST /notices/read}: they are read.</li>
  * <li>{@code GET /notices/after?gameId=}: the replay of a game that just ended, also for a guest: the game link, which
- * opens on the public view and whose View list reaches every seat, or the player's own replay when there is no game link.</li>
+ * opens on the public view and whose View list reaches every seat, or the player's own replay when there is no game link;
+ * and the credits that the game paid the player, or why it paid none.</li>
  * <li>{@code GET /notices/games?gameId=}: whom the player can thank, for the game that just ended or for the last games.</li>
  * <li>{@code POST /notices/thanks} (game, player, words): 400 no such words, 404 no finished game with this player, 409 thanked already.</li>
  * </ul>
@@ -82,6 +83,10 @@ public class NoticeRequestHandler extends SwccgoServerRequestHandler implements 
         String secret = own != null && own.indexOf('$') > 0 ? own : null;
         boolean shared = gameLink != null && own != null && own.endsWith("$" + gameId);
         answer.put("replay", shared ? gameLink : secret != null ? secret : own);
+        // What the game paid this player, or why not (#2001); nobody is told about the other one
+        Map<String, Object> credits = game.getCreditLine(player.getName());
+        if (credits != null && !credits.isEmpty())
+            answer.put("credits", credits);
         write(responseWriter, answer);
     }
 

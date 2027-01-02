@@ -23,7 +23,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * Provides the implementation of the merchant service for buying and selling cards.
  */
 public class MerchantService {
-    public static final int TRADE_FOIL_COST = 500;
+    public static final int TRADE_FOIL_COST = com.gempukku.swccgo.credits.CreditTable.get().foil;
     private Merchant _merchant;
     private long _priceGuaranteeExpire = 1000 * 60 * 5;
     private Map<String, PriceGuarantee> _priceGuarantees = Collections.synchronizedMap(new LRUMap(100));

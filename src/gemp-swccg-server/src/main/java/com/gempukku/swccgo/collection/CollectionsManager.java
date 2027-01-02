@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.BooleanSupplier;
 
 public class CollectionsManager {
     private static Logger _logger = LogManager.getLogger(CollectionsManager.class);
@@ -422,6 +423,31 @@ public class CollectionsManager {
                 return null;
             });
         }
+    }
+
+    /**
+     * Pays credits if {@code claim} says yes. It is asked in the transaction that changes the collection: a payment and the
+     * note that it was made are saved together or not at all (#2001).
+     *
+     * @return whether the credits were paid
+     */
+    public boolean addCurrencyIfClaimed(boolean notifyPlayer, String reason, Player player, CollectionType collectionType, int currency, BooleanSupplier claim) {
+        return writeCollection(player, collectionType.getCode(), () -> {
+            final CardCollection playerCollection = getPlayerCollection(player, collectionType.getCode());
+            if (playerCollection == null || currency <= 0)
+                return false;
+            final boolean[] paid = new boolean[1];
+            _collectionDAO.runInTransaction(() -> {
+                if (!claim.getAsBoolean())
+                    return;
+                MutableCardCollection mutableCardCollection = new DefaultCardCollection(playerCollection);
+                mutableCardCollection.addCurrency(currency);
+                _transferDAO.addTransferTo(notifyPlayer, player.getName(), reason, collectionType.getFullName(), currency, new DefaultCardCollection());
+                setPlayerCollection(player, collectionType.getCode(), mutableCardCollection);
+                paid[0] = true;
+            });
+            return paid[0];
+        });
     }
 
     public boolean removeCurrencyFromPlayerCollection(String reason, Player player, CollectionType collectionType, int currency) {

@@ -21,7 +21,12 @@ $(function () {
 	var resultdiv = $("#league-result");
 
 	var TYPE_LABELS = {SEALED: "Sealed", SOLODRAFT: "Draft", CONSTRUCTED: "Constructed"};
-	var DEFAULT_COST = 500;          // credits
+	var DEFAULT_COST = 0;            // credits: free, unless credits.json on the server says otherwise
+	SiteCredits.ask(function (amounts) {
+		DEFAULT_COST = amounts.joinLeague;
+		if (!state.costTouched)
+			$("#league-cost").val(DEFAULT_COST);
+	});
 	var DEFAULT_DURATION = 7;        // days per serie
 	var DEFAULT_MATCHES = 10;        // ranked matches per serie
 
@@ -175,7 +180,7 @@ $(function () {
 				invite.append(document.createTextNode("Registration info: ")).append(registrationInfoNode(attr("registrationInfo")));
 			container.append(invite);
 		} else {
-			container.append($("<div class='leagueCost'></div>").html("Open entry. <b>Cost:</b> " + formatPrice(toInt(attr("cost"), 0))));
+			container.append($("<div class='leagueCost'></div>").html("Open entry. <b>Cost:</b> " + joinPrice(toInt(attr("cost"), 0))));
 			if (attr("registrationInfo"))
 				container.append($("<div></div>").text("Registration info: ").append(registrationInfoNode(attr("registrationInfo"))));
 		}
@@ -218,7 +223,7 @@ $(function () {
 				invite.append(document.createTextNode("Registration info: ")).append(registrationInfoNode(league.registrationInfo));
 			container.append(invite);
 		} else {
-			container.append($("<div class='leagueCost'></div>").html("Open entry. <b>Cost:</b> " + formatPrice(toInt(league.cost, 0))));
+			container.append($("<div class='leagueCost'></div>").html("Open entry. <b>Cost:</b> " + joinPrice(toInt(league.cost, 0))));
 			if (league.registrationInfo)
 				container.append($("<div></div>").text("Registration info: ").append(registrationInfoNode(league.registrationInfo)));
 		}
@@ -1385,9 +1390,9 @@ function leagueErrorMap(outputControl, callback) {
 
 				<div class="flex-horiz field-row">
 					<div class="label-column">Cost (credits) <span class="info-toggle" data-for="help-cost">i</span></div>
-					<input type="number" min="0" id="league-cost" value="500" class="flex-fill">
+					<input type="number" min="0" id="league-cost" value="0" class="flex-fill">
 				</div>
-				<div id="help-cost" class="info-text" hidden>What a player pays to join, in credits. 0 makes the league free.</div>
+				<div id="help-cost" class="info-text" hidden>What a player pays to join, in credits. Leagues are free (0) unless you ask for something.</div>
 
 				<div class="flex-horiz field-row">
 					<div class="label-column"><span id="league-start-label">Start date</span> <span class="info-toggle" data-for="help-start">i</span></div>

@@ -42,7 +42,12 @@ public final class OddsView {
         OddsTable table = mediator.getOddsTable();
         if (table == null)
             return null;
-        return mediator.readSabaccTable(() -> build(mediator.getSwccgGame(), table, mediator.getOddsInfo(), viewer, mediator.getAwaitingDecision(viewer)));
+        return mediator.readSabaccTable(() -> {
+            Map<String, Object> view = build(mediator.getSwccgGame(), table, mediator.getOddsInfo(), viewer, mediator.getAwaitingDecision(viewer));
+            // What a finished tutorial paid this player (#2001)
+            view.put("reward", mediator.getCreditLine(viewer));
+            return view;
+        });
     }
 
     /** As above, from the parts: call it while the game stands still. */

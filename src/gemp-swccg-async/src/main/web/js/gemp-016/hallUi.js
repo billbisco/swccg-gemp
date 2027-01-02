@@ -1131,6 +1131,8 @@ var GempSwccgHallUI = Class.extend({
         this.playFormFields.append(this.tableAccess.root);
         this.playFormFields.append(keepOpenRow);
         this.playFormFields.append(defaultFlowRow);
+        this.casualCreditsLine = $("<p class='play-subtitle game-credits'></p>").hide();
+        this.playFormFields.append(this.casualCreditsLine);
         this.playFormFields.append(this.playFormResult);
         this.playFormFields.append(submitRow);
         this.playFormPanel.append(this.playFormFields);
@@ -1171,6 +1173,8 @@ var GempSwccgHallUI = Class.extend({
         leagueOptions.append(leagueFmtRow);
         this.leagueRulesDiv = $("<div class='play-subtitle league-table-rules'></div>").hide();
         leagueOptions.append(this.leagueRulesDiv);
+        this.leagueCreditsLine = $("<p class='play-subtitle game-credits'></p>").hide();
+        leagueOptions.append(this.leagueCreditsLine);
 
         var playerDeckBlock = $("<div class='player-deck flex-vert'></div>");
         this.leagueDecksSelect = $("<select id='league-deck' class='player-deck-dropdown flex-fill play-form-select'></select>");
@@ -3279,6 +3283,7 @@ var GempSwccgHallUI = Class.extend({
         if (mode === "ai") {
             this.setPlayFlowTitle("Bot");
             this.opponentSelect.val("ai");
+            this.casualCreditsLine.hide();
             if (this.libraryDeckLabel)
                 this.libraryDeckLabel.text("Your Deck from Library");
             this.playFormPanel.hide();
@@ -3288,6 +3293,7 @@ var GempSwccgHallUI = Class.extend({
         } else {
             this.setPlayFlowTitle("Casual");
             this.playFormTitle.text("Open Casual Table");
+            this.showGameCredits(this.casualCreditsLine);
             this.opponentSelect.val("human");
             if (this.libraryDeckLabel)
                 this.libraryDeckLabel.text("Library Deck");
@@ -3838,6 +3844,15 @@ var GempSwccgHallUI = Class.extend({
     },
 
     // Slice 1.5b — LOTR CreateLeagueTable parity: Open League Table + Join Leagues
+    /** What a game against a person pays (#2001); asked each time, as the week goes on. */
+    showGameCredits:function(line) {
+        var that = this;
+        SiteCredits.ask(function (amounts) {
+            var text = SiteCredits.gameLine(amounts);
+            line.text(text).toggle(text !== "" && that.playMode !== "ai");
+        });
+    },
+
     showLeaguePanel:function() {
         if (this.gameOptionsPanel) this.gameOptionsPanel.activate(false);
         this.playMode = "league";
@@ -3862,6 +3877,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.leagueResultDiv != null) {
             this.leagueResultDiv.removeClass("result-error result-success").text("Ready.");
         }
+        this.showGameCredits(this.leagueCreditsLine);
         this.refreshLeagueDropdownAndList();
         this.playLeaguePanel.show();
     },
@@ -5920,7 +5936,7 @@ var GempSwccgHallUI = Class.extend({
                     row.append(this.cell(queue.getAttribute("start")));
                     row.append(this.cell(queue.getAttribute("system")));
                     row.append(this.cell(queue.getAttribute("playerCount")));
-                    row.append($("<td align='right'></td>").html(formatPrice(queue.getAttribute("cost"))));
+                    row.append($("<td align='right'></td>").html(joinPrice(queue.getAttribute("cost"))));
                     // the prize description is written by an administrator, not by a player
                     row.append($("<td></td>").html(queue.getAttribute("prizes") || ""));
 

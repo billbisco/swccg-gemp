@@ -47,4 +47,18 @@ assert.strictEqual(ending('Leia is the winner due to: Opponent conceded', ['Leia
 assert.strictEqual(ending('Luke is the winner due to: Opponent conceded', ['Leia']), 'You won: Opponent conceded +.');
 assert.strictEqual(ending('Luke is the winner due to: X', ['Leia', 'Han']), 'Luke won: X -.');
 assert.strictEqual(ending('Luke and Han are the winners due to: X', ['Leia', 'Han', 'Lando']), 'Luke and Han won: X -.');
+// What the game paid, or why not
+context.GEMP_SERVER = '';
+vm.runInContext(fs.readFileSync(process.argv[2] + '/common.js', 'utf8'), context, {filename: 'common'});
+context.playerNameText = (name) => name;
+const paid = (why) => context.FeedbackForm.credits({why: why, credits: why === 'paid' ? 150 : 0, opponent: 'Rey', opponents: 5, turns: 4});
+assert.strictEqual(paid('paid'), '+150 credits for playing Rey.');
+assert.strictEqual(paid('same'), 'No credits: you were already paid for a game with Rey this week.');
+['week', 'short', 'visitor'].forEach((why) => assert.ok(/^No credits: .*\.$/.test(paid(why)), paid(why)));
+// Where a table is made: the amounts are the server's
+const line = (amounts) => context.SiteCredits.gameLine(amounts);
+assert.ok(line({game: 175, opponentsPerWeek: 3}).startsWith('A finished game between two people pays you both 175 credits'));
+assert.ok(line({game: 150, opponentsPerWeek: 5, opponentsThisWeek: 2}).endsWith('You have had 2 this week.'));
+assert.ok(line({game: 150, opponentsPerWeek: 5, opponentsThisWeek: 5}).endsWith('You have had them all this week.'));
+assert.strictEqual(line({game: 0, opponentsPerWeek: 5}), '');
 console.log('feedback ok');

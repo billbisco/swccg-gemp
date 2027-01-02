@@ -140,9 +140,10 @@ var AsteroidPanel = Class.extend({
         this.startButton.button("disable");
         this.otherButton = $("<button type='button' class='senate-other-start'></button>");
         this.otherButton.click(function () { that.start(!that.isFirst); });
+        this.tutorialNote = $("<p class='senate-first-note tutorial-pays'></p>").hide();
         this.firstNote = $("<p class='senate-first-note'>Your first game is a tutorial: a real dogfight with tips at each step, and nothing to bet.</p>");
         this.panel.append($("<div class='play-form-row play-form-actions lightsaber-actions senate-actions'></div>")
-            .append(this.firstNote).append(this.startButton).append(this.otherButton));
+            .append(this.firstNote).append(this.tutorialNote).append(this.startButton).append(this.otherButton));
         this.markTutorial();
         this.panel.bind("change", function () { that.read(); });
         this.mark();
@@ -152,6 +153,8 @@ var AsteroidPanel = Class.extend({
     markTutorial: function () {
         this.isFirst = AsteroidSetup.isFirstGame(this.storage);
         this.firstNote.toggle(this.isFirst);
+        // for playing it to its end, the first time only
+        this.tutorialNote.toggle(this.tutorialPays > 0).text("The tutorial pays " + creditsText(this.tutorialPays) + " once you finish it.");
         this.startButton.button("option", "label", this.isFirst ? "Start the tutorial" : "Launch");
         this.otherButton.text(this.isFirst ? "Skip the tutorial" : "Play the tutorial");
         this.otherButton.prop("disabled", !this.ships.length);
@@ -210,6 +213,8 @@ var AsteroidPanel = Class.extend({
             timeout: 20000,
             success: function (body) {
                 that.credits = body && typeof body.credits === "number" ? body.credits : null;
+                that.tutorialPays = body && body.tutorialPays || 0;
+                that.markTutorial();
                 if (that.ships.length) {
                     that.mark();
                     return;

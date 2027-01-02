@@ -39,6 +39,7 @@ public class OddsRequestHandler extends SwccgoServerRequestHandler implements Ur
     private final HallServer _hallServer;
     private final SwccgoServer _swccgoServer;
     private final CollectionsManager _collections;
+    private final com.gempukku.swccgo.credits.CreditRewards _credits;
     private final SwccgCardBlueprintLibrary _library;
 
     public OddsRequestHandler(Map<Type, Object> context) {
@@ -46,6 +47,7 @@ public class OddsRequestHandler extends SwccgoServerRequestHandler implements Ur
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _collections = extractObject(context, CollectionsManager.class);
+        _credits = extractObject(context, com.gempukku.swccgo.credits.CreditRewards.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
 
@@ -80,6 +82,7 @@ public class OddsRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", (player == null || GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Never Tell Me The Odds").balance()));
+        body.put("tutorialPays", _credits == null || player == null ? 0 : _credits.tutorialStillPays(player.getName(), "odds"));
         body.put("pays", OddsDecks.get().pays());
         body.put("sides", sides);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));

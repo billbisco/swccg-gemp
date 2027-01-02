@@ -34,7 +34,7 @@ import java.util.*;
  *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
  *   <li>The campaign (ticket 1802): GET /sabacc/campaign; POST /sabacc/campaign/start (restart=true to start
- *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/sit (dealerId, answers {gameId}); the playable prologue:
+ *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/rewards/seen (what it paid was shown), /sabacc/campaign/sit (dealerId, answers {gameId}); the playable prologue:
  *   /sabacc/campaign/prologue/next (step), /prologue/sit (answers {gameId}), /prologue/skip, /prologue/replay; /sabacc/campaign/leave ends a match when the player clicks Return to Hall</li>
  * </ul>
  */
@@ -152,6 +152,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                         break;
                     case "/seen":
                         answer = _campaign.seen(player.getName(), getFormParameterSafely(post, "pageId"));
+                        break;
+                    case "/rewards/seen":
+                        answer = _campaign.rewardsSeen(player.getName());
                         break;
                     case "/sit":
                         checkGuestStart(player, remoteIp);

@@ -570,7 +570,7 @@ var EventCalendarUI = Class.extend({
             facts.append(EventCalendarUI.fact("Runs", event.start == event.end ? event.start : event.start + " to " + event.end));
         }
         if (event.cost != null && typeof formatPrice == "function")
-            facts.append(EventCalendarUI.fact("Cost", formatPrice(event.cost), true));
+            facts.append(EventCalendarUI.fact("Cost", joinPrice(event.cost), true));
         if (event.inviteOnly)
             facts.append(EventCalendarUI.fact("Entry", "Invite only"));
         if (event.kind == "projected")

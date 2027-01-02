@@ -787,6 +787,8 @@ var AsteroidPage = (function () {
             tr.appendChild(el("td", null, line[0]));
             sums.forEach(function (s) { tr.appendChild(el("td", null, number(s[line[1]]))); });
         });
+        if (v.reward && v.reward.credits)
+            words.appendChild(el("p", "as-money", "+" + credits(v.reward.credits) + " on your account for finishing the tutorial."));
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "as-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         links = words.appendChild(el("div", "as-finish-links"));

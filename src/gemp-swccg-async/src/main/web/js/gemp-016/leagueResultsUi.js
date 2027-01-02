@@ -117,7 +117,7 @@ var LeagueResultsUI = Class.extend({
             var invitationOnly = league.getAttribute("invitationOnly");
             var registrationInfo = league.getAttribute("registrationInfo");
             var lockedDeckType = league.getAttribute("lockedDeckType");
-            var costStr = formatPrice(cost);
+            var costStr = joinPrice(cost);
 
             if (options.showName !== false)
                 target.append($("<div class='leagueName'></div>").text(leagueName));
@@ -161,7 +161,7 @@ var LeagueResultsUI = Class.extend({
 
                 var joinFunc = (function (leagueCode, costString) {
                     return function () {
-                        that.displayBuyAction("Do you want to join the league by paying " + costString + "?",
+                        that.displayBuyAction(costString ? "Do you want to join the league by paying " + costString + "?" : "Do you want to join this league? It is free.",
                             function () {
                                 that.communication.joinLeague(leagueCode, function () {
                                     if (onJoined != null)
@@ -173,7 +173,7 @@ var LeagueResultsUI = Class.extend({
                                 }, that.joinErrorMap(leagueCode));
                             });
                     };
-                })(leagueType, costStr);
+                })(leagueType, cost > 0 ? costStr : null);
 
                 joinBut.click(joinFunc);
                 var joinDiv = $("<div class='leagueMembership'></div>");
