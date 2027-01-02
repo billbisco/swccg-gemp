@@ -8,7 +8,7 @@ function wrap(list){return {
  text(v){list.forEach(n=>n.text=v);return this;},
  html(v){if(v===undefined)return list[0]?.html;list.forEach(n=>n.html=v);return this;},
  append(v){list.forEach(n=>n.children.push(v));if(typeof v==='string'){for(const m of v.matchAll(/id=['"]([^'"]+)/g))node(m[1]);}return this;},
- dialog(...a){if(a[0]==='option')list.forEach(n=>n.options[a[1]]=a[2]);return this;},
+ dialog(...a){if(a[0]==='option'){const v=a[1]==='buttons'?Object.fromEntries(Object.entries(a[2]).map(([k,b])=>[k,b.click||b])):a[2];list.forEach(n=>n.options[a[1]]=v);}return this;},
  button(){return this;},click(fn){list.forEach(n=>n.click=fn);return this;},blur(){return this;},css(){return this;},
  each(fn){list.slice().forEach(n=>fn.call(n));return this;},remove(){list.forEach(n=>{nodes=nodes.filter(x=>x!==n);if(n.id)delete byId[n.id];});return this;},
  closest(){return wrap(list.map(n=>n.parent||n));}
@@ -48,4 +48,6 @@ for(const temporary of [false,true]){const {ui,sent}=setup();if(!temporary)card(
 {const {ui}=setup();arbitrary(ui,{startingCredits:5});const cost=nodes.find(n=>n.data.card?.cardId==='a').text;assert(cost.startsWith('3<img'));assert(cost.includes("alt=' credits'"));assert(cost.includes('credit.svg'));assert(byId.arbitraryChoice.children[0].includes('Budget: 5<img'));assert.equal(ui.creditCostHtml('<script>'),'');}
 // Over-budget Done keeps the dialog, selected cards and handler intact for correction.
 for(const auto of [false,true]){const {ui,sent}=setup(auto);arbitrary(ui,{startingCredits:4});click(ui,'a');click(ui,'b');if(!auto)byId.dialog.options.buttons.Done();assert.deepStrictEqual(sent,[]);assert(selected('a')&&selected('b'));assert.equal(byId.creditSelectionError.text,'Too many credits selected. Please try again.');click(ui,'b');assert(selected('a')&&!selected('b'));byId.dialog.options.buttons.Done();assert.deepStrictEqual(sent,['a']);}
+// A choice that can be left alone: its button says what it does, until something is chosen.
+for(const [end,none] of [[", or click 'Done' to cancel",'Cancel'],[", or click 'Done' to stop",'Stop'],[", or click 'Done' to leave it where it is",'Leave it'],[", or click 'Done'",'Done'],['','Done']]){const w=methods.wordsOfNone('Choose a site'+end);assert.deepStrictEqual([w.text,w.none],['Choose a site'+(none==='Done'?end:''),none]);}
 console.log('card selection interactions passed');

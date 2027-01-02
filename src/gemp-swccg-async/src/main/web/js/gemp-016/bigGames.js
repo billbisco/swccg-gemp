@@ -19,21 +19,37 @@ var BigGames = {
         return saved === "new" || saved === "original" || saved === "3d" ? saved : big || fresh || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
     },
     NEWCOMER: "gempNewcomer",
-    /** Asked once in a browser, in the hall: has this player any game in their history? "1" if not, and it stays so. */
-    meetNewcomer: function (url) {
-        var store;
+    /**
+     * Asked in the hall: has this player any game in their history? Kept in this browser: "1" if not, and it stays so.
+     * Who came as a newcomer is looked up again on each visit: noGame() is called while there is still none.
+     */
+    meetNewcomer: function (url, noGame) {
+        var store, known;
         try {
             store = window.localStorage;
-            if (store.getItem(BigGames.NEWCOMER) !== null || store.getItem("gempTableView") !== null)
+            known = store.getItem(BigGames.NEWCOMER);
+            if (known === null ? store.getItem("gempTableView") !== null : known !== "1" || !noGame || BigGames.firstGameHidden())
                 return;
         } catch (e) {
             return;
         }
         $.ajax({type: "GET", url: url + "/gameHistory", data: {start: 0, count: 1}, dataType: "xml", success: function (xml) {
             var total = xml && xml.documentElement ? xml.documentElement.getAttribute("total") : null;
-            if (total !== null)
+            if (total !== null && known === null)
                 try { store.setItem(BigGames.NEWCOMER, total === "0" ? "1" : "0"); } catch (e) { /* asked again next time */ }
+            if (total === "0") {
+                if (noGame)
+                    noGame();
+            } else if (total !== null)
+                BigGames.hideFirstGame();
         }});
+    },
+    /** The hall's "New here?" was closed in this browser, or the first game is played. */
+    firstGameHidden: function () {
+        try { return window.localStorage.getItem("gempFirstGameHidden") === "1"; } catch (e) { return false; }
+    },
+    hideFirstGame: function () {
+        try { window.localStorage.setItem("gempFirstGameHidden", "1"); } catch (e) { /* this visit only */ }
     },
     /** The table that the address asks for (?view=classic, new or 3d), else the saved one. */
     wantedTable: function (big, search, store) {
