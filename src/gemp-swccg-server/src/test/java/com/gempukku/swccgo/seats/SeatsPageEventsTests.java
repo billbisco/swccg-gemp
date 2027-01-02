@@ -135,11 +135,35 @@ public class SeatsPageEventsTests {
     }
 
     @Test
+    public void WhatPlayersWearIsToldToEverybodyAlsoAfterGoingBack() throws Exception {
+        //test: titles and card backs (#2003), in the order of the players; whoever wears nothing has an empty place
+        for (SeatPlan.Mode mode : new SeatPlan.Mode[]{SeatPlan.Mode.ONE_ON_ONE, SeatPlan.Mode.FREE_FOR_ALL_4}) {
+            boolean two = mode == SeatPlan.Mode.ONE_ON_ONE;
+            SeatsTable table = two ? SeatsTable.withStockDecks(mode, "wc96", D, L) : SeatsTable.withStockDecks(mode, "wc96", D, L, D, L);
+            table.state().setLooks(java.util.Map.of("p2", new com.gempukku.swccgo.game.state.SeatLook("Nerf Herder", "light-hoth")));
+            for (String receiver : new String[]{"p1", "watcher"}) {
+                Element seats = first(events(table, receiver, receiver.equals("p1")), "P");
+                assertEquals(two ? ",Nerf Herder" : ",Nerf Herder,,", seats.getAttribute("titles"));
+                assertEquals(two ? ",light-hoth" : ",light-hoth,,", seats.getAttribute("backs"));
+            }
+        }
+        // Going back puts a copy of the state in its place, and the table is told anew
+        GameWithUndos game = new GameWithUndos("wc96", 1);
+        game.table.state().setLooks(java.util.Map.of("p2", new com.gempukku.swccgo.game.state.SeatLook("Nerf Herder", "")));
+        game.play(1, moves -> { });
+        game.pages();
+        List<GameEvent> told = game.events.get("p1").stream().filter(event -> event.getType() == GameEvent.Type.P).toList();
+        assertEquals(2, told.size());
+        assertEquals("Nerf Herder", told.get(1).getLooks().get("p2").title());
+    }
+
+    @Test
     public void TwoPlayersGetNothingNew() throws Exception {
         //test4: a game for two sends the events it always sent
         SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.ONE_ON_ONE, "wc96", D, L);
         List<Element> events = events(table, "p1", true);
         assertFalse(first(events, "P").hasAttribute("teams"));
+        assertFalse("nobody wears anything", first(events, "P").hasAttribute("titles"));
         Element stats = last(events, "GS");
         assertEquals(0, stats.getElementsByTagName("powerAtLocations").getLength());
         assertFalse(((Element) stats.getElementsByTagName("playerZones").item(0)).hasAttribute("forceGeneration"));

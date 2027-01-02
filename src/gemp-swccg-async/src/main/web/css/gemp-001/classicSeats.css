@@ -10,6 +10,7 @@
 .cs-head .player { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0 4px; font: 13px/20px Arial, sans-serif; }
 .cs-head .cs-name { flex: 0 1 auto; min-width: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-head .cs-team { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11px; opacity: .85; }
+.cs-head .player-title { flex: 0 99999 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; } .cs-narrow .player-title { display: none; }
 .cs-head .cs-state { flex: none; font-size: 11px; font-weight: bold; color: #ffc767; }
 .cs-head .cs-state:empty { display: none; }
 .cs-head .player.current .cs-state { color: #8a4b00; }

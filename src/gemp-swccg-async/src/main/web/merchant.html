@@ -64,6 +64,7 @@
     <script type="text/javascript" src="js/gemp-016/gameUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/looksUi.js"></script>
 
     <script type="text/javascript">
 
@@ -85,15 +86,16 @@
                     });
 
                     layoutUi(ui);
+                    new MerchantTabs(ui);
                 });
 
         function layoutUi(ui) {
             if (window.merchantTouch) {
-                ui.layoutTouch($(window).width(), $(window).height());
+                ui.layoutTouch($(window).width(), $(window).height() - MerchantTabs.HEIGHT);
                 return;
             }
             var width = $(window).width();
-            var height = $(window).height();
+            var height = $(window).height() - MerchantTabs.HEIGHT;
             if (width < 800)
                 width = 800;
             if (height < 400)
@@ -116,8 +118,13 @@
     </style>
 </head>
 <body>
-<div id="main"
-     style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000; overflow: hidden">
+<div id="merchantTabs" role="tablist" aria-label="Merchant">
+    <button type="button" role="tab" data-tab="cards" aria-selected="true" aria-controls="main">Cards and packs</button>
+    <button type="button" role="tab" data-tab="looks" aria-selected="false" aria-controls="looks">Looks</button>
+</div>
+<div id="looks" role="tabpanel" aria-label="Looks" hidden></div>
+<div id="main" role="tabpanel" aria-label="Cards and packs"
+     style="position: absolute; left: 0; top: 44px; width: 100%; bottom: 0; background-color: #000000; overflow: hidden">
     <div id="cardFilter"></div>
     <div id="cardList"></div>
 </div>

@@ -101,6 +101,8 @@ class GameViews {
         $("#settingsBox").delegate("select", "change", () => this.changed()); // background and foil
         $("#settingsBox .tableViewSwitch").after("<div><input type='checkbox' id='simpleGraphics'><label for='simpleGraphics' title='Cards jump to their place, foil does not shimmer, no soft shadows. For slow devices.'>Simple graphics (no movement)</label></div>");
         $("#simpleGraphics").parent().after("<div><input type='checkbox' id='fanClassic'><label for='fanClassic' title='Your cards overlap as if you held them. The Art and the 3D table have a choice of their own, under Display.'>Hand as a fan (Classic table)</label></div>");
+        $("#simpleGraphics").parent().after("<div><input type='checkbox' id='showLooks'><label for='showLooks' title='What they chose at the Merchant. Your own are always shown.'>Show other players' card backs and titles</label></div>");
+        this.looksBox = $("#showLooks").change(() => { this.settings.toggle("looks"); this.lookChanged(); });
         this.fanBox = $("#fanClassic").change(() => { this.settings.toggle("fanClassic"); this.lookChanged(); this.ui.layoutUI(false); });
         this.simple = $("#simpleGraphics").change(() => { this.settings.toggle("simple"); this.lookChanged(); });
         this.select = $("#tableView");
@@ -114,6 +116,11 @@ class GameViews {
         SimpleGraphics.use(this.settings.get("simple"));
         this.simple.prop("checked", SimpleGraphics.on);
         this.fanBox.prop("checked", this.settings.get("fanClassic"));
+        this.looksBox.prop("checked", this.settings.get("looks"));
+        if (this.looksShown !== this.settings.get("looks")) {
+            this.looksShown = this.settings.get("looks");
+            this.ui.looksChanged();
+        }
         this.changed();
     }
 

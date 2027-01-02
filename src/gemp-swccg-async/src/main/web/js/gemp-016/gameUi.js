@@ -3530,7 +3530,7 @@ var GempSwccgGameUI = Class.extend({
                 politicsTotalClass = "lightPoliticsTotal"
             }
 
-            this.gameStateElem.append("<div class='player'>" + (i + 1) + ". " + $("<div/>").text(playerNameText(this.allPlayerIds[i])).html() + "<div id='clock" + i + "' class='clock'></div><div class='phase'></div>"
+            this.gameStateElem.append("<div class='player'>" + (i + 1) + ". " + $("<div/>").text(playerNameText(this.allPlayerIds[i])).html() + this.titleHtml(this.allPlayerIds[i]) + "<div id='clock" + i + "' class='clock'></div><div class='phase'></div>"
                 + "<div class='playerStats'><div id='hand" + i + "' class='" + handClass + "'></div><div id='sabaccHand" + i + "' class='" + sabaccHandClass + "'></div><div id='showStats" + i + "' class='showStats'></div><div id='outOfPlay" + i + "' class='" + outOfPlayClass + "'></div><div id='forceGeneration" + i + "' class='" + forceGenerationClass + "'></div><div id='politicsTotal" + i + "' class='" + politicsTotalClass + "'></div><div id='raceTotal" + i + "' class='" + raceTotalClass + "'></div></div></div>");
         }
         this.gameStateElem.append("<div id='clock-1' class='decisionClock'></div>");
@@ -6289,11 +6289,48 @@ var GempSwccgGameUI = Class.extend({
         this.topOfUsedPilePlayer.layoutCards();
     },
 
+    /**
+     * The titles and card backs that players wear (#2003), as the server said when the table was set. Switched off, only my own
+     * are shown. Nothing in the game depends on them.
+     */
+    useLooks: function () {
+        var all = !window.gameViews || window.gameViews.settings.get("looks"), me = this.spectatorMode || this.replayMode ? null : this.bottomPlayerId, that = this;
+        this.playerTitles = {};
+        Card.backs = {};
+        $.each(this.allPlayerIds, function (i, id) {
+            if (all || id === me) {
+                that.playerTitles[id] = (that.sentTitles || [])[i] || "";
+                Card.backs[id] = (that.sentBacks || [])[i] || "";
+            }
+        });
+    },
+
+    /** The switch was used: the cards and names that are on the page change at once. */
+    looksChanged: function () {
+        if (!this.allPlayerIds)
+            return;
+        this.useLooks();
+        $(".card").each(function () {
+            var card = $(this).data("card");
+            if (card && card.wearBack && card.wearBack())
+                Card.setFaceSrc($("> img", this), card.getTableImageUrl());
+        });
+        var that = this;
+        $(".player-title").each(function () { $(this).text(that.playerTitles[$(this).attr("data-player")] || ""); });
+    },
+
+    /** A player's title beside the name on the Classic table; empty without one. */
+    titleHtml: function (playerId) {
+        return $("<span class='player-title'></span>").attr("data-player", playerId).text((this.playerTitles || {})[playerId] || "")[0].outerHTML;
+    },
+
     participant: function (element) {
         var participantId = element.getAttribute("participantId");
         this.allPlayerIds = element.getAttribute("allParticipantIds").split(",");
         this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (ticket 25)
         this.playerSides = element.getAttribute("sides");
+        this.sentTitles = (element.getAttribute("titles") || "").split(",");
+        this.sentBacks = (element.getAttribute("backs") || "").split(",");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
 
@@ -6312,6 +6349,7 @@ var GempSwccgGameUI = Class.extend({
         if (this.allHandsMode)
             this.spectatorMode = false;
 
+        this.useLooks();
         this.initializeGameUI();
         this.layoutUI(true);
         if (window.gameViews)

@@ -129,7 +129,7 @@ var GempSwccgMerchantUI = Class.extend({
         this.touchToggle = $("<button type='button' class='filtersToggle' aria-expanded='false'>Filters</button>").click(function () {
             that.filtersOpen = !that.filtersOpen;
             $(this).attr("aria-expanded", String(that.filtersOpen));
-            that.layoutTouch($(window).width(), $(window).height());
+            that.layoutTouch($(window).width(), $(window).height() - MerchantTabs.HEIGHT);
         });
         this.touchBar = $("<div class='merchantBar'></div>").append(this.touchToggle, this.pocketDiv, this.hideMerchantDiv, this.countDiv);
         this.filterDiv.append(this.touchBar);

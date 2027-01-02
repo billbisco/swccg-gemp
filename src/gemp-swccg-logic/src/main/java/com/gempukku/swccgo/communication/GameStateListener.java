@@ -30,6 +30,10 @@ public interface GameStateListener {
 
     void setPlayerOrder(List<String> playerIds);
 
+    /** What players wear, by player (#2003): said before setPlayerOrder or setSeats, and only when somebody wears something. */
+    default void setLooks(java.util.Map<String, com.gempukku.swccgo.game.state.SeatLook> looks) {
+    }
+
     /**
      * A game with more than two players: who sits where, instead of setPlayerOrder.
      * @param seatPlan the seats in turn order

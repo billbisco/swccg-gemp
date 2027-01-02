@@ -49,6 +49,7 @@ public class GameEvent {
     private List<String> _allParticipantIds;
     private SeatPlan _seatPlan;
     private java.util.Map<String, String> _tableRules;
+    private java.util.Map<String, SeatLook> _looks;
     private Integer _index;
     private String _blueprintId;
     private String _testingText;
@@ -207,6 +208,16 @@ public class GameEvent {
 
     public GameEvent tableRules(java.util.Map<String, String> tableRules) {
         _tableRules = tableRules;
+        return this;
+    }
+
+    /** What the players wear (#2003), by player; null when nobody wears anything. */
+    public java.util.Map<String, SeatLook> getLooks() {
+        return _looks;
+    }
+
+    public GameEvent looks(java.util.Map<String, SeatLook> looks) {
+        _looks = looks;
         return this;
     }
 

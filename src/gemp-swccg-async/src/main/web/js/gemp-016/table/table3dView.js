@@ -45,7 +45,7 @@ class Table3dView extends TableView {
         const out = player.outOfPlay && player.outOfPlay !== "0" ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
         const choosing = player.choosing ? "<em class='nt-choosing-now'" + (this.phone() ? " aria-label='Choosing'" : "") + ">" + (this.phone() ? player.choosing.clock || "..." : ("Choosing " + player.choosing.clock).trim()) + "</em>" : "";
         const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
-        return "<div" + this.choice(player) + watch + " class='nt-seat t3-seat nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (player.gone ? " nt-gone" : "") + "'>" + (many && !watch ? "<button type='button' class='nt-who t3-look' data-look3d='" + player.index + "' title='Look at this player\'s side'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + choosing + "</div>"
+        return "<div" + this.choice(player) + watch + " class='nt-seat t3-seat nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (player.gone ? " nt-gone" : "") + "'>" + (many && !watch ? "<button type='button' class='nt-who t3-look' data-look3d='" + player.index + "' title='Look at this player\'s side'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + this.titleTag(player) + choosing + "</div>"
             + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (many && !watch ? "</button>" : "</div>") + "<div class='nt-numbers'>"
             + (many && !player.mine ? "" : stat(player.generation || "0", "Per turn")) + stat(this.life(player), "Life") + stat(player.handSize || "0", "Hand")
             + (player.race !== "" && !this.model.race ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>" + out + "</div>";
@@ -97,6 +97,7 @@ class Table3dView extends TableView {
     /** The small picture and the scan. The two card backs are most of what lies on the table: they come with this page. */
     static pictures(image) {
         const back = /(light|dark)cardback/.exec(image || ""), own = back ? "images/cardback-" + back[1] + ".jpg" : null;
+        if (/^images\/backs\//.test(image)) return {small: image, full: image}; // one that a player chose
         return own ? {small: own, full: own} : image ? {small: Card.thumbnailUrl(image), full: Card.resUrl(image)} : {small: null, full: null};
     }
 

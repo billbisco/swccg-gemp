@@ -147,6 +147,11 @@ public class GameState implements Snapshotable<GameState> {
      * Needed to generate snapshot.
      */
     private int _startingCredits;
+    // Not saved with the game: a game that goes on after a restart asks again (#2003)
+    private transient Map<String, SeatLook> _looks;
+
+    /** What the players wear, by player, before the game starts; whoever wears nothing is not in it. */
+    public void setLooks(Map<String, SeatLook> looks) { _looks = looks; }
 
     public int getStartingCredits() { return _startingCredits; }
 
@@ -303,6 +308,7 @@ public class GameState implements Snapshotable<GameState> {
     public void generateSnapshot(GameState selfSnapshot, SnapshotData snapshotData) {
         GameState snapshot = selfSnapshot;
         snapshot._startingCredits = _startingCredits;
+        snapshot._looks = _looks;
         snapshot._objectiveOptional = _objectiveOptional;
         snapshot._shieldsNoPlayLimit = _shieldsNoPlayLimit;
         snapshot._noOperativeRule = _noOperativeRule;
@@ -936,6 +942,8 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     private void tellSeats(GameStateListener listener) {
+        if (_looks != null && !_looks.isEmpty())
+            listener.setLooks(_looks);
         if (_seatsInPlay != null)
             listener.setSeats(_seatsInPlay.getPlan(), _seatsInPlay.getTableRules());
         else

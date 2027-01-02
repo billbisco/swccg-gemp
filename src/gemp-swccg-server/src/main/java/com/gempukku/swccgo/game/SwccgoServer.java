@@ -244,6 +244,7 @@ public class SwccgoServer extends AbstractServer {
                         maxPlayerTime, allowSpectators, cancelIfNoActions, allowCancelling, allowExtendGameTimer, decisionTimeoutSeconds, isPrivate,
                         bonusAbilitiesEnabled&&(tournamentName==null||tournamentName.equals("Casual")));
             swccgGameMediator.setTournamentName(tournamentName);
+            tellLooks(swccgGameMediator);
             swccgGameMediator.setPriorAwards(_gameRecorder.priorAwards());
 
             swccgGameMediator.addGameResultListener(
@@ -318,6 +319,7 @@ public class SwccgoServer extends AbstractServer {
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, swccgFormat, seatPlan, participants, _swccgCardBlueprintLibrary,
                     maxPlayerTimeSeconds, !isPrivate, decisionTimeoutSeconds, isPrivate);
             swccgGameMediator.setTournamentName(tournamentName);
+            tellLooks(swccgGameMediator);
 
             putSeatsGameOnServer(swccgGameMediator, seatPlan, isPrivate);
             swccgGameMediator.sendMessageToPlayers("You're starting a game of " + swccgFormat.getName() + ": " + seatPlan.getMode().getLabel());
@@ -371,6 +373,7 @@ public class SwccgoServer extends AbstractServer {
             SwccgGameMediator mediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
                     !isPrivate, true, true, true, decisionTimeoutSeconds, isPrivate);
             mediator.setTournamentName(tournamentName);
+            tellLooks(mediator);
             putSeatsGameOnServer(mediator, seatPlan, isPrivate);
             _gameRecorder.recordSeats(mediator, seatPlan, tournamentName, started);
             return mediator;
@@ -417,6 +420,7 @@ public class SwccgoServer extends AbstractServer {
 
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
                     allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, false);
+            tellLooks(swccgGameMediator);
             swccgGameMediator.setPriorAwards(_gameRecorder.priorAwards());
             swccgGameMediator.addGameResultListener(
                     new GameResultListener() {
@@ -470,6 +474,27 @@ public class SwccgoServer extends AbstractServer {
     /** Null pays nobody for a finished game. */
     public void setCreditRewards(com.gempukku.swccgo.credits.CreditRewards credits) {
         _credits = credits;
+    }
+
+    private volatile com.gempukku.swccgo.looks.Looks _looks;
+
+    /** Null shows nobody's titles and card backs. */
+    public void setLooks(com.gempukku.swccgo.looks.Looks looks) {
+        _looks = looks;
+    }
+
+    /** Everybody at the table, who watches and the replays are told what the players wear as the game starts (#2003). */
+    private void tellLooks(SwccgGameMediator mediator) {
+        com.gempukku.swccgo.looks.Looks looks = _looks;
+        if (looks == null)
+            return;
+        Map<String, com.gempukku.swccgo.game.state.SeatLook> worn = new HashMap<>();
+        for (SwccgGameParticipant seat : mediator.getPlayersPlaying()) {
+            com.gempukku.swccgo.game.state.SeatLook look = looks.atTable(seat.getPlayerId(), seat.getDeck() == null ? null : seat.getDeck().getSide(_swccgCardBlueprintLibrary));
+            if (look != null)
+                worn.put(seat.getPlayerId(), look);
+        }
+        mediator.getGameState().setLooks(worn);
     }
 
     /** Pays for the game once it is over (#2001). Cancelled games pay nothing. */

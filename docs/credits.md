@@ -27,6 +27,7 @@ the server: the payment and the pages follow (they ask `GET /credits`). A missin
 | Joining a league | The league's cost; `joinLeague` 0 is what the form for a new league starts with | `LeagueService.joinLeague`, `leagueAdmin.html` |
 | Joining an event's queue | `scheduled_tournament.cost`, 0 unless given; events that players make are free | `AbstractTournamentQueue` |
 | A foil | `foil` 500 and four copies of the card | `MerchantService.tradeForFoil` |
+| Titles and card backs | `price` in `looks.json`: 250 and 500 | `Looks.buy`; see "Looks" |
 | Cards, packs, boxes | The Merchant's prices | `SimpleMerchant`, `ProductPrice` |
 | Bets lost | The bet | as for bets won |
 
@@ -57,6 +58,47 @@ A chapter goes by its place, like its achievement. Somebody who finished chapter
 next visit to the campaign, also when they have started over since: their achievements tell. Visitors get nothing; what
 they did in the campaign comes with them to a new account and is paid then. The other tutorials are not remembered for
 visitors, so they can be played again with the account.
+
+## Looks
+
+Titles and card backs (#2003), at the Merchant under "Looks". They are for the eye: nothing in a game depends on them, and
+nothing that is earned is ever sold.
+
+**The items** are `src/gemp-swccg-server/src/main/resources/looks.json`, in the shop's order. A mistake in it stops the server at
+its start. Each has
+
+- `id`: never change one, accounts own it by this name. A card back's starts with its side: `light-hoth`.
+- `kind`: `back-light`, `back-dark` or `title`; `name`; `line`, one short line for the shop.
+- `price`, or instead `earned`: the achievement that gives it. Who has the achievement has the item; nothing is stored for it.
+- `picture`, for a back: always `images/backs/<side>cardback-<rest of the id>.webp`. The game page makes the address from
+  the id, and finds the side in it.
+
+A title has at most 20 letters, and no comma. Take none that looks like staff ("Administrator", "Judge") and none that insults.
+
+A new back: add a painter and its name to `tools/paint-card-backs.py`, run it (`--sheet FILE` draws all of them side by side, and
+small), and add its entry. The medallion is the usual back's, toned, so that a back always says whether the card is Light or
+Dark; Light ones have a bright rim, Dark ones a dark one. Stay under 30 KB.
+
+**Who owns and wears what** is in `player_look` and `player_look_choice` (`src/db-scripts/update_add_player_looks.sql`; the server
+makes them on first use). An account has an item once, and the item, the payment and the line in the credit history are saved in
+one transaction, so a double click or a second tab pays nothing. One item of each kind is worn; no row means the usual back, or no
+title. When accounts are merged the one that stays has the items of both and keeps its own choice; both may have paid for
+the same one, which is not paid back. A closed account loses them.
+
+**At the table.** `SwccgoServer.tellLooks` asks once as a game starts, also when one goes on after a restart. The looks go out
+with the seats (`titles` and `backs` in the P event, one place for each player, only when somebody wears something): to the players,
+to who watches, and into the replays, which therefore show what was worn that day. Each seat is told only the back for the side it plays.
+Something put on during a game shows from the next one. In the page, `Card.backUrl` is the one place that
+chooses a back's picture, for the Classic, Art and 3D tables alike, and a player's title is in their strip. Where a strip is
+narrow (five or more opponents on the Art table, three or more on a phone) the title shows when the strip is opened, or not.
+
+"Show other players' card backs and titles" (Settings, or Display on the Art and 3D tables) is kept by the browser and on at first.
+Off, a player sees only their own.
+
+`GET /looks` is the shop for the signed-in player; `POST /looks/buy` (`item`, `price` as shown) and `POST /looks/wear` (`kind`, `item`)
+answer with it too.
+
+Titles are not shown in the Game Hall or the chat, nor at the minigames' tables.
 
 ## Open
 

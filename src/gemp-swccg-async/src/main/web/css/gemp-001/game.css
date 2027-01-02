@@ -354,6 +354,10 @@ body.foil-none .foilOverlay {
     font-size: 100%;
 }
 
+/* The title a player chose at the Merchant (#2003), beside the name */
+.player-title { margin-left: 6px; font-size: 85%; font-weight: normal; opacity: .75; }
+.player-title:empty { display: none; }
+
 /* Only whose turn it is says the phase */
 .player:not(.current) > .phase {
     visibility: hidden;

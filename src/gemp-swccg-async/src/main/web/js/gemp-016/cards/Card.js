@@ -186,24 +186,7 @@ class Card {
         this.blueprintHorizontal = horizontal === true || horizontal === 'true' || this.isHorizontalVirtualAiImage()
         this.horizontal = this.blueprintHorizontal && !Card.isZoneNeverHorizontal(zone);
         
-        if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2" && Card.CardCache[this.bareBlueprint] != null) {
-            var cardFromCache = Card.CardCache[this.bareBlueprint];
-            this.imageUrl = cardFromCache.imageUrl;
-            this.backSideImageUrl = cardFromCache.backSideImageUrl;
-            this.incomplete = cardFromCache.incomplete;
-        } else {
-            this.imageUrl = Card.getImageUrl(this.bareBlueprint);
-            this.backSideImageUrl = Card.getBackSideUrl(this.bareBlueprint);
-            this.incomplete = Card.isIncomplete(this.bareBlueprint);
-
-            if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2") {
-                Card.CardCache[this.bareBlueprint] = {
-                    imageUrl:this.imageUrl,
-                    backSideImageUrl:this.backSideImageUrl,
-                    incomplete:this.incomplete
-                };
-            }
-        }
+        this.readPictures();
     }
 
     /**
@@ -243,30 +226,49 @@ class Card {
             $("<a>").attr({ href: this.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page"));
     }
 
+    /** Both sides' pictures, for the side that is up now. A front is looked up once. */
+    readPictures() {
+        const back = this.bareBlueprint == "-1_1" || this.bareBlueprint == "-1_2";
+        let known = back ? null : Card.CardCache[this.bareBlueprint];
+        if (known == null) {
+            known = {imageUrl: Card.getImageUrl(this.bareBlueprint), backSideImageUrl: Card.getBackSideUrl(this.bareBlueprint), incomplete: Card.isIncomplete(this.bareBlueprint)};
+            if (!back)
+                Card.CardCache[this.bareBlueprint] = known;
+        }
+        this.imageUrl = known.imageUrl;
+        this.backSideImageUrl = known.backSideImageUrl;
+        this.incomplete = known.incomplete;
+        this.wearBack();
+    }
+
+    // The card backs that the players at this table chose (#2003), as the game page was told: player -> "light-hoth"
+    static backs = {};
+
+    /** The back of this player's cards in place of the usual one, for the side it is for; any other picture stays as it is. */
+    static backUrl(owner, url) {
+        const side = /(light|dark)cardback/.exec(url || "");
+        if (!side)
+            return url;
+        const chosen = /^(light|dark)-([a-z0-9-]+)$/.exec(Card.backs[owner] || "");
+        return chosen && chosen[1] === side[1] ? "images/backs/" + side[1] + "cardback-" + chosen[2] + ".webp"
+            : Card.getImageUrl(side[1] === "light" ? "-1_1" : "-1_2");
+    }
+
+    /** Called again when the owner or the choice of backs has changed. True: the picture on the table is another one now. */
+    wearBack() {
+        const before = this.getTableImageUrl();
+        this.imageUrl = Card.backUrl(this.owner, this.imageUrl);
+        this.backSideImageUrl = Card.backUrl(this.owner, this.backSideImageUrl);
+        return this.getTableImageUrl() !== before;
+    }
+
     flipOverCard() {
         this.bareBlueprint = Card.getBackSideBlueprintId(this.bareBlueprint);
         var tempText = this.testingText;
         this.testingText = this.backSideTestingText;
         this.backSideTestingText = tempText;
 
-        if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2" && Card.CardCache[this.bareBlueprint] != null) {
-            var cardFromCache = Card.CardCache[this.bareBlueprint];
-            this.imageUrl = cardFromCache.imageUrl;
-            this.backSideImageUrl = cardFromCache.backSideImageUrl;
-            this.incomplete = cardFromCache.incomplete;
-        } else {
-            this.imageUrl = Card.getImageUrl(this.bareBlueprint);
-            this.backSideImageUrl = Card.getBackSideUrl(this.bareBlueprint);
-            this.incomplete = Card.isIncomplete(this.bareBlueprint);
-
-            if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2") {
-                Card.CardCache[this.bareBlueprint] = {
-                    imageUrl:this.imageUrl,
-                    backSideImageUrl:this.backSideImageUrl,
-                    incomplete:this.incomplete
-                };
-            }
-        }
+        this.readPictures();
         Card.setFaceSrc($(".card:cardId(" + this.cardId + ") > img"), this.getTableImageUrl());
     }
 
@@ -276,24 +278,7 @@ class Card {
         this.testingText = this.backSideTestingText;
         this.backSideTestingText = tempText;
 
-        if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2" && Card.CardCache[this.bareBlueprint] != null) {
-            var cardFromCache = Card.CardCache[this.bareBlueprint];
-            this.imageUrl = cardFromCache.imageUrl;
-            this.backSideImageUrl = cardFromCache.backSideImageUrl;
-            this.incomplete = cardFromCache.incomplete;
-        } else {
-            this.imageUrl = Card.getImageUrl(this.bareBlueprint);
-            this.backSideImageUrl = Card.getBackSideUrl(this.bareBlueprint);
-            this.incomplete = Card.isIncomplete(this.bareBlueprint);
-
-            if (this.bareBlueprint != "-1_1" && this.bareBlueprint != "-1_2") {
-                Card.CardCache[this.bareBlueprint] = {
-                    imageUrl:this.imageUrl,
-                    backSideImageUrl:this.backSideImageUrl,
-                    incomplete:this.incomplete
-                };
-            }
-        }
+        this.readPictures();
         Card.setFaceSrc($(".card:cardId(" + this.cardId + ") > img"), this.getTableImageUrl());
     }
 
