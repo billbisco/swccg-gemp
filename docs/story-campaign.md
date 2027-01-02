@@ -19,7 +19,9 @@ seven achievements to the wiki's Achievements page.
 | What | Where |
 |---|---|
 | The story: scenes, choices, games, places, jobs, decks, achievements | `gemp-swccg-server/src/main/resources/story/light-prologue.json` |
-| The overworld: size, places, roads, tiles, token, patrols | `gemp-swccg-server/src/main/resources/story/tatooine-map.json` |
+| The overworld: size, places, roads, tiles, token, where the enemies wander | `gemp-swccg-server/src/main/resources/story/tatooine-map.json` |
+| The cards that shops, packs and rewards draw from, by set and rarity | `gemp-swccg-server/src/main/resources/story/light-cards.json` |
+| Prices, packs and restocking | `com.gempukku.swccgo.story.StoryShop` |
 | Every picture by name | `gemp-swccg-async/src/main/web/js/gemp-016/storyArt.js` |
 | The page; the map; the helper inside a game | `storyCampaign.js`, `storyMap.js`, `storyGame.js` beside it |
 | The service that moves a campaign on | `com.gempukku.swccgo.story.StoryCampaigns` |
@@ -58,7 +60,10 @@ An **effect** is one string in a `do` list:
 | `flag:x`, `unflag:x` | remembers or forgets something; `flags` has the words for it in the Galactic State |
 | `grant:card*2` | gives cards |
 | `keep:card` | gives a card unless the campaign has one |
-| `fill:L1` | brings the cards up to a whole deck of the book |
+| `deck` | gives the cards of `startDeck` and makes the first deck of every card the campaign has |
+| `credits:100` | gives credits |
+| `link` | gives a Force Link: room for one more card in a deck |
+| `common`, `uncommon`, `rare` | gives a card of that rarity from `light-cards.json` |
 | `pool` | gives one card of the `pool` |
 | `reveal:place` | shows a hidden place on the map |
 | `at:place` | puts the player there |
@@ -66,7 +71,7 @@ An **effect** is one string in a `do` list:
 | `rank:x` | changes the rank |
 
 `if` and `unless` are lists of flags, on lines of a scene, actions, objectives and achievements. In a line `{name}` is the character's
-name, and the portrait `me` their picture.
+name, the portrait `me` their picture and `family` a hologram of somebody of their species.
 
 An **achievement** is earned when the campaign has all flags of its `if` and none of its `unless`. A game in which the rescue came gives
 the flag `<game>_rescued`. Two planned ones have no row yet, because nothing can earn them before chapter 1: *Every Name On The List*
@@ -75,13 +80,36 @@ the flag `<game>_rescued`. Two planned ones have no row yet, because nothing can
 ## Who the player is
 
 `species` and `professions` in the book: a name, a line of text, and `cards`, the pack of five that the choice gives (`"7_13*2"`). Species
-have a `group` they are shown in and a `home`, if the campaign goes there. Each Operative is in the pack of one species. In games with the
-book's deck the two packs take the place of its last cards. A campaign has the flags `is:<species>` and `is:<profession>`, so a line of a
+have a `group` they are shown in and a `home`, if the campaign goes there. Each Operative is in the pack of one species. A campaign has the flags `is:<species>` and `is:<profession>`, so a line of a
 scene, an action or an objective can be for one of them only (`"if": ["is:smuggler"]`).
 
 A scene may open with a `crawl` (`title` and `lines`), which rolls up over the stars before its first line.
 
 When steps of the book are taken out or renamed, a campaign that stood at one of them begins again at `start`, with its cards.
+
+## Decks, Force Links and credits
+
+The first deck has 25 cards: five of the species, five of the profession, and the 15 of `startDeck` (Biggs, his X-wing and his Blaster among
+them). A campaign has up to three decks. Each has at least 25 cards, and at most 25 and one more for every Force Link, up to 60. Only cards
+the campaign owns can go in.
+
+What a game needs on the table and the deck lacks is lent on top of the deck (`essential` in the book, and everything in `scenario`). The
+enemy's deck is cut to the same size: `decks` in the book lists its cards in order of importance. The format is the story format at that
+size, such as `story_patrol@27`.
+
+Credits belong to the campaign and are not GEMP's. A won game pays its `credits`. A lost one costs its `fee`, never a card, and never more
+than there is. An action may have a `cost`. A place or spot with a `shop` sells six cards (a common is 30, an uncommon 90, a rare 300) and,
+if it says `pack`, boosters for 250. It buys cards that are in no deck for a third. New cards come in after three games.
+
+`"shop": {"keeper": "what they say", "sets": ["1", "2"], "pack": true, "friend": "flag"}`: with the flag `friend`, prices are a fifth lower.
+
+## Enemies on the map
+
+`patrols.home` in `tatooine-map.json` is a list of `[x, y, enemy]`. One enemy wanders around each of these points, always the same kind, so
+the player can learn where the strong ones are. The enemy is a game of the book that is also named in `wandering`, with a `greeting`, a
+`portrait`, `credits` and a `fee`. Before fighting, the player sees what there is to win and to lose, and can run.
+
+Lairs are places with a fight that can be won once.
 
 ## A story game
 

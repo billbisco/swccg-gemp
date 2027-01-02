@@ -103,7 +103,7 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
             case "act":
                 return _campaigns.act(player, id, text(post, "place"), text(post, "spot"), text(post, "action"));
             case "patrol":
-                return _campaigns.patrol(player, id, text(post, "near"), number(post, "x", null), number(post, "y", null));
+                return _campaigns.patrol(player, id, text(post, "near"), number(post, "x", null), number(post, "y", null), text(post, "enemy"));
             case "patrol-answer":
                 return _campaigns.answerPatrol(player, id, yes(post, "fight"));
             case "sneak":
@@ -111,7 +111,11 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
             case "copy-files":
                 return _campaigns.copyFiles(player, id);
             case "deck":
-                return _campaigns.ownDeck(player, id, cards(text(post, "cards")));
+                return _campaigns.saveDeck(player, id, number(post, "slot", 0), cards(text(post, "cards")));
+            case "use-deck":
+                return _campaigns.useDeck(player, id, number(post, "slot", 0));
+            case "shop":
+                return _campaigns.shop(player, id, text(post, "place"), text(post, "spot"), text(post, "do"), text(post, "card"));
             case "briefing":
                 return _campaigns.leaveBriefing(player, id, yes(post, "start"));
             case "play":

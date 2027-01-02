@@ -2,8 +2,7 @@
  "format": "story_patrol",
  "title": "The Arrest",
  "opponent": "Captain Kosh's patrol",
- "light": "L1",
- "dark": "D1",
+ "dark": "garrison",
  "goal": "Hold out until help arrives. Losing here is part of the story.",
  "scenario": {
   "sites": [

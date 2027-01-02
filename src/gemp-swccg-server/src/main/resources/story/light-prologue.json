@@ -225,7 +225,17 @@
   "luke_found": "Luke said he would help for a day",
   "heist_a": "You took back your freighter",
   "heist_b": "You stole a Sentinel-class landing craft",
-  "prologue_biggs_recruit": "You left Tatooine with Biggs"
+  "prologue_biggs_recruit": "You left Tatooine with Biggs",
+  "job_wookiee": "You freed the Wookiees from the slavers at Wayfar",
+  "job_old_man": "You carried water for the old man in the wastes",
+  "job_well": "You paid for the well at Wayfar",
+  "job_ithorian": "You planted a sapling where nothing grows",
+  "job_saurin": "You paid off your cousin with a good fight",
+  "job_elom": "You opened the quarry gate",
+  "lair_krayt": "You searched the cave at Krayt Dragon Pass",
+  "lair_tusken": "You won back what the raiders took",
+  "lair_hutt": "You cleared the den in Hutt Canyon",
+  "lair_wreck": "You searched the wreck in Jawa Canyon"
  },
  "start": "scene:crawl",
  "scenes": {
@@ -235,15 +245,124 @@
     "lines": [
      "It is a time of easy choices. The GALACTIC EMPIRE promises order to every world that does not ask what it costs, and most have learned not to ask.",
      "On the edge of the galaxy, a small-time broker has stayed out of trouble with one simple rule: other people's problems belong to other people.",
-     "Today a freighter is coming in to land on the desert planet TATOOINE, with an honest cargo and nothing to hide. High above it, an Imperial Star Destroyer is closing in on a Rebel ship...."
+     "Today a freighter makes its usual round, with an honest cargo and nothing to hide. Its last stop is the desert planet TATOOINE, where an Imperial Star Destroyer is closing in on a Rebel ship...."
     ]
    },
    "beats": [
     {
      "transition": "fade",
-     "bg": "tatooine",
-     "caption": "Above Tatooine",
-     "hold": 1200
+     "bg": "kessel",
+     "caption": "Kessel. First stop.",
+     "hold": 1600
+    }
+   ],
+   "next": "scene:kessel"
+  },
+  "kessel": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "kessel",
+     "cut": "freighter",
+     "caption": "Forty crates of ration packs for the spice mines. Paid in advance.",
+     "hold": 3600
+    },
+    {
+     "speaker": "A miner",
+     "text": "That hold is empty now. There is room for one. Please.",
+     "portrait": "",
+     "transition": "fade",
+     "bg": "cave"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I carry cargo. I don't carry trouble.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "We could fit one more.",
+     "portrait": "leslomy"
+    },
+    {
+     "speaker": "{name}",
+     "text": "We could fit forty more. Then what? Close the ramp.",
+     "portrait": "me"
+    },
+    {
+     "transition": "fade",
+     "bg": "kessel",
+     "cut": "freighter",
+     "caption": "Nobody says much for the first hour.",
+     "hold": 3200
+    }
+   ],
+   "next": "scene:message"
+  },
+  "message": {
+   "beats": [
+    {
+     "speaker": "Leslomy",
+     "text": "The message light has been blinking since yesterday. It's your mother again.",
+     "portrait": "leslomy",
+     "transition": "fade",
+     "bg": "kessel"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Play it. I can listen and check the fuel.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Your mother",
+     "text": "{name}? It's your mother. Your father says you're busy. You were busy last year too.",
+     "portrait": "family"
+    },
+    {
+     "speaker": "Your father",
+     "text": "Tell them about the roof.",
+     "portrait": "family"
+    },
+    {
+     "speaker": "Your mother",
+     "text": "We kept your room as it was. And the roof leaks, but that isn't why I'm calling.",
+     "portrait": "family"
+    },
+    {
+     "speaker": "Your mother",
+     "text": "There have been officers in our street. They ask everybody who comes to visit. I said nobody does.",
+     "portrait": "family"
+    },
+    {
+     "speaker": "{name}",
+     "text": "There it is. She always finds a way to make me feel guilty.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "She sounded scared.",
+     "portrait": "leslomy"
+    },
+    {
+     "speaker": "{name}",
+     "text": "She sounds like that about the roof. I'll call them back.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Leslomy",
+     "text": "When?",
+     "portrait": "leslomy"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Later.",
+     "portrait": "me"
+    },
+    {
+     "transition": "fade",
+     "bg": "kessel",
+     "caption": "Message saved. You have six saved messages.",
+     "hold": 3000
     }
    ],
    "next": "scene:landing"
@@ -254,8 +373,8 @@
      "transition": "fade",
      "bg": "tatooine",
      "cut": "freighter",
-     "caption": "Your freighter. Three days late, and in no hurry.",
-     "hold": 3600
+     "caption": "Tatooine. Last stop, three days late, and in no hurry.",
+     "hold": 3400
     },
     {
      "speaker": "Leslomy",
@@ -563,13 +682,14 @@
     },
     {
      "speaker": "Biggs",
-     "text": "Biggs Darklighter. I know a place with a roof. Come on.",
+     "text": "Biggs Darklighter. I have an X-wing waiting off this rock, and a place with a roof. Roof first. Come on.",
      "portrait": "biggs"
     }
    ],
    "do": [
     "flag:biggs_joined",
     "keep:1_3",
+    "keep:1_145",
     "keep:1_152"
    ],
    "next": "scene:scene2"
@@ -685,7 +805,8 @@
     }
    ],
    "do": [
-    "fill:L1",
+    "deck",
+    "credits:100",
     "flag:scene2",
     "at:tosche_station",
     "safe"
@@ -773,7 +894,7 @@
     "grant:502_1",
     "grant:7_9"
    ],
-   "next": "scene:speech"
+   "next": "scene:call_home"
   },
   "office_fought": {
    "beats": [
@@ -796,7 +917,7 @@
     "grant:502_1",
     "grant:7_9"
    ],
-   "next": "scene:speech"
+   "next": "scene:call_home"
   },
   "speech": {
    "beats": [
@@ -1142,7 +1263,9 @@
     "flag:job_debnoli",
     "grant:7_14",
     "grant:1_152",
-    "grant:8_80"
+    "grant:8_80",
+    "link",
+    "credits:60"
    ],
    "next": "map"
   },
@@ -1170,7 +1293,9 @@
     "flag:job_jawas",
     "grant:6_22",
     "grant:7_152",
-    "grant:1_12*3"
+    "grant:1_12*3",
+    "link",
+    "credits:60"
    ],
    "next": "map"
   },
@@ -1217,7 +1342,9 @@
     "flag:job_water",
     "grant:6_2",
     "grant:1_37",
-    "grant:2_76"
+    "grant:2_76",
+    "link",
+    "credits:60"
    ],
    "next": "map"
   },
@@ -1247,7 +1374,9 @@
     "flag:job_ronto",
     "grant:7_155*2",
     "grant:1_20",
-    "grant:11_48"
+    "grant:11_48",
+    "link",
+    "credits:60"
    ],
    "next": "map"
   },
@@ -1279,7 +1408,9 @@
    "do": [
     "flag:job_canyon",
     "grant:2_75",
-    "grant:1_35"
+    "grant:1_35",
+    "link",
+    "credits:60"
    ],
    "next": "map"
   },
@@ -1303,6 +1434,394 @@
     "flag:luke_found",
     "grant:101_2",
     "grant:102_4"
+   ],
+   "next": "map"
+  },
+  "call_home": {
+   "beats": [
+    {
+     "speaker": "{name}",
+     "text": "My parents are in that file. It has their street. It has the roof.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "tosche-station"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "When did you last talk to them?",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "They called yesterday. I said later.",
+     "portrait": "me"
+    },
+    {
+     "transition": "fade",
+     "bg": "tosche-station",
+     "caption": "You play the message again, all of it this time. Then you call.",
+     "hold": 3600
+    },
+    {
+     "speaker": "Recorder",
+     "text": "Nobody can come to the comlink. Leave a message.",
+     "portrait": ""
+    },
+    {
+     "speaker": "{name}",
+     "text": "Mom. Dad. It's me. Don't open the door to anybody. Go and stay with the neighbors, tonight. I'm... I should have called. I'm sorry about the roof.",
+     "portrait": "me"
+    },
+    {
+     "transition": "cut",
+     "bg": "tosche-station",
+     "caption": "The line goes dead before you can say the rest.",
+     "hold": 3000
+    },
+    {
+     "speaker": "{name}",
+     "text": "I have to go there.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "That's what they're waiting for. You would lead them to the door.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "So I sit here and do nothing?",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "No. You help people who are in the same file, and we find out more than you ever could alone. Sit down, {name}. Let's talk.",
+     "portrait": "biggs"
+    }
+   ],
+   "next": "scene:speech"
+  },
+  "job_wookiee": {
+   "beats": [
+    {
+     "speaker": "Shopkeeper",
+     "text": "That transport behind the well? Wookiees, in chains, for some Imperial building site. Nobody here looks at it. You shouldn't either.",
+     "portrait": "",
+     "transition": "fade",
+     "bg": "slave-quarters"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Those are my people.",
+     "portrait": "me",
+     "if": [
+      "is:wookiee"
+     ]
+    },
+    {
+     "speaker": "{name}",
+     "text": "There was a man on Kessel. I closed the ramp on him.",
+     "portrait": "me",
+     "unless": [
+      "is:wookiee"
+     ]
+    },
+    {
+     "speaker": "Biggs",
+     "text": "There are three guards, and they're paid well.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I don't care what they're paid.",
+     "portrait": "me"
+    }
+   ],
+   "next": "game:slavers"
+  },
+  "job_wookiee_done": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "slave-quarters",
+     "cut": "wookiee",
+     "caption": "Eleven Wookiees walk out. One of them stays.",
+     "hold": 3600
+    },
+    {
+     "speaker": "{name}",
+     "text": "You don't owe me anything.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "I think he knows. I think that's why he's staying.",
+     "portrait": "biggs"
+    }
+   ],
+   "do": [
+    "flag:job_wookiee",
+    "grant:7_50",
+    "grant:2_64",
+    "link",
+    "credits:60"
+   ],
+   "next": "map"
+  },
+  "job_old_man": {
+   "beats": [
+    {
+     "speaker": "Old man",
+     "text": "You have walked a long way in this heat. Most who come here want something.",
+     "portrait": "obi-wan",
+     "transition": "fade",
+     "bg": "obiwans-hut"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I saw smoke. I thought somebody might need help.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Old man",
+     "text": "Somebody does. There is a family a day west of here, and their water is gone. I am expected elsewhere.",
+     "portrait": "obi-wan"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I'm expected elsewhere too.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Old man",
+     "text": "Yes. You are.",
+     "portrait": "obi-wan"
+    },
+    {
+     "transition": "fade",
+     "bg": "dune-sea",
+     "caption": "You carry the water. It takes the whole day. They don't ask your name.",
+     "hold": 3800
+    },
+    {
+     "speaker": "Old man",
+     "text": "Now you know what it weighs.",
+     "portrait": "obi-wan",
+     "transition": "fade",
+     "bg": "obiwans-hut"
+    }
+   ],
+   "do": [
+    "flag:job_old_man",
+    "grant:1_100",
+    "grant:1_134",
+    "link"
+   ],
+   "next": "map"
+  },
+  "job_well": {
+   "beats": [
+    {
+     "speaker": "Shopkeeper",
+     "text": "Sixty credits for a pump we can't pay back? For people you'll never see again?",
+     "portrait": "",
+     "transition": "fade",
+     "bg": "farm"
+    },
+    {
+     "speaker": "{name}",
+     "text": "That's about right.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Biggs",
+     "text": "I thought you were a broker.",
+     "portrait": "biggs"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I am. I got a bargain.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:job_well",
+    "link"
+   ],
+   "next": "map"
+  },
+  "job_ithorian": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "farm",
+     "caption": "You still have one sapling from home. There is a corner of shade behind the vaporator.",
+     "hold": 3400
+    },
+    {
+     "speaker": "Ardon Crell",
+     "text": "It won't live a week out here.",
+     "portrait": "vapor-crell"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Then it will have a week. And if it lives, somebody will sit under it that I'll never meet.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:job_ithorian",
+    "grant:6_20",
+    "uncommon",
+    "link",
+    "credits:40"
+   ],
+   "next": "map"
+  },
+  "job_saurin": {
+   "beats": [
+    {
+     "speaker": "Your cousin",
+     "text": "Family price: you owe me one fight, or two hundred credits.",
+     "portrait": "me",
+     "transition": "fade",
+     "bg": "marketplace"
+    },
+    {
+     "speaker": "{name}",
+     "text": "You could ask how I am first.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Your cousin",
+     "text": "How are you? Two hundred and ten.",
+     "portrait": "me"
+    },
+    {
+     "transition": "fade",
+     "bg": "marketplace",
+     "caption": "You spar until sunset. Neither of you wins. Both of you laugh.",
+     "hold": 3400
+    }
+   ],
+   "do": [
+    "flag:job_saurin",
+    "grant:2_20",
+    "uncommon",
+    "link",
+    "credits:40"
+   ],
+   "next": "map"
+  },
+  "job_elom": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "hutt-canyon",
+     "caption": "A quarry. The workers are Elom, and the gate is locked from outside.",
+     "hold": 3400
+    },
+    {
+     "speaker": "{name}",
+     "text": "They always forget who they bought the locks from.",
+     "portrait": "me"
+    },
+    {
+     "transition": "fade",
+     "bg": "cave",
+     "caption": "It takes you less than a minute. Nobody speaks until they are in the open.",
+     "hold": 3400
+    }
+   ],
+   "do": [
+    "flag:job_elom",
+    "grant:6_12",
+    "uncommon",
+    "link",
+    "credits:40"
+   ],
+   "next": "map"
+  },
+  "lair_krayt": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "cave",
+     "caption": "Bones, some of them enormous. Behind them, a pack that somebody never came back for.",
+     "hold": 3600
+    },
+    {
+     "speaker": "{name}",
+     "text": "I hope you got home some other way.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:lair_krayt",
+    "rare",
+    "credits:80"
+   ],
+   "next": "map"
+  },
+  "lair_wreck": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "jawa-canyon",
+     "caption": "A sandcrawler lies on its side. The Jawas took everything they could carry. They could not carry everything.",
+     "hold": 3800
+    }
+   ],
+   "do": [
+    "flag:lair_wreck",
+    "uncommon",
+    "uncommon",
+    "common",
+    "credits:40"
+   ],
+   "next": "map"
+  },
+  "lair_tusken_done": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "jundland-wastes",
+     "caption": "In their camp: a farmer's tools, a child's toy, and a good rifle.",
+     "hold": 3400
+    },
+    {
+     "speaker": "{name}",
+     "text": "The tools and the toy go back.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:lair_tusken",
+    "rare",
+    "grant:1_153",
+    "credits:60"
+   ],
+   "next": "map"
+  },
+  "lair_hutt_done": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "hutt-canyon",
+     "caption": "The den is empty. The bounty pucks still glow. One of them shows your face.",
+     "hold": 3600
+    },
+    {
+     "speaker": "{name}",
+     "text": "Three hundred? I'm insulted.",
+     "portrait": "me"
+    }
+   ],
+   "do": [
+    "flag:lair_hutt",
+    "rare",
+    "uncommon",
+    "credits:150"
    ],
    "next": "map"
   }
@@ -1478,14 +1997,17 @@
   }
  },
  "games": {
-  "patrol": {
+  "troopers": {
    "format": "story_patrol",
    "title": "Patrol",
-   "opponent": "Sandtroopers",
-   "light": "L1",
-   "dark": "D1",
+   "opponent": "Stormtroopers",
+   "dark": "troopers",
    "place": true,
-   "goal": "Win when no enemy is left, or when the Empire runs out of Force.",
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "greeting": "“You there. Identification.”",
+   "portrait": "stormtrooper",
+   "credits": 50,
+   "fee": 25,
    "scenario": {
     "sites": [
      {
@@ -1501,7 +2023,68 @@
      },
      {
       "side": "light",
-      "card": "2_6",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:patrol_won",
+      "pool",
+      "safe"
+     ],
+     "next": "map"
+    },
+    "lost": {
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "patrol": {
+   "format": "story_patrol",
+   "title": "Patrol on dewbacks",
+   "opponent": "Sandtroopers",
+   "dark": "sandtroopers",
+   "place": true,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "greeting": "“Stop right there. We're looking for a broker.”",
+   "portrait": "sandtrooper",
+   "credits": 90,
+   "fee": 45,
+   "scenario": {
+    "sites": [
+     {
+      "card": "$place",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
       "site": 0
      },
      {
@@ -1539,12 +2122,369 @@
    },
    "banter": true
   },
+  "raiders": {
+   "format": "story_patrol",
+   "title": "Ambush",
+   "opponent": "Tusken Raiders",
+   "dark": "raiders",
+   "place": true,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "greeting": "Nobody speaks. Somebody lifts a gaderffii stick and howls.",
+   "portrait": "tusken-raider",
+   "credits": 70,
+   "fee": 35,
+   "scenario": {
+    "sites": [
+     {
+      "card": "$place",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:patrol_won",
+      "pool",
+      "safe"
+     ],
+     "next": "map"
+    },
+    "lost": {
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "thugs": {
+   "format": "story_patrol",
+   "title": "A disagreement",
+   "opponent": "Cantina thugs",
+   "dark": "thugs",
+   "place": true,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "greeting": "“He doesn't like you. I don't like you either.”",
+   "portrait": "aqualish",
+   "credits": 80,
+   "fee": 40,
+   "scenario": {
+    "sites": [
+     {
+      "card": "$place",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_104",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_94",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:patrol_won",
+      "pool",
+      "safe"
+     ],
+     "next": "map"
+    },
+    "lost": {
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "hunters": {
+   "format": "story_patrol",
+   "title": "The bounty",
+   "opponent": "Bounty hunters",
+   "dark": "hunters",
+   "place": true,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "greeting": "“The Empire pays for you. It doesn't say in how many pieces.”",
+   "portrait": "trandoshan",
+   "credits": 150,
+   "fee": 75,
+   "scenario": {
+    "sites": [
+     {
+      "card": "$place",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_126",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_130",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [
+      "flag:patrol_won",
+      "pool",
+      "safe"
+     ],
+     "next": "map"
+    },
+    "lost": {
+     "do": [
+      "at:tosche_station",
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "slavers": {
+   "format": "story_patrol",
+   "title": "The transport at Wayfar",
+   "opponent": "Slavers",
+   "dark": "hunters",
+   "place": false,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "portrait": "trandoshan",
+   "credits": 100,
+   "fee": 0,
+   "scenario": {
+    "sites": [
+     {
+      "card": "7_127",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_126",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_104",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:job_wookiee_done"
+    },
+    "lost": {
+     "do": [
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "lair_raiders": {
+   "format": "story_patrol",
+   "title": "The raiders' camp",
+   "opponent": "Tusken Raiders",
+   "dark": "raiders",
+   "place": false,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "portrait": "tusken-raider",
+   "credits": 70,
+   "fee": 0,
+   "scenario": {
+    "sites": [
+     {
+      "card": "1_130",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_196",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_108",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:lair_tusken_done"
+    },
+    "lost": {
+     "do": [
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
+  "lair_hunters": {
+   "format": "story_patrol",
+   "title": "The den",
+   "opponent": "Bounty hunters",
+   "dark": "hunters",
+   "place": false,
+   "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
+   "portrait": "trandoshan",
+   "credits": 150,
+   "fee": 0,
+   "scenario": {
+    "sites": [
+     {
+      "card": "6_86",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "1_3",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "$crew",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_126",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_130",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "6_131",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearTable"
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:lair_hutt_done"
+    },
+    "lost": {
+     "do": [
+      "safe"
+     ],
+     "next": "map"
+    }
+   },
+   "banter": true
+  },
   "cantina": {
    "format": "story_patrol",
    "title": "Same charge, different ship",
    "opponent": "Sandtroopers",
-   "light": "L1",
-   "dark": "D1",
+   "dark": "sandtroopers",
    "goal": "Win when no enemy is left, or when the Empire runs out of Force.",
    "scenario": {
     "sites": [
@@ -1561,7 +2501,7 @@
      },
      {
       "side": "light",
-      "card": "2_6",
+      "card": "$crew",
       "site": 0
      },
      {
@@ -1590,24 +2530,16 @@
      "next": "map"
     }
    },
-   "banter": true
+   "banter": true,
+   "credits": 60
   },
   "tuskens": {
    "format": "story_patrol",
    "title": "The farmer's water",
    "opponent": "Tusken Raiders",
-   "light": "L1",
-   "dark": "D1",
+   "dark": "raiders",
    "goal": "Win when no enemy is left, or when your opponent runs out of Force.",
-   "swap": {
-    "light": [
-     "1_129>106_8"
-    ],
-    "dark": [
-     "7_201>1_196",
-     "7_312>1_196"
-    ]
-   },
+   "swap": [],
    "scenario": {
     "sites": [
      {
@@ -1623,7 +2555,7 @@
      },
      {
       "side": "light",
-      "card": "2_6",
+      "card": "$crew",
       "site": 0
      },
      {
@@ -1648,14 +2580,14 @@
      "do": [],
      "next": "map"
     }
-   }
+   },
+   "credits": 60
   },
   "entry": {
    "format": "story_entry",
    "title": "The way in",
    "opponent": "The guards",
-   "light": "L1",
-   "dark": "D1",
+   "dark": "garrison",
    "goal": "Control Mos Eisley at the end of any turn.",
    "scenario": {
     "sites": [
@@ -1720,20 +2652,18 @@
      "do": [],
      "next": "choose:entry_lost"
     }
-   }
+   },
+   "credits": 40
   },
   "alarm": {
    "format": "story_alarm",
    "title": "The alarm",
    "opponent": "The garrison",
-   "light": "L1",
-   "dark": "D1",
+   "dark": "garrison",
    "goal": "Clear the office of every enemy, or make the Empire run out of Force.",
-   "swap": {
-    "dark": [
-     "1_291>7_290"
-    ]
-   },
+   "swap": [
+    "1_291>7_290"
+   ],
    "scenario": {
     "sites": [
      {
@@ -1775,11 +2705,6 @@
       "side": "dark",
       "card": "1_194",
       "site": 1
-     },
-     {
-      "side": "dark",
-      "card": "1_194",
-      "site": 1
      }
     ],
     "hands": {
@@ -1805,14 +2730,14 @@
      "do": [],
      "next": "choose:alarm_lost"
     }
-   }
+   },
+   "credits": 40
   },
   "heist_a": {
    "format": "story_heist",
    "title": "The Heist: take back your freighter",
    "opponent": "Captain Kosh",
-   "light": "L2",
-   "dark": "D2",
+   "dark": "docks",
    "goal": "Control Docking Bay 94, take over your ship in your control phase, and fly it to the Tatooine system with a pilot aboard.",
    "essential": [
     "1115_22",
@@ -1936,24 +2861,19 @@
      "next": "scene:heist_failed"
     }
    },
-   "banter": true
+   "banter": true,
+   "credits": 200
   },
   "heist_b": {
    "format": "story_heist",
    "title": "The Heist: an Imperial craft",
    "opponent": "Captain Kosh",
-   "light": "L2",
-   "dark": "D2",
+   "dark": "docks",
    "goal": "Control the Imperial Landing Site, take over the Sentinel in your control phase, and fly it to the Tatooine system with a pilot aboard.",
-   "swap": {
-    "light": [
-     "7_144>7_33"
-    ],
-    "dark": [
-     "1_304>7_307",
-     "112_20>221_35"
-    ]
-   },
+   "swap": [
+    "1_304>7_307",
+    "112_20>221_35"
+   ],
    "essential": [
     "1115_22",
     "7_133",
@@ -2001,6 +2921,11 @@
       "site": 3
      },
      {
+      "side": "light",
+      "card": "1_31",
+      "site": 3
+     },
+     {
       "side": "dark",
       "card": "502_2",
       "site": 1
@@ -2015,21 +2940,11 @@
      },
      {
       "side": "dark",
-      "card": "7_201",
-      "site": 1
-     },
-     {
-      "side": "dark",
       "card": "7_312",
       "site": 4,
       "with": [
        "7_201"
       ]
-     },
-     {
-      "side": "dark",
-      "card": "1_304",
-      "site": 0
      },
      {
       "side": "dark",
@@ -2074,7 +2989,8 @@
      "next": "scene:heist_failed"
     }
    },
-   "banter": true
+   "banter": true,
+   "credits": 200
   }
  },
  "places": {
@@ -2117,7 +3033,15 @@
         "job_debnoli"
        ]
       }
-     ]
+     ],
+     "shop": {
+      "keeper": "“Under the table. Don't look at the cards, look at me.”",
+      "sets": [
+       2,
+       6
+      ],
+      "pack": 2
+     }
     },
     "marketplace": {
      "name": "Marketplace",
@@ -2149,8 +3073,29 @@
        "unless": [
         "job_ronto"
        ]
+      },
+      {
+       "id": "job_saurin",
+       "label": "Settle things with your cousin",
+       "next": "scene:job_saurin",
+       "hint": "For a Saurin. Reward: a Saurin and a Force Link",
+       "if": [
+        "answered",
+        "is:saurin"
+       ],
+       "unless": [
+        "job_saurin"
+       ]
       }
-     ]
+     ],
+     "shop": {
+      "keeper": "“Everything here fell off something.”",
+      "sets": [
+       1,
+       2
+      ],
+      "pack": 1
+     }
     },
     "docking_bay_94": {
      "name": "Docking Bay 94",
@@ -2216,7 +3161,14 @@
       "job_luke"
      ]
     }
-   ]
+   ],
+   "shop": {
+    "keeper": "Fixer: “Spare parts. Spare cards. Nothing's spare.”",
+    "sets": [
+     1
+    ],
+    "pack": 1
+   }
   },
   "moisture_farm": {
    "name": "Moisture farm",
@@ -2247,6 +3199,19 @@
      ],
      "unless": [
       "job_water"
+     ]
+    },
+    {
+     "id": "job_ithorian",
+     "label": "Plant your last sapling",
+     "next": "scene:job_ithorian",
+     "hint": "For an Ithorian. Reward: an Ithorian and a Force Link",
+     "if": [
+      "answered",
+      "is:ithorian"
+     ],
+     "unless": [
+      "job_ithorian"
      ]
     }
    ]
@@ -2295,6 +3260,245 @@
      ]
     }
    ]
+  },
+  "wayfar": {
+   "name": "Wayfar",
+   "site": "7_127",
+   "bg": "slave-quarters",
+   "delivery": true,
+   "text": "A well, a shop, and people who look at the ground.",
+   "shop": {
+    "keeper": "“Friends pay less. We don't have many friends.”",
+    "sets": [
+     6,
+     7
+    ],
+    "friend": "job_well"
+   },
+   "actions": [
+    {
+     "id": "job_wookiee",
+     "label": "Ask about the transport behind the well",
+     "next": "scene:job_wookiee",
+     "hint": "A fight against slavers. Reward: a Wookiee, Kashyyyk and a Force Link",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_wookiee"
+     ]
+    },
+    {
+     "id": "job_well",
+     "label": "Pay for a new pump for the well",
+     "next": "scene:job_well",
+     "hint": "You get a Force Link, and nothing else",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_well"
+     ],
+     "cost": 60
+    }
+   ]
+  },
+  "motesta": {
+   "name": "Motesta",
+   "site": "7_127",
+   "bg": "anchorhead",
+   "delivery": true,
+   "text": "An oasis town. The water is clean and the prices are not.",
+   "shop": {
+    "keeper": "“You want cheap, go drink sand.”",
+    "sets": [
+     7,
+     1
+    ]
+   },
+   "actions": []
+  },
+  "bestine": {
+   "name": "Bestine",
+   "site": "7_125",
+   "bg": "bestine",
+   "delivery": true,
+   "text": "The capital. Clean streets, and a helmet on every corner.",
+   "shop": {
+    "keeper": "“Licensed, stamped and taxed.”",
+    "sets": [
+     1,
+     5
+    ],
+    "pack": 1
+   },
+   "actions": []
+  },
+  "mos_entha": {
+   "name": "Mos Entha",
+   "site": "7_127",
+   "bg": "mos-entha",
+   "delivery": true,
+   "text": "Off-worlders come here to be forgotten.",
+   "shop": {
+    "keeper": "“Collector? I have things from Cloud City.”",
+    "sets": [
+     5,
+     7
+    ]
+   },
+   "actions": []
+  },
+  "mos_taike": {
+   "name": "Mos Taike",
+   "site": "7_127",
+   "bg": "mos-entha",
+   "delivery": true,
+   "text": "A few houses, and a garage that works on anything.",
+   "shop": {
+    "keeper": "“If it flies, I sold it once.”",
+    "sets": [
+     7,
+     2
+    ]
+   },
+   "actions": []
+  },
+  "mos_espa": {
+   "name": "Mos Espa",
+   "site": "7_127",
+   "bg": "mos-espa",
+   "delivery": true,
+   "text": "Bigger than Mos Eisley, louder, and no friendlier.",
+   "shop": {
+    "keeper": "“Jabba takes a third. So do I.”",
+    "sets": [
+     6,
+     2
+    ],
+    "pack": 2
+   },
+   "actions": []
+  },
+  "obiwan": {
+   "name": "A hut in the wastes",
+   "site": "1_134",
+   "bg": "obiwans-hut",
+   "text": "Somebody lives here. The door is open.",
+   "actions": [
+    {
+     "id": "job_old_man",
+     "label": "Talk to the old man",
+     "next": "scene:job_old_man",
+     "hint": "Reward: Old Ben, his hut and a Force Link",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "job_old_man"
+     ]
+    }
+   ]
+  },
+  "krayt_pass": {
+   "name": "Krayt Dragon Pass",
+   "site": "1_130",
+   "bg": "cave",
+   "text": "A cave in the rock, big enough for something very big.",
+   "actions": [
+    {
+     "id": "lair_krayt",
+     "label": "Look into the cave",
+     "next": "scene:lair_krayt",
+     "hint": "Once: a rare card",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "lair_krayt"
+     ]
+    }
+   ]
+  },
+  "tusken_canyon": {
+   "name": "Tusken Canyon",
+   "site": "1_130",
+   "bg": "jundland-wastes",
+   "text": "Smoke, and drums. The raiders took this from somebody.",
+   "actions": [
+    {
+     "id": "lair_tusken",
+     "label": "Attack the camp",
+     "next": "game:lair_raiders",
+     "hint": "A hard fight, once. Reward: a rare card and a Blaster Rifle",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "lair_tusken"
+     ]
+    }
+   ]
+  },
+  "hutt_canyon": {
+   "name": "Hutt Canyon",
+   "site": "6_86",
+   "bg": "hutt-canyon",
+   "text": "A den in the cliff. Bounty hunters drink here between jobs.",
+   "actions": [
+    {
+     "id": "lair_hutt",
+     "label": "Go into the den",
+     "next": "game:lair_hunters",
+     "hint": "A very hard fight, once. Reward: a rare and an uncommon card",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "lair_hutt"
+     ]
+    },
+    {
+     "id": "job_elom",
+     "label": "Open the quarry gate",
+     "next": "scene:job_elom",
+     "hint": "For an Elom. Reward: an Elom and a Force Link",
+     "if": [
+      "answered",
+      "is:elom"
+     ],
+     "unless": [
+      "job_elom"
+     ]
+    }
+   ]
+  },
+  "jawa_canyon": {
+   "name": "Jawa Canyon",
+   "site": "7_132",
+   "bg": "jawa-canyon",
+   "text": "A wrecked sandcrawler, half under the sand.",
+   "actions": [
+    {
+     "id": "lair_wreck",
+     "label": "Search the wreck",
+     "next": "scene:lair_wreck",
+     "hint": "Once: three cards",
+     "if": [
+      "answered"
+     ],
+     "unless": [
+      "lair_wreck"
+     ]
+    }
+   ]
+  },
+  "jabbas_palace": {
+   "name": "Jabba's Palace",
+   "site": "6_86",
+   "bg": "hutt-canyon",
+   "text": "An eye comes out of the door, looks at you, and goes back in. Not today.",
+   "actions": []
   }
  },
  "banter": [
@@ -2421,131 +3625,163 @@
   }
  ],
  "decks": {
-  "L1": {
-   "6_26": 1,
-   "2_6": 6,
-   "1_31": 4,
-   "6_10": 5,
-   "7_33": 4,
-   "2_8": 1,
-   "6_19": 2,
-   "1_3": 1,
-   "1_129": 1,
-   "1_133": 1,
-   "1_128": 1,
-   "12_85": 1,
-   "11_48": 3,
-   "2_76": 1,
-   "6_48": 1,
-   "1_152": 3,
-   "1_64": 3,
-   "6_53": 1,
-   "1_41": 2,
-   "4_48": 4,
-   "1_109": 3,
-   "1_71": 2,
-   "1_97": 2,
-   "8_57": 3,
-   "2_46": 1,
-   "1_72": 1,
-   "1_80": 2
-  },
-  "D1": {
-   "2_92": 4,
-   "2_91": 2,
-   "1_167": 1,
-   "106_16": 2,
-   "7_201": 6,
-   "1_194": 6,
-   "2_106": 1,
-   "1_177": 1,
-   "1_184": 1,
-   "7_312": 4,
-   "1_291": 1,
-   "1_295": 1,
-   "1_289": 1,
-   "7_293": 1,
-   "1_312": 5,
-   "8_126": 1,
-   "7_244": 1,
-   "2_142": 3,
-   "1_249": 3,
-   "1_266": 2,
-   "1_256": 2,
-   "1_251": 2,
-   "1_267": 3,
-   "4_139": 2,
-   "3_128": 2,
-   "2_117": 1,
-   "1_234": 1
-  },
-  "L2": {
-   "1_3": 1,
-   "6_26": 1,
-   "6_10": 4,
-   "2_6": 4,
-   "1_31": 3,
-   "7_33": 3,
-   "2_8": 1,
-   "7_9": 1,
-   "502_1": 1,
-   "1_12": 4,
-   "2_15": 2,
-   "7_144": 1,
-   "1115_22": 1,
-   "1_129": 1,
-   "1_133": 1,
-   "7_133": 1,
-   "12_84": 1,
-   "11_48": 3,
-   "7_155": 2,
-   "6_48": 1,
-   "1_152": 3,
-   "1_64": 2,
-   "1_49": 2,
-   "1_159": 1,
-   "6_53": 1,
-   "1_41": 1,
-   "4_48": 4,
-   "1_109": 2,
-   "1_71": 2,
-   "1_97": 2,
-   "5_68": 1,
-   "2_44": 1,
-   "1_88": 1
-  },
-  "D2": {
-   "502_2": 1,
-   "2_92": 3,
-   "2_91": 1,
-   "1_167": 1,
-   "106_16": 1,
-   "7_201": 6,
-   "1_194": 6,
-   "2_106": 1,
-   "1_177": 1,
-   "1_184": 1,
-   "7_312": 4,
-   "1_304": 4,
-   "1_180": 2,
-   "1_291": 1,
-   "1_295": 1,
-   "1_289": 1,
-   "1_293": 1,
-   "112_20": 1,
-   "1_312": 4,
-   "8_126": 1,
-   "7_244": 1,
-   "7_217": 1,
-   "2_142": 2,
-   "1_249": 3,
-   "1_266": 2,
-   "1_251": 2,
-   "1_267": 2,
-   "4_139": 2,
-   "3_128": 2,
-   "4_150": 1
-  }
+  "troopers": [
+   "1_295",
+   "1_291",
+   "1_289",
+   "1_194*4",
+   "2_92",
+   "106_16*2",
+   "7_201*2",
+   "1_312*2",
+   "2_91",
+   "1_304*2",
+   "1_249",
+   "3_128",
+   "1_251",
+   "1_266",
+   "2_106",
+   "7_312",
+   "1_194*3",
+   "1_312",
+   "7_293",
+   "2_132",
+   "1_184",
+   "1_167"
+  ],
+  "sandtroopers": [
+   "1_295",
+   "1_291",
+   "1_289",
+   "7_201*4",
+   "7_312*2",
+   "2_92",
+   "1_312*2",
+   "1_194*3",
+   "2_91",
+   "1_249",
+   "1_304*2",
+   "2_142",
+   "3_128",
+   "1_251",
+   "7_293",
+   "7_201*2",
+   "7_312",
+   "1_268",
+   "2_132",
+   "106_16*2"
+  ],
+  "raiders": [
+   "1_293",
+   "1_289",
+   "7_293",
+   "1_196*6",
+   "2_108",
+   "1_307*2",
+   "1_315*3",
+   "1_275*2",
+   "7_294",
+   "1_295",
+   "2_132",
+   "3_128",
+   "1_238",
+   "1_196*3",
+   "1_307",
+   "1_315",
+   "7_317"
+  ],
+  "thugs": [
+   "1_290",
+   "1_295",
+   "1_289",
+   "2_104*3",
+   "6_94*2",
+   "1_190",
+   "2_89",
+   "1_184",
+   "1_177",
+   "1_312*2",
+   "1_243",
+   "2_132",
+   "3_128",
+   "1_291",
+   "1_304*2",
+   "2_104",
+   "6_94",
+   "1_268",
+   "1_312",
+   "6_133*2",
+   "1_249"
+  ],
+  "hunters": [
+   "6_171",
+   "1_289",
+   "1_295",
+   "6_126*2",
+   "6_130*2",
+   "6_131",
+   "6_105",
+   "6_180*2",
+   "1_312*2",
+   "2_104",
+   "5_113",
+   "1_304*2",
+   "1_243",
+   "2_132",
+   "1_291",
+   "6_94*2",
+   "1_268",
+   "6_126",
+   "6_131",
+   "6_130",
+   "6_180",
+   "3_128"
+  ],
+  "garrison": [
+   "1_295",
+   "1_291",
+   "1_289",
+   "1_194*6",
+   "2_91",
+   "2_92",
+   "7_201*3",
+   "1_312*3",
+   "1_304*2",
+   "1_249*2",
+   "3_128",
+   "1_251",
+   "1_266",
+   "2_142",
+   "7_312",
+   "7_201*2",
+   "106_16*2",
+   "1_167",
+   "2_132"
+  ],
+  "docks": [
+   "1_289",
+   "1_295",
+   "1_291",
+   "1_293",
+   "502_2",
+   "7_201*4",
+   "1_194*5",
+   "1_304*4",
+   "7_312*2",
+   "2_92",
+   "1_312*3",
+   "1_249",
+   "1_251",
+   "3_128",
+   "1_180",
+   "2_142",
+   "2_91",
+   "112_20",
+   "1_266",
+   "2_132",
+   "7_244",
+   "106_16"
+  ]
  },
  "pool": [
   "2_6",
@@ -2554,10 +3790,18 @@
   "7_33",
   "1_12",
   "1_152",
-  "4_48",
-  "1_109",
-  "8_57",
-  "2_15"
+  "1_153",
+  "1_146",
+  "1_147",
+  "1_105",
+  "1_97",
+  "2_15",
+  "1_151",
+  "1_35",
+  "1_64",
+  "2_46",
+  "1_80",
+  "1_85"
  ],
  "patrolSite": {
   "default": "1_133"
@@ -2643,7 +3887,8 @@
    "Accusation: aiding the Rebellion",
    "Accuser: Captain Kosh",
    "Status: awaiting processing",
-   "Withdrawal: prefect clearance required"
+   "Withdrawal: prefect clearance required",
+   "Known family: mother, father. To be brought in for questioning"
   ],
   "charges": [
    "Smuggling",
@@ -2871,5 +4116,38 @@
     "2_49"
    ]
   }
- ]
+ ],
+ "wandering": [
+  "troopers",
+  "patrol",
+  "raiders",
+  "thugs",
+  "hunters"
+ ],
+ "startDeck": [
+  "1_3",
+  "1_145",
+  "1_152",
+  "6_26",
+  "1_4",
+  "1_31",
+  "1_140",
+  "1_147",
+  "1_127",
+  "1_129",
+  "1_133",
+  "7_133",
+  "1_105",
+  "1_90",
+  "2_50"
+ ],
+ "vehicles": {
+  "102_4": "landspeeder",
+  "1_149": "landspeeder",
+  "2_75": "landspeeder",
+  "1_151": "landspeeder",
+  "7_151": "landspeeder",
+  "6_88": "skiff",
+  "112_6": "skiff"
+ }
 }
