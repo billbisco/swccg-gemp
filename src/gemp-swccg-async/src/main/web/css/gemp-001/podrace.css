@@ -181,6 +181,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 #chatBox .chatMessages { flex: 1; min-height: 0; overflow-y: auto; font: 400 13px/1.45 Inter, sans-serif; color: var(--bone); }
 #chatBox .chatMessages a { color: var(--sun); }
 #chatBox .chatTalk { flex: none; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: #20110a; box-shadow: inset 0 0 0 1px #7d5a3c; color: var(--bone); font-size: 16px; }
+.pr-chat { z-index: 9; }
 .pr-menu { z-index: 10; left: 76px; bottom: var(--gap); width: 332px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; max-height: calc(100% - 16px); overflow-y: auto; }
 .pr-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; } :is(.pr-looks, .pr-music) { width: 22px; height: 22px; margin: 0; accent-color: #ffc83d; }
 .pr-volume { width: 130px; height: 44px; accent-color: var(--sun); }
@@ -191,7 +192,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 .pr-help { left: var(--gap); top: calc(var(--gap) * 2 + var(--plate-h)); width: 340px; padding: 16px 18px; }
 .pr-help h2 { font: 700 20px/1.2 Inter, sans-serif; margin-bottom: 8px !important; }
 .pr-help ul { padding-left: 18px !important; margin-bottom: 12px !important; font-size: 14px; } .pr-help li { margin: 5px 0; }
-.pr-credit { margin-bottom: 12px !important; font-size: 13px; opacity: 0.85; } .pr-credit a { color: inherit; }
+.pr-credit { margin-bottom: 8px !important; font-size: 13px; opacity: 0.85; } .pr-credit a { color: inherit; }
 .pr-help-goal { font-weight: 700; color: var(--sun); }
 
 /* choosing between cards, and a card large */
@@ -331,7 +332,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
     .pr-nodraw { margin-top: 20px; font-size: 14px; padding: 8px 12px; } .pr-ball { font-size: 32px; line-height: 44px; }
     .pr-lights { top: 45%; } .pr-lights i { width: 40px; height: 40px; }
     .pr-say { top: 126px; max-width: 220px; padding: 6px 10px; } .pr-say-text { font-size: 14px; } .pr-say-means { font-size: 12px; }
-    .pr-chat, .pr-menu { left: 58px; bottom: 8px; } .pr-chat { height: calc(100% - 16px); } .pr-help { top: 8px; left: 58px; width: 380px; padding: 10px 14px; } .pr-help ul { font-size: 13px; } .pr-help li { margin: 2px 0; }
+    .pr-chat, .pr-menu { left: 58px; bottom: 8px; } .pr-menu { padding: 6px 16px; gap: 0; } .pr-chat { height: calc(100% - 16px); } .pr-help { top: 8px; left: 58px; width: min(460px, calc(100% - 82px)); padding: 10px 14px; max-height: calc(100% - 16px); box-sizing: border-box; overflow-y: auto; } #podrace .pr-help-ok { position: sticky; bottom: 0; background: #331e11; } .pr-credit { margin-bottom: 6px !important; font-size: 12px; } .pr-help ul { font-size: 13px; } .pr-help li { margin: 2px 0; }
     .pr-dialog { padding: 6px; } .pr-dialog-in { padding: 10px; gap: 14px; } .pr-dialog-in .pr-face { width: calc((100vh - 40px) / 1.4); } .pr-dialog-in .pr-face.pr-sideways { width: 400px; } .pr-dialog-side { gap: 6px; } .pr-dialog-side p { font-size: 13px; } .pr-dialog-side h2 { font-size: 17px; }
     .pr-tray { top: 50%; padding: 8px 12px; gap: 6px; } .pr-tray h2 { font-size: 15px; } .pr-tray-row { flex-wrap: nowrap; gap: 8px; } #podrace .pr-choice { width: 150px; padding: 4px 8px; } .pr-choice .pr-face { width: 124px; } .pr-choice-label { margin-top: 6px; font-size: 13px; } .pr-choice-detail { font-size: 12px; }
     .pr-finish { bottom: auto; top: 8px; max-height: calc(100% - 16px); padding-bottom: 10px; gap: 6px; } #podrace .pr-finish h2 { font-size: 22px; padding: 8px; } .pr-finish-line { font-size: 14px; } .pr-finish th, .pr-finish td { padding: 2px 8px; } .pr-finish-total { font-size: 24px; } #podrace .pr-finish-links .pr-btn { min-height: 44px; } .pr-finish-links .pr-btn-draw { font-size: 15px; }
