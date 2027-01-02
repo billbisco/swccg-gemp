@@ -1266,6 +1266,56 @@
    "lando-light": 1.48,
    "lando-dark": 2.14
   },
+  "badEnding": [
+   {
+    "id": "bad-ending-1",
+    "title": "Nobody saw a thing",
+    "text": "Eleven. Sabacc. Lando rakes in the credits, and the Lucky Break leaves without you. Again.",
+    "beats": [
+     {
+      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "transition": "fade",
+      "sound": "audio/sabacc/campaign/boom.mp3",
+      "text": "Eleven. Sabacc. You saw his hands move. You said nothing."
+     },
+     {
+      "speaker": "Lando Calrissian",
+      "portrait": "images/sabacc/people/lando-light.jpg",
+      "text": "Tough break, old buddy. What can I say? The cards love me.",
+      "effect": "shake"
+     },
+     {
+      "cut": "images/sabacc/people/lobot-light.jpg",
+      "caption": "Lobot saw it too. Lobot says nothing.",
+      "focus": 50,
+      "sound": "audio/sabacc/campaign/lobot.mp3",
+      "hold": 1900
+     },
+     {
+      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "speaker": "Lando Calrissian",
+      "portrait": "images/sabacc/people/lando-light.jpg",
+      "text": "Keep what's in your purse. I'm not a monster. The ship stays with me, though."
+     },
+     {
+      "bg": "images/sabacc/campaign/page-yt1300.png",
+      "transition": "fade",
+      "text": "The Lucky Break lifts off without you."
+     },
+     {
+      "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
+      "transition": "fade",
+      "text": "Again."
+     }
+    ]
+   },
+   {
+    "id": "bad-ending-2",
+    "title": "The bad ending",
+    "text": "Lando got away with it. But you know his trick now: when his hands move too quickly, one of his cards changes. Tap that card before he takes the pot. Sit down with him again when you're ready.",
+    "art": "prologue/bespin-cloud-city.jpg"
+   }
+  ],
   "epilogue": [
    {
     "id": "epilogue-1",

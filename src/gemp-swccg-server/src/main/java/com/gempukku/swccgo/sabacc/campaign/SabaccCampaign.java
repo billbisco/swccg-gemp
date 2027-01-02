@@ -130,6 +130,14 @@ public class SabaccCampaign {
         _prologue = prologue;
     }
 
+    /** Last stands that have just ended: the page still asks for their closing scene (the newest hundred). */
+    private final Map<String, PrologueTable> _closedStands = java.util.Collections.synchronizedMap(new LinkedHashMap<String, PrologueTable>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, PrologueTable> eldest) {
+            return size() > 100;
+        }
+    });
+
     /** The finale's last-stand tables (tests set their own). */
     public void setLastStand(PrologueBook lastStand) {
         _lastStand = lastStand;
@@ -438,6 +446,8 @@ public class SabaccCampaign {
                                               SabaccDealers.Dealer dealer) {
         String player = table.getPunter();
         _prologueTables.remove(table.getGameId());
+        if (table.getGameId() != null)
+            _closedStands.put(table.getGameId(), table);
         CampaignState state = CampaignState.fromJson(_dao.load(player));
         if (table.getGameId() != null && table.getGameId().equals(state.activeGameId)) {
             state.activeGameId = null;
@@ -447,6 +457,8 @@ public class SabaccCampaign {
         if (!table.punterWon()) {
             CampaignState lost = load(player);
             lost.badEnding = true;
+            // Lando got away with it: the bad ending plays, and his last stand can be tried again
+            queue(lost, _book.badEnding());
             save(player, lost);
             Sitting sitting = new Sitting(player, chapter, opponent, dealer);
             sitting.setEarner(table.getEarner());
@@ -691,6 +703,8 @@ public class SabaccCampaign {
     /** The coach and scenes the table page shows at a prologue table, or null for any other table. */
     public Map<String, Object> prologueView(String gameId) {
         PrologueTable table = gameId != null ? _prologueTables.get(gameId) : null;
+        if (table == null)
+            table = gameId != null ? _closedStands.get(gameId) : null;
         if (table == null)
             return null;
         Map<String, Object> view = table.view();
@@ -1063,7 +1077,7 @@ public class SabaccCampaign {
         Map<String, Object> json = page.toJson();
         if (!"lando-dark".equals(state.landoDealer) || page.id() == null)
             return json;
-        if (!page.id().startsWith("cloudcity-outro") && !page.id().startsWith("epilogue"))
+        if (!page.id().startsWith("cloudcity-outro") && !page.id().startsWith("epilogue") && !page.id().startsWith("bad-ending"))
             return json;
         Object beats = json.get("beats");
         if (beats instanceof JSONArray) {
