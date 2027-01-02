@@ -25,8 +25,7 @@ public class Card1261_111 extends AbstractSite {
         setVirtualSuffix(true);
         setLocationLightSideGameText("If Local Uprising on table, may use 1 Force to take Rendezvous Point into hand from Reserve Deck; reshuffle. Your transports are hyperspeed +2. May not be converted.");
         setLocationDarkSideGameText("Unless you occupy this site (or three related locations), The First Transport Is Away! is immune to Our First Catch Of The Day.");
-        addIcon(Icon.LIGHT_FORCE, 2);
-        addIcon(Icon.DARK_FORCE, 1);
+        addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.HOTH, Icon.UNDERGROUND, Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);
         addKeywords(Keyword.WAR_ROOM);
     }
