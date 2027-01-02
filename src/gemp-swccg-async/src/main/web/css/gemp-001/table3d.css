@@ -19,7 +19,7 @@
 .t3-power { min-width: 24px; padding: 1px 5px; box-sizing: border-box; border: 2px solid var(--nt-seat, #fff); border-radius: 14px; background: #0d1013; color: #fff; font: bold 16px/20px Arial, sans-serif; text-align: center; }
 .t3-pile { display: flex; gap: 4px; align-items: baseline; padding: 0 6px; border-radius: 9px; background: rgba(13, 16, 19, .86); color: #fff; } .t3-pile b { font: bold 15px/19px Arial, sans-serif; } .t3-pile span { font: 11px Arial, sans-serif; color: #cdd4db; }
 .t3-note { padding: 0 6px; border-radius: 3px; background: #b3261e; color: #fff; font: bold 13px/18px Arial, sans-serif; }
-.t3-faraway .t3-pile span { display: none; } .t3-faraway .t3-power { font-size: 13px; line-height: 15px; min-width: 20px; padding: 0 3px; } .t3-faraway .t3-pile b { font-size: 12px; line-height: 15px; }
+.t3-faraway .t3-note { max-width: 30px; padding: 0 1px; overflow: hidden; font-size: 8px; line-height: 10px; } .t3-faraway .t3-pile span { display: none; } .t3-faraway .t3-power { font-size: 13px; line-height: 15px; min-width: 20px; padding: 0 3px; } .t3-faraway .t3-pile b { font-size: 12px; line-height: 15px; }
 
 .t3-fight { align-self: flex-start; margin: 0 auto; padding: 5px 14px 7px; border: 2px solid #ff7a4d; border-radius: 8px; background: rgba(13, 16, 19, .9); text-align: center; z-index: 3; position: relative; pointer-events: none; }
 .t3-fight h3 { margin: 0 0 3px; font: bold 15px/18px Arial, sans-serif; color: #ffb59b; } .t3-sides { display: flex; gap: 16px; align-items: center; justify-content: center; } .t3-sides > i { font: italic 13px Arial, sans-serif; color: #cdd4db; }

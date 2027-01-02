@@ -74,9 +74,9 @@ class Table3dView extends TableView {
 
     fitQuestion() {
         super.fitQuestion();
-        // The buttons for the camera stand below the opponents' strips and the result, on a phone also below the numbers of a fight
-        const above = [".t3-seats", ".nt-news"].concat(this.phone() ? ".t3-fight" : []).map((s) => this.board[0].querySelector(s)).filter((e) => e);
-        if (above.length) this.measureTo("--t3-top", Math.max(...above.map((e) => e.offsetTop + e.offsetHeight)) + 6);
+        // The buttons for the camera stand below the opponents' strip and any message under it, on a phone also below the numbers of a fight
+        const top = this.board[0].getBoundingClientRect().top, over = this.board[0].querySelectorAll(".t3-seats:not(.nt-mine), .nt-news, .nt-race" + (this.phone() ? ", .t3-fight" : ""));
+        if (over.length) this.measureTo("--t3-top", Math.round(Math.max(...Array.from(over, (e) => e.getBoundingClientRect().bottom)) - top + 6));
     }
 
     // ---- the table
@@ -119,6 +119,10 @@ class Table3dView extends TableView {
         // On an upright phone the table ends above the bar with the buttons: a card seen between them would be tapped there
         const end = this.phone() && !this.flat() ? this.board[0].querySelector(".nt-foot").getBoundingClientRect().top : all.bottom;
         insets.bottom = end - free.bottom;
+        // The strip of several partners is as wide as the table: their piles and cards lie above it, not under it
+        const mine = this.phone() ? null : this.board[0].querySelector(".t3-seats.nt-mine");
+        if (mine && mine.children.length > 1)
+            insets.bottom = Math.max(insets.bottom, end - mine.getBoundingClientRect().top + 4);
         const width = Math.round(free.right - all.left), height = Math.round(end - all.top), groups = TableView.systems(model.locations);
         const plan = Table3dLayout.plan(model, (width - insets.left) / Math.max(80, height - insets.top - insets.bottom),
             (name, index) => this.systemName(groups.find((g) => g.places.some((p) => p.index === model.locations[index].index)) || {name: name, places: []}));
