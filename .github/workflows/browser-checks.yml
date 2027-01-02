@@ -13,7 +13,6 @@ on:
   push:
     branches:
       - master
-      - feat/1879-browser-checks   # TRYING
     paths: *paths
   workflow_dispatch:
     inputs:
