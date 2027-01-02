@@ -394,7 +394,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1271_19'), 'https://swccg
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1271_9'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/combatresponse.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_76'), 'https://wiki.swccg.com/images/a/a8/VB7-p3-08-Combat_Response-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_103'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/leia.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_227'), 'https://wiki.swccg.com/images/6/6d/VB1-103-Leia-PC-E1-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_227'), 'https://swccg.com/wiki/images/3/33/VB1-103-Leia-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_23'), 'https://wiki.swccg.com/images/8/8b/VB2-23-3_720_To_1-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_78'), 'https://wiki.swccg.com/images/3/38/VB2-79-Vaders_Personal_Shuttle-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_212'), 'https://wiki.swccg.com/images/3/38/VB2-79-Vaders_Personal_Shuttle-PC-E3-cardmaker.png');
@@ -1547,3 +1547,28 @@ for (const [id, file] of Object.entries({
     '7_123o1': 'SE-L-rendezvouspoint-PC-Errata-2013-cardmaker.png',
 }))
     assert(defaults.CardUnderTest.getImageUrl(id).endsWith('/' + file), 'Whole card picture: ' + id);
+
+// Each version shows the words that it plays, not those of a later or earlier version
+for (const [id, file] of Object.entries({
+    '1101_8o': 'OVS1-08-Black_2-original-cardmaker.png',
+    '1102_12o': 'OVS2-12-K_lor_slug-original-cardmaker.png',
+    '1102_32o1': 'OVS2-32-Fear_Will_Keep_Them_In_Line-PC-E1-cardmaker.png',
+    '1102_42o': 'OVS2-42-Molator-original-cardmaker.png',
+    '1102_46o': 'OVS2-46-Sunsdown-original-cardmaker.png',
+    '1103_20o': 'OVS3-20-Scanner_Techs-original-cardmaker.png',
+    '1103_32o': 'OVS3-32-Greedo-original-cardmaker.png',
+    '1103_33o': 'OVS3-33-Hem_Dazon-original-cardmaker.png',
+    '1103_34o': 'OVS3-34-Hyperwave_Scan-original-cardmaker.png',
+    '1103_38o': 'OVS3-38-Ket_Maliss-original-cardmaker.png',
+    '1106_46o1': 'OVS6-46-The_Emperor-revised-2004-cardmaker.png',
+    '1108_28o': 'OVS8-28-Boba_Fett-original-cardmaker.png',
+    '1108_4': 'OVS8-04-Bargaining_Table-Holotable-text-cardmaker.png',
+    '1109_11o1': 'OVS9-11-I_Wonder_Who_They_Found-PC-E1-cardmaker.png',
+    '1109_26o': 'OVS9-26-A_Bright_Center_To_The_Universe-original-cardmaker.png',
+    '1109_27o': 'OVS9-27-Aratech_Corporation-original-cardmaker.png',
+    '1109_41o': 'OVS9-41-Lieutenant_Renz-original-cardmaker.png',
+    '1109_4o': 'OVS9-04-Corellian_Retort-original-cardmaker.png',
+    '1110_5o': 'OVS10-05-Luke-original-cardmaker.png',
+    '601_227': 'VB1-103-Leia-original-cardmaker.png',
+}))
+    assert(defaults.CardUnderTest.getImageUrl(id).endsWith('/' + file), 'Words of this version: ' + id);
