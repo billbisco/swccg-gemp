@@ -1224,7 +1224,7 @@ var SenateBattlePage = (function () {
         if (this.coaching) {
             this.showTip(null);
             this.q(".sb-skip").hidden = true;
-            stored("senateBattleHelp", "seen");
+            stored(this.helpKey(), "seen");
             words.appendChild(el("p", "sb-finish-lesson", SenateBattleCoach.LAST));
         }
         var results = this.shown.results, laws = words.appendChild(el("ol", "sb-finish-motions"));

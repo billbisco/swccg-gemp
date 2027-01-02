@@ -88,7 +88,7 @@ var LightsaberTablePage = (function () {
         else if (this.flat) scene.setView({ x: 0.5, y: 0.33, blade: 0.6, wide: 0.3, body: 0.74, feet: 0.84, side: 0.2, swing: 0.1 });
         else scene.setView({ x: 0.5, y: w < 1100 ? 0.33 : 0.375, blade: 0.52, wide: 0.4, body: w < 1100 ? 0.5 : 0.62, feet: w < 1100 ? 0.7 : 0.79, side: w < 1100 ? 0.19 : 0.2, swing: 0.12 });
         scene.resize();
-        if (this.view) this.fitHand();
+        if (this.view) { this.fitHand(); if (this.flat) this.liftRow(); }
     };
 
     /** The two numbers and the words under them ride on the crossing. */
@@ -1382,12 +1382,14 @@ var LightsaberTablePage = (function () {
     };
 
     T.drawChoices = function () {
-        var box = this.q(".ls-actions"), row = this.q(".ls-row-1");
-        this.fillChoices(box);
+        this.fillChoices(this.q(".ls-actions"));
         this.drawTrackers();
         if (this.shown) this.drawPlates(); // the Force the next press would use
-        // Many choices stand taller than the hand: the opponent's cards move up for them
-        var high = window.innerHeight - box.getBoundingClientRect().top + 30;
+        this.liftRow();
+    };
+    /** Many choices stand taller than the hand: the opponent's cards move up for them. */
+    T.liftRow = function () {
+        var box = this.q(".ls-actions"), row = this.q(".ls-row-1"), high = window.innerHeight - box.getBoundingClientRect().top + 30;
         row.style.bottom = !this.phone && box.offsetHeight && high > (parseFloat(getComputedStyle(this.root).getPropertyValue("--row")) || 0) ? high + "px" : "";
     };
     T.fillChoices = function (box) {

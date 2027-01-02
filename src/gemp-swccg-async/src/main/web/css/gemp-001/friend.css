@@ -1,7 +1,7 @@
 .fr { max-width: 940px; }
 .fr.fr-playing { max-width: none; padding: 8px 14px; }
 .fr h1 { margin-bottom: 8px; overflow-wrap: anywhere; }
-.fr .fr-lead { margin: 0 auto 20px; max-width: 620px; text-align: center; font-size: 19px; color: #d8d2c4; }
+.fr .fr-lead { overflow-wrap: anywhere; margin: 0 auto 20px; max-width: 620px; text-align: center; font-size: 19px; color: #d8d2c4; }
 .fr-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border: 0; margin: 0 0 18px; padding: 0; }
 .fr-table { position: relative; display: block; cursor: pointer; }
 .fr-table input { position: absolute; opacity: 0; }
@@ -50,4 +50,24 @@
     .fr-playing .fr-link input { flex: 1; }
     .fr-wait iframe { height: calc(100vh - 170px); height: calc(100dvh - 170px); }
     .fr-face { height: 190px; }
+}
+/* twelve pilots to choose from: the way on stays in sight */
+.fr-tables ~ .fr-big { position: sticky; bottom: 10px; z-index: 2; }
+/* on a phone what goes on is always in sight, however many there are to choose from */
+@media (max-width: 760px), (max-height: 520px) {
+    .fr-tables ~ .fr-big { position: sticky; bottom: 8px; z-index: 2; box-shadow: 0 0 0 8px #07080c; }
+    .fr .fr-lead { margin-bottom: 12px; font-size: 17px; }
+    .fr-face { height: clamp(70px, calc(100vh - 460px), 190px); }
+    /* the game to pass the time gets the page; the link is one button */
+    body:has(.fr-playing) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; }
+    body:has(.fr-playing) .mg-head, .fr-playing .fr-link input { display: none; }
+    .fr.fr-playing { flex: none; width: 100%; padding: 4px 8px; }
+    .fr-playing .fr-link { flex-wrap: nowrap; }
+    .fr-playing .fr-status { flex: 1; font-size: 15px; line-height: 1.2; }
+    .fr-playing .mg-btn { min-height: 42px; }
+    .fr-here { padding: 0 6px; font-size: 16px; }
+    .fr-here b { min-width: 0; overflow-wrap: anywhere; }
+    .fr h1 { font-size: 25px; }
+    .fr-wait { flex: 1; min-height: 0; }
+    .fr-wait iframe { height: 100%; }
 }

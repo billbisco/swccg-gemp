@@ -1,0 +1,18 @@
+{
+  "about": "Live public pages for device-sweep.py --site: only read, one at a time, with a pause (seconds) between two. robots.txt leaves all of them open to crawlers, but for the sign-in page, which is our own to look at.",
+  "pause": 6,
+  "pages": [
+    {"page": "site front", "url": "https://swccg.com/"},
+    {"page": "site play page", "url": "https://swccg.com/play.html"},
+    {"page": "site privacy", "url": "https://swccg.com/privacy.html"},
+    {"page": "sign-in", "url": "https://swccg.com/login/"},
+    {"page": "wiki main page", "url": "https://swccg.com/wiki/Main_Page"},
+    {"page": "wiki long article", "url": "https://swccg.com/wiki/How_to_play"},
+    {"page": "wiki rules", "url": "https://swccg.com/wiki/Players_Committee_Advanced_Rulebook"},
+    {"page": "wiki set with cards", "url": "https://swccg.com/wiki/Premiere_Limited"},
+    {"page": "wiki formats", "url": "https://swccg.com/wiki/Formats"},
+    {"page": "wiki wide tables", "url": "https://swccg.com/wiki/World_Championships"},
+    {"page": "forum", "url": "https://swccg.com/forum/"},
+    {"page": "forum topics", "url": "https://swccg.com/forum/viewforum.php?f=4"}
+  ]
+}
