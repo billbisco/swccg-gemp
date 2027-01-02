@@ -74,7 +74,7 @@ html:has(body:not(.pe-racing)), body:not(.pe-racing) { height: auto; min-height:
 /* what the cards do: beside them, and all of it */
 #podrace.pr-eight .pr-hand:not(.pr-beside) .pr-pit-text { display: none; }
 #podrace.pr-eight .pr-beside .pr-pit-text { -webkit-line-clamp: none; display: block; }
-.pr-eight .pr-beside.pe-narrow { --hand-card: 100px; gap: 12px; } .pr-eight .pe-narrow .pr-pit-foot { flex-direction: column; } .pr-eight .pe-narrow .pr-pit-play { min-height: 38px !important; }
+.pr-eight .pr-beside.pe-narrow { --hand-card: 100px; gap: 12px; } .pr-eight .pe-narrow.pr-beside .pr-pit-foot { flex-direction: column; } .pr-eight .pe-narrow.pr-beside .pr-pit-play { min-height: 40px !important; }
 
 /* the starting grid */
 .pe-grid { position: absolute; left: 50%; bottom: var(--gap); transform: translateX(-50%); z-index: 4; width: min(800px, calc(100vw - 160px)); padding: 14px 18px 16px; background: var(--glass); border-radius: 4px; display: flex; flex-direction: column; gap: 12px; }
@@ -133,7 +133,7 @@ html:has(body:not(.pe-racing)), body:not(.pe-racing) { height: auto; min-height:
 @keyframes pe-tag { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (max-width: 1360px) { #podrace.pr-eight { --field-w: 216px; } .pr-eight .pr-slot-mid { right: calc(200px + var(--gap) * 2); width: 270px; --big: 122px; } .pr-eight .pr-slot[data-cards="3"] { --big: 82px; } }
-@media (max-width: 1100px) { #podrace.pr-eight { --field-w: 190px; } .pe-cam { display: none; } .pr-eight .pr-map { display: none; } .pr-eight .pr-slot-mid { right: var(--gap); width: 250px; --big: 112px; } .pr-eight .pr-slot[data-cards="3"] { --big: 76px; } }
+@media (max-width: 1100px) { #podrace.pr-eight { --field-w: 190px; } .pe-cam { display: none; } .pr-eight .pr-map { display: none; } .pe-place { top: 4px; font-size: 13px; } .pr-eight .pr-plate-0 .pr-total { padding-top: 17px; line-height: 44px; } .pr-eight .pr-lapgate:not(.pr-lapgate-end) { width: 2px; padding: 0; overflow: hidden; } .pr-eight .pr-slot-mid { right: var(--gap); width: 250px; --big: 112px; } .pr-eight .pr-slot[data-cards="3"] { --big: 76px; } }
 /* a low window: the plates are lower, and the map makes room for the field */
 @media (max-height: 800px) and (min-height: 521px) and (min-width: 641px) { #podrace.pr-eight { --row: 40px; } .pe-cam { width: 31px; height: 31px; } .pr-eight .pr-call { bottom: 270px; } }
 
@@ -228,4 +228,5 @@ html:has(body:not(.pe-racing)), body:not(.pe-racing) { height: auto; min-height:
     .pr-eight .pr-finish { gap: 5px !important; width: min(620px, 96vw); } #podrace.pr-eight .pr-finish h2 { font-size: 18px; padding: 5px; } #podrace.pr-eight .pr-finish-links .pr-btn { min-width: 110px; } #podrace.pr-eight .pr-finish-links .pr-btn-draw { min-height: 44px; min-width: 150px; font-size: 17px; } .pr-eight .pr-finish-links { position: sticky; bottom: 0; }
     .pe-replay { right: 168px; }
 }
+@media (max-height: 345px) and (orientation: landscape) { .pr-eight .pr-stack { left: 62px; } }
 @media (prefers-reduced-motion: reduce) { .pe-tag, .pe-thinks .pe-mark, .pr-hurt .pe-cam { animation: none !important; } }
