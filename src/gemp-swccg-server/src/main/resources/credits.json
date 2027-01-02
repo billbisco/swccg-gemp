@@ -3,6 +3,7 @@
   "weekly": 500,
   "joinLeague": 0,
   "foil": 500,
+  "foilStraight": 2000,
   "game": {
     "credits": 150,
     "opponentsPerWeek": 5,

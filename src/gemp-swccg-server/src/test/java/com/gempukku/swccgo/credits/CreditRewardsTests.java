@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 /** What is paid, to whom, and how often (#2001). */
 public class CreditRewardsTests {
     private static final int MONDAY = 20270104, SUNDAY = 20270110, NEXT_MONDAY = 20270111;
-    private static final String AMOUNTS = "{\"newAccount\":500,\"weekly\":500,\"joinLeague\":0,\"foil\":500,"
+    private static final String AMOUNTS = "{\"newAccount\":500,\"weekly\":500,\"joinLeague\":0,\"foil\":500,\"foilStraight\":2000,"
             + "\"game\":{\"credits\":150,\"opponentsPerWeek\":5,\"minTurns\":4},"
             + "\"firstTime\":{\"tutorial\":50,\"sabaccChapter\":200,\"sabaccCampaign\":1000,\"holocronTournament\":500,\"holocronTournamentWon\":1000,\"bossRushYear\":100}}";
 
@@ -70,6 +70,7 @@ public class CreditRewardsTests {
         assertEquals(500, table.weekly);
         assertEquals(0, table.joinLeague);
         assertEquals(500, table.foil);
+        assertEquals(2000, table.foilStraight);
         assertEquals(List.of(150, 5, 4), List.of(table.game, table.opponentsPerWeek, table.minTurns));
         assertEquals(List.of(50, 200, 1000), List.of(table.tutorial, table.sabaccChapter, table.sabaccCampaign));
         assertEquals(List.of(500, 1000, 100), List.of(table.holocronTournament, table.holocronTournamentWon, table.bossRushYear));

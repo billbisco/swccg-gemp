@@ -177,3 +177,4 @@ body { background: #000; }
     .lk-shop { padding: 14px 10px 30px; overflow: visible; } .lk-backs { grid-template-columns: 1fr 1fr; } .lk-titles { grid-template-columns: 1fr; }
     #looks button, .lk-ask button { min-height: 44px; }
 }
+.foilMissing { display: inline-block; margin-left: 8px; color: #ffb59c; }

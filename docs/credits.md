@@ -27,6 +27,7 @@ the server: the payment and the pages follow (they ask `GET /credits`). A missin
 | Joining a league | The league's cost; `joinLeague` 0 is what the form for a new league starts with | `LeagueService.joinLeague`, `leagueAdmin.html` |
 | Joining an event's queue | `scheduled_tournament.cost`, 0 unless given; events that players make are free | `AbstractTournamentQueue` |
 | A foil | `foil` 500 and four copies of the card | `MerchantService.tradeForFoil` |
+| A foil without any copies | `foilStraight` 2,000; every card on the Merchant's list | `MerchantService.buyFoil` |
 | Titles and card backs | `price` in `looks.json`: 250 and 500 | `Looks.buy`; see "Looks" |
 | Cards, packs, boxes | The Merchant's prices | `SimpleMerchant`, `ProductPrice` |
 | Bets lost | The bet | as for bets won |

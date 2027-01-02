@@ -68,6 +68,8 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
             sellAll(request, responseWriter);
         } else if (uri.equals("/tradeFoil") && request.method() == HttpMethod.POST) {
             tradeInFoil(request, responseWriter);
+        } else if (uri.equals("/buyFoil") && request.method() == HttpMethod.POST) {
+            buyFoil(request, responseWriter);
         } else {
             responseWriter.writeError(404);
         }
@@ -82,6 +84,24 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
             try {
                 _merchantService.tradeForFoil(resourceOwner, blueprintId);
+                responseWriter.writeXmlResponse(null);
+            } catch (MerchantException exp) {
+                responseWriter.writeXmlResponse(marshalException(exp));
+            }
+        }
+        finally {
+            postDecoder.destroy();
+        }
+    }
+
+    private void buyFoil(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            String blueprintId = getFormParameterSafely(postDecoder, "blueprintId");
+            int price = Integer.parseInt(getFormParameterSafely(postDecoder, "price"));
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _merchantService.buyFoil(resourceOwner, blueprintId, price);
                 responseWriter.writeXmlResponse(null);
             } catch (MerchantException exp) {
                 responseWriter.writeXmlResponse(marshalException(exp));
@@ -203,6 +223,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
         int currency = _collectionsManager.getPlayerCollection(resourceOwner, "permanent").getCurrency();
         merchantElem.setAttribute("currency", String.valueOf(currency));
         merchantElem.setAttribute("foilCost", String.valueOf(MerchantService.TRADE_FOIL_COST));
+        merchantElem.setAttribute("foilStraight", String.valueOf(MerchantService.FOIL_COST));
         merchantElem.setAttribute("count", String.valueOf(filteredResult.size()));
         doc.appendChild(merchantElem);
 
@@ -218,6 +239,8 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
             elem.setAttribute("count", String.valueOf(collection.getItemCount(blueprintId)));
             if (blueprintId.contains("_") && !BlueprintModifiers.isModified(blueprintId) && collection.getItemCount(blueprintId) >= 4 && currency >= MerchantService.TRADE_FOIL_COST)
                 elem.setAttribute("tradeFoil", "true");
+            if (_merchantService.sellsFoil(blueprintId))
+                elem.setAttribute("foil", "true");
             elem.setAttribute("blueprintId", blueprintId);
 
             // Add horizontal attribute if the card is horizontal

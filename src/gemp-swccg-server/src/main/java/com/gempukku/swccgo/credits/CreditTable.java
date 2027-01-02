@@ -24,6 +24,8 @@ public final class CreditTable {
     public final int joinLeague;
     /** The Merchant's fee for a foil, on top of four copies of the card. */
     public final int foil;
+    /** What the Merchant asks for a foil without any copies (#2003). */
+    public final int foilStraight;
     /** What each player gets for a finished game between two people. */
     public final int game;
     /** For how many different opponents a week a player is paid. */
@@ -44,6 +46,7 @@ public final class CreditTable {
         weekly = amount(json, "weekly");
         joinLeague = amount(json, "joinLeague");
         foil = amount(json, "foil");
+        foilStraight = amount(json, "foilStraight");
         JSONObject games = part(json, "game");
         game = amount(games, "credits");
         opponentsPerWeek = amount(games, "opponentsPerWeek");
