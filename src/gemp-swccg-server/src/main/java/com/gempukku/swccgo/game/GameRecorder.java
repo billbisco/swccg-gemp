@@ -660,7 +660,7 @@ public class GameRecorder implements DecisionRecords {
                             }
                     }
                     stored.sort(Comparator.comparing(BigGameDAO.Seat::seat));
-                    String shown = cancelled ? (event == null || event.isBlank() ? "Cancelled" : event + " (cancelled)") : event;
+                    String shown = cancelled ? cancelled(event) : event;
                     _gameHistoryService.addBigGame(new BigGameDAO.Game(game.getGameId(), plan.getMode().getId(), game.getFormat().getName(), shown,
                             start, new Date(), game.getGameSetup() == null ? null : game.getGameSetup().toJson(), stored));
                 } catch (RuntimeException exp) {
@@ -668,6 +668,56 @@ public class GameRecorder implements DecisionRecords {
                 }
             }
         });
+    }
+
+    private static String cancelled(String event) {
+        return event == null || event.isBlank() ? "Cancelled" : event + " (cancelled)";
+    }
+
+    /**
+     * A saved game for more than two players that does not go on after a restart: its cards play another way now, or only
+     * bots were left in it. It is kept as a game that was called off, with the replays up to where it stopped.
+     * @param format the format's name
+     * @param rules  the rules it was played with, for its replays; null when unknown
+     */
+    public void keepStoppedSeats(GameSaveHeader header, String format, String rules) {
+        if (_gameHistoryService == null || !_gameHistoryService.keepsBigGames())
+            return;
+        SeatPlan plan = header.toSeatPlan();
+        boolean secret = secretSeats(null, header.tournamentName);
+        Map<String, File> files = new LinkedHashMap<>();
+        Map<String, Integer> accounts = new HashMap<>();
+        for (GameSaveHeader.Seat seat : header.seats) {
+            Integer account = Player.isBot(seat.playerId) ? null : accountId(seat.playerId);
+            accounts.put(seat.playerId, account);
+            files.put(seat.playerId, unfinishedSeatFile(header.gameId, seat.playerId, account));
+        }
+        files.put(PUBLIC_VIEW, new File(unfinishedReplays(), header.gameId + "-public.xml"));
+        files.put(ALL_VIEW, new File(unfinishedReplays(), header.gameId + "-all.xml"));
+        Map<String, String> recordings = new HashMap<>();
+        files.forEach((view, file) -> {
+            if (!file.isFile())
+                return;
+            String folder = folderFor(view);
+            String id = PUBLIC_VIEW.equals(view) ? header.gameId : secret ? getRecordingId(folder) : recordingIdFor(folder, header.gameId);
+            try {
+                if (new ReplayOnDisk(view, file, null, true).finish(getRecordingFile(folder, id), rules))
+                    recordings.put(view, id);
+            } catch (Exception exp) {
+                LOG.error("The replay of " + view + " in the stopped game " + header.gameId + " is missing", exp);
+            }
+        });
+        keepGameViews(header.gameId, recordings, recordings.containsKey(PUBLIC_VIEW), casual(null, header.tournamentName), null,
+                header.tournamentName, recordings.get(ALL_VIEW));
+        List<BigGameDAO.Seat> seats = new ArrayList<>();
+        for (SeatPlan.Seat seat : plan.getSeats()) {
+            String player = seat.getPlayerId();
+            seats.add(new BigGameDAO.Seat(seat.getIndex(), player, accounts.get(player), seat.getTeam(), 0,
+                    seat.getDeckSide() == null ? null : seat.getDeckSide().getHumanReadable(), header.seat(player).deckName,
+                    Player.isBot(player), "Cancelled", recordings.get(player)));
+        }
+        _gameHistoryService.addBigGame(new BigGameDAO.Game(header.gameId, plan.getMode().getId(), format, cancelled(header.tournamentName),
+                new Date(header.createdAt), new Date(), header.gameSetup, seats));
     }
 
     private void openSeatReplay(SwccgGameMediator game, Map<String, ReplayOnDisk> replays, String player, File file, CardInfoRecording cardInfos) {
@@ -883,6 +933,11 @@ public class GameRecorder implements DecisionRecords {
             if (gameId != null && !gameId.isEmpty() && name.startsWith(gameId + "-"))
                 return true;
         return false;
+    }
+
+    /** What the sabacc tables for up to eight keep, which are no games of the card engine. */
+    public com.gempukku.swccgo.sabacc.full.FullTableRecords fullTables() {
+        return new com.gempukku.swccgo.sabacc.full.FullTableRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);
     }
 
     private File replayRoot() {

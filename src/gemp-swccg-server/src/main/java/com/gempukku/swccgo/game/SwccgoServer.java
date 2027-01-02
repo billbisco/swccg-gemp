@@ -384,6 +384,15 @@ public class SwccgoServer extends AbstractServer {
         _gameRecorder.flushOpenSeatReplays();
     }
 
+    /** A saved game for more than two players that can't go on is kept in the history, as one that was called off. */
+    public void keepStoppedSeats(com.gempukku.swccgo.game.save.GameSaveHeader header, String format, String rules) {
+        try {
+            _gameRecorder.keepStoppedSeats(header, format, rules);
+        } catch (RuntimeException exp) {
+            log.error("Game " + header.gameId + ", which can't go on, is missing in the history", exp);
+        }
+    }
+
     /** Drops unfinished replays of games that will not be resumed. Call once at startup, before any game is recorded. */
     public void discardUnfinishedReplaysExcept(java.util.Collection<String> gameIds) {
         _gameRecorder.discardUnfinishedExcept(gameIds);

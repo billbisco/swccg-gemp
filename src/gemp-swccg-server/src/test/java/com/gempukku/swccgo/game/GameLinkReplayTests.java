@@ -130,4 +130,47 @@ public class GameLinkReplayTests {
         assertEquals("the recording is named by its game", "game-3", light);
         assertEquals("Seen by Light", text(recorder.getRecordedGame("Light", light)));
     }
+
+    private static com.gempukku.swccgo.game.save.GameSaveHeader header(String gameId, String light, String dark) {
+        var header = new com.gempukku.swccgo.game.save.GameSaveHeader();
+        header.gameId = gameId;
+        header.seats.add(com.gempukku.swccgo.game.save.GameSaveHeader.seat(light, light, null, GuestDecks.deck(PlayNowSide.LIGHT)));
+        header.seats.add(com.gempukku.swccgo.game.save.GameSaveHeader.seat(dark, dark, null, GuestDecks.deck(PlayNowSide.DARK)));
+        return header;
+    }
+
+    @Test
+    public void AClosedAccountLeavesNoNameInTheGamesItPlayed() throws Exception {
+        var players = mock(com.gempukku.swccgo.db.PlayerDAO.class);
+        var light = mock(Player.class);
+        when(light.getId()).thenReturn(7);
+        when(light.getName()).thenReturn("Light");
+        when(players.getPlayer("Light", true)).thenReturn(light);
+        var mediator = mock(SwccgGameMediator.class);
+        when(mediator.getGameId()).thenReturn("game-6");
+        when(mediator.getPlayersPlaying()).thenReturn(java.util.List.of(
+                new SwccgGameParticipant("Light", GuestDecks.deck(PlayNowSide.LIGHT)),
+                new SwccgGameParticipant("Dark", GuestDecks.deck(PlayNowSide.DARK))));
+        doAnswer(call -> {
+            ((GameStateListener) call.getArgument(1)).sendMessage("Light draws");
+            return null;
+        }).when(mediator).addGameStateListener(anyString(), any(GameStateListener.class));
+        var recorder = new GameRecorder(mock(GameHistoryService.class), null, players, tmp.getRoot());
+        recorder.begin(header("game-6", "Light", "Dark"));
+        recorder.answered("game-6", null, "Light", "0");
+        recorder.finish("game-6", null);
+        recorder.recordGame(mediator, "Open", "", Map.of()).finishRecording("Light", "Won", "Dark", "Lost");
+        // a closed account keeps its number; a merged one's replay moves to the other account's folder
+        KeptGameNames.rewrite(tmp.getRoot(), 7, "Light", 7, "Mynock 7", java.util.List.of());
+        String views = recorder.getGameViews("game-6");
+        assertTrue(views, views.contains("Mynock 7") && !views.contains("\"Light\""));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-6", "Mynock 7"));
+        assertEquals("Mynock 7 draws", text(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-6", null)));
+        assertEquals("Mynock 7 draws", text(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-6", GameRecorder.ALL_VIEW)));
+        assertEquals("Mynock 7", recorder.read("game-6").getEntries().get(0).player());
+        // no link opens the decision record: it has the decks and the seed
+        for (String[] link : new String[][]{{"records", "game-6"}, {"records", "game-6.header"}, {"records", "game-6.log"}, {"~games", "game-6"}})
+            assertNull(recorder.getRecordedGame(link[0], link[1]));
+        assertEquals("the public view instead", "Mynock 7 draws", text(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-6", "records")));
+    }
 }

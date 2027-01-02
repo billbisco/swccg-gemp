@@ -3,10 +3,14 @@ package com.gempukku.swccgo.sabacc.full;
 import com.gempukku.swccgo.ai.sabacc.SabaccHand;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +27,9 @@ import java.util.Set;
  * hands; gamblers of the house keep seats warm and get up for them. Everybody has a face of the sabacc dealers' cast, and
  * nobody the same as another; people may choose theirs. The table has no clock
  * of its own: {@link #tick} moves it on whenever somebody looks. Everything takes the time as a parameter.</p>
+ *
+ * <p>The same seed and the same steps at the same times make the same table again. Each step that changed something goes to
+ * the {@link Keeper}, and {@link #again} repeats it (#1902, FullTableRecords).</p>
  */
 public final class FullTable {
     public static final int SEATS = 8;
@@ -48,6 +55,22 @@ public final class FullTable {
 
     public enum Phase {WAITING, BET, DRAW}
 
+    /** Is told each step that changed the table, right after it. */
+    interface Keeper {
+        /**
+         * @param who  the person, or {@link #CLOCK}
+         * @param what the step, its details and its time, as {@link #again} reads them
+         */
+        void played(FullTable table, String who, String what);
+    }
+
+    /** Stands for the clock in the steps: the house played, or somebody's time ran out. No name holds a "!". */
+    static final String CLOCK = "!clock";
+
+    /** What somebody has won or lost here in all, and how many hands they played. */
+    record Standing(String name, boolean house, String deck, int net, int hands) {
+    }
+
     /** Somebody at the table. */
     static final class Seat {
         final int number;
@@ -65,6 +88,7 @@ public final class FullTable {
         int stake;
         /** Hands won in a row, shared ones too. */
         int streak;
+        int hands;
         final List<SabaccValues.Card> hand = new ArrayList<>();
         final List<SabaccValues.Card> shoe = new ArrayList<>();
         Shown shown;
@@ -86,7 +110,8 @@ public final class FullTable {
     private final String _code;
     private final SabaccValues _values;
     private final boolean _open;
-    private final Random _random;
+    /** The cards, the gamblers and their bets; and apart from it what is said, so that new lines do not change the game. */
+    private final Random _random, _talk;
     private final Seat[] _seats = new Seat[SEATS];
     private final List<String> _log = new ArrayList<>();
     /** The faces people had here, by their name: theirs again when they sit down again. */
@@ -105,6 +130,9 @@ public final class FullTable {
     private long _lastPerson;
     private String _result;
     private int _version = 1;
+    private final Map<String, Standing> _gone = new LinkedHashMap<>();
+    private Keeper _keeper;
+    private long _at;
 
     /** @param open listed for everybody, not only for those with the link */
     FullTable(String code, SabaccValues values, String host, boolean open, int gamblers, Random random, long now) {
@@ -112,9 +140,10 @@ public final class FullTable {
         _values = values;
         _open = open;
         _random = random;
+        _talk = new Random(random.nextLong());
         _host = host;
-        _lastPerson = now;
-        sit(host, now);
+        _lastPerson = _at = now;
+        sitDown(host, now);
         for (int i = 0; i < gamblers; i++)
             seatGambler(now);
         dealerSays("open", now);
@@ -138,10 +167,138 @@ public final class FullTable {
         return _values.dealer();
     }
 
+    // ---- the record
+
+    /** From now on the steps are kept there. */
+    synchronized void keepIn(Keeper keeper) {
+        _keeper = keeper;
+    }
+
+    private void kept(String who, String what, long now) {
+        _at = now;
+        if (_keeper != null)
+            _keeper.played(this, who, what + " " + now);
+    }
+
+    /**
+     * Repeats a step that was kept. Nobody is sent away for being away here: that was a step of its own.
+     * @throws IllegalStateException when the table is not where it was then
+     */
+    synchronized void again(String who, String what) {
+        String[] words = what.split(" ");
+        long now = Long.parseLong(words[words.length - 1]);
+        int version = _version;
+        boolean done = true;
+        switch (words[0]) {
+            case "tick" -> {
+                moveOn(now);
+                done = _version != version;
+            }
+            case "back" -> back(now);
+            case "sit" -> done = sit(who, now) != null;
+            case "leave" -> {
+                done = seatOf(who) != null;
+                leave(who, now);
+            }
+            case "bet" -> done = bet(who, Integer.parseInt(words[1]), now);
+            case "draw" -> done = draw(who, true, now);
+            case "pass" -> done = draw(who, false, now);
+            case "buyBack" -> done = buyBack(who, now);
+            case "come" -> done = gambler(who, true, now);
+            case "go" -> done = gambler(who, false, now);
+            case "face" -> done = chooseFace(who, words[1]);
+            default -> throw new IllegalStateException("Nobody knows the step " + what);
+        }
+        if (!done)
+            throw new IllegalStateException(who + " can't do this now: " + what);
+        _at = now;
+    }
+
+    /** The server was away: whoever is up has all their time again, and nobody was gone. */
+    synchronized void back(long now) {
+        _since = now;
+        for (Seat seat : _seats)
+            if (seat != null)
+                seat.seen = now;
+        _lastPerson = now;
+        changed();
+        kept(CLOCK, "back", now);
+    }
+
+    /** Short for where the table is: two tables with the same one play on alike. */
+    synchronized String hash() {
+        StringBuilder text = new StringBuilder().append(_phase).append(' ').append(_hand).append(' ').append(_bet).append(' ').append(_bettor).append(' ')
+                .append(_turn).append(' ').append(_host).append('\n');
+        for (Seat seat : _seats)
+            if (seat != null) {
+                text.append(seat.number).append(' ').append(seat.name).append(' ').append(seat.points).append(' ').append(seat.bought).append(' ')
+                        .append(seat.stake).append(' ').append(seat.missed).append(' ').append(seat.in).append(seat.passed).append(seat.leaving);
+                seat.hand.forEach(card -> text.append(' ').append(card.blueprintId()));
+                text.append(" |");
+                seat.shoe.forEach(card -> text.append(' ').append(card.blueprintId()));
+                text.append('\n');
+            }
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toString().getBytes(StandardCharsets.UTF_8)), 0, 8);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Everybody who ever sat here, in the order they came, people and gamblers of the house. */
+    synchronized List<Standing> standings() {
+        Map<String, Standing> all = new LinkedHashMap<>(_gone);
+        for (Seat seat : _seats)
+            if (seat != null)
+                count(all, seat);
+        return new ArrayList<>(all.values());
+    }
+
+    private void count(Map<String, Standing> all, Seat seat) {
+        Standing before = all.get(seat.name);
+        all.put(seat.name, new Standing(seat.name, seat.house != null, house().getName() + "'s deck", seat.points - seat.bought + (before == null ? 0 : before.net),
+                seat.hands + (before == null ? 0 : before.hands)));
+    }
+
+    /** The seat is free now; what its player won or lost stays known. */
+    private void free(Seat seat) {
+        count(_gone, seat);
+        _seats[seat.number] = null;
+    }
+
+    /**
+     * The table for a replay: as anybody may see it, and apart from that what only each seat knows, by seat number.
+     * For a table that is over.
+     */
+    synchronized Map<String, Object> frame() {
+        Map<String, Object> view = look(null, _at);
+        view.remove("me");
+        view.remove("seconds");
+        view.remove("log"); // the page does not show it
+        Map<String, Object> own = new LinkedHashMap<>();
+        for (Seat seat : _seats)
+            if (seat != null)
+                own.put(String.valueOf(seat.number), own(seat));
+        Map<String, Object> frame = new LinkedHashMap<>();
+        frame.put("at", _at);
+        frame.put("view", view);
+        frame.put("own", own);
+        return frame;
+    }
+
     // ---- coming and going
 
     /** Sits this person down, or finds their seat. Null when the table is full of people. */
     public synchronized Integer sit(String name, long now) {
+        Seat mine = seatOf(name);
+        boolean sits = mine != null && !mine.leaving;
+        Integer number = sitDown(name, now);
+        if (number != null && !sits)
+            kept(name, "sit", now);
+        return number;
+    }
+
+    private Integer sitDown(String name, long now) {
         Seat mine = seatOf(name);
         if (mine != null) {
             mine.leaving = false;
@@ -159,7 +316,7 @@ public final class FullTable {
             if (gambler == null)
                 return null;
             wasTurn = _phase == Phase.BET && _bettor == gambler.number || _phase == Phase.DRAW && _turn == gambler.number;
-            _seats[gambler.number] = null;
+            free(gambler);
             free = gambler.number;
         }
         _seats[free] = new Seat(free, name, null, faceOf(name), now);
@@ -180,6 +337,12 @@ public final class FullTable {
         Seat seat = seatOf(name);
         if (seat == null || seat.leaving)
             return;
+        getUp(seat, now);
+        kept(name, "leave", now);
+    }
+
+    private void getUp(Seat seat, long now) {
+        String name = seat.name;
         log(name + " gets up" + (seat.points > seat.bought ? ", " + (seat.points - seat.bought) + " ahead." : "."));
         seat.leaving = true;
         seat.passed = true;
@@ -191,7 +354,7 @@ public final class FullTable {
         }
         changed();
         if (!(seat.in && _phase == Phase.DRAW))
-            _seats[seat.number] = null;
+            free(seat);
         if (_phase == Phase.BET && _bettor == seat.number)
             nextHand(now);
         else if (_phase == Phase.DRAW && _turn == seat.number)
@@ -217,7 +380,7 @@ public final class FullTable {
             last.leaving = true;
             last.passed = true;
             if (!(last.in && _phase == Phase.DRAW))
-                _seats[last.number] = null;
+                free(last);
             if (_phase == Phase.BET && _bettor == last.number)
                 nextHand(now);
             else if (_phase == Phase.DRAW && _turn == last.number)
@@ -225,6 +388,7 @@ public final class FullTable {
         }
         changed();
         goOn(now);
+        kept(name, come ? "come" : "go", now);
         return true;
     }
 
@@ -304,6 +468,7 @@ public final class FullTable {
                 seat.face = face;
                 _faces.put(name, face);
                 changed();
+                kept(name, "face " + id, _at);
                 return true;
             }
         return false;
@@ -373,6 +538,7 @@ public final class FullTable {
             return false;
         seat.missed = 0;
         deal(amount, now);
+        kept(name, "bet " + amount, now);
         return true;
     }
 
@@ -382,6 +548,7 @@ public final class FullTable {
             return false;
         seat.missed = 0;
         act(seat, another, now);
+        kept(name, another ? "draw" : "pass", now);
         return true;
     }
 
@@ -395,6 +562,7 @@ public final class FullTable {
         log(name + " is back with " + POINTS + " points.");
         changed();
         goOn(now);
+        kept(name, "buyBack", now);
         return true;
     }
 
@@ -407,6 +575,14 @@ public final class FullTable {
             _lastPerson = now;
         else
             return; // the house does not play against itself
+        int version = _version;
+        moveOn(now);
+        if (_version != version)
+            kept(CLOCK, "tick", now);
+    }
+
+    /** The house plays, and whoever's time ran out is played for. */
+    private void moveOn(long now) {
         for (int guard = 0; guard < 4 * SEATS * MOST_CARDS; guard++) {
             if (_phase == Phase.BET && _seats[_bettor] != null) {
                 Seat seat = _seats[_bettor];
@@ -446,7 +622,7 @@ public final class FullTable {
     private boolean missed(Seat seat, long now) {
         if (++seat.missed < MOST_MISSED)
             return false;
-        leave(seat.name, now);
+        getUp(seat, now);
         return true;
     }
 
@@ -475,7 +651,7 @@ public final class FullTable {
         for (Seat seat : _seats)
             if (seat != null) {
                 if (seat.leaving)
-                    _seats[seat.number] = null;
+                    free(seat);
                 else if (seat.house != null && seat.points <= 0) {
                     seat.points += POINTS;
                     seat.bought += POINTS;
@@ -545,9 +721,9 @@ public final class FullTable {
         hush();
         if (_bet * BIG_BET_PART >= bettor.points)
             dealerSays("bigBet", now);
-        else if (bettor.house != null && _random.nextInt(6) == 0)
+        else if (bettor.house != null && _talk.nextInt(6) == 0)
             say(bettor, "bet", now);
-        else if (_random.nextBoolean())
+        else if (_talk.nextBoolean())
             dealerSays("bet", now);
     }
 
@@ -627,6 +803,7 @@ public final class FullTable {
             if (won || !winners.isEmpty())
                 seat.streak = won ? seat.streak + 1 : 0;
             seat.in = false;
+            seat.hands++;
             seat.stake = 0;
             seat.hand.clear();
         }
@@ -648,7 +825,7 @@ public final class FullTable {
                 talkers.add(seat);
         if (talkers.isEmpty())
             for (Seat seat : in)
-                if (seat.house != null && !seat.leaving && _random.nextInt(seat.shown.total > 11 ? 2 : 4) == 0)
+                if (seat.house != null && !seat.leaving && _talk.nextInt(seat.shown.total > 11 ? 2 : 4) == 0)
                     talkers.add(seat);
         boolean streak = false;
         for (Seat winner : winners)
@@ -660,14 +837,14 @@ public final class FullTable {
             dealerAdds("streak", now);
         else if (winners.size() > 1)
             dealerAdds("shared", now);
-        else if (talkers.isEmpty() && _random.nextInt(3) == 0)
+        else if (talkers.isEmpty() && _talk.nextInt(3) == 0)
             dealerAdds("showdown", now);
         if (talkers.isEmpty())
             return;
-        Seat seat = talkers.get(_random.nextInt(talkers.size()));
+        Seat seat = talkers.get(_talk.nextInt(talkers.size()));
         boolean won = winners.contains(seat);
         seat.says = said(HouseLines.gambler(seat.house.getId(), won ? perfect ? "dealerPerfect" : "dealerWins"
-                : seat.shown.total > 11 ? "dealerBust" : perfect ? "punterPerfect" : "punterWins", _random), now);
+                : seat.shown.total > 11 ? "dealerBust" : perfect ? "punterPerfect" : "punterWins", _talk), now);
     }
 
     /** What the page shows of a hand that is over, from the worst hand to the best: whoever left first, the winners last. */
@@ -736,7 +913,7 @@ public final class FullTable {
 
     /** A gambler says something, and everybody else is quiet; without a line for it nothing changes. */
     private void say(Seat seat, String event, long now) {
-        Map<String, Object> line = said(HouseLines.gambler(seat.house.getId(), event, _random), now);
+        Map<String, Object> line = said(HouseLines.gambler(seat.house.getId(), event, _talk), now);
         if (line == null)
             return;
         hush();
@@ -751,7 +928,7 @@ public final class FullTable {
 
     /** The dealer says something beside what somebody else says. */
     private void dealerAdds(String event, long now) {
-        _dealerSays = said(HouseLines.dealer(house().getId(), event, _random), now);
+        _dealerSays = said(HouseLines.dealer(house().getId(), event, _talk), now);
     }
 
     private void hush() {
@@ -785,7 +962,11 @@ public final class FullTable {
         if (mine != null)
             mine.seen = now;
         tick(now);
-        mine = seatOf(viewer);
+        return look(seatOf(viewer), now);
+    }
+
+    /** @param mine the seat that looks, which sees its own cards; null for somebody who sees none */
+    private Map<String, Object> look(Seat mine, long now) {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("code", _code);
         view.put("version", _version);
@@ -837,18 +1018,25 @@ public final class FullTable {
         s.put("streak", seat.streak);
         s.put("count", seat.hand.size());
         if (mine)
-            s.put("deck", seat.shoe.isEmpty() ? _values.deck().size() : seat.shoe.size());
-        if (mine && seat.in) {
-            SabaccValues.Best best = _values.best(seat.hand);
-            s.put("cards", cards(seat.hand, best.values()));
-            s.put("total", best.total());
-        }
+            s.putAll(own(seat));
         if (seat.shown != null && !seat.in)
             s.put("shown", shown(seat.shown));
         Map<String, Object> says = says(seat.says, now);
         if (says != null)
             s.put("says", says);
         return s;
+    }
+
+    /** What only the one who sits here may know. */
+    private Map<String, Object> own(Seat seat) {
+        Map<String, Object> own = new LinkedHashMap<>();
+        own.put("deck", seat.shoe.isEmpty() ? _values.deck().size() : seat.shoe.size());
+        if (seat.in) {
+            SabaccValues.Best best = _values.best(seat.hand);
+            own.put("cards", cards(seat.hand, best.values()));
+            own.put("total", best.total());
+        }
+        return own;
     }
 
     private static Map<String, Object> shown(Shown hand) {

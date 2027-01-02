@@ -295,4 +295,14 @@ html.gv-fill:has(body.sf-at-table), body.sf-at-table { height: 100%; overflow: h
 .sf-lying .sb-bet-box { width: 76px; }
 .sf-lying .sf-duel { grid-template: "a m b" minmax(0, 1fr) / minmax(0, 1fr) 150px minmax(0, 1fr); }
 .sf-lying .sf-duel-mid { flex-direction: column; }
+/* a replay: the bar has its buttons, and a spectator has no place of their own */
+.sf-nobody :is(.sf-you, .sf-mine, .sb-medallion) { visibility: hidden; }
+.sf-replay .sf-you { cursor: default; }
+.sf-replay select.sf-tool { max-width: 180px; font-family: inherit; }
+.sf-small.sf-replay .sf-title { display: none; }
+.sf-small.sf-replay .sf-top { justify-content: center; }
+.sf-small.sf-replay .sf-top nav { gap: 3px; }
+.sf-small.sf-replay .sf-tool { padding: 0 7px; font-size: 13px; }
+.sf-small.sf-replay select.sf-tool { max-width: 88px; }
+.sf-small.sf-replay .sf-tool.sb-music { width: 38px; padding: 0 3px; }
 @media (prefers-reduced-motion: reduce) { #sabaccFull *, #sabaccFull *::before { animation: none !important; transition: none !important; } }

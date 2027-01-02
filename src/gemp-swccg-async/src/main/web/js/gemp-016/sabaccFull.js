@@ -7,6 +7,8 @@
  * cards in front of you. On a computer everything stands where layout() puts it, on a stage that is scaled to the window;
  * on a phone whoever is up sits across from you, large, and the others in a row under them (sabacc-full.css). When a hand
  * is over the cards turn one by one, and the two best hands last, face to face (showdown).
+ *
+ * With ?replay=<id>&view=<name> it shows a table that is over, as that player saw it or as anybody may (watch).
  */
 var SabaccFull = {
     EVERY: 1100,
@@ -17,6 +19,10 @@ var SabaccFull = {
         this.code = (getUrlParam("code") || "").toUpperCase();
         this.door = $(".sf-door");
         this.root = document.getElementById("sabaccFull");
+        if (getUrlParam("replay")) {
+            this.watch(getUrlParam("replay"), getUrlParam("view"));
+            return;
+        }
         Visitor.visit(function (who) {
             that.who = who || {};
             that.look();
@@ -78,6 +84,10 @@ var SabaccFull = {
     },
 
     take: function (view, answer) {
+        if (view.stopped) {
+            this.up(view.stopped);
+            return;
+        }
         if (!view.seats) {
             if (this.sat)
                 this.up("You were away too long, and your seat is free again.", true);
@@ -165,11 +175,114 @@ var SabaccFull = {
         this.door.append("<p class='fr-more'><a href='minigames.html'>More minigames</a></p>");
     },
 
+    // ---- a replay
+    /** Each frame has what is new in it (FullTableRecords.replay); put together they are views as a table sends them. */
+    frames: function (replay) {
+        var view = {}, seats = {};
+        return replay.frames.map(function (frame) {
+            view = Object.assign({}, view, frame.set);
+            seats = Object.assign({}, seats);
+            Object.keys(frame.seats).forEach(function (n) {
+                if (frame.seats[n]) seats[n] = frame.seats[n];
+                else delete seats[n];
+            });
+            view.seats = Object.keys(seats).map(function (n) { return seats[n]; });
+            view.at = frame.at;
+            return view;
+        });
+    },
+
+    watch: function (id, name) {
+        var that = this;
+        $.ajax({
+            url: GEMP_SERVER + "/fullTable/replay/" + encodeURIComponent(id), data: name ? { view: name } : {}, dataType: "json", timeout: 30000,
+            success: function (replay) {
+                var first = !that.replay;
+                that.replay = replay;
+                that.list = that.frames(replay);
+                that.me = replay.view === "~public" ? "" : replay.view;
+                if (first) {
+                    that.sitDown(that.list[0]);
+                    that.replayBar(id);
+                    that.playing = true;
+                }
+                that.show(that.now || 0);
+            },
+            error: function () {
+                that.head("This replay is not here", "The link may be wrong, or the game is still going on.");
+                that.door.append("<p class='fr-more'><a href='minigames.html'>More minigames</a></p>");
+            }
+        });
+    },
+
+    replayBar: function (id) {
+        var that = this, button = function (text, label, f) { return $("<button type='button' class='sf-tool'></button>").text(text).attr("aria-label", label).on("click", f); };
+        var select = $("<select class='sf-tool' aria-label='Whose view'></select>").on("change", function () { that.watch(id, select.val()); });
+        select.append($("<option value=''></option>").text("Spectator"));
+        this.replay.views.forEach(function (name) { select.append($("<option></option>").val(name).text(name)); });
+        select.val(this.me);
+        this.playButton = button("Pause", "Play or pause", function () {
+            that.playing = !that.playing;
+            that.show(that.playing && that.now === that.list.length - 1 ? 0 : that.now);
+        });
+        $(this.root).addClass("sf-replay").find(".sf-tool-invite, .sf-tool-chat, .sf-tool-leave, .sf-more").remove();
+        $(this.root).find(".sf-top nav").prepend(button("\u2039 Hand", "The hand before", function () { that.toHand(-1); }), this.playButton, button("Hand \u203a", "The next hand", function () { that.toHand(1); }), select);
+    },
+
+    /** To where the hand before or the next one is dealt. */
+    toHand: function (step) {
+        var hand = this.list[this.now].hand + step, to = step < 0 ? 0 : this.list.length - 1;
+        for (var i = 0; i < this.list.length; i++)
+            if (this.list[i].hand === hand) { to = i; break; }
+        this.show(to);
+    },
+
+    /** Shows this moment at once, and goes on from there. */
+    show: function (at) {
+        clearTimeout(this.timer);
+        (this.steps || []).forEach(clearTimeout); // of a showdown that is on
+        this.steps = [];
+        this.showing = false;
+        this.q(".sf-duel").hidden = true;
+        $(this.root).removeClass("sf-dueling");
+        this.now = at;
+        this.view = this.list[at];
+        this.drawn = null;
+        this.listen(this.view);
+        this.next();
+        this.goOn();
+    },
+
+    goOn: function () {
+        var that = this, next = this.list[this.now + 1];
+        clearTimeout(this.timer);
+        if (!next)
+            this.playing = false;
+        this.playButton.text(this.playing ? "Pause" : next ? "Play" : "Play again");
+        if (!next && this.replay.cancelled)
+            $(this.q(".sf-status")).text("The table stopped here. After an update its game no longer played the same way.");
+        if (this.playing)
+            this.timer = setTimeout(function () { that.step(); }, Math.max(350, Math.min(2500, next.at - this.view.at)));
+    },
+
+    step: function () {
+        var that = this;
+        if (this.showing) { // the cards are still being turned over
+            this.timer = setTimeout(function () { that.step(); }, 300);
+            return;
+        }
+        this.view = this.list[++this.now];
+        this.listen(this.view);
+        this.next();
+        this.goOn();
+    },
+
     // ---- at the table
     sitDown: function (view) {
         var that = this;
         this.sat = true;
-        this.me = view.seats.filter(function (s) { return s.seat === view.me; })[0].name;
+        if (!this.replay)
+            this.me = view.seats.filter(function (s) { return s.seat === view.me; })[0].name;
         this.nodes = {};
         this.said = {};
         this.bubbles = {};
@@ -184,7 +297,8 @@ var SabaccFull = {
         $(".sf-tool-chat").on("click", function () { that.panel("chat"); });
         $(".sf-tool-rules").on("click", function () { that.panel("rules"); });
         $(".sf-tool-leave, .sf-leave-btn").on("click", function () { that.panel(null); that.leave(); });
-        $(".sf-you, .sf-face-btn").on("click", function () { that.panel(null); that.faces(); });
+        if (!this.replay)
+            $(".sf-you, .sf-face-btn").on("click", function () { that.panel(null); that.faces(); });
         $(".sf-close").on("click", function () { that.panel(null); });
         $(".sf-duel").on("click", function () { that.finish(); });
         $(".sf-sheet").on("click", function (e) { if (e.target === this) that.sheet(null); });
@@ -192,6 +306,8 @@ var SabaccFull = {
         $(window).on("resize", function () { that.layout(); });
         setInterval(function () { that.clock(); }, 500);
         this.music = SabaccMusic.start($(this.root).find(".sb-music"));
+        if (this.replay)
+            return;
         this.chatBox = new ChatBoxUI("Sabacc " + this.code, $("#chatBox"), GEMP_SERVER, false, null, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
@@ -202,7 +318,7 @@ var SabaccFull = {
 
     panel: function (name, keep) {
         var that = this;
-        ["chat", "rules"].forEach(function (n) {
+        (this.replay ? ["rules"] : ["chat", "rules"]).forEach(function (n) {
             var panel = that.q(".sf-" + n), show = n === name && (keep || panel.hidden);
             panel.hidden = !show;
             that.q(".sf-tool-" + n).setAttribute("aria-expanded", show ? "true" : "false");
@@ -425,6 +541,8 @@ var SabaccFull = {
     paint: function (view, o) {
         var that = this, others = this.others(view), me = view.seats.filter(function (s) { return s.seat === view.me; })[0], seats = $(this.q(".sf-seats")), keep = {}, n = 0;
         this.painted = { view: view, o: o };
+        $(this.root).toggleClass("sf-nobody", !me);
+        me = me || { points: 0, portrait: "" }; // a replay as anybody may see it
         var open = function (s) { return o.show && o.closed[s.seat] && s.shown ? $.extend({}, s, { shown: null, closed: s.shown, in: true, count: s.shown.cards.length, points: s.points - s.shown.change - that.stakeOf(o.show, s) }) : s; };
         this.q(".sf-hand-no").textContent = view.hand ? "Hand " + view.hand : "";
         this.turn = o.show ? null : view.turn;
@@ -461,7 +579,7 @@ var SabaccFull = {
 
     /** The free place at the table: a chair that asks for a friend. */
     chair: function (view, seats) {
-        var that = this, free = view.seats.length < 8 || view.seats.some(function (s) { return s.house; });
+        var that = this, free = !this.replay && (view.seats.length < 8 || view.seats.some(function (s) { return s.house; }));
         if (!free) {
             if (this.chairNode) this.chairNode.remove();
             this.chairNode = null;
@@ -605,7 +723,7 @@ var SabaccFull = {
         var change = mine.shown && !o.show ? mine.shown.change : 0;
         if (change)
             box.append($("<div class='sb-balance'></div>").append($("<span class='sb-change'></span>").addClass(change > 0 ? "sb-up" : "sb-down").text((change > 0 ? "+" + change : "\u2212" + -change) + " this hand")));
-        if (o.show)
+        if (o.show || this.replay)
             return;
         if (!mine.points && !mine.in) {
             box.append(button("Back in with 100 points", true, function () { that.send("buyBack"); }));

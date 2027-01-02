@@ -93,6 +93,10 @@ public class BigGameHistoryTests extends SeatsHallGame {
             _recorder.recordSeats(i.getArgument(0), i.<SeatPlan>getArgument(1), i.getArgument(2), i.<Date>getArgument(3));
             return null;
         }).when(_server.gameRecorder).recordSeats(any(), any(), any(), any());
+        doAnswer(i -> {
+            _recorder.keepStoppedSeats(i.getArgument(0), i.getArgument(1), i.getArgument(2));
+            return null;
+        }).when(_server.gameRecorder).keepStoppedSeats(any(), any(), any());
     }
 
     private void keepSaves(InMemoryGameSaveDAO saves) {
@@ -258,6 +262,134 @@ public class BigGameHistoryTests extends SeatsHallGame {
         assertTrue(events.stream().filter(e -> "P".equals(e.getAttribute("type"))).count() >= 2);
         assertTrue(events.stream().anyMatch(e -> "HAND".equals(e.getAttribute("zone"))));
         assertTrue(events.stream().anyMatch(e -> e.getAttribute("message").startsWith("Order of finish: 1. ")));
+    }
+
+    private void restart(InMemoryGameSaveDAO saves) throws Exception {
+        _recorder.flushOpenSeatReplays();
+        _server.hallServer.saveSeatGames();
+        AiRegistry.unregisterGame(_gameId);
+        openServer();
+        for (Person person : _people.values())
+            _server.member(person.player.getId(), person.player.getName());
+        keepGames();
+        keepSaves(saves);
+        _recorder.discardUnfinishedExcept(List.of(_gameId));
+        _server.hallServer.resumeSeatGames();
+        _game = _server.swccgoServer.getGameById(_gameId);
+    }
+
+    /** From every seat and as a spectator: to the end, and no card that this view may not know. */
+    private void everyViewIsWholeAndKeepsSecrets(List<String> seats, String end) throws Exception {
+        for (String view : seats) {
+            List<Element> events = RecordedViews.events(_recorder, _gameId, view);
+            assertEquals(view, events.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow().getAttribute("participantId"));
+            assertEquals(view, List.of(), RecordedViews.leaks(events, view));
+            assertTrue(view + ": " + RecordedViews.end(events), RecordedViews.end(events).contains(end));
+        }
+        assertFalse("with all hands open there is something to find", RecordedViews.leaks(
+                RecordedViews.events(_recorder, _gameId, GameRecorder.ALL_VIEW), GameRecorder.PUBLIC_VIEW).isEmpty());
+    }
+
+    private void startForTwo(String one, String other) throws Exception {
+        Player host = person(one.split(":")[0]);
+        boolean bot = other.startsWith("BEGINNER");
+        AwaitingTable table = _server.hallServer.createNewTable("open", host, one.split(":")[1], false, "", false, null, bot, bot ? "BEGINNER" : null,
+                bot ? other.split(":")[1] : null, false, false, Map.of("deckSize", "40"));
+        if (!bot) {
+            HallInfoVisitor hall = mock(HallInfoVisitor.class);
+            Player guest = person(other.split(":")[0]);
+            _server.hallServer.processHall(guest, hall);
+            String tableId = mockingDetails(hall).getInvocations().stream().filter(i -> i.getMethod().getName().equals("visitTable")).findFirst().orElseThrow().getArgument(0);
+            _server.hallServer.joinTableAsPlayer(tableId, guest, other.split(":")[1], false, null);
+        }
+        _gameId = table.getStartedGameId();
+        _game = _server.swccgoServer.getGameById(_gameId);
+        for (Person person : _people.values()) {
+            person.mind = new com.gempukku.swccgo.ai.models.BeginnerAi(); // the other one thinks of more than two
+            person.openThePage();
+        }
+    }
+
+    @Test
+    public void AGameForTwoKeepsItsRecordAndItsViewsToo() throws Exception {
+        //test1: two people, then a person and a bot; test2: one that is called off
+        for (String[] seats : new String[][]{{"Bill:dark", "Leia:light"}, {"Han:light", "BEGINNER:dark"}, {"Rey:dark", "Finn:light"}}) {
+            _people.clear();
+            openServer();
+            keepGames();
+            when(_server.gameRecorder.recordGame(any(), any(), any(), any()))
+                    .thenAnswer(i -> _recorder.recordGame(i.getArgument(0), i.getArgument(1), i.getArgument(2), i.getArgument(3)));
+            when(_server.gameRecorder.recordGame(any(), any(), any(), any(), any()))
+                    .thenAnswer(i -> _recorder.recordGame(i.getArgument(0), i.getArgument(1), i.getArgument(2), i.getArgument(3), i.getArgument(4)));
+            startForTwo(seats[0], seats[1]);
+            playUntil(() -> turns() >= 3);
+            if (seats[0].startsWith("Rey"))
+                for (Person person : _people.values())
+                    _game.getSwccgGame().requestCancel(person.player.getName());
+            else
+                concede(seats[0].split(":")[0]);
+            assertTrue(_game.isFinished() || _game.getSwccgGame().isCancelled());
+            replayAgrees(_recorder.read(_gameId));
+            List<String> views = new ArrayList<>(List.of(GameRecorder.PUBLIC_VIEW));
+            for (var participant : _game.getPlayersPlaying())
+                views.add(participant.getPlayerId());
+            everyViewIsWholeAndKeepsSecrets(views, "");
+        }
+    }
+
+    @Test
+    public void FourAgainstFourWithBotsAcrossARestart() throws Exception {
+        //test1: four against four, two of the seats bots; the server restarts; the record and all eight replays and the public one are whole
+        var saves = new InMemoryGameSaveDAO();
+        keepGames();
+        keepSaves(saves);
+        start("4v4", "Bill:dark", "Leia:light", "Han:dark", "Rey:light", "Finn:dark", "Poe:light", "BEGINNER:dark", "BEGINNER:light");
+        playUntil(() -> turns() >= 4);
+        restart(saves);
+        assertNotNull(_game);
+        for (Person person : _people.values())
+            person.openThePage();
+        int turns = turns();
+        playUntil(() -> turns() >= turns + 2);
+        for (String name : _people.keySet())
+            if (!_game.isFinished())
+                concede(name);
+        playUntil(_game::isFinished);
+        List<String> views = new ArrayList<>(_shelf.games.get(0).seats().stream().map(BigGameDAO.Seat::player).toList());
+        assertEquals(8, views.size());
+        assertEquals(2, _shelf.games.get(0).seats().stream().filter(BigGameDAO.Seat::bot).count());
+        views.add(GameRecorder.PUBLIC_VIEW);
+        everyViewIsWholeAndKeepsSecrets(views, "Order of finish: 1. ");
+        replayAgrees(_recorder.read(_gameId));
+    }
+
+    @Test
+    public void AGameThatCannotGoOnAfterAnUpdateIsKeptAsCalledOff() throws Exception {
+        //test1: the cards play another way now: the history has the game, cancelled, with the replays up to where it stopped
+        var saves = new InMemoryGameSaveDAO();
+        keepGames();
+        keepSaves(saves);
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        playUntil(() -> turns() >= 3);
+        _recorder.flushOpenSeatReplays();
+        _server.hallServer.saveSeatGames();
+        var good = saves.load(_gameId);
+        DecisionLog other = new DecisionLog();
+        for (DecisionLog.Entry e : good.getLog().getEntries())
+            other.add(e.player(), e.answer(), "0000000000000000");
+        saves.save(_gameId, SeatSaves.OWNER, new com.gempukku.swccgo.game.save.GameSave(good.getHeader(), other, null, 0, null));
+        byte[] record = java.nio.file.Files.readAllBytes(new java.io.File(_replays.getRoot(), "records/" + _gameId + ".log.gz").toPath());
+        restart(saves);
+        assertNull(_game);
+        assertEquals(1, _shelf.games.size());
+        BigGameDAO.Game game = _shelf.games.get(0);
+        assertTrue(game.event(), game.event().endsWith("(cancelled)"));
+        assertEquals(_gameId, game.gameId());
+        assertEquals(List.of("Bill 0 1", "Leia 0 2", "~OzzelBot 0 null"), game.seats().stream().map(s -> s.player() + " " + s.place() + " " + s.playerId()).toList());
+        everyViewIsWholeAndKeepsSecrets(List.of("Bill", "Leia", "~OzzelBot", GameRecorder.PUBLIC_VIEW), "");
+        //test2: the record is as it was, and nothing is left of the files that grew
+        assertArrayEquals(record, java.nio.file.Files.readAllBytes(new java.io.File(_replays.getRoot(), "records/" + _gameId + ".log.gz").toPath()));
+        assertEquals(0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
     }
 
     @Test

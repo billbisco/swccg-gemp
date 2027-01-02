@@ -499,7 +499,8 @@ public class SeatsSaveTests extends SeatsHallGame {
         var heard = room.joinUser("Leia", true, false);
         assertTrue(heard.stream().anyMatch(m -> m.getMessage().contains("The game of Bill, Leia can't be continued")));
         assertTrue(heard.stream().anyMatch(m -> m.getMessage().contains("the record was left as it is")));
-        //test2: nobody has a loss for it. Startup only asks which unfinished replays to keep.
+        //test2: nobody has a loss for it. Startup asks which unfinished replays to keep, and the history has it as called off.
+        org.mockito.Mockito.verify(_server.gameRecorder).keepStoppedSeats(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
         org.mockito.Mockito.verify(_server.gameRecorder).discardUnfinishedExcept(org.mockito.ArgumentMatchers.any());
         org.mockito.Mockito.verifyNoMoreInteractions(_server.gameRecorder);
         org.mockito.Mockito.verifyNoInteractions(_server.botStatsDAO, _server.inGameStatisticsDAO, _server.leagueService);

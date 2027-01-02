@@ -154,7 +154,7 @@ var GameHistoryUI = Class.extend({
     /** Opens the rules this game was played with, which are in its replay. */
     rulesButton:function (playerId, recordingId) {
         var that = this;
-        if (!recordingId || !window.GameRules || !this.communication.getReplayRules)
+        if (!recordingId || GameHistoryUI.isSabaccTable(recordingId) || !window.GameRules || !this.communication.getReplayRules)
             return $();
         return $("<button type='button' class='gh-rules' title='The options this game was played with'>rules</button>").on("click", function () {
             GameRules.open("Rules of this game", function (found, failed) {
@@ -176,7 +176,7 @@ var GameHistoryUI = Class.extend({
                 render: function (game) { return formatDuration(game.end - game.start); }},
             {key: "place", title: "Place", className: "gh-result",
                 render: function (game) {
-                    return $("<span></span>").addClass(game.place === 1 ? "gh-win" : "gh-loss").text(game.place + " of " + game.places);
+                    return $("<span></span>").addClass(game.place === 1 ? "gh-win" : "gh-loss").text(game.place ? game.place + " of " + game.places : "Called off");
                 }},
             {key: "mode", title: "Players", className: "gh-mode gh-left",
                 render: function (game) { return $("<span></span>").text(game.mode); }},
@@ -648,7 +648,7 @@ GameHistoryUI.finishList = function (players) {
     $.each(players || [], function (i, player) {
         if (player.place !== place) {
             place = player.place;
-            item = $("<li></li>").attr("value", place).appendTo(list);
+            item = $("<li></li>").attr("value", place).css("list-style", place ? "" : "none").appendTo(list); // no places in a game that was called off
         } else {
             item.append(document.createTextNode(" and "));
         }
@@ -666,7 +666,13 @@ GameHistoryUI.finishList = function (players) {
 GameHistoryUI.replayLink = function (playerId, recordingId) {
     if (recordingId.indexOf("$") >= 0)
         return "game.html?replayId=" + encodeURIComponent(recordingId);
+    if (GameHistoryUI.isSabaccTable(recordingId))
+        return "sabacc-full.html?replay=" + encodeURIComponent(recordingId) + "&view=" + encodeURIComponent(playerId);
     return "game.html?replayId=" + encodeURIComponent("~game$" + recordingId) + "&view=" + encodeURIComponent(playerId);
+};
+/** A sabacc table for up to eight has a replay on its own page, and no list of options (FullTableRecords). */
+GameHistoryUI.isSabaccTable = function (recordingId) {
+    return /^sabacc-[A-Z0-9]+-/.test(recordingId || "");
 };
 GameHistoryUI.withLabels = function (table) {
     var titles = table.find("thead th").map(function () { return $(this).text(); }).get();
