@@ -245,9 +245,14 @@ public class PlayNowSaveTests {
         m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
         playUntilTurn(m, "Dark Side", 3);
         m.getPassing("Dark Side").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
-        playUntilTurn(m, "Dark Side", 4);
+        int turn = 4;
+        playUntilTurn(m, "Dark Side", turn);
+        while (m.getPassing("Dark Side").getPassedCount() == 0 && turn < 12) { // the cards are random: in some games nothing is asked meanwhile
+            m.getPassing("Dark Side").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
+            playUntilTurn(m, "Dark Side", ++turn);
+        }
         m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
-        playUntilTurn(m, "Dark Side", 5);
+        playUntilTurn(m, "Dark Side", turn + 1);
         assertTrue(m.getPassing("Dark Side").getPassedCount() > 0);
         //test2: the log has them as plain answers, and without any settings it gives the same game again
         assertTrue(_dao.load(gameId).getLog().getEntries().stream().noneMatch(entry -> entry.player().startsWith("!")));
