@@ -43,9 +43,9 @@ public class Card_1261_111_Tests {
         assertTrue(b.hasVirtualSuffix()); assertEquals(0, b.getDestiny(), scn.epsilon);
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_1, b.getExpansionSet()); assertEquals(Rarity.V, b.getRarity());
         assertEquals(CardSubtype.SITE, b.getCardSubtype());
-        assertEquals(2, b.getIconCount(Icon.LIGHT_FORCE)); assertEquals(1, b.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, b.getIconCount(Icon.LIGHT_FORCE)); assertEquals(0, b.getIconCount(Icon.DARK_FORCE)); // as on slip 104, unlike the Hoth card
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(Arrays.asList(CardType.LOCATION)));
-        scn.BlueprintIconCheck(b, new ArrayList<>(Arrays.asList(Icon.LIGHT_FORCE, Icon.DARK_FORCE,
+        scn.BlueprintIconCheck(b, new ArrayList<>(Arrays.asList(Icon.LIGHT_FORCE,
                 Icon.HOTH, Icon.UNDERGROUND, Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK, Icon.LEGACY_BLOCK_6)));
         scn.BlueprintKeywordCheck(b, new ArrayList<>(Arrays.asList(Keyword.WAR_ROOM)));
     }

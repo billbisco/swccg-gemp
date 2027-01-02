@@ -17,7 +17,7 @@ public class Card1262_013 extends AbstractSite {
         setVirtualSuffix(true);
         setLocationDarkSideGameText("Your characters and weapons may deploy here as a 'react.'");
         setLocationLightSideGameText("Your non-[Permanent weapon] blasters here fire for free.");
-        addIcon(Icon.DARK_FORCE, 1);
+        addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.CLOUD_CITY, Icon.INTERIOR_SITE, Icon.MOBILE, Icon.SCOMP_LINK, Icon.LEGACY_BLOCK_6);
         addKeyword(Keyword.CLOUD_CITY_LOCATION);
