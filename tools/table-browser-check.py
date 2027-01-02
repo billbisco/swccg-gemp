@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Browser checks of the game page (ticket 1458, #25). Needs Python Playwright with Chromium; no server.
 
-    tools/table-browser-check.py game.xml.gz [more.xml.gz ...]
+    tools/table-browser-check.py game.xml.gz [more.xml.gz ...] [games|table|play|phones ...]
+
+The words after the files are parts: games (1), table (2, 6 and what stands on the table), play (3 to 5, 7), phones (8); none: all of them.
 
 Opens this checkout's game.html with a replay file (one of the server's, or one written by the test tool SeatsReplayDump)
 and plain stand-in pictures, asks nothing from any network, and checks in the new table, on a desktop and a phone:
@@ -23,7 +25,8 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
-# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz
+# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz {part}
+# run-checks: parts games table play phones
 import gzip, os, re, sys, urllib.parse, zlib
 import check_browser
 from check_browser import launch, send_file, sync_playwright
@@ -1056,8 +1059,12 @@ def question_line(p, report):
                         report(f"the question above the hand, {what}: {len(ids)} players, {size[0]}x{size[1]}, chat {'open' if chat else 'closed'}", good and not t.errors, "" if good else str(seen) + str(t.errors[:2]))
 
 
-def main(files):
-    failed = 0
+def main(words):
+    files, parts, failed = [w for w in words if w.endswith(".gz")], [w for w in words if not w.endswith(".gz")], 0
+    unknown = set(parts) - {"games", "table", "play", "phones"}
+    if unknown:
+        sys.exit("no such part: " + ", ".join(sorted(unknown)))
+    part = lambda name: not parts or name in parts
 
     def report(what, good, more=""):
         nonlocal failed
@@ -1067,7 +1074,7 @@ def main(files):
             check_browser.failed(what)
 
     with sync_playwright() as p:
-        for path in files:
+        for path in files if part("games") else []:
             xml = read(path)
             count = xml.count("<ge ")
             for size in ((1440, 860), (390, 844)):
@@ -1088,7 +1095,7 @@ def main(files):
 
         start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
         card = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>'
-        for size in ((1040, 992), (1280, 720), (390, 844)):
+        for size in ((1040, 992), (1280, 720), (390, 844)) if part("table") else []:
             for chat in (True, False):
                 if chat and size[0] < 700:
                     continue  # on a phone the chat closes the hand
@@ -1102,28 +1109,17 @@ def main(files):
                         shown = t.page.evaluate(HAND)
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
-        destinies(p, report)
-        question_line(p, report)
-        first_hour(p, report)
-        sabacc_of_two(p, report)
-        big_log_and_strips(p, report)
-        teams_and_races(p, report)
-        clicks(p, report)
-        passing_in_advance(p, report)
-        no_long_wait(p, report)
-        questions(p, report)
-        original_offers(p, report)
-        fingers_and_sizes(p, report)
-        words_and_ends(p, report)
-        whom_help_keys(p, report)
-        battles_of_several(p, report)
-        pictures_and_simple(p, report)
-        if check_browser.ENGINE != "firefox":    # it knows no phone screens
+        if part("table"):
+            for look in (destinies, question_line, first_hour, sabacc_of_two, big_log_and_strips, teams_and_races, whom_help_keys, battles_of_several, game_rules):
+                look(p, report)
+        if part("play"):
+            for look in (clicks, passing_in_advance, no_long_wait, questions, original_offers, fingers_and_sizes, words_and_ends, pictures_and_simple):
+                look(p, report)
+        if part("phones") and check_browser.ENGINE != "firefox":    # it knows no phone screens
             phones(p, report)
-        game_rules(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
-        for view in ("original", "new"):
+        for view in ("original", "new") if part("table") else []:
             for size in ((1040, 992), (1280, 720), (800, 600)):
                 with Page(p, start, size, view) as t:
                     t.page.evaluate("ui.replayMode = false")

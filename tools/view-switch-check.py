@@ -6,6 +6,8 @@ and the way back must have its real size in sight, also when the page is turned 
 
     python3 tools/view-switch-check.py [--only podrace,hall] [--shots FOLDER]
 """
+# run-checks: arguments --shots {pictures} --only {part}
+# run-checks: parts podrace,lightsaber,asteroids,odds senate,debate,sabacc-full,campaign womphunt,hall
 import argparse, http.server, importlib.util, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 

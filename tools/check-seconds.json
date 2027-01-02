@@ -1,6 +1,9 @@
 {
+ "access:classic": 45,
+ "access:deck": 70,
  "access:director": 16,
  "access:hall": 151,
+ "access:new": 50,
  "access:signin": 12,
  "access:small": 33,
  "announcement": 36,
@@ -35,12 +38,18 @@
  "hall-phone:windows": 17,
  "hotkeys": 63,
  "league-replays": 10,
- "replay": 95,
+ "replay": 110,
  "report-player": 44,
  "set-picker": 20,
  "share-links": 8,
  "table-access": 17,
- "table-browser": 450,
+ "table-browser:games": 150,
+ "table-browser:phones": 25,
+ "table-browser:play": 180,
+ "table-browser:table": 250,
  "table-crowd": 106,
- "undo": 64
+ "undo": 75,
+ "view-switch:podrace,lightsaber,asteroids,odds": 120,
+ "view-switch:senate,debate,sabacc-full,campaign": 120,
+ "view-switch:womphunt,hall": 150
 }

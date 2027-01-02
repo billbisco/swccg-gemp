@@ -26,7 +26,7 @@ client, a check or the workflow. It takes about 12 minutes:
 
 | Job | What |
 | --- | --- |
-| Checks 1/6 to 6/6 | all checks in Chromium |
+| Checks 1 to 6, or as many as are needed | all checks in Chromium |
 | Devices 1/5 to 5/5 | every page on the devices of tier 1, each in its own engine (WebKit, Firefox, Chromium) and in Chromium too ([devices.md](devices.md)) |
 | The device rules see planted faults | the self-test of the sweep, in the three engines |
 | What broke, and where | puts all of it together: one short summary, and the pictures and logs as `browser-checks` to download (kept 14 days) |
@@ -74,6 +74,7 @@ the reason. They don't fail a run. One that is good again does, until its entry 
 | `table-access` | who can join and who can watch a table |
 | `table-browser` | the game table: whole games, every question, the hand, fingers, several players, simple graphics |
 | `table-crowd` | crowded tables: every card once, readable, nothing cut off |
+| `view-switch` | the Mobile / Desktop switch on every page that has it |
 | `undo` | an undo in a live game: the page looks as if the step was never taken |
 | `table-perf`, `table-3d` | not among these: [table-performance.md](table-performance.md) and [table-3d.md](table-3d.md), in `table-performance.yml` |
 | `campaign-host`, `campaign-skip`, `minigames-phone` | not among these: they have `campaign-scenes.yml`, which also runs when a scene on the server changes |

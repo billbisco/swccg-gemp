@@ -8,7 +8,7 @@
     tools/run-checks.py --list                      what there is, how long it takes, and what does not run where
 
 A script is found by its name, and says what is special about it in comments:
-    # run-checks: arguments {games}/boards {pictures}     default: {pictures} and the part; {games} is tools/check-games
+    # run-checks: arguments {games}/boards {pictures}     default: {pictures} and the part, or --shots {pictures} for a script with argparse; {games} is tools/check-games
     # run-checks: parts formats finding ...               it can be run in these parts, each a run of its own
     # run-checks: not here: the reason, in other.yml      another workflow runs it; that the file names it is checked
     # run-checks: not in webkit: the reason               it is left out in this browser
@@ -30,8 +30,11 @@ def everything():
     found = []
     for path in sorted(glob.glob(os.path.join(HERE, "*-check.py"))):
         with open(path, encoding="utf-8") as file:
-            said = re.findall(r"^# run-checks: (arguments|parts|not here:|not in \w+:) *(.*)", file.read(), re.M)
+            text = file.read()
+        said = re.findall(r"^# run-checks: (arguments|parts|not here:|not in \w+:) *(.*)", text, re.M)
         more = {what.rstrip(":"): value.strip() for what, value in said}
+        if "argparse" in text:    # one with named options gets its folder by name, or nothing
+            more.setdefault("arguments", "--shots {pictures}" if re.search(r"""add_argument\(['"]--shots""", text) else "")
         name = os.path.basename(path)[:-len("-check.py")]
         found += [(name + ":" + part if part else name, path, part, more) for part in more.get("parts", "").split() or [None]]
     return found
@@ -112,7 +115,7 @@ def run(check, engine, out, limit):
     signal.alarm(0)
 
     result = {"name": name, "engine": engine, "script": "tools/" + os.path.basename(path), "seconds": round(time.time() - began), "code": code,
-              "checks": sum(line.startswith("ok ") or bool(BAD.match(line)) for line in lines), "failures": [], "known": 0}
+              "checks": sum(line.startswith("ok ") or bool(re.search(r"\sok$", line)) or bool(BAD.match(line)) for line in lines), "failures": [], "known": 0}
     after = False    # right after a failure: its details follow
     for line in lines:
         bad, picture = BAD.match(line), re.match(r"\s+picture: (.*)", line)
