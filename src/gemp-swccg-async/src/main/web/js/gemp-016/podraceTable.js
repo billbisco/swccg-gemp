@@ -285,6 +285,7 @@ var PodraceTablePage = (function () {
         var totals = v.racers.map(function (r) { return (shown[r.seat] || {}).total || 0; });
         this.scene.setGap(totals[0] - (totals[1] || 0));
         this.scene.setSun(L.lap(Math.max.apply(null, totals), v.target), now);
+        this.sound.mood(v.finished && !this.playing && !this.queue.length ? "over" : !v.leg ? "grid" : L.lap(Math.max.apply(null, totals), v.target) > 2 ? "last" : "race");
         this.both(function (r, i) { this.scene.setDamaged(i, (shown[r.seat] || {}).damaged); });
         if (!course.length) return;
         var at = L.sector(totals, v.target, course.length);
@@ -948,6 +949,7 @@ var PodraceTablePage = (function () {
 
     // ---- the finish
     T.showFinish = function () {
+        this.sound.mood("over");
         if (this.over) return;
         this.over = true;
         var that = this, v = this.view, won = v.racers.filter(function (r) { return r.seat === v.winner; })[0], box = clear(this.q(".pr-finish"));
@@ -1070,6 +1072,9 @@ var PodraceTablePage = (function () {
         });
         volume.addEventListener("input", function () { sound.volume = Number(volume.value) || 0; sound.muted = false; sound.save(); showSound(); });
         showSound();
+        var music = this.q(".pr-music");
+        music.checked = sound.musicOn;
+        music.addEventListener("change", function () { sound.musicOn = music.checked; sound.save(); });
 
         this.q(".pr-tool-chat").addEventListener("click", function () { that.panel("chat", that.q(".pr-chat").hidden); });
         this.q(".pr-tool-menu").addEventListener("click", function () { that.panel("menu", that.q(".pr-menu").hidden); });

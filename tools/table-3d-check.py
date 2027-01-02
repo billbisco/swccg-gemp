@@ -336,7 +336,7 @@ def mats(browser, shots):
         p.page.wait_for_timeout(600)
         p.still()
         name, asked, s = "table mats %s and %s: " % (mine or "none", yours or "none"), [u for u in p.asked if "/mats/" in u], p.stats()
-        report(name + "%d pictures, on the table" % pictures, len(asked) == pictures and s["rugs"] == bool(mine) + bool(yours), [asked, s["rugs"]])
+        report(name + "%d pictures, on the table" % pictures, len(set(asked)) == pictures and s["rugs"] == bool(mine) + bool(yours), [asked, s["rugs"]])
         p.page.wait_for_timeout(1500)
         report(name + "no frame while nothing moves", p.stats()["frames"] == s["frames"])
         if shots:

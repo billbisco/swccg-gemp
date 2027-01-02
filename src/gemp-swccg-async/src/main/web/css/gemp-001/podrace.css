@@ -182,7 +182,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 #chatBox .chatMessages a { color: var(--sun); }
 #chatBox .chatTalk { flex: none; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: #20110a; box-shadow: inset 0 0 0 1px #7d5a3c; color: var(--bone); font-size: 16px; }
 .pr-menu { z-index: 10; left: 76px; bottom: var(--gap); width: 332px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; max-height: calc(100% - 16px); overflow-y: auto; }
-.pr-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; } .pr-looks { width: 22px; height: 22px; margin: 0; accent-color: #ffc83d; }
+.pr-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; } :is(.pr-looks, .pr-music) { width: 22px; height: 22px; margin: 0; accent-color: #ffc83d; }
 .pr-volume { width: 130px; height: 44px; accent-color: var(--sun); }
 .pr-pace { display: flex; }
 #podrace .pr-pace button { min-height: 44px; padding: 0 14px; border: 0; background: #20110a; font-weight: 600; }
@@ -191,6 +191,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 .pr-help { left: var(--gap); top: calc(var(--gap) * 2 + var(--plate-h)); width: 340px; padding: 16px 18px; }
 .pr-help h2 { font: 700 20px/1.2 Inter, sans-serif; margin-bottom: 8px !important; }
 .pr-help ul { padding-left: 18px !important; margin-bottom: 12px !important; font-size: 14px; } .pr-help li { margin: 5px 0; }
+.pr-credit { margin-bottom: 12px !important; font-size: 13px; opacity: 0.85; } .pr-credit a { color: inherit; }
 .pr-help-goal { font-weight: 700; color: var(--sun); }
 
 /* choosing between cards, and a card large */
