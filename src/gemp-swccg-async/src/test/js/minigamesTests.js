@@ -78,6 +78,10 @@ console.log('ok 2');
 // A table for up to eight
 Visitor.comeBackTo('sabacc-full.html?code=ABC234');
 assert.strictEqual(Visitor.comingBack(), 'sabacc-full.html?code=ABC234');
+for (const page of ['podrace-eight.html?code=ABC234', 'friend.html?game=podrace&many=8']) {
+    Visitor.comeBackTo(page);
+    assert.strictEqual(Visitor.comingBack(), page);
+}
 const Full = require(path.join(path.dirname(path.resolve(process.argv[2])), 'sabaccFull.js'));
 const seat = (n, name, more) => Object.assign({seat: n, name: name, points: 100, in: true}, more);
 const view = {me: 2, turn: 5, phase: 'draw', seats: [seat(0, 'Rey'), seat(2, 'Finn'), seat(5, 'Poe'), seat(7, 'Jyn')]};

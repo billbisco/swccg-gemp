@@ -28,8 +28,8 @@ var Friend = {
             house: function (seat) { return { url: "/sabacc/table", data: { dealer: seat.table, deckChoice: "sabacc", stakes: "fun", isPrivate: "true" } }; }
         },
         podrace: {
-            title: "Race a friend", lead: "Pick your Podracer. You get a link to send.", legend: "Your Podracer",
-            about: "You send a link, your friend picks a Podracer, and the two of you race and talk.",
+            title: "Race your friends", lead: "Pick your Podracer. You get a link to send.", legend: "Your Podracer", crowd: true,
+            about: "You send a link, your friends pick a Podracer, and you race and talk.",
             choices: [
                 { id: "anakin", name: "Anakin", image: "images/podrace/pod-anakin.webp", line: "Draws 2. Behind, he draws 3 and keeps 2" },
                 { id: "sebulba", name: "Sebulba", image: "images/podrace/pod-sebulba.webp", line: "+3 to each race destiny" },
@@ -156,7 +156,7 @@ var Friend = {
                     if (that.who.loggedIn)
                         that.choose();
                     else
-                        that.needAccount(that.game.title, that.game.about + " It takes a free account, so your friend knows who it is.", that.gameId === "sabacc" ? "friend.html" : "friend.html?game=" + that.gameId);
+                        that.needAccount(that.game.title, that.game.about + " It takes a free account, so your friend knows who it is.", that.gameId === "sabacc" ? "friend.html" : "friend.html?game=" + that.gameId + (getUrlParam("many") === "8" ? "&many=8" : ""));
                 });
         });
     },
@@ -245,7 +245,7 @@ var Friend = {
         this.head(game.title, game.lead);
         if (game.crowd)
             this.box.append("<fieldset class='fr-many'><legend class='visitor-hidden'>How many play</legend>"
-                + "<label><input type='radio' name='many' value='2' checked><span>Two of you</span></label><label><input type='radio' name='many' value='8'><span>Up to eight</span></label></fieldset>");
+                + "<label><input type='radio' name='many' value='2' checked><span>Two of you</span></label><label><input type='radio' name='many' value='8'" + (getUrlParam("many") === "8" ? " checked" : "") + "><span>Up to eight</span></label></fieldset>");
         this.box.append(tables);
         if (game.long)
             this.box.append($("<label class='fr-open fr-long'></label>").append("<input type='checkbox'>").append($("<span></span>").text(game.long)));
@@ -271,13 +271,14 @@ var Friend = {
             })).append("<p class='fr-error' role='alert'></p>");
     },
 
-    /** A table for up to eight is a page of its own (sabaccFull.js): gamblers of the house keep its seats warm. */
-    openFullTable: function (house, button) {
-        var that = this;
+    /** A table for up to eight is a page of its own (sabaccFull.js, podraceEight.js): the house keeps its seats warm. */
+    openFullTable: function (choice, button) {
+        var that = this, race = this.gameId === "podrace";
         $.ajax({
-            type: "POST", url: GEMP_SERVER + "/fullTable/open", dataType: "json", timeout: 20000,
-            data: { house: house, gamblers: 3, open: this.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
-            success: function (body) { window.location.href = "sabacc-full.html?code=" + encodeURIComponent(body.code); },
+            type: "POST", url: GEMP_SERVER + (race ? "/raceTable/open" : "/fullTable/open"), dataType: "json", timeout: 20000,
+            data: $.extend({ open: this.box.find(".fr-anybody input").prop("checked") ? "true" : "false" },
+                race ? { racer: choice, house: 7, longRace: this.box.find(".fr-long input").prop("checked") ? "true" : "false" } : { house: choice, gamblers: 3 }),
+            success: function (body) { window.location.href = (race ? "podrace-eight.html" : "sabacc-full.html") + "?code=" + encodeURIComponent(body.code); },
             error: function () {
                 button.prop("disabled", false);
                 that.error("The table could not be opened. Try again in a moment.");

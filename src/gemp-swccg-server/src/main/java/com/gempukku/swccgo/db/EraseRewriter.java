@@ -72,7 +72,7 @@ public final class EraseRewriter {
     /**
      * Another member's saved game with the closed member in a seat: the seat and the move log show the placeholder.
      * Position hashes include player names, so the rewritten log drops them (the replay is not checked) and the
-     * caller drops the snapshot. Returns null when the closed member isn't in the game. (At a sabacc table for up to eight
+     * caller drops the snapshot. Returns null when the closed member isn't in the game. (At a table for up to eight
      * people come and go: there the log says who sat.)
      */
     public static Save save(String headerJson, byte[] log, String oldName, String placeholder) {
@@ -88,7 +88,7 @@ public final class EraseRewriter {
                 seated = true;
             }
         }
-        if (!seated && h.table != null && GameSaveHeader.MiniGame.SABACC_FULL.equals(h.table.kind))
+        if (!seated && h.table != null && (GameSaveHeader.MiniGame.SABACC_FULL.equals(h.table.kind) || GameSaveHeader.MiniGame.PODRACE_EIGHT.equals(h.table.kind)))
             seated = DecisionLog.fromBytes(log).getEntries().stream().anyMatch(e -> oldName.equals(e.player()));
         if (!seated)
             return null; // before the log is read: one that can't be read is no reason to lose somebody else's save

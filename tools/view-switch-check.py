@@ -7,7 +7,7 @@ and the way back must have its real size in sight, also when the page is turned 
     python3 tools/view-switch-check.py [--only podrace,hall] [--shots FOLDER]
 """
 # run-checks: arguments --shots {pictures} --only {part}
-# run-checks: parts podrace,lightsaber,asteroids,odds senate,debate,sabacc-full,campaign womphunt,hall
+# run-checks: parts podrace,lightsaber,asteroids,odds senate,debate,sabacc-full,campaign womphunt,hall,podrace-eight
 import argparse, http.server, importlib.util, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -24,7 +24,7 @@ def tool(name):
 games = tool('minigames-phone-check')
 # page: (file, the game its choice is kept under)
 PAGES = {'podrace': ('podrace.html', 'podrace'), 'lightsaber': ('lightsaber.html', 'lightsaber'), 'asteroids': ('asteroids.html', 'asteroids'), 'odds': ('odds.html', 'odds'),
-         'senate': ('senate-battle.html', 'senatebattle'), 'debate': ('senate.html', 'senate'), 'sabacc-full': ('sabacc-full.html', 'sabaccfull'), 'campaign': ('campaign.html', 'sabacccampaign'),
+         'senate': ('senate-battle.html', 'senatebattle'), 'debate': ('senate.html', 'senate'), 'sabacc-full': ('sabacc-full.html', 'sabaccfull'), 'podrace-eight': ('podrace-eight.html', 'podraceeight'), 'campaign': ('campaign.html', 'sabacccampaign'),
          'womphunt': ('wompHunt.html', 'womphunt'), 'hall': ('hall.html', 'hall')}
 DEVICES = {'phone': (390, 844), 'phone-side': (844, 390), 'tablet': (768, 1024)}
 LOOK = """() => { const e = document.documentElement, v = visualViewport, b = document.querySelector('.gv-back'), r = b && b.getBoundingClientRect(), s = v.scale;
@@ -53,6 +53,11 @@ class Check:
             seats[0].update(cards=[card(3), card(4)], total=7)
             table = {'code': 'ABC234', 'version': 1, 'name': 'Dune Sea Sabacc', 'house': 'rkik', 'wild': 'Wild', 'clone': 'Clone', 'perk': 'Perk', 'open': True, 'host': 'me', 'me': 0, 'phase': 'draw', 'hand': 4, 'bet': 5, 'pot': 40, 'result': None, 'turn': 0, 'seconds': 30, 'most': 90, 'seats': seats, 'log': []}
             context.route('**/fullTable/**', lambda route: route.fulfill(json=table))
+            search = '?code=ABC234' + search.replace('?', '&')
+        if name == 'podrace-eight':  # the same: a race that is on
+            with open(os.path.join(games.VIEWS, 'podrace-eight.json'), encoding='utf-8') as f:
+                race = json.load(f)['pits']
+            context.route('**/raceTable/**', lambda route: route.fulfill(json=race))
             search = '?code=ABC234' + search.replace('?', '&')
         page = context.new_page()
         page.goto(self.base + PAGES[name][0] + search, wait_until='domcontentloaded')
