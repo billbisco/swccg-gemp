@@ -13,7 +13,6 @@ on:
   push:
     branches:
       - master
-      - feat/1879-browser-checks   # TRYING
     paths: *paths
   workflow_dispatch:
     inputs:
@@ -195,23 +194,6 @@ jobs:
           python3 -m pip install --quiet --requirement tools/check-requirements.txt
           python3 tools/device-sweep.py --tier "$TIER" --engine both --merge parts/devices/part*.json --out parts/devices --summary devices.md || echo "wrong=1" >> "$GITHUB_OUTPUT"
           rm -f parts/devices/part*.json
-
-      # TRYING
-      - run: |
-          python3 - <<'EOF'
-          import json, sys, zlib, base64, importlib.util
-          sys.path.insert(0, "tools")
-          s = importlib.util.spec_from_file_location("s", "tools/device-sweep.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
-          d = json.load(open("parts/devices/found.json"))
-          fresh, old, gone = m.judge(d["found"], d["visited"], json.load(open(m.KNOWN))["faults"], True)
-          more = {}
-          for f in fresh: more.setdefault((f["page"], f["rule"], f["element"]), f["more"][:110] + "|" + f["text"][:30])
-          e = [{**x, "more": more[(x["page"], x["rule"], x["element"])]} for x in m.entries(fresh, "")]
-          t = base64.b85encode(zlib.compress(json.dumps({"e": e, "gone": gone, "visited": len(d["visited"]), "pictures": len(d["pictures"])}).encode(), 9)).decode().replace("%", "%25")
-          parts = [t[i:i + 3800] for i in range(0, len(t), 3800)]
-          for i, p in enumerate(parts[:30]):
-              print("::%s title=Z%d/%d::%s" % (("notice", "warning", "error")[i // 10], i, len(parts), p))
-          EOF
 
       - id: upload
         uses: actions/upload-artifact@v4
