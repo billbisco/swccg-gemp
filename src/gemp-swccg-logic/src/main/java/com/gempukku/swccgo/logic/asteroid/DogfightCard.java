@@ -8,6 +8,10 @@ public enum DogfightCard {
     ASTEROID_FIELD_LIGHT("4_81", 0, "Deploy it: every asteroid destiny is 1 higher, for both ships. Or return it to your Used Pile: drawn for asteroid destiny, it destroys the other ship."),
     ASTEROID_FIELD_DARK("4_155", 0, "Deploy it: every asteroid destiny is 1 higher, for both ships. Or return it to your Used Pile: drawn for asteroid destiny, it destroys the other ship."),
 
+    SPACE_SLUG_LIGHT("4_6", 2, "Deploy on the Big One. In each of your battle phases it attacks the other ship: draw two destiny. More than that ship's power is a hit."),
+    SPACE_SLUG_DARK("4_112", 2, "Deploy on the Big One. In each of your battle phases it attacks the other ship: draw two destiny. More than that ship's power is a hit."),
+    SHOO_SHOO("4_59", 0, "With a droid aboard: cancel an attack of the Space Slug."),
+
     A_FEW_MANEUVERS("1_70", 0, "Your maneuver is +2 this turn, even just after a destiny was drawn against you."),
     DARK_MANEUVERS("1_241", 0, "Your maneuver is +2 this turn, even just after a destiny was drawn against you."),
     DIRECT_ASSAULT("7_87", 0, "Cancel Dark Maneuvers."),
@@ -60,6 +64,10 @@ public enum DogfightCard {
 
     public boolean isAsteroidField() {
         return this == ASTEROID_FIELD_LIGHT || this == ASTEROID_FIELD_DARK;
+    }
+
+    public boolean isSpaceSlug() {
+        return this == SPACE_SLUG_LIGHT || this == SPACE_SLUG_DARK;
     }
 
     /** What the card with this blueprint id does, or null for one that is only its destiny number. */

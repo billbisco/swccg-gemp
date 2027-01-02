@@ -25,8 +25,9 @@ import java.util.Map;
  *   <li>GET /fullTable: the open tables with room, for everybody</li>
  *   <li>POST /fullTable/open: house, open (true: listed for everybody), gamblers (how many of the house's sit down too); answers {code}</li>
  *   <li>GET /fullTable/{code}: the table as this person sees it; for somebody who does not sit there only who does</li>
- *   <li>POST /fullTable/{code}/sit, /leave, /bet (amount), /draw (another: true or false), /buyBack, /gambler (come: true or
- *   false; the host only): answers the table as it is then</li>
+ *   <li>GET /fullTable/{code}/faces: the faces to choose from, and which of them somebody else at the table has</li>
+ *   <li>POST /fullTable/{code}/sit, /leave, /bet (amount), /draw (another: true or false), /buyBack, /face (id), /gambler (come:
+ *   true or false; the host only): answers the table as it is then</li>
  * </ul>
  * All but looking needs an account. The chat is the room "Sabacc {code}".
  */
@@ -58,6 +59,12 @@ public class FullTableRequestHandler extends SwccgoServerRequestHandler implemen
         if (!post) {
             FullTable table = need(parts[0]);
             Player viewer = visitorOrPlayer(request, null);
+            if (parts.length == 2 && "faces".equals(parts[1])) {
+                json(responseWriter, Map.of("faces", table.faces(viewer != null ? viewer.getName() : null)));
+                return;
+            }
+            if (parts.length != 1)
+                throw new HttpProcessingException(404);
             if (viewer == null || GuestSeatPlayer.isGuest(viewer))
                 json(responseWriter, row(table));
             else {
@@ -107,6 +114,7 @@ public class FullTableRequestHandler extends SwccgoServerRequestHandler implemen
                 case "bet" -> table.bet(name, number(getFormParameterSafely(form, "amount")), now);
                 case "draw" -> table.draw(name, "true".equals(getFormParameterSafely(form, "another")), now);
                 case "buyBack" -> table.buyBack(name, now);
+                case "face" -> table.chooseFace(name, getFormParameterSafely(form, "id"));
                 case "gambler" -> table.gambler(name, "true".equals(getFormParameterSafely(form, "come")), now);
                 default -> throw new HttpProcessingException(404);
             }

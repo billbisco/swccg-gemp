@@ -57,6 +57,8 @@ def _with_proxy(browser):
 def launch(playwright, **more):
     if ENGINE == "chromium":    # without it letters are wider on GitHub's machines than on a phone
         more["args"] = ["--font-render-hinting=none"] + more.get("args", [])
+        if os.environ.get("CHROME"):    # another Chromium than Playwright's own
+            more.setdefault("executable_path", os.environ["CHROME"])
     if ENGINE == "webkit":
         proxy = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Waiting)
         threading.Thread(target=proxy.serve_forever, daemon=True).start()

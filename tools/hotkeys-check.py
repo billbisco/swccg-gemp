@@ -5,7 +5,7 @@
 
 Opens this checkout's hall.html, deckBuild.html and game.html with a stand-in server, presses real keys, and checks:
 the settings (change, clear, switch off, reload, restore, one player's keys are not another's), conflicts, typing and
-dialogs, and in a game on both tables that the keys of the answers (Space or P, Enter, Y and N, the arrows for a number)
+dialogs, and in a game on both tables that the keys of the answers (Space, P or Enter to pass, Enter for OK, Y and N, the arrows for a number)
 act on the open question only, and once, and that the buttons show them.
 """
 import os, re, sys, urllib.parse
@@ -118,7 +118,9 @@ class Server:
 
 class Page:
     def __init__(self, kind, address, server, size=(1280, 860), **more):
-        self.browser = launch(kind)
+        # Chromium needs to be told to draw 3D where there is no graphics card
+        flat = ENGINE != "chromium" or not address.endswith("view=3d")
+        self.browser = launch(kind, args=[] if flat else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         self.context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, **more)
         self.server, self.errors, self.address, self.dialogs = server, [], address, []
         self.context.route("**/*", lambda route: self.server.answer(route))
@@ -490,8 +492,8 @@ def answers(kind, name, view):
         ready()
         report(f"{label}: Pass shows Space", hint("#Pass") == "Space", hint("#Pass"))
         t.picture(f"{name}-answers-{view}-pass")
-        t.key("Enter", "y")
-        report(f"{label}: Enter and Y do not pass", server.answers == [], server.answers)
+        t.key("y")
+        report(f"{label}: Y does not pass", server.answers == [], server.answers)
         # The mouse was on a card: Space still passes
         card = page.locator("#newTable [data-card].nt-can:visible" if view == "new" else ".card.actionableCard:visible, .card.actionableCardSilent:visible").first
         if view == "new":
@@ -612,7 +614,6 @@ def answers(kind, name, view):
         report(f"{label}: cards in a window: Enter chooses one, then Done; Space does nothing", before == 11 and picked == 1 and server.answers[11:] == ["16:temp0"], [before, picked, server.answers])
         ready()
         t.picture(f"{name}-answers-{view}-revert")
-        t.key("Enter")
         t.see("document.activeElement.blur()")
         t.see("ui.replayMode = true")
         t.key("Space", "p", "Enter")
@@ -622,12 +623,38 @@ def answers(kind, name, view):
         t.see("document.activeElement.blur()")
         t.key("Space", "p", "Enter")
         report(f"{label}: switched off, nothing answers and no button shows a key", len(server.answers) == 12 and hint("#Pass") in ("none", "normal"), [server.answers, hint("#Pass")])
+        t.picture(f"{name}-answers-{view}-off")
+        note = page.locator(".hk-off-note")
+        said = note.count()
+        note.get_by_role("button", name="Switch them on").click() if said else None
+        report(f"{label}: one note says that they are off, and switches them on", said == 1 and note.count() == 0 and len(server.answers) == 12 and hint("#Pass") == "Space", [said, note.count(), server.answers, hint("#Pass")])
         report(f"{label}: no script error", not t.errors, t.errors)
     for seat in ("someone",):
         server = Server([], seat=seat)
         with Page(kind, address, server) as t:
             t.key("Space", "p", "Enter", "y", "n", "ArrowUp")
             report(f"{label}: nothing is sent for a watcher", server.answers == [] and not [s for s in server.sent if "decisionId" in s[1]] and not t.errors, [server.answers, t.errors])
+
+
+def passing(kind, name, view):
+    """A question to pass, on each table: with nothing in focus Space, P and Enter all pass, each press once."""
+    label = f"{name} passing, {view} table"
+    with Page(kind, "game.html?gameId=1&participantId=me&view=" + view, Server([actions(5), actions(6), actions(7), actions(8)])) as t:
+        if view == "3d":
+            t.page.wait_for_function("window.gameViews && (gameViews.broken || gameViews.current === '3d' && gameViews.solid && gameViews.solid.scene)", timeout=30000)
+            report(f"{label}: it is the 3D table", t.see("gameViews.current") == "3d", t.see("gameViews.current"))
+        for key, sent in (("Enter", "5:"), ("p", "6:"), ("Space", "7:")):
+            t.page.wait_for_timeout(900)
+            t.key(key)
+            t.page.wait_for_timeout(200)
+            report(f"{label}: {key} passes once", t.server.answers[-1:] == [sent] and len(t.server.answers) == int(sent[0]) - 4, t.server.answers)
+        t.page.wait_for_timeout(900)
+        t.key("n")
+        on_card = t.see("!!document.activeElement.closest('.card, [data-card]')")
+        t.key("Enter")
+        t.page.wait_for_timeout(200)
+        report(f"{label}: Enter on a card is for the card, not Pass", on_card and "8:" not in t.server.answers, [on_card, t.server.answers])
+        report(f"{label}: no script error", not t.errors, t.errors)
 
 
 def layouts(kind, name):
@@ -677,7 +704,9 @@ def main():
             for view in ("original", "new"):
                 game(kind, name, view)
                 answers(kind, name, view)
+                passing(kind, name, view)
             if name == "chromium":
+                passing(kind, name, "3d")
                 layouts(kind, name)
             phone(kind, name)
     print("%d wrong" % len(FAILED) if FAILED else "all right")

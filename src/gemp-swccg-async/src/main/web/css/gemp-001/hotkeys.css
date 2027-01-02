@@ -43,3 +43,6 @@ body:not(.new-table) .alertButtons #Pass[data-hk] ~ #Revert { position: absolute
 .card[tabindex]:focus-visible { outline: 3px solid #e9c16b; outline-offset: 1px; }
 /* a system that brings its own colors takes away the colors by which some buttons show that the keyboard is on them */
 @media (forced-colors: active) { :focus-visible { outline: 3px auto Highlight !important; outline-offset: 1px; } }
+/* A key to pass was pressed while the hotkeys are switched off */
+.hk-off-note { position: fixed; z-index: 1200; left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px 12px; border: 1px solid #999; border-radius: 6px; background: #1b1b1b; color: #fff; font: 14px sans-serif; }
+.hk-off-note button { margin-left: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }

@@ -131,7 +131,9 @@ var ViewMode = (function () {
     /** Whether the browser itself was asked for the desktop site: a phone with a window as wide as a computer's. */
     function asksDesktopSite(win) {
         var s = win.screen || {}, narrow = Math.min(s.width || 0, s.height || 0);
-        return narrow > 0 && narrow < 700 && win.document.documentElement.clientWidth >= 900;
+        var wide = win.document.documentElement.clientWidth, long = Math.max(s.width || 0, s.height || 0);
+        // a large phone on its side has 900 points and more of its own
+        return narrow > 0 && narrow < 700 && wide >= 900 && !(win.innerWidth > win.innerHeight && wide <= long + 10);
     }
 
     var SCREEN = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 4.5h18v11.5H3zM12 16v4M8 20h8'/></svg>";

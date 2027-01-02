@@ -31,6 +31,7 @@ class Hotkeys {
         this.down = new Set();      // the keys held now
         this.used = new Set();      // of those, the ones that did something: what they repeat is not typed anywhere
         this.changed = () => {};
+        this.whenOff = () => {};    // told which key was pressed while the hotkeys are switched off
     }
 
     // ---- keys and their names ----
@@ -223,7 +224,7 @@ class Hotkeys {
                 again.run();
             return false;
         }
-        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || this.player === null || !this.saved.on)
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || this.player === null)
             return false;
         const target = event.composedPath ? event.composedPath()[0] : event.target;
         const typing = Hotkeys.isTextField(target) || Hotkeys.isTextField(document.activeElement);
@@ -231,6 +232,11 @@ class Hotkeys {
         // Space and Enter press what has the focus
         if (!name || (!typing && (name === "Space" || name === "Enter") && Hotkeys.isControl(target)))
             return false;
+        if (!this.saved.on) {
+            if (!typing)
+                this.whenOff(name);
+            return false;
+        }
         const action = this.here().find((a) => (this.keyOf(a) === name || this.alsoOf(a) === name) && (!typing || (!!a.inField && a.inField(target, name))) && a.enabled());
         if (!action)
             return false;

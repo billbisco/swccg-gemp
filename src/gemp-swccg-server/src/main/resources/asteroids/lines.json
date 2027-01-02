@@ -26,6 +26,9 @@
   ],
   "lose": [
    "She's been through worse. Probably."
+  ],
+  "slug": [
+   "This is no cave!"
   ]
  },
  "lando": {
@@ -55,6 +58,9 @@
   ],
   "lose": [
    "I'd like to renegotiate."
+  ],
+  "slug": [
+   "Nien, tell me that was a cave."
   ]
  },
  "dash": {
@@ -84,6 +90,9 @@
   ],
   "lose": [
    "I was never here."
+  ],
+  "slug": [
+   "Leebo, shoo it! That's what you're here for!"
   ]
  },
  "mirax": {
@@ -113,6 +122,9 @@
   ],
   "lose": [
    "Write it off as breakage."
+  ],
+  "slug": [
+   "I've had worse docking offers. Not many."
   ]
  },
  "luke": {
@@ -142,6 +154,9 @@
   ],
   "lose": [
    "I should have let go of the controls."
+  ],
+  "slug": [
+   "At least the swamp one spat Artoo out."
   ]
  },
  "wedge": {
@@ -171,6 +186,9 @@
   ],
   "lose": [
    "Sorry. Pulling out."
+  ],
+  "slug": [
+   "Nobody put that in the briefing!"
   ]
  },
  "fel": {
@@ -200,6 +218,9 @@
   ],
   "lose": [
    "My compliments to your mechanic."
+  ],
+  "slug": [
+   "The wildlife here has no discipline."
   ]
  },
  "fett": {
@@ -229,6 +250,9 @@
   ],
   "lose": [
    "Another day."
+  ],
+  "slug": [
+   "Been in a stomach before. Didn't stay."
   ]
  },
  "vader": {
@@ -258,6 +282,9 @@
   ],
   "lose": [
    "This is not over."
+  ],
+  "slug": [
+   "I find its lack of manners disturbing."
   ]
  },
  "ig88": {
@@ -287,6 +314,9 @@
   ],
   "lose": [
    "ERROR. ERROR. EXCELLENT SHOT. ERROR."
+  ],
+  "slug": [
+   "Organic threat. Large. Teeth: many."
   ]
  },
  "mianda": {
@@ -316,6 +346,9 @@
   ],
   "lose": [
    "Scythe One, ejecting!"
+  ],
+  "slug": [
+   "Command said rocks. Command said nothing of teeth!"
   ]
  },
  "rhymer": {
@@ -345,6 +378,9 @@
   ],
   "lose": [
    "To be fair, I was the favorite of nobody."
+  ],
+  "slug": [
+   "It spat me out. Even the slug!"
   ]
  }
 }
