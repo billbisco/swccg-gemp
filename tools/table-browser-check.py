@@ -53,7 +53,7 @@ WATCH = """() => {
 }"""
 HAND = """() => {
   // Held as a fan the cards lean and may reach out of their strip, but not out of the window
-  const hand = document.querySelector('.nt-hand'), fan = getComputedStyle(hand).overflow === 'visible', page = document.scrollingElement;
+  const hand = document.querySelector('.nt-hand'), fan = !!hand.querySelector('.nt-face'), page = document.scrollingElement;
   const cards = [...hand.querySelectorAll(fan ? '.nt-face' : '.nt-handcard')].map((e) => e.getBoundingClientRect());
   return cards.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && (fan || hand.scrollWidth <= hand.clientWidth && hand.scrollHeight <= hand.clientHeight)
     && cards.every((r, i) => !cards[i + 1] || Math.abs(cards[i + 1].top - r.top) > r.height / 2 || cards[i + 1].left - r.left >= 14) && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight ? cards.length : -1;
