@@ -323,9 +323,10 @@ public class PairSaveHallTests {
                     continue;
                 field.setAccessible(true);
                 Object value = field.get(_server.swccgoServer);
-                if (value instanceof Map<?, ?> games && !games.isEmpty()
-                        && games.values().iterator().next() instanceof SwccgGameMediator)
-                    return String.valueOf(games.keySet().iterator().next());
+                if (value instanceof Map<?, ?> games)
+                    for (Object game : games.values())
+                        if (game instanceof SwccgGameMediator mediator && !mediator.isFinished())
+                            return mediator.getGameId();
             }
             return null;
         } catch (ReflectiveOperationException e) {

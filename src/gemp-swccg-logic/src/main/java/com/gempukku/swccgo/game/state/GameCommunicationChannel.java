@@ -84,6 +84,11 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
         return false;
     }
 
+    /** What had happened before this channel began to listen. */
+    public synchronized void putBefore(List<GameEvent> events) {
+        _events.addAll(0, events);
+    }
+
     protected synchronized void appendEvent(GameEvent event) {
         _events.add(event);
         if (_waitingRequest != null) {

@@ -408,6 +408,13 @@ public class SwccgoServer extends AbstractServer {
     public SwccgGameMediator resumeGame(String gameId, SwccgFormat swccgFormat, final SwccgGameParticipant[] participants, SaveRoot root,
                                         boolean allowSpectators, boolean allowCancelling, boolean allowSpectatorsToChat,
                                         int decisionTimeoutSeconds, int maxPlayerTimeSeconds) {
+        return resumeGame(gameId, swccgFormat, participants, root, allowSpectators, allowCancelling, allowSpectatorsToChat, decisionTimeoutSeconds, maxPlayerTimeSeconds, false);
+    }
+
+    /** @param isPrivate only its two players see it and its chat */
+    public SwccgGameMediator resumeGame(String gameId, SwccgFormat swccgFormat, final SwccgGameParticipant[] participants, SaveRoot root,
+                                        boolean allowSpectators, boolean allowCancelling, boolean allowSpectatorsToChat,
+                                        int decisionTimeoutSeconds, int maxPlayerTimeSeconds, boolean isPrivate) {
         _lock.writeLock().lock();
         try {
             if (_runningGames.containsKey(gameId))
@@ -416,10 +423,13 @@ public class SwccgoServer extends AbstractServer {
             for (SwccgGameParticipant participant : participants) {
                 allowedUsers.add(participant.getPlayerId());
             }
-            _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
+            if (isPrivate)
+                _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
+            else
+                _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
 
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
-                    allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, false);
+                    allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, isPrivate);
             tellLooks(swccgGameMediator);
             swccgGameMediator.setPriorAwards(_gameRecorder.priorAwards());
             swccgGameMediator.addGameResultListener(

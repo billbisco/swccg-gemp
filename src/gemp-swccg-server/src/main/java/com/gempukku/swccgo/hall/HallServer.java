@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.setup.GameOption;
 import com.gempukku.swccgo.game.setup.GameOptions;
 import com.gempukku.swccgo.game.setup.CardPool;
 import com.gempukku.swccgo.game.setup.GameSetup;
+import com.gempukku.swccgo.game.save.GameSave;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveDAO;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
@@ -1275,7 +1276,6 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, SECONDS_FOR_TWO, 60, isPrivate, null, null, null, true,
                     mediator -> {
                         mediator.setSabaccTable(table);
-                        mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.SABACC_TWO, null, seat.getId(), 0, null));
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(seat, true, false, isPrivate, false));
                         info.put("people", true);
                         info.put("seconds", SECONDS_FOR_TWO);
@@ -1285,7 +1285,7 @@ public class HallServer extends AbstractServer {
                         info.put("hostSeat", seat.getName());
                         info.put("guestSeat", across.getName());
                         info.put("guestPortrait", "images/sabacc/" + across.getArt());
-                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        setForTwo(mediator, MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.SABACC_TWO, null, seat.getId(), 0, com.alibaba.fastjson.JSON.toJSONString(info)));
                     });
             hallChanged();
             return gameId;
@@ -1427,8 +1427,7 @@ public class HallServer extends AbstractServer {
         return startForTwo(host, first.deck(first.getName() + "'s race deck"), guest, second.deck(second.getName() + "'s race deck"), "podrace", "Podrace",
                 podracerOf(first) + " vs " + podracerOf(second) + (longRace ? " (long race)" : ""), isPrivate, mediator -> {
                     mediator.setPodraceTable(table);
-                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.PODRACE_TWO, first.getId(), second.getId(), target, null));
-                    mediator.setPodraceInfo(info);
+                    setForTwo(mediator, MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.PODRACE_TWO, first.getId(), second.getId(), target, info));
                 });
     }
 
@@ -1450,10 +1449,9 @@ public class HallServer extends AbstractServer {
         return startForTwo(host, first.deck(first.getShortName() + "'s deck"), guest, second.deck(second.getShortName() + "'s deck"), "lightsaber", "Lightsaber Combat",
                 first.getShortName() + " vs " + second.getShortName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
                     mediator.setLightsaberTable(table);
-                    GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.LIGHTSABER_TWO, first.getId(), second.getId(), target, null);
+                    GameSaveHeader.MiniGame record = MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.LIGHTSABER_TWO, first.getId(), second.getId(), target, info);
                     record.sites = sites.size();
-                    mediator.setMiniGame(record);
-                    mediator.setLightsaberInfo(info);
+                    setForTwo(mediator, record);
                     tableHost.setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
                 });
     }
@@ -1472,10 +1470,9 @@ public class HallServer extends AbstractServer {
         return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "senatebattle", "Senate Politics",
                 first.getName() + " vs " + second.getName() + (quick ? " (quick)" : ""), isPrivate, mediator -> {
                     mediator.setSenateBattleTable(table);
-                    GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE_TWO, first.getId(), second.getId(), target, null);
+                    GameSaveHeader.MiniGame record = MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.SENATE_BATTLE_TWO, first.getId(), second.getId(), target, info);
                     record.printed = true;
-                    mediator.setMiniGame(record);
-                    mediator.setSenateBattleInfo(info);
+                    setForTwo(mediator, record);
                 });
     }
 
@@ -1493,8 +1490,7 @@ public class HallServer extends AbstractServer {
         return startForTwo(host, first.deck(first.getPilotName() + "'s deck"), guest, second.deck(second.getPilotName() + "'s deck"), "asteroids", "Asteroid Dogfight",
                 first.getPilotName() + " vs " + second.getPilotName(), isPrivate, mediator -> {
                     mediator.setAsteroidTable(table);
-                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.ASTEROIDS_TWO, first.getId(), second.getId(), target, null));
-                    mediator.setAsteroidInfo(info);
+                    setForTwo(mediator, MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.ASTEROIDS_TWO, first.getId(), second.getId(), target, info));
                 });
     }
 
@@ -1511,13 +1507,17 @@ public class HallServer extends AbstractServer {
         return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "odds", "Never Tell Me The Odds",
                 first.getName() + " vs " + second.getName(), isPrivate, mediator -> {
                     mediator.setOddsTable(table);
-                    mediator.setMiniGame(MiniGameTables.record(GameSaveHeader.MiniGame.ODDS_TWO, first.getId(), second.getId(), target, null));
-                    mediator.setOddsInfo(info);
+                    setForTwo(mediator, MiniGameTables.recordForTwo(GameSaveHeader.MiniGame.ODDS_TWO, first.getId(), second.getId(), target, info));
                 });
     }
 
     /** How long a person may think about one decision at a minigame for two; the page counts the last minute down. */
     private static final int SECONDS_FOR_TWO = 300;
+
+    private static void setForTwo(SwccgGameMediator game, GameSaveHeader.MiniGame record) {
+        game.setMiniGame(record);
+        MiniGameTables.tellPage(game, record);
+    }
 
     private static String infoForTwo(int target, boolean isPrivate, String places, Object list) {
         Map<String, Object> info = new LinkedHashMap<String, Object>();
@@ -1989,6 +1989,7 @@ public class HallServer extends AbstractServer {
 
     private volatile SeatSaves _seatSaves;
     private volatile PairSaves _pairSaves;
+    private volatile PairSaves _miniSaves;
     /** The seats of the saved game that is being loaded now: they need their memory already. */
     private int _seatsLoading;
     /** After a restart, how long everyone has to come back before their time runs again. */
@@ -2006,20 +2007,163 @@ public class HallServer extends AbstractServer {
 
     /** Turns on saving for two-player games between people, so a crash does not throw the game away. */
     public void enablePairSaves(GameSaveDAO dao, GameSaveCodec codec, Clock clock, java.time.Duration retention) {
-        _pairSaves = new PairSaves(dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library);
+        _pairSaves = new PairSaves(PairSaves.OWNER, dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library);
+        _miniSaves = new PairSaves(PairSaves.MINI_OWNER, dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library);
     }
 
     /** The server stops: saves every two-player game between people. */
     public void savePairGames() {
+        _miniSaves = null; // saved with each answer; nothing is put back in play in a server that stops
         PairSaves saves = _pairSaves;
         if (saves != null)
             saves.saveAll();
     }
 
+    /** Calls off the saved games that nobody came back to for too long. Run about once a minute. */
     public void tickPairSaves() {
+        resumeMiniGames(); // any that the database did not give at the start
         PairSaves saves = _pairSaves;
-        if (saves != null)
-            saves.tick();
+        if (saves == null)
+            return;
+        for (GameSaveHeader header : saves.expired()) {
+            if (!miniGameEvent(header.tournamentName))
+                callOffSavedGame(header, "Nobody came back to this game for a long time. It is called off.");
+            saves.forget(header.gameId);
+        }
+        saves.tick();
+    }
+
+    /** Ends a saved game between two people without a winner. The history keeps it, with a replay up to where it stopped. */
+    private void callOffSavedGame(GameSaveHeader header, String why) {
+        try {
+            (_pairSaves.canContinue(header.gameId) ? resumeSavedGame(header, false) : startSavedGameAgain(header)).callOff(why);
+        } catch (HallException | RuntimeException exp) {
+            LOG.error("The saved game " + header.gameId + " is missing in the history", exp);
+        }
+    }
+
+    /**
+     * After a restart the minigames between two people go on by themselves, each under its old id. Run once before the pages
+     * can ask for them.
+     */
+    public void resumeMiniGames() {
+        PairSaves saves = _miniSaves;
+        if (saves == null || _shutdown)
+            return;
+        for (String gameId : saves.savedGameIds()) {
+            if (_swccgoServer.getGameById(gameId) != null)
+                continue;
+            try {
+                GameSave save = saves.getSave(gameId);
+                if (save != null)
+                    resumeMiniGame(saves, save);
+            } catch (RuntimeException exp) {
+                if (exp.getCause() instanceof java.sql.SQLException) {
+                    LOG.error("Minigame " + gameId + " could not be read from the database; trying again later", exp);
+                    continue;
+                }
+                LOG.error("Minigame " + gameId + " can't go on after the restart", exp);
+                saves.forget(gameId);
+                _swccgoServer.removeGame(gameId);
+            }
+        }
+    }
+
+    private void resumeMiniGame(PairSaves saves, GameSave save) {
+        GameSaveHeader header = save.getHeader();
+        SaveRoot root;
+        boolean goesOn = true;
+        try {
+            root = GameFromHeader.make(header, _formatLibrary, _library, null);
+        } catch (RuntimeException exp) {
+            LOG.error("The table of minigame " + header.gameId + " can't be made any more", exp);
+            goesOn = false;
+            header.table = null; // only to have a place in the history
+            root = GameFromHeader.make(header, _formatLibrary, _library, null);
+        }
+        boolean isPrivate = Boolean.TRUE.equals(header.isPrivate);
+        SwccgFormat format = root.game().getFormat();
+        SwccgGameParticipant[] participants = header.seats.stream()
+                .map(seat -> new SwccgGameParticipant(seat.playerId, seat.toDeck())).toArray(SwccgGameParticipant[]::new);
+        SwccgGameMediator mediator = _swccgoServer.resumeGame(header.gameId, format, participants, root, !isPrivate, true, true,
+                SECONDS_FOR_TWO, 60 * format.getDefaultGameTimerMinutes(), isPrivate);
+        mediator.setTournamentName(header.tournamentName);
+        mediator.setGameSetup(_formatLibrary.storedSetup(header.formatCode, header.gameSetup));
+        mediator.setGameRulesSummary(rulesSummary(mediator.getGameSetup(), optionFormat(_formatLibrary, format)));
+        if (goesOn) {
+            setForTwo(mediator, header.table);
+            if (mediator.getLightsaberTable() != null)
+                ((com.gempukku.swccgo.lightsaber.LightsaberTableHost) mediator.getLightsaberTable().getListener())
+                        .setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
+            try {
+                root.game().startGame();
+                com.gempukku.swccgo.game.save.GameResumer.replay(root, save.getLog().getEntries(), 0);
+            } catch (GameSaveIncompatibleException | RuntimeException | StackOverflowError exp) {
+                LOG.error("Minigame " + header.gameId + " plays another way after the restart", exp);
+                captureSave(header, save::getLog, exp);
+                goesOn = false;
+            }
+        }
+        mediator.restoreClocks(header.clocks, 0, false, BACK_AFTER_RESTART_MILLIS);
+        if (goesOn)
+            mediator.continueTape(header, save.getLog());
+        _swccgoServer.recordGame(mediator, header.tournamentName, Collections.<String, String>emptyMap());
+        mediator.addGameResultListener(_notifyHallListeners);
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            _runningTables.put(new SwccgUuid().generateNewTableId(), new RunningTable(mediator, format.getName(), header.tournamentName, header.tableDesc, null, null));
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+        if (!goesOn) {
+            String why = "An update changed how this game plays, so it can't go on where it was. It is called off: nobody has won or lost.";
+            if (header.table != null) {
+                Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(header.table.info);
+                info.put("calledOff", why);
+                header.table.info = com.alibaba.fastjson.JSON.toJSONString(info);
+                MiniGameTables.tellPage(mediator, header.table);
+            }
+            mediator.callOff(why);
+            saves.forget(header.gameId);
+            return;
+        }
+        saves.goesOn(mediator, save);
+        mediator.sendMessageToPlayers("The server was restarted. The game goes on where it was; you both have 5 minutes to come back before time runs again.");
+        mediator.resumeGame();
+        if (_gameMetrics != null)
+            _gameMetrics.wentOnAfterRestart(mediator);
+    }
+
+    /** Keeps the link two people met by with their minigame, so that it still leads there after a restart. */
+    public void keepSeat(String gameId, Map<String, String> seat) {
+        PairSaves saves = _miniSaves;
+        SwccgGameMediator game = _swccgoServer.getGameById(gameId);
+        if (saves == null || game == null || game.getMiniGame() == null)
+            return;
+        game.getWriteLock().lock();
+        try {
+            game.getMiniGame().seat = seat;
+            saves.headerChanged(gameId);
+        } finally {
+            game.getWriteLock().unlock();
+        }
+    }
+
+    /** Those links of the minigames that are played now, by game. */
+    public Map<String, Map<String, String>> keptSeats() {
+        Map<String, Map<String, String>> seats = new LinkedHashMap<>();
+        _hallDataAccessLock.readLock().lock();
+        try {
+            for (RunningTable table : _runningTables.values()) {
+                GameSaveHeader.MiniGame record = table.getSwccgoGameMediator().getMiniGame();
+                if (record != null && record.seat != null)
+                    seats.put(table.getSwccgoGameMediator().getGameId(), record.seat);
+            }
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+        return seats;
     }
 
     /** The unfinished two-player games of this player, for the hall. */
@@ -2131,7 +2275,7 @@ public class HallServer extends AbstractServer {
         int count = 0;
         for (RunningTable running : _runningTables.values()) {
             SwccgGameMediator game = running.getSwccgoGameMediator();
-            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()) && !game.isAgainstBotsOnly())
+            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()) && !game.isAgainstBotsOnly() && !game.isMiniGame())
                 count++;
         }
         for (AwaitingTable table : _awaitingTables.values())
@@ -2153,7 +2297,7 @@ public class HallServer extends AbstractServer {
         return count;
     }
 
-    /** What a minigame is about is more than two decks, and {@link PairSaves} knows only those: it is not saved. */
+    /** A minigame goes on by itself after a restart ({@link #resumeMiniGames}) and is no unfinished game. */
     static boolean miniGameEvent(String tournamentName) {
         return tournamentName != null && java.util.Set.of("Sabacc", "Podrace", "Lightsaber Combat", "Senate Politics",
                 "Asteroid Dogfight", "Never Tell Me The Odds").contains(tournamentName);
@@ -4477,10 +4621,10 @@ public class HallServer extends AbstractServer {
         swccgGameMediator.setGameSetup(_formatLibrary.storedSetup(swccgFormat.getCode(), null));
         if (beforeStart != null)
             beforeStart.accept(swccgGameMediator);
-        PairSaves pairSaves = _pairSaves;
+        PairSaves pairSaves = miniGameEvent(tournamentName) ? _miniSaves : _pairSaves;
         if (pairSaves != null && seatPlan == null && swccgGameMediator.getPlayersPlaying().size() == 2
                 && swccgGameMediator.getPlayersPlaying().stream().noneMatch(p -> com.gempukku.swccgo.game.Player.isBot(p.getPlayerId()))
-                && !miniGameEvent(tournamentName)) {
+                && (!miniGameEvent(tournamentName) || swccgGameMediator.getMiniGame() != null && swccgGameMediator.getMiniGame().isForTwo())) {
             PairSaves.LeagueBits bits = league == null ? null : new PairSaves.LeagueBits(league.getType(),
                     leagueSerie == null ? null : leagueSerie.getName(), swccgGameMediator.getLeaguePairingId());
             pairSaves.saveFrom(swccgGameMediator, tournamentName, tableDesc, bits);
@@ -4709,6 +4853,8 @@ public class HallServer extends AbstractServer {
         if (header == null)
             throw new HallException("This game was not saved, so it can't be continued.");
         if (awaitingTable.isRestartFromBeginning() || Boolean.FALSE.equals(header.replayable)) {
+            header.leaguePairingId = null; // it goes to the new game
+            callOffSavedGame(header, "The cards no longer play the same way. The two start again from the beginning.");
             saves.forget(header.gameId);
             awaitingTable.setContinueGameId(null);
             createGameFromAwaitingTable(tableId, awaitingTable);

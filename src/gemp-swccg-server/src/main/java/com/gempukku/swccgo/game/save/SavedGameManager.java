@@ -272,6 +272,17 @@ public class SavedGameManager {
         return game;
     }
 
+    /** What is stored of a game, or null. */
+    public GameSave getSave(String gameId) {
+        return _dao.load(gameId);
+    }
+
+    /** A saved game that somebody else made again goes on being saved. */
+    public synchronized void adopt(GameSave save, String owner, SaveRoot root) {
+        String gameId = save.getHeader().gameId;
+        _live.put(gameId, new LiveGame(gameId, owner, root, new SaveRecorder(save.getHeader(), _codec, save.getLog()), _clock.millis()));
+    }
+
     /** Saves a live game as it is now and drops it from memory. Call with the game's lock held. */
     public synchronized boolean saveAndUnload(String gameId) {
         LiveGame game = _live.get(gameId);

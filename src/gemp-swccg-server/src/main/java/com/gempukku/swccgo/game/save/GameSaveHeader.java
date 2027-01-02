@@ -147,6 +147,15 @@ public final class GameSaveHeader {
          * entry is a null answer. Grows with the game, so the header is written again with each answer.
          */
         public List<String> told;
+        /** Between two people: what the game's page is told of it (the course, the sites ...), as JSON; null in any other. */
+        public String info;
+        /** Between two people: the seat of the link they met by (SeatInvites.Seat), so that it works after a restart; else null. */
+        public java.util.Map<String, String> seat;
+
+        /** Whether two people play it, and not the computer. */
+        public boolean isForTwo() {
+            return kind.endsWith("-two");
+        }
 
         public boolean canBeMadeAgain() {
             return MADE_AGAIN.contains(kind) || SABACC_CAMPAIGN.equals(kind) && housePays != null;

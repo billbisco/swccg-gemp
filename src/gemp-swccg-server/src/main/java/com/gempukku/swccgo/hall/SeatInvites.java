@@ -10,7 +10,8 @@ import java.util.function.LongSupplier;
 /**
  * Empty seats at minigame tables that wait for a person (ticket 1989). Whoever has the code may sit down; an
  * open one is also listed for everybody. A seat waits as long as its host's page keeps asking about it, and a while
- * longer. Kept in memory only: a restart forgets them.
+ * longer. Kept in memory: a restart forgets those that still wait. One that was taken is also kept with its game, as long as
+ * that is played ({@link #keep}, {@link #putBack}).
  */
 public class SeatInvites {
     /** The host's page asks every few seconds (once a minute from a tab in the background); after this long without it the host is not at the table. */
@@ -152,6 +153,28 @@ public class SeatInvites {
             return seat._next;
         }
         return null;
+    }
+
+    /** A seat that was taken, to be kept with its game. */
+    public synchronized Map<String, String> keep(Seat seat) {
+        Map<String, String> kept = new LinkedHashMap<>();
+        kept.put("code", seat.code);
+        kept.put("host", seat.host);
+        kept.put("game", seat.game);
+        kept.put("table", seat.table);
+        kept.put("open", String.valueOf(seat.open));
+        kept.put("guest", seat._guest);
+        kept.put("guestsTable", seat._guestsTable);
+        return kept;
+    }
+
+    /** After a restart: the seat of a game that goes on. */
+    public synchronized void putBack(String gameId, Map<String, String> kept) {
+        Seat seat = new Seat(kept.get("code"), kept.get("host"), kept.get("game"), kept.get("table"), "true".equals(kept.get("open")), null, _clock.getAsLong());
+        seat._gameId = gameId;
+        seat._guest = kept.get("guest");
+        seat._guestsTable = kept.get("guestsTable");
+        _seats.putIfAbsent(seat.code, seat);
     }
 
     public synchronized void close(Seat seat) {

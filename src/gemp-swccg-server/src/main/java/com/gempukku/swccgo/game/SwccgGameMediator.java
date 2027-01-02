@@ -115,7 +115,7 @@ public class SwccgGameMediator {
     private volatile String _gameRulesSummary;
     private Map<String, Integer> _playerClocks = new HashMap<String, Integer>();
     private Map<String, Long> _decisionQuerySentTimes = new HashMap<String, Long>();
-    private Set<SwccgGameParticipant> _playersPlaying = new HashSet<SwccgGameParticipant>();
+    private Set<SwccgGameParticipant> _playersPlaying = new java.util.LinkedHashSet<SwccgGameParticipant>();
 
     private String _gameId;
     private int _maxSecondsForGamePerPlayer;
@@ -610,8 +610,24 @@ public class SwccgGameMediator {
         _miniGame = miniGame;
     }
 
+    /** What this mini-game was set up with, or null. */
+    public GameSaveHeader.MiniGame getMiniGame() {
+        return _miniGame;
+    }
+
+    private java.util.Date _started = new java.util.Date();
+
+    /** When the game began, also before a restart. */
+    public java.util.Date getStarted() {
+        return _started;
+    }
+
     /** A game that goes on from its save: what was played before. */
     public void continueTape(GameSaveHeader header, DecisionLog log) {
+        if (header.createdAt > 0)
+            _started = new java.util.Date(header.createdAt);
+        if (_swccgoGame.useBonusAbilities())
+            header.bonusAbilities = true;
         _tape = new GameTape(header, log.getEntries());
         rememberDecisions(header, log);
     }
@@ -1036,9 +1052,19 @@ public class SwccgGameMediator {
         try {
             if (!isLeft(millis))
                 return false;
-            _swccgoGame.getGameState().sendMessage("Nobody has been here for " + millis / 60_000 + " minutes. The game is called off.");
-            _swccgoGame.performAutoCancelGame();
+            callOff("Nobody has been here for " + millis / 60_000 + " minutes. The game is called off.");
             return true;
+        } finally {
+            _writeLock.unlock();
+        }
+    }
+
+    /** Ends the game without a winner. */
+    public void callOff(String why) {
+        _writeLock.lock();
+        try {
+            _swccgoGame.getGameState().sendMessage(why);
+            _swccgoGame.performAutoCancelGame();
         } finally {
             _writeLock.unlock();
         }

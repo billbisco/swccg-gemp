@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.SwccgGameParticipant;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.save.GameResumer;
+import com.gempukku.swccgo.game.save.GameSave;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveDAO;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
@@ -32,10 +33,15 @@ import java.util.concurrent.TimeUnit;
  */
 final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.GameFactory {
     private static final Logger LOG = LogManager.getLogger(PairSaves.class);
-    static final String OWNER = "~pair";
+    static final String OWNER = GameSaveDAO.PAIR_OWNER;
+    /** The owner of minigames between two people, which go on by themselves and are in nobody's list of unfinished games. */
+    static final String MINI_OWNER = "~mini";
     static final int MAX_UNFINISHED = 2;
     static final String CAP_MESSAGE = "You can have at most two unfinished games against other players. Finish or leave one before starting another: yours are at the top of the Game Hall. Games against bots don't count.";
 
+    private final String _owner;
+    private final Clock _clock;
+    private final Duration _retention;
     private final GameSaveDAO _dao;
     private final SavedGameManager _manager;
     private final SwccgoServer _swccgoServer;
@@ -44,8 +50,11 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
     private final SecureRandom _random = new SecureRandom();
     private final Map<String, SwccgGameMediator> _locked = new ConcurrentHashMap<>();
 
-    PairSaves(GameSaveDAO dao, GameSaveCodec codec, Clock clock, Duration retention, SwccgoServer swccgoServer,
+    PairSaves(String owner, GameSaveDAO dao, GameSaveCodec codec, Clock clock, Duration retention, SwccgoServer swccgoServer,
               SwccgoFormatLibrary formats, SwccgCardBlueprintLibrary library) {
+        _owner = owner;
+        _clock = clock;
+        _retention = retention;
         _dao = dao;
         _swccgoServer = swccgoServer;
         _formats = formats;
@@ -57,7 +66,7 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
     }
 
     List<String> savedGameIds() {
-        return _dao.getGameIds(OWNER);
+        return _dao.getGameIds(_owner);
     }
 
     List<GameSaveHeader> savesOf(String player) {
@@ -118,6 +127,9 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         header.buildCommit = SaveBuild.current().getBuildCommit();
         header.tournamentName = tournamentName;
         header.tableDesc = tableDesc;
+        header.table = mediator.getMiniGame();
+        header.isPrivate = mediator.isPrivate() ? true : null;
+        header.bonusAbilities = mediator.getSwccgGame().useBonusAbilities() ? true : null;
         if (bits != null) {
             header.tableId = bits.leagueType;
             header.timer = bits.serie;
@@ -142,7 +154,7 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
                 try {
                     if (mediator.getGameSetup() != null && !mediator.getGameSetup().isDefault())
                         newGameHeader.gameSetup = mediator.getGameSetup().toJson();
-                    _manager.start(gameId, OWNER, newGameHeader, mediator.getSaveRoot());
+                    _manager.start(gameId, _owner, newGameHeader, mediator.getSaveRoot());
                 } catch (SavedGameManager.BusyException e) {
                     LOG.warn("Game " + gameId + " is not being saved: no room");
                 }
@@ -184,7 +196,7 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
             if (header != null) {
                 header.replayable = false;
                 try {
-                    _dao.save(gameId, OWNER, new com.gempukku.swccgo.game.save.GameSave(header,
+                    _dao.save(gameId, _owner, new GameSave(header,
                             _dao.load(gameId).getLog(), null, 0, null));
                 } catch (RuntimeException ignored) {
                 }
@@ -212,6 +224,33 @@ final class PairSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
 
     void watch(SwccgGameMediator mediator, GameSaveHeader header) {
         hook(mediator, header);
+    }
+
+    /** The header and every answer of a saved game, or null. */
+    GameSave getSave(String gameId) {
+        return _manager.getSave(gameId);
+    }
+
+    /** A game made again from its save goes on being saved. */
+    void goesOn(SwccgGameMediator mediator, GameSave save) {
+        _manager.adopt(save, _owner, mediator.getSaveRoot());
+        hook(mediator, null);
+    }
+
+    /** What is kept about a game besides its answers has changed. */
+    void headerChanged(String gameId) {
+        _manager.persistNow(gameId);
+    }
+
+    /** The saves that nobody came back to for too long. */
+    List<GameSaveHeader> expired() {
+        List<GameSaveHeader> old = new ArrayList<>();
+        for (String gameId : savedGameIds()) {
+            GameSaveHeader header = _manager.isLive(gameId) ? null : header(gameId);
+            if (header != null && header.updatedAt <= _clock.millis() - _retention.toMillis())
+                old.add(header);
+        }
+        return old;
     }
 
     void forget(String gameId) {

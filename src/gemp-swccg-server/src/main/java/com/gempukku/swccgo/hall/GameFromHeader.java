@@ -24,6 +24,14 @@ public final class GameFromHeader {
     /** @param bots makes a seat's bot; null when nobody will ask the bots, because their answers are known */
     public static SaveRoot start(GameSaveHeader header, SwccgoFormatLibrary formats, SwccgCardBlueprintLibrary library,
                                  Function<String, SwccgAiController> bots) {
+        SaveRoot root = make(header, formats, library, bots);
+        root.game().startGame();
+        return root;
+    }
+
+    /** The same before its start, so that somebody can listen from the first moment on. */
+    public static SaveRoot make(GameSaveHeader header, SwccgoFormatLibrary formats, SwccgCardBlueprintLibrary library,
+                                Function<String, SwccgAiController> bots) {
         if (header.table != null && !header.table.canBeMadeAgain())
             throw new IllegalArgumentException("A " + header.table.kind + " table can't be made again from its header");
         GameSetup setup = formats.storedSetup(header.formatCode, header.gameSetup);
@@ -46,7 +54,6 @@ public final class GameFromHeader {
         game.getGameState().setRandomSeed(header.seed);
         game.getGameState().setStartingCredits(header.startingCredits);
         HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(formats, format));
-        game.startGame();
         return new SaveRoot(game, feedback, controllers);
     }
 }

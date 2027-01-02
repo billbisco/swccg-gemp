@@ -8,6 +8,8 @@ import java.util.List;
 public interface GameSaveDAO {
     /** Owners that start with this keep their saves however long they stay away: games of a story campaign. */
     String KEPT_OWNER = "story:";
+    /** The owner of games between two people. They are not deleted here either: the hall calls an old one off, so that it has a place in the history. */
+    String PAIR_OWNER = "~pair";
 
     /** Inserts or replaces the save of a game. */
     void save(String gameId, String owner, GameSave save);

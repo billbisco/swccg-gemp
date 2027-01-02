@@ -41,6 +41,7 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
         super(context);
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
+        _hallServer.keptSeats().forEach(_invites::putBack);
     }
 
     @Override
@@ -109,6 +110,7 @@ public class FriendRequestHandler extends SwccgoServerRequestHandler implements 
             String choice = getFormParameterSafely(form, "choice");
             body.put("gameId", _invites.sit(seat, guest.getName(), game.guestsTable(seat.table, choice), s -> minigameStarted(request, guest, remoteIp, seat.game,
                     game.start(_hallServer, _playerDao.getPlayer(s.host), guest, s, choice))));
+            _hallServer.keepSeat(seat.gameId(), _invites.keep(seat));
         } catch (HallException e) {
             body.put("error", e.getMessage());
         } finally {

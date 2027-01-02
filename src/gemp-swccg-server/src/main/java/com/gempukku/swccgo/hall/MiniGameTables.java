@@ -1,7 +1,9 @@
 package com.gempukku.swccgo.hall;
 
+import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
 import com.gempukku.swccgo.lightsaber.Duelists;
+import com.gempukku.swccgo.lightsaber.LightsaberTableHost;
 import com.gempukku.swccgo.asteroid.AsteroidShips;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
 import com.gempukku.swccgo.logic.asteroid.AsteroidTableListener;
@@ -166,6 +168,26 @@ final class MiniGameTables {
         return record;
     }
 
+    /** The same for a game of two people. @param info what the game's page is told, which a game that goes on tells it again */
+    static GameSaveHeader.MiniGame recordForTwo(String kind, String piece, String opponent, int target, String info) {
+        GameSaveHeader.MiniGame record = record(kind, piece, opponent, target, null);
+        record.info = info;
+        return record;
+    }
+
+    /** Tells the page of a game of two people what it needs. */
+    static void tellPage(SwccgGameMediator game, GameSaveHeader.MiniGame record) {
+        switch (record.kind) {
+            case GameSaveHeader.MiniGame.SABACC_TWO -> game.setSabaccTableInfo(record.info);
+            case GameSaveHeader.MiniGame.PODRACE_TWO -> game.setPodraceInfo(record.info);
+            case GameSaveHeader.MiniGame.LIGHTSABER_TWO -> game.setLightsaberInfo(record.info);
+            case GameSaveHeader.MiniGame.SENATE_BATTLE_TWO -> game.setSenateBattleInfo(record.info);
+            case GameSaveHeader.MiniGame.ASTEROIDS_TWO -> game.setAsteroidInfo(record.info);
+            case GameSaveHeader.MiniGame.ODDS_TWO -> game.setOddsInfo(record.info);
+            default -> throw new IllegalArgumentException("No game of two people: " + record.kind);
+        }
+    }
+
     /**
      * Puts the mini-game of a header on a game made again from it, before the game starts.
      * @throws IllegalArgumentException for a table that can't be made again
@@ -237,8 +259,7 @@ final class MiniGameTables {
             case GameSaveHeader.MiniGame.LIGHTSABER_TWO ->
                 game.setLightsaberTable(lightsaberForTwo(Duelists.get().byId(record.piece), header.seats.get(0).playerId,
                         Duelists.get().byId(record.opponent), header.seats.get(1).playerId, record.target,
-                        record.sites == null ? 1 : record.sites, new LightsaberTableListener() {
-                        }));
+                        record.sites == null ? 1 : record.sites, new LightsaberTableHost()));
             case GameSaveHeader.MiniGame.SENATE_BATTLE_TWO -> {
                 if (!Boolean.TRUE.equals(record.printed))
                     throw new IllegalArgumentException("A game of Senate Politics by rules that are gone");

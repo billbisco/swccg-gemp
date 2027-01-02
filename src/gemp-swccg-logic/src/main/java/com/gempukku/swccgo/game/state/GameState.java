@@ -152,6 +152,7 @@ public class GameState implements Snapshotable<GameState> {
 
     /** What the players wear, by player, before the game starts; whoever wears nothing is not in it. */
     public void setLooks(Map<String, SeatLook> looks) { _looks = looks; }
+    public Map<String, SeatLook> getLooks() { return _looks; }
 
     public int getStartingCredits() { return _startingCredits; }
 

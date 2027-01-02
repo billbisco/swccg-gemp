@@ -204,6 +204,10 @@ public class ServerBuilder {
         objectMap.put(MetricsRecorder.class, new MetricsRecorder(extract(objectMap, MetricsService.class)));
         objectMap.put(GameMetrics.class, new GameMetrics(extract(objectMap, MetricsRecorder.class)));
 
+        final SwccgoFormatLibrary formats = extract(objectMap, SwccgoFormatLibrary.class);
+        final SwccgCardBlueprintLibrary cards = extract(objectMap, SwccgCardBlueprintLibrary.class);
+        extract(objectMap, GameRecorder.class).setGamesAgain(header -> com.gempukku.swccgo.hall.GameFromHeader.make(header, formats, cards, null));
+
         objectMap.put(ChatServer.class, new ChatServer());
 
         objectMap.put(SwccgoServer.class,
@@ -359,6 +363,12 @@ public class ServerBuilder {
             Runtime.getRuntime().addShutdownHook(new Thread(hallServer::savePlayNowGames, "play-now-save-on-shutdown"));
         }
         {
+            // before the pages can ask for them
+            try {
+                hallServer.resumeMiniGames();
+            } catch (RuntimeException exp) {
+                LogManager.getLogger(ServerBuilder.class).error("Resuming the minigames between two people failed", exp);
+            }
             ScheduledExecutorService pairSaves = Executors.newSingleThreadScheduledExecutor(runnable -> {
                 Thread thread = new Thread(runnable, "pair-game-saves");
                 thread.setDaemon(true);

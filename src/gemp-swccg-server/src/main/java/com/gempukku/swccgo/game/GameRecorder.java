@@ -14,8 +14,11 @@ import com.gempukku.swccgo.db.PlayerDAO;
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.DecisionRecords;
+import com.gempukku.swccgo.game.save.GameResumer;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.GameSaveIncompatibleException;
 import com.gempukku.swccgo.game.save.KeptDecisions;
+import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -451,7 +454,10 @@ public class GameRecorder implements DecisionRecords {
      */
     public GameRecordingInProgress recordGame(SwccgGameMediator swccgoGame, final String formatName, final String tournament, final Map<String, String> deckNames,
                                               final Map<String, String> accountNames) {
-        final Date startData = new Date();
+        final Date startData = swccgoGame.getStarted();
+        // What was played before this recording began: before a restart, or before the game became an account's
+        final DecisionLog playedBefore = _decisions.read(swccgoGame.getGameId());
+        final GameSaveHeader headerBefore = playedBefore == null ? null : _decisions.readHeader(swccgoGame.getGameId());
         final Map<String, GameCommunicationChannel> recordingChannels = new HashMap<String, GameCommunicationChannel>();
         final CardInfoRecording cardInfos = new CardInfoRecording(swccgoGame);
         for (SwccgGameParticipant player : swccgoGame.getPlayersPlaying()) {
@@ -471,6 +477,12 @@ public class GameRecorder implements DecisionRecords {
         return new GameRecordingInProgress() {
             @Override
             public void finishRecording(String winner, String winReason, String loser, String loseReason) {
+                if (headerBefore != null && playedBefore.size() > 0) {
+                    Map<String, GameCommunicationChannel> views = new HashMap<>(recordingChannels);
+                    views.put(PUBLIC_VIEW, publicView);
+                    views.put(ALL_VIEW, allView);
+                    putEarlierPart(mediator, headerBefore, playedBefore, views);
+                }
                 Map<String, GameCommunicationChannel> byAccount = new HashMap<String, GameCommunicationChannel>();
                 for (Map.Entry<String, GameCommunicationChannel> e : recordingChannels.entrySet())
                     byAccount.put(accountName(e.getKey()), e.getValue());
@@ -593,6 +605,45 @@ public class GameRecorder implements DecisionRecords {
                 return account != null ? account : playerId;
             }
         };
+    }
+
+    /** Makes a game again from its header, not started yet. */
+    private volatile java.util.function.Function<GameSaveHeader, SaveRoot> _gamesAgain;
+
+    /** Null leaves the replay of a game that went on after a restart without its first part. */
+    public void setGamesAgain(java.util.function.Function<GameSaveHeader, SaveRoot> gamesAgain) {
+        _gamesAgain = gamesAgain;
+    }
+
+    /**
+     * Plays what was played before once more, from its decision record, and puts what each view was sent then before the rest.
+     * When the cards play another way now, the views have the game up to there.
+     */
+    private void putEarlierPart(SwccgGameMediator game, GameSaveHeader header, DecisionLog log, Map<String, GameCommunicationChannel> views) {
+        if (_gamesAgain == null)
+            return;
+        try {
+            SaveRoot root = _gamesAgain.apply(header);
+            SwccgGameMediator again = new SwccgGameMediator(game.getGameId(), null, game.getPlayersPlaying().toArray(new SwccgGameParticipant[0]), root, 0,
+                    false, false, false, false, 0, true);
+            again.getGameState().setLooks(game.getGameState().getLooks());
+            CardInfoRecording cardInfos = new CardInfoRecording(again);
+            Map<String, GameCommunicationChannel> earlier = new HashMap<>();
+            for (String view : views.keySet()) {
+                GameCommunicationChannel channel = cardInfos.channelFor(view);
+                again.addGameStateListener(view, ALL_VIEW.equals(view) ? channel.showingAllCards() : channel);
+                earlier.put(view, channel);
+            }
+            try {
+                root.game().startGame();
+                GameResumer.replay(root, log.getEntries(), 0);
+            } catch (GameSaveIncompatibleException | RuntimeException | StackOverflowError exp) {
+                LOG.warn("The first part of the replay of game " + game.getGameId() + " ends early: " + exp);
+            }
+            views.forEach((view, channel) -> channel.putBefore(earlier.get(view).consumeGameEvents()));
+        } catch (RuntimeException exp) {
+            LOG.error("The replay of game " + game.getGameId() + " has no first part", exp);
+        }
     }
 
     /**

@@ -41,7 +41,8 @@ public final class SaveRecorder {
      * @return true if a snapshot was taken
      */
     public boolean snapshotIfQuiet(SaveRoot root) {
-        if (!QuietPoint.isQuiet(root.game(), root.feedback())) {
+        // A mini-game is short and always made again from its log
+        if (_header.table != null || !QuietPoint.isQuiet(root.game(), root.feedback())) {
             return false;
         }
         try {
