@@ -22,8 +22,7 @@ class DisplaySettings {
         // The hand held as a fan (ticket 1954): each table has its own; the one of the Classic table is in the Settings tab
         {key: "fan", label: "Hand as a fan", on: true, views: ["new"]},
         {key: "fanClassic", label: "Hand as a fan on the Classic table", on: false, views: ["original"]},
-        {key: "fan3d", label: "Hand as a fan", on: true, views: ["3d"]},
-        {key: "kitchen", label: "Kitchen table", on: false, views: ["3d"]}
+        {key: "fan3d", label: "Hand as a fan", on: true, views: ["3d"]}
     ];
     static STORE = "gempTableDisplay";
 

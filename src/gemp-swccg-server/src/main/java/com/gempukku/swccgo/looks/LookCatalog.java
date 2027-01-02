@@ -15,7 +15,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles, card backs, table mats and paints for Podracers, looks only. An entry
+ * What players can wear (#2003, docs/credits.md), from resources/looks.json: titles, card backs, table mats, paints for Podracers, rooms,
+ * keepsakes and victory scenes, looks only. An entry
  * that is not right stops the server at its start, not a purchase later.
  */
 public final class LookCatalog {
@@ -25,7 +26,13 @@ public final class LookCatalog {
 
     /** One of each can be worn. The code is what the file, the page and the table player_look_choice say. */
     public enum Kind {
-        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title"), MAT("mat"), POD("pod");
+        BACK_LIGHT("back-light"), BACK_DARK("back-dark"), TITLE("title"), MAT("mat"), POD("pod"),
+        /** The room around the 3D table, on the player's own screen only. */
+        ROOM("room"),
+        /** A keepsake at the edge of the table. Only ever earned. */
+        SHELF("shelf"),
+        /** What everybody at the table sees when the player wins. */
+        SCENE("scene");
 
         public final String code;
 
@@ -48,8 +55,13 @@ public final class LookCatalog {
      * @param price   in credits; 0 for an item that is only earned
      * @param picture null for a title, and for a paint: podraceScene.js puts that on every Podracer
      * @param earned  the achievement that gives it, or null for an item that is bought
+     * @param free    everybody has it: nobody pays for it or gives it away
      */
-    public record Item(String id, Kind kind, String name, String line, int price, String picture, String earned) {
+    public record Item(String id, Kind kind, String name, String line, int price, String picture, String earned, boolean free) {
+        /** Whether credits buy it. */
+        public boolean sold() {
+            return earned == null && !free;
+        }
     }
 
     /** Short enough for one line beside a name on a phone; no comma, which separates the seats in a game's events. */
@@ -61,7 +73,7 @@ public final class LookCatalog {
         for (Object each : json) {
             JSONObject one = (JSONObject) each;
             Item item = new Item(one.getString("id"), Kind.of(one.getString("kind")), one.getString("name"), one.getString("line"),
-                    one.containsKey("price") ? one.getInteger("price") : 0, one.getString("picture"), one.getString("earned"));
+                    one.containsKey("price") ? one.getInteger("price") : 0, one.getString("picture"), one.getString("earned"), one.getBooleanValue("free"));
             check(item, one.containsKey("price"));
             if (_items.put(item.id(), item) != null)
                 throw new IllegalArgumentException("looks.json has " + item.id() + " twice");
@@ -73,22 +85,35 @@ public final class LookCatalog {
                 : item.kind() == null ? "its kind"
                 : item.name() == null || !NAME.matcher(item.name()).matches() ? "its name"
                 : item.line() == null || item.line().isBlank() ? "its line"
+                : item.free() ? (priced || item.earned() != null ? "neither a price nor what earns it, as it is free" : wrongPicture(item))
+                : item.kind() == Kind.SHELF && item.earned() == null ? "what earns it: keepsakes are never sold"
                 : priced == (item.earned() != null) || (priced && item.price() <= 0) ? "a price above 0, or what earns it"
                 : item.earned() != null && !AchievementCatalog.ids().contains(item.earned()) ? "an achievement that exists"
                 : item.kind() == Kind.POD && !item.id().startsWith("pod-") ? "an id that starts with pod-"
-                : item.kind() == Kind.TITLE || item.kind() == Kind.POD ? (item.picture() == null ? null : "no picture")
-                : picture(item).equals(item.picture()) ? null : "the picture " + picture(item);
+                : wrongPicture(item);
         if (wrong != null)
             throw new IllegalArgumentException("looks.json: " + item.id() + " needs " + wrong);
+    }
+
+    private static String wrongPicture(Item item) {
+        if (item.kind() == Kind.TITLE || item.kind() == Kind.POD)
+            return item.picture() == null ? null : "no picture";
+        return picture(item).equals(item.picture()) ? null : "the picture " + picture(item);
     }
 
     private static String picture(Item item) {
         String start = switch (item.kind()) {
             case BACK_LIGHT -> "light";
             case BACK_DARK -> "dark";
-            case TITLE, MAT, POD -> item.kind().code;
+            case TITLE, MAT, POD, ROOM, SHELF, SCENE -> item.kind().code;
         };
-        String folder = item.kind() == Kind.MAT ? "images/mats/" : "images/backs/" + start + "cardback-";
+        String folder = switch (item.kind()) {
+            case MAT -> "images/mats/";
+            case ROOM -> "images/rooms/";
+            case SHELF -> "images/shelf/";
+            case SCENE -> "images/scenes/";
+            default -> "images/backs/" + start + "cardback-";
+        };
         return folder + (item.id().startsWith(start + "-") ? item.id().substring(start.length() + 1) : "?") + ".webp";
     }
 

@@ -26,6 +26,7 @@ class Table3dView extends TableView {
         this.quietUntil = 0;  // letting go after moving the camera is no click
         this.marksHtml = null;
         this.fighting = null;
+        this.rooms = new RoomPicker(GEMP_SERVER, () => this.actions.redraw());
     }
 
     get id() {
@@ -129,6 +130,7 @@ class Table3dView extends TableView {
             (name, index) => this.systemName(groups.find((g) => g.places.some((p) => p.index === model.locations[index].index)) || {name: name, places: []}));
         plan.hands.forEach((hand) => hand.back = this.backOf(model.players.find((p) => p.index === hand.player)));
         plan.rugs.forEach((rug) => rug.picture = (model.players.find((p) => p.index === rug.player) || {}).mat);
+        plan.rugs.forEach((rug) => rug.shelf = (model.players.find((p) => p.index === rug.player) || {}).shelf);
         this.plan = plan;
 
         const show = this.settings.get("power") ? plan.labels : plan.labels.filter((l) => l.kind !== "power");
@@ -143,7 +145,7 @@ class Table3dView extends TableView {
             this.blocksHtml = keys;
             TablePatch.patch(blocks, keys);
         }
-        this.scene.show(plan, {simple: this.settings.get("simple"), kitchen: this.settings.get("kitchen"), insets: insets, width: width, height: height});
+        this.scene.show(plan, {simple: this.settings.get("simple"), room: this.rooms.room, insets: insets, width: width, height: height});
         this.follow(model);
         return true;
     }
@@ -197,6 +199,8 @@ class Table3dView extends TableView {
     /** What is under the mouse is a card of the scene. */
     target(node, plain) {
         if (node !== this.canvas) {
+            const room = node.closest("[data-room]");
+            if (room) return {name: "data-room", value: room.getAttribute("data-room")};
             const look = node.closest("[data-look3d]");
             return look && !node.closest("[data-pick], [data-enemy]") ? {name: "data-look3d", value: look.getAttribute("data-look3d")} : super.target(node, plain);
         }
@@ -205,6 +209,8 @@ class Table3dView extends TableView {
     }
 
     act(target, e, question) {
+        if (target.name === "data-room")
+            return this.rooms.press(target.value.replace(/^usual$/, ""));
         if (target.name !== "data-look3d")
             return super.act(target, e, question);
         if (this.scene) this.scene.look(Number(target.value));
@@ -290,6 +296,19 @@ class Table3dView extends TableView {
             if (id !== null && this.ui.autoZoom.showPreviewImage !== false) this.read(id, this.pointing.x);
             else this.closeReader();
         });
+    }
+
+    /** Display, and below it the rooms. They are asked for when it opens, and a look around ends when it closes. */
+    menu() {
+        const html = super.menu();
+        if (this.helpOpen) return html;
+        this.rooms.open();
+        return html.replace(/<\/div>$/, this.rooms.html() + "</div>");
+    }
+
+    draw(model) {
+        if (this.rooms.trying !== null && !this.menuOpen) this.rooms.close();
+        return super.draw(model);
     }
 
     help() {

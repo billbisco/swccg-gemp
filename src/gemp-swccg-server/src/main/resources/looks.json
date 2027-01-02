@@ -36,5 +36,20 @@
   {"id": "title-high-roller", "kind": "title", "name": "High Roller", "line": "Twenty-three on the nose.", "earned": "gamblers-luck"},
   {"id": "title-strong-with-this-one", "kind": "title", "name": "Strong With This One", "line": "Everybody at the table felt it.", "earned": "the-force-is-strong-with-this-one"},
   {"id": "title-dagobah-graduate", "kind": "title", "name": "Dagobah Graduate", "line": "Passed every test, rocks and all.", "earned": "size-matters-not"},
-  {"id": "title-a-new-hope", "kind": "title", "name": "A New Hope", "line": "It looked lost. It wasn't.", "earned": "return-of-the-jedi"}
+  {"id": "title-a-new-hope", "kind": "title", "name": "A New Hope", "line": "It looked lost. It wasn't.", "earned": "return-of-the-jedi"},
+  {"id": "room-kitchen", "kind": "room", "name": "Kitchen Table", "line": "Where most decks were really tested.", "free": true, "picture": "images/rooms/kitchen.webp"},
+  {"id": "room-lookout", "kind": "room", "name": "Star Lookout", "line": "Glass floor. Do not drop your dice.", "free": true, "picture": "images/rooms/lookout.webp"},
+  {"id": "room-tavern", "kind": "room", "name": "Desert Tavern", "line": "Cool clay walls, warm lamps, no questions.", "price": 1000, "picture": "images/rooms/tavern.webp"},
+  {"id": "room-treetops", "kind": "room", "name": "Treetop Village", "line": "Lanterns, rope bridges, and a long way down.", "price": 1000, "picture": "images/rooms/treetops.webp"},
+  {"id": "room-terrace", "kind": "room", "name": "Sunset Terrace", "line": "The clouds are below. The view is included.", "price": 1000, "picture": "images/rooms/terrace.webp"},
+  {"id": "room-war-room", "kind": "room", "name": "War Room", "line": "Every bad plan started at a table like this.", "price": 1000, "picture": "images/rooms/war-room.webp"},
+  {"id": "room-tournament", "kind": "room", "name": "Tournament Hall", "line": "Round one. Shake hands, cut decks.", "price": 1000, "picture": "images/rooms/tournament.webp"},
+  {"id": "scene-star-jump", "kind": "scene", "name": "Star Jump", "line": "You won. Time to be somewhere else.", "price": 2000, "picture": "images/scenes/star-jump.webp"},
+  {"id": "scene-fortress", "kind": "scene", "name": "Fortress Falls", "line": "Somebody left a hatch open.", "price": 2000, "picture": "images/scenes/fortress.webp"},
+  {"id": "scene-long-sunset", "kind": "scene", "name": "Long Sunset", "line": "The day is over, and you had the last word.", "price": 2000, "picture": "images/scenes/long-sunset.webp"},
+  {"id": "scene-fireworks", "kind": "scene", "name": "Forest Fireworks", "line": "The whole forest stays up late for you.", "price": 2000, "picture": "images/scenes/fireworks.webp"},
+  {"id": "shelf-dice", "kind": "shelf", "name": "Lucky Dice", "line": "They know the way from the desert to the clouds.", "earned": "sabacc-campaign-lando", "picture": "images/shelf/dice.webp"},
+  {"id": "shelf-chips", "kind": "shelf", "name": "Stack of Chips", "line": "Never borrowed, never begged.", "earned": "sabacc-campaign-never-broke", "picture": "images/shelf/chips.webp"},
+  {"id": "shelf-cup", "kind": "shelf", "name": "Racing Cup", "line": "Still smells of engine oil.", "earned": "i-did-it", "picture": "images/shelf/cup.webp"},
+  {"id": "shelf-lantern", "kind": "shelf", "name": "Stubborn Lantern", "line": "It nearly went out. Nearly.", "earned": "return-of-the-jedi", "picture": "images/shelf/lantern.webp"}
 ]

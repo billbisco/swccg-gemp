@@ -62,7 +62,7 @@ public final class FreeTable {
         final int number;
         String name;
         boolean dark, deck, starting;
-        /** What the player wears (#2003): light, dark and mat, each the id of an item or "". Null without any. */
+        /** What the player wears (#2003): light, dark, mat and shelf, each the id of an item or "". Null without any. */
         JSONObject worn;
         List<Held> hand = new ArrayList<>();
         long handVersion, handStamp;
@@ -228,14 +228,16 @@ public final class FreeTable {
     }
 
     /** What this player wears (#2003); for the eye only. "" is the usual one. */
-    public synchronized void wears(String name, String light, String dark, String mat) {
+    public synchronized void wears(String name, String light, String dark, String mat, String shelf) {
         Seat seat = seatOf(name);
         JSONObject look = null;
-        if (!light.isEmpty() || !dark.isEmpty() || !mat.isEmpty()) {
+        if (!light.isEmpty() || !dark.isEmpty() || !mat.isEmpty() || !shelf.isEmpty()) {
             look = new JSONObject(true);
             look.put("light", light);
             look.put("dark", dark);
             look.put("mat", mat);
+            if (!shelf.isEmpty())
+                look.put("shelf", shelf);
         }
         if (seat == null || Objects.equals(look, seat.worn))
             return;

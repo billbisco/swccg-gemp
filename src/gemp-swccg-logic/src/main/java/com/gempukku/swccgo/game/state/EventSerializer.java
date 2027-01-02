@@ -80,16 +80,20 @@ public class EventSerializer {
             eventElem.setAttribute("sides", String.join(",", sides));
         }
         if (gameEvent.getLooks() != null && gameEvent.getAllParticipantIds() != null) {
-            List<String> titles = new ArrayList<>(), backs = new ArrayList<>(), mats = new ArrayList<>();
+            List<String> titles = new ArrayList<>(), backs = new ArrayList<>(), mats = new ArrayList<>(), shelves = new ArrayList<>(), scenes = new ArrayList<>();
             for (String participantId : gameEvent.getAllParticipantIds()) {
                 SeatLook look = gameEvent.getLooks().get(participantId);
                 titles.add(look == null ? "" : look.title());
                 backs.add(look == null ? "" : look.back());
                 mats.add(look == null ? "" : look.mat());
+                shelves.add(look == null ? "" : look.shelf());
+                scenes.add(look == null ? "" : look.scene());
             }
             eventElem.setAttribute("titles", String.join(",", titles));
             eventElem.setAttribute("backs", String.join(",", backs));
             eventElem.setAttribute("mats", String.join(",", mats));
+            eventElem.setAttribute("shelves", String.join(",", shelves));
+            eventElem.setAttribute("scenes", String.join(",", scenes));
         }
         if (gameEvent.getTableRules() != null)
             eventElem.setAttribute("tableRules", gameEvent.getTableRules().entrySet().stream()

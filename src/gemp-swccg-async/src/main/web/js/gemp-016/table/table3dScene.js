@@ -122,8 +122,8 @@ class Pictures {
     }
 }
 
-/** What the table stands on and looks like. Everything is painted here, no picture is loaded. */
-const Rooms = {
+/** What the table stands on and looks like. Everything is painted here, no picture is loaded. More of them: table3dRooms.js. */
+export const Rooms = {
     paint: function (w, h, draw) {
         const canvas = document.createElement("canvas");
         canvas.width = w; canvas.height = h;
@@ -279,13 +279,13 @@ export class Table3dScene {
 
     // ---- what is on the table
 
-    /** settings: {simple, kitchen, insets, width, height} */
+    /** settings: {simple, room, insets, width, height} */
     show(plan, settings) {
         const first = this.plan === null;
         this.plan = plan;
         this.simple = settings.simple;
         this.size(settings.width, settings.height, settings.insets);
-        this.furnish(settings.kitchen ? "kitchen" : "convention", plan);
+        this.furnish(settings.room, plan);
         const now = performance.now(), left = new Set(this.cards.keys());
         plan.items.forEach((item, index) => {
             const key = String(item.id);
@@ -315,6 +315,7 @@ export class Table3dScene {
         this.fans(plan);
         this.ground(plan);
         this.layRugs((plan.rugs || []).filter((r) => r.picture));
+        this.layKeepsakes((plan.rugs || []).filter((r) => r.shelf));
         this.home(first);
         this.moved = true;
         this.request();
@@ -468,18 +469,53 @@ export class Table3dScene {
         this.rugs.meshes.splice(0).forEach((m) => { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     }
 
+    /** The file with the other rooms and the keepsakes (#2018), fetched once; then the table is set again. */
+    more() {
+        if (!this.fetching) {
+            this.fetching = import("./table3dRooms.js").then((module) => { this.extra = module; }, () => { this.extra = {MoreRooms: {}, keepsake: () => null}; }); // without it the usual room stays
+            this.fetching.then(() => {
+                if (this.ended || !this.plan) return;
+                this.furnish(this.wanted, this.plan);
+                this.layKeepsakes((this.plan.rugs || []).filter((r) => r.shelf));
+                this.moved = true;
+                this.request();
+            });
+        }
+        return null;
+    }
+
+    /** What players have earned stands at the left end of their edge (#2016). */
+    layKeepsakes(rugs) {
+        const narrow = this.o.phone && this.width < this.height, size = narrow || rugs.length && this.plan.rugs.length > 2 && rugs[0].x1 - rugs[0].x0 < 12 ? .5 : .8, look = JSON.stringify(rugs.map((r) => [r.shelf, r.x0, r.z0, r.z1, size]));
+        if (this.keepsakesFor === look || rugs.length && !(this.extra || this.more()))
+            return;
+        this.keepsakesFor = look;
+        this.clear(this.keepsakes);
+        this.keepsakes = {things: [], maps: []};
+        rugs.forEach((r) => {
+            const near = r.z0 + r.z1 > 0, made = this.extra.keepsake(r.shelf, r.x0 + (narrow ? .22 : size < .8 ? -.05 : .08), near ? r.z1 - .75 : r.z0 + .75, size);
+            if (!made) return;
+            made.things.forEach((m) => { m.renderOrder = m.renderOrder < 0 ? 0 : m.renderOrder; this.scene.add(m); });
+            this.keepsakes.things.push(...made.things);
+            this.keepsakes.maps.push(...made.maps);
+        });
+    }
+
     fire() {
         return this.materials.fight || (this.materials.fight = new THREE.MeshBasicMaterial({color: 0xff7a4d, transparent: true, opacity: .2, depthWrite: false}));
     }
 
     /** The table itself and what is around it. Its size goes in steps, so that it is not built again with every card. */
     furnish(name, plan) {
+        this.wanted = name;
+        let room = Rooms[name] || (this.extra || this.more() || {MoreRooms: {}}).MoreRooms[name];
+        if (!room) { name = "convention"; room = Rooms.convention; }
         const step = (v) => Math.ceil(v / 2) * 2, width = step(plan.width + .6), depth = step(plan.depth + .4), look = [name, width, depth].join();
         if (this.roomFor === look)
             return;
         this.roomFor = look;
         this.clearRoom();
-        const room = Rooms[name], cloth = room.cloth(width, depth), floor = room.floor(), things = [], add = (shape, material, x, y, z) => {
+        const cloth = room.cloth(width, depth), things = [], maps = [cloth], add = (shape, material, x, y, z) => {
             const mesh = new THREE.Mesh(shape, material);
             mesh.position.set(x, y, z);
             this.scene.add(mesh); things.push(mesh);
@@ -487,28 +523,49 @@ export class Table3dScene {
         };
         const plain = (color) => new THREE.MeshBasicMaterial({color: color}), side = plain(room.side), top = new THREE.MeshBasicMaterial({map: cloth});
         add(new THREE.BoxGeometry(width, room.skirt, depth), [side, side, top, side, side, side], 0, -room.skirt / 2, 0);
-        floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
-        floor.repeat.set(30, 30);
-        const ground = add(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: floor}), 0, -7, 0);
-        ground.rotation.x = FLAT;
-        if (room.others) // other tables of the hall, far off in the dark
-            for (let row = -2; row <= 1; row++) for (let n = -1; n <= 1; n++) {
-                if (row === 0 && n === 0) continue;
-                add(new THREE.BoxGeometry(width, 3.2, Math.min(depth, 9)), plain(0x14283f), n * (width + 7), -2, row * (depth + 11));
+        let tall = [];
+        if (room.build) {
+            const made = room.build(width, depth);
+            made.things.forEach((m) => this.scene.add(m));
+            things.push(...made.things); maps.push(...made.maps);
+            tall = made.tall;
+        } else {
+            const floor = room.floor();
+            maps.push(floor);
+            floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
+            floor.repeat.set(30, 30);
+            const ground = add(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: floor}), 0, -7, 0);
+            ground.rotation.x = FLAT;
+            if (room.others) // other tables of the hall, far off in the dark
+                for (let row = -2; row <= 1; row++) for (let n = -1; n <= 1; n++) {
+                    if (row === 0 && n === 0) continue;
+                    add(new THREE.BoxGeometry(width, 3.2, Math.min(depth, 9)), plain(0x14283f), n * (width + 7), -2, row * (depth + 11));
+                }
+            else { // four legs
+                const leg = new THREE.BoxGeometry(.8, 7, .8);
+                [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => add(leg, side, x * (width / 2 - .7), -3.9, z * (depth / 2 - .7)));
             }
-        else { // four legs
-            const leg = new THREE.BoxGeometry(.8, 7, .8);
-            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => add(leg, side, x * (width / 2 - .7), -3.9, z * (depth / 2 - .7)));
         }
         this.scene.background = new THREE.Color(room.back);
-        this.scene.fog = new THREE.Fog(room.back, 30 + width, 90 + width * 2);
-        this.room = {things: things, maps: [cloth, floor]};
+        const fog = room.fog ? room.fog.map((far) => far + width + depth) : [30 + width, 90 + width * 2];
+        this.scene.fog = new THREE.Fog(room.back, fog[0], fog[1]);
+        this.room = {things: things, maps: maps, tall: tall};
+    }
+
+    /** A wall between the camera and the table is left out, as in a doll's house. */
+    lookIn() {
+        const at = this.camera.position;
+        if (this.room) this.room.tall.forEach((t) => t.mesh.visible = at.x * t.x + at.z * t.z < t.at - 1.5);
+    }
+
+    clear(made) {
+        if (!made) return;
+        made.things.forEach((m) => { this.scene.remove(m); m.geometry.dispose(); [].concat(m.material).forEach((x) => x.dispose()); });
+        made.maps.forEach((t) => t.dispose());
     }
 
     clearRoom() {
-        if (!this.room) return;
-        this.room.things.forEach((m) => { this.scene.remove(m); m.geometry.dispose(); [].concat(m.material).forEach((x) => x.dispose()); });
-        this.room.maps.forEach((t) => t.dispose());
+        this.clear(this.room);
         this.room = null;
     }
 
@@ -755,6 +812,7 @@ export class Table3dScene {
         });
         this.place();
         this.aim(this.view);
+        this.lookIn();
         this.renderer.render(this.scene, this.camera);
         this.frames++;
         if (this.o.framed) this.o.framed(this);
@@ -833,7 +891,7 @@ export class Table3dScene {
     /** For the checks (tools/table-3d-check.py). */
     stats() {
         const info = this.renderer.info;
-        return {frames: this.frames, textures: info.memory.textures, geometries: info.memory.geometries, calls: info.render.calls, triangles: info.render.triangles, cards: this.cards.size, rugs: this.rugs.meshes.filter((m) => m.visible).length / 2, pictures: this.pictures.all.size,
+        return {frames: this.frames, textures: info.memory.textures, geometries: info.memory.geometries, calls: info.render.calls, triangles: info.render.triangles, cards: this.cards.size, room: (this.roomFor || "").split(",")[0], keepsakes: this.keepsakes ? this.keepsakes.things.length : 0, rugs: this.rugs.meshes.filter((m) => m.visible).length / 2, pictures: this.pictures.all.size,
             failed: Array.from(this.pictures.all.values()).filter((p) => p.failed).length, loading: Array.from(this.pictures.all.values()).filter((p) => !p.ready).length, ratio: this.renderer.getPixelRatio(), moving: !!this.asked || !!this.flight};
     }
 
@@ -848,6 +906,7 @@ export class Table3dScene {
         (this.fanCards || []).forEach((m) => m.mesh.material.dispose());
         this.fixed.forEach((m) => { if (m.own) { m.material.map.dispose(); m.material.dispose(); } });
         this.clearRoom();
+        this.clear(this.keepsakes);
         this.layRugs([]);
         this.pictures.dispose();
         Object.values(this.many).forEach((m) => m.dispose());

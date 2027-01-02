@@ -38,6 +38,10 @@ public class LooksRequestHandler extends SwccgoServerRequestHandler implements U
         String said = null;
         boolean sent = false;
         Player player;
+        if (uri.equals("/room") && request.method() == HttpMethod.GET) { // asked when the 3D table opens: short
+            responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("room", _looks.room(getResourceOwnerSafely(request, null)))));
+            return;
+        }
         if (uri.isEmpty() && request.method() == HttpMethod.GET)
             player = getResourceOwnerSafely(request, null);
         else if (post && (uri.equals("/buy") || uri.equals("/wear") || uri.equals("/gift") || uri.equals("/refuse"))) {

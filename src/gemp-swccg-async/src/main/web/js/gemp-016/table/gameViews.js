@@ -14,7 +14,7 @@
 class GameViews {
     static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "Art"}, {id: "3d", label: "3D"}];
     // Loaded when the 3D table is first shown, and only then (ticket 1905)
-    static FILES_3D = {style: "css/gemp-001/table3d.css", scripts: ["js/gemp-016/table/table3dLayout.js", "js/gemp-016/table/table3dView.js"], scene: "js/gemp-016/table/table3dScene.js"};
+    static FILES_3D = {style: "css/gemp-001/table3d.css", scripts: ["js/gemp-016/table/table3dLayout.js", "js/gemp-016/table/roomPicker.js", "js/gemp-016/table/table3dView.js"], scene: "js/gemp-016/table/table3dScene.js"};
 
     constructor(ui, url) {
         this.ui = ui;
@@ -54,6 +54,14 @@ class GameViews {
     /** Shows destiny draws on that table. */
     get destiny() {
         return this.view.destiny;
+    }
+
+    /** The log named who won. Their victory scene, if they wear one (#2018), is loaded now and plays once; it covers the table and nothing else. */
+    won(message) {
+        const names = / (is the winner|are the winners) due to: /.test(message || "") ? message.split(/ (?:is the winner|are the winners) due to: /)[0].split(" and ") : [], id = names.find((n) => (this.ui.playerScenes || {})[n]);
+        if (!id || this.celebrated) return;
+        this.celebrated = true;
+        import(new URL("js/gemp-016/table/victoryScenes.js", document.baseURI).href).then((m) => m.play(this.ui.playerScenes[id], {still: SimpleGraphics.on, title: names.map((n) => playerNameText(n)).join(" and ") + (names.length > 1 ? " win" : " wins")})).catch(() => {});
     }
 
     /** Whether the Classic table shows my hand as a fan. */
@@ -101,7 +109,7 @@ class GameViews {
         $("#settingsBox").delegate("select", "change", () => this.changed()); // background and foil
         $("#settingsBox .tableViewSwitch").after("<div><input type='checkbox' id='simpleGraphics'><label for='simpleGraphics' title='Cards jump to their place, foil does not shimmer, no soft shadows. For slow devices.'>Simple graphics (no movement)</label></div>");
         $("#simpleGraphics").parent().after("<div><input type='checkbox' id='fanClassic'><label for='fanClassic' title='Your cards overlap as if you held them. The Art and the 3D table have a choice of their own, under Display.'>Hand as a fan (Classic table)</label></div>");
-        $("#simpleGraphics").parent().after("<div><input type='checkbox' id='showLooks'><label for='showLooks' title='Card backs, titles and table mats from the Merchant. Your own are always shown.'>Show other players' looks</label></div>");
+        $("#simpleGraphics").parent().after("<div><input type='checkbox' id='showLooks'><label for='showLooks' title='Card backs, titles, table mats, keepsakes and victory scenes. Your own are always shown.'>Show other players' looks</label></div>");
         this.looksBox = $("#showLooks").change(() => { this.settings.toggle("looks"); this.lookChanged(); });
         this.fanBox = $("#fanClassic").change(() => { this.settings.toggle("fanClassic"); this.lookChanged(); this.ui.layoutUI(false); });
         this.simple = $("#simpleGraphics").change(() => { this.settings.toggle("simple"); this.lookChanged(); });

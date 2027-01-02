@@ -243,7 +243,7 @@ class FreeTableModel {
         });
         const mats = [], rugs = !options.mat ? [] : t.seats.map((s) => {
             const c = this.toScreen(s.x, 0).x, near = s.far === this.far;
-            return {player: s.seat, x0: c - 8.85, x1: c + 8.85, z0: near ? .62 : .1 - t.half, z1: near ? t.half - .1 : -.62, picture: options.mat(s.seat)};
+            return {player: s.seat, x0: c - 8.85, x1: c + 8.85, z0: near ? .62 : .1 - t.half, z1: near ? t.half - .1 : -.62, picture: options.mat(s.seat), shelf: options.shelf ? options.shelf(s.seat) : ""};
         });
         if (options.guides) {
             mats.push({x0: -width / 2 + .7, x1: width / 2 - .5, z0: -.52, z1: .52, name: null});

@@ -46,3 +46,9 @@
 .nt-phone .t3-power { font-size: 13px; line-height: 15px; min-width: 20px; padding: 0 3px; border-width: 1px; } .nt-phone .t3-pile span { display: none; }
 .nt-phone.nt-handopen.nt-show-log .t3-cameras { display: none; }
 .nt-phone .t3-several { gap: 2px; } .nt-phone .t3-several .t3-seat.nt-seat { flex: 1 1 48%; box-sizing: border-box; padding: 0 5px; gap: 1px 6px; } .nt-phone .t3-several .nt-name b { font-size: 13px; } .nt-phone .t3-several .nt-stat b { font-size: 14px; line-height: 22px; } .nt-phone .t3-several .nt-stat span { font-size: 9px; }
+
+/* Rooms (roomPicker.js): in the menu under Display */
+.rp-rooms { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3a434d; } .rp-rooms h3 { margin: 0 0 8px; font: bold 15px/18px Arial, sans-serif; } .rp-rooms h3 small { margin-left: 6px; color: #b9c1ca; font: 12px Arial, sans-serif; }
+.rp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .rp-list button { display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; } .rp-list .rp-locked small { color: #ffc767; font: bold 12px Arial, sans-serif; }
+.rp-note { min-height: 34px; margin: 8px 0 0; color: #cdd4db; font: 13px/17px Arial, sans-serif; } .rp-note a { color: #ffc767; }
+.table-3d .nt-menu { max-height: calc(100vh - var(--nt-ask-top, 168px) - 16px); box-sizing: border-box; overflow-y: auto; } .table-3d.nt-phone .nt-menu { max-height: calc(100dvh - 120px - var(--nt-ask, 52px)); }

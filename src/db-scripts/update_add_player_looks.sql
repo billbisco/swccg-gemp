@@ -1,4 +1,4 @@
--- What players bought for their looks, and what they wear (#2003, docs/credits.md): titles and card backs.
+-- What players bought for their looks, and what they wear (#2003, docs/credits.md): titles, card backs, mats, paints, rooms, scenes and keepsakes.
 -- The server creates these tables on first use; run this by hand only where it may not create tables.
 -- Rollback: DROP TABLE player_look, player_look_choice; (what was bought is gone and not paid back)
 CREATE TABLE IF NOT EXISTS player_look (

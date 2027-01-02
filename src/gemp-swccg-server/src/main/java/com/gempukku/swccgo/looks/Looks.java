@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Titles, card backs, table mats and paints for Podracers (#2003, docs/credits.md): what they cost, who has them, and who wears them at the table. They
+ * Titles, card backs, table mats, paints for Podracers, rooms, keepsakes and victory scenes (#2003, #2016, #2018, docs/credits.md): what they cost, who has them, and who wears them at the table. They
  * change nothing in a game. An item that an achievement gives is not in the table of bought items: whoever has the
  * achievement has it.
  */
@@ -73,7 +73,7 @@ public class Looks {
      */
     public Bought buy(Player player, String id, int price) {
         LookCatalog.Item item = _catalog.item(id);
-        if (item == null || item.earned() != null)
+        if (item == null || !item.sold())
             return Bought.NOT_FOR_SALE;
         if (price != item.price())
             return Bought.PRICE_CHANGED;
@@ -98,7 +98,7 @@ public class Looks {
         LookCatalog.Item item = _catalog.item(id);
         if (_notices == null || !_notices.canTellGifts())
             return Gift.NOT_AVAILABLE;
-        if (item == null || item.earned() != null)
+        if (item == null || !item.sold())
             return Gift.NOT_FOR_SALE;
         if (price != item.price())
             return Gift.PRICE_CHANGED;
@@ -167,6 +167,9 @@ public class Looks {
             case BACK_DARK -> "Dark card back: ";
             case MAT -> "Table mat: ";
             case POD -> "Podracer paint: ";
+            case ROOM -> "Room: ";
+            case SHELF -> "Keepsake: ";
+            case SCENE -> "Victory scene: ";
         } + item.name();
     }
 
@@ -184,7 +187,7 @@ public class Looks {
     }
 
     private boolean has(int playerId, LookCatalog.Item item) {
-        return (item.earned() != null ? _achievements.ownedAchievementIds(playerId) : _dao.owned(playerId)).contains(item.earned() != null ? item.earned() : item.id());
+        return item.free() || (item.earned() != null ? _achievements.ownedAchievementIds(playerId) : _dao.owned(playerId)).contains(item.earned() != null ? item.earned() : item.id());
     }
 
     private LookCatalog.Item worn(Map<String, String> worn, LookCatalog.Kind kind) {
@@ -212,14 +215,22 @@ public class Looks {
             Map<String, String> worn = player == null ? Map.of() : _dao.worn(player.getId());
             if (worn.isEmpty())
                 return null;
-            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT), pod = now(player, worn, LookCatalog.Kind.POD);
+            LookCatalog.Item title = now(player, worn, LookCatalog.Kind.TITLE), mat = now(player, worn, LookCatalog.Kind.MAT), pod = now(player, worn, LookCatalog.Kind.POD),
+                    shelf = now(player, worn, LookCatalog.Kind.SHELF), scene = now(player, worn, LookCatalog.Kind.SCENE);
             LookCatalog.Item back = side == null ? null : now(player, worn, side == Side.LIGHT ? LookCatalog.Kind.BACK_LIGHT : LookCatalog.Kind.BACK_DARK);
-            return title == null && back == null && mat == null && pod == null ? null
-                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id(), pod == null ? "" : pod.id());
+            return title == null && back == null && mat == null && pod == null && shelf == null && scene == null ? null
+                    : new SeatLook(title == null ? "" : title.name(), back == null ? "" : back.id(), mat == null ? "" : mat.id(), pod == null ? "" : pod.id(),
+                    shelf == null ? "" : shelf.id(), scene == null ? "" : scene.id());
         } catch (RuntimeException exp) {
             LOG.error("The looks of " + playerName + " can't be read", exp);
             return null;
         }
+    }
+
+    /** The room around the 3D table, which only its owner sees: its id, or "" for the usual one. */
+    public String room(Player player) {
+        LookCatalog.Item room = worn(_dao.worn(player.getId()), LookCatalog.Kind.ROOM);
+        return room == null ? "" : room.id();
     }
 
     /** What the shop shows: every item, and whether this player has it and wears it. */
@@ -229,14 +240,16 @@ public class Looks {
         List<Map<String, Object>> items = new ArrayList<>();
         for (LookCatalog.Item item : _catalog.items()) {
             Map<String, Object> one = new LinkedHashMap<>();
-            boolean has = item.earned() == null ? bought.contains(item.id()) : achieved.contains(item.earned());
+            boolean has = item.free() || (item.earned() == null ? bought.contains(item.id()) : achieved.contains(item.earned()));
             one.put("id", item.id());
             one.put("kind", item.kind().code);
             one.put("name", item.name());
             one.put("line", item.line());
             if (item.picture() != null)
                 one.put("picture", item.picture());
-            if (item.earned() == null)
+            if (item.free())
+                one.put("free", true);
+            else if (item.earned() == null)
                 one.put("price", item.price());
             else {
                 one.put("achievement", AchievementCatalog.name(item.earned()));

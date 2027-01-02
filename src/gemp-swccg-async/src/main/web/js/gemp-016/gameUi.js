@@ -6237,12 +6237,16 @@ var GempSwccgGameUI = Class.extend({
         var all = !window.gameViews || window.gameViews.settings.get("looks"), me = this.spectatorMode || this.replayMode ? null : this.bottomPlayerId, that = this;
         this.playerTitles = {};
         this.playerMats = {};
+        this.playerShelves = {};
+        this.playerScenes = {};
         Card.backs = {};
         $.each(this.allPlayerIds, function (i, id) {
             if (all || id === me) {
                 that.playerTitles[id] = (that.sentTitles || [])[i] || "";
                 Card.backs[id] = (that.sentBacks || [])[i] || "";
                 that.playerMats[id] = Card.matUrl((that.sentMats || [])[i]);
+                that.playerShelves[id] = (that.sentShelves || [])[i] || "";
+                that.playerScenes[id] = (that.sentScenes || [])[i] || "";
             }
         });
     },
@@ -6274,6 +6278,8 @@ var GempSwccgGameUI = Class.extend({
         this.sentTitles = (element.getAttribute("titles") || "").split(",");
         this.sentBacks = (element.getAttribute("backs") || "").split(",");
         this.sentMats = (element.getAttribute("mats") || "").split(",");
+        this.sentShelves = (element.getAttribute("shelves") || "").split(",");
+        this.sentScenes = (element.getAttribute("scenes") || "").split(",");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
 

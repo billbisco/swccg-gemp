@@ -24,7 +24,7 @@ class FreeTable {
         this.count = 0;
         this.pictures = {};
         this.many = 1;
-        this.set = Object.assign({guides: true, snap: true, facing: true, looks: true, kitchen: false, simple: false}, this.kept());
+        this.set = Object.assign({guides: true, snap: true, facing: true, looks: true, simple: false}, this.kept());
         this.facts = new CardFacts(GEMP_SERVER, () => this.redraw());
     }
 
@@ -311,6 +311,7 @@ class FreeTable {
 
     enter() {
         try {
+            this.rooms = new RoomPicker(GEMP_SERVER, () => { if (!this.q(".ft-menu").hidden) this.menu(); this.redraw(); });
             this.scene = new this.Scene({
                 canvas: this.q(".ft-canvas"), phone: this.phone, url: (card) => card.counter ? {small: null, full: null} : this.picture(card), words: (card) => card.counter ? " " : this.title(card),
                 framed: () => this.follow(), rested: () => {}, lost: () => { this.scene.dispose(); this.scene = null; const old = this.q(".ft-canvas"), fresh = old.cloneNode(); old.replaceWith(fresh); this.hands.bind(fresh); this.enter(); }
@@ -360,7 +361,7 @@ class FreeTable {
         this.q("[data-tool=undo]").hidden = m.me === null;
         if (!this.scene) return;
         const plan = m.plan({
-            guides: this.set.guides, back: (dark, seat) => this.back(dark, seat), mat: (seat) => Card.matUrl(this.worn(seat).mat),
+            guides: this.set.guides, back: (dark, seat) => this.back(dark, seat), mat: (seat) => Card.matUrl(this.worn(seat).mat), shelf: (seat) => this.worn(seat).shelf || "",
             glow: (thing) => m.picked.has(thing.i) ? 0xffffff : this.hands.over === thing.i ? 0x5fd068 : thing.held !== undefined && thing.held !== m.me ? this.color(thing.held) : thing.destiny ? 0xffe14d : undefined
         });
         this.plan = plan;
@@ -369,7 +370,7 @@ class FreeTable {
         const bottom = m.me === null ? 8 : this.phone ? box.height - Math.min(hand.offsetTop, force.hidden || innerHeight <= 520 ? 1e9 : force.offsetTop) : box.height - hand.offsetTop - 14;
         const me = m.seat(m.me), low = innerHeight <= 520 && me; // a phone on its side has its piles at the right
         this.root.classList.toggle("ft-crowd", m.table.seats.length > 3);
-        this.scene.show(plan, {simple: this.set.simple, kitchen: this.set.kitchen, insets: {left: low ? 64 : 0, right: low ? 200 : 0, top: top, bottom: Math.max(8, bottom)}, width: Math.round(box.width), height: Math.round(box.height), place: me ? m.toScreen(me.x, 0).x : null});
+        this.scene.show(plan, {simple: this.set.simple, room: this.rooms ? this.rooms.room : "convention", insets: {left: low ? 64 : 0, right: low ? 200 : 0, top: top, bottom: Math.max(8, bottom)}, width: Math.round(box.width), height: Math.round(box.height), place: me ? m.toScreen(me.x, 0).x : null});
     }
 
     // ---- words on the table
@@ -744,6 +745,7 @@ class FreeTable {
         });
         if (name === "log") this.logPanel();
         if (name === "menu") this.menu();
+        if (this.q(".ft-menu").hidden && this.rooms) this.rooms.close();
         if (name === "help") this.help();
         const lines = this.q(".chatMessages");
         if (name === "chat" && lines) { lines.scrollTop = lines.scrollHeight; this.q(".ft-tool-chat").classList.remove("ft-news"); }
@@ -802,8 +804,10 @@ class FreeTable {
         const away = m.table.seats.filter((s) => !s.here && s.seat !== m.me);
         box.innerHTML = "<div class='ft-head'><b>The table</b><button type='button' class='ft-close' aria-label='Close the menu'>&#215;</button></div><h3>For everybody" + (host ? "" : " (" + FreeTable.esc(m.table.host) + " decides)") + "</h3>"
             + check("anybody", m.table.anybody, "Everybody may move all cards on the table") + check("watch", m.table.watch, "Who has the link may watch") + check("open", m.table.open, "Listed for everybody who looks for a table")
-            + "<h3>For me</h3>" + check("guides", this.set.guides, "Places marked on the table", true) + check("snap", this.set.snap, "Cards snap into rows", true) + check("facing", this.set.facing, "All cards face me", true) + check("looks", this.set.looks, "Other players' looks", true) + check("kitchen", this.set.kitchen, "Kitchen table", true) + check("simple", this.set.simple, "No movement", true)
+            + "<h3>For me</h3>" + check("guides", this.set.guides, "Places marked on the table", true) + check("snap", this.set.snap, "Cards snap into rows", true) + check("facing", this.set.facing, "All cards face me", true) + check("looks", this.set.looks, "Other players' looks", true) + check("simple", this.set.simple, "No movement", true) + this.rooms.html()
             + (m.me === null ? "" : "<h3>Do</h3><div class='ft-acts'>" + (m.table.game ? "<button type='button' data-menu='start'>New game</button>" : "") + (m.seat(m.me).deck ? "<button type='button' data-menu='clear'>Take my cards off</button>" : "") + "<button type='button' data-menu='longer'>Longer table</button>" + away.map((s) => host ? "<button type='button' data-menu='free' data-seat='" + s.seat + "'>Free " + FreeTable.esc(s.name) + "'s seat</button>" : "").join("") + "<a href='freetable.html'>Leave, keep my seat</a><button type='button' data-menu='getUp'>Get up for good</button></div>");
+        this.rooms.open();
+        box.querySelectorAll("[data-room]").forEach((e) => e.onclick = () => this.rooms.pressed(e));
         box.querySelectorAll("[data-set]").forEach((e) => e.onchange = () => this.keep(e.getAttribute("data-set"), e.checked));
         box.querySelectorAll("[data-rule]").forEach((e) => e.onchange = () => this.send({do: "settings", [e.getAttribute("data-rule")]: e.checked}));
         box.querySelectorAll("[data-menu]").forEach((e) => e.onclick = () => {

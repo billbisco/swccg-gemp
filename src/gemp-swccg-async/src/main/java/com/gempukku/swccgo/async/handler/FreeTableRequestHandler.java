@@ -100,7 +100,8 @@ public class FreeTableRequestHandler extends SwccgoServerRequestHandler implemen
         }
         if (since == null && _looks != null && table.hasSeat(name)) { // the page is opened: as at a game's start
             SeatLook light = _looks.atTable(name, Side.LIGHT), dark = _looks.atTable(name, Side.DARK);
-            table.wears(name, light == null ? "" : light.back(), dark == null ? "" : dark.back(), light != null ? light.mat() : dark != null ? dark.mat() : "");
+            table.wears(name, light == null ? "" : light.back(), dark == null ? "" : dark.back(), light != null ? light.mat() : dark != null ? dark.mat() : "",
+                    light != null ? light.shelf() : dark != null ? dark.shelf() : "");
         }
         if (since == null)
             json(responseWriter, table.view(name, null, System.currentTimeMillis()));

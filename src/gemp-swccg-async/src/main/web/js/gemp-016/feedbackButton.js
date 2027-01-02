@@ -153,6 +153,8 @@ var Feedback = {
         this.lines.push(message || "");
         if (this.lines.length > this.MOST_LINES)
             this.lines.shift();
+        if (!ui.lookCheckMode && window.gameViews)
+            $("#main").queue(function (next) { gameViews.won(message); next(); });
         if (ui.gameIsOver || ui.spectatorMode || ui.lookCheckMode || !/ (is the winner|are the winners) due to: /.test(message || ""))
             return;
         ui.gameIsOver = true;

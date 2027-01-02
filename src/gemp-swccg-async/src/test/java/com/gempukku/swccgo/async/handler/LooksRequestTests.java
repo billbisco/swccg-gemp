@@ -74,6 +74,11 @@ public class LooksRequestTests {
         assertEquals("has it", ask("/buy", "item=title-moff&price=250", _bill).get("said").getAsString());
         assertTrue(item(ask("/wear", "kind=title&item=title-moff", _bill), "title-moff").get("worn").getAsBoolean());
         assertFalse(item(ask("/wear", "kind=title&item=", _bill), "title-moff").get("worn").getAsBoolean());
+        //test: the room around the 3D table, by itself
+        assertEquals("", ask("/room", null, _bill).get("room").getAsString());
+        ask("/wear", "kind=room&item=room-lookout", _bill);
+        assertEquals("room-lookout", ask("/room", null, _bill).get("room").getAsString());
+        assertEquals(401, refused("/room", null, null));
         //test3: why not
         assertEquals("price changed", ask("/buy", "item=light-hoth&price=1", _bill).get("said").getAsString());
         assertEquals("not enough", ask("/buy", "item=light-hoth&price=500", _bill).get("said").getAsString());

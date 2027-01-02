@@ -28,7 +28,7 @@ the server: the payment and the pages follow (they ask `GET /credits`). A missin
 | Joining an event's queue | `scheduled_tournament.cost`, 0 unless given; events that players make are free | `AbstractTournamentQueue` |
 | A foil | `foil` 500 and four copies of the card | `MerchantService.tradeForFoil` |
 | A foil without any copies | `foilStraight` 2,000; every card on the Merchant's list | `MerchantService.buyFoil` |
-| Titles, card backs, table mats, paints for Podracers | `price` in `looks.json`: 250, 500, 1,000 and 500 | `Looks.buy`; see "Looks" |
+| Titles, card backs, table mats, paints for Podracers, rooms, victory scenes | `price` in `looks.json`: 250, 500, 1,000, 500, 1,000 and 2,000 | `Looks.buy`; see "Looks" |
 | A gift | The look's price; `giftsPerDay` 3 | `Looks.give`; see "Gifts" |
 | Cards, packs, boxes | The Merchant's prices | `SimpleMerchant`, `ProductPrice` |
 | Bets lost | The bet | as for bets won |
@@ -63,15 +63,15 @@ visitors, so they can be played again with the account.
 
 ## Looks
 
-Titles, card backs, table mats and paints for Podracers (#2003), at the Merchant under "Looks". They are for the eye: nothing in a game depends on them, and
+Titles, card backs, table mats, paints for Podracers, rooms, victory scenes and keepsakes (#2003, #2016, #2018), at the Merchant under "Looks". They are for the eye: nothing in a game depends on them, and
 nothing that is earned is ever sold.
 
 **The items** are `src/gemp-swccg-server/src/main/resources/looks.json`, in the shop's order. A mistake in it stops the server at
 its start. Each has
 
 - `id`: never change one, accounts own it by this name. A card back's starts with its side: `light-hoth`; a mat's with `mat-`, a paint's with `pod-`.
-- `kind`: `back-light`, `back-dark`, `mat`, `pod` or `title`; `name`; `line`, one short line for the shop.
-- `price`, or instead `earned`: the achievement that gives it. Who has the achievement has the item; nothing is stored for it.
+- `kind`: `back-light`, `back-dark`, `mat`, `pod`, `room`, `scene`, `shelf` or `title`; `name`; `line`, one short line for the shop.
+- `price`, or instead `earned`: the achievement that gives it. Who has the achievement has the item; nothing is stored for it. Or `free`: everybody has it. A keepsake (`shelf`) is always earned.
 - `picture`, for a back: always `images/backs/<side>cardback-<rest of the id>.webp`; for a mat `images/mats/<rest of the id>.webp`. Titles and paints have none. The game page makes the address from
   the id, and finds the side in it.
 
@@ -105,6 +105,16 @@ narrow (five or more opponents on the Art table, three or more on a phone) the t
 (`rugs` in `Table3dLayout.plan`, `layRugs` in `table3dScene.js`). The Art table has it dark behind the player's strip (`TableView.mat`), so that
 the numbers stay what one sees first. The Classic table has none: it has backgrounds of its own, and no side that is only one player's.
 At the free table mats and backs show too. The server asks for them when a player opens the page (`FreeTable.wears`).
+
+**A room** is only on its owner's own screen, so it is not told to the table: the 3D table asks `GET /looks/room` when it opens. At the table a room that is
+not bought can be looked at; the shop has a picture of each (`tools/paint-room-pictures.py` makes them, also those of scenes and keepsakes).
+
+**A keepsake** (`shelves` in the P event) stands at its owner's edge of the 3D table and the free table. One of them, chosen in the shop.
+
+**A victory scene** (`scenes`) plays for everybody at the table, and for who watches, when the log names its owner as the winner (`GameViews.won`). `victoryScenes.js`
+is loaded then, on the Classic, Art and 3D table alike. It takes four seconds, lies under every window and lets every press through: a press or a key ends it
+and does what it always does. With "Simple graphics", or when the browser asks for less movement, it is one picture that stands still. Of partners who win together
+the first who wears one is shown. Not in replays, and not at the free table, where nobody wins.
 
 **In a Podrace** the paint is on whichever Podracer its owner races, for everybody in the race, who watches, and in the replay: `paint` in the
 racer's part of the answer. The race for two takes it from `SeatLook`, like a table; at the race for up to eight `RaceTable.paint` notes it as a step

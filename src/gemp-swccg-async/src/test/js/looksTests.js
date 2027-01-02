@@ -99,8 +99,8 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.ok(!root.innerHTML.includes("data-buy='light-hoth'") && root.innerHTML.includes('190 credits missing'));
     assert.ok(root.innerHTML.includes("data-buy='title-moff'") && !root.innerHTML.includes("data-buy='title-a-new-hope'"));
     assert.ok(root.innerHTML.includes('To be earned') && root.innerHTML.includes('You win.') && !root.innerHTML.includes('undefined') && !root.innerHTML.includes('NaN'));
-    // The usual backs, the bare table and the unpainted Podracer and no title are there, and worn at first
-    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 5);
+    // The usual backs, table, paint, room, and no scene, keepsake or title are there, and worn at first
+    assert.strictEqual(root.innerHTML.split("aria-pressed='true'").length - 1, 8);
     // Buying asks once, pays once, then wears it
     const press = (name, value) => ({target: {closest: (what) => what === 'button' ? {disabled: false, hasAttribute: (a) => a === name, getAttribute: () => value} : null}});
     root.listeners.click(press('data-buy', 'title-moff'));
@@ -146,6 +146,44 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.strictEqual(others(), false);
     assert.strictEqual(others(true), true);
     assert.deepStrictEqual(JSON.parse(kept.gempTableDisplay), {kitchen: true, looks: true, 'phone.looks': true});
+}
+
+// ---- rooms (#2018)
+{
+    const kept = {gempTableDisplay: JSON.stringify({kitchen: true})}, asked = [];
+    const ajax = (request) => { asked.push(request); const r = {done(f) { request.ok = f; return r; }, fail(f) { request.bad = f; return r; }}; return r; };
+    const Picker = load(['table/roomPicker.js'], {$: {ajax}, localStorage: {getItem: (k) => k in kept ? kept[k] : null, setItem: (k, v) => { kept[k] = v; }}})('RoomPicker');
+    let drawn = 0;
+    const p = new Picker('', () => drawn++);
+    assert.strictEqual(p.room, 'kitchen', 'the old switch is remembered');
+    asked[0].ok({room: ''});
+    assert.strictEqual(p.room, 'kitchen', 'the account knows nothing yet: what the browser has stays');
+    p.open(); p.open();
+    assert.deepStrictEqual(asked.map((a) => a.type + a.url), ['GET/looks/room', 'GET/looks'], 'asked once');
+    const room = (id, more) => Object.assign({id, kind: 'room', name: id, owned: false}, more);
+    asked[1].ok({items: [room('room-kitchen', {free: true, owned: true}), room('room-tavern', {price: 1000}), {id: 'mat-hoth', kind: 'mat'}]});
+    assert.ok(/1,000/.test(p.html()) && !/mat-hoth/.test(p.html()));
+    // One with a price: a look around, which is neither kept nor told, and ends with the menu
+    p.press('room-tavern');
+    assert.deepStrictEqual([p.room, p.chosen, asked.length], ['room-tavern', 'room-kitchen', 2]);
+    assert.ok(/Just looking[^]*merchant\.html#looks/.test(p.html()));
+    p.close();
+    assert.strictEqual(p.room, 'kitchen');
+    p.press('');
+    assert.deepStrictEqual([p.room, kept.gempRoom, asked[2].url, asked[2].data.item], ['convention', '', '/looks/wear', '']);
+    // Written into the browser by hand: gone when the server says what there is
+    kept.gempRoom = 'room-tavern';
+    const q = new Picker('', () => {});
+    q.open();
+    asked[4].ok({items: [room('room-tavern', {price: 1000})]});
+    assert.strictEqual(q.room, 'convention');
+    // Every room that is sold can be drawn, and every scene and keepsake
+    const at = dir + 'table/', rooms = fs.readFileSync(at + 'table3dRooms.js', 'utf8'), scenes = fs.readFileSync(at + 'victoryScenes.js', 'utf8');
+    JSON.parse(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/resources/looks.json', 'utf8')).forEach((i) => {
+        if (i.kind === 'room' && i.id !== 'room-kitchen') assert.ok(rooms.includes('"' + i.id + '": {'), i.id);
+        if (i.kind === 'scene') assert.ok(scenes.includes('"' + i.id + '": {'), i.id);
+        if (i.kind === 'shelf') assert.ok(rooms.includes('    ' + i.id.slice(6) + ': (kit'), i.id);
+    });
 }
 
 // ---- gifts

@@ -15,7 +15,8 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
   7. nothing is drawn while nothing moves; over 500 events the pictures on the graphics card stay within their number, and
      leaving 3D gives everything back;
      with table mats (#2003) as little as without: one picture for each, none without one;
-  8. the kitchen table is remembered;
+  8. the rooms (#2018): the choice is remembered, one with a price is only looked at; each room stands still and gives
+     everything back; a victory scene covers no window, ends with a press that still does its work, and is loaded only then;
   9. the hand as a fan on the Classic table (only when asked for) and on the Art table of a phone;
  10. games with 3, 4, 6 and 8 players, also with partners: every card once, on the screen and found where it is seen, a name
      at everybody's piles, and the question "which player" answered with their strip.
@@ -352,18 +353,67 @@ def mats(browser, shots):
 def settings(browser, shots):
     p = Page(browser)
     p.page.locator("[data-tool=menu]").click()
-    p.page.locator("[data-choice=kitchen]").click()
+    p.page.locator("[data-room=room-kitchen]").click()
     p.page.wait_for_timeout(500)
     room = "() => gameViews.solid.scene.roomFor.split(',')[0]"
     first = p.js(room)
     p.page.reload()
     p.ready()
     report("the kitchen table, also after a reload", first == "kitchen" and p.js(room) == "kitchen")
+    # Each of the others: drawn, still, few draw calls, and leaving gives everything back
+    for name in ("lookout", "tavern", "treetops", "terrace", "war-room", "tournament"):
+        p.js("(id) => { gameViews.solid.rooms.chosen = id; gameViews.draw(); }", "room-" + name)
+        p.page.wait_for_function("(id) => " + S + ".stats().room === id", arg="room-" + name, timeout=20000)
+        p.still()
+        before = p.stats()
+        p.page.wait_for_timeout(1000)
+        report("room %s: no frame while nothing moves, few draw calls" % name, p.stats()["frames"] == before["frames"] and before["calls"] <= 260, [before["calls"], before["triangles"]])
+        left = p.js("() => { const info = gameViews.solid.scene.renderer.info.memory; gameViews.use('new'); return [info.textures, info.geometries]; }")
+        report("room %s: leaving 3D gives everything back" % name, left == [0, 0], left)
+        p.js("() => gameViews.use('3d')")
+        p.ready()
+    p.js("() => { gameViews.solid.rooms.list = [{id: 'room-tavern', name: 'Desert Tavern', price: 1000, owned: false}]; }")
+    p.page.locator("[data-tool=menu]").click()
+    p.page.locator("[data-room=room-tavern]").click()
+    p.page.wait_for_timeout(600)
+    looked = p.js(room)
+    if shots: p.page.screenshot(path=os.path.join(shots, "room-picker.png"))
+    p.page.locator("[data-tool=menu]").click()
+    p.page.wait_for_timeout(600)
+    report("a room with a price: a look around that ends with the menu", looked == "room-tavern" and p.js(room) != "room-tavern", [looked, p.js(room)])
+    p.js("() => { gameViews.solid.rooms.chosen = ''; gameViews.draw(); }")
     p.page.locator("[data-tool=menu]").click()
     p.page.locator("[data-choice=simple]").click()
     p.page.wait_for_function("() => " + S + ".simple", timeout=5000)
     report("simple graphics: the camera jumps", p.js("() => { document.querySelector('[data-camera=above]').click(); return " + S + ".view.tilt; }") < .05)
     p.close()
+
+
+def victory(browser, shots):
+    full = globals()["FULL"]
+    for view, phone, simple in (("classic", False, False), ("new", True, False), ("3d", False, True)):
+        globals()["FULL"] = lambda: full().replace('<ge type="P" ', '<ge type="P" titles="," backs="," mats="," shelves="," scenes=",scene-fortress" ', 1)
+        try:
+            p = Page(browser, view, phone=phone, saved={"simple": simple, "phone.simple": simple})
+        finally:
+            globals()["FULL"] = full
+        p.page.wait_for_function("() => window.gameViews && document.querySelectorAll('.card').length > 90", timeout=60000)
+        p.page.wait_for_timeout(800)
+        name = "victory scene, %s%s: " % (view, ", simple graphics" if simple else "")
+        early = any("victoryScenes" in u for u in p.asked)
+        p.js("() => Feedback.logged(ui, 'me is the winner due to: Opponent conceded')")
+        p.page.wait_for_selector(".victory-scene", timeout=8000)
+        p.page.wait_for_selector("#afterGame", timeout=8000)
+        p.page.wait_for_timeout(700)
+        report(name + "loaded only now, under the window with the result", not early and p.js("() => { const r = document.querySelector('#afterGame .fb-result').getBoundingClientRect(); return !!document.elementFromPoint(r.left + 9, r.top + 9).closest('#afterGame') && Number(getComputedStyle(document.querySelector('.victory-scene')).zIndex) < Number(getComputedStyle(document.querySelector('#afterGame').closest('.ui-dialog')).zIndex); }"))
+        if shots: p.page.screenshot(path=os.path.join(shots, "victory-%s.png" % view))
+        if simple:
+            picture = "() => document.querySelector('.victory-scene canvas').toDataURL().length"
+            report(name + "a picture that stands still", p.js(picture) == (p.page.wait_for_timeout(300), p.js(picture))[1])
+        p.page.locator(".ui-dialog-buttonpane button", has_text="Stay here").click()
+        p.page.wait_for_timeout(500)
+        report(name + "one press ends it and does its own work", p.js("() => !document.querySelector('.victory-scene') && !document.querySelector('#afterGame')"))
+        p.close()
 
 
 CLASSIC = """() => { const all = $('.card').filter((i, e) => $(e).data('card').zone === 'HAND').get(), at = all.map((e) => e.getBoundingClientRect());
@@ -491,6 +541,7 @@ def main():
         battle(browser, shots)
         mats(browser, shots)
         settings(browser, shots)
+        victory(browser, shots)
         other_fans(browser, shots)
         big_games(browser, shots)
         browser.close()

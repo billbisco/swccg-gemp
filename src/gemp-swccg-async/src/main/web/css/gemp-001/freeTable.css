@@ -105,3 +105,7 @@ body.ft-sits { overflow: hidden; overscroll-behavior: none; }
 @media (pointer: coarse) { #freeTable .ft-force button { min-height: 40px; } }
 .ft-door-only.mg-head { padding-left: max(40px, env(safe-area-inset-left)); padding-right: max(40px, env(safe-area-inset-right)); } @media (max-width: 760px) { .ft-door-only.mg-head { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); } }
 @media (max-width: 760px), (max-height: 520px) { .ft-crowd .ft-players { overflow-x: auto; scrollbar-width: none; } #freeTable.ft-crowd .ft-player { flex: none; } }
+
+/* Rooms (table/roomPicker.js) */
+.rp-rooms h3 small { margin-left: 6px; font-weight: normal; } .rp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; } #freeTable .rp-list button { display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; } #freeTable .rp-list [aria-pressed=true] { border-color: #e2b15a; box-shadow: inset 0 0 0 1px #e2b15a; } .rp-locked small { color: #e2b15a; font-weight: bold; }
+.rp-note { margin: 6px 0 0; font-size: 13px; line-height: 17px; } .rp-note a { color: #e2b15a; }

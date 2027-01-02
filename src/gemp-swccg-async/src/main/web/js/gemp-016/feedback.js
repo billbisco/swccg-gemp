@@ -24,7 +24,7 @@ var FeedbackForm = {
         birthday: "Happy birthday!",
         suits: "This one suits you."
     },
-    KINDS: {title: "the title", mat: "the table mat", pod: "the Podracer paint", "back-light": "the Light card back", "back-dark": "the Dark card back"},
+    KINDS: {title: "the title", mat: "the table mat", pod: "the Podracer paint", room: "the room", scene: "the victory scene", shelf: "the keepsake", "back-light": "the Light card back", "back-dark": "the Dark card back"},
 
     /** What the player reads when it was not sent. */
     problem: function (status) {
@@ -430,6 +430,8 @@ var FeedbackForm = {
             dialogClass: "bug-report",
             resizable: false,
             width: Math.min(400, $(window).width() - 16),
+            // Below the middle of a victory scene (#2018)
+            position: window.gameViews && gameViews.celebrated ? {my: "center bottom", at: "center bottom-10", of: window} : {my: "center", at: "center", of: window},
             buttons: buttons,
             close: function () { $(this).dialog("destroy").remove(); }
         });

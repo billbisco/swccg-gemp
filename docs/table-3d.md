@@ -22,7 +22,13 @@ it, a screen reader reads it, and whatever asks "where is this card" finds it.
 - **Many players:** the seats of a side stand in several rows, and so do the players at a location. `Table3dLayout.plan` tries
   how many rows and takes what shows the largest cards. A click on a player's name goes to their side of the table.
 - **Which way cards face:** all face me. `Table3dLayout.OPPONENTS_FACE_THEMSELVES = true` turns the opponent's around.
-- **Another room** (table and floor): one more entry in `Rooms` in `table3dScene.js`. It is painted there, no picture is loaded.
+- **Rooms** (#2018): `Rooms` in `table3dScene.js` has the convention hall and the kitchen; the others are in `table3dRooms.js`, loaded when somebody
+  chooses one of them. Everything is made there, no picture is loaded. `Kit` puts a room's things together into a few shapes and keeps the light
+  in their colors. What is higher than the table belongs to a wall (`wall: "n"`), which is left out while the camera is behind it. Nothing may
+  move, and the cards must stay the brightest thing. `roomPicker.js` is the choice (the 3D table's Display, the free table's menu): the account and the
+  browser remember it, nobody else sees it, and one that is not bought can be looked at until the menu closes.
+- **Another room:** an entry there with the id that `looks.json` has; then `tools/paint-room-pictures.py` for the shop's picture.
+- **Keepsakes** (#2016): `keepsake` in the same file, at the left end of their owner's edge (`layKeepsakes`).
 
 ## What keeps it light
 

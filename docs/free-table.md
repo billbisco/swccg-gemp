@@ -53,7 +53,7 @@ table along, the ring has "Move to ...'s place", and cards of the hand can be pl
 ## Card backs and table mats
 
 What a player bought at the Merchant ([credits.md](credits.md), "Looks") is in their seat as `look`: a back for each side, and a mat. A card has the back
-of whoever has it on the table. "Table", "Other players' looks" switches those of the others off.
+of whoever has it on the table. The room (docs/table-3d.md) is each player's own, under "Table"; a keepsake is in `look` too. "Table", "Other players' looks" switches those of the others off.
 
 ## Trying it without a server
 

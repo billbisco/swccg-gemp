@@ -67,7 +67,7 @@ public class LooksTests {
 
     @Test
     public void theFileHasWhatWasAgreed() {
-        int titles = 0, earned = 0, light = 0, dark = 0, mats = 0, pods = 0;
+        int titles = 0, earned = 0, light = 0, dark = 0, mats = 0, pods = 0, rooms = 0, freeRooms = 0, scenes = 0, shelf = 0;
         for (LookCatalog.Item item : LookCatalog.get().items()) {
             if (item.kind() == LookCatalog.Kind.TITLE) {
                 titles += item.earned() == null ? 1 : 0;
@@ -76,6 +76,16 @@ public class LooksTests {
             } else if (item.kind() == LookCatalog.Kind.MAT) {
                 mats++;
                 assertEquals(1000, item.price(), item.id());
+            } else if (item.kind() == LookCatalog.Kind.ROOM) {
+                rooms += item.free() ? 0 : 1;
+                freeRooms += item.free() ? 1 : 0;
+                assertEquals(item.free() ? 0 : 1000, item.price(), item.id());
+            } else if (item.kind() == LookCatalog.Kind.SCENE) {
+                scenes++;
+                assertEquals(2000, item.price(), item.id());
+            } else if (item.kind() == LookCatalog.Kind.SHELF) {
+                shelf++;
+                assertFalse(item.sold(), item.id() + " is earned, never sold");
             } else {
                 assertEquals(500, item.price(), item.id());
                 pods += item.kind() == LookCatalog.Kind.POD ? 1 : 0;
@@ -86,7 +96,7 @@ public class LooksTests {
             if (item.earned() != null)
                 assertFalse(AchievementCatalog.retired(item.earned()), item.id() + " can still be earned");
         }
-        assertEquals(List.of(15, 5, 4, 4, 5, 5), List.of(titles, earned, light, dark, mats, pods));
+        assertEquals(List.of(15, 5, 4, 4, 5, 5, 5, 2, 4, 4), List.of(titles, earned, light, dark, mats, pods, rooms, freeRooms, scenes, shelf));
     }
 
     @Test
@@ -99,6 +109,7 @@ public class LooksTests {
                 one("title-a", "hat", "Moff", "\"price\":5"), one("light-a", "back-dark", "Moff", "\"price\":5,\"picture\":\"images/backs/lightcardback-a.webp\""),
                 one("mat-a", "mat", "Moff", "\"price\":5"), one("a", "pod", "Moff", "\"price\":5"), one("pod-a", "pod", "Moff", "\"price\":5,\"picture\":\"images/pods/a.webp\""), one("a", "mat", "Moff", "\"price\":5,\"picture\":\"images/mats/a.webp\""),
                 one("light-a", "back-light", "Moff", "\"price\":5,\"picture\":\"https://example.com/a.webp\""),
+                one("shelf-a", "shelf", "Cup", "\"price\":5,\"picture\":\"images/shelf/a.webp\""), one("room-a", "room", "Hall", "\"price\":5,\"free\":true,\"picture\":\"images/rooms/a.webp\""), one("room-a", "room", "Hall", "\"free\":true"),
                 one("title-a", "title", "Moff", "\"price\":5") + "," + one("title-a", "title", "Moff", "\"price\":5")})
             assertThrows(IllegalArgumentException.class, () -> LookCatalog.parse("[" + wrong + "]"), wrong);
     }
@@ -262,6 +273,34 @@ public class LooksTests {
         assertEquals(true, shown("title-boonta-eve-champion").get("owned"));
         assertTrue(_looks.wear(_rey, LookCatalog.Kind.TITLE, "title-boonta-eve-champion"));
         assertEquals(new SeatLook("Boonta Eve Champion", ""), _looks.atTable("Rey", Side.DARK));
+    }
+
+    @Test
+    public void aFreeRoomIsEverybodysAndOnlyItsOwnerSeesIt() throws Exception {
+        //test1: nobody pays for it or gives it away, and it can be worn at once
+        assertEquals(Looks.Bought.NOT_FOR_SALE, _looks.buy(_rey, "room-lookout", 0));
+        assertEquals(true, shown("room-lookout").get("owned"));
+        assertEquals(true, shown("room-lookout").get("free"));
+        assertFalse(shown("room-lookout").containsKey("price"));
+        assertEquals("", _looks.room(_rey));
+        assertTrue(_looks.wear(_rey, LookCatalog.Kind.ROOM, "room-lookout"));
+        assertEquals("room-lookout", _looks.room(_rey));
+        //test2: a room tells the table nothing; one with a price is worn only once it is bought
+        assertNull(_looks.atTable("Rey", Side.LIGHT));
+        assertFalse(_looks.wear(_rey, LookCatalog.Kind.ROOM, "room-tavern"));
+        _dao.add(7, "room-tavern", 1000, 1);
+        assertTrue(_looks.wear(_rey, LookCatalog.Kind.ROOM, "room-tavern"));
+        assertEquals("room-tavern", _looks.room(_rey));
+    }
+
+    @Test
+    public void aVictorySceneAndAKeepsakeAreSeenByTheTable() {
+        _dao.add(7, "scene-star-jump", 2000, 1);
+        assertTrue(_looks.wear(_rey, LookCatalog.Kind.SCENE, "scene-star-jump"));
+        assertEquals(new SeatLook("", "", "", "", "", "scene-star-jump"), _looks.atTable("Rey", Side.DARK));
+        // A keepsake is not sold, and not worn before it is earned
+        assertEquals(Looks.Bought.NOT_FOR_SALE, _looks.buy(_rey, "shelf-cup", 0));
+        assertFalse(_looks.wear(_rey, LookCatalog.Kind.SHELF, "shelf-cup"));
     }
 
     @Test
