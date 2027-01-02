@@ -63,6 +63,8 @@ public class DbPlayerDAOEraseTests {
             st.execute("INSERT INTO player_password_reset(player_id,code_hash,expires_at,created_at) VALUES (10,'h',0,0)");
             st.execute("INSERT INTO game_save(game_id,owner,header,move_log,updated_at) VALUES ('g1','Luke Sky','','',0)");
             st.execute("INSERT INTO transfer(player,name,notify,reason,currency,collection,transfer_date,direction) VALUES ('Luke Sky','gift',0,'r',0,'',0,'to')");
+            st.execute("INSERT INTO transfer(player,name,notify,reason,currency,collection,transfer_date,direction) VALUES "
+                    + "('Rey','a',0,'Game with Luke Sky',0,'',0,'to'),('Rey','b',0,'Gift from Luke Sky: Hoth',0,'',0,'to'),('Rey','c',0,'Gift to Luke Skywalker: Hoth',0,'',0,'from')");
             st.execute("UPDATE game_history SET game_setup='{\"v\":1,\"options\":{\"a\":\"Luke Sky\",\"b\":\"Luke Skywalker\"}}' WHERE winner='Luke Sky'");
             com.gempukku.swccgo.game.save.GameSaveHeader h = new com.gempukku.swccgo.game.save.GameSaveHeader();
             h.gameId = "g2";
@@ -147,7 +149,8 @@ public class DbPlayerDAOEraseTests {
         assertEquals(List.of("Mynock 10|Leia|Mynock 10"), list("SELECT CONCAT(player_one,'|',player_two,'|',winner) FROM tournament_match"));
         assertEquals(List.of("Mynock 10|Leia"), list("SELECT CONCAT(winner,'|',loser) FROM league_match"));
         assertEquals(List.of("Mynock 10"), list("SELECT DISTINCT player FROM tournament_player"));
-        assertEquals(List.of("Mynock 10"), list("SELECT player FROM transfer"));
+        assertEquals(List.of("Mynock 10"), list("SELECT player FROM transfer WHERE name='gift'"));
+        assertEquals(List.of("Game with Mynock 10", "Gift from Mynock 10: Hoth", "Gift to Luke Skywalker: Hoth"), list("SELECT reason FROM transfer WHERE player='Rey' ORDER BY name"));
         assertEquals(4, dao.replaysOf(10).size(), "both seats of both games");
         assertNull(dao.erasePlayer(10, "Mynock 10"), "a retry is safe");
         //test: close account deactivates first (block step); the erase must still find the player
