@@ -31,7 +31,7 @@ public final class StoryTable {
         PhysicalCard before = null;
         for (StoryScenario.Site site : scenario.sites) {
             PhysicalCard location = take(game, site.side, site.card);
-            gameState.addLocationToTable(game, location, placeFor(game, location, before));
+            gameState.addLocationToTable(game, location, placeFor(game, scenario.planet, location, before));
             story.getSites().add(location.getPermanentCardId());
             if (location.getBlueprint().getCardSubtype() != CardSubtype.SYSTEM)
                 before = location;
@@ -41,7 +41,10 @@ public final class StoryTable {
             gameState.playCardToLocation(card, StoryRules.site(game, placement.site), card.getOwner());
             for (String id : placement.with) {
                 PhysicalCard with = take(game, placement.side, id);
-                if (with.getBlueprint().getCardCategory() == CardCategory.CHARACTER)
+                boolean character = with.getBlueprint().getCardCategory() == CardCategory.CHARACTER;
+                if (character && card.getBlueprint().getCardCategory() == CardCategory.STARSHIP)
+                    gameState.attachCardInPilotCapacitySlot(with, card);
+                else if (character)
                     gameState.attachCardInPassengerCapacitySlot(with, card);
                 else
                     gameState.attachCard(with, card);
@@ -82,16 +85,16 @@ public final class StoryTable {
         throw new IllegalStateException("The " + side + " deck has no " + blueprintId + " for the story's table");
     }
 
-    /** To the right of the site before; a system, or the first site, goes wherever it may. Generic sites become Tatooine's. */
-    private static LocationPlacement placeFor(SwccgGame game, PhysicalCard location, PhysicalCard before) {
+    /** To the right of the site before; a system, or the first site, goes wherever it may. Generic sites become the planet's. */
+    private static LocationPlacement placeFor(SwccgGame game, String planet, PhysicalCard location, PhysicalCard before) {
         List<LocationPlacement> places = game.getGameState().getLocationPlacement(game, location, null, null);
-        // A generic site needs a location of its planet on the table; the story says it is on Tatooine
+        // A generic site needs a location of its planet on the table; the story says which planet it is on
         LocationPlacement fallback = places.isEmpty() && location.getBlueprint().getUniqueness().isPerSystem()
-                ? new LocationPlacement(Title.Tatooine, null, null, null, null) : null;
+                ? new LocationPlacement(planet, null, null, null, null) : null;
         for (LocationPlacement place : places) {
             if (place.getDirection() == LocationPlacementDirection.REPLACE)
                 continue;
-            if (place.getParentSystem() != null && !Title.Tatooine.equals(place.getParentSystem()))
+            if (place.getParentSystem() != null && !planet.equals(place.getParentSystem()))
                 continue;
             if (fallback == null)
                 fallback = place;

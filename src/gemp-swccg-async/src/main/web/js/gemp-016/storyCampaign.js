@@ -330,7 +330,7 @@ var StoryCampaignPage = (function () {
             this.place = null;
         // Cards given by a scene are shown before the next one starts; on the map the line at the bottom tells of them
         // (a whole deck is shown there as well)
-        if ((step === "scene" && !now.scene.beat || step === "map" && (now.newCards || []).length > 5) && (now.newCards || []).length && this.shownCards !== now.id + now.step) {
+        if ((step === "scene" && !now.scene.beat || step === "galaxy" || step === "map" && (now.newCards || []).length > 5) && (now.newCards || []).length && this.shownCards !== now.id + now.step) {
             this.shownCards = now.id + now.step;
             this.clear();
             this.joined(now.newCards, function () { that.show(now); });
@@ -363,7 +363,7 @@ var StoryCampaignPage = (function () {
             shown.push("You got: " + news.join(", "));
         if (shown.length)
             this.toast(shown.join(". "));
-        if (step === "map")
+        if (step === "map" || step === "galaxy")
             this.shownCards = null;
     };
 
@@ -438,7 +438,7 @@ var StoryCampaignPage = (function () {
         box.append(el("h2", "", choice.text));
         var list = el("div", "st-options");
         $.each(choice.options, function (i, option) {
-            list.append(button(option.label, i === 0 ? "st-main" : "", function () {
+            list.append(button(option.label + (option.cost ? " (" + option.cost + " credits)" : ""), i === 0 ? "st-main" : "", function () {
                 // a press meant for the last line of the scene before is not an answer
                 if (Date.now() - since > 600)
                     that.send("choose", { option: option.id });
@@ -483,7 +483,7 @@ var StoryCampaignPage = (function () {
     StoryCampaignPage.prototype.showBriefing = function (briefing) {
         var that = this, box = this.stage("hidden-landing-site", true);
         box.append(el("div", "st-kicker", "Briefing")).append(el("h2", "", briefing.title)).append(el("p", "", briefing.goal));
-        box.append(el("p", "st-small", briefing.route + ". The patrol schedule you copied shows where they stand:"));
+        box.append(el("p", "st-small", briefing.intel));
         var where = el("ul", "st-list");
         $.each(briefing.enemies, function () { where.append(el("li", "", this.site + ": " + this.cards.join(", "))); });
         box.append(where);
@@ -847,26 +847,32 @@ var StoryCampaignPage = (function () {
 
     // ---- the end of the prologue
 
-    StoryCampaignPage.prototype.showGalaxy = function (galaxy) {
-        var that = this, now = this.now, page = el("div", "st-galaxy");
-        var ends = galaxy.places;
-        page.append("<svg class='st-galaxy-line' aria-hidden='true'><line x1='" + ends[0].x + "%' y1='" + ends[0].y + "%' x2='" + ends[1].x + "%' y2='" + ends[1].y + "%'/></svg>");
-        $.each(galaxy.places, function (i, planet) {
-            page.append(button(planet.name, "st-planet st-planet-" + planet.id, function () {
-                if (planet.id === "tatooine") {
-                    that.toast("You only just got out of there.");
-                    return;
-                }
-                var box = that.panel(planet.name);
-                box.append(el("p", "", galaxy.preview.replace("{ship}", now.ship)));
-                if (now.reluctant)
-                    box.append(el("p", "", galaxy.reluctant));
-                that.close(box.append(el("p", "st-small", "This chapter is not finished yet.")));
+    StoryCampaignPage.prototype.showGalaxy = function (planets) {
+        var that = this, now = this.now, page = el("div", "st-galaxy"), before = null;
+        $.each(planets, function (id, planet) {
+            var story = planet.actions.some(function (action) { return action.story; });
+            if (before)
+                page.append("<svg class='st-galaxy-line' aria-hidden='true'><line x1='" + before.x + "%' y1='" + before.y + "%' x2='" + planet.x + "%' y2='" + planet.y + "%'/></svg>");
+            before = planet;
+            page.append(button(planet.name, "st-planet st-planet-" + id + (story ? " st-planet-story" : ""), function () {
+                var box = that.panel(planet.name), list = el("div", "st-actions");
+                box.append(el("div", "st-portrait").css("background-image", picture(planet.bg))).append(el("p", "", planet.text));
+                $.each(planet.actions, function (i, action) {
+                    list.append(button(action.label, action.story ? "st-main" : "", function () {
+                        $(".st-panel").remove();
+                        that.send("travel", { planet: id, action: action.id });
+                    }));
+                    if (action.hint)
+                        list.append(el("div", "st-small", action.hint));
+                });
+                that.close(box.append(list));
             }).css({ left: planet.x + "%", top: planet.y + "%" }));
         });
-        page.append(el("div", "st-hud").append(el("div", "st-goal").append(el("div", "st-goal-text", now.name + ", " + now.rank))
-            .append(el("div", "st-small", "The prologue is over. Ralltiir is next.")))
-            .append(el("div", "st-tools").append(button("Journal", "", function () { that.journal(); })).append(button("Campaigns", "", function () { that.home(); }))));
+        var goal = el("div", "st-goal").append(el("div", "st-goal-text", now.objective.text)).append(el("div", "st-small", now.name + ", " + now.rank))
+            .append(el("div", "st-purse", now.credits + " credits, " + now.links + (now.links === 1 ? " Force Link" : " Force Links")));
+        page.append(el("div", "st-hud").append(goal)
+            .append(el("div", "st-tools").append(button("Decks", "", function () { that.deckBuilder(function () { that.show(that.now); }); }))
+                .append(button("Journal", "", function () { that.journal(); })).append(button("Campaigns", "", function () { that.home(); }))));
         this.root.append(page);
     };
 

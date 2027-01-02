@@ -114,6 +114,16 @@ Lairs are places with a fight that can be won once.
 `"clever": true` on a game gives the enemy the bot that Yoda plays with: it plans what it deploys, waits until it can draw a battle destiny
 and starts only battles it is likely to win. The other enemies play like Admiral Ozzel.
 
+## Planets and chapters
+
+The step `galaxy` shows the planets of `galaxy` in the book. Their `actions` are what the player can go and do there, with `if` and `unless`.
+Tatooine's brings the player back to its map, and "Board your ship" at the Hidden Landing Site leads to the planets.
+
+A chapter is scenes, choices and games like the prologue. In a game, `planet` in the `scenario` says where generic sites are, `intel` is the
+sentence over the list of enemies in the briefing, and `back` is where "Not yet" leads. In `results`, `do` happens every time, `first` only
+the first time the game is won, and `again` is the step that follows the later times. So the first win gives all the chapter's cards, and a
+repeat gives the credits and, by `one:card,card`, one card of a list. A lost game leaves everything as it was.
+
 ## A story game
 
 `scenario` in a game of the book sets the table: `sites` in order, `start` (who stands where, `with` a weapon or passenger), `hands`,

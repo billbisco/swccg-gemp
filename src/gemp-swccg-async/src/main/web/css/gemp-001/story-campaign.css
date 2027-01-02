@@ -172,3 +172,5 @@ body { background: #17100a; color: #f4ead6; font: 16px/1.5 Inter, "Segoe UI", Ar
     .st-toast { transition: none; }
     .st-crawl-text { animation: none; top: 0; bottom: 0; margin: auto; height: fit-content; max-height: 100%; overflow: auto; }
 }
+.st-planet-story { box-shadow: 0 0 0 4px rgba(255, 215, 94, 0.55), 0 0 34px rgba(255, 215, 94, 0.45); }
+.st-galaxy-line { pointer-events: none; }

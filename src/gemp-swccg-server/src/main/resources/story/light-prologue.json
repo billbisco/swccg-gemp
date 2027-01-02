@@ -202,7 +202,8 @@
  ],
  "ranks": {
   "contact": "Contact",
-  "organizer": "Cell organizer"
+  "organizer": "Cell organizer",
+  "cell_leader": "Leader of a cell"
  },
  "flags": {
   "filter_given": "You gave Ardon Crell a water filter on trust",
@@ -235,7 +236,12 @@
   "lair_krayt": "You searched the cave at Krayt Dragon Pass",
   "lair_tusken": "You won back what the raiders took",
   "lair_hutt": "You cleared the den in Hutt Canyon",
-  "lair_wreck": "You searched the wreck in Jawa Canyon"
+  "lair_wreck": "You searched the wreck in Jawa Canyon",
+  "ral_paid": "You paid an officer on Ralltiir to look away",
+  "ral_tunnel": "You left the city the way you did as a child",
+  "ral_farm": "Yerka Mig and his lists are safe",
+  "ralltiir_free": "Forty people left Ralltiir in your crates",
+  "family_taken": "The Empire has taken your parents"
  },
  "start": "scene:crawl",
  "scenes": {
@@ -1824,6 +1830,304 @@
     "credits:150"
    ],
    "next": "map"
+  },
+  "ral_arrival": {
+   "crawl": {
+    "title": "Chapter 1: The Sealed World",
+    "lines": [
+     "RALLTIIR has fallen. When its people spoke against the EMPIRE, Lord Tion's fleet closed the sky over them.",
+     "No ship leaves. No message gets out. The underground counts the missing, and keeps counting.",
+     "One small ship with a hold full of water filters asks for permission to land…."
+    ]
+   },
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "ralltiir",
+     "caption": "The patrols scan you four times.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Landing control",
+     "text": "State your business.",
+     "portrait": "",
+     "bg": "ralltiir"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Water filters. I am a broker.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Landing control",
+     "text": "One day. Then you leave, or you stay.",
+     "portrait": ""
+    },
+    {
+     "transition": "fade",
+     "bg": "spaceport-docking-bay",
+     "caption": "Spaceport, Ralltiir. Every second window is dark.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "You are the broker? I was told somebody taller.",
+     "portrait": "jeroen-webb",
+     "bg": "spaceport-docking-bay"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I was promised a buyer. Nobody mentioned a war.",
+     "portrait": "me",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "{name}",
+     "text": "I have room for six aboard. Who needs to go?",
+     "portrait": "me",
+     "unless": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "You grew up three streets from here. Then you know what is missing.",
+     "portrait": "jeroen-webb",
+     "if": [
+      "is:ralltiiri"
+     ]
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "You count the exits before you say hello. Good. So do I.",
+     "portrait": "jeroen-webb",
+     "if": [
+      "is:spy"
+     ]
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "A man on a farm outside the city knows every name on their lists. Between us and him stands a checkpoint.",
+     "portrait": "jeroen-webb",
+     "transition": "fade",
+     "bg": "spaceport-street"
+    }
+   ],
+   "do": [
+    "flag:ral_landed"
+   ],
+   "next": "choose:ral_checkpoint"
+  },
+  "ral_mig": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "farm",
+     "caption": "The farm stands alone. Somebody burned the fields in rows.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "I signed the order that closed the port. The hospitals ran out in nine days.",
+     "portrait": "yerka-mig",
+     "bg": "farm"
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "My own city. Then I resigned. Brave of me, wasn't it?",
+     "portrait": "yerka-mig"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Why tell me?",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "I have the lists. Who is taken next, and where to. Put them on your ship instead of me.",
+     "portrait": "yerka-mig"
+    },
+    {
+     "speaker": "{name}",
+     "text": "I sell seats. I don't give them away.",
+     "portrait": "me",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "You came through a checkpoint for a stranger. What did that pay?",
+     "portrait": "yerka-mig",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "{name}",
+     "text": "You are coming too. You will have to tell this again, to more people than me.",
+     "portrait": "me",
+     "unless": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Operative",
+     "text": "Troopers on the road! They followed him.",
+     "portrait": "ralltiir-operative",
+     "transition": "fade",
+     "bg": "farm"
+    }
+   ],
+   "do": [
+    "flag:ral_away"
+   ],
+   "next": "game:ral_farm"
+  },
+  "ral_plan": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "spaceport-city",
+     "caption": "That night, in a cellar under the spaceport.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "Forty people leave tomorrow, in crates marked as water filters. The Empire opens every crate at the port.",
+     "portrait": "jeroen-webb",
+     "bg": "spaceport-city"
+    },
+    {
+     "speaker": "{name}",
+     "text": "Then nobody should be standing at the port tomorrow.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Elyhek Rue",
+     "text": "That is where I come in. Griffon flight, Red 7. We hit the blockade at dawn. Every officer they have will look up.",
+     "portrait": "elyhek-rue",
+     "transition": "cut",
+     "bg": "red7"
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "And while they look up, we take the port. Farmers, dock hands and a broker.",
+     "portrait": "jeroen-webb",
+     "bg": "spaceport-city",
+     "transition": "fade"
+    },
+    {
+     "speaker": "{name}",
+     "text": "For the record, I came here to sell filters.",
+     "portrait": "me",
+     "if": [
+      "reluctant"
+     ]
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "Nobody is stopping you.",
+     "portrait": "jeroen-webb",
+     "if": [
+      "reluctant"
+     ]
+    }
+   ],
+   "do": [
+    "flag:ral_farm"
+   ],
+   "next": "brief:ral_uprising"
+  },
+  "ral_after": {
+   "beats": [
+    {
+     "transition": "fade",
+     "bg": "red7",
+     "caption": "Forty crates leave Ralltiir. Nobody opens them.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Elyhek Rue",
+     "text": "The blockade is open for about six minutes. Do not stop to wave.",
+     "portrait": "elyhek-rue",
+     "bg": "red7"
+    },
+    {
+     "transition": "fade",
+     "bg": "spaceport-city",
+     "caption": "The port goes quiet. Then somebody on a roof begins to sing.",
+     "hold": 3200
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "We are not free. By tonight they will be back with twice as many. But now they have to count us.",
+     "portrait": "jeroen-webb",
+     "bg": "spaceport-city"
+    },
+    {
+     "speaker": "Jeroen Webb",
+     "text": "Some of us want to fly with you.",
+     "portrait": "jeroen-webb"
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "The lists come from one office, and it is not here. When you find it, I can read it for you.",
+     "portrait": "yerka-mig",
+     "transition": "fade",
+     "bg": "spaceport-docking-bay"
+    },
+    {
+     "transition": "fade",
+     "bg": "kessel",
+     "caption": "In hyperspace, a message has been waiting for you.",
+     "hold": 3200
+    },
+    {
+     "speaker": "A neighbor",
+     "text": "Your mother gave me this address. She said you never answer, but you always listen.",
+     "portrait": "family",
+     "bg": "kessel"
+    },
+    {
+     "speaker": "A neighbor",
+     "text": "The officers came on the fourth day. Only questions, they said. That was nine days ago.",
+     "portrait": "family"
+    },
+    {
+     "speaker": "{name}",
+     "text": "She asked me to call. I said I would.",
+     "portrait": "me"
+    },
+    {
+     "speaker": "Yerka Mig",
+     "text": "What is their name? … No. Not on the Ralltiir lists. Then there is another office, and they are somewhere.",
+     "portrait": "yerka-mig"
+    }
+   ],
+   "do": [
+    "flag:ralltiir_free",
+    "flag:family_taken",
+    "rank:cell_leader"
+   ],
+   "next": "galaxy"
+  },
+  "ral_again": {
+   "beats": [
+    {
+     "speaker": "Jeroen Webb",
+     "text": "Nine more got out. They will close the port again by noon.",
+     "portrait": "jeroen-webb",
+     "transition": "fade",
+     "bg": "spaceport-city"
+    }
+   ],
+   "do": [
+    "one:7_39,7_38,1_145,7_146,1_90,1_105,2_6,1_146,7_41"
+   ],
+   "next": "galaxy"
   }
  },
  "choices": {
@@ -1992,6 +2296,79 @@
       "safe"
      ],
      "next": "map"
+    }
+   ]
+  },
+  "ral_checkpoint": {
+   "bg": "spaceport-street",
+   "portrait": "stormtrooper",
+   "text": "Stormtroopers check everybody who leaves the city.",
+   "options": [
+    {
+     "id": "fight",
+     "label": "Fight your way through",
+     "next": "game:ral_street"
+    },
+    {
+     "id": "pay",
+     "label": "Pay the officer to look away",
+     "cost": 120,
+     "do": [
+      "flag:ral_paid"
+     ],
+     "next": "scene:ral_mig"
+    },
+    {
+     "id": "home",
+     "label": "Take the drainage tunnel you played in as a child",
+     "do": [
+      "flag:ral_tunnel"
+     ],
+     "next": "scene:ral_mig",
+     "if": [
+      "is:ralltiiri"
+     ]
+    }
+   ]
+  },
+  "ral_street_lost": {
+   "bg": "spaceport-street",
+   "text": "They drove you back into the side streets.",
+   "options": [
+    {
+     "id": "retry",
+     "label": "Try again",
+     "next": "game:ral_street"
+    },
+    {
+     "id": "pay",
+     "label": "Pay the officer to look away",
+     "cost": 120,
+     "do": [
+      "flag:ral_paid"
+     ],
+     "next": "scene:ral_mig"
+    },
+    {
+     "id": "ship",
+     "label": "Go back to your ship",
+     "next": "galaxy"
+    }
+   ]
+  },
+  "ral_farm_lost": {
+   "bg": "farm",
+   "text": "You got Mig into the cellar. The troopers are still in the yard.",
+   "options": [
+    {
+     "id": "retry",
+     "label": "Go back up and fight",
+     "next": "game:ral_farm"
+    },
+    {
+     "id": "ship",
+     "label": "Wait for night and go back to your ship",
+     "next": "galaxy"
     }
    ]
   }
@@ -2993,6 +3370,268 @@
    },
    "banter": true,
    "credits": 200
+  },
+  "ral_street": {
+   "format": "story_ralltiir",
+   "dark": "ralltiir",
+   "portrait": "stormtrooper",
+   "title": "The checkpoint",
+   "opponent": "The checkpoint",
+   "goal": "Clear the Spaceport Street of every enemy, or make the Empire run out of Force.",
+   "credits": 80,
+   "scenario": {
+    "planet": "Ralltiir",
+    "sites": [
+     {
+      "card": "7_127",
+      "side": "light"
+     },
+     {
+      "card": "7_125",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "3_11",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 0
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_91",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 0
+     }
+    ],
+    "lightWins": "clearSite",
+    "lightWinsAt": 0
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:ral_mig"
+    },
+    "lost": {
+     "do": [],
+     "next": "choose:ral_street_lost"
+    }
+   }
+  },
+  "ral_farm": {
+   "format": "story_ralltiir",
+   "dark": "ralltiir",
+   "portrait": "stormtrooper",
+   "title": "The man who resigned",
+   "opponent": "Chief Retwin",
+   "goal": "Clear the Farm of every enemy, or make the Empire run out of Force.",
+   "credits": 100,
+   "scenario": {
+    "planet": "Ralltiir",
+    "sites": [
+     {
+      "card": "7_121",
+      "side": "light"
+     },
+     {
+      "card": "7_120",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "3_11",
+      "site": 1
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 1
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "5_93",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1,
+      "with": [
+       "1_312"
+      ]
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1
+     }
+    ],
+    "lightWins": "clearSite",
+    "lightWinsAt": 1
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "next": "scene:ral_plan"
+    },
+    "lost": {
+     "do": [],
+     "next": "choose:ral_farm_lost"
+    }
+   }
+  },
+  "ral_uprising": {
+   "format": "story_ralltiir",
+   "dark": "ralltiir",
+   "portrait": "stormtrooper",
+   "title": "Dawn over the spaceport",
+   "opponent": "Lt. Pol Treidum",
+   "goal": "Make the Empire run out of Force.",
+   "clever": true,
+   "credits": 250,
+   "back": "galaxy",
+   "intel": "Mig's lists show where they stand:",
+   "essential": [
+    "7_39",
+    "7_38"
+   ],
+   "scenario": {
+    "planet": "Ralltiir",
+    "sites": [
+     {
+      "card": "2_65",
+      "side": "light"
+     },
+     {
+      "card": "7_125",
+      "side": "light"
+     },
+     {
+      "card": "7_126",
+      "side": "light"
+     },
+     {
+      "card": "7_127",
+      "side": "light"
+     },
+     {
+      "card": "7_121",
+      "side": "light"
+     }
+    ],
+    "start": [
+     {
+      "side": "light",
+      "card": "7_146",
+      "site": 0,
+      "with": [
+       "7_16"
+      ]
+     },
+     {
+      "side": "light",
+      "card": "3_11",
+      "site": 3
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 3
+     },
+     {
+      "side": "light",
+      "card": "7_39",
+      "site": 3
+     },
+     {
+      "side": "dark",
+      "card": "1_304",
+      "site": 0
+     },
+     {
+      "side": "dark",
+      "card": "2_95",
+      "site": 2
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 2
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 2
+     },
+     {
+      "side": "dark",
+      "card": "5_93",
+      "site": 1
+     },
+     {
+      "side": "dark",
+      "card": "1_194",
+      "site": 1
+     }
+    ]
+   },
+   "results": {
+    "won": {
+     "do": [],
+     "first": [
+      "grant:7_39*3",
+      "keep:7_38",
+      "keep:3_11",
+      "keep:7_16",
+      "keep:7_146",
+      "keep:1_69",
+      "keep:2_65",
+      "keep:7_126",
+      "keep:7_127",
+      "keep:7_137",
+      "link",
+      "link",
+      "link"
+     ],
+     "next": "scene:ral_after",
+     "again": "scene:ral_again"
+    },
+    "lost": {
+     "do": [],
+     "next": "galaxy"
+    }
+   }
   }
  },
  "places": {
@@ -3259,6 +3898,19 @@
      "story": true,
      "if": [
       "answered"
+     ],
+     "unless": [
+      "prologue_biggs_recruit"
+     ]
+    },
+    {
+     "id": "fly",
+     "label": "Board your ship",
+     "hint": "Ralltiir and beyond",
+     "story": true,
+     "next": "galaxy",
+     "if": [
+      "prologue_biggs_recruit"
      ]
     }
    ]
@@ -3783,6 +4435,47 @@
    "2_132",
    "7_244",
    "106_16"
+  ],
+  "ralltiir": [
+   "7_291",
+   "7_289",
+   "7_288",
+   "2_95",
+   "5_93",
+   "1_194*6",
+   "1_304",
+   "2_91",
+   "1_312*2",
+   "1_249",
+   "2_88",
+   "1_304*2",
+   "1_180",
+   "3_128",
+   "1_194*3",
+   "1_251",
+   "1_266",
+   "1_301",
+   "2_91",
+   "2_142",
+   "1_312",
+   "2_132",
+   "1_194*3",
+   "1_180*2",
+   "1_304*2",
+   "1_167",
+   "1_249",
+   "3_128",
+   "1_194*3",
+   "1_251",
+   "1_312*2",
+   "7_291",
+   "7_288",
+   "1_304*2",
+   "1_266",
+   "2_142",
+   "1_180*2",
+   "1_194*3",
+   "2_91"
   ]
  },
  "pool": [
@@ -3923,29 +4616,105 @@
   "next": "choose:alarm"
  },
  "galaxy": {
-  "places": [
-   {
-    "id": "tatooine",
-    "name": "Tatooine",
-    "x": 30,
-    "y": 62
-   },
-   {
-    "id": "ralltiir",
-    "name": "Ralltiir",
-    "x": 68,
-    "y": 30
-   }
-  ],
-  "preview": "Chapter 1: Ralltiir. The Empire has sealed the system. You arrive aboard {ship}.",
-  "reluctant": "You are still aboard only for the transportation."
+  "tatooine": {
+   "name": "Tatooine",
+   "x": 30,
+   "y": 62,
+   "bg": "tatooine",
+   "text": "The suns are still up there. So are the patrols.",
+   "actions": [
+    {
+     "id": "land",
+     "label": "Land at the Hidden Landing Site",
+     "hint": "Shops, errands and lairs are still there",
+     "do": [
+      "at:hidden_landing_site"
+     ],
+     "next": "map"
+    }
+   ]
+  },
+  "ralltiir": {
+   "name": "Ralltiir",
+   "x": 68,
+   "y": 30,
+   "bg": "ralltiir",
+   "text": "The Empire has sealed the system.",
+   "actions": [
+    {
+     "id": "begin",
+     "label": "Ask for permission to land",
+     "hint": "Chapter 1",
+     "story": true,
+     "unless": [
+      "ral_landed"
+     ],
+     "next": "scene:ral_arrival"
+    },
+    {
+     "id": "street",
+     "label": "Back to the checkpoint",
+     "story": true,
+     "unless": [
+      "ral_away"
+     ],
+     "next": "choose:ral_checkpoint",
+     "if": [
+      "ral_landed"
+     ]
+    },
+    {
+     "id": "farm",
+     "label": "Back to the farm",
+     "story": true,
+     "unless": [
+      "ral_farm"
+     ],
+     "next": "game:ral_farm",
+     "if": [
+      "ral_away"
+     ]
+    },
+    {
+     "id": "port",
+     "label": "Take the port at dawn",
+     "story": true,
+     "unless": [
+      "ralltiir_free"
+     ],
+     "next": "brief:ral_uprising",
+     "if": [
+      "ral_farm"
+     ]
+    },
+    {
+     "id": "again",
+     "label": "Help the underground again",
+     "hint": "The same battle. Reward: 250 credits and a card",
+     "next": "brief:ral_uprising",
+     "if": [
+      "ralltiir_free"
+     ]
+    }
+   ]
+  }
  },
  "objectives": [
   {
+   "text": "Find out who took your parents. The next chapter is being written.",
+   "if": [
+    "family_taken"
+   ]
+  },
+  {
+   "text": "Your ship is at the Hidden Landing Site. Ralltiir is waiting.",
+   "place": "hidden_landing_site",
+   "unless": [
+    "ralltiir_free"
+   ],
    "if": [
     "prologue_biggs_recruit"
-   ],
-   "text": "Chapter 1 begins on Ralltiir."
+   ]
   },
   {
    "if": [

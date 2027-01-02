@@ -302,6 +302,10 @@ public class StoryCampaigns {
                 case "credits" -> progress.credits += Integer.parseInt(value);
                 case "link" -> progress.links = Math.min(StoryDecks.LARGEST - StoryDecks.SIZE, progress.links + 1);
                 case "rare", "uncommon", "common" -> give(progress, StoryShop.any(_random, List.of(1, 2), what.substring(0, 1).toUpperCase()), 1);
+                case "one" -> {
+                    String[] any = value.split(",");
+                    give(progress, any[_random.nextInt(any.length)], 1);
+                }
                 case "pool" -> give(progress, _book.pool.get(_random.nextInt(_book.pool.size())), 1);
                 case "reveal" -> progress.revealed.add(value);
                 case "at" -> moveTo(progress, value);
@@ -446,6 +450,16 @@ public class StoryCampaigns {
                 expect(spot != null);
                 take(progress, spot.actions, actionId);
             }
+            return save(player, progress);
+        }
+    }
+
+    /** Something to do on another planet, or the way back to the map. */
+    public Map<String, Object> travel(String player, String id, String planet, String actionId) throws StoryException {
+        synchronized (lock(player)) {
+            StoryProgress progress = load(player, id);
+            expect("galaxy".equals(progress.step) && planet != null && _book.galaxy.containsKey(planet));
+            take(progress, _book.galaxy.get(planet).actions, actionId);
             return save(player, progress);
         }
     }
@@ -733,8 +747,10 @@ public class StoryCampaigns {
             if (start) {
                 go(progress, "game:" + progress.step.substring("brief:".length()));
             } else {
-                apply(progress, List.of("at:hidden_landing_site"));
-                go(progress, "map");
+                String back = _book.games.get(progress.step.substring("brief:".length())).back;
+                if ("map".equals(back))
+                    apply(progress, List.of("at:hidden_landing_site"));
+                go(progress, back);
             }
             return save(player, progress);
         }
@@ -814,7 +830,8 @@ public class StoryCampaigns {
             StoryProgress progress = json == null ? null : StoryProgress.fromJson(json);
             if (progress == null || progress.running == null || !gameId.equals(progress.running.gameId))
                 return;
-            StoryBook.Game game = _book.games.get(progress.running.game);
+            String name = progress.running.game;
+            StoryBook.Game game = _book.games.get(name);
             String outcome = state != null && state.getOutcome() != null ? state.getOutcome() : won ? StoryState.WON : StoryState.LOST;
             if (StoryState.LOST.equals(outcome) && state != null && !state.isRescued() && game.results.containsKey("lostEarly"))
                 outcome = "lostEarly";
@@ -834,7 +851,10 @@ public class StoryCampaigns {
                 progress.lost = lost;
             }
             apply(progress, result.effects);
-            go(progress, result.next);
+            boolean first = StoryState.WON.equals(outcome) && progress.flags.add("won:" + name);
+            if (first)
+                apply(progress, result.first);
+            go(progress, first || result.again == null ? result.next : result.again);
             save(player, progress);
         }
     }
@@ -971,9 +991,9 @@ public class StoryCampaigns {
         } else if (step.equals("terminal")) {
             view.put("terminal", _book.terminal);
         } else if (step.equals("galaxy")) {
-            view.put("galaxy", _book.galaxy);
-            view.put("ship", progress.has("heist_b") ? "a stolen Sentinel-class landing craft" : "your own freighter");
-            view.put("reluctant", progress.has("reluctant"));
+            Map<String, Object> planets = new LinkedHashMap<>();
+            _book.galaxy.forEach((name, planet) -> planets.put(name, placeView(progress, name, planet)));
+            view.put("galaxy", planets);
         } else if (step.equals("map")) {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("at", progress.at);
@@ -1031,7 +1051,9 @@ public class StoryCampaigns {
                 enemies.add(Map.of("site", title(scenario.sites.get(i).card), "cards", there));
         }
         one.put("enemies", enemies);
-        one.put("route", progress.has("office_fight") ? _book.flags.get("office_fight") : _book.flags.get("office_run"));
+        String intel = _book.games.get(gameId).intel;
+        one.put("intel", intel != null ? intel : _book.flags.get(progress.has("office_fight") ? "office_fight" : "office_run")
+                + ". The patrol schedule you copied shows where they stand:");
         one.put("cards", StoryDecks.size(ready.light));
         one.put("loans", ready.loans.stream().map(loan -> Map.of("card", loan.card(), "title", title(loan.card()), "copies", loan.copies())).toList());
         return one;

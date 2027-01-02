@@ -49,7 +49,8 @@ public class StoryBook {
     public Map<String, String> patrolSite = new LinkedHashMap<>();
     public Sneak sneak;
     public JSONObject terminal;
-    public JSONObject galaxy;
+    /** The planets to travel to. Their actions are what the player can go and do there. */
+    public Map<String, Place> galaxy = new LinkedHashMap<>();
     public List<Objective> objectives = new ArrayList<>();
     /** Earned once the campaign has these flags (rows in achievements/catalog-b91.json). */
     public List<Achievement> achievements = new ArrayList<>();
@@ -200,6 +201,10 @@ public class StoryBook {
         public boolean banter;
         /** The enemy plans ahead instead of playing whatever comes to hand. */
         public boolean clever;
+        /** What the briefing says about how the player knows where the enemies are. */
+        public String intel;
+        /** Where "Not yet" leads from the briefing. */
+        public String back = "map";
         public StoryScenario scenario;
         /** By outcome: "won", "lost", "withdrew", "lostEarly" (before help came). */
         public Map<String, Result> results = new LinkedHashMap<>();
@@ -208,6 +213,10 @@ public class StoryBook {
     public static class Result {
         @JSONField(name = "do")
         public List<String> effects = new ArrayList<>();
+        /** Only the first time the game is won. */
+        public List<String> first = new ArrayList<>();
+        /** Where it goes on after the next times; null for the same as the first time. */
+        public String again;
         public String next;
     }
 

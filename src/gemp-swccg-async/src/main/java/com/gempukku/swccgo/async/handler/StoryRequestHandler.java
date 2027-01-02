@@ -102,6 +102,8 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
                 return _campaigns.walk(player, id, text(post, "place"), number(post, "x", null), number(post, "y", null));
             case "act":
                 return _campaigns.act(player, id, text(post, "place"), text(post, "spot"), text(post, "action"));
+            case "travel":
+                return _campaigns.travel(player, id, text(post, "planet"), text(post, "action"));
             case "patrol":
                 return _campaigns.patrol(player, id, text(post, "near"), number(post, "x", null), number(post, "y", null), text(post, "enemy"));
             case "patrol-answer":

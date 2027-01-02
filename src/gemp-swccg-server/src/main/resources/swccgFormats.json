@@ -47,6 +47,8 @@
    "comment": "A game of the Light Side Campaign (docs/story-campaign.md). Set 502 is the campaign's own cards, legal nowhere else. In no list of formats."},
   {"name": "Light Prologue: The Heist", "code": "story_heist", "family":"Novelty", "description":"The last game of the Light Side Campaign's prologue.", "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 221, 502, 1115], "multipleObjectives":true, "hall": false, "listed": false, "minDeckSizeOption":10,
    "comment": "A game of the Light Side Campaign (docs/story-campaign.md). Set 502 is the campaign's own cards, legal nowhere else. In no list of formats."},
+  {"name": "Light Campaign: Ralltiir", "code": "story_ralltiir", "family":"Novelty", "description":"A battle on Ralltiir in the Light Side Campaign.", "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 221, 502, 1115], "multipleObjectives":true, "hall": false, "listed": false, "minDeckSizeOption":10,
+   "comment": "A game of the Light Side Campaign (docs/story-campaign.md). Set 502 is the campaign's own cards, legal nowhere else. In no list of formats."},
   {
     "name":"Open (no shields / no v-cards)",
     "code":"open_no_shields_no_virtual",

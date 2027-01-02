@@ -519,6 +519,53 @@ public class StoryCampaignTests {
         assertEquals(Set.of(24, 72, 240), new HashSet<>(shop.getJSONArray("buy").stream().map(c -> ((JSONObject) c).getInteger("price")).toList()));
     }
 
+    /** Chapter 1: lost once, left and come back to, won, and won again. */
+    @Test
+    public void ralltiir() throws Exception {
+        toTheMap();
+        StoryProgress progress = progress();
+        progress.flags.add("prologue_biggs_recruit");
+        progress.revealed.add("hidden_landing_site");
+        progress.step = "galaxy";
+        progress.credits = 200;
+        _dao.save(ME, _id, progress.toJson());
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.travel(ME, _id, "ralltiir", "port"));
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.travel(ME, _id, "yavin", "land"));
+        _campaigns.travel(ME, _id, "ralltiir", "begin");
+        readOn();
+        assertEquals("choose:ral_checkpoint", now().getString("step"));
+        assertThrows(StoryCampaigns.StoryException.class, () -> _campaigns.choose(ME, _id, "home"), "only for somebody from Ralltiir");
+        _campaigns.choose(ME, _id, "fight");
+        game(false, null);
+        _campaigns.choose(ME, _id, "ship");
+        _campaigns.travel(ME, _id, "tatooine", "land");
+        assertEquals("hidden_landing_site", progress().at);
+        _campaigns.act(ME, _id, "hidden_landing_site", null, "fly");
+        _campaigns.travel(ME, _id, "ralltiir", "street");
+        _campaigns.choose(ME, _id, "pay");
+        assertEquals(80, progress().credits);
+        readOn();
+        game(true, StoryState.WON);
+        readOn();
+        assertEquals("brief:ral_uprising", now().getString("step"));
+        assertEquals("Mig's lists show where they stand:", now().getJSONObject("briefing").getString("intel"));
+        _campaigns.leaveBriefing(ME, _id, false);
+        assertEquals("galaxy", now().getString("step"));
+        for (boolean first : new boolean[]{true, false}) {
+            int links = progress().links, credits = progress().credits, operatives = progress().copies("7_39"), cards = StoryDecks.size(progress().collection);
+            _campaigns.travel(ME, _id, "ralltiir", first ? "port" : "again");
+            _campaigns.leaveBriefing(ME, _id, true);
+            game(true, StoryState.WON);
+            assertEquals(credits + 250, progress().credits);
+            readOn();
+            assertEquals("galaxy", now().getString("step"));
+            assertEquals(links + (first ? 3 : 0), progress().links);
+            assertTrue(progress().copies("7_39") >= operatives + (first ? 3 : 0));
+            assertTrue(first ? progress().copies("7_146") == 1 : StoryDecks.size(progress().collection) == cards + 1);
+        }
+        assertEquals("Leader of a cell", now().getString("rank"));
+    }
+
     @Test
     public void nobodyElseReadsOrChangesACampaign() throws Exception {
         begin();

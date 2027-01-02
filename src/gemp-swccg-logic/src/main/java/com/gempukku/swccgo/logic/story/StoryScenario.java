@@ -23,6 +23,8 @@ public class StoryScenario {
     public static final String CLEAR_TABLE = "clearTable";
 
     public String id;
+    /** Where generic sites are. */
+    public String planet = "Tatooine";
     /** The locations, in the order they lie on the table. A system lies apart from the sites. */
     public List<Site> sites = new ArrayList<>();
     public List<Placement> start = new ArrayList<>();
