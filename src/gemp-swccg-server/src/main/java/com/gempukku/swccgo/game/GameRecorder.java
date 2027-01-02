@@ -940,6 +940,11 @@ public class GameRecorder implements DecisionRecords {
         return new com.gempukku.swccgo.sabacc.full.FullTableRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);
     }
 
+    /** The same of the Podraces for up to eight. */
+    public com.gempukku.swccgo.podrace.eight.RaceRecords podraces() {
+        return new com.gempukku.swccgo.podrace.eight.RaceRecords(_decisions, this::replayRoot, _gameHistoryService, this::accountId);
+    }
+
     private File replayRoot() {
         return _replayRoot != null ? _replayRoot : new File(ApplicationConfiguration.getProperty("application.root"), "replays");
     }

@@ -210,7 +210,7 @@ final class RaceField {
         for (Racer racer : _racers.values()) {
             racer.choice = null;
             racer.target = null;
-            racer.options = options(racer);
+            racer.options = offer(racer);
         }
     }
 
@@ -277,7 +277,7 @@ final class RaceField {
     // ---- the pits
 
     /** What this racer may do now, the best known thing first to last in the order of their hand. */
-    private List<Option> options(Racer racer) {
+    List<Option> offer(Racer racer) {
         List<Option> options = new ArrayList<>();
         for (Card card : racer.hand)
             if (card.pit() != null)
@@ -576,6 +576,8 @@ final class RaceField {
 
     /** What could be done when it was chosen, and can't be done any more. */
     private boolean isNothingLeft(Racer racer, Option option) {
+        if (option.with() != null && !racer.hand.contains(option.with()))
+            return true; // Too Close For Comfort was played in between
         return switch (option.action()) {
             case "redraw", "teemto" -> racer.destinies.isEmpty();
             case "stepBack" -> _racers.values().stream().allMatch(each -> each.top() == null);

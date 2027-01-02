@@ -46,6 +46,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final WompHuntRequestHandler _wompHuntRequestHandler;
     private final FriendRequestHandler _friendRequestHandler;
     private final FullTableRequestHandler _fullTableRequestHandler;
+    private final RaceTableRequestHandler _raceTableRequestHandler;
     private final PodraceRequestHandler _podraceRequestHandler;
     private final LightsaberRequestHandler _lightsaberRequestHandler;
     private final SenateRequestHandler _senateRequestHandler;
@@ -116,6 +117,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _wompHuntRequestHandler = new WompHuntRequestHandler(context);
         _friendRequestHandler = new FriendRequestHandler(context);
         _fullTableRequestHandler = new FullTableRequestHandler(context);
+        _raceTableRequestHandler = new RaceTableRequestHandler(context);
         _podraceRequestHandler = new PodraceRequestHandler(context);
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
         _senateRequestHandler = new SenateRequestHandler(context);
@@ -348,6 +350,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _fullTableRequestHandler.handleRequest(new io.netty.handler.codec.http.QueryStringDecoder(uri).path().substring(_serverContextPath.length() + "fullTable".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "raceTable")) {
+                if (!podraceEnabled())
+                    throw new HttpProcessingException(404);
+                _raceTableRequestHandler.handleRequest(new io.netty.handler.codec.http.QueryStringDecoder(uri).path().substring(_serverContextPath.length() + "raceTable".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "wompHunt")) {
                 _wompHuntRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "wompHunt".length()), request,

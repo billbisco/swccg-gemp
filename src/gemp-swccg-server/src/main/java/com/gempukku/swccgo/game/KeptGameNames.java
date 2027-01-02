@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.game;
 
 import com.gempukku.swccgo.db.EraseRewriter;
+import com.gempukku.swccgo.podrace.eight.RaceRecords;
 import com.gempukku.swccgo.sabacc.full.FullTableRecords;
 import com.google.gson.Gson;
 
@@ -35,6 +36,8 @@ public final class KeptGameNames {
         for (String[] replay : replays)
             if (replay[1].startsWith(FullTableRecords.ID))
                 FullTableRecords.rename(new File(new File(root, "~sabacc"), replay[1] + ".json.gz"), oldName, newName);
+            else if (replay[1].startsWith(RaceRecords.ID))
+                RaceRecords.rename(new File(new File(root, "~podrace"), replay[1] + ".json.gz"), oldName, newName);
     }
 
     private static File[] files(File folder, String end) {
