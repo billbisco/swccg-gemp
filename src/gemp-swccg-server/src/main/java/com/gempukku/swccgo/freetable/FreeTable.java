@@ -1336,8 +1336,14 @@ public final class FreeTable {
         if (_turn >= 0 && _turn != seat.number && _seats[_turn] != null && _seats[_turn].here)
             throw new Refused("It is " + nameOf(_turn) + "'s turn.");
         for (Seat each : _seats)
-            if (each != null && each.deck)
+            if (each != null && each.deck) {
+                for (FreeThing one : new ArrayList<>(_things.values()))
+                    if (one.destiny != null && one.owner == each.number && one.isCard()) { // drawn destinies that still lie there
+                        edit(own(each, FreeThing.USED)).cards.add(one.top().up(false));
+                        remove(one);
+                    }
                 recirculate(each);
+            }
         _turn = next(seat.number);
         tableChanged();
         say(seat, "ends the turn. The Used Piles go under the Reserve Decks." + (_turn >= 0 && _turn != seat.number ? " " + nameOf(_turn) + " is up." : ""), now);

@@ -289,6 +289,15 @@ def full_table(phase, turn, people=8):
     return table_server({"/guest/visit": VISIT, "/fullTable/*": answer})
 
 
+def free_table(name):
+    """The free table as FreeTable.view told it once (tools/free-table-views.json); nothing happens after that."""
+    def answer(method, path, query, form):
+        if method == "POST":
+            return {}
+        return None if "since" in query else json.load(open(os.path.join(HERE, "free-table-views.json"), encoding="utf-8"))[name]
+    return table_server({"/guest/visit": VISIT, "/freeTable/*": answer})
+
+
 def views(name, path, prefix, wanted):
     """A minigame in the states that its phone check has recorded (tools/minigame-views), if it is there."""
     file = os.path.join(HERE, "minigame-views", name + ".json")
@@ -325,6 +334,11 @@ STATES = {
     "sabacc-full.html": [Flow("full " + name, "sabacc-full.html?code=ABC234", full_table(phase, turn, people), [(name, None, {"wait": 1800})] + more) for name, phase, turn, people, more in (
         ("bet", "bet", 0, 8, [("invite", "document.querySelector('.sf-tool-invite').click()"), ("the chat", "document.querySelector('.sf-sheet .sf-btn:last-child').click(); document.querySelector('.sf-tool-chat').click()"), ("the rules", "document.querySelector('.sf-tool-rules').click()")]), ("draw", "draw", 0, 8, []), ("five of us", "draw", 3, 5, []))]
         + [Flow("full door", "sabacc-full.html?code=ABC234", table_server({"/guest/visit": VISIT, "/fullTable/*": {**ROW, "viewer": "me"}}), [("the door", None, after(900))])],
+    "freetable.html": [Flow("free " + name, "freetable.html?code=ABC234", free_table(view), [(state, None, {"wait": 2500, "main": main})] + more) for name, view, state, main, more in (
+        ("two", "two", "two at a table", "[data-do=endTurn]", [("invite", "document.querySelector('[data-tool=invite]').click()"), ("help", "freeTable.sheet(null); freeTable.panel('help')"), ("the table's menu", "freeTable.panel('menu')"), ("the log", "freeTable.panel('log')"), ("a deck", "freeTable.panel(null); freeTable.chooseDeck()", after(900))]),
+        ("looking", "looking", "looks through a pile", "[data-look=shuffle]", []), ("eight", "eight", "eight at a table", "[data-do=endTurn]", []))]
+        + [Flow("free door", "freetable.html", table_server({"/guest/visit": VISIT, "/freeTable": {"mine": [{"code": "ABC234", "people": ["me", LONG % 2]}], "tables": [{"code": "ABC235", "host": LONG % 3, "people": [LONG % 3]}]}}), [("open a table", None, {"wait": 900, "main": ".fr-big"})]),
+           Flow("free guest", "freetable.html?code=ABC234", table_server({"/guest/visit": VISIT, "/freeTable/*": {"code": "ABC234", "host": LONG % 3, "people": [LONG % 3, LONG % 4], "room": True, "watch": True, "viewer": "me"}}), [("sit down", None, {"wait": 900, "main": ".fr-big"})])],
     "asteroids.html": views("asteroids", "asteroids.html", "as", ("activate", "aim", "bet")), "odds.html": views("odds", "odds.html", "od", ("activate", "before", "lose", "bet")),
     "senate-battle.html": views("senatebattle", "senate-battle.html", "sb", ("battle", "bet")),
     "howtotest.html": [Flow("how to test", "howtotest.html", LOOKS, [("the cards", None)])],
