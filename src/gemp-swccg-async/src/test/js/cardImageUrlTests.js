@@ -1569,6 +1569,9 @@ for (const [id, file] of Object.entries({
     '1109_41o': 'OVS9-41-Lieutenant_Renz-original-cardmaker.png',
     '1109_4o': 'OVS9-04-Corellian_Retort-original-cardmaker.png',
     '1110_5o': 'OVS10-05-Luke-original-cardmaker.png',
+    '1112_38': 'OVS12-38-Mara_Jade_With_Lightsaber-2008-cardmaker.png',
+    '2200_23': 'VSh-23-Resistance-original-cardmaker.png',
+    '2200_31': 'VSh-31-Ultimatum-original-cardmaker.png',
     '601_227': 'VB1-103-Leia-original-cardmaker.png',
 }))
     assert(defaults.CardUnderTest.getImageUrl(id).endsWith('/' + file), 'Words of this version: ' + id);
