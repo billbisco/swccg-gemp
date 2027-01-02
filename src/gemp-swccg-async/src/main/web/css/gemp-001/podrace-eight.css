@@ -132,7 +132,7 @@ html:has(body:not(.pe-racing)), body:not(.pe-racing) { height: auto; min-height:
 @keyframes pe-think { 50% { opacity: 0.35; } }
 @keyframes pe-tag { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 
-@media (max-width: 1360px) { #podrace.pr-eight { --field-w: 216px; } .pr-eight .pr-slot-mid { right: calc(200px + var(--gap) * 2); width: 270px; --big: 122px; } .pr-eight .pr-slot[data-cards="3"] { --big: 82px; } }
+@media (max-width: 1360px) { #podrace.pr-eight { --field-w: 216px; } .pe-place { top: 3px; } .pr-eight .pr-plate-0 .pr-total { padding-top: 16px; line-height: 54px; } .pr-eight .pr-slot-mid { right: calc(200px + var(--gap) * 2); width: 270px; --big: 122px; } .pr-eight .pr-slot[data-cards="3"] { --big: 82px; } }
 @media (max-width: 1100px) { #podrace.pr-eight { --field-w: 190px; } .pe-cam { display: none; } .pr-eight .pr-map { display: none; } .pe-place { top: 4px; font-size: 13px; } .pr-eight .pr-plate-0 .pr-total { padding-top: 17px; line-height: 44px; } .pr-eight .pr-lapgate:not(.pr-lapgate-end) { width: 2px; padding: 0; overflow: hidden; } .pr-eight .pr-slot-mid { right: var(--gap); width: 250px; --big: 112px; } .pr-eight .pr-slot[data-cards="3"] { --big: 76px; } }
 /* a low window: the plates are lower, and the map makes room for the field */
 @media (max-height: 800px) and (min-height: 521px) and (min-width: 641px) { #podrace.pr-eight { --row: 40px; } .pe-cam { width: 31px; height: 31px; } .pr-eight .pr-call { bottom: 270px; } }
