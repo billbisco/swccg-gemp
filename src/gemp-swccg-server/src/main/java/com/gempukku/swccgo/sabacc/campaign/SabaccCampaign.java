@@ -558,6 +558,10 @@ public class SabaccCampaign {
             pays = sitting._opponent.pays();
         if (pays > 0)
             info.put("housePays", pays);
+        // Back at Cloud City every table stands in the same dark casino as the chapter's scenes, whatever side deals
+        List<CampaignBook.Chapter> chapters = _book.chapters();
+        if (chapters.get(chapters.size() - 1) == sitting._chapter && sitting._chapter.art() != null)
+            info.put("background", CampaignBook.webPath(sitting._chapter.art()));
         return info;
     }
 
