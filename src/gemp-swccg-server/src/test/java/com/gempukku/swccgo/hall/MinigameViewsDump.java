@@ -185,8 +185,12 @@ public class MinigameViewsDump {
             events.remove(0);
         TreeSet<String> kinds = new TreeSet<>();
         if (decision != null && decision.getJSONArray("options") != null)
-            for (Object option : decision.getJSONArray("options"))
+            for (Object option : decision.getJSONArray("options")) {
                 kinds.add(((JSONObject) option).getString("kind"));
+                // a Space Slug attacks, or is attacked, in the battle phase only
+                if (String.valueOf(((JSONObject) option).getString("action")).toLowerCase().endsWith("slug"))
+                    kinds.add("slug");
+            }
         String ask = end != null ? "end " + end : decision.getString("ask") != null ? decision.getString("ask") : decision.getString("text").replaceAll("[0-9]+", "#").replaceAll("^.* is played on you", "Played on you");
         String key = ask + " " + kinds;
         JSONObject before = _kept.get(key);

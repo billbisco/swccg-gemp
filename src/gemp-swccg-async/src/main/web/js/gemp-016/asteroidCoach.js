@@ -21,6 +21,10 @@ var AsteroidCoach = (function () {
                 var fire = has(options, function (o) { return o.action === "fire"; });
                 if (field)
                     tip("field", "Your most important card", "Asteroid Field. In your control phase, Traffic Control lets you return it to your deck. When you draw it for asteroid destiny, " + them.shipName + " is destroyed at once. Or keep it and deploy it in your deploy phase: then every asteroid destiny is 1 higher, for both ships.", ".as-hand [data-card='" + field.card.cardId + "']");
+                if (has(options, function (o) { return o.card && o.card.title === "Space Slug" && o.action === "deploy"; }))
+                    tip("slug", "Something lives in the Big One", "Deploy your Space Slug. In each of your battle phases it attacks " + them.shipName + ": two cards, and more than its power, " + them.power + ", is a hit.", ".as-hand .as-can");
+                if (has(options, function (o) { return o.action === "attackSlug"; }))
+                    tip("attackSlug", "Get rid of it", "Attack the Space Slug instead of firing, and it is gone.", ".as-ability");
                 if (fire)
                     tip("fire", "Fire!", "You draw a card. If its number and what your weapon adds are more than " + them.maneuver + ", the maneuver of " + them.shipName + ", it is a hit.", ".as-fire");
                 if (me.next && me.next.some(function (c) { return c.sector; }))
@@ -58,6 +62,8 @@ var AsteroidCoach = (function () {
                 + " If it is more than your maneuver, " + e.maneuver + ", your ship is hit.", at: [".as-draw-card"] };
         else if (e.type === "asteroidDestiny" && e.target === them.seat)
             tip = { id: "theirs", title: "Now it is their turn to dodge", text: "You draw asteroid destiny against " + them.shipName + ". This is the draw you want your Asteroid Field for.", at: [".as-draw-card"] };
+        else if (e.type === "slugAttack" && e.target === me.seat)
+            tip = { id: "bitten", title: "This is no cave!", text: "A Space Slug. It comes for you in each turn of " + them.pilot + ": two cards against your power, " + me.power + ".", at: [".as-field"] };
         if (!tip || seen[tip.id]) return null;
         tip.next = true;
         return tip;

@@ -106,6 +106,46 @@ var AsteroidSpace = (function () {
             that.rockAt(g, from.x + (end.x - from.x) * k, from.y + (end.y - from.y) * k - over * Math.sin(k * Math.PI), size * (0.6 + 0.4 * k), k * 4 * way, 0.9, 1);
         }, done: hits ? function () { that.burst(ship, false); if (then) then(); } : null });
     };
+    /** The mouth of the Space Slug closes: on the ship, or a moment too late. */
+    S.jaws = function (ship, hits, then) {
+        var that = this, at = middle(ship), wide = Math.max(170, at.wide * 1.05), deep = wide * 0.5, closed = false;
+        if (this.still) { if (then) then(); return; }
+        function jaw(g, way, gap) {
+            var k, teeth = 7, step = wide / teeth;
+            g.save();
+            g.translate(at.x, at.y + way * gap);
+            g.scale(1, way);
+            g.beginPath();
+            g.moveTo(-wide / 2, 0);
+            for (k = 0; k < teeth; k++) {
+                g.lineTo(-wide / 2 + step * (k + 0.5), -deep * (k % 2 ? 0.2 : 0.3));
+                g.lineTo(-wide / 2 + step * (k + 1), 0);
+            }
+            g.fillStyle = "#efe4c8";
+            g.fill();
+            g.beginPath();
+            g.moveTo(-wide * 0.56, -deep * 0.04);
+            g.quadraticCurveTo(0, deep * 0.14, wide * 0.56, -deep * 0.04);
+            g.bezierCurveTo(wide * 0.66, deep * 0.8, wide * 0.3, deep, 0, deep);
+            g.bezierCurveTo(-wide * 0.3, deep, -wide * 0.66, deep * 0.8, -wide * 0.56, -deep * 0.04);
+            var skin = g.createLinearGradient(0, 0, 0, deep);
+            skin.addColorStop(0, "#8d5a52");
+            skin.addColorStop(0.25, "#6f625a");
+            skin.addColorStop(1, "#37322f");
+            g.fillStyle = skin;
+            g.fill();
+            g.restore();
+        }
+        this.flying.push({ at: 0, time: 1, draw: function (g, k) {
+            // opens wide, waits, snaps shut, and sinks back
+            var gap = k < 0.55 ? 0.62 : k < 0.68 ? 0.62 * (1 - (k - 0.55) / 0.13) : 0;
+            g.globalAlpha = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;
+            jaw(g, 1, gap * wide * 0.75);
+            jaw(g, -1, gap * wide * 0.75);
+            g.globalAlpha = 1;
+            if (k >= 0.68 && !closed) { closed = true; if (hits) { that.burst(ship, false); if (then) then(); } }
+        } });
+    };
     /** A shot from ship to ship. @param kind "missile", or the colour of a laser */
     S.bolt = function (shooter, target, hits, kind, then) {
         var that = this, from = middle(shooter), to = middle(target), way = to.x > from.x ? 1 : -1, missile = kind === "missile";

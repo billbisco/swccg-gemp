@@ -62,7 +62,7 @@ public final class AsteroidView {
         for (PhysicalCard sector : table.getSectors())
             sectors.add(card(ShownCard.of(sector)));
         view.put("sectors", sectors);
-        view.put("mostSectors", AsteroidTable.MOST_FIELDS);
+        view.put("mostSectors", AsteroidTable.MOST_SECTORS);
         view.put("sectorBonus", table.getSectorBonus());
         view.put("against", table.getAgainst());
         view.put("tutorial", table.isTutorial());
@@ -135,6 +135,7 @@ public final class AsteroidView {
         s.put("pilots", ship.getPilots());
         s.put("maneuver", ship.getManeuver());
         s.put("hull", ship.getHull());
+        s.put("power", ship.getPower());
         AsteroidWeapon weapon = ship.getWeapon();
         Map<String, Object> w = new LinkedHashMap<>();
         w.put("blueprintId", weapon.blueprintId());
@@ -171,6 +172,7 @@ public final class AsteroidView {
             if (card != null)
                 attached.add(card(ShownCard.of(card)));
         s.put("onTable", attached);
+        s.put("slug", card(ShownCard.of(fighter.getSlug())));
         if (gameState == null)
             return s;
         s.put("force", gameState.getForcePile(seat).size());

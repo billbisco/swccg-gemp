@@ -1,100 +1,100 @@
 {
  "1": {
   "dash": {
-   "fel": 29.7,
-   "fett": 37.3,
-   "ig88": 33.3,
-   "mianda": 37.1,
-   "rhymer": 70.9,
-   "vader": 38.8
+   "fel": 40.9,
+   "fett": 46.1,
+   "ig88": 42.6,
+   "mianda": 46.8,
+   "rhymer": 71.6,
+   "vader": 47.9
   },
   "fel": {
-   "dash": 70.3,
-   "han": 56.4,
-   "lando": 57.4,
-   "luke": 50.8,
-   "mirax": 67.7,
-   "wedge": 49.4
+   "dash": 59.1,
+   "han": 46.3,
+   "lando": 47.1,
+   "luke": 44.2,
+   "mirax": 57.3,
+   "wedge": 44.4
   },
   "fett": {
-   "dash": 62.7,
-   "han": 51.5,
-   "lando": 50.6,
-   "luke": 49.0,
-   "mirax": 62.2,
-   "wedge": 46.0
+   "dash": 53.9,
+   "han": 44.6,
+   "lando": 45.7,
+   "luke": 38.7,
+   "mirax": 52.7,
+   "wedge": 41.7
   },
   "han": {
-   "fel": 43.6,
-   "fett": 48.5,
-   "ig88": 42.3,
-   "mianda": 63.9,
-   "rhymer": 72.8,
-   "vader": 48.4
+   "fel": 53.7,
+   "fett": 55.4,
+   "ig88": 53.0,
+   "mianda": 64.5,
+   "rhymer": 75.1,
+   "vader": 55.6
   },
   "ig88": {
-   "dash": 66.7,
-   "han": 57.7,
-   "lando": 58.0,
-   "luke": 53.7,
-   "mirax": 67.4,
-   "wedge": 53.0
+   "dash": 57.4,
+   "han": 47.0,
+   "lando": 45.3,
+   "luke": 42.6,
+   "mirax": 56.8,
+   "wedge": 42.7
   },
   "lando": {
-   "fel": 42.6,
-   "fett": 49.4,
-   "ig88": 42.0,
-   "mianda": 59.4,
-   "rhymer": 70.6,
-   "vader": 45.7
+   "fel": 52.9,
+   "fett": 54.3,
+   "ig88": 54.7,
+   "mianda": 63.7,
+   "rhymer": 77.0,
+   "vader": 54.7
   },
   "luke": {
-   "fel": 49.2,
-   "fett": 51.0,
-   "ig88": 46.3,
-   "mianda": 56.2,
-   "rhymer": 73.5,
-   "vader": 53.8
+   "fel": 55.8,
+   "fett": 61.3,
+   "ig88": 57.4,
+   "mianda": 58.1,
+   "rhymer": 74.9,
+   "vader": 63.9
   },
   "mianda": {
-   "dash": 62.9,
-   "han": 36.1,
-   "lando": 40.6,
-   "luke": 43.8,
-   "mirax": 57.6,
-   "wedge": 40.5
+   "dash": 53.2,
+   "han": 35.5,
+   "lando": 36.3,
+   "luke": 41.9,
+   "mirax": 48.5,
+   "wedge": 39.3
   },
   "mirax": {
-   "fel": 32.3,
-   "fett": 37.8,
-   "ig88": 32.6,
-   "mianda": 42.4,
-   "rhymer": 71.2,
-   "vader": 39.4
+   "fel": 42.7,
+   "fett": 47.3,
+   "ig88": 43.2,
+   "mianda": 51.5,
+   "rhymer": 75.1,
+   "vader": 45.9
   },
   "rhymer": {
-   "dash": 29.1,
-   "han": 27.2,
-   "lando": 29.4,
-   "luke": 26.5,
-   "mirax": 28.8,
-   "wedge": 25.9
+   "dash": 28.4,
+   "han": 24.9,
+   "lando": 23.0,
+   "luke": 25.1,
+   "mirax": 24.9,
+   "wedge": 26.8
   },
   "vader": {
-   "dash": 61.2,
-   "han": 51.6,
-   "lando": 54.3,
-   "luke": 46.2,
-   "mirax": 60.6,
-   "wedge": 46.0
+   "dash": 52.1,
+   "han": 44.4,
+   "lando": 45.3,
+   "luke": 36.1,
+   "mirax": 54.1,
+   "wedge": 38.6
   },
   "wedge": {
-   "fel": 50.6,
-   "fett": 54.0,
-   "ig88": 47.0,
-   "mianda": 59.5,
-   "rhymer": 74.1,
-   "vader": 54.0
+   "fel": 55.6,
+   "fett": 58.3,
+   "ig88": 57.3,
+   "mianda": 60.7,
+   "rhymer": 73.2,
+   "vader": 61.4
   }
  }
 }

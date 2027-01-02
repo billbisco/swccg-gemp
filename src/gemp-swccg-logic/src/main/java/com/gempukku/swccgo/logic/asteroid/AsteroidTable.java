@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.asteroid;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.stakes.Stakes;
@@ -20,9 +21,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <ul>
  *   <li>Every ship has 3 hull. A destiny total over its maneuver takes 1, by however much it is over; the ship is lost at
  *       0. An asteroid sector drawn ignores the hull.</li>
- *   <li>Nobody leaves the asteroid field.</li>
- *   <li>Instead of a battle, a ship may fire its weapon once in each of its battle phases.</li>
- *   <li>Weapons and Traffic Control or Reactor Terminal start on table, and hands and decks are smaller.</li>
+ *   <li>Nobody leaves the asteroid field. Both ships are at the Big One all the time.</li>
+ *   <li>Instead of a battle, a ship may fire its weapon once in each of its battle phases. An attack on the other player's
+ *       Space Slug takes the place of that shot.</li>
+ *   <li>The Asteroid Cave stays out of the game, so a ship the Space Slug defeats is never in its Belly: it loses 1 hull.</li>
+ *   <li>The Big One, weapons and Traffic Control or Reactor Terminal start on table, and hands and decks are smaller.</li>
  * </ul>
  * <p>Both ships are in the asteroid field from the start, and the Dark Side goes first. A turn has the phases of the card
  * game; one in which its player has nothing to do that belongs there goes by.</p>
@@ -32,15 +35,19 @@ public class AsteroidTable {
     public static final int GAME = 1;
     public static final int STARTING_HAND = 5;
     public static final int HULL = 3;
+    /** The Big One, limited to 1 at a system, and Asteroid Field, limited to 3. */
     public static final int MOST_SECTORS = 4;
-    /** Asteroid Field is limited to this many at a system. */
-    public static final int MOST_FIELDS = 3;
+    /** The printed defense value of a Space Slug. */
+    public static final int SLUG_DEFENSE = 3;
+    /** From this ability on a ship attacked by a creature, or attacking one, adds a destiny to its power. */
+    public static final int ABILITY_FOR_DESTINY = 4;
     public static final int REDRAW_PRICE = 1;
     public static final int SWAP_PRICE = 1;
     public static final int CONCENTRATION_PRICE = 2;
     /** A game nobody has won after this many turns goes to the ship with more of its hull. */
     public static final int MOST_TURNS = 80;
     public static final String SYSTEM = "7_124";
+    public static final String BIG_ONE = "4_82";
     public static final String TRAFFIC_CONTROL = "1_66";
     public static final String REACTOR_TERMINAL = "1_228";
 
@@ -149,14 +156,19 @@ public class AsteroidTable {
         _sectors.add(sector);
     }
 
+    /** Whether one more Asteroid Field may be at the system; the first sector is the Big One. */
+    public boolean hasRoom() {
+        return _sectors.size() < MOST_SECTORS;
+    }
+
     /** What the asteroid sectors beside the one the ships are in add to each asteroid destiny. */
     public int getSectorBonus() {
         return Math.max(0, _sectors.size() - 1);
     }
 
-    /** What a fighter may activate: 1, the Force icons on their side of each location, and what a pilot adds. */
+    /** What a fighter may activate: 1, the Force icons on their side of each location, and what a pilot adds. The Big One is the Light Side's and has an icon only for that side. */
     public int getForceGeneration(Dogfighter fighter) {
-        return 2 + _sectors.size() + (fighter.has(Dogfighter.Trait.MORE_FORCE) ? 1 : 0);
+        return 2 + _sectors.size() - (fighter.getSide() == Side.DARK ? 1 : 0) + (fighter.has(Dogfighter.Trait.MORE_FORCE) ? 1 : 0);
     }
 
     /** What an asteroid destiny with this number comes to against this ship now. */
@@ -197,7 +209,7 @@ public class AsteroidTable {
         return _summary;
     }
 
-    /** What decided the game: "sector", "asteroid", "weapon" or "time". */
+    /** What decided the game: "sector", "asteroid", "weapon", "slug" or "time". */
     public String getCause() {
         return _cause;
     }
@@ -240,7 +252,7 @@ public class AsteroidTable {
         return _options.get(seat);
     }
 
-    /** What the question is about: "activate", "before", "drawn", "cancel", "turn", "aim", "brace", "shot", "dodge" or "swap". */
+    /** What the question is about: "activate", "before", "drawn", "cancel", "turn", "aim", "brace", "shot", "dodge", "swap", "shoo" or "slug". */
     public String getAsk(String seat) {
         return _asks.get(seat);
     }
