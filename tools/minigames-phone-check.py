@@ -437,7 +437,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     began = time.time()
     with sync_playwright() as p:
-        browser = getattr(p, args.browser).launch()
+        # letters as wide as on a phone: without this a machine without a screen rounds each to whole pixels
+        browser = getattr(p, args.browser).launch(args=['--font-render-hinting=none'] if args.browser == 'chromium' else [])
         check = Check(browser, 'http://127.0.0.1:%d/gemp-swccg/' % server.server_address[1], sizes, args.state, args.shots, args.all_shots)
         for one in only:
             check.around() if one == 'around' else check.play(one)
