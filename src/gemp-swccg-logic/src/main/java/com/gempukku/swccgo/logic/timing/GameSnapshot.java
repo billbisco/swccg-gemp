@@ -137,7 +137,7 @@ public class GameSnapshot implements Snapshotable<GameSnapshot> {
 
     /**
      * Gets the actions environment
-     * @return the actions environement
+     * @return the actions environment
      */
     public ActionsEnvironment getActionsEnvironment() {
         return _actionsEnvironment;

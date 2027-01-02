@@ -733,11 +733,11 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
             List<Integer> serieDurations = Throw400IfAnyNullOrNonInteger("serieDurations", serieDurationsStr);
             List<Integer> maxMatches = Throw400IfAnyNullOrNonInteger("maxMatches", maxMatchesStr);
             if (serieDurations.size() != formats.size() || maxMatches.size() != formats.size())
-                throw new HttpProcessingException(400, "Parameters 'formats', 'serieDurations' and 'maxMatches' must have one value per serie.");
+                throw new HttpProcessingException(400, "Parameters 'formats', 'serieDurations' and 'maxMatches' must have one value per series.");
             d.collectionType = collectionType;
             d.lockedDeckType = lockedDeckTypeStr == null ? "" : lockedDeckTypeStr;
             if (serieOptionsStr != null && !serieOptionsStr.isEmpty() && serieOptionsStr.size() != formats.size())
-                throw new HttpProcessingException(400, "Parameter 'serieOptions' must have one value per serie.");
+                throw new HttpProcessingException(400, "Parameter 'serieOptions' must have one value per series.");
             for (int i = 0; i < formats.size(); ++i) {
                 Map<String, String> options = serieOptionsStr == null || serieOptionsStr.isEmpty()
                         ? Collections.emptyMap() : parseOptionsObject("serieOptions", serieOptionsStr.get(i));

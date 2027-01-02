@@ -10,7 +10,7 @@ import com.gempukku.swccgo.logic.modifiers.*;
 
 /**
  * This subinterface is a bit of a catch-all, used to contain "may not" flags that either do not
- * fit any other subinterface or as a way of reducing the total size of some of the mroe bloated
+ * fit any other subinterface or as a way of reducing the total size of some of the more bloated
  * subinterfaces.
  */
 public interface Prohibited extends BaseQuery, Flags {

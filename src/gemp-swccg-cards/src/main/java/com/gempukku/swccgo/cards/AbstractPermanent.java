@@ -42,7 +42,7 @@ public abstract class AbstractPermanent implements SwccgBuiltInCardBlueprint {
 
     /**
      * Sets the card the permanent built-in is on.
-     * @param card the card the permanent build-in is on
+     * @param card the card the permanent built-in is on
      */
     @Override
     public void setPhysicalCard(PhysicalCard card) {
@@ -229,7 +229,7 @@ public abstract class AbstractPermanent implements SwccgBuiltInCardBlueprint {
      */
     @Override
     public float getAbility() {
-        throw new UnsupportedOperationException("This method, getAbility(), should not be called on this build-in: " + _title);
+        throw new UnsupportedOperationException("This method, getAbility(), should not be called on this built-in: " + _title);
     }
 
     /**
@@ -248,6 +248,6 @@ public abstract class AbstractPermanent implements SwccgBuiltInCardBlueprint {
      */
     @Override
     public List<FireWeaponAction> getGameTextFireWeaponActions(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, int extraForceRequired, PhysicalCard sourceCard, boolean repeatedFiring, Filter targetedAsCharacter, Float defenseValueAsCharacter, Filter fireAtTargetFilter, boolean ignorePerAttackOrBattleLimit) {
-        throw new UnsupportedOperationException("This method, getGameTextFireWeaponActions(), should not be called on this build-in: " + _title);
+        throw new UnsupportedOperationException("This method, getGameTextFireWeaponActions(), should not be called on this built-in: " + _title);
     }
 }

@@ -33,7 +33,7 @@ public class NewSoloDraftLeagueData implements LeagueData {
 
         _collectionType = new CollectionType(params[4], params[5]);
 
-        _serie = new DefaultLeagueSeriesData(_leaguePrizes, true, "Serie 1",
+        _serie = new DefaultLeagueSeriesData(_leaguePrizes, true, "Series 1",
                 DateUtils.offsetDate(start, 0), DateUtils.offsetDate(start, serieDuration - 1), maxMatches,
                 _draft.getFormat(), _collectionType);
     }
