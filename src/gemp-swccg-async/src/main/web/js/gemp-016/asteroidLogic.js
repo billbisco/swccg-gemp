@@ -46,6 +46,11 @@ var AsteroidLogic = (function () {
             case "say": return 2000;
             case "play": case "deploy": return 1200;
             case "sector": case "tallonRoll": case "canceled": case "modified": return 1500;
+            case "slug": case "slugFight": case "slugAttacked": case "slugShooed": return 1800;
+            case "slugAttack": return 1500;
+            case "slugDestiny": return 2200;
+            case "slugDefense": return 1700;
+            case "slugMissed": case "slugLost": return 1100;
             case "fire": return 800;
             case "nearMiss": case "missed": return 1000;
             case "turn": return 900;
@@ -57,6 +62,8 @@ var AsteroidLogic = (function () {
 
     /** What a just drawn destiny comes to, in steps: [{text, value}], with "total" and "against" for the last line. */
     function sum(e) {
+        // a Space Slug: two destiny against the power
+        if (e && e.drawn) return { drawn: e.drawn.map(number).join(" + ") || "0", extra: "", total: number(e.total), maneuver: number(e.power), what: "Power", over: number(Math.max(0, e.total - e.power)) };
         if (!e || e.sector || e.value == null) return null;
         var extra = e.total - e.value;
         return { drawn: number(e.value), extra: extra ? (extra > 0 ? "+" : "\u2212") + number(Math.abs(extra)) : "", total: number(e.total), maneuver: number(e.maneuver),
@@ -141,10 +148,11 @@ var AsteroidLogic = (function () {
 
     /** What happened in the game, for the table at the end. */
     function summary(events, seat) {
-        var s = { hits: 0, dealt: 0, rocks: 0, rockDamage: 0, cards: 0, best: 0 };
+        var s = { hits: 0, dealt: 0, bites: 0, rocks: 0, rockDamage: 0, cards: 0, best: 0 };
         (events || []).forEach(function (e) {
             if (e.type === "damage" && e.seat !== seat && e.cause === "weapon") { s.hits++; s.dealt += e.amount; }
             if (e.type === "damage" && e.seat === seat && e.cause === "asteroid") { s.rocks++; s.rockDamage += e.amount; }
+            if (e.type === "damage" && e.seat === seat && e.cause === "slug") s.bites += e.amount;
             if ((e.type === "play" || e.type === "deploy") && e.seat === seat) s.cards++;
             if (e.type === "weaponDestiny" && e.seat === seat) s.best = Math.max(s.best, e.total);
         });

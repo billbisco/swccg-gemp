@@ -89,6 +89,8 @@ public class AsteroidAi implements SwccgAiController {
             case "brace" -> bracing();
             case "roll" -> 1;
             case "shot" -> afterShot(option);
+            case "shoo" -> 1;
+            case "slug" -> defending();
             case "swap" -> DogfightCard.forBlueprint(option.card().blueprintId()) == null ? 0.2 : isSector(option) ? 0.1 : -1;
             case "turn" -> inTurn(option);
             default -> 0;
@@ -198,12 +200,72 @@ public class AsteroidAi implements SwccgAiController {
         return false;
     }
 
+    // ---- the Space Slug
+
+    /** What an attack of a Space Slug of this player is expected to cost the other ship, with its destinies from this place of the deck on. */
+    private double biteAt(Dogfighter owner, int place) {
+        Dogfighter target = _table.getOther(owner);
+        List<PhysicalCard> cards = order(owner);
+        List<Float> unseen = numbers(owner), defense = target.getAbility() >= AsteroidTable.ABILITY_FOR_DESTINY ? numbers(target) : List.of(0f);
+        double hits = 0;
+        int count = 0;
+        for (Float one : destiniesAt(owner, cards, place, unseen))
+            for (Float two : destiniesAt(owner, cards, place + 1, unseen))
+                for (Float added : defense) {
+                    hits += number(one) + number(two) > target.getPower() + number(added) ? 1 : 0;
+                    count++;
+                }
+        return count == 0 ? 0 : hits / count / target.getHull();
+    }
+
+    private List<Float> destiniesAt(Dogfighter owner, List<PhysicalCard> cards, int place, List<Float> unseen) {
+        if (place >= cards.size())
+            return List.of(0f);
+        return knows(owner, cards.get(place)) ? List.of(AsteroidGameProcess.destiny(cards.get(place))) : unseen;
+    }
+
+    private static float number(Float destiny) {
+        return destiny == null ? 0 : destiny;
+    }
+
+    /** How many cards the own Space Slug will still draw before this battle phase ends. */
+    private int slugDraws() {
+        return _me.getSlug() != null && !_me.hasUsed("slug") ? 2 : 0;
+    }
+
+    /** What the rest of the turn is worth with this many cards drawn off the deck for something else first: an attack of the Space Slug, and the next asteroid destiny. */
+    private double restOfTurn(int place) {
+        int slug = slugDraws();
+        return (slug > 0 ? biteAt(_me, place) : 0) + asteroidAt(_me, place + slug, 0);
+    }
+
+    /** A destiny added to the own power saves the ship, or is only a card less on top. */
+    private double defending() {
+        var events = _table.getEvents();
+        double over = 0;
+        for (var event : events)
+            if ("slugDestiny".equals(event.getType()))
+                over = (Float) event.getExtra().get("total") - _me.getPower();
+        int saves = 0;
+        List<Float> numbers = destiniesAt(_me, order(_me), 0, numbers(_me));
+        for (Float number : numbers)
+            saves += number(number) >= over ? 1 : 0;
+        return (double) saves / numbers.size() / _me.getHull() + asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0);
+    }
+
+    /** Whether a Space Slug is worth its 2 Force, and whether the other one's has to go. */
+    private double deployingSlug() {
+        if (_other.getSlug() != null)
+            return biteAt(_other, 0) > 0.1 ? 18 : -1;
+        return biteAt(_me, 0) > 0.07 ? 18 : -1;
+    }
+
     // ---- the decisions
 
     /** What is on top afterwards is either shot with now or drawn against the other ship next turn. */
     private double activating(int amount) {
         double x = _me.getWeapon().x() ? Math.min(3, force() + amount) : 0;
-        double shoot = shotAt(amount, x) + asteroidAt(_me, amount + 1, 0), hold = asteroidAt(_me, amount, 0);
+        double shoot = shotAt(amount, x) + restOfTurn(amount + 1), hold = restOfTurn(amount);
         return Math.max(shoot, hold) + FORCE * Math.min(amount, 4) + FORCE / 3 * amount;
     }
 
@@ -289,11 +351,13 @@ public class AsteroidAi implements SwccgAiController {
                 if (isSector(option))
                     return thicken() > 0 ? -1 : 20;
                 // a mere number is of more use in the deck; so is a second copy of what can be had only once
+                if (what != null && what.isSpaceSlug() && _me.getSlug() != null)
+                    return 21;
                 return what == null || what == DogfightCard.BROKEN_CONCENTRATION && _me.getConcentration() != null
                         || what == DogfightCard.SPECIAL_MODIFICATIONS && _me.getModifications() != null
                         || what == DogfightCard.TALLON_ROLL && (!_me.has(Dogfighter.Trait.TIE_LN) || _other.has(Dogfighter.Trait.NO_TALLON_ROLL)) ? 21 : -1;
             case "deploy":
-                return what != null && what.isAsteroidField() ? thicken() > 0 ? 19 : -1 : 18;
+                return what != null && what.isAsteroidField() ? thicken() > 0 ? 19 : -1 : what != null && what.isSpaceSlug() ? deployingSlug() : 18;
             case "play":
                 return playing(what);
             case "self":
@@ -301,8 +365,15 @@ public class AsteroidAi implements SwccgAiController {
                 return asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0) - 0.25;
             case "fire":
             case "moveFire":
-                double gain = shotAt(0, option.value() + expectedAim()) + asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0) - FORCE * option.cost();
+                double gain = shotAt(0, option.value() + expectedAim()) + restOfTurn(1) - restOfTurn(0) - FORCE * option.cost();
                 return gain > 0 ? 10 + gain : -1;
+            case "attackSlug":
+                // it would attack in each of their turns
+                return 10 + 1.5 * biteAt(_other, 0);
+            case "slug":
+                // it attacks in any case: before the shot when its destinies, or what then lies on top, are better for it
+                double first = biteAt(_me, 0) + (_me.hasUsed("fire") ? 0 : shotAt(2, 0)), last = (_me.hasUsed("fire") ? 0 : shotAt(0, 0)) + biteAt(_me, 1);
+                return first > last ? 11.5 : 9;
             case "swap":
                 return hasNumberOnly() ? 0.5 : -1;
             case "draw":
@@ -358,7 +429,7 @@ public class AsteroidAi implements SwccgAiController {
 
     /** Whether one more asteroid sector on table is worth more than one in the deck. */
     private double thicken() {
-        if (_table.getSectors().size() >= AsteroidTable.MOST_FIELDS)
+        if (!_table.hasRoom())
             return -1;
         double theirs = asteroidUnknown(_other, 1, 0) - asteroidUnknown(_other, 0, 0), mine = asteroidUnknown(_me, 1, 0) - asteroidUnknown(_me, 0, 0);
         return 5 * (theirs - mine) + 0.1;

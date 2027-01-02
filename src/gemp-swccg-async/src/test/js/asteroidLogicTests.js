@@ -13,6 +13,8 @@ assert.deepStrictEqual(L.sum({value: 4, total: 6, maneuver: 5}), {drawn: '4', ex
 assert.strictEqual(L.sum({value: 4, total: 1, maneuver: 5}).extra, '\u22123');
 assert.strictEqual(L.sum({value: 4, total: 4, maneuver: 4}).over, '0', 'a tie does nothing');
 assert.strictEqual(L.sum({value: 4, total: 4, maneuver: 4}).extra, '');
+assert.deepStrictEqual(L.sum({drawn: [4, 3], total: 7, power: 6}), {drawn: '4 + 3', extra: '', total: '7', maneuver: '6', what: 'Power', over: '1'}, 'a Space Slug against the power');
+assert.ok(L.time({type: 'slugDestiny'}) >= 1500);
 assert.strictEqual(L.sum({sector: true, value: 0, total: 0, maneuver: 4}), null, 'a sector has no sum');
 
 const view = {sectors: [{}], active: 'a', finished: false, sides: [{seat: 'a', hull: 5, force: 2, maneuver: 6, baseManeuver: 6, arrived: true}, {seat: 'b', hull: 3, force: 1, maneuver: 4, baseManeuver: 4, arrived: false}]};
@@ -61,6 +63,6 @@ assert.strictEqual(L.startBet('40', bet), 40);
 assert.deepStrictEqual(L.quickBets(bet).map((q) => q.amount), [5, 10, 25, 50, 30, 60]);
 assert.strictEqual(L.wins(1, 0.2), 1);
 
-const told = L.summary([{type: 'damage', seat: 'b', cause: 'weapon', amount: 2}, {type: 'damage', seat: 'a', cause: 'asteroid', amount: 1}, {type: 'play', seat: 'a'}, {type: 'weaponDestiny', seat: 'a', total: 8}], 'a');
-assert.deepStrictEqual(told, {hits: 1, dealt: 2, rocks: 1, rockDamage: 1, cards: 1, best: 8});
+const told = L.summary([{type: 'damage', seat: 'b', cause: 'weapon', amount: 2}, {type: 'damage', seat: 'a', cause: 'asteroid', amount: 1}, {type: 'damage', seat: 'a', cause: 'slug', amount: 1}, {type: 'play', seat: 'a'}, {type: 'weaponDestiny', seat: 'a', total: 8}], 'a');
+assert.deepStrictEqual(told, {hits: 1, dealt: 2, bites: 1, rocks: 1, rockDamage: 1, cards: 1, best: 8});
 assert.ok(L.rocks(3, 1200) > L.rocks(1, 1200), 'the field fills as sectors deploy');

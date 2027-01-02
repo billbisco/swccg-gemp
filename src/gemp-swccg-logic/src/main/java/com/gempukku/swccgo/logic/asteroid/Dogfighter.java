@@ -33,6 +33,7 @@ public final class Dogfighter {
     private volatile PhysicalCard _terminal;
     private volatile PhysicalCard _modifications;
     private volatile PhysicalCard _concentration;
+    private volatile PhysicalCard _slug;
     private volatile Map<String, Integer> _maneuverThisTurn = Map.of();
     private volatile boolean _evasive;
     private volatile boolean _targeted;
@@ -62,7 +63,9 @@ public final class Dogfighter {
         /** Scythe 1. */
         FIRES_IN_MOVE_PHASE("In each of your move phases, this ship may fire once more."),
         /** A TIE/ln may do a Tallon Roll. */
-        TIE_LN(null);
+        TIE_LN(null),
+        /** Shoo! Shoo! needs a droid on table: Leebo. */
+        DROID_ABOARD(null);
 
         private final String _text;
 
@@ -236,6 +239,15 @@ public final class Dogfighter {
         _concentration = concentration;
     }
 
+    /** This player's Space Slug at the Big One, or null. */
+    public PhysicalCard getSlug() {
+        return _slug;
+    }
+
+    public void setSlug(PhysicalCard slug) {
+        _slug = slug;
+    }
+
     /** Take Evasive Action: 3 less for each asteroid destiny against this ship this turn. */
     public boolean isEvasive() {
         return _evasive;
@@ -262,7 +274,7 @@ public final class Dogfighter {
         _onTheLeader = true;
     }
 
-    /** Whether something that may be done once per turn was done: "fire", "moveFire", "redraw", "swap", "concentrate". */
+    /** Whether something that may be done once per turn was done: "fire", "moveFire", "redraw", "swap", "concentrate", "slug". */
     public boolean hasUsed(String what) {
         return _usedThisTurn.contains(what);
     }

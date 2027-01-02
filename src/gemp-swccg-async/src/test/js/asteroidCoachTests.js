@@ -42,6 +42,14 @@ assert.ok(tip.id === 'asteroids' && tip.next);
 assert.strictEqual(C.forEvent({type: 'asteroidDestiny', seat: 'me', target: 'it', maneuver: 5}, now, seen).id, 'theirs');
 assert.strictEqual(C.forEvent({type: 'turn', seat: 'me'}, now, seen), null);
 
+// the Space Slug: how to use it, how to be rid of it, and the first time it comes
+me.power = 5; them.power = 7;
+assert.ok(ask('turn', [{kind: 'card', action: 'deploy', card: {cardId: 4, title: 'Space Slug'}}]).text.includes('its power, 7'));
+assert.strictEqual(ask('turn', [{kind: 'ability', action: 'attackSlug'}]).id, 'attackSlug');
+tip = C.forEvent({type: 'slugAttack', seat: 'it', target: 'me'}, now, seen);
+assert.ok(tip.id === 'bitten' && tip.next && tip.text.includes('your power, 5'));
+assert.strictEqual(C.forEvent({type: 'slugAttack', seat: 'me', target: 'it'}, now, seen), null);
+
 // the bubble never covers what it points at, and stays on the screen
 for (const r of [{left: 10, top: 10, right: 110, bottom: 60}, {left: 300, top: 760, right: 380, bottom: 830}, {left: 100, top: 400, right: 300, bottom: 440}]) {
     const p = C.place(r, 360, 200, 390, 844);
