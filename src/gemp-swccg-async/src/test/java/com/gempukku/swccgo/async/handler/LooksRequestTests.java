@@ -89,6 +89,32 @@ public class LooksRequestTests {
     }
 
     @Test
+    public void AGiftGoesToSomebodyElseAndNobodyCanWriteTheirOwnWords() throws Exception {
+        com.gempukku.swccgo.db.NoticeDAO notices = mock(com.gempukku.swccgo.db.NoticeDAO.class);
+        Looks looks = (Looks) f.context.get(Looks.class);
+        assertEquals("no gifts", ask("/gift", "item=title-moff&price=250&to=Rey&words=force", _bill).get("said").getAsString());
+        looks.setGifts(new com.gempukku.swccgo.bugreport.PlayerNotices(notices), 3);
+        when(notices.isAvailable()).thenReturn(true);
+        when(notices.addGift(anyInt(), eq(77), eq("title-moff"), eq("suits title-moff"), any())).thenReturn(true);
+        when(f.playerDao.findPlayerForLogin("Rey")).thenReturn(new com.gempukku.swccgo.game.Player(77, "Rey", "x", "u", null, null, null, null));
+        when(_collections.removeCurrencyIfClaimed(anyString(), any(), eq(CollectionType.MY_CARDS), eq(250), any(), anyString(), any()))
+                .thenAnswer(call -> ((BooleanSupplier) call.getArgument(6)).getAsBoolean());
+        assertEquals("no such player", ask("/gift", "item=title-moff&price=250&to=Nobody&words=force", _bill).get("said").getAsString());
+        assertEquals(400, refused("/gift", "item=title-moff&price=250&to=Rey&words=You+lose", _bill));
+        assertEquals(401, refused("/gift", "item=title-moff&price=250&to=Rey&words=force", null));
+        assertEquals(401, refused("/gift", "item=title-moff&price=250&to=Rey&words=force", com.gempukku.swccgo.guest.GuestIdentity.COOKIE + "=" + com.gempukku.swccgo.guest.GuestIdentity.newToken()));
+        JsonObject shop = ask("/gift", "item=title-moff&price=250&to=Rey&words=suits", _bill);
+        assertTrue(shop.get("sent").getAsBoolean() && !shop.has("said"));
+        assertFalse(item(shop, "title-moff").get("owned").getAsBoolean());
+        assertEquals("they have it", ask("/gift", "item=title-moff&price=250&to=Rey&words=suits", _bill).get("said").getAsString());
+        //test: no gifts for me, please
+        assertFalse(ask("/refuse", "on=true", _bill).getAsJsonObject("gifts").get("taken").getAsBoolean());
+        assertTrue(ask("/refuse", "on=false", _bill).getAsJsonObject("gifts").get("taken").getAsBoolean());
+        ask("/refuse", "on=true&from=Rey", _bill);
+        assertTrue(_dao.refuses(f.playerDao.getPlayer("Bill").getId(), 77));
+    }
+
+    @Test
     public void EveryItemHasItsPictureAndItIsSmall() {
         for (LookCatalog.Item item : LookCatalog.get().items())
             if (item.picture() != null) {

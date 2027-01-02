@@ -145,7 +145,7 @@ jobs:
           set +a
           # merge and close account copy the live tables into a database of their own, so they need root
           export SWCCG_TEST_GEMP_JDBC="jdbc:mysql://127.0.0.1:${DB_PORT}/?user=root&password=${MYSQL_ROOT_PASSWORD}"
-          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests,DbSeatsSaveTests,DbBigGameDAOTests,DbPassingSettingsTests,DbCreditRewardDAOTests,DbPlayerDAOMergeTests,DbPlayerDAOEraseTests \
+          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests,DbSeatsSaveTests,DbBigGameDAOTests,DbPassingSettingsTests,DbCreditRewardDAOTests,DbPlayerDAOMergeTests,DbPlayerDAOEraseTests,DbLookDAOTests,DbGiftTests \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dgemp.test.dbUrl=jdbc:mysql://127.0.0.1:${DB_PORT}/${MYSQL_DATABASE}" \
             "-Dgemp.test.dbUser=${MYSQL_USER}" "-Dgemp.test.dbPassword=${MYSQL_PASSWORD}"

@@ -267,6 +267,10 @@ public class CollectionsConcurrencyTests {
     }
 
     private static final class InMemoryTransferDAO implements TransferDAO {
+        @Override
+        public void addNote(String player, String reason, String collectionName) {
+        }
+
         private static final class Row {
             final String player;
             final String name;

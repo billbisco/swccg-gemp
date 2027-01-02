@@ -120,13 +120,44 @@ public class DbNoticeDAO implements NoticeDAO {
         return add(FIXED, 0, to, "report-" + reportId, words, now);
     }
 
-    private boolean add(String kind, int from, int to, String about, String words, Date now) {
-        return with(connection -> {
-            try (PreparedStatement statement = prepare(connection, "INSERT IGNORE INTO player_notice (created_at, kind, from_id, to_id, game, words) VALUES (?, ?, ?, ?, ?, ?)",
-                    now.getTime(), kind, from, to, about, words)) {
-                return statement.executeUpdate() > 0;
+    private <T> T inTransaction(Work<T> work) {
+        try {
+            Connection connection = CollectionTxn.currentOrNew(_dbAccess);
+            try {
+                return work.run(connection);
+            } finally {
+                if (!CollectionTxn.isCurrent(connection))
+                    connection.close();
+            }
+        } catch (SQLException exp) {
+            throw new RuntimeException("The gifts of the players", exp);
+        }
+    }
+
+    @Override
+    public boolean addGift(int from, int to, String item, String words, Date now) {
+        return inTransaction(connection -> insert(connection, GIFT, from, to, item, words, now));
+    }
+
+    @Override
+    public int giftsSince(int from, Date since) {
+        return inTransaction(connection -> {
+            try (PreparedStatement statement = prepare(connection, "SELECT COUNT(*) FROM player_notice WHERE from_id = ? AND kind = ? AND created_at >= ?", from, GIFT, since.getTime());
+                 ResultSet rs = statement.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
             }
         });
+    }
+
+    private boolean add(String kind, int from, int to, String about, String words, Date now) {
+        return with(connection -> insert(connection, kind, from, to, about, words, now));
+    }
+
+    private static boolean insert(Connection connection, String kind, int from, int to, String about, String words, Date now) throws SQLException {
+        try (PreparedStatement statement = prepare(connection, "INSERT IGNORE INTO player_notice (created_at, kind, from_id, to_id, game, words) VALUES (?, ?, ?, ?, ?, ?)",
+                now.getTime(), kind, from, to, about, words)) {
+            return statement.executeUpdate() > 0;
+        }
     }
 
     @Override

@@ -4,6 +4,7 @@
   "joinLeague": 0,
   "foil": 500,
   "foilStraight": 2000,
+  "giftsPerDay": 3,
   "game": {
     "credits": 150,
     "opponentsPerWeek": 5,

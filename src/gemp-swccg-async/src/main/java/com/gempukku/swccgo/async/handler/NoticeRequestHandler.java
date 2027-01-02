@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
+import com.gempukku.swccgo.looks.LookCatalog;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -97,6 +98,13 @@ public class NoticeRequestHandler extends SwccgoServerRequestHandler implements 
             row.put("kind", notice.kind());
             row.put("from", notice.from());
             row.put("words", notice.words());
+            if (NoticeDAO.GIFT.equals(notice.kind())) { // "force mat-hoth"
+                String[] parts = notice.words().split(" ", 2);
+                LookCatalog.Item item = parts.length < 2 ? null : LookCatalog.get().item(parts[1]);
+                row.put("words", parts[0]);
+                if (item != null)
+                    row.put("gift", Map.of("kind", item.kind().code, "name", item.name()));
+            }
             row.put("time", notice.created().getTime());
             row.put("new", !notice.seen());
             shown.add(row);

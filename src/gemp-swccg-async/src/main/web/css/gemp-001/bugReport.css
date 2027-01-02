@@ -29,6 +29,7 @@ body.nt-phone .br-line { margin-top: 0; }
 .fb-words button[aria-pressed=true] { border-color: #ffa84a; background: #4a3413; }
 .fb-notices { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
 .fb-notices li { padding: 8px 0; border-top: 1px solid #444; overflow-wrap: anywhere; }
+.fb-notices a { margin-left: 8px; color: #ffc767; }
 .fb-notices .fb-new { font-weight: bold; }
 .fb-notices small { display: block; color: #bbb; font-weight: normal; }
 #afterGame .fb-ask, #afterGame .fb-more { margin-top: 12px; }

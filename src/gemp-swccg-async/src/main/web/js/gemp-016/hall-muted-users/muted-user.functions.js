@@ -1,5 +1,6 @@
 const IS_MUTE_ENABLED = "isMuteEnabled";
 const MUTED_USERS = "mutedUsers";
+const MUTES_TOLD = "mutedUsersTold";
 
 // type MutedUser = {
 //     name: string;
@@ -19,6 +20,21 @@ function getMutedUsers() {
 
 function setMutedUsers(userNames) {
     window.localStorage.setItem(MUTED_USERS, JSON.stringify(userNames));
+    tellMutes();
+}
+
+// The list is this browser's. The server only has to know who can't send me gifts (#2003): it hears of each change once.
+function tellMutes() {
+    if (typeof $ === "undefined" || typeof GEMP_SERVER === "undefined")
+        return;
+    const read = () => JSON.parse(window.localStorage.getItem(MUTES_TOLD)) ?? [];
+    const names = getMutedUsers().map(user => user.name.toLowerCase()), told = read();
+    const tell = (name, on) => $.ajax({
+        type: "POST", url: GEMP_SERVER + "/looks/refuse", data: {from: name, on: on}, dataType: "json",
+        success: () => window.localStorage.setItem(MUTES_TOLD, JSON.stringify(read().filter(other => other !== name).concat(on ? [name] : [])))
+    });
+    names.filter(name => !told.includes(name)).forEach(name => tell(name, true));
+    told.filter(name => !names.includes(name)).forEach(name => tell(name, false));
 }
 
 // No two accounts differ only in capitals, and a name can be typed.

@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 /** What is paid, to whom, and how often (#2001). */
 public class CreditRewardsTests {
     private static final int MONDAY = 20270104, SUNDAY = 20270110, NEXT_MONDAY = 20270111;
-    private static final String AMOUNTS = "{\"newAccount\":500,\"weekly\":500,\"joinLeague\":0,\"foil\":500,\"foilStraight\":2000,"
+    private static final String AMOUNTS = "{\"newAccount\":500,\"weekly\":500,\"joinLeague\":0,\"foil\":500,\"foilStraight\":2000,\"giftsPerDay\":3,"
             + "\"game\":{\"credits\":150,\"opponentsPerWeek\":5,\"minTurns\":4},"
             + "\"firstTime\":{\"tutorial\":50,\"sabaccChapter\":200,\"sabaccCampaign\":1000,\"holocronTournament\":500,\"holocronTournamentWon\":1000,\"bossRushYear\":100}}";
 

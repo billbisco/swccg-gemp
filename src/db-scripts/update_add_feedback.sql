@@ -6,7 +6,7 @@
 -- bug_report.kind: 'like' or 'idea'; NULL for something broken and for a report about a player. may_quote: the sender
 -- agreed to be quoted, without a name. moment: the place in the game's log that a report is about, as JSON; the replays of
 -- all seats have the same log. card_id: the card that a report is about. No email address and no IP address is stored.
--- player_notice.kind: 'thanks' or 'fixed'. from_id: who thanks; 0 for the server. game: for thanks the sender's own replay
+-- player_notice.kind: 'thanks', 'fixed' or 'gift' (#2003: game is then the item). from_id: who thanks; 0 for the server. game: for thanks the sender's own replay
 -- of the game, which names the game once and for all; else what the notice is about. words: a code, as 'sport', or words.
 -- Rollback: DELETE FROM bug_report WHERE kind IS NOT NULL;
 --           ALTER TABLE bug_report DROP COLUMN kind, DROP COLUMN may_quote, DROP COLUMN moment, DROP COLUMN card_id;

@@ -29,6 +29,7 @@ the server: the payment and the pages follow (they ask `GET /credits`). A missin
 | A foil | `foil` 500 and four copies of the card | `MerchantService.tradeForFoil` |
 | A foil without any copies | `foilStraight` 2,000; every card on the Merchant's list | `MerchantService.buyFoil` |
 | Titles, card backs, table mats, paints for Podracers | `price` in `looks.json`: 250, 500, 1,000 and 500 | `Looks.buy`; see "Looks" |
+| A gift | The look's price; `giftsPerDay` 3 | `Looks.give`; see "Gifts" |
 | Cards, packs, boxes | The Merchant's prices | `SimpleMerchant`, `ProductPrice` |
 | Bets lost | The bet | as for bets won |
 
@@ -117,10 +118,25 @@ answer with it too.
 
 Titles are not shown in the Game Hall or the chat, nor at the minigames' tables. Racers of the house race unpainted.
 
+### Gifts
+
+"Give" at the Merchant buys a look for somebody else, by name, with one of six messages (`Looks.GIFT_WORDS`; the page has the
+words). Nobody can write their own, so there is nothing to moderate. The credits, the item, the notice and a line in both credit histories are saved in one
+transaction. The one who gets it reads it in the Game Hall ("You got a gift", a `player_notice` of the kind `gift`, which also counts
+the gifts of a day, from midnight GMT) and has it under Looks; nothing is put on by itself.
+
+It is refused, and nothing is paid, for what is earned, for what they have already, after `giftsPerDay` gifts, to oneself, to bots, visitors, and closed
+or banned accounts, and when they don't want it: `player_gift_refusal` has whom a player has muted, and 0 for "nobody"
+(the switch under "Gifts" in the shop). Muting is a list in the player's browser; `tellMutes` in `muted-user.functions.js` tells the server
+of each change once. The sender reads the same words in both cases. The table follows merged and closed accounts.
+
+`POST /looks/gift` (`item`, `price`, `to`, `words`) and `POST /looks/refuse` (`on`, `from`) answer with the shop.
+
 ## Open
 
 - **Bets between people.** They only move credits, but somebody could open spare accounts and lose their allowance to one of
   them on purpose. There is no weekly limit yet on what a player can win from the same player. Today minigames between
   people are for fun only; a limit should come with the first bets between them.
 - Two accounts of one person can play each other for 150 each, once a week. Nothing looks for it.
+- Gifts move the allowance of a spare account to the main one as looks, three a day. They give no strength, but it makes them cheaper. Nothing looks for it.
 - Look at the amounts again about two months after launch: credits held, foils made, no-shows.

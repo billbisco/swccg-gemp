@@ -15,6 +15,17 @@ var FeedbackForm = {
         deck: "Fun deck"
     },
 
+    /** What somebody says with a gift (Looks.GIFT_WORDS, looksUi.js), and what the gift is. */
+    GIFTS: {
+        force: "May the Force be with you.",
+        game: "Good game!",
+        thanks: "Thank you!",
+        welcome: "Welcome to the table.",
+        birthday: "Happy birthday!",
+        suits: "This one suits you."
+    },
+    KINDS: {title: "the title", mat: "the table mat", pod: "the Podracer paint", "back-light": "the Light card back", "back-dark": "the Dark card back"},
+
     /** What the player reads when it was not sent. */
     problem: function (status) {
         switch (Number(status)) {
@@ -312,6 +323,8 @@ var FeedbackForm = {
     noticeText: function (notice) {
         if (notice.kind === "thanks")
             return playerNameText(notice.from || "Somebody") + " thanked you: " + (this.THANKS[notice.words] || "Thank you") + ".";
+        if (notice.kind === "gift")
+            return playerNameText(notice.from || "Somebody") + " gave you " + (notice.gift ? (this.KINDS[notice.gift.kind] || "the look") + " " + notice.gift.name : "a look") + ". \"" + (this.GIFTS[notice.words] || "Enjoy it!") + "\"";
         return "You told us about this: \"" + notice.words + "\" It is fixed. Thank you.";
     },
 
@@ -323,7 +336,7 @@ var FeedbackForm = {
             success: function (answer) {
                 var list = $("<ul class='fb-notices'></ul>"), shown = $.grep(answer.notices, Feedback.wanted);
                 $.each(shown, function (i, notice) {
-                    list.append($("<li></li>").toggleClass("fb-new", notice["new"]).append($("<span></span>").text(that.noticeText(notice)), $("<small></small>").text(new Date(notice.time).toLocaleDateString())));
+                    list.append($("<li></li>").toggleClass("fb-new", notice["new"]).append($("<span></span>").text(that.noticeText(notice)), notice.kind === "gift" ? $("<a href='merchant.html#looks'></a>").text("Put it on") : "", $("<small></small>").text(new Date(notice.time).toLocaleDateString())));
                 });
                 that.step("For you", [shown.length ? list : $("<p></p>").text("Nothing here yet. After a game, players can thank each other.")], {"Close": function () { that.box.dialog("close"); }});
                 $("#notices-button").remove();

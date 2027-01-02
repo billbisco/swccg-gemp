@@ -19,6 +19,9 @@ public interface NoticeDAO {
     /** Something that the player reported is fixed; the words are the player's own. */
     String FIXED = "fixed";
 
+    /** Somebody bought a look for the player (#2003); the words are the message's code and the item's id, as "force mat-hoth". */
+    String GIFT = "gift";
+
     /** @param from the sender's name now; null when it comes from the server */
     record Notice(long id, Date created, String kind, String from, String words, boolean seen) {
     }
@@ -37,6 +40,12 @@ public interface NoticeDAO {
 
     /** @return false when the player has been told about this report already */
     boolean addFixed(int to, long reportId, String words, Date now);
+
+    /** Notes a gift, in the transaction that is going on ({@link CollectionTxn}). @return false when this account gave the other one this item already */
+    boolean addGift(int from, int to, String item, String words, Date now);
+
+    /** How many gifts this account has given since then, also in the transaction that is going on. */
+    int giftsSince(int from, Date since);
 
     /** Newest first. */
     List<Notice> to(int account, int most);

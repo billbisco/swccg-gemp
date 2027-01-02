@@ -45,6 +45,11 @@ public class CachedTransferDAO implements TransferDAO, Cached {
         _delegate.addTransferTo(notifyPlayer, player, reason, collectionName, currency, items);
     }
 
+    @Override
+    public void addNote(String player, String reason, String collectionName) {
+        _delegate.addNote(player, reason, collectionName);
+    }
+
     public void addTransferFrom(String player, String reason, String collectionName, int currency, CardCollection items) {
         _delegate.addTransferFrom(player, reason, collectionName, currency, items);
     }

@@ -49,6 +49,7 @@ public class DbPlayerDAOMergeTests {
                 st.execute(create);
             st.execute("INSERT INTO player_look(player_id,item,credits,bought_at) VALUES (20,'title-moff',250,0),(21,'title-moff',250,0),(21,'light-hoth',500,0)");
             st.execute("INSERT INTO player_look_choice(player_id,kind,item) VALUES (20,'title','title-moff'),(21,'title','title-smuggler'),(21,'back-light','light-hoth')");
+            st.execute("INSERT INTO player_gift_refusal(player_id,from_id) VALUES (21,22),(22,21),(22,20)");
             st.execute("DROP TABLE IF EXISTS achievement_award");
             st.execute(com.gempukku.swccgo.achievements.DbAchievementAwardDAO.CREATE);
             st.execute("INSERT INTO achievement_award(player_id,achievement_id,game_id,metal,earned_at) VALUES (20,'a',0,'gold',1),(21,'a',0,'gold',2),(21,'b',7,'gold',3)");
@@ -88,6 +89,7 @@ public class DbPlayerDAOMergeTests {
         //test: titles and card backs of both; what the account that stays wears is kept (#2003)
         assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='title-moff'"));
         assertEquals(1, count("SELECT COUNT(*) FROM player_look WHERE player_id=20 AND item='light-hoth'"));
+        assertEquals(2, count("SELECT COUNT(*) FROM player_gift_refusal WHERE (player_id=20 AND from_id=22) OR (player_id=22 AND from_id=20)"));
         assertEquals(2, count("SELECT COUNT(*) FROM achievement_award WHERE player_id=20"));
         assertEquals(1, count("SELECT COUNT(*) FROM achievement_award WHERE player_id=20 AND achievement_id='a' AND earned_at=1"));
         assertEquals(1, count("SELECT COUNT(*) FROM player_look_choice WHERE player_id=20 AND kind='title' AND item='title-moff'"));

@@ -147,4 +147,30 @@ const $ = Object.assign(() => text(''), {each: (list, each) => list.forEach((one
     assert.strictEqual(others(true), true);
     assert.deepStrictEqual(JSON.parse(kept.gempTableDisplay), {kitchen: true, looks: true, 'phone.looks': true});
 }
+
+// ---- gifts
+{
+    const words = /GIFT_WORDS = List\.of\((.*?)\)/.exec(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/java/com/gempukku/swccgo/looks/Looks.java', 'utf8'))[1].match(/\w+/g);
+    const mine = load(['looksUi.js'], {window: {}})('LooksUi.GIFTS'), form = load(['feedback.js'], {playerNameText: (n) => n})('FeedbackForm');
+    assert.deepStrictEqual(Object.keys(mine), words, 'the words of the shop are the server\'s');
+    assert.deepStrictEqual(Object.assign({}, form.GIFTS), Object.assign({}, mine), 'who gets the gift reads what the other one chose');
+    const say = (notice) => form.noticeText(Object.assign({kind: 'gift', from: 'Rey', words: 'suits'}, notice));
+    assert.strictEqual(say({gift: {kind: 'mat', name: 'Hoth'}}), 'Rey gave you the table mat Hoth. "This one suits you."');
+    assert.strictEqual(say({from: null, words: 'x'}), 'Somebody gave you a look. "Enjoy it!"');
+    Object.values(JSON.parse(fs.readFileSync(dir + '../../../../../../gemp-swccg-server/src/main/resources/looks.json', 'utf8'))).forEach((i) => assert.ok(form.KINDS[i.kind], i.kind));
+
+    // Whom I mute can't send me gifts: the server hears of each change once, also of those from before, and again when it did not answer
+    const kept = {mutedUsers: JSON.stringify([{name: 'Jabba', reason: ''}])}, asked = [];
+    const window = {localStorage: {getItem: (k) => k in kept ? kept[k] : null, setItem: (k, v) => { kept[k] = v; }}, location: {href: ''}};
+    const run = load(['hall-muted-users/muted-user.functions.js'], {window, GEMP_SERVER: '', $: {ajax: (r) => asked.push(r)}});
+    const told = () => asked.splice(0).map((r) => { assert.strictEqual(r.url, '/looks/refuse'); if (r.data.from !== 'lost') r.success(); return r.data.from + ' ' + r.data.on; });
+    run('tellMutes')();
+    assert.deepStrictEqual(told(), ['jabba true']);
+    run('addMutedUser')({name: 'Greedo'});
+    assert.deepStrictEqual(told(), ['greedo true']);
+    run('addMutedUser')({name: 'lost'});
+    assert.deepStrictEqual(told(), ['lost true']);
+    run('removeMutedUser')('JABBA');
+    assert.deepStrictEqual(told(), ['lost true', 'jabba false']);
+}
 console.log('looks passed');

@@ -457,6 +457,16 @@ public class CollectionsManager {
      * @return whether the credits were taken
      */
     public boolean removeCurrencyIfClaimed(String reason, Player player, CollectionType collectionType, int currency, BooleanSupplier claim) {
+        return removeCurrencyIfClaimed(reason, player, collectionType, currency, null, null, claim);
+    }
+
+    /**
+     * The same for something that another player gets: with a line in their credit history too, in the same transaction.
+     *
+     * @param receiver       whose history has it too, or null
+     * @param receiverReason what that line says
+     */
+    public boolean removeCurrencyIfClaimed(String reason, Player player, CollectionType collectionType, int currency, Player receiver, String receiverReason, BooleanSupplier claim) {
         return writeCollection(player, collectionType.getCode(), () -> {
             final CardCollection playerCollection = getPlayerCollection(player, collectionType.getCode());
             if (playerCollection == null || currency <= 0)
@@ -469,6 +479,8 @@ public class CollectionsManager {
                 if (!claim.getAsBoolean())
                     return;
                 _transferDAO.addTransferFrom(player.getName(), reason, collectionType.getFullName(), currency, new DefaultCardCollection());
+                if (receiver != null)
+                    _transferDAO.addNote(receiver.getName(), receiverReason, collectionType.getFullName());
                 setPlayerCollection(player, collectionType.getCode(), mutableCardCollection);
                 paid[0] = true;
             });

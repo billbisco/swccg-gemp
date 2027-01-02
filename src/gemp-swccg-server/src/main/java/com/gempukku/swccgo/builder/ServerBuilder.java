@@ -223,6 +223,7 @@ public class ServerBuilder {
                 com.gempukku.swccgo.looks.LookCatalog.get(),
                 extract(objectMap, com.gempukku.swccgo.looks.LookDAO.class),
                 extract(objectMap, CollectionsManager.class), extract(objectMap, AchievementAwardDAO.class), extract(objectMap, PlayerDAO.class));
+        looks.setGifts(extract(objectMap, PlayerNotices.class), com.gempukku.swccgo.credits.CreditTable.get().giftsPerDay);
         objectMap.put(com.gempukku.swccgo.looks.Looks.class, looks);
         extract(objectMap, SwccgoServer.class).setLooks(looks);
         // Beside the replays: that folder outlives a deploy

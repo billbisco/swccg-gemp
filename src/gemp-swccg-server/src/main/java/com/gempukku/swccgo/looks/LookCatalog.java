@@ -53,7 +53,7 @@ public final class LookCatalog {
     }
 
     /** Short enough for one line beside a name on a phone; no comma, which separates the seats in a game's events. */
-    private static final Pattern NAME = Pattern.compile("[A-Z][A-Za-z' -]{1,19}"), ID = Pattern.compile("[a-z][a-z0-9-]{2,49}");
+    private static final Pattern NAME = Pattern.compile("[A-Z][A-Za-z' -]{1,19}"), ID = Pattern.compile("[a-z][a-z0-9-]{2,44}");
 
     private final Map<String, Item> _items = new LinkedHashMap<>();
 

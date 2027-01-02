@@ -4,8 +4,10 @@ import com.gempukku.swccgo.achievements.AchievementAward;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.AchievementGrants;
 import com.gempukku.swccgo.achievements.MemoryAchievementAwardDAO;
+import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.collection.TestCollections;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.db.NoticeDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
 import com.gempukku.swccgo.db.vo.CollectionType;
 import com.gempukku.swccgo.game.Player;
@@ -14,8 +16,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -137,6 +141,106 @@ public class LooksTests {
                 paid += click.get() == Looks.Bought.YES ? 1 : 0;
             assertEquals(1, paid);
             assertEquals(10100, _collections.credits(_rey));
+        } finally {
+            tabs.shutdown();
+        }
+    }
+
+    /** What DbNoticeDAO keeps of gifts: from, to, item and words. */
+    private final List<String> _gifts = Collections.synchronizedList(new ArrayList<>());
+
+    private Player person(int id, String name, String type) throws Exception {
+        Player player = new Player(id, name, "x", type, null, null, null, null);
+        when(_players.findPlayerForLogin(name)).thenReturn(player);
+        return player;
+    }
+
+    private PlayerNotices notices() {
+        NoticeDAO stored = mock(NoticeDAO.class);
+        when(stored.isAvailable()).thenReturn(true);
+        when(stored.addGift(anyInt(), anyInt(), any(), any(), any())).thenAnswer(call -> _gifts.add(call.getArgument(0) + " " + call.getArgument(1) + " " + call.getArgument(3)));
+        when(stored.giftsSince(anyInt(), any())).thenAnswer(call -> (int) _gifts.stream().filter(gift -> gift.startsWith(call.getArgument(0) + " ")).count());
+        when(stored.countUnseen(anyInt())).thenAnswer(call -> (int) _gifts.stream().filter(gift -> gift.contains(" " + call.getArgument(0) + " ")).count());
+        return new PlayerNotices(stored);
+    }
+
+    @Test
+    public void aGiftIsPaidByOneAndOwnedByTheOther() throws Exception {
+        person(8, "Finn", "u");
+        assertEquals(Looks.Gift.NOT_AVAILABLE, _looks.give(_rey, "title-moff", 250, "Finn", "force"));
+        assertFalse(_looks.shop(_rey).containsKey("gifts"));
+        PlayerNotices notices = notices();
+        _looks.setGifts(notices, 3);
+        assertEquals(0, notices.unseen(8));
+        //test1: paid, owned, told, and in both credit histories
+        assertEquals(Looks.Gift.SENT, _looks.give(_rey, "title-moff", 250, " Finn ", "force"));
+        assertEquals(350, _collections.credits(_rey));
+        assertEquals(List.of("Rey -250 Gift to Finn: Title: Moff", "Finn Gift from Rey: Title: Moff"), _collections.history);
+        assertEquals(Set.of("title-moff"), _dao.owned(8));
+        assertEquals(Set.of(), _dao.owned(7));
+        assertEquals(List.of("7 8 force title-moff"), _gifts);
+        assertEquals(1, notices.unseen(8));
+        assertEquals(Map.of("left", 2, "perDay", 3, "taken", true), _looks.shop(_rey).get("gifts"));
+        //test2: not again
+        assertEquals(Looks.Gift.HAS_IT, _looks.give(_rey, "title-moff", 250, "Finn", "force"));
+        assertEquals(350, _collections.credits(_rey));
+    }
+
+    @Test
+    public void whatCannotBeGiven() throws Exception {
+        _looks.setGifts(notices(), 3);
+        person(8, "Finn", "u");
+        person(9, "Gone", "ud");
+        person(10, "Banned", "");
+        person(11, "~OzzelBot", "u");
+        person(12, "Librarian", "u");
+        when(_players.findPlayerForLogin("Rey")).thenReturn(_rey);
+        //test1: nothing that is earned, no old price, no words of one's own
+        assertEquals(Looks.Gift.NOT_FOR_SALE, _looks.give(_rey, "title-boonta-eve-champion", 0, "Finn", "force"));
+        assertEquals(Looks.Gift.PRICE_CHANGED, _looks.give(_rey, "title-moff", 1, "Finn", "force"));
+        assertEquals(Looks.Gift.NO_SUCH_WORDS, _looks.give(_rey, "title-moff", 250, "Finn", "You cheat"));
+        assertEquals(Looks.Gift.NO_SUCH_WORDS, _looks.give(_rey, "title-moff", 250, "Finn", null));
+        //test2: only to somebody who plays, and not to oneself
+        for (String nobody : new String[]{"Nobody", "Gone", "Banned", "~OzzelBot", "Librarian", "", null})
+            assertEquals(Looks.Gift.NO_SUCH_PLAYER, _looks.give(_rey, "title-moff", 250, nobody, "force"), nobody);
+        assertEquals(Looks.Gift.YOURSELF, _looks.give(_rey, "title-moff", 250, "Rey", "force"));
+        //test3: not by somebody who is muted, nor to somebody who wants none
+        Player finn = _players.findPlayerForLogin("Finn");
+        _looks.refuse(finn, "Rey", true);
+        _looks.refuse(finn, "Nobody", true);
+        assertEquals(Looks.Gift.REFUSED, _looks.give(_rey, "title-moff", 250, "Finn", "force"));
+        _looks.refuse(finn, "Rey", false);
+        _looks.refuse(finn, null, true);
+        assertEquals(Looks.Gift.REFUSED, _looks.give(_rey, "title-moff", 250, "Finn", "force"));
+        _looks.refuse(finn, null, false);
+        //test4: not without the credits
+        pay(100);
+        assertEquals(Looks.Gift.NOT_ENOUGH, _looks.give(_rey, "mat-hoth", 1000, "Finn", "force"));
+        assertEquals(700, _collections.credits(_rey));
+        assertEquals(Set.of(), _dao.owned(8));
+        assertEquals(List.of(), _gifts);
+    }
+
+    @Test
+    public void onlySoManyGiftsADayAlsoWithManyClicksAtOnce() throws Exception {
+        _looks.setGifts(notices(), 3);
+        pay(20000);
+        for (int i = 0; i < 20; i++)
+            person(100 + i, "P" + i, "u");
+        ExecutorService tabs = Executors.newFixedThreadPool(8);
+        try {
+            List<Callable<Looks.Gift>> clicks = new ArrayList<>();
+            for (int i = 0; i < 20; i++) {
+                String to = "P" + i;
+                clicks.add(() -> _looks.give(_rey, "title-moff", 250, to, "game"));
+            }
+            int sent = 0;
+            for (Future<Looks.Gift> click : tabs.invokeAll(clicks)) {
+                sent += click.get() == Looks.Gift.SENT ? 1 : 0;
+                assertTrue(click.get() == Looks.Gift.SENT || click.get() == Looks.Gift.ENOUGH_TODAY);
+            }
+            assertEquals(3, sent);
+            assertEquals(20600 - 750, _collections.credits(_rey));
         } finally {
             tabs.shutdown();
         }
