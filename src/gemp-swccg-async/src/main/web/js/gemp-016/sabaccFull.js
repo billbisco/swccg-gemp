@@ -2,10 +2,15 @@
  * A sabacc table for up to eight (#91). The server keeps the table (FullTable.java) and says what this person may see of
  * it; this page asks every second or so, draws it, and sends what the person does. Who opens the link without a seat
  * stands at the door first: with an account they sit down, without one they make one and come straight back.
+ *
+ * The room is that of the one-on-one tables (sabacc.css): the dealer at the head of the table, the others around it, your
+ * cards in front of you. On a computer everything stands where layout() puts it, on a stage that is scaled to the window;
+ * on a phone whoever is up sits across from you, large, and the others in a row under them (sabacc-full.css). When a hand
+ * is over the cards turn one by one, and the two best hands last, face to face (showdown).
  */
 var SabaccFull = {
     EVERY: 1100,
-    ROOMS: { "rkik": "bg-dune-ds.png", "doallyn": "bg-palace-ls.png", "hollis": "bg-trooper-ls.png", "lando-light": "bg-cloud-ls.png" },
+    ROOMS: { "rkik": "room-dune.jpg", "doallyn": "room-palace.jpg", "hollis": "room-trooper.jpg", "lando-light": "room-cloud.jpg" },
 
     start: function () {
         var that = this;
@@ -24,13 +29,15 @@ var SabaccFull = {
     look: function () {
         var that = this;
         clearTimeout(this.timer);
-        $.ajax({
+        this.asking = $.ajax({
             url: this.url(), cache: false, dataType: "json", timeout: 15000,
             success: function (view) {
                 that.take(view);
                 that.again();
             },
-            error: function (xhr) {
+            error: function (xhr, why) {
+                if (why === "abort")
+                    return;
                 if (xhr && xhr.status === 404)
                     that.gone();
                 else
@@ -49,7 +56,9 @@ var SabaccFull = {
     send: function (what, data) {
         var that = this;
         clearTimeout(this.timer);
-        $(this.root).find(".sf-actions button").prop("disabled", true);
+        if (this.asking)
+            this.asking.abort(); // what it would say is older than what the person does now
+        $(this.root).find(".sb-controls button").prop("disabled", true);
         $.ajax({
             type: "POST", url: this.url(what), data: data || {}, dataType: "json", timeout: 15000,
             success: function (view) {
@@ -59,7 +68,12 @@ var SabaccFull = {
                     that.take(view, true);
                 that.again();
             },
-            error: function () { that.actionsKey = null; that.again(300); }
+            error: function () {
+                that.controlsKey = that.version = null;
+                if (!that.sat)
+                    that.error("That did not work. Try again.");
+                that.again(300);
+            }
         });
     },
 
@@ -73,12 +87,21 @@ var SabaccFull = {
         }
         if (!this.sat)
             this.sitDown(view);
+        else if (view.version < this.view.version)
+            return;
         this.view = view;
-        this.askedAt = Date.now();
-        if (answer || view.version !== this.version) {
-            this.version = view.version;
-            this.draw();
+        if (this.mine().leaving && !this.stayed) {
+            this.stayed = true; // got up in the middle of the hand, and is back before it is over
+            this.send("sit");
+            return;
         }
+        this.stayed = this.mine().leaving;
+        this.askedAt = Date.now();
+        this.listen(view);
+        if (answer)
+            this.controlsKey = null;
+        if (!this.showing && (answer || view.version !== this.version))
+            this.next();
         this.clock();
     },
 
@@ -114,10 +137,20 @@ var SabaccFull = {
 
     gone: function () {
         this.left = true;
-        $("body").removeClass("sf-at-table");
-        this.root.hidden = true;
+        this.quiet();
         this.head("This table is gone", "Everybody has left.");
         this.door.append("<a class='mg-btn fr-big' href='friend.html'>Open a new table</a>").append("<p class='fr-more'><a href='minigames.html'>More minigames</a></p>");
+    },
+
+    /** The table is left: its music and its chat end with it. */
+    quiet: function () {
+        $("body").removeClass("sf-at-table");
+        this.root.hidden = true;
+        $(".for-two-bubble").remove();
+        if (this.music)
+            this.music.audio.pause();
+        if (this.chatBox)
+            this.chatBox.updateChatMessages = function () {};
     },
 
     /** Out of the table, with a way back in. */
@@ -125,8 +158,7 @@ var SabaccFull = {
         var that = this;
         this.left = true;
         clearTimeout(this.timer);
-        $("body").removeClass("sf-at-table");
-        this.root.hidden = true;
+        this.quiet();
         this.head(text, "");
         if (back)
             this.door.append($("<button type='button' class='mg-btn fr-big'>Sit down again</button>").on("click", function () { window.location.href = "sabacc-full.html?code=" + that.code; }));
@@ -138,22 +170,28 @@ var SabaccFull = {
         var that = this;
         this.sat = true;
         this.me = view.seats.filter(function (s) { return s.seat === view.me; })[0].name;
+        this.nodes = {};
+        this.said = {};
+        this.bubbles = {};
         $("body").addClass("sf-at-table");
         this.root.hidden = false;
-        document.title = view.name + " - Star Wars CCG";
-        this.q("h1").textContent = view.name;
-        this.q(".sf-room").style.backgroundImage = "url('images/sabacc/" + (this.ROOMS[view.house] || "bg-dune-ds.png") + "')";
+        $(this.q("h1")).text(view.name.replace(/ Sabacc$/, "")).append("<span> Sabacc</span>");
+        this.q(".sf-room").style.backgroundImage = "url('images/sabacc/" + (this.ROOMS[view.house] || "room-dune.jpg") + "')";
         this.q(".sf-wild").textContent = view.wild + ".";
         this.q(".sf-clone").textContent = view.clone + ".";
         this.q(".sf-perk").textContent = view.perk + ".";
         $(".sf-tool-invite").on("click", function () { that.invite(); });
         $(".sf-tool-chat").on("click", function () { that.panel("chat"); });
         $(".sf-tool-rules").on("click", function () { that.panel("rules"); });
-        $(".sf-tool-leave").on("click", function () { that.leave(); });
+        $(".sf-tool-leave, .sf-leave-btn").on("click", function () { that.panel(null); that.leave(); });
+        $(".sf-you, .sf-face-btn").on("click", function () { that.panel(null); that.faces(); });
         $(".sf-close").on("click", function () { that.panel(null); });
+        $(".sf-duel").on("click", function () { that.finish(); });
         $(".sf-sheet").on("click", function (e) { if (e.target === this) that.sheet(null); });
         $(document).on("keydown", function (e) { if (e.key === "Escape") { that.sheet(null); that.panel(null); } });
+        $(window).on("resize", function () { that.layout(); });
         setInterval(function () { that.clock(); }, 500);
+        this.music = SabaccMusic.start($(this.root).find(".sb-music"));
         this.chatBox = new ChatBoxUI("Sabacc " + this.code, $("#chatBox"), GEMP_SERVER, false, null, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
@@ -217,6 +255,20 @@ var SabaccFull = {
         this.sheet(box);
     },
 
+    /** The faces to choose from: everybody of the sabacc tables who has no seat here. */
+    faces: function () {
+        var that = this;
+        $.ajax({ url: this.url("faces"), cache: false, dataType: "json", timeout: 15000, success: function (body) {
+            var box = $("<div class='sf-sheet-in sf-sheet-wide'><h2>Choose your face</h2></div>"), grid = $("<div class='sf-faces'></div>").appendTo(box);
+            (body.faces || []).forEach(function (f) {
+                grid.append($("<button type='button' class='sf-pick'></button>").prop("disabled", f.taken).append($("<img alt=''>").attr("src", f.portrait)).append($("<span></span>").text(f.name))
+                    .on("click", function () { that.sheet(null); that.send("face", { id: f.id }); }));
+            });
+            box.append($("<div class='sf-row'></div>").append($("<button type='button' class='sf-btn'>Close</button>").on("click", function () { that.sheet(null); })));
+            that.sheet(box);
+        } });
+    },
+
     mine: function () {
         var me = this.view.me;
         return this.view.seats.filter(function (s) { return s.seat === me; })[0];
@@ -231,112 +283,351 @@ var SabaccFull = {
     /** One line that says what the table waits for. */
     status: function (view) {
         var turn = view.seats.filter(function (s) { return s.seat === view.turn; })[0], mine = turn && turn.seat === view.me;
-        if (view.phase === "waiting")
-            return "Waiting for somebody to play with.";
+        if (view.phase === "waiting") {
+            var out = view.seats.filter(function (s) { return !s.house && !s.points && s.seat !== view.me; })[0], broke = view.seats.some(function (s) { return s.seat === view.me && !s.points; });
+            return (view.result ? view.result + " " : "") + (broke ? "You are out of points." : out ? out.name + " is out of points, and can come back in." : "Waiting for somebody to play with.");
+        }
         if (view.phase === "bet")
             return (view.result ? view.result + " " : "") + (mine ? "You name the next bet." : turn ? turn.name + " names the next bet." : "");
         return mine ? "Another card?" : turn ? turn.name + " is thinking\u2026" : "";
     },
 
+    /** What stands on a seat after the hand, and while somebody does not play. */
     note: function (s, view) {
         if (s.shown) {
             var change = s.shown.change;
             return (s.shown.perfect ? "Perfect! " : s.shown.total + ": ") + (change > 0 ? "+" + change : change < 0 ? "\u2212" + -change : "0");
         }
         if (s.leaving) return "Leaving";
-        if (!s.in) return s.points ? "Next hand" : "Out of points";
+        if (!s.in) return !s.points ? "Out of points" : view.phase === "draw" ? "Next hand" : "";
         return s.passed ? "Passes" : view.turn === s.seat ? "Thinking\u2026" : "";
     },
 
-    draw: function () {
-        var that = this, view = this.view, box = $(this.q(".sf-others")).empty(), mine = this.mine();
-        var fresh = view.hand + view.phase !== this.stage; // dealt or turned over just now
-        this.stage = view.hand + view.phase;
-        this.q(".sf-hand-no").textContent = view.hand ? "Hand " + view.hand : "";
-        this.others(view).forEach(function (s, i) { box.append(that.seat(s, view, fresh, i)); });
-        if (view.seats.length < 8 || view.seats.some(function (s) { return s.house; }))
-            box.append($("<button type='button' class='sf-seat sf-empty'>+ Invite</button>").on("click", function () { that.invite(); }));
-        var pot = view.seats.reduce(function (sum, s) { return sum + s.stake; }, 0);
-        this.q(".sf-pot").textContent = pot ? "On the table: " + pot : "";
-        this.q(".sf-status").textContent = this.status(view);
-        $(this.q(".sf-mine")).empty().append(document.createTextNode("You have ")).append($("<b></b>").text(mine.points)).append(document.createTextNode(mine.points === 1 ? " point" : " points" + (mine.stake ? ", " + mine.stake + " on the table" : "")));
-        this.drawMyCards(mine, fresh);
-        this.drawActions(mine);
+    /** The house's gamblers go by their name without rank, so that it fits: Doallyn, Jabba, Lando. */
+    short: function (s) {
+        return s.house ? s.name.replace(/^(Sergeant|Corporal|Lieutenant|Lt\.|Commander|Death Star) /, "").replace(/^Trooper (?=\w)/, "").replace(/ (the Hutt|Calrissian)$/, "").replace(/^(Vanden|Davin|Pol) /, "") : s.name;
     },
 
-    /** The house's gamblers go by one name, so that it fits: Doallyn, Lando. */
-    short: function (s) { return s.house ? s.name.replace(/^(Sergeant|Trooper) /, "").split(" ")[0] : s.name; },
-
-    seat: function (s, view, fresh, i) {
-        var box = $("<div class='sf-seat'></div>").toggleClass("sf-house", s.house).toggleClass("sf-turn", view.turn === s.seat).toggleClass("sf-out", !s.in && !s.shown && view.phase !== "waiting" && view.hand > 0)
-            .toggleClass("sf-won", !!(s.shown && s.shown.won)).toggleClass("sf-lost", !!(s.shown && s.shown.change < 0));
-        box.append($("<div class='sf-who'></div>").append($("<img alt=''>").attr("src", s.portrait || "")).append($("<div></div>").append($("<b></b>").text(this.short(s)).attr("title", s.name)).append($("<span></span>").text(s.points + (s.stake ? " (" + s.stake + " in)" : "")))));
-        var cards = $("<div class='sf-small'></div>"), n = s.shown ? s.shown.cards.length : s.count, that = this;
-        cards[0].style.setProperty("--n", Math.max(n, 2));
-        if (s.shown)
-            s.shown.cards.forEach(function (c) { cards.append(that.card(c, fresh ? "sf-flip" : "", i * 90)); });
+    // ---- what happens: from the view drawn last to the one that came in
+    next: function () {
+        var view = this.view, was = this.drawn;
+        this.version = view.version;
+        this.drawn = view;
+        // (a page that slept through the end of a hand sees the next one, not half of both)
+        if (was && view.last && view.last.hand !== (was.last || {}).hand && view.last.hand === view.hand)
+            this.showdown(view, was);
         else
-            for (var k = 0; k < s.count; k++) cards.append(that.card(null, fresh || k >= (that.counts || {})[s.seat] ? "sf-deal" : "", fresh ? (i + k * 7) * 40 : 0));
-        (this.counts = this.counts || {})[s.seat] = s.count;
-        box.append(cards).append($("<div class='sf-note'></div>").text(this.note(s, view)));
-        if (s.says)
-            box.append($("<div class='sf-says'></div>").text(s.says.say).append(s.says.means ? $("<i></i>").text("(" + s.says.means + ")") : ""));
-        return box;
+            this.paint(view, { fresh: !!was && view.hand !== was.hand });
+    },
+
+    /** Runs f after ms, unless the showdown is skipped before that. */
+    later: function (ms, f) {
+        this.steps = this.steps || [];
+        this.steps.push(setTimeout(f, this.still() ? ms / 3 : ms));
+    },
+
+    still: function () { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); },
+
+    /**
+     * The hand is over. The cards turn from the worst hand to the best, all but the last two; these two meet over the
+     * table. Which of them turns first has nothing to do with who wins. A click ends it at once.
+     */
+    showdown: function (view, was) {
+        var that = this, last = view.last, all = last.seats, pair = all.slice(-2), rest = all.slice(0, -2), at = 900, closed = {};
+        this.showing = true;
+        all.forEach(function (s) { closed[s.seat] = true; });
+        var o = { show: last, closed: closed, fresh: last.hand !== was.hand };
+        if (o.fresh)
+            at += 900 + all.length * 160; // dealt and over at once: a perfect sabacc
+        this.paint(view, o);
+        rest.forEach(function (s) {
+            that.later(at, function () { delete closed[s.seat]; that.paint(view, { show: last, closed: closed }); });
+            at += 480;
+        });
+        if (pair.length < 2) {
+            this.later(at + 600, function () { that.finish(); });
+            return;
+        }
+        this.later(at + 250, function () { that.duel(view, pair); });
+    },
+
+    /** The two best hands, face to face, with the dealer between them. */
+    duel: function (view, pair) {
+        var that = this, last = view.last, box = $(this.q(".sf-duel")), sides = box.find(".sf-duel-side").empty().removeClass("sf-won sf-lost"), mid = box.find(".sf-duel-mid").empty();
+        if (pair[1].seat === view.me || pair[0].seat !== view.me && last.hand % 2)
+            pair = [pair[1], pair[0]];
+        pair.forEach(function (s, i) {
+            var hand = $("<div class='sf-hand'></div>"), me = s.seat === view.me;
+            hand[0].style.setProperty("--n", s.cards.length);
+            s.cards.forEach(function () { hand.append(that.card(null)); });
+            sides.eq(i).append($("<div class='sf-face'></div>").append($("<img alt=''>").attr("src", s.portrait || "")))
+                .append($("<b class='sf-duel-name'></b>").text(me ? "You" : that.short({ name: s.name, house: that.isHouse(view, s) })))
+                .append(hand).append($("<div class='sf-duel-total'></div>"));
+        });
+        mid.append($("<div class='sf-duel-word'></div>").text(last.seats.length > 2 ? "The last two" : "Turn them over")).append(this.chips(last.pot)).append($("<div class='sf-duel-sum'></div>").text(last.pot));
+        box.prop("hidden", false);
+        $(this.root).addClass("sf-dueling");
+        var turn = function (i) {
+            var s = pair[i], hand = sides.eq(i).find(".sf-hand").empty();
+            s.cards.forEach(function (c, k) { that.flip(hand.append(that.card(c)).children().last(), k * 130); });
+            sides.eq(i).find(".sf-duel-total").text(that.total(s.total)).addClass("sf-on").toggleClass("sf-over", s.total > 11).toggleClass("sf-eleven", s.total === 11);
+        };
+        this.later(750, function () { turn(0); });
+        this.later(2000, function () { turn(1); });
+        this.later(3100, function () {
+            pair.forEach(function (s, i) { sides.eq(i).addClass(s.won ? "sf-won" : "sf-lost"); });
+            mid.empty().append($("<div class='sf-duel-word sf-duel-end'></div>").text(that.verdict(view, pair)));
+        });
+        this.later(5200, function () { that.finish(); });
+    },
+
+    isHouse: function (view, s) { return view.seats.some(function (o) { return o.seat === s.seat && o.name === s.name && o.house; }); },
+
+    /** 14 is "14, over". */
+    total: function (n) { return n > 11 ? n + ", over" : String(n); },
+
+    /** Why the hand ended as it did, for the two who are left. */
+    verdict: function (view, pair) {
+        var that = this, won = pair.filter(function (s) { return s.won; }), name = function (s) { return s.seat === view.me ? "You" : that.short({ name: s.name, house: that.isHouse(view, s) }); };
+        if (won.length !== 1)
+            return won.length ? "Shared!" : "Nobody wins";
+        var other = pair[0] === won[0] ? pair[1] : pair[0], who = name(won[0]);
+        return who + (who === "You" ? " win" : " wins") + (won[0].perfect ? ": perfect sabacc!" : won[0].total === other.total ? ": fewer cards" : "");
+    },
+
+    /** The end of the showdown, or the click that skips it: everything lies open, the points are paid. */
+    finish: function () {
+        if (!this.showing)
+            return;
+        (this.steps || []).forEach(clearTimeout);
+        this.steps = [];
+        this.showing = false;
+        this.q(".sf-duel").hidden = true;
+        $(this.root).removeClass("sf-dueling");
+        var that = this, view = this.drawn;
+        this.paint(view, { paid: true });
+        if ($(this.q(".sf-sheet")).find(".sf-sheet-card").length)
+            this.sheet(null);
+        view.last.seats.forEach(function (s) {
+            if (s.won)
+                that.toss(that.q(".sf-status"), that.spot(s.seat), 7);
+        });
+        this.talk();
+        if (this.view.version !== view.version)
+            setTimeout(function () { if (!that.showing && that.view.version !== that.version) that.next(); }, 900);
+    },
+
+    // ---- drawing
+    /**
+     * Draws the view. o.fresh: the hand was just dealt. o.show: the hand that is being turned over, with o.closed the seats
+     * whose cards still lie face down.
+     */
+    paint: function (view, o) {
+        var that = this, others = this.others(view), me = view.seats.filter(function (s) { return s.seat === view.me; })[0], seats = $(this.q(".sf-seats")), keep = {}, n = 0;
+        this.painted = { view: view, o: o };
+        var open = function (s) { return o.show && o.closed[s.seat] && s.shown ? $.extend({}, s, { shown: null, closed: s.shown, in: true, count: s.shown.cards.length, points: s.points - s.shown.change - that.stakeOf(o.show, s) }) : s; };
+        this.q(".sf-hand-no").textContent = view.hand ? "Hand " + view.hand : "";
+        this.turn = o.show ? null : view.turn;
+        var list = others.map(function (s) {
+            var key = s.seat + ":" + s.name;
+            keep[key] = true;
+            if (!that.nodes[key])
+                that.nodes[key] = that.seat(s).appendTo(seats);
+            that.fill(that.nodes[key], open(s), view, o, n++);
+            return that.nodes[key];
+        });
+        for (var key in this.nodes)
+            if (!keep[key]) {
+                this.nodes[key].remove();
+                delete this.nodes[key];
+            }
+        var chair = this.chair(view, seats);
+        this.order = chair ? list.concat(chair) : list;
+        list.concat(chair || []).forEach(function (node) { seats.append(node); });
+        this.drawDealer(view);
+        this.drawMe(open(me), view, o);
+        this.layout();
+        this.drawMiddle(view, o);
+        this.drawControls(me, view, o);
+        this.drawSpot();
+        if (o.fresh && !this.still())
+            view.seats.forEach(function (s) { if (s.in || s.shown) that.toss(that.spot(s.seat), that.q(".sf-pot"), 3); });
+        this.land(o);
+        this.talk();
+    },
+
+    /** What somebody had put in for the hand that is turned over. */
+    stakeOf: function (last, s) { return Math.min(last.bet, s.points - s.shown.change); },
+
+    /** The free place at the table: a chair that asks for a friend. */
+    chair: function (view, seats) {
+        var that = this, free = view.seats.length < 8 || view.seats.some(function (s) { return s.house; });
+        if (!free) {
+            if (this.chairNode) this.chairNode.remove();
+            this.chairNode = null;
+        } else if (!this.chairNode)
+            this.chairNode = $("<button type='button' class='sf-seat sf-chair'><span>+</span>Invite</button>").on("click", function () { that.invite(); }).appendTo(seats);
+        return this.chairNode;
+    },
+
+    seat: function (s) {
+        var that = this, node = $("<div class='sf-seat'><div class='sf-face'><img alt=''><i class='sf-streak' hidden></i></div><div class='sf-plate'><b></b><span></span></div><div class='sf-hand'></div><div class='sf-note'></div><div class='sf-time'><i></i></div></div>");
+        node.attr("data-seat", s.seat).find(".sf-face").on("click", function () {
+            that.looked = { seat: s.seat, turn: that.turn };
+            that.drawSpot();
+        });
+        return node;
+    },
+
+    fill: function (node, s, view, o, i) {
+        var turn = !o.show && view.turn === s.seat && view.phase !== "waiting";
+        this.src(node.find(".sf-face img"), s.portrait);
+        node.toggleClass("sf-house", s.house).toggleClass("sf-turn", turn).toggleClass("sf-out", !s.in && !s.shown && view.phase !== "waiting" && view.hand > 0)
+            .toggleClass("sf-won", !!(s.shown && s.shown.won && !o.show)).toggleClass("sf-lost", !!(s.shown && !s.shown.won)).toggleClass("sf-passed", !!s.passed && !s.shown);
+        node.find(".sf-plate b").text(this.short(s)).attr("title", s.name).toggleClass("sf-long", this.short(s).length > 12);
+        node.find(".sf-plate span").text(s.points);
+        node.find(".sf-streak").prop("hidden", !(s.streak > 1)).text(s.streak > 1 ? s.streak + " in a row" : "");
+        node.find(".sf-note").text(s.closed ? "" : o.show && s.shown ? this.total(s.shown.total) : turn && view.phase === "bet" && !s.shown ? "Names the bet" : this.note(s, view));
+        this.hand(node.find(".sf-hand"), s, o, i);
+        node.data("s", s);
+    },
+
+    src: function (img, src) { if (img.attr("src") !== src) img.attr("src", src || ""); },
+
+    /** The cards of somebody else: backs while the hand is on, then what they were. New ones fly in, turned ones turn. */
+    hand: function (box, s, o, i) {
+        var that = this, had = box.data("had") || { n: 0 }, shown = s.shown ? s.shown.cards : null, n = shown ? shown.length : s.count;
+        var key = shown ? shown.map(function (c) { return c.blueprintId + c.value; }).join() : "backs" + n;
+        if (had.key === key && !o.fresh)
+            return;
+        box[0].style.setProperty("--n", Math.max(n, 2));
+        box.empty();
+        for (var k = 0; k < n; k++) {
+            var card = this.card(shown ? shown[k] : null).appendTo(box);
+            if (shown && had.key && had.key.indexOf("backs") === 0)
+                this.flip(card, k * 90);
+            else if (!shown && (o.fresh || k >= had.n))
+                this.coming(card, o.fresh ? 500 + (i + k * 8) * 75 : 0);
+        }
+        box.data("had", { key: key, n: shown ? 0 : n });
     },
 
     /** A card as it counts, or the back of one. */
-    card: function (c, motion, wait) {
-        var that = this, node = $(c ? "<button type='button' class='sf-card'></button>" : "<div class='sf-card'></div>").addClass(motion).css("animation-delay", (wait || 0) + "ms"), img = $("<img alt='' draggable='false'>");
+    card: function (c) {
+        var that = this, node = $(c ? "<button type='button' class='sf-card'></button>" : "<div class='sf-card'></div>"), img = $("<img alt='' draggable='false'>");
         img.on("load", function () { node.toggleClass("sf-sideways", this.naturalWidth > this.naturalHeight); });
         Card.setFaceSrc(img[0], Card.getImageUrl(c ? c.blueprintId : "-1_1"));
         node.append(img);
         if (c)
-            node.attr("aria-label", c.title + ", counts " + c.value).append($("<b></b>").addClass(c.kind === "wild" ? "sf-wild" : c.kind === "clone" ? "sf-clone" : "").text(c.value)).on("click", function () {
+            node.attr("aria-label", c.title + ", counts " + c.value).append($("<b></b>").addClass(c.kind === "wild" ? "sf-wild" : c.kind === "clone" ? "sf-clone" : "").text(c.value)).on("click", function (e) {
+                if (that.showing)
+                    return; // a tap skips the showdown
+                e.stopPropagation();
                 that.sheet($("<img class='sf-sheet-card'>").attr({ src: Card.resUrl(Card.getImageUrl(c.blueprintId)), alt: c.title }).on("click", function () { that.sheet(null); }));
             });
         return node;
     },
 
-    drawMyCards: function (mine, fresh) {
-        var that = this, hand = mine.cards || (mine.shown || {}).cards || [], total = mine.cards ? mine.total : (mine.shown || {}).total, box = $(this.q(".sf-cards")).empty(), had = fresh ? 0 : this.had || 0;
-        box[0].style.setProperty("--n", Math.max(hand.length, 1));
-        hand.forEach(function (c, i) { box.append(that.card(c, mine.cards && i >= had ? "sf-deal" : "", fresh ? i * 200 : 0)); });
-        this.had = mine.cards ? hand.length : 0;
-        if (hand.length)
-            box.append($("<div class='sf-total'></div>").text(total).toggleClass("sf-over", total > 11).toggleClass("sf-eleven", total === 11).attr("aria-label", "Your total: " + total));
-        $(this.q(".sf-me")).toggleClass("sf-won", !!(mine.shown && mine.shown.won));
-        if (mine.shown && !mine.cards)
-            $(this.q(".sf-mine")).append(document.createTextNode(mine.shown.change > 0 ? ". You won " + mine.shown.change + "." : mine.shown.change < 0 ? ". You lost " + -mine.shown.change + "." : "."));
+    drawDealer: function (view) {
+        var d = view.dealer, node = $(this.q(".sf-dealer"));
+        node.toggle(!!d);
+        if (!d)
+            return;
+        this.src(node.find("img"), d.portrait);
+        node.find("b").text(d.name);
     },
 
-    drawActions: function (mine) {
-        var that = this, view = this.view, box = $(this.q(".sf-actions")), key = [view.phase, view.hand, view.turn, mine.points === 0, (mine.cards || []).length, view.most].join();
-        if (key === this.actionsKey)
+    drawMe: function (me, view, o) {
+        var that = this, cards = me.cards || (me.shown || me.closed || {}).cards || [], total = me.cards ? me.total : (me.shown || me.closed || {}).total, box = $(this.q(".sf-mine .sf-hand")), you = $(this.q(".sf-you")), had = o.fresh ? 0 : this.had || 0;
+        var key = cards.map(function (c) { return c.blueprintId + "=" + c.value; }).join() + !!me.cards;
+        this.src(you.find("img"), me.portrait);
+        you.find("b").text(me.name);
+        you.find(".sf-plate span").text(me.points + (me.points === 1 ? " point" : " points"));
+        you.toggleClass("sf-won", !!(me.shown && me.shown.won && !o.show));
+        var count = function () {
+            $(that.q(".sb-medallion-total")).text(cards.length ? total : "\u2013");
+            $(that.q(".sb-medallion")).toggleClass("sf-over", cards.length > 0 && total > 11).toggleClass("sf-eleven", total === 11).toggleClass("sf-none", !cards.length);
+        };
+        if (key !== this.mineKey || o.fresh) {
+            clearTimeout(this.counting);
+            if (me.cards && !this.still())
+                this.counting = setTimeout(count, o.fresh ? 1750 + this.others(view).length * 75 : 650); // not before the card lies there
+            else
+                count();
+        }
+        if (key !== this.mineKey || o.fresh) {
+            box.empty()[0].style.setProperty("--n", Math.max(cards.length, 1));
+            cards.forEach(function (c, i) {
+                var card = that.card(c).appendTo(box);
+                card.css("--t", (cards.length < 2 ? 0 : (i - (cards.length - 1) / 2) * Math.min(6, 18 / (cards.length - 1))) + "deg");
+                if ((me.cards || o.fresh) && i >= had)
+                    that.coming(card, o.fresh ? 500 + (that.order ? that.order.length : 3) * 75 + i * 600 : 0, true);
+            });
+            this.mineKey = key;
+        }
+        this.had = me.cards ? cards.length : 0;
+        $(this.q(".sf-mine")).toggleClass("sf-turn", !o.show && view.turn === view.me && view.phase === "draw").toggleClass("sf-empty", !cards.length);
+    },
+
+    drawMiddle: function (view, o) {
+        var pot = o.show ? o.show.pot : view.seats.reduce(function (sum, s) { return sum + s.stake; }, 0), box = $(this.q(".sf-pot")), key = String(pot);
+        if (box.data("key") !== key)
+            box.data("key", key).empty().append(pot ? [this.chips(pot), $("<div class='sf-pot-sum'></div>").text(pot + " on the table")] : []);
+        var result = !o.show && view.phase !== "draw" ? view.result : null, words = o.show ? "Turn them over." : this.status(view);
+        $(this.q(".sf-status")).text(result || words).append(result ? $("<small></small>").text(words.substring(result.length + 1)) : []);
+        $(this.q(".sf-middle")).toggleClass("sf-result", !!result).toggleClass("sf-my-turn", !o.show && view.turn === view.me);
+        var deck = this.q(".sf-shoe");
+        if (!deck.firstChild)
+            for (var i = 0; i < 4; i++) $(deck).append(this.card(null).css({ left: i * 2 + "px", top: -i * 3 + "px" }));
+    },
+
+    /** Chips for so many points: 25 gold, 5 red, 1 silver. */
+    chips: function (points) {
+        var box = $("<div class='sb-chips'></div>"), left = points;
+        [[25, ""], [5, "sf-chip-red"], [1, "sb-chip-silver"]].forEach(function (kind) {
+            var n = Math.floor(left / kind[0]);
+            left -= n * kind[0];
+            for (var s = 0; n > 0 && s < 3; s++, n -= 8) {
+                var high = Math.min(n, 8), stack = $("<div class='sb-stack'></div>").css("height", 14 + 6 * high + "px").appendTo(box);
+                for (var c = 0; c < high; c++) stack.append($("<div class='sb-chip'></div>").addClass(kind[1]).css("bottom", c * 6 + "px"));
+            }
+        });
+        return box;
+    },
+
+    drawControls: function (mine, view, o) {
+        var that = this, box = $(this.q(".sb-controls")), key = [!!o.show, view.phase, view.hand, view.turn, mine.points, (mine.cards || []).length, view.most, view.seats.length > 1].join();
+        if (key === this.controlsKey)
             return;
-        this.actionsKey = key;
+        this.controlsKey = key;
         box.empty();
+        var button = function (text, main, f) { return $("<button type='button' class='sb-btn'></button>").toggleClass("sb-btn-primary", !!main).text(text).on("click", f); };
+        var change = mine.shown && !o.show ? mine.shown.change : 0;
+        if (change)
+            box.append($("<div class='sb-balance'></div>").append($("<span class='sb-change'></span>").addClass(change > 0 ? "sb-up" : "sb-down").text((change > 0 ? "+" + change : "\u2212" + -change) + " this hand")));
+        if (o.show)
+            return;
         if (!mine.points && !mine.in) {
-            box.append($("<button type='button' class='sf-btn sf-main'>Back in with 100 points</button>").on("click", function () { that.send("buyBack"); }));
+            box.append(button("Back in with 100 points", true, function () { that.send("buyBack"); }));
             return;
         }
         if (view.phase === "waiting") {
-            box.append($("<button type='button' class='sf-btn sf-main'>Invite friends</button>").on("click", function () { that.invite(); }));
+            box.append(button("Invite friends", true, function () { that.invite(); }));
             return;
         }
         if (view.turn !== view.me)
             return;
         if (view.phase === "draw") {
-            box.append($("<button type='button' class='sf-btn'>Pass</button>").on("click", function () { that.send("draw", { another: false }); }))
-                .append($("<button type='button' class='sf-btn sf-main'>Draw a card</button>").on("click", function () { that.send("draw", { another: true }); }));
+            box.append("<div class='sb-ask'>Draw another card?</div>").append($("<div class='sb-row'></div>")
+                .append(button("Draw", true, function () { that.send("draw", { another: true }); }).addClass("sb-btn-mid"))
+                .append(button("Stand", false, function () { that.send("draw", { another: false }); }).addClass("sb-btn-mid")));
             return;
         }
-        var amount = Math.min(view.most, LastBet.get("sabaccFull", 1, view.most, 5)), bet = $("<button type='button' class='sf-btn sf-main'></button>"), chips = [];
-        var show = function () { bet.text("Bet " + amount); chips.forEach(function (c) { c.attr("aria-pressed", c.data("amount") === amount ? "true" : "false"); }); };
-        this.bets(view.most).forEach(function (n) {
-            chips.push($("<button type='button' class='sf-chip'></button>").text(n).data("amount", n).on("click", function () { amount = n; show(); }));
-        });
-        bet.on("click", function () { LastBet.set("sabaccFull", amount); that.send("bet", { amount: amount }); });
-        box.append(chips).append(bet);
+        var most = view.most, amount = Math.min(most, LastBet.get("sabaccFull", 1, most, 5)), quick = $("<div class='sb-quick'></div>"), input = $("<input type='number' class='sb-bet-box' aria-label='Bet' min='1'>").attr("max", most);
+        var show = function (typing) { if (!typing) input.val(amount); quick.children().each(function () { $(this).toggleClass("sb-chip-on", $(this).data("n") === amount); }); };
+        this.bets(most).forEach(function (n) { quick.append($("<button type='button' class='sb-chip-btn'></button>").text(n === most ? "Most (" + n + ")" : n).data("n", n).on("click", function () { amount = n; show(); })); });
+        input.on("input", function () { amount = Math.max(1, Math.min(most, parseInt(input.val(), 10) || 1)); show(true); }).on("change", function () { show(); }).on("keydown", function (e) { if (e.key === "Enter") box.find(".sb-btn-wide").trigger("click"); });
+        box.append("<div class='sb-ask'>Your bet, for everybody</div>").append(quick).append($("<div class='sb-row'></div>").append(input).append(button("Deal", true, function () { LastBet.set("sabaccFull", amount); that.send("bet", { amount: amount }); }).addClass("sb-btn-wide")));
         show();
     },
 
@@ -346,9 +637,202 @@ var SabaccFull = {
         return bets.slice(-4).concat(most);
     },
 
+    // ---- on a phone: whoever is up sits across from you, large
+    drawSpot: function () {
+        if (!this.small || !this.painted)
+            return;
+        var view = this.painted.view, o = this.painted.o, now = Date.now(), turn = this.turn, seat = null, that = this, box = $(this.q(".sf-spot"));
+        if (this.looked && this.looked.turn !== turn)
+            this.looked = null; // a face one tapped stays until the next one is up
+        if (this.looked)
+            seat = this.looked.seat;
+        else if (this.speaker && now < this.speaker.until)
+            seat = this.speaker.seat;
+        else if (turn != null && turn !== view.me)
+            seat = turn;
+        var node = seat == null ? null : this.nodeOf(seat), s = node ? node.data("s") : null, d = view.dealer || {};
+        this.src(box.find(".sf-face img"), s ? s.portrait : d.portrait);
+        box.find(".sf-plate b").text(s ? this.short(s) : d.name || "");
+        box.find(".sf-plate span").text(s ? [s.points + " points", this.note(s, view)].filter(Boolean).join(" \u00b7 ") : "deals");
+        box.toggleClass("sf-won", !!(s && s.shown && s.shown.won && !o.show));
+        var hand = box.find(".sf-hand").empty(), cards = s ? s.shown ? s.shown.cards : new Array(s.count) : [];
+        hand[0].style.setProperty("--n", Math.max(cards.length, 2));
+        for (var i = 0; i < cards.length; i++) hand.append(that.card(cards[i] || null));
+        this.q(".sf-seats").querySelectorAll(".sf-seat").forEach(function (n) { n.classList.toggle("sf-spotted", s != null && n.getAttribute("data-seat") === String(seat)); });
+    },
+
+    nodeOf: function (seat) {
+        for (var key in this.nodes)
+            if (key.indexOf(seat + ":") === 0) return this.nodes[key];
+        return null;
+    },
+
+    /** Where somebody's things lie. */
+    spot: function (seat) {
+        var node = this.nodeOf(seat);
+        return node ? node.find(".sf-face")[0] : this.small ? this.q(".sb-medallion") : this.q(".sf-you");
+    },
+
+    // ---- where everything stands
+    /** For so many on one side: how wide they are, how wide their cards, and where (middle, top), from your end of the table upwards. */
+    SIDES: {
+        1: { w: 330, card: 84, at: [[262, 210]] },
+        2: { w: 266, card: 66, at: [[166, 372], [396, 112]] },
+        3: { w: 222, card: 58, at: [[132, 452], [190, 224], [446, 88]] },
+        4: { w: 190, card: 50, at: [[112, 500], [112, 302], [276, 122], [478, 84]] }
+    },
+
+    /** The places of n at a stage of w x h: up your left side, past the dealer, down your right side. */
+    places: function (n, w, h) {
+        var left = Math.ceil(n / 2), size = this.SIDES[Math.max(1, Math.min(4, left))], list = [], that = this, wide = (w - 1440) / 2, high = h / 900;
+        var side = function (k, right) {
+            var at = k ? that.SIDES[k].at : [], out = at.map(function (p) {
+                var x = p[0] + wide * (p[0] > 300 ? 0.55 : 0.3);
+                return { x: Math.round((right ? w - x : x) - size.w / 2), y: Math.round(p[1] * high), w: size.w, card: size.card, right: !!right };
+            });
+            return right ? out.reverse() : out;
+        };
+        return list.concat(side(left, false), side(n - left, true));
+    },
+
+    layout: function () {
+        var root = this.root, w = root.clientWidth, h = root.clientHeight, stage = this.q(".sf-stage"), that = this;
+        if (!w || !h)
+            return;
+        var small = w <= 640 || h <= 520 && w <= 960 || h > w * 1.1, was = this.small;
+        this.small = small;
+        root.classList.toggle("sf-small", small);
+        root.classList.toggle("sf-lying", small && w > h);
+        if (was !== undefined && was !== small)
+            $(this.q(".sf-talk")).empty();
+        if (small) {
+            this.scale = 1;
+            stage.style.cssText = "";
+            (this.order || []).forEach(function (node) { node.attr("style", ""); });
+            if (!was) this.drawSpot();
+            return;
+        }
+        var scale = this.scale = Math.min(w / 1440, h / 900), sw = Math.round(w / scale), sh = Math.round(h / scale);
+        stage.style.cssText = "width:" + sw + "px;height:" + sh + "px;transform:scale(" + scale + ")";
+        var order = this.order || [], places = this.places(order.length, sw, sh);
+        order.forEach(function (node, i) {
+            var p = places[i];
+            node.css({ left: p.x + "px", top: p.y + "px", width: p.w + "px", "--cw": p.card + "px", "--z": 10 - Math.round(p.y / 100) }).toggleClass("sf-right", p.right);
+        });
+    },
+
+    // ---- motion
+    from: function (a, b) {
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        return { x: (ra.left + ra.width / 2 - rb.left - rb.width / 2) / this.scale, y: (ra.top + ra.height / 2 - rb.top - rb.height / 2) / this.scale };
+    },
+
+    /** Marks a card that comes from the dealer: it flies once everything stands where it belongs (land). */
+    coming: function (card, wait, mine) { card.data("fly", { wait: wait, mine: mine }); },
+
+    land: function () {
+        var that = this, deck = this.q(".sf-shoe");
+        if (!deck.offsetWidth)
+            deck = this.q(".sf-spot");
+        $(this.root).find(".sf-card").each(function () {
+            var card = $(this), fly = card.data("fly"), d;
+            if (!fly)
+                return;
+            card.removeData("fly");
+            if (that.still() || !this.animate)
+                return;
+            d = that.from(deck, this);
+            this.animate([{ transform: "translate(" + d.x + "px," + d.y + "px) rotate(-50deg) scale(0.6)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: getComputedStyle(this).transform === "none" ? "none" : getComputedStyle(this).transform, opacity: 1 }],
+                { duration: 420, delay: fly.wait, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "backwards" });
+            if (fly.mine)
+                that.flip(card.find("img"), fly.wait + 300);
+        });
+    },
+
+    flip: function (card, wait) {
+        if (!this.still() && card[0] && card[0].animate)
+            card[0].animate([{ transform: "perspective(600px) rotateY(88deg)" }, { transform: "perspective(600px) rotateY(0)" }], { duration: 300, delay: wait, easing: "ease-out", fill: "backwards" });
+    },
+
+    /** Chips from one place to another. */
+    toss: function (a, b, n) {
+        var air = this.q(".sf-air"), box = air.getBoundingClientRect(), that = this;
+        if (this.still() || !a || !b || !air.animate)
+            return;
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), k = this.scale;
+        for (var i = 0; i < n; i++)
+            (function (i) {
+                var chip = $("<div class='sb-chip'></div>").addClass(["", "sf-chip-red", "sb-chip-silver"][i % 3]).appendTo(air), dx = Math.sin(i * 2.4) * 26, dy = Math.cos(i * 2.4) * 12;
+                var p = function (r) { return "translate(" + ((r.left + r.width / 2 - box.left) / k + dx - 28) + "px," + ((r.top + r.height / 2 - box.top) / k + dy) + "px)"; };
+                chip[0].animate([{ transform: p(ra), opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { transform: p(rb), opacity: 0 }], { duration: 620, delay: i * 55, easing: "cubic-bezier(0.3, 0, 0.3, 1)", fill: "both" })
+                    .onfinish = function () { chip.remove(); };
+            })(i);
+    },
+
+    // ---- what they say
+    /** Keeps new lines; those of the end of a hand wait until the cards lie open. */
+    listen: function (view) {
+        var that = this;
+        view.seats.map(function (s) { return { key: s.seat, says: s.says }; }).concat({ key: "dealer", says: (view.dealer || {}).says }).forEach(function (one) {
+            var text = one.says ? one.says.say : null;
+            if (text && that.said[one.key] !== text)
+                (that.lines = that.lines || {})[one.key] = one.says;
+            that.said[one.key] = text;
+        });
+    },
+
+    talk: function () {
+        var lines = this.lines || {};
+        if (this.showing && !(this.painted.o || {}).fresh)
+            return;
+        this.lines = {};
+        for (var key in lines) this.say(key, lines[key]);
+    },
+
+    say: function (key, line) {
+        var that = this, dealer = key === "dealer", node = dealer ? $(this.q(".sf-dealer")) : this.nodeOf(key), old = this.bubbles[key];
+        if (!node || !node.length)
+            return;
+        if (old)
+            old.remove();
+        var bubble = this.bubbles[key] = $("<div class='sf-says'></div>").addClass("sb-mood-" + (line.mood || "neutral"));
+        bubble.append($("<div></div>").text(line.say));
+        if (line.means)
+            bubble.append($("<i></i>").text(line.means));
+        var moved = node.find(".sf-face");
+        if (this.small) {
+            this.speaker = { seat: dealer ? null : Number(key), until: Date.now() + 3800 };
+            this.looked = null;
+            this.drawSpot();
+            moved = $(this.q(".sf-spot .sf-face"));
+            $(this.q(".sf-talk")).empty().append(bubble);
+        } else {
+            var x = node[0].offsetLeft, y = node[0].offsetTop, w = node[0].offsetWidth, right = node.hasClass("sf-right");
+            bubble.appendTo(this.q(".sf-talk")).addClass(right ? "sf-says-left" : "");
+            y += dealer ? 14 : Math.round(w * 9 / 16) - 22; // the gamblers' lie over the table, not over a neighbour's face
+            bubble.css(right ? { right: this.q(".sf-stage").offsetWidth - x - 14 + "px", top: y + "px" } : { left: x + w - 14 + "px", top: y + "px" });
+        }
+        moved.removeClass(function (i, c) { return (c.match(/sf-mood-\w+/g) || []).join(" "); });
+        void moved[0].offsetWidth;
+        moved.addClass("sf-mood-" + line.mood);
+        setTimeout(function () {
+            if (that.bubbles[key] === bubble) { bubble.remove(); delete that.bubbles[key]; }
+            that.drawSpot();
+        }, 6000);
+    },
+
     clock: function () {
-        var view = this.view, left = view && view.seconds != null ? Math.ceil(view.seconds - (Date.now() - this.askedAt) / 1000) : null, mine = view && view.turn === view.me;
-        this.q(".sf-clock").textContent = left != null && left <= 15 && left >= 0 ? (mine ? "Your turn: " : "") + left + (left === 1 ? " second" : " seconds") : "";
+        var view = this.view, left = view && view.seconds != null ? Math.ceil(view.seconds - (Date.now() - this.askedAt) / 1000) : null, mine = view && view.turn === view.me, on = left != null && left >= 0 && !this.showing;
+        $(this.root).find(".sf-time").removeClass("sf-on");
+        if (on && left <= 45) {
+            var bar = mine ? $(this.q(".sb-controls")) : this.nodeOf(view.turn);
+            if (bar && mine && !bar.find(".sf-time").length)
+                bar.append("<div class='sf-time'><i></i><span></span></div>");
+            if (bar) {
+                bar.find(".sf-time").addClass("sf-on").toggleClass("sf-late", left <= 15).find("i").css("width", left / 45 * 100 + "%");
+                bar.find(".sf-time span").text(left <= 15 ? left + (left === 1 ? " second" : " seconds") : "");
+            }
+        }
         var title = (view ? view.name : "Sabacc") + " - Star Wars CCG";
         document.title = mine && document.hidden ? "Your turn! " + title : title;
     }
