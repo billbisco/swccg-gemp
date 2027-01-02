@@ -3,8 +3,6 @@
   "MON_MOTHMA": {"deploy": ["Many speeches died to bring us this senator.", "I left this building once in a hurry. Nobody has watered the plants."], "battle": ["I have a plan. It has a small weakness, two meters wide.", "We have no time for this, and it is on the agenda for three days.", "I dress in white so that they can see whom they are ignoring."],"cross": ["I have founded an alliance for less than this.", "I cross the floor with great sadness and very good posture."], "lobbied": ["You may not buy me. You may join me."], "forfeit": ["I go into hiding again. Yavin is lovely in the rain.", "I retire. Please tell nobody where."], "win": ["A victory for the people! They will read about it in four days.", "Freedom has carried it, by a show of hands."], "lose": ["We have lost a vote, not the war. The war is on Thursday.", "Then we shall have to rebel. I have the forms here."]},
   "TARKIN": {"deploy": ["You may vote when ready.", "I have come to shorten this debate."], "battle": ["Fear will keep the local delegates in line.", "I grow tired of asking this, so it will be the last motion.", "Charming. Order the next speaker to be briefer."],"cross": ["I change sides in my own good time, which is now.", "Leave? In our moment of triumph? Only to the other side of the room."], "lobbied": ["You are far too trusting."], "forfeit": ["Evacuate? I think you overestimate their chances.", "I shall watch the rest from a greater distance."], "win": ["This chamber is now the ultimate power in procedure.", "The Senate will no longer be of any concern to us. Lunch."], "lose": ["Who designed this voting system, and where does he live?", "A small exhaust port in the standing orders, they tell me."]},
   "MOTTI": {"deploy": ["Any vote they make against us would be a useless gesture.", "I have read the standing orders. They are ours now."], "battle": ["Don't try to frighten us with your sorcerer's ways of counting.", "I suggest we use this majority.", "I find nothing disturbing here. I breathe quite freely."],"cross": ["I cross the floor, and I do it without choking up.", "They offered me a chair with a high collar."], "lobbied": ["Your sad devotion to that ancient budget has not helped you."], "forfeit": ["I leave. Somebody is pinching two fingers at me.", "Excuse me, I need some air."], "win": ["What did I tell them? I told them, and for once nobody interrupted.", "The finest majority in the universe."], "lose": ["I find the lack of votes disturbing.", "This is no time for a meeting. I said so in the last one."]},
-  "GUARD_LIGHT": {"deploy": ["Nothing to see here. Move along to your pods.", "The guard is here. Please leave your blasters in the basket."], "battle": ["No running on the balconies.", "One speaker at a time. That means you, all of you.", "I only work here."],"cross": ["I was told to stand over there.", "New orders. Same hat."], "lobbied": ["I cannot accept gifts on duty."], "forfeit": ["My shift is over.", "Somebody else can hold the door."], "win": ["All in order.", "Nobody fell off a pod. A good day."], "lose": ["I shall write a report.", "It was like that when I came in."]},
-  "GUARD_DARK": {"deploy": ["Nothing to see here. Move along to your pods.", "The guard is here. Please leave your blasters in the basket."], "battle": ["No running on the balconies.", "One speaker at a time. That means you, all of you.", "I only work here."],"cross": ["I was told to stand over there.", "New orders. Same hat."], "lobbied": ["I cannot accept gifts on duty."], "forfeit": ["My shift is over.", "Somebody else can hold the door."], "win": ["All in order.", "Nobody fell off a pod. A good day."], "lose": ["I shall write a report.", "It was like that when I came in."]},
   "AMIDALA": {
    "deploy": [
     "The Queen will speak. The headdress may need a second pod.",
@@ -703,41 +701,6 @@
    "lose": [
     "This will lower the value of my building.",
     "I have lost the vote, but I am keeping the chandelier."
-   ]
-  },
-  "RUNE_HAAKO": {
-   "deploy": [
-    "Is this legal? Am I? Let us begin.",
-    "Nobody say anything. That includes me.",
-    "I represent everybody on this side. It saves time."
-   ],
-   "battle": [
-    "The invasion is legal. The word invasion is not.",
-    "Strike that from the record! Strike the record!",
-    "As a lawyer, I must ask you to forget what you saw.",
-    "Is that a Jedi in the gallery? The one in brown? All the ones in brown?"
-   ],
-     "cross": [
-    "I asked which side had fewer Jedi. Good afternoon.",
-    "Legally, I have been over here since yesterday. Please sign for yesterday.",
-    "I advised my client to switch sides. I am my client."
-   ],
-   "lobbied": [
-    "A bribe? Put it in writing. No! Do not put it in writing!",
-    "I would accept, but then I would have to testify against me."
-   ],
-   "forfeit": [
-    "I am not fleeing. I am appealing at speed.",
-    "You never saw me. I was a chair.",
-    "I leave for reasons of health. I would like to keep it."
-   ],
-   "win": [
-    "We won? What do they want from us?",
-    "Quick, let us go before they read it."
-   ],
-   "lose": [
-    "I warned the Viceroy about this, very clearly, in my head.",
-    "Do we go to prison now, or do they send somebody?"
    ]
   }
  },

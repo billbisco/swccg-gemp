@@ -30,7 +30,6 @@ public final class Delegation {
     private volatile int _addedDestinies;
     private volatile int _destiny;
     private volatile int _bonus;
-    private volatile Integer _bannedDestiny;
     private volatile int _attrition;
     private volatile int _battleDamage;
     /** The titles of the unique Interrupts played on this motion. */
@@ -210,15 +209,6 @@ public final class Delegation {
         _bonus += bonus;
     }
 
-    /** If the next battle destiny of this side is this number, it is 0; or null. */
-    public Integer getBannedDestiny() {
-        return _bannedDestiny;
-    }
-
-    public void setBannedDestiny(Integer destiny) {
-        _bannedDestiny = destiny;
-    }
-
     /** Attrition still to satisfy. */
     public int getAttrition() {
         return _attrition;
@@ -244,7 +234,6 @@ public final class Delegation {
         _addedDestinies = 0;
         _destiny = 0;
         _bonus = 0;
-        _bannedDestiny = null;
         _attrition = 0;
         _battleDamage = 0;
         _played.clear();

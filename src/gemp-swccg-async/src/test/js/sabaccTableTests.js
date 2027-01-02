@@ -245,6 +245,44 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.strictEqual(root.textContent, 'Sabacc');
 }
 
+//test: calling Lando's cheat: the changed card answers as the finger lands, another card costs nothing, and the seconds
+// run from the first time it is asked, however often the table draws itself again
+{
+    let clock = 1000, timers = [];
+    const ctx = vm.createContext({document: {}, Date: function () { this.getTime = () => clock; },
+        setTimeout: (fn, ms) => { timers.push({fn, ms}); return timers.length; }, clearTimeout: (id) => { if (id) timers[id - 1].off = true; }});
+    const box = (i) => {
+        const el = {handlers: {}, classes: {}, attrs: {'data-dealer-card': String(i), 'data-big-card': '1_1'}, tap: 0};
+        el.attr = (k) => el.attrs[k]; el.removeAttr = (k) => { delete el.attrs[k]; return el; };
+        el.addClass = (c) => { el.classes[c] = true; return el; }; el.removeClass = (c) => { delete el.classes[c]; return el; };
+        el.toggleClass = (c, on) => { if (on) el.classes[c] = true; else delete el.classes[c]; return el; };
+        el.children = () => ({length: el.tap}); el.append = () => { el.tap++; return el; };
+        el.unbind = () => { el.handlers = {}; return el; };
+        el.bind = (names, fn) => { names.split(' ').forEach((n) => { el.handlers[n.split('.')[0]] = fn; }); return el; };
+        return el;
+    };
+    const boxes = [box(0), box(1), box(2)];
+    ctx.$ = (x) => typeof x === 'function' ? null : x && x.handlers ? x : {ready: () => {}};
+    vm.runInContext(fs.readFileSync(path.join(dir, 'sabaccTable.js'), 'utf8'), ctx, {filename: 'sabaccTable.js'});
+    const said = [];
+    const page = Object.assign(Object.create(ctx.SabaccTablePage.prototype), {
+        $: () => ({each: (fn) => boxes.forEach((b) => fn.call(b))}), decide: (id, v) => said.push([id, v])});
+    const e = {preventDefault: () => {}, stopPropagation: () => {}};
+    assert.strictEqual(page.armCheatTap({id: '7'}, 2), 8000);
+    clock += 3000;
+    assert.strictEqual(page.armCheatTap({id: '7'}, 2), 5000);
+    assert.deepStrictEqual(timers.filter((t) => !t.off).map((t) => t.ms), [5000]);
+    assert.deepStrictEqual(boxes.map((b) => [!!b.classes['sb-cheat-changed'], b.tap]), [[false, 0], [false, 0], [true, 1]]);
+    assert.ok(!('data-big-card' in boxes[2].attrs), 'a tap never opens the card large instead');
+    boxes[0].handlers.pointerdown(e);
+    same(said, []);
+    boxes[2].handlers.pointerdown(e);
+    same(said, [['7', '0']]);
+    timers.filter((t) => !t.off && t.ms === 5000)[0].fn();
+    same(said[1], ['7', '1']);
+    assert.strictEqual(page.armCheatTap({id: '8'}, 1), 8000);
+}
+
 console.log('sabacc table: ok');
 
 // a table of two people: who got up early gives it to the other

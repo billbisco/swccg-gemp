@@ -260,13 +260,12 @@ var SenateBattlePanel = Class.extend({
             this.opponentCards.append(this.leaderCard("senateOpponent", others[i], "lightsaber-opponent"));
     },
 
-    /** The chosen leader: what they do for their side, and a line about them. */
+    /** The chosen leader: a line about them, and the deck with the leader's own card. */
     drawAbout: function (leader) {
         this.about.empty();
         if (!leader)
             return;
         this.about.append($("<div class='lightsaber-about-name'></div>").append($("<b></b>").text(leader.name)).append($("<span></span>").text(leader.world)));
-        this.about.append($("<div class='lightsaber-perk'></div>").text(leader.about));
         this.about.append($("<div class='lightsaber-blurb'></div>").text(leader.blurb));
         if (leader.deck && leader.deck.length)
             this.drawDeck(leader);
@@ -282,17 +281,19 @@ var SenateBattlePanel = Class.extend({
             that.deckOpen = !that.deckOpen;
             button.text(label()).attr("aria-expanded", String(that.deckOpen));
             if (that.deckOpen && box.is(":empty"))
-                that.fillDeck(box, leader.deck);
+                that.fillDeck(box, leader);
             box.toggle(that.deckOpen);
         });
         if (this.deckOpen)
-            this.fillDeck(box, leader.deck);
+            this.fillDeck(box, leader);
         this.about.append(button).append(box);
     },
 
-    fillDeck: function (box, deck) {
+    fillDeck: function (box, leader) {
+        var deck = leader.deck;
         var big = $("<div class='lightsaber-card-about'></div>").hide();
         box.append(big);
+        this.deckPart(box, big, "Leader", "At the Senate from the start", [{blueprintId: leader.card, title: leader.name, count: 1}]);
         this.deckPart(box, big, "Politicians", "Their politics count as power", deck.filter(function (card) { return card.politician; }));
         this.deckPart(box, big, "Tactics", "Interrupts and Effects", deck.filter(function (card) { return !card.politician; }));
     },
@@ -303,10 +304,13 @@ var SenateBattlePanel = Class.extend({
         var row = $("<div class='lightsaber-deck-cards'></div>");
         $.each(cards, function (i, card) {
             var face = $("<button type='button' class='lightsaber-card'><img alt='' loading='lazy'><b></b></button>")
-                .attr("aria-label", card.title + ", destiny " + card.destiny + (card.count > 1 ? ", " + card.count + " copies" : ""))
+                .attr("aria-label", card.title + (card.destiny == null ? "" : ", destiny " + card.destiny) + (card.count > 1 ? ", " + card.count + " copies" : ""))
                 .attr("title", card.title);
             face.find("img").attr("src", Card.getImageUrl(card.blueprintId));
-            face.find("b").text(card.destiny);
+            if (card.destiny == null)
+                face.find("b").remove();
+            else
+                face.find("b").text(card.destiny);
             if (card.count > 1)
                 face.append($("<span class='lightsaber-copies'></span>").text("\u00d7" + card.count));
             face.click(function () {
@@ -325,15 +329,14 @@ var SenateBattlePanel = Class.extend({
         box.append(row);
     },
 
-    /** One card of the deck, large, with what it does here; null closes it. */
+    /** One card of the deck, large enough to read; null closes it. */
     showCard: function (big, card) {
         big.empty().toggle(card != null);
         if (card == null)
             return;
-        big.append($("<img>").attr({src: Card.getImageUrl(card.blueprintId), alt: card.title}));
-        big.append($("<div></div>").append($("<b></b>").text(card.title))
-            .append($("<span></span>").text("Destiny " + card.destiny + (card.count > 1 ? " \u00b7 " + card.count + " in the deck" : "")))
-            .append($("<p></p>").text(card.text)));
+        big.append($("<img>").attr({src: Card.getImageUrl(card.blueprintId), alt: card.title + ". " + String(card.text || "").replace(/<[^>]*>/g, "")}));
+        if (card.count > 1)
+            big.append($("<div></div>").text(card.count + " in the deck"));
     },
 
     /** Takes the choices from the page after a click, and keeps them. */

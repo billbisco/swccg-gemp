@@ -124,7 +124,7 @@ public final class SenateBattleLeaders {
                     c.put("title", blueprint.getTitle());
                     c.put("destiny", blueprint.getDestiny());
                     c.put("politician", politician != null);
-                    c.put("text", politician != null ? about(politician) : SenateBattleTable.text(Tactic.forBlueprint(card), card));
+                    c.put("text", blueprint.getGameText());
                     c.put("count", 1);
                     shown.put(card, c);
                 }
@@ -177,13 +177,6 @@ public final class SenateBattleLeaders {
         for (Agenda agenda : agendas)
             words.add(agenda.getHumanReadable().toLowerCase(Locale.ROOT));
         return words;
-    }
-
-    /** A politician in a line: politics, agendas and what the game text does at the Senate. */
-    public static String about(Politician politician) {
-        int politics = SenateBattleTable.politicsOf(politician);
-        return (SenateBattleTable.isSenator(politician) ? "Senator. " : "") + (politics > 0 ? "Politics " + politics + "." : "No politics.")
-                + (politician.getAgendas().isEmpty() ? "" : " Agenda: " + String.join(", ", agendas(politician.getAgendas())) + ".") + " " + SenateBattleTable.text(politician);
     }
 
     private static SenateBattleLeaders load() {
