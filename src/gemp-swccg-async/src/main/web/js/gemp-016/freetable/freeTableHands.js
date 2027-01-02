@@ -419,7 +419,7 @@ class FreeTableHands {
         const m = this.m, page = this.page, send = (move) => page.send(move), me = m.me;
         if (me === null) return thing.top && thing.top.b ? page.details(thing.top) : undefined;
         if (thing.kind === "counter")
-            return this.openRing(p, String(thing.mark || 0), [["plus", "One more", "", () => send({do: "mark", t: thing.i, k: (thing.mark || 0) + 1}), true], ["minus", "One less", "", () => send({do: "mark", t: thing.i, k: (thing.mark || 0) - 1}), true],
+            return this.openRing(p, String(thing.mark || 0), [["plus", "One more", "", () => send({do: "mark", t: thing.i, by: 1}), true], ["minus", "One less", "", () => send({do: "mark", t: thing.i, by: -1}), true],
                 ["pen", "Set", "", () => page.prompt("Counter", "Number", thing.mark || 0, (v) => send({do: "mark", t: thing.i, k: Number(v) || 0}), true)], ["bin", "Take away", "", () => send({do: "counter", t: thing.i})]], thing.i);
         if (m.isPile(thing)) return this.pileRing(thing, p);
         const ids = m.picked.has(thing.i) ? Array.from(m.picked) : [thing.i], many = ids.length, top = thing.top, may = m.mayMove(thing), own = m.mine(thing);
@@ -537,7 +537,10 @@ class FreeTableHands {
             return "<button type='button' data-entry='" + i + "' style='width:" + size + "px;height:" + size + "px;transform:translate(-50%,-50%) translate(" + (Math.cos(a) * r).toFixed(1) + "px," + (Math.sin(a) * r).toFixed(1) + "px)'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='" + (FreeTableHands.ICONS[icon] || "") + "'/></svg><span>" + words + "</span>" + (key && !this.page.touch ? "<kbd>" + key + "</kbd>" : "") + "</button>";
         }).join("");
         box.hidden = false;
+        // a finger that opened it is let go, and the browser makes a click of that
+        const opened = this.touched ? Date.now() + 350 : 0;
         box.onclick = (e) => {
+            if (Date.now() < opened) return;
             const b = e.target.closest("button"), entry = b && entries[b.getAttribute("data-entry")];
             if (!b) return;
             if (!entry || !entry[4]) this.closeRing();

@@ -238,15 +238,15 @@ class FreeTableModel {
         });
         t.seats.forEach((s) => {
             const at = this.toScreen(s.x, (s.far ? -1 : 1) * (t.half + (s.seat === this.me ? -.05 : .1)));
-            if (s.seat !== this.me) labels.push({key: "s" + s.seat, kind: "seat", seat: s.seat, x: at.x, y: s.hand ? 1.5 : .1, z: at.z, text: s.name});
+            if (s.seat !== this.me && t.seats.length > 2) labels.push({key: "s" + s.seat, kind: "seat", seat: s.seat, x: at.x, y: s.hand ? 1.5 : .1, z: at.z, text: s.name});
         });
         const mats = [];
         if (options.guides) {
-            mats.push({x0: -width / 2 + .7, x1: width / 2 - .5, z0: -.5, z1: .5, name: null});
+            mats.push({x0: -width / 2 + .7, x1: width / 2 - .5, z0: -.52, z1: .52, name: null});
             t.seats.forEach((s) => {
                 const c = this.toScreen(s.x, 0).x, sign = s.far === this.far ? 1 : -1;
                 const box = (a, b, c0, c1) => mats.push({x0: Math.min(c + sign * a, c + sign * b), x1: Math.max(c + sign * a, c + sign * b), z0: Math.min(sign * c0, sign * c1), z1: Math.max(sign * c0, sign * c1), name: null});
-                box(-8.45, 1.1, 5.45, 6.6); // Objective, Effects and what else starts there
+                box(-8.45, 1.1, 4.85, 5.85); // Objective, Effects and what else starts there
                 box(-8.45, 8.45, 1.2, 3.75); // characters, ships and vehicles
             });
         }
@@ -304,7 +304,7 @@ class FreeTableModel {
         return best;
     }
 
-    static ROWS = [1.75, 3.2, 4.65, 6];
+    static ROWS = [1.75, 3.2, 5.35];
 
     /** Cards come to lie in rows, locations side by side in the middle. place: it is a location. */
     snap(x, z, place, not) {

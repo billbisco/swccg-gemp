@@ -35,7 +35,7 @@ import java.util.function.Predicate;
 public final class FreeTable {
     public static final int SEATS = 8;
     /** How wide the place of one player is, and how deep the table is from its middle to an edge. */
-    static final double WIDE = 18, HALF = 7.4;
+    static final double WIDE = 18, HALF = 6.35;
     /** What is held this long without a word from who holds it is let go. */
     static final long HOLD_MS = 8_000;
     /** A page that has not asked for this long is away: it asks at least every 25 seconds. */
@@ -228,7 +228,7 @@ public final class FreeTable {
     private void getUp(Seat seat, long now) {
         clear(seat);
         if (!seat.hand.isEmpty()) {
-            FreeThing left = pile(seat.number, null, 0, 4.4);
+            FreeThing left = pile(seat.number, null, 0, 4);
             left.owner = -1;
             for (Held held : hand(seat))
                 left.cards.add(held.card.up(false));
@@ -334,7 +334,7 @@ public final class FreeTable {
                     return new double[]{round(x), 0};
             }
         else {
-            double[] rows = start ? new double[]{6, 4.45} : new double[]{1.75, 3.2, 4.65};
+            double[] rows = start ? new double[]{5.35, 3.85} : new double[]{1.75, 3.2, 4.65};
             for (double row : rows)
                 for (int i = 0; i < 15; i++) {
                     double[] spot = at(seat.number, start ? -8.1 + 1.1 * i : 1.1 * (i % 2 == 1 ? (i + 1) / 2 : -i / 2), row);
@@ -347,11 +347,11 @@ public final class FreeTable {
 
     private static double[] place(String kind) {
         return switch (kind) {
-            case FreeThing.RESERVE -> new double[]{3.9, 6};
-            case FreeThing.FORCE -> new double[]{5.3, 6};
-            case FreeThing.USED -> new double[]{6.7, 6};
-            case FreeThing.LOST -> new double[]{8.1, 6};
-            case FreeThing.OUTSIDE -> new double[]{8.1, 4.3};
+            case FreeThing.RESERVE -> new double[]{3.9, 5.35};
+            case FreeThing.FORCE -> new double[]{5.3, 5.35};
+            case FreeThing.USED -> new double[]{6.7, 5.35};
+            case FreeThing.LOST -> new double[]{8.1, 5.35};
+            case FreeThing.OUTSIDE -> new double[]{8.1, 3.75};
             default -> null;
         };
     }
@@ -1262,7 +1262,7 @@ public final class FreeTable {
         edit(pile);
         Card card = pile.cards.remove(pile.cards.size() - 1).up(true);
         int before = (int) _things.values().stream().filter(one -> one.destiny != null && one.owner == seat.number).count();
-        double[] spot = at(seat.number, 2.6 - before * 1.1, 4.4);
+        double[] spot = at(seat.number, 2.6 - before * 1.1, 3.8);
         FreeThing laid = put(seat.number, spot[0], spot[1], upright(seat.number));
         laid.cards.add(card);
         laid.destiny = _kinds.of(card.blueprint()).destiny();
@@ -1379,7 +1379,7 @@ public final class FreeTable {
             List<Card> objectives = deck.stream().filter(card -> _kinds.of(card.blueprint()).objective()).toList();
             if (objectives.size() == 1) {
                 deck.remove(objectives.get(0));
-                double[] spot = at(each.number, -8.1, 6);
+                double[] spot = at(each.number, -8.1, 5.35);
                 put(each.number, spot[0], spot[1], upright(each.number)).cards.add(objectives.get(0).up(true));
             }
             own(each, FreeThing.RESERVE).cards.addAll(deck);
@@ -1419,9 +1419,10 @@ public final class FreeTable {
 
     // ---- counters, dice and pointing
 
+    /** k: the number, or nothing for no marker; by: so much more or less. */
     private void mark(Seat seat, JSONObject move, long now) {
         FreeThing thing = touch(seat, move.getString("t"));
-        Integer number = move.getInteger("k");
+        Integer number = move.get("by") == null ? move.getInteger("k") : Integer.valueOf((thing.mark == null ? 0 : thing.mark) + move.getIntValue("by"));
         edit(thing).mark = number == null && !thing.isCounter() ? null : Math.max(-999, Math.min(999, number == null ? 0 : number));
         said(seat, "mark " + thing.id, number == null ? "takes the marker off " + said(seat, thing) + "." : "sets " + (thing.isCounter() ? thing.name == null ? "a counter" : thing.name : "the marker on " + said(seat, thing)) + " to " + thing.mark + ".", now);
     }
@@ -1436,7 +1437,7 @@ public final class FreeTable {
             say(seat, "takes a counter away.", now);
             return;
         }
-        double[] spot = move.get("x") == null ? at(seat.number, 0, 4.4) : new double[]{clampX(move.getDoubleValue("x")), clampZ(move.getDoubleValue("z"))};
+        double[] spot = move.get("x") == null ? at(seat.number, 0, 4) : new double[]{clampX(move.getDoubleValue("x")), clampZ(move.getDoubleValue("z"))};
         FreeThing counter = put(-1, spot[0], spot[1], 0);
         counter.kind = "counter";
         counter.mark = Math.max(-999, Math.min(999, move.getIntValue("k")));

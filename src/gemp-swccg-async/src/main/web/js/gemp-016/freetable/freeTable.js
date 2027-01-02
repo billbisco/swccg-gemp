@@ -233,8 +233,8 @@ class FreeTable {
                 this.steps.shift();
                 this.sending = false;
                 if (view.left) return this.gone("You got up", "Your cards are off the table.");
-                if (step.then) step.then(view.error || null);
-                if (view.error) this.say(view.error);
+                const told = step.then ? step.then(view.error || null) === "told" : false;
+                if (view.error && !told) this.say(view.error);
                 this.take(view);
                 this.redraw();
                 this.next();
@@ -341,9 +341,10 @@ class FreeTable {
         this.plan = plan;
         this.marks(plan.labels);
         const box = this.root.getBoundingClientRect(), top = this.q(".ft-top").offsetHeight + 4, hand = this.q(".ft-hand"), force = this.q(".ft-force");
-        const bottom = m.me === null ? 8 : this.phone ? box.height - Math.min(hand.offsetTop, force.hidden ? 1e9 : force.offsetTop) : box.height - hand.offsetTop - 14;
-        const me = m.seat(m.me);
-        this.scene.show(plan, {simple: this.set.simple, kitchen: this.set.kitchen, insets: {left: 0, right: 0, top: top, bottom: Math.max(8, bottom)}, width: Math.round(box.width), height: Math.round(box.height), place: me ? m.toScreen(me.x, 0).x : null});
+        const bottom = m.me === null ? 8 : this.phone ? box.height - Math.min(hand.offsetTop, force.hidden || innerHeight <= 520 ? 1e9 : force.offsetTop) : box.height - hand.offsetTop - 14;
+        const me = m.seat(m.me), low = innerHeight <= 520 && me; // a phone on its side has its piles at the right
+        this.root.classList.toggle("ft-crowd", m.table.seats.length > 3);
+        this.scene.show(plan, {simple: this.set.simple, kitchen: this.set.kitchen, insets: {left: low ? 64 : 0, right: low ? 200 : 0, top: top, bottom: Math.max(8, bottom)}, width: Math.round(box.width), height: Math.round(box.height), place: me ? m.toScreen(me.x, 0).x : null});
     }
 
     // ---- words on the table
@@ -725,8 +726,10 @@ class FreeTable {
     undo() {
         const last = this.model.log[this.model.log.length - 1];
         this.send({do: "undo"}, (error) => {
-            if (error === "There is nothing to take back." && last && last.seat !== this.model.me && last.seat >= 0)
+            if (error === "There is nothing to take back." && last && last.seat !== this.model.me && last.seat >= 0 && this.model.seat(last.seat)) {
                 this.chip("askundo", "Ask to take back: " + FreeTable.esc(last.text), () => this.send({do: "askUndo"}), 8);
+                return "told";
+            }
         });
     }
 
