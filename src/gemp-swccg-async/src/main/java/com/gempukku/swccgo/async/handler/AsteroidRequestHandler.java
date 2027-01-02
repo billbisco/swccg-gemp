@@ -39,6 +39,7 @@ public class AsteroidRequestHandler extends SwccgoServerRequestHandler implement
     private final HallServer _hallServer;
     private final SwccgoServer _swccgoServer;
     private final CollectionsManager _collections;
+    private final com.gempukku.swccgo.credits.CreditRewards _credits;
     private final SwccgCardBlueprintLibrary _library;
 
     public AsteroidRequestHandler(Map<Type, Object> context) {
@@ -46,6 +47,7 @@ public class AsteroidRequestHandler extends SwccgoServerRequestHandler implement
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _collections = extractObject(context, CollectionsManager.class);
+        _credits = extractObject(context, com.gempukku.swccgo.credits.CreditRewards.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
 
@@ -76,6 +78,7 @@ public class AsteroidRequestHandler extends SwccgoServerRequestHandler implement
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Asteroid Dogfight").balance()));
+        body.put("tutorialPays", _credits == null || player == null ? 0 : _credits.tutorialStillPays(player.getName(), "asteroids"));
         body.put("ships", ships);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }

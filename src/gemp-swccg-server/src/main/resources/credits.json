@@ -1,0 +1,19 @@
+{
+  "newAccount": 500,
+  "weekly": 500,
+  "joinLeague": 0,
+  "foil": 500,
+  "game": {
+    "credits": 150,
+    "opponentsPerWeek": 5,
+    "minTurns": 4
+  },
+  "firstTime": {
+    "tutorial": 50,
+    "sabaccChapter": 200,
+    "sabaccCampaign": 1000,
+    "holocronTournament": 500,
+    "holocronTournamentWon": 1000,
+    "bossRushYear": 100
+  }
+}

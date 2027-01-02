@@ -202,6 +202,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
         Element merchantElem = doc.createElement("merchant");
         int currency = _collectionsManager.getPlayerCollection(resourceOwner, "permanent").getCurrency();
         merchantElem.setAttribute("currency", String.valueOf(currency));
+        merchantElem.setAttribute("foilCost", String.valueOf(MerchantService.TRADE_FOIL_COST));
         merchantElem.setAttribute("count", String.valueOf(filteredResult.size()));
         doc.appendChild(merchantElem);
 

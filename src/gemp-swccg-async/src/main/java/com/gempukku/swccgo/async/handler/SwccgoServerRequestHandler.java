@@ -27,6 +27,7 @@ import io.netty.handler.codec.http.cookie.ServerCookieDecoder;
 import io.netty.handler.codec.http.cookie.ServerCookieEncoder;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 import io.netty.handler.codec.http.*;
+import com.gempukku.swccgo.credits.CreditTable;
 import io.netty.handler.codec.http.multipart.Attribute;
 import io.netty.handler.codec.http.multipart.InterfaceHttpData;
 
@@ -38,9 +39,6 @@ import java.util.*;
 
 
 public class SwccgoServerRequestHandler {
-    public static final int WEEKLY_GOLD = 1500;
-    /** New-player starting money: 1,010 credits (ticket 1646: money is shown as credits, 1 unit = 1 credit). */
-    public static final int SIGNUP_CURRENCY = 1010;
     protected PlayerDAO _playerDao;
     protected LoggedUserHolder _loggedUserHolder;
     private final TransferDAO _transferDAO;
@@ -86,9 +84,9 @@ public class SwccgoServerRequestHandler {
                 if (lastReward == null) {
                     if (_playerDao.updateLastReward(player, null, latestMonday)) {
 
-                        // Add initial signup reward: 1,010 credits, plus Jedi Pack and Rebel Leader pack.
+                        // Add initial signup reward: credits (credits.json), plus Jedi Pack and Rebel Leader pack.
                         // Only runs when lastLoginReward is null (brand-new players), not on every login.
-                        _collectionManager.addCurrencyToPlayerCollection(true, "Signup reward", player, CollectionType.MY_CARDS, SIGNUP_CURRENCY);
+                        _collectionManager.addCurrencyToPlayerCollection(true, "Signup reward", player, CollectionType.MY_CARDS, CreditTable.get().newAccount);
                         _collectionManager.addItemsToPlayerCollection(true, "Free Jedi Pack and Rebel Leader Pack", player, CollectionType.MY_CARDS,
                                 Arrays.asList(CardCollection.Item.createItem(ProductName.JEDI_PACK, 1), CardCollection.Item.createItem(ProductName.REBEL_LEADER_PACK, 1)));
                     }
@@ -96,7 +94,7 @@ public class SwccgoServerRequestHandler {
                 else {
                     if (latestMonday != lastReward) {
                         if (_playerDao.updateLastReward(player, lastReward, latestMonday)) {
-                            _collectionManager.addCurrencyToPlayerCollection(true, "Weekly reward", player, CollectionType.MY_CARDS, WEEKLY_GOLD);
+                            _collectionManager.addCurrencyToPlayerCollection(true, "Weekly reward", player, CollectionType.MY_CARDS, CreditTable.get().weekly);
                         }
                     }
                 }
@@ -363,6 +361,8 @@ public class SwccgoServerRequestHandler {
             Player newAccount = _awards != null ? _playerDao.getPlayer(account) : null;
             if (newAccount != null)
                 _awards.adoptGuest(guestId, newAccount.getId());
+            if (_sabaccCampaign != null)
+                _sabaccCampaign.payAfterAdoption(account);
             hallServer.adoptGuestGames(guestId, account);
             return headers;
         } catch (RuntimeException exp) {

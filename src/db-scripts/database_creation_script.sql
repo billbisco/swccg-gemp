@@ -130,6 +130,19 @@ AUTO_INCREMENT = 71300
 DEFAULT CHARACTER SET = utf8
 COLLATE = utf8_bin;
 
+-- #2001: which credit rewards an account has been paid. Rollback: DROP TABLE credit_reward;
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`credit_reward` (
+  `player_id` INT(11) NOT NULL ,
+  `reward` VARCHAR(100) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  `game_id` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `credits` INT(11) NOT NULL ,
+  `paid_at` DECIMAL(20,0) NOT NULL ,
+  PRIMARY KEY (`player_id`, `reward`) ,
+  UNIQUE KEY `credit_reward_game` (`player_id`, `game_id`) )
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8
+COLLATE = utf8_bin;
+
 -- ticket 1447. Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`achievement_award` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
@@ -337,7 +350,7 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`scheduled_tournament` (
   `name` VARCHAR(255) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
   `format` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
   `start` DECIMAL(20,0) NOT NULL ,
-  `cost` DECIMAL(10,0) NOT NULL ,
+  `cost` DECIMAL(10,0) NOT NULL DEFAULT '0' ,
   `playoff` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
   `prizes` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
   `minimum_players` DECIMAL(3,0) NOT NULL ,

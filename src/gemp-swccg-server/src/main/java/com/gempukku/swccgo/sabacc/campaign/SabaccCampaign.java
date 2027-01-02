@@ -3,6 +3,7 @@ package com.gempukku.swccgo.sabacc.campaign;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.gempukku.swccgo.credits.CampaignRewards;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
@@ -76,6 +77,8 @@ public class SabaccCampaign {
         }
     }
 
+    private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(SabaccCampaign.class);
+
     private final SabaccCampaignDAO _dao;
     private final CampaignBook _book;
     private final SabaccDealers _dealers;
@@ -115,6 +118,58 @@ public class SabaccCampaign {
     /** Who hears of campaign moments (player, event): "prologueCompleted" when the prologue is played to its end. */
     public void setEventListener(java.util.function.BiConsumer<String, String> events) {
         _events = events != null ? events : (player, event) -> { };
+    }
+
+    private volatile CampaignRewards _rewards;
+
+    /** Who pays for a finished chapter (#2001); null pays nothing. */
+    public void setRewards(CampaignRewards rewards) {
+        _rewards = rewards;
+    }
+
+    /** Notes what was finished for the page, with what was paid. A visitor is told about credits elsewhere. */
+    private void finished(String player, CampaignState state, java.util.function.Function<CampaignRewards, CampaignRewards.News> pay) {
+        CampaignRewards rewards = _rewards;
+        if (rewards == null || com.gempukku.swccgo.guest.GuestIdentity.isGuestId(player))
+            return;
+        try {
+            CampaignRewards.News news = pay.apply(rewards);
+            // The prologue can be played again and again: only the first time is news
+            if (news.credits > 0 || news.chapter > 0 || "campaign".equals(news.what))
+                state.rewards.add(news);
+        } catch (RuntimeException exp) {
+            // It is paid with the next look at the campaign: payWhatIsDue
+            LOG.error("The campaign of " + player + " was not paid", exp);
+        }
+    }
+
+    /**
+     * Pays what is finished but was never paid: a campaign from before there were credits for it, one that came along from
+     * a visitor, or a payment that failed. True when the state changed.
+     */
+    private boolean payWhatIsDue(String player, CampaignState state) {
+        CampaignRewards rewards = _rewards;
+        if (rewards == null || !state.started)
+            return false;
+        try {
+            List<CampaignBook.Chapter> chapters = _book.chapters();
+            List<Integer> done = new ArrayList<>();
+            for (int i = 0; i < chapters.size(); i++)
+                if (state.doneChapters.contains(chapters.get(i).id()))
+                    done.add(i);
+            return state.rewards.addAll(rewards.payWhatIsDue(player, done, chapters.size()));
+        } catch (RuntimeException exp) {
+            LOG.error("The campaign of " + player + " was not paid", exp);
+            return false;
+        }
+    }
+
+    /** The player has seen what the campaign paid. */
+    public synchronized Map<String, Object> rewardsSeen(String player) {
+        CampaignState state = load(player);
+        state.rewards.clear();
+        save(player, state);
+        return toJson(player, state);
     }
 
     public void setTableCloser(TableCloser closer) {
@@ -249,22 +304,24 @@ public class SabaccCampaign {
     /** The campaign as the journey page shows it. */
     public synchronized Map<String, Object> view(String player) {
         CampaignState state = load(player);
-        if (pity(state))
+        boolean changed = pity(state);
+        if (payWhatIsDue(player, state) || changed)
             save(player, state);
-        return toJson(state);
+        return toJson(player, state);
     }
 
     /** Starts the campaign (or, with {@code restart}, starts it over): the prologue and the first chapter's intro. */
     public synchronized Map<String, Object> start(String player, boolean restart) throws CampaignException {
         CampaignState state = load(player);
         if (state.started && !restart)
-            return toJson(state);
+            return toJson(player, state);
         if (state.activeGameId != null)
             throw new CampaignException("Leave your sabacc table first.");
         CampaignState fresh = new CampaignState();
         fresh.started = true;
         fresh.purse = _book.startPurse();
         fresh.startedAt = _clock.getAsLong();
+        fresh.rewards = state.rewards;
         if (!_book.landoDealers().isEmpty())
             fresh.landoDealer = _book.landoDealers().get(_random.nextInt(_book.landoDealers().size()));
         if (state.prologueGameId != null)
@@ -281,7 +338,7 @@ public class SabaccCampaign {
         if (!_book.chapters().isEmpty())
             openChapter(fresh, _book.chapters().get(0));
         save(player, fresh);
-        return toJson(fresh);
+        return toJson(player, fresh);
     }
 
     private void openChapter(CampaignState state, CampaignBook.Chapter chapter) {
@@ -302,7 +359,7 @@ public class SabaccCampaign {
         if (pageId != null && state.pending.remove(pageId))
             state.seen.add(pageId);
         save(player, state);
-        return toJson(state);
+        return toJson(player, state);
     }
 
     /** Sits the player down with an opponent of an open chapter; answers the game id. */
@@ -526,7 +583,7 @@ public class SabaccCampaign {
             if (completed)
                 _events.accept(player, "prologueCompleted");
         }
-        return toJson(state);
+        return toJson(player, state);
     }
 
     /** On to the next item; true if that was the last (the prologue played to its end). */
@@ -557,7 +614,7 @@ public class SabaccCampaign {
             if (left != null)
                 _tableCloser.close(left);
         }
-        return toJson(state);
+        return toJson(player, state);
     }
 
     /**
@@ -587,7 +644,7 @@ public class SabaccCampaign {
         for (String gameId : left)
             _tableCloser.close(gameId);
         synchronized (this) {
-            return toJson(load(player));
+            return toJson(player, load(player));
         }
     }
 
@@ -605,6 +662,13 @@ public class SabaccCampaign {
         }
     }
 
+    /** After {@link #adopt}, and once the visitor's achievements are the account's: what they had finished is paid now. */
+    public synchronized void payAfterAdoption(String account) {
+        CampaignState state = load(account);
+        if (payWhatIsDue(account, state))
+            save(account, state);
+    }
+
     /** Plays the prologue again from the start (the campaign itself is left as it is). */
     public synchronized Map<String, Object> prologueReplay(String player) throws CampaignException {
         CampaignState state = load(player);
@@ -617,7 +681,7 @@ public class SabaccCampaign {
         state.prologueDone = false;
         state.prologueStep = 0;
         save(player, state);
-        return toJson(state);
+        return toJson(player, state);
     }
 
     /** Sits the player down at the prologue's scripted table; answers the game id. */
@@ -672,8 +736,10 @@ public class SabaccCampaign {
         boolean atStep = state.inPrologue() && state.prologueStep == step;
         // Fleeced (#1660) is earned at the prologue's last table, played through to its last hand and not skipped:
         // the awards are kept with a game, and only the scenes after it are left (they are watched on the map page)
-        if (atStep && table.playedThrough() && lastTable(step))
+        if (atStep && table.playedThrough() && lastTable(step)) {
             table.onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.PROLOGUE_COMPLETED);
+            finished(player, state, rewards -> rewards.prologue(player));
+        }
         boolean completed = atStep && advancePrologue(state);
         save(player, state);
         if (completed)
@@ -858,8 +924,10 @@ public class SabaccCampaign {
             queue(state, _chapter.outro());
             List<CampaignBook.Chapter> chapters = _book.chapters();
             int index = chapters.indexOf(_chapter);
-            if (first)
+            if (first) {
                 earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forBoss(index, chapters.size()));
+                finished(_player, state, rewards -> rewards.chapter(_player, index, chapters.size()));
+            }
             if (index >= 0 && index + 1 < chapters.size()) {
                 CampaignBook.Chapter next = chapters.get(index + 1);
                 if (first)
@@ -874,6 +942,7 @@ public class SabaccCampaign {
                     state.badEnding = false;
                     if (!state.brokeEver)
                         earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.NEVER_BROKE);
+                    finished(_player, state, rewards -> rewards.campaign(_player));
                 }
                 queue(state, _book.epilogue());
             }
@@ -928,7 +997,7 @@ public class SabaccCampaign {
 
     // ---- JSON for the journey page ----
 
-    private Map<String, Object> toJson(CampaignState state) {
+    private Map<String, Object> toJson(String player, CampaignState state) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("started", state.started);
         body.put("finished", state.finished);
@@ -946,6 +1015,10 @@ public class SabaccCampaign {
                 pending.add(storyPage(state, page));
         }
         body.put("pendingStory", pending);
+        if (_rewards != null) {
+            body.put("credits", _rewards.describe(player));
+            body.put("rewards", state.rewards);
+        }
         body.put("prologueAvailable", _prologue.exists());
         body.put("prologueCompleted", state.prologueCompleted);
         if (state.inPrologue()) {
