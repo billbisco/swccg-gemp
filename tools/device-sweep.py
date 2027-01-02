@@ -175,7 +175,7 @@ class Sweep:
             if running != engine or n % 60 == 0:
                 if browser:
                     browser.close()
-                browser, running = getattr(playwright, engine).launch(), engine
+                browser, running = getattr(playwright, engine).launch(args=["--font-render-hinting=none"] if engine == "chromium" else []), engine
             before = len(self.found)
             self.flow(browser, engine, device, sideways, page_name, flow)
             if not o.quiet:
@@ -197,7 +197,7 @@ class Sweep:
         shut, loaded = set(), 0
         for device in sorted(devices, key=lambda d: o.engine or d["engine"]):
             engine = o.engine or device["engine"]
-            browser = getattr(playwright, engine).launch()
+            browser = getattr(playwright, engine).launch(args=["--font-render-hinting=none"] if engine == "chromium" else [])
             like = playwright.devices.get(device.get("playwright"), {}).get("user_agent")
             if not like:
                 blank = browser.new_page()
@@ -252,7 +252,7 @@ class Sweep:
         only = ["sideways", "out-of-reach", "covered", "overlap", "window", "window-close", "sticks-out", "main-action", "main-area"]
         steps = list(range(320, 1000, 40)) + list(range(1000, 1600, 100)) + list(range(1600, 2561, 160))
         desk = {"id": "window", "name": "A window", "width": 1280, "height": 800, "screen": [2560, 1440], "scale": 1, "touch": False, "mobile": False, "engine": o.engine or "chromium", "turn": False}
-        browser = getattr(playwright, desk["engine"]).launch()
+        browser = getattr(playwright, desk["engine"]).launch(args=["--font-render-hinting=none"] if desk["engine"] == "chromium" else [])
         work = [(p, f) for p in all_pages if not o.page or any(q in p for q in o.page) for f in all_pages[p]]
         if o.shard:
             i, n = map(int, o.shard.split("/"))
@@ -402,7 +402,7 @@ PLANTED = [
 def self_test(playwright, engines):
     failed = 0
     for engine in engines:
-        browser = getattr(playwright, engine).launch()
+        browser = getattr(playwright, engine).launch(args=["--font-render-hinting=none"] if engine == "chromium" else [])
         for rule, body, more in [("", CLEAN, {})] + PLANTED:
             sweep = Sweep(argparse.Namespace(out=None, pictures="none", site=None))
             context = {"viewport": {"width": 402, "height": 681}, "screen": {"width": 402, "height": 874}, "has_touch": True}
