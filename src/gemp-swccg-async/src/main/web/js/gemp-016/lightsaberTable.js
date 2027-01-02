@@ -71,12 +71,18 @@ var LightsaberTablePage = (function () {
         window.addEventListener("resize", function () { that.layout(); });
         this.scene.start();
         this.bindChrome();
+        this.join();
+    };
+    T.join = function () {
+        var that = this;
         this.comm.startGameSession(function (xml) {
             that.readChannel(xml);
             that.startChat();
             that.refresh();
             that.poll();
-        }, this.gameErrorMap());
+        }, this.gameErrorMap(function () {
+            setTimeout(function () { that.join(); }, 2500);
+        }));
     };
 
     /** Where the duel stands between the panels: the stylesheet moves the panels, this moves the duel. */
@@ -115,13 +121,15 @@ var LightsaberTablePage = (function () {
             that.refresh();
             setTimeout(function () { that.poll(); }, 150);
         }, this.gameErrorMap(function () {
+            that.refresh(); // says that there is no answer, and when there is one again
             setTimeout(function () { that.poll(); }, 2500);
         }));
     };
     T.gameErrorMap = function (retry) {
-        var that = this;
+        // While Play starts again the gateway answers for it, with 502 to 504: as good as no answer
+        var that = this, none = function () { if (retry) retry(); };
         return {
-            "0": function () { if (retry) retry(); },
+            "0": none, "502": none, "503": none, "504": none,
             "401": function () { that.fatal("Your sign-in has ended. Sign in again, then reopen the duel from the Hall."); },
             "403": function () { that.fatal("This duel is private."); },
             "404": function () { that.fatal("This duel is over."); },
