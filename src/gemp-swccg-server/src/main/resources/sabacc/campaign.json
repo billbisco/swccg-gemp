@@ -34,13 +34,13 @@
   },
   {
    "id": "prologue-2",
-   "title": "The cargo hold",
-   "text": "You woke up in a cargo hold bound for the Outer Rim. Then the hatch opened over the Tatooine desert, and somebody pushed."
+   "title": "The ride out",
+   "text": "Lobot and two Wing Guards walked you to a battered landing craft. Its pilot, Bom Vimdin, flies Lando's deadbeats out, and he set you down in the Tatooine desert."
   },
   {
    "id": "prologue-3",
-   "title": "Pity money",
-   "text": "A credit chit fluttered down after you, with a note: No hard feelings, old buddy. L. Fifty credits. Somewhere a Jawa is already staring at it."
+   "title": "Fifty credits",
+   "text": "Bom threw fifty credits after you. Even deadbeats have to eat, he said. Somewhere a Jawa is already staring at them."
   }
  ],
  "chapters": [
@@ -57,7 +57,7 @@
      "text": "The sandcrawler waits on the horizon. The Jawas will play anyone who can cover a bet.",
      "beats": [
       {
-       "bg": "images/sabacc/bg-dune-ls.png",
+       "bg": "images/sabacc/prologue/tatooine-desert.jpg",
        "transition": "fade",
        "hold": 1600
       },
@@ -102,7 +102,7 @@
      "text": "R'kik bargains, the sandcrawler crosses the Dune Sea, and the palace gate opens.",
      "beats": [
       {
-       "bg": "images/sabacc/bg-dune-ls.png",
+       "bg": "images/sabacc/prologue/tatooine-desert.jpg",
        "transition": "fade",
        "speaker": "R'kik D'nec",
        "portrait": "images/sabacc/rkik.png",
@@ -170,35 +170,37 @@
         "size": 46,
         "ratio": 0.684,
         "start": {
-         "x": -34,
-         "y": 16,
-         "scale": 0.62,
-         "tilt": 0
+         "x": -82,
+         "y": 17,
+         "scale": 0.72,
+         "tilt": 0,
+         "gear": 1
         }
        },
        "stages": [
         {
          "name": "dune-sea",
-         "ms": 5600,
-         "still": 2800,
+         "ms": 6200,
+         "still": 2700,
          "craft": {
-          "x": 18,
-          "y": 18,
-          "scale": 0.78
+          "x": 82,
+          "y": 19,
+          "scale": 0.82
          },
          "layers": [
           {
-           "image": "images/sabacc/bg-dune-ls.png",
+           "image": "images/sabacc/prologue/tatooine-desert.jpg",
+           "stay": 700,
            "path": [
             {
              "at": 0,
-             "x": 10,
-             "scale": 1.2
+             "x": 2,
+             "scale": 1.1
             },
             {
-             "at": 5600,
-             "x": -12,
-             "scale": 1.25
+             "at": 6900,
+             "x": -3,
+             "scale": 1.14
             }
            ]
           }
@@ -206,13 +208,8 @@
         },
         {
          "name": "palace",
-         "ms": 3200,
-         "still": 2000,
-         "craft": {
-          "x": -6,
-          "y": 24,
-          "scale": 0.7
-         },
+         "ms": 3400,
+         "still": 2200,
          "layers": [
           {
            "image": "images/sabacc/campaign/palace-exterior.jpg",
@@ -220,11 +217,11 @@
            "path": [
             {
              "at": 0,
-             "scale": 1.05
+             "scale": 1.0
             },
             {
-             "at": 3200,
-             "scale": 1.12
+             "at": 3400,
+             "scale": 1.1
             }
            ]
           }
@@ -315,7 +312,7 @@
     {
      "id": "palace-outro-1",
      "title": "The Hutt's fury",
-     "text": "Jabba roars, honors the bet, and the landing craft leaves Docking Bay 94.",
+     "text": "Jabba roars, honors the bet, and the landing craft leaves Docking Bay 94. A Star Destroyer is waiting.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/palace-audience.jpg",
@@ -364,11 +361,6 @@
        "flight": "bay-liftoff"
       },
       {
-       "bg": "images/sabacc/campaign/star-destroyer.jpg",
-       "transition": "fade",
-       "text": "A Star Destroyer waits above Tatooine."
-      },
-      {
        "flight": "tractor"
       }
      ],
@@ -412,7 +404,8 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/docking-bay-94.jpg"
+           "image": "images/sabacc/campaign/docking-bay-94.jpg",
+           "stay": 600
           }
          ]
         },
@@ -421,17 +414,31 @@
          "ms": 2800,
          "still": 1600,
          "craft": {
-          "y": -16,
+          "y": -22,
           "scale": 0.28,
           "gear": 0,
           "wing": 1,
           "lift": 0,
-          "glow": 0.85
+          "glow": 0.85,
+          "x": -24,
+          "tilt": 10
          },
          "layers": [
           {
-           "image": "images/sabacc/bg-dune-ds.png",
-           "in": 500
+           "image": "images/sabacc/prologue/tatooine-desert.jpg",
+           "in": 500,
+           "path": [
+            {
+             "at": 0,
+             "y": 8,
+             "scale": 1.25
+            },
+            {
+             "at": 2800,
+             "y": 14,
+             "scale": 1.25
+            }
+           ]
           }
          ]
         }
@@ -440,16 +447,16 @@
       "tractor": {
        "craft": {
         "image": "images/sabacc/prologue/flight/craft-body.webp",
-        "size": 28,
+        "size": 30,
         "ratio": 0.965,
         "start": {
-         "x": -18,
-         "y": 10,
-         "scale": 0.55,
-         "tilt": -4,
+         "x": 44,
+         "y": 34,
+         "scale": 0.5,
+         "tilt": 8,
          "wing": 1,
          "gear": 0,
-         "glow": 0.7
+         "glow": 0.9
         },
         "wing": "images/sabacc/prologue/flight/craft-wing.webp",
         "gear": "images/sabacc/prologue/flight/craft-gear.webp",
@@ -461,22 +468,100 @@
        },
        "stages": [
         {
-         "name": "caught",
-         "ms": 3600,
-         "still": 1800,
+         "name": "above",
+         "ms": 3200,
+         "still": 2600,
+         "say": {
+          "text": "A Star Destroyer waits above Tatooine.",
+          "delay": 500,
+          "ms": 2600
+         },
          "craft": {
-          "x": 8,
-          "y": 2,
-          "scale": 0.32,
-          "gear": 0,
-          "wing": 1,
-          "glow": 0.4
+          "x": 6,
+          "y": 24,
+          "scale": 0.36,
+          "tilt": 4,
+          "glow": 0.9
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/star-destroyer.jpg"
+           "image": "images/sabacc/campaign/stars.webp",
+           "stay": 4200
+          },
+          {
+           "image": "images/sabacc/prologue/flight/tatooine.webp",
+           "size": 150,
+           "stay": 4200,
+           "path": [
+            {
+             "at": 0,
+             "x": 24,
+             "y": 74,
+             "scale": 1.0
+            },
+            {
+             "at": 7400,
+             "x": 24,
+             "y": 80,
+             "scale": 0.96
+            }
+           ]
+          },
+          {
+           "image": "images/sabacc/campaign/star-destroyer-front.webp",
+           "size": 92,
+           "stay": 4200,
+           "path": [
+            {
+             "at": 0,
+             "x": -3,
+             "y": -34,
+             "scale": 0.34
+            },
+            {
+             "at": 3200,
+             "x": -1,
+             "y": -17,
+             "scale": 0.86
+            },
+            {
+             "at": 7400,
+             "x": 0,
+             "y": -14,
+             "scale": 1.0
+            }
+           ]
           }
          ]
+        },
+        {
+         "name": "caught",
+         "ms": 3200,
+         "still": 1600,
+         "shake": 2,
+         "say": {
+          "text": "Its tractor beam has you.",
+          "delay": 200,
+          "ms": 2800
+         },
+         "craft": {
+          "x": 1,
+          "y": 7,
+          "scale": 0.15,
+          "tilt": -2,
+          "glow": 0.3
+         }
+        },
+        {
+         "name": "inside",
+         "ms": 1000,
+         "still": false,
+         "craft": {
+          "x": 0,
+          "y": 3,
+          "scale": 0.05,
+          "opacity": 0
+         }
         }
        ]
       }
@@ -485,7 +570,7 @@
    ],
    "prize": {
     "title": "A Sentinel-class landing craft",
-    "text": "Bom Vimdin's landing craft, the one that dumped you on Tatooine, bought from Jabba with his own credits, and his promise of safe passage."
+    "text": "Bom Vimdin's landing craft, the one that dumped you on Tatooine, won from Jabba, and the Hutt's promise of safe passage."
    },
    "opponents": [
     {
@@ -540,7 +625,7 @@
      "minBet": 20,
      "maxBet": 110,
      "pays": 1.39,
-     "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
+     "blurb": "Jabba the Hutt. He took Bom Vimdin's landing craft and stakes it against you, and he hates to lose. Win his whole pot and his court will see him beaten.",
      "requires": {
       "any": 2,
       "purse": 100
@@ -576,7 +661,16 @@
       },
       {
        "speaker": "You",
-       "text": "And who signs it?"
+       "text": "Jabba the Hutt promised me safe passage."
+      },
+      {
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "On Tatooine, perhaps. This is the Death Star."
+      },
+      {
+       "speaker": "You",
+       "text": "And who signs the release?"
       },
       {
        "speaker": "Officer Evax",
@@ -726,7 +820,7 @@
       },
       {
        "speaker": "You",
-       "text": "The hold stays shut. We leave now."
+       "text": "I was never here, Lieutenant."
       },
       {
        "flight": "leave-bay"
@@ -770,7 +864,8 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/docking-bay-327.jpg"
+           "image": "images/sabacc/campaign/docking-bay-327.jpg",
+           "stay": 500
           }
          ]
         },
@@ -779,12 +874,13 @@
          "ms": 2600,
          "still": 1400,
          "craft": {
-          "x": 26,
+          "x": -26,
           "y": -14,
           "scale": 0.28,
           "gear": 0,
           "wing": 1,
-          "glow": 0.85
+          "glow": 0.85,
+          "tilt": 6
          },
          "layers": [
           {
@@ -798,14 +894,14 @@
            "path": [
             {
              "at": 0,
-             "x": -3,
-             "y": 0,
-             "scale": 1.35
+             "x": 6,
+             "y": 2,
+             "scale": 1.5
             },
             {
              "at": 2600,
-             "x": -8,
-             "y": 0,
+             "x": 14,
+             "y": 4,
              "scale": 1.0
             }
            ]
@@ -819,10 +915,10 @@
     {
      "id": "deathstar-outro-2",
      "title": "Gold Squadron",
-     "text": "Gold Squadron stops the ship. Tiree is sorry about the engines. The escort still takes you to Yavin 4.",
+     "text": "Gold Squadron stops the landing craft straight out of the Death Star, and takes it to Yavin 4.",
      "beats": [
       {
-       "bg": "images/sabacc/campaign/page-gold2.png",
+       "bg": "images/sabacc/campaign/page-gold2.jpg",
        "transition": "fade",
        "hold": 1100
       },
@@ -831,34 +927,38 @@
        "text": "Cut your engines. Nobody leaves that battle station without answering a few questions."
       },
       {
+       "speaker": "You",
+       "text": "Questions? I only just got my ship back."
+      },
+      {
        "speaker": "Tiree",
        "portrait": "images/sabacc/campaign/tiree.png",
-       "text": "I stopped you. Sorry about the engines. They will forgive me. Eventually."
+       "text": "An Imperial landing craft, fresh out of the Death Star. You see how that looks."
       },
       {
        "speaker": "You",
-       "text": "Look at the ship. We just left the Death Star. That is not a recommendation."
+       "text": "I won it from a Hutt. It's a long story."
       },
       {
        "speaker": "Gold Leader",
-       "text": "Then you can explain it on Yavin. Stay with us."
+       "text": "Then you can tell it at our base. Shut down your navicomputer. You don't need to know the way."
       },
       {
-       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "bg": "images/sabacc/campaign/page-yavin4.jpg",
        "transition": "fade",
        "hold": 1800
       },
       {
        "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
-       "text": "Gold Squadron escorts you to the fourth moon of Yavin, and down to a hidden base."
+       "text": "Gold Squadron brings you to the fourth moon of Yavin, and down to a hidden base."
       }
      ]
     }
    ],
    "prize": {
     "title": "Your ship, released",
-    "text": "A signed release from the Death Star, and a cargo hold nobody checked."
+    "text": "A signed release from the Death Star. Nobody asks how you paid for it."
    },
    "opponents": [
     {
@@ -895,7 +995,7 @@
      "minBet": 40,
      "maxBet": 100,
      "pays": 3.0,
-     "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your freighter.",
+     "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your ship.",
      "requires": {
       "any": 2,
       "purse": 320
@@ -914,7 +1014,7 @@
     {
      "id": "yavin-intro-1",
      "title": "Under suspicion",
-     "text": "The ship is forced down at the Yavin 4 docking bay. The Rebels hold it until they are sure you are not a spy.",
+     "text": "The ship stays in the Yavin 4 docking bay until the Rebels are sure you are not a spy.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
@@ -935,12 +1035,16 @@
       },
       {
        "speaker": "You",
-       "text": "Then I will wait at your tables. Fuel costs credits."
+       "text": "And how do you find that out?"
       },
       {
-       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
-       "transition": "fade",
-       "hold": 1000
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "We watch you. Few things show a person better than a sabacc table."
+      },
+      {
+       "speaker": "You",
+       "text": "Then deal me in."
       }
      ]
     }
@@ -1017,10 +1121,10 @@
         "size": 32,
         "ratio": 0.965,
         "start": {
-         "x": -30,
-         "y": 14,
-         "scale": 0.3,
-         "tilt": 0,
+         "x": 42,
+         "y": 22,
+         "scale": 0.42,
+         "tilt": 6,
          "wing": 1,
          "gear": 0,
          "glow": 0.7
@@ -1036,43 +1140,94 @@
        "stages": [
         {
          "name": "bespin",
-         "ms": 3400,
+         "ms": 3200,
          "still": 1700,
          "craft": {
-          "x": 0,
-          "y": 8,
-          "scale": 0.55,
+          "x": 2,
+          "y": 4,
+          "scale": 0.34,
           "gear": 0,
           "wing": 1,
-          "glow": 0.7
+          "glow": 0.8,
+          "tilt": 2
          },
          "layers": [
           {
-           "image": "images/sabacc/prologue/bespin-system.jpg",
-           "in": 400
+           "image": "images/sabacc/campaign/stars.webp",
+           "in": 400,
+           "stay": 700
+          },
+          {
+           "image": "images/sabacc/prologue/flight/bespin.webp",
+           "size": 210,
+           "in": 400,
+           "stay": 700,
+           "path": [
+            {
+             "at": 0,
+             "x": -16,
+             "y": 0,
+             "scale": 0.3
+            },
+            {
+             "at": 3900,
+             "x": -14,
+             "y": 4,
+             "scale": 0.62
+            }
+           ]
           }
          ]
         },
         {
          "name": "cloud-city",
-         "ms": 2800,
-         "still": 1500,
+         "ms": 3800,
+         "still": 1900,
          "craft": {
-          "x": 4,
-          "y": -16,
-          "scale": 0.14,
-          "gear": 0,
-          "wing": 1,
+          "x": -9,
+          "y": -7,
+          "scale": 0.07,
+          "tilt": 0,
           "glow": 0.6
          },
          "layers": [
           {
-           "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
-           "in": 500
+           "image": "images/sabacc/prologue/flight/sky-gold.webp",
+           "in": 700,
+           "path": [
+            {
+             "at": 0,
+             "scale": 1.1
+            },
+            {
+             "at": 3800,
+             "scale": 1.2
+            }
+           ]
+          },
+          {
+           "image": "images/sabacc/prologue/flight/city.webp",
+           "size": 120,
+           "in": 700,
+           "path": [
+            {
+             "at": 0,
+             "x": -12,
+             "y": 14,
+             "scale": 0.4
+            },
+            {
+             "at": 3800,
+             "x": -12,
+             "y": 18,
+             "scale": 0.72
+            }
+           ]
           }
          ]
         }
-       ]
+       ],
+       "bright": true
       }
      }
     }
@@ -1116,7 +1271,7 @@
      "minBet": 80,
      "maxBet": 390,
      "pays": 1.73,
-     "blurb": "Commander Vanden Willard, who runs the Massassi base. He knows where Lando went, and he'll tell you if you beat him.",
+     "blurb": "Commander Vanden Willard, who runs the Massassi base. Beat him, and he clears your name.",
      "requires": {
       "any": 2,
       "purse": 640
@@ -1163,7 +1318,10 @@
        "bg": "images/sabacc/prologue/casino-dark.jpg",
        "transition": "fade",
        "speaker": "You",
-       "text": "Watch his hands. A true call wins the hand. A false call costs double."
+       "text": "For two years I have played that last hand over in my head. His hands moved too quickly, and then he had his sabacc."
+      },
+      {
+       "text": "Watch his hands, and call him when a card changes. A true call wins the hand. A false call costs double."
       }
      ]
     }
@@ -1179,7 +1337,7 @@
        "transition": "fade",
        "cut": "images/sabacc/people/miner.jpg",
        "caption": "The miner stares.",
-       "focus": 36,
+       "focus": 52,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
@@ -1192,8 +1350,8 @@
       },
       {
        "cut": "images/sabacc/people/ugnaught.jpg",
-       "caption": "The Ugnaught cries out.",
-       "focus": 78,
+       "caption": "Even the Ugnaught stops working.",
+       "focus": 56,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
@@ -1222,13 +1380,23 @@
        "text": "You have passed all the tests. Everyone, please congratulate our new casino administrator!"
       },
       {
-       "speaker": "Lando Calrissian",
-       "portrait": "images/sabacc/people/lando-light.jpg",
-       "text": "He glances at you and winks."
+       "text": "Lando glances at you and winks."
       },
       {
        "sound": "audio/sabacc/campaign/cheer.mp3",
        "text": "The patrons who were shocked a moment ago cheer in relief."
+      },
+      {
+       "speaker": "You",
+       "text": "And my marker?"
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "What marker?"
+      },
+      {
+       "text": "He tears it up, and pushes every credit across the table."
       },
       {
        "cut": "images/sabacc/people/lobot-light.jpg",
@@ -1236,10 +1404,6 @@
        "focus": 50,
        "sound": "audio/sabacc/campaign/lobot.mp3",
        "hold": 1600
-      },
-      {
-       "speaker": "You",
-       "text": "The marker is done. The ship too."
       }
      ]
     },
@@ -1249,14 +1413,14 @@
      "text": "Lando slides the keys and a deed across the table.",
      "beats": [
       {
-       "bg": "images/sabacc/campaign/page-yt1300.png",
+       "bg": "images/sabacc/prologue/lucky-break.jpg",
        "transition": "fade",
        "speaker": "Lando Calrissian",
        "portrait": "images/sabacc/people/lando-light.jpg",
        "text": "The Lucky Break. And a share of the house. Try not to lose them back to me."
       }
      ],
-     "art": "campaign/page-yt1300.png"
+     "art": "prologue/lucky-break.jpg"
     }
    ],
    "prize": {
@@ -1339,22 +1503,203 @@
       "text": "Keep what's in your purse. I'm not a monster. The ship stays with me, though."
      },
      {
-      "bg": "images/sabacc/campaign/page-yt1300.png",
-      "transition": "fade",
-      "text": "The Lucky Break lifts off without you."
+      "flight": "lucky-leaves",
+      "sound": "audio/sabacc/prologue/engine-liftoff.mp3"
      },
      {
-      "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
+      "bg": "images/sabacc/prologue/downtown-plaza.jpg",
       "transition": "fade",
       "text": "Again."
      }
-    ]
+    ],
+    "flights": {
+     "lucky-leaves": {
+      "bright": true,
+      "craft": {
+       "image": "images/sabacc/prologue/flight/ship-body.webp",
+       "gear": "images/sabacc/prologue/flight/ship-gear.webp",
+       "size": 62,
+       "ratio": 0.305,
+       "engine": [
+        99,
+        49
+       ],
+       "flare": 0.8,
+       "shadow": [
+        10,
+        82,
+        82,
+        27
+       ],
+       "start": {
+        "x": -1,
+        "y": 13,
+        "scale": 0.84,
+        "tilt": 0,
+        "gear": 1,
+        "glow": 0,
+        "lift": 0
+       }
+      },
+      "stages": [
+       {
+        "name": "engines",
+        "ms": 1600,
+        "shake": 2,
+        "still": 1000,
+        "craft": {
+         "y": 12.3,
+         "lift": 1,
+         "glow": 0.4
+        },
+        "layers": [
+         {
+          "fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)",
+          "stay": 6500
+         },
+         {
+          "image": "images/sabacc/prologue/flight/skyline.webp",
+          "focus": 46,
+          "stay": 6500,
+          "path": [
+           {
+            "at": 0,
+            "y": -6,
+            "scale": 1.12
+           },
+           {
+            "at": 8000,
+            "y": -6,
+            "scale": 1.12
+           }
+          ]
+         },
+         {
+          "image": "images/sabacc/prologue/flight/platform.webp",
+          "focus": 46,
+          "stay": 6500,
+          "path": [
+           {
+            "at": 0,
+            "y": -6,
+            "scale": 1.12
+           },
+           {
+            "at": 8000,
+            "y": -6,
+            "scale": 1.12
+           }
+          ]
+         },
+         {
+          "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+          "size": 38,
+          "delay": 300,
+          "stay": 1700,
+          "in": 350,
+          "out": 1100,
+          "front": true,
+          "path": [
+           {
+            "at": 0,
+            "x": -6,
+            "y": 21,
+            "scale": 0.4,
+            "opacity": 0.7
+           },
+           {
+            "at": 2900,
+            "x": -34,
+            "y": 25,
+            "scale": 1.5,
+            "tilt": -8
+           }
+          ]
+         },
+         {
+          "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+          "size": 38,
+          "delay": 300,
+          "stay": 1700,
+          "in": 350,
+          "out": 1100,
+          "front": true,
+          "path": [
+           {
+            "at": 0,
+            "x": 6,
+            "y": 21,
+            "scale": 0.4,
+            "opacity": 0.7
+           },
+           {
+            "at": 2900,
+            "x": 32,
+            "y": 25,
+            "scale": 1.5,
+            "tilt": 172
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "rise",
+        "ms": 1700,
+        "still": 1200,
+        "say": {
+         "text": "The Lucky Break lifts off without you.",
+         "delay": 0,
+         "ms": 3600
+        },
+        "craft": {
+         "x": -6,
+         "y": -14,
+         "scale": 0.74,
+         "tilt": 5,
+         "gear": 0,
+         "lift": 0.5,
+         "glow": 0.9
+        }
+       },
+       {
+        "name": "away",
+        "ms": 2300,
+        "still": 900,
+        "craft": {
+         "x": -38,
+         "y": -37,
+         "scale": 0.07,
+         "tilt": 9,
+         "lift": 0,
+         "glow": 1
+        }
+       },
+       {
+        "name": "gone",
+        "ms": 400,
+        "still": false,
+        "craft": {
+         "x": -41,
+         "y": -39,
+         "scale": 0.04,
+         "opacity": 0
+        }
+       },
+       {
+        "name": "alone",
+        "ms": 900,
+        "still": 600
+       }
+      ]
+     }
+    }
    },
    {
     "id": "bad-ending-2",
     "title": "The bad ending",
     "text": "Lando got away with it. But you know his trick now: when his hands move too quickly, one of his cards changes. Tap that card before he takes the pot. Sit down with him again when you're ready.",
-    "art": "prologue/bespin-cloud-city.jpg"
+    "art": "prologue/downtown-plaza.jpg"
    }
   ],
   "epilogue": [
@@ -1364,7 +1709,7 @@
     "text": "Your name goes up over the casino tables. The Lucky Break is yours again. Lando buys the first round.",
     "beats": [
      {
-      "bg": "images/sabacc/campaign/page-yt1300.png",
+      "bg": "images/sabacc/prologue/lucky-break.jpg",
       "transition": "fade",
       "text": "The Lucky Break sits ready, yours again."
      },
@@ -1394,14 +1739,18 @@
      },
      {
       "speaker": "Lando's note",
-      "text": "Hey, buddy! How's it going over there, running the casino? Up for a rematch sometime?"
+      "text": "Hey, buddy! How's it going over there, running the casino? Up for a rematch sometime?",
+      "portrait": "images/sabacc/people/lando-light.jpg"
      },
      {
       "speaker": "Lando's note",
-      "text": "Oh, and by the way, in case you didn't know: 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend."
+      "text": "Oh, and by the way, in case you didn't know: 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend.",
+      "portrait": "images/sabacc/people/lando-light.jpg"
      },
      {
-      "text": "You decide to frame the credit chit and the note together."
+      "text": "You decide to frame the credit chit and the note together.",
+      "bg": "images/sabacc/prologue/credits.jpg",
+      "transition": "fade"
      }
     ]
    }

@@ -117,8 +117,8 @@ body.ss-playing { overflow: hidden; }
 .ss-cut { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; transition: opacity .65s ease; animation: ss-near 7s ease-out both; }
 .ss-cut.ss-in, .ss-cut-caption.ss-in { opacity: 1; }
 @keyframes ss-near { from { transform: scale(1.01); } to { transform: scale(1.09); } }
-.ss-cut-caption { position: absolute; left: 50%; bottom: calc(6% + 128px); transform: translateX(-50%); max-width: 88vw; text-align: center; font-size: 20px;
-    text-shadow: 0 0 10px #000, 0 2px 5px #000; opacity: 0; transition: opacity .65s ease; }
+.ss-cut-caption { position: absolute; left: 50%; bottom: calc(6% + 128px); transform: translateX(-50%); width: max-content; max-width: 88vw; box-sizing: border-box; text-align: center; font-size: 22px;
+    padding: 9px 24px 11px; border-radius: 14px; background: rgba(10,8,14,.72); text-shadow: 0 2px 5px #000; opacity: 0; transition: opacity .65s ease; }
 /* credits thrown into the sand */
 .ss-tossed { position: absolute; inset: 0; pointer-events: none; }
 .ss-toss-credit { position: absolute; will-change: transform; }
@@ -160,7 +160,7 @@ body.ss-playing { overflow: hidden; }
 
 @media (max-width: 640px) {
     .ss-dialog { max-height: min(48vh, calc(100% - 72px - env(safe-area-inset-bottom, 0px))); padding: 12px 14px; gap: 10px; }
-    .ss-cut-caption { bottom: calc(8% + 96px); font-size: 16px; }
+    .ss-cut-caption { bottom: calc(8% + 96px); font-size: 18px; padding: 8px 16px 9px; }
     .ss-text, .ss-means { font-size: 16px; }
     .ss-cast { gap: 8px; }
     .ss-cast[data-people="3"] .ss-person { aspect-ratio: 3 / 4; }
