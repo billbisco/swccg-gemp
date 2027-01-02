@@ -192,7 +192,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
 .pr-help { left: var(--gap); top: calc(var(--gap) * 2 + var(--plate-h)); width: 340px; padding: 16px 18px; }
 .pr-help h2 { font: 700 20px/1.2 Inter, sans-serif; margin-bottom: 8px !important; }
 .pr-help ul { padding-left: 18px !important; margin-bottom: 12px !important; font-size: 14px; } .pr-help li { margin: 5px 0; }
-.pr-credit { margin-bottom: 8px !important; font-size: 13px; opacity: 0.85; } .pr-credit a { color: inherit; }
+.pr-credit { margin-top: 10px !important; font-size: 13px; opacity: 0.85; } .pr-credit a { color: inherit; }
 .pr-help-goal { font-weight: 700; color: var(--sun); }
 
 /* choosing between cards, and a card large */
