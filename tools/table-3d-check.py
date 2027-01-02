@@ -14,7 +14,9 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
   6. a battle: the camera goes there and comes back, the numbers stand on the page;
   7. nothing is drawn while nothing moves; over 500 events the pictures on the graphics card stay within their number, and
      leaving 3D gives everything back;
-  8. the kitchen table is remembered.
+  8. the kitchen table is remembered;
+  9. games with 3, 4, 6 and 8 players, also with partners: every card once, on the screen and found where it is seen, a name
+     at everybody's piles, and the question "which player" answered with their strip.
 The end is an error (1) when anything is wrong.
 """
 import argparse, importlib.util, json, os, re, sys, urllib.parse
@@ -42,7 +44,7 @@ def report(what, good, more=""):
 
 
 class Page:
-    def __init__(self, browser, view="3d", phone=False, question="", init="", saved=None):
+    def __init__(self, browser, view="3d", phone=False, question="", init="", saved=None, seat="me"):
         perf.board = lambda: FULL() + question
         self.site, self.errors, self.asked, self.answers = perf.Site(), [], [], []
         size = (390, 844) if phone else (1440, 900)
@@ -55,7 +57,7 @@ class Page:
         page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
         page.on("request", lambda r: self.asked.append(r.url))
         page.on("request", lambda r: self.answers.append(urllib.parse.parse_qs(r.post_data or "")) if r.method == "POST" and "decisionId" in (r.post_data or "") else None)
-        page.goto(self.site.address + "game.html?gameId=1&participantId=me" + ("&view=" + view if view else ""))
+        page.goto(self.site.address + "game.html?gameId=1&participantId=" + seat + ("&view=" + view if view else ""))
         if view == "3d" and not init:
             self.ready()
 
@@ -250,6 +252,9 @@ def answers(browser):
     p = Page(browser, phone=True, question=choose(7, [401, 402]))
     p.page.wait_for_timeout(300)
     card = p.page.locator(".nt-hand [data-card='402']")
+    under = p.js("""() => { const at = [], foot = document.querySelector('.nt-foot').getBoundingClientRect();
+        for (let x = 2; x < innerWidth; x += 6) for (let y = foot.top + 2; y < innerHeight; y += 6) if (document.elementFromPoint(x, y) === gameViews.solid.canvas) at.push([x, y]); return at; }""")
+    report("phone: no card of the table shows between the buttons", not under, under[:3] or "")
     report("phone: a question about the hand opens it", card.is_visible())
     card.tap(position={"x": 12, "y": 40})
     p.page.wait_for_timeout(500)
@@ -334,6 +339,47 @@ def settings(browser, shots):
     p.close()
 
 
+def seats(n, teams):
+    """A game of n in its sixth turn: 7 locations, everybody at one of them and at every third other."""
+    ids = ["p%d" % i for i in range(1, n + 1)]
+    out = ['<ge type="P" allParticipantIds="%s" participantId="p1" teams="%s" sides="%s"/>' % (",".join(ids), ",".join(str(i % 2 if teams else i) for i in range(n)), ",".join("LIGHT DARK".split()[i % 2] for i in range(n))), '<ge type="TC" participantId="p2"/>', '<ge type="GPC" phase="Deploy (turn #6)"/>']
+    out += [perf.card(10 + i, ids[i % n], "LOCATIONS", i, "1_%d" % (287 + i)) for i in range(7)]
+    for i, p in enumerate(ids):
+        out += [perf.card(100 + 40 * i + 2 * l + k, p, "AT_LOCATION", l) for l in range(7) if l == 1 or (i + l) % 3 == 0 for k in range(1 + (i + l) % 2)]
+        out += [perf.card(130 + 40 * i + k, p, "SIDE_OF_TABLE") for k in range(2)]
+        out += [perf.card(600 + 10 * i + j, p, "TOP_OF_" + zone, blueprint="-1_%d" % (1 + i % 2)) for j, zone in enumerate(("RESERVE_DECK", "FORCE_PILE", "USED_PILE"))]
+    out += [perf.card(900 + i, "p1", "HAND") for i in range(5)]
+    zones = "".join('<playerZones name="%s" HAND="5" RESERVE_DECK="%d" FORCE_PILE="4" USED_PILE="2" LOST_PILE="0" OUT_OF_PLAY="0" SABACC_HAND="0" forceGeneration="6" raceTotal="-1" politicsTotal="-1"/>' % (p, 30 - i) for i, p in enumerate(ids))
+    power = "".join('<powerAtLocations name="%s" locationIndex1="%d"/>' % (p, 3 + i) for i, p in enumerate(ids))
+    return "".join(out) + '<ge type="GS" cardStates="">' + zones + power + "<darkPowerAtLocations/><lightPowerAtLocations/></ge>"
+
+
+def big_games(browser, shots):
+    whom = '<ge type="D" id="9" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Choose a player">'
+    for n, teams, phone in ((3, False, False), (4, True, False), (4, False, True), (6, True, False), (8, False, False), (8, False, True)):
+        name = "%d players%s%s: " % (n, ", partners" if teams else "", ", phone" if phone else "")
+        ask = whom + many("results", ["p%d" % i for i in range(2, n + 1)]) + many("defaultIndex", [-1]) + "</ge>"
+        full, perf.board = globals()["FULL"], None
+        globals()["FULL"] = lambda: seats(n, teams)
+        try:
+            p = Page(browser, phone=phone, question=ask, seat="p1")
+        finally:
+            globals()["FULL"] = full
+        if shots:
+            p.page.screenshot(path=os.path.join(shots, "players-%d%s%s.png" % (n, "-partners" if teams else "", "-phone" if phone else "")))
+        found = p.js("""() => { const v = gameViews.solid, s = v.scene, items = v.plan.items, ids = items.map((i) => i.id), wanted = TableModel.everyCard(v.model).filter((c) => !v.model.hand.includes(c));
+            const boxes = items.map((i) => s.box(i)), lost = items.filter((i, k) => s.pick(boxes[k].left + boxes[k].width / 2, boxes[k].top + boxes[k].height / 2) !== String(i.id)).map((i) => i.id);
+            return {once: new Set(ids).size === ids.length && ids.length === wanted.length, seen: boxes.every((b) => b.left >= -2 && b.left + b.width <= s.width + 2 && b.top >= s.insets.top - 30 && b.top + b.height <= s.height - s.insets.bottom + 30), lost: lost,
+                names: document.querySelectorAll('.t3-marks .t3-seat').length, width: Math.round(Math.min(...items.map((i, k) => boxes[k].width / i.w))), sideways: document.scrollingElement.scrollWidth - innerWidth}; }""")
+        report(name + "every card once, on the screen, found where it is seen; names at the piles", found["once"] and found["seen"] and not found["lost"] and found["names"] == n and found["sideways"] <= 0, found)
+        report(name + "the smallest card is %d pixels wide" % found["width"], found["width"] >= (20 if phone else 28))
+        strip = p.page.locator(".t3-seats [data-pick='1']").first
+        (strip.tap if phone else strip.click)()
+        p.page.wait_for_timeout(700)
+        report(name + "a player's strip is the answer", [a.get("decisionValue") for a in p.answers] == [["0"]], p.answers)
+        p.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="The 3D table in a browser: docs/table-3d.md")
     parser.add_argument("--shots", metavar="FOLDER", help="save pictures of the tables there")
@@ -352,6 +398,7 @@ def main():
         answers(browser)
         battle(browser, shots)
         settings(browser, shots)
+        big_games(browser, shots)
         browser.close()
     print("%d wrong" % len(failures) if failures else "all good")
     sys.exit(1 if failures else 0)

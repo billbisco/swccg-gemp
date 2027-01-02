@@ -40,18 +40,19 @@ class Table3dView extends TableView {
 
     /** Name, clock and numbers. The piles and cards are on the table. */
     seat(player) {
+        const many = this.many();
         const stat = (value, label) => "<div class='nt-stat'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const out = player.outOfPlay && player.outOfPlay !== "0" ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
         const choosing = player.choosing ? "<em class='nt-choosing-now'" + (this.phone() ? " aria-label='Choosing'" : "") + ">" + (this.phone() ? player.choosing.clock || "..." : ("Choosing " + player.choosing.clock).trim()) + "</em>" : "";
         const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
-        return "<div" + this.choice(player) + watch + " class='nt-seat t3-seat nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (player.gone ? " nt-gone" : "") + "'><div class='nt-who'><div class='nt-name'>" + this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + choosing + "</div>"
-            + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + "</div><div class='nt-numbers'>"
-            + stat(player.generation || "0", "Per turn") + stat(this.life(player), "Life") + stat(player.handSize || "0", "Hand")
+        return "<div" + this.choice(player) + watch + " class='nt-seat t3-seat nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (player.gone ? " nt-gone" : "") + "'>" + (many && !watch ? "<button type='button' class='nt-who t3-look' data-look3d='" + player.index + "' title='Look at this player\'s side'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + choosing + "</div>"
+            + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (many && !watch ? "</button>" : "</div>") + "<div class='nt-numbers'>"
+            + (many && !player.mine ? "" : stat(player.generation || "0", "Per turn")) + stat(this.life(player), "Life") + stat(player.handSize || "0", "Hand")
             + (player.race !== "" && !this.model.race ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>" + out + "</div>";
     }
 
     seats(model) {
-        const row = (players, more) => players.length ? "<div class='nt-seats t3-seats" + more + "'>" + players.map((p) => this.seat(p)).join("") + "</div>" : "";
+        const row = (players, more) => players.length ? "<div class='nt-seats t3-seats" + more + (players.length > 2 ? " t3-several" : "") + "'>" + players.map((p) => this.seat(p)).join("") + "</div>" : "";
         const all = TableModel.seated(model.players);
         return {far: row(all.filter((p) => !p.near), ""), near: row(all.filter((p) => p.near), " nt-mine")};
     }
@@ -114,15 +115,18 @@ class Table3dView extends TableView {
             return true;
         if (!this.scene) this.enter();
         const fight = this.board[0].querySelector(".t3-fight"), model = this.onTable(this.model);
-        const insets = {left: free.left - all.left, right: 0, top: free.top - all.top + (fight ? fight.offsetHeight + 4 : 0), bottom: all.bottom - free.bottom};
-        const width = Math.round(free.right - all.left), height = Math.round(all.height), groups = TableView.systems(model.locations);
+        const insets = {left: free.left - all.left, right: 0, top: free.top - all.top + (fight ? fight.offsetHeight + 4 : 0), bottom: 0};
+        // On an upright phone the table ends above the bar with the buttons: a card seen between them would be tapped there
+        const end = this.phone() && !this.flat() ? this.board[0].querySelector(".nt-foot").getBoundingClientRect().top : all.bottom;
+        insets.bottom = end - free.bottom;
+        const width = Math.round(free.right - all.left), height = Math.round(end - all.top), groups = TableView.systems(model.locations);
         const plan = Table3dLayout.plan(model, (width - insets.left) / Math.max(80, height - insets.top - insets.bottom),
             (name, index) => this.systemName(groups.find((g) => g.places.some((p) => p.index === model.locations[index].index)) || {name: name, places: []}));
         plan.hands.forEach((hand) => hand.back = this.backOf(model.players.find((p) => p.index === hand.player)));
         this.plan = plan;
 
         const show = this.settings.get("power") ? plan.labels : plan.labels.filter((l) => l.kind !== "power");
-        const marks = show.map((l) => "<div class='t3-" + l.kind + (l.player == null ? "" : " nt-s" + this.color(model.players.find((p) => p.index === l.player))) + "' data-key='" + TableView.esc(l.key) + "'>" + (l.kind === "pile" ? "<b>" + TableView.esc(l.text) + "</b><span>" + l.name + "</span>" : TableView.esc(l.text)) + "</div>").join("");
+        const marks = show.map((l) => "<div class='t3-" + l.kind + (l.player == null ? "" : " nt-s" + this.color(model.players.find((p) => p.index === l.player))) + "' data-key='" + TableView.esc(l.key) + "'>" + (l.kind === "pile" ? "<b>" + TableView.esc(l.text) + "</b><span>" + l.name + "</span>" : l.kind === "seat" ? "<i>" + TableView.esc(l.number) + "</i><b>" + TableView.esc(l.text) + "</b>" : TableView.esc(l.text)) + "</div>").join("");
         if (marks !== this.marksHtml) {
             this.marksHtml = marks;
             TablePatch.patch(this.marks, marks);
@@ -186,10 +190,18 @@ class Table3dView extends TableView {
 
     /** What is under the mouse is a card of the scene. */
     target(node, plain) {
-        if (node !== this.canvas)
-            return super.target(node, plain);
+        if (node !== this.canvas) {
+            const look = node.closest("[data-look3d]");
+            return look && !node.closest("[data-pick], [data-enemy]") ? {name: "data-look3d", value: look.getAttribute("data-look3d")} : super.target(node, plain);
+        }
         const id = this.at && Date.now() > this.quietUntil ? this.scene.pick(this.at.x, this.at.y) : null;
         return id === null ? null : {name: "data-card", value: id};
+    }
+
+    act(target, e, question) {
+        if (target.name !== "data-look3d")
+            return super.act(target, e, question);
+        if (this.scene) this.scene.look(Number(target.value));
     }
 
     /**

@@ -1,8 +1,8 @@
 # The 3D table
 
 The third way to see a game, beside Classic and Art: the cards lie on a table in space, and my hand is a fan in front of it.
-It is chosen in Settings, under Display, with the button beside the chat's tabs, or with `?view=3d`. For two players, on a
-computer and on a phone; 3 to 8 players follow.
+It is chosen in Settings, under Display, with the button beside the chat's tabs, or with `?view=3d`. For 2 to 8
+players, on a computer and on a phone.
 
 ## How it is made
 
@@ -19,6 +19,8 @@ does are the Art table's own code, so the 3D table cannot answer a question diff
 Every card on the table also has an element on the page, without a look of its own, where the card is. The keyboard goes to
 it, a screen reader reads it, and whatever asks "where is this card" finds it.
 
+- **Many players:** the seats of a side stand in several rows, and so do the players at a location. `Table3dLayout.plan` tries
+  how many rows and takes what shows the largest cards. A click on a player's name goes to their side of the table.
 - **Which way cards face:** all face me. `Table3dLayout.OPPONENTS_FACE_THEMSELVES = true` turns the opponent's around.
 - **Another room** (table and floor): one more entry in `Rooms` in `table3dScene.js`. It is painted there, no picture is loaded.
 
