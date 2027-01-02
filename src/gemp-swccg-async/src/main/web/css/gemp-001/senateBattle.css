@@ -50,7 +50,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 
 /* ---- the monitors */
 .sb-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(392px, 33vw, 520px) minmax(0, 1fr); gap: 14px; padding: 10px 14px 8px; }
-.sb-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 6px; }
+.sb-side { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 6px; }
 .sb-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid var(--line); border-radius: 6px; background: #05070b; transition: border-color 0.3s; }
 .sb-turn .sb-screen { border-color: var(--mine); }
 .sb-face-now { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
@@ -60,7 +60,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-side-1 .sb-third { left: auto; right: 0; border-left: 0; border-right: 5px solid var(--mine); }
 .sb-third b { font-size: 17px; font-weight: 700; }
 .sb-third span { overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--mine-ink); }
-.sb-caption { position: absolute; left: 12px; right: 12px; bottom: 46px; opacity: 0; pointer-events: none; text-align: center; }
+.sb-side { --screen: 100%; }
+.sb-caption { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 46px; opacity: 0; pointer-events: none; text-align: center; }
 .sb-says { opacity: 1; animation: sb-rise 0.25s; }
 .sb-caption b { display: inline-block; margin-bottom: 4px; padding: 1px 8px; background: #05070b; font-size: 13px; font-weight: 600; color: var(--mine-ink); }
 .sb-caption p { padding: 8px 12px; background: rgba(5, 7, 11, 0.84); font-size: clamp(16px, 1.55vw, 23px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
@@ -89,23 +90,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-objective b, .sb-objective i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sb-is-senator .sb-mark { background: #2b3446; font-weight: 500; }
 
-/* while the cards are played the pictures are small, and the senators large */
-@media (min-width: 701px) and (min-height: 801px) and (orientation: landscape) {
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-side { display: grid; grid-template: minmax(0, 5fr) minmax(0, 7fr) / minmax(0, 5fr) minmax(0, 6fr); gap: 8px 14px; }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 .sb-screen { grid-area: 1 / 2; }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-side-1 .sb-state { grid-area: 1 / 1; }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-state { align-self: end; align-content: end; padding-bottom: 4px; font-size: 15px; }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-floor { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
-    :is([data-phase="motion"], [data-phase="turn"]) .sb-pod { height: 100%; max-height: 300px; }
-}
 /* the first motion of a first game: only the numbers that matter */
 .sb-simple :is(.sb-fact:nth-child(4), .sb-fact:nth-child(5), .sb-majority, .sb-next-motion, .sb-next) { display: none; }
 
 /* ---- the senators */
 .sb-floor { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .sb-pod { position: relative; min-width: 0; height: clamp(92px, 14.5vh, 134px); padding: 0; overflow: hidden; border: 2px solid var(--mine-fill); border-radius: 6px; background: #0e1420; text-align: left; }
-.sb-pod img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.sb-pod > .sb-face { display: none; }
+.sb-pod > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 .sb-pol { position: absolute; top: 0; left: 0; min-width: 30px; padding: 0 7px; background: var(--mine-fill); color: #fff; font-size: 20px; font-weight: 700; line-height: 1.4; text-align: center; }
 .sb-pol.sb-more { background: var(--message); }
 .sb-pol.sb-less { background: #b3260f; }
@@ -115,7 +107,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-mark { position: absolute; left: 0; right: 0; bottom: 21px; padding: 1px 4px 2px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; white-space: nowrap; color: #fff; }
 .sb-is-crossed .sb-mark { background: #fff; color: #0a0d14; }
 .sb-is-silent .sb-mark { background: #55637c; }
-.sb-is-silent img { filter: grayscale(1) brightness(0.55); }
+.sb-is-silent img { /* both pictures */ filter: grayscale(1) brightness(0.55); }
 .sb-is-crossed { border-color: var(--mine); }
 .sb-empty { display: flex; align-items: center; justify-content: center; padding: 6px; border: 2px dashed var(--line); background: rgba(14, 20, 32, 0.4); font-size: 12px; line-height: 1.3; text-align: center; color: var(--soft); }
 #senate .sb-pod.sb-can { box-shadow: 0 0 0 2px var(--amber); }
@@ -198,13 +190,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-calls { animation: sb-rise 0.25s; }
 
 /* A card held up in the middle */
-.sb-big { position: absolute; z-index: 6; left: 50%; top: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: min(460px, 92vw); transform: translateX(-50%); pointer-events: none; opacity: 0; }
+.sb-big { position: absolute !important; z-index: 11 !important; left: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: min(460px, 92vw); transform: translateX(-50%); pointer-events: none; opacity: 0; }
 .sb-up { opacity: 1; animation: sb-hold 0.28s; }
 .sb-over { padding: 3px 14px; border-radius: 4px; background: var(--mine-fill, #05070b); font-size: 15px; font-weight: 600; text-align: center; }
 .sb-big-cards { position: relative; display: flex; gap: 10px; min-height: 0; }
 .sb-big .sb-face { width: auto; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.75); }
 .sb-big .sb-face img { width: auto; height: min(320px, 36vh); }
 .sb-large .sb-face img { height: min(350px, 37vh); }
+.sb-big.sb-held { width: 96vw; }
+.sb-held .sb-big-cards { flex: 0 1 auto; }
+.sb-held .sb-face img { height: min(74vh, 860px) !important; max-width: 92vw; object-fit: contain; }
+.sb-held .sb-over { font-size: 20px; }
 .sb-big-words { padding: 9px 16px; border-radius: 6px; background: rgba(5, 7, 11, 0.95); text-align: center; font-size: 15px; font-weight: 500; text-wrap: balance; }
 .sb-big-words h2 { font-size: 21px; line-height: 1.25; }
 .sb-big[data-side] .sb-big-words { box-shadow: inset 0 3px var(--mine); }
@@ -243,7 +239,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 #senate .sb-card-play { width: 100%; height: 40px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--amber); color: #1c1200; font-size: 13px; font-weight: 500; line-height: 1.1; }
 .sb-card-play:hover { filter: brightness(1.12); }
 .sb-card-play b { display: block; font-size: 17px; font-weight: 700; }
-.sb-card-title { flex: none; padding: 2px 0; overflow: hidden; font-size: 13px; line-height: 1.3; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
 .sb-none { align-self: center; color: var(--soft); }
 .sb-actions { display: flex; flex-direction: column; gap: 7px; min-width: 0; overflow-y: auto; scrollbar-width: thin; }
 .sb-prompt { font-size: 17px; font-weight: 600; line-height: 1.3; }
@@ -257,6 +252,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 #senate .sb-btn-main { background: var(--amber); border-color: var(--amber); color: #1c1200; }
 .sb-btn-cost { font-size: 13px; font-weight: 500; opacity: 0.85; }
 .sb-btn-detail { flex-basis: 100%; font-size: 13px; font-weight: 400; text-align: left; }
+.sb-with-card { padding: 3px 12px 3px 4px; }
+.sb-with-card .sb-face { flex: none; width: 27px; }
 #senate .sb-btn-danger { background: #a3221a; border-color: #ff7468; color: #fff; }
 #senate .sb-do-lobby { background: #4a3208; border-color: #c48a22; }
 #senate .sb-do-text { background: #123a33; border-color: #3aa68f; }
@@ -269,8 +266,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 #senate .sb-do-forfeit { border-color: #c48a22; }
 .sb-do-forfeit .sb-btn-detail { flex-basis: auto; color: var(--soft); }
 #senate .sb-do-take { background: #5a1a12; border-color: #ff7468; }
-.sb-about { position: relative; padding-right: 150px; }
-.sb-about > .sb-face { position: absolute; right: 0; top: 0; width: 138px; }
 .sb-owed { display: flex; gap: 10px; }
 .sb-owed p { padding: 4px 12px; border-left: 4px solid #ff8a3d; background: #2a1a10; font-size: 14px; }
 .sb-owed b { margin-left: 4px; font-size: 21px; }
@@ -314,7 +309,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-tray, .sb-bet { position: absolute !important; z-index: 12 !important; left: 50%; top: 50%; display: flex; flex-direction: column; gap: 10px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 18px 20px; overflow-y: auto; transform: translate(-50%, -50%); border: 1px solid #55637c; border-radius: 12px; background: #101623; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); animation: sb-fade 0.2s; }
 .sb-tray h2, .sb-bet h2 { max-width: 640px; margin: 0 auto !important; font-size: 19px; line-height: 1.3; text-align: center; }
 .sb-tray-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-#senate .sb-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 158px; padding: 10px; border: 2px solid var(--line); border-radius: 10px; background: #182132; text-align: center; font-size: 13px; line-height: 1.3; }
+#senate .sb-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; width: clamp(158px, 17vw, 300px); padding: 10px; border: 2px solid var(--line); border-radius: 10px; background: #182132; text-align: center; font-size: 13px; line-height: 1.3; }
 #senate .sb-pick:hover, #senate .sb-number:hover { border-color: var(--amber); }
 .sb-pick b { font-size: 15px; }
 .sb-pick span { color: var(--soft); }
@@ -360,7 +355,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-zoom-words p { margin-bottom: 6px !important; padding: 9px 14px; border: 1px solid #55637c; border-radius: 8px; background: #05070b; font-size: clamp(16px, 1.15vw, 22px); line-height: 1.35; }
 .sb-dialog { position: absolute !important; z-index: 40 !important; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; background: rgba(5, 7, 11, 0.8); }
 .sb-dialog-in { display: flex; gap: 20px; max-width: 1000px; margin: auto; padding: 20px; border: 1px solid #55637c; border-radius: 12px; background: #101623; }
-.sb-dialog-in .sb-face { flex: none; align-self: flex-start; width: min(560px, 44vw, 60vh); }
+.sb-dialog-in .sb-face { flex: none; align-self: flex-start; width: min(745px, 52vw, calc((100dvh - 70px) * 5 / 7)); }
 .sb-dialog-side { display: flex; flex-direction: column; gap: 9px; min-width: 220px; max-width: 420px; font-size: 18px; }
 .sb-dialog-side h2 { font-size: 24px; }
 .sb-finish { position: absolute !important; z-index: 14 !important; left: 50%; top: 50%; display: flex; gap: 22px; width: min(900px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 22px; transform: translate(-50%, -50%); border: 2px solid var(--mine, #55637c); border-radius: 12px; background: #101623; box-shadow: 0 20px 80px #000; outline: none; animation: sb-fade 0.4s; }
@@ -414,7 +409,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-purse { font-size: 22px; }
     .sb-purse b { font-size: 42px; }
     .sb-card { flex-basis: 150px; }
-    .sb-card-mark, .sb-card-title { font-size: 16px; }
+    .sb-card-mark { font-size: 16px; }
     .sb-card-foot, #senate .sb-card-play { height: 46px; }
     #senate .sb-card-play { font-size: 15px; }
     .sb-card-play b { font-size: 20px; }
@@ -465,8 +460,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-prompt { font-size: 15px; }
     .sb-btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
     .sb-card { flex-basis: 104px; }
-    .sb-about { padding-right: 124px; }
-    .sb-about > .sb-face { width: 114px; }
     .sb-card-foot, #senate .sb-card-play { height: 34px; }
     .sb-panel { top: 50px; }
 }
@@ -502,7 +495,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-side-1 .sb-third { border-right-width: 4px; }
     .sb-third b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; }
     .sb-third span { display: none; }
-    .sb-caption { left: 3px; right: 3px; bottom: 26px; }
+    .sb-side { --screen: 19vh; }
+    .sb-caption { left: 3px; right: 3px; bottom: calc(100% - var(--screen) + 26px); }
+    .sb-asked .sb-caption { display: none; }
     .sb-caption p, .sb-caption .sb-long, .sb-caption .sb-longer { padding: 4px 6px; font-size: 13px; line-height: 1.22; }
     .sb-caption b { margin-bottom: 2px; font-size: 12px; }
     .sb-caption b:has(+ .sb-longer) { display: none; }
@@ -553,11 +548,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-watching .sb-stage { flex: 1; grid-template-rows: auto minmax(0, 1fr) auto auto; }
     .sb-watching .sb-screen { flex: 1; height: auto; }
     .sb-watching .sb-desk, .sb-watching[data-ask] .sb-desk { flex: none; height: auto; }
-    .sb-hand { flex: none; height: 162px; }
+    .sb-hand { flex: none; height: 206px; }
     .sb-purse { height: 30px; font-size: 15px; }
     .sb-purse b { min-width: 18px; font-size: 26px; }
     .sb-asked:not([data-ask="turn"]) .sb-purse, #senate:not(.sb-asked) .sb-purse { display: none; }
-    .sb-card-mark, .sb-card-title { font-size: 12px; }
+    .sb-card-mark { font-size: 12px; }
     #senate .sb-card-play b { font-size: 15px; }
     .sb-card-price { font-size: 13px; }
     #senate .sb-coach { max-width: calc(100vw - 16px); padding: 10px 14px 12px; }
@@ -567,12 +562,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     #senate .sb-skip { height: 28px; font-size: 14px; }
     /* room for it, also where the news gives way */
     .sb-tutored .sb-ticker { display: flex !important; height: 28px; }
-    .sb-card { flex: 0 0 80px; min-width: 80px; }
+    .sb-card { flex: 0 0 106px; min-width: 106px; }
     .sb-card-foot, #senate .sb-card-play { height: 34px; }
     /* while things happen, the room is for the chamber; the minutes are in the chat panel */
     .sb-minutes { display: none; }
     #senate:not(.sb-asked) .sb-hand { height: 84px; }
-    #senate:not(.sb-asked) :is(.sb-card-foot, .sb-card-mark, .sb-card-title) { display: none; }
+    #senate:not(.sb-asked) :is(.sb-card-foot, .sb-card-mark) { display: none; }
     #senate:not(.sb-asked) .sb-card { flex-basis: 62px; min-width: 62px; }
     #senate:not(.sb-asked) .sb-actions:not(:has(.sb-onward)) { min-height: 0; }
     /* the choices take what they need, up to a third of the page, and scroll; "End your turn" stays on top of them */
@@ -582,15 +577,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-row-of { gap: 5px; }
     .sb-hint, .sb-owed p { font-size: 12px; }
     .sb-owed b { font-size: 17px; }
-    .sb-about { padding-right: 96px; }
-    .sb-about > .sb-face { width: 88px; }
     .sb-asked .sb-call, .sb-asked .sb-hint { display: none; }
-    .sb-asked:not([data-ask="turn"]) :is(.sb-card-foot, .sb-card-mark, .sb-card-title) { display: none; }
-    .sb-asked:not([data-ask="turn"]) .sb-hand { height: 84px; }
-    .sb-asked:not([data-ask="turn"]) .sb-card { flex-basis: 62px; min-width: 62px; }
+    .sb-asked:not([data-ask="turn"]) :is(.sb-card-foot, .sb-card-mark) { display: none; }
+    .sb-asked:not([data-ask="turn"]) .sb-hand { height: 150px; }
     .sb-ticker { display: flex; height: 22px; font-size: 12px; }
     .sb-ticker b { padding: 2px 8px; }
-    .sb-big { width: 90vw; top: 0; bottom: 0; }
+    .sb-big { width: 90vw; }
+    .sb-held .sb-face img { height: min(66vh, 126vw) !important; }
     .sb-big .sb-face img, .sb-large .sb-face img { height: 27vh; }
     .sb-news { justify-content: flex-end; }
     .sb-news .sb-face img { height: 14vh; }
@@ -604,21 +597,24 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-tray-row { gap: 8px; }
     .sb-panel { top: 56px; right: 8px; }
     .sb-dialog-in { flex-direction: column; align-items: center; padding: 14px; }
-    .sb-dialog-in .sb-face { flex: none; align-self: center; width: min(300px, 76vw); }
+    .sb-dialog-in .sb-face { flex: none; align-self: center; width: min(84vw, calc((100dvh - 190px) * 5 / 7)); }
     .sb-finish { flex-direction: column; gap: 12px; padding: 14px; }
     .sb-finish > img { width: 100%; height: 20vh; }
 }
 /* low phones: the pictures give way, then the hand */
 @media (max-width: 700px) and (max-height: 740px) {
+    .sb-side { --screen: 15vh; }
     .sb-screen { height: 15vh; }
     .sb-asked .sb-screen { display: none; }
     .sb-pod { height: 54px; }
     .sb-motion { min-height: 76px; }
     .sb-motion-card { --tall: 72px; }
-    .sb-hand { height: 148px; }
+    .sb-hand { height: 168px; }
+    .sb-card { flex-basis: 80px; min-width: 80px; }
+    .sb-asked:not([data-ask="turn"]) .sb-hand { height: 113px; }
 }
 @media (max-width: 700px) and (max-height: 610px) {
-    .sb-screen { display: none; }
+    .sb-screen, .sb-caption { display: none; }
     .sb-hand { height: 136px; }
     .sb-ticker { display: none; }
 }
@@ -630,6 +626,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-stands p { font-size: 14px; }
     .sb-stands b { width: 60px; }
     .sb-next-motion { width: 54px; }
+    .sb-side { --screen: 25vh; }
     .sb-screen { height: 25vh; }
     .sb-pod { height: 104px; }
     .sb-count { grid-template-columns: 220px minmax(0, 1fr); }
@@ -642,7 +639,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 701px) {
-    .sb-screen, .sb-chart, .sb-ticker, .sb-next-motion { display: none; }
+    .sb-screen, .sb-caption, .sb-chart, .sb-ticker, .sb-next-motion { display: none; }
     .sb-stage { align-content: start; overflow: hidden auto; }
     .sb-motion { min-height: 0; padding: 4px; }
     .sb-motion-card { --tall: 62px; }
@@ -653,6 +650,105 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .sb-desk { height: 186px; padding: 2px 12px; }
     .sb-tutored .sb-ticker { display: flex; }
     .sb-purse { height: 28px; }
+}
+@media (min-width: 1500px) and (min-height: 840px) { #senate { --choices: 146px; } }
+@media (min-width: 1800px) and (min-height: 1000px) { #senate#senate { --card: 27vh; } }
+/* ---- a computer: whole cards, as large as there is room, and your hand over the whole width */
+@media (min-width: 1001px) and (min-height: 481px), (min-width: 701px) and (min-height: 481px) and (orientation: landscape) {
+    #senate { --card: 24vh; }
+    .sb-stage { grid-template-columns: minmax(0, 1fr) clamp(300px, 29vw, 520px) minmax(0, 1fr); }
+    .sb-side { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 7fr); gap: 8px 12px; }
+    .sb-side-1 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .sb-side-1 .sb-screen { grid-area: 1 / 2; }
+    .sb-side-1 .sb-state { grid-area: 1 / 1; }
+    .sb-state { align-self: end; align-content: end; min-height: 0; padding-bottom: 2px; font-size: 14px; }
+    .sb-objective .sb-face { width: 44px; height: 62px; }
+    .sb-objective b { white-space: normal; }
+    #senate .sb-effect { width: 32px; height: 45px; }
+    .sb-effect img { margin: 0; }
+    /* what is said, beside the picture of who says it */
+    .sb-caption { left: calc(41.7% - 8px); right: 0; top: 0; bottom: auto; }
+    .sb-side-1 .sb-caption { left: 0; right: calc(41.7% - 8px); }
+    .sb-caption p { box-shadow: 0 8px 30px #000; text-align: left; }
+    .sb-asked .sb-caption { display: none; }
+    .sb-caption b { display: table; margin-bottom: 0; }
+    .sb-caption p { font-size: 17px; }
+    .sb-caption .sb-long, .sb-caption .sb-longer { font-size: 15px; }
+    .sb-floor { grid-area: 2 / 1 / 3 / 3; align-items: start; }
+    /* the card itself, and below it what it counts for now */
+    .sb-pod { display: grid; grid-template: auto 26px / auto minmax(0, 1fr); height: auto; }
+    .sb-pod > img { display: none; }
+    .sb-pod > .sb-face { display: block; grid-area: 1 / 1 / 2 / 3; }
+    .sb-pol { position: static; font-size: 18px; line-height: 26px; }
+    .sb-forfeit, .sb-name { display: none; }
+    .sb-mark { position: static; grid-area: 2 / 2; line-height: 23px; }
+    .sb-empty { display: flex; aspect-ratio: 5 / 8; }
+    .sb-motion { min-height: 0; flex: 0 1 auto; }
+    .sb-motion-card { --tall: clamp(84px, 15vh, 170px); }
+    .sb-call { min-height: 40px; }
+    .sb-big:not(.sb-held) .sb-face img { height: 28vh; }
+    [data-phase="damage"] .sb-chart svg { visibility: hidden; }
+
+    .sb-desk { grid-template: var(--choices, 128px) auto / auto minmax(0, 1fr); gap: 7px 18px; height: auto; padding: 8px 14px; }
+    .sb-hold { display: contents; }
+    .sb-purse { grid-area: 1 / 1; padding: 0; }
+    .sb-actions { grid-area: 1 / 2; flex-flow: row wrap; align-content: flex-start; align-items: center; }
+    .sb-actions > .sb-top, .sb-actions > .sb-prompt { flex: 1 1 auto; align-items: center; }
+    .sb-actions > .sb-row-of { flex: 1 1 100%; }
+    .sb-actions > .sb-minutes { flex: 1 1 100%; max-height: 78px; overflow: hidden; }
+    .sb-hint { display: none; }
+    .sb-hand { grid-area: 2 / 1 / 3 / 3; height: calc(var(--card) + 62px); }
+    .sb-card { flex: 0 1 calc((var(--card) + 4px) * 5 / 7); min-width: 84px; }
+    .sb-card-face { flex: 0 1 auto; }
+    .sb-card-face .sb-face, .sb-card-face img { height: auto; }
+    .sb-card-foot { height: 38px; }
+    #senate .sb-card-play { height: 38px; }
+    #senate .sb-btn { min-height: 38px; padding: 4px 12px; }
+    #senate .sb-with-card { padding: 1px 12px 1px 3px; }
+    .sb-row-of .sb-btn-detail { flex-basis: auto; }
+    .sb-do-lobby { max-width: none; }
+    .sb-third b { overflow: hidden; text-overflow: ellipsis; }
+    .sb-actions > .sb-next { flex: 0 0 auto; }
+    .sb-watching .sb-desk { display: block; height: 44px; }
+}
+@media (min-width: 1001px) and (min-height: 481px) and (max-height: 800px), (min-width: 701px) and (min-height: 481px) and (max-height: 800px) and (orientation: landscape) {
+    #senate { --card: 21vh; }
+    .sb-desk { grid-template-rows: 82px auto; gap: 5px 14px; padding: 5px 12px; }
+    .sb-hand { height: calc(var(--card) + 52px); }
+    .sb-card-foot, #senate .sb-card-play { height: 32px; }
+    #senate .sb-btn { min-height: 34px; padding: 2px 10px; font-size: 14px; }
+    .sb-pod { grid-template-rows: auto 21px; }
+    .sb-pol { font-size: 15px; line-height: 21px; }
+    .sb-mark { line-height: 18px; }
+    .sb-objective .sb-face { width: 28px; height: 39px; }
+    #senate .sb-effect { width: 24px; height: 34px; }
+    .sb-state { font-size: 13px; }
+}
+/* a phone: lower lobby buttons, so that the senators stay in sight */
+@media (max-width: 700px) {
+    #senate .sb-do-lobby { min-height: 38px; padding: 3px 9px; }
+    .sb-do-lobby .sb-btn-detail { flex-basis: auto; font-size: 12px; }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+    .sb-actions { max-height: 27vh; max-height: 27dvh; }
+}
+@media (max-height: 480px) and (min-width: 701px) {
+    .sb-held .sb-face img { height: calc(100vh - 150px) !important; }
+    [data-phase="damage"] .sb-call { display: none; }
+}
+/* narrow or low */
+@media (min-width: 701px) and (max-width: 1250px) and (min-height: 481px) and (orientation: landscape) {
+    .sb-mark { font-size: 0; }
+    .sb-mark::before { content: attr(data-short); font-size: 12px; }
+    .sb-third b { font-size: 14px; }
+    .sb-third span { display: none; }
+}
+@media (min-width: 701px) and (max-width: 1250px) and (min-height: 481px) and (max-height: 800px) and (orientation: landscape) {
+    #senate { --card: 19vh; }
+    .sb-desk { grid-template-rows: 108px auto; }
+}
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 700px) and (orientation: landscape) {
+    .sb-chart svg { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
     #senate *, #senate *::before { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition: none !important; }

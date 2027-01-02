@@ -90,7 +90,8 @@ public class MiniGameRecordTests {
     private GameSaveHeader rebuildsTheSame(String gameId) throws Exception {
         DecisionLog log = _kept.read(gameId);
         assertNotNull(log, "the record stays after the game");
-        assertTrue(log.size() > 1);
+        // a dogfight can be over after one answer: an asteroid sector as the first asteroid destiny destroys the ship
+        assertTrue(log.size() > 0);
         GameSaveHeader header = GameSaveHeader.fromJson(Files.readString(new File(new File(_root, "records"), gameId + ".header.json").toPath()));
         assertNotNull(header.table, "the header has the table");
         SaveRoot again = GameFromHeader.start(header, VirtualTableScenario._formatLibrary, VirtualTableScenario._cardLibrary, null);

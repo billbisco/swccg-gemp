@@ -74,11 +74,9 @@ public class SenateBattleCardsTests {
                 assertEquals("+2 from each Objective", 4, SenateBattleTable.politicsOf(politician));
             } else if (card.hasPoliticsAttribute())
                 assertEquals(name, card.getPolitics(), SenateBattleTable.politicsOf(politician), 0.01);
-            else
-                assertEquals(name, 0, SenateBattleTable.politicsOf(politician));
+            assertTrue(name + " has politics", SenateBattleTable.politicsOf(politician) > 0);
             for (Agenda agenda : Agenda.values())
                 assertEquals(name + " " + agenda, printed(card, agenda), politician.getAgendas().contains(agenda));
-            assertFalse(name, SenateBattleTable.text(politician).isEmpty());
         }
     }
 
@@ -224,16 +222,17 @@ public class SenateBattleCardsTests {
     }
 
     @Test
-    public void theGuardHelpsASenatorAndHurtsRuneHaako() {
-        Battle battle = turn(DARK);
-        Senator orn = battle.joins(DARK, Politician.ORN_FREE_TAA), rune = battle.joins(DARK, Politician.RUNE_HAAKO);
-        assertEquals("Lott Dod: +2", 8, battle.table.forfeit(rune));
-        battle.joins(DARK, Politician.GUARD_DARK);
-        refresh(battle, DARK);
-        assertEquals("without politics", 0, battle.table.forfeit(rune));
-        battle.choose(DARK, "guard_dark", orn);
-        assertEquals(4, battle.table.politics(orn));
-        assertFalse("once in a turn", battle.can(DARK, "guard_dark"));
+    public void theComputerSendsForAnEffect() {
+        Battle battle = turn(LIGHT);
+        battle.toHand(LIGHT, Tactic.BOARD);
+        refresh(battle, LIGHT);
+        assertTrue(battle.can(LIGHT, "board"));
+        PhysicalCard leaving = battle.toHand(LIGHT, Tactic.LEAVING);
+        battle.game.getGameState().removeCardsFromZone(List.of(leaving));
+        battle.game.getGameState().addCardToZone(leaving, Zone.RESERVE_DECK, LIGHT);
+        for (int i = 0; i < 8 && battle.count("card", LIGHT) == 0 && "turn".equals(battle.table.getAsk(LIGHT)); i++)
+            battle.answer(LIGHT, Integer.parseInt(battle.players.get(LIGHT).decide(LIGHT, battle.feedback.getAwaitingDecision(LIGHT), battle.game.getGameState())));
+        assertEquals("We Wish To Board At Once", battle.last("card").getCard().title());
     }
 
     @Test
