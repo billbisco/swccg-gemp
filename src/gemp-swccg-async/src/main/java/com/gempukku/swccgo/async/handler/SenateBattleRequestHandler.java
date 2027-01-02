@@ -39,6 +39,7 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
     private final HallServer _hallServer;
     private final SwccgoServer _swccgoServer;
     private final CollectionsManager _collections;
+    private final com.gempukku.swccgo.credits.CreditRewards _credits;
     private final SwccgCardBlueprintLibrary _library;
 
     public SenateBattleRequestHandler(Map<Type, Object> context) {
@@ -46,6 +47,7 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _collections = extractObject(context, CollectionsManager.class);
+        _credits = extractObject(context, com.gempukku.swccgo.credits.CreditRewards.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
 
@@ -79,6 +81,7 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", (GuestSeatPlayer.isGuest(player) ? 0 : new CreditPurse(_collections, player, "Senate Politics").balance()));
+        body.put("tutorialPays", _credits == null || player == null ? 0 : _credits.tutorialStillPays(player.getName(), "senate"));
         body.put("leaders", leaders);
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }

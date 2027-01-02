@@ -275,6 +275,7 @@ public class SwccgoServer extends AbstractServer {
             swccgGameMediator.sendMessageToPlayers("Players in the game are: " + players);
 
             if (recordGame) {
+                payWhenFinished(swccgGameMediator);
                 final GameRecorder.GameRecordingInProgress gameRecordingInProgress = _gameRecorder.recordGame(swccgGameMediator, swccgFormat.getName(), tournamentName, deckNames);
                 swccgGameMediator.addGameResultListener(
                         new GameResultListener() {
@@ -455,6 +456,29 @@ public class SwccgoServer extends AbstractServer {
         }
     }
 
+    private volatile com.gempukku.swccgo.credits.CreditRewards _credits;
+
+    /** Null pays nobody for a finished game. */
+    public void setCreditRewards(com.gempukku.swccgo.credits.CreditRewards credits) {
+        _credits = credits;
+    }
+
+    /** Pays for the game once it is over (#2001). Cancelled games pay nothing. */
+    private void payWhenFinished(SwccgGameMediator mediator) {
+        mediator.addGameResultListener(new GameResultListener() {
+            @Override
+            public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                com.gempukku.swccgo.credits.CreditRewards credits = _credits;
+                if (credits != null)
+                    credits.gameFinished(mediator);
+            }
+
+            @Override
+            public void gameCancelled() {
+            }
+        });
+    }
+
     /** A guest's game: {@link GameRecorder#recordForReports}. */
     public void recordForReports(SwccgGameMediator mediator) {
         _gameRecorder.recordForReports(mediator);
@@ -465,6 +489,7 @@ public class SwccgoServer extends AbstractServer {
      * to the account it counts for (a guest who signed up mid-game). Seats not in the map count under their own id.
      */
     public void recordGame(SwccgGameMediator mediator, String tournamentName, Map<String, String> accountNames) {
+        payWhenFinished(mediator);
         // A visitor has no account to keep a history or a replay for (ticket 1988)
         for (SwccgGameParticipant participant : mediator.getPlayersPlaying())
             if (com.gempukku.swccgo.guest.GuestIdentity.isGuestId(participant.getPlayerId())) {

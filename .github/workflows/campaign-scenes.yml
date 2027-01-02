@@ -6,6 +6,7 @@ on:
       - "src/gemp-swccg-server/src/main/resources/sabacc/**"
       - "src/gemp-swccg-server/src/main/resources/story/**"
       - "tools/campaign-*"
+      - "tools/minigame*"
       - ".github/workflows/campaign-scenes.yml"
   push:
     branches:
@@ -42,3 +43,31 @@ jobs:
 
       - name: Scenes, tables and the map in one page
         run: python3 tools/campaign-host-check.py
+
+  phones:
+    name: The minigames fit a small phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright with Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      # Every kind of question of each game, as real games asked it, at eight sizes: what goes on is in sight and free
+      - name: Buttons, texts and notes at every size
+        run: python3 tools/minigames-phone-check.py --jobs 4 --shots phone-faults
+
+      - name: Pictures of what is wrong
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-faults
+          path: phone-faults
+          retention-days: 7

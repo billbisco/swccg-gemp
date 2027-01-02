@@ -213,6 +213,12 @@ public class ServerBuilder {
                         extract(objectMap, ChatServer.class),
                         extract(objectMap, GameRecorder.class),
                         extract(objectMap, InGameStatisticsDAO.class)));
+        com.gempukku.swccgo.credits.CreditRewards credits = new com.gempukku.swccgo.credits.CreditRewards(
+                com.gempukku.swccgo.credits.CreditTable.get(),
+                extract(objectMap, com.gempukku.swccgo.credits.CreditRewardDAO.class),
+                extract(objectMap, CollectionsManager.class), extract(objectMap, PlayerDAO.class));
+        objectMap.put(com.gempukku.swccgo.credits.CreditRewards.class, credits);
+        extract(objectMap, SwccgoServer.class).setCreditRewards(credits);
         // Beside the replays: that folder outlives a deploy
         GameCaptures captures = new GameCaptures(java.nio.file.Path.of(com.gempukku.swccgo.common.ApplicationConfiguration.getProperty("application.root"), "replays", "captures"));
         objectMap.put(GameCaptures.class, captures);
@@ -258,6 +264,8 @@ public class ServerBuilder {
             com.gempukku.swccgo.sabacc.campaign.SabaccCampaign campaign = new com.gempukku.swccgo.sabacc.campaign.SabaccCampaign(
                     campaignDao != null ? (com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO) campaignDao
                             : new com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.InMemory());
+            campaign.setRewards(new com.gempukku.swccgo.credits.CampaignRewards(credits, extract(objectMap, PlayerDAO.class),
+                    extract(objectMap, AchievementAwardDAO.class)));
             final HallServer hall = extract(objectMap, HallServer.class);
             final PlayerDAO players = extract(objectMap, PlayerDAO.class);
             final SwccgoServer games = extract(objectMap, SwccgoServer.class);

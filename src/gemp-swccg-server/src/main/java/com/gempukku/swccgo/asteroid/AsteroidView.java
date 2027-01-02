@@ -42,6 +42,8 @@ public final class AsteroidView {
         return mediator.readSabaccTable(() -> {
             Map<String, Object> view = build(mediator.getSwccgGame(), table, mediator.getAsteroidInfo(), viewer, mediator.getAwaitingDecision(viewer), library);
             view.put("private", mediator.isPrivate());
+            // What a finished tutorial paid this player (#2001)
+            view.put("reward", mediator.getCreditLine(viewer));
             return view;
         });
     }

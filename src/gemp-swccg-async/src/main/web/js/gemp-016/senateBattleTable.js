@@ -1224,7 +1224,7 @@ var SenateBattlePage = (function () {
         if (this.coaching) {
             this.showTip(null);
             this.q(".sb-skip").hidden = true;
-            stored("senateBattleHelp", "seen");
+            stored(this.helpKey(), "seen");
             words.appendChild(el("p", "sb-finish-lesson", SenateBattleCoach.LAST));
         }
         var results = this.shown.results, laws = words.appendChild(el("ol", "sb-finish-motions"));
@@ -1238,6 +1238,8 @@ var SenateBattlePage = (function () {
             tr.appendChild(el("td", null, line[0]));
             sums.forEach(function (s) { tr.appendChild(el("td", null, number(s[line[1]]))); });
         });
+        if (v.reward && v.reward.credits)
+            words.appendChild(el("p", "sb-money", "+" + credits(v.reward.credits) + " on your account for finishing the tutorial."));
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "sb-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         var links = words.appendChild(el("div", "sb-finish-links")), again = links.appendChild(el("a", "sb-btn sb-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game")), hall = links.appendChild(el("a", "sb-btn", "Back to the Hall"));

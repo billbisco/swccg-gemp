@@ -25,7 +25,7 @@
 
     <h1 id="join">How do I join?</h1>
     <p>Open the <b>Events</b> tab and look under <b>Current Leagues</b>. Open the league you are interested in and press
-        its <b>Join league</b> button. Some leagues cost a little currency to enter; the price is shown next to the
+        its <b>Join league</b> button. Most leagues are free. If one costs credits, the price is shown next to the
         button and is taken from your account when you join.</p>
     <p>Once you are in, press <b>Play</b> in the Game Hall and choose <b>Open League Table</b>, or join a waiting league
         table another participant has opened: a league table shows the league's name in its table info. Refresh your
@@ -39,11 +39,27 @@
         league's own cards are kept apart from <b>My Cards</b>; they are for that league only and are not part of your
         collection once the league is over.</p>
 
-    <h1 id="currency">What is the currency for?</h1>
-    <p>The currency shown on <b>My Account</b> is what you get for selling cards you don't need to the
-        <b>Merchant</b> (the button at the top of the Game Hall), where it also buys cards and packs. Some leagues and
-        tournaments ask a small entry fee, which keeps people from entering with several accounts at once; a queue you
-        leave before it starts gives the fee back.</p>
+    <h1 id="currency">What are credits for?</h1>
+    <p>Credits are for betting in the minigames and for the <b>Merchant</b> (the button at the top of the Game Hall), who
+        buys and sells cards and packs and makes foils: a foil takes four copies of the card and
+        <span data-credits="foil"></span> credits. What you have is shown on <b>My Account</b>. Leagues and events are
+        free to join unless a price is shown; a queue you leave before it starts gives its price back.</p>
+    <p>You get credits</p>
+    <ul>
+        <li>for a <b>finished game against another person</b>: <span data-credits="game"></span> for each of you, whoever
+            wins and also when one concedes. The game must have had at least <span data-credits="minTurns"></span> turns,
+            both players' together. Each opponent counts once a week, and up to
+            <span data-credits="opponentsPerWeek"></span> opponents a week, so up to
+            <span data-credits="game" data-times="opponentsPerWeek"></span>. A new week starts on Monday (GMT). League and
+            tournament games count too; games against bots and games for more than two players don't.</li>
+        <li>for the first visit to the Game Hall in a week: <span data-credits="weekly"></span>.</li>
+        <li>for <b>finishing something for the first time</b>: a minigame's tutorial
+            <span data-credits="tutorial"></span>, a chapter of the Sabacc Campaign
+            <span data-credits="sabaccChapter"></span>, and the whole campaign
+            <span data-credits="sabaccCampaign"></span> more.</li>
+        <li>for cards you sell to the Merchant, and for bets you win.</li>
+    </ul>
+    <script type="text/javascript">SiteCredits.fill($("#currency").parent());</script>
 
     <h1 id="prizes">What are the Prizes?</h1>
     <p>Prizes are virtual cards and packs added to <b>My Cards</b>, which you can use in any deck afterwards (except in

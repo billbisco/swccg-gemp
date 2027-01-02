@@ -123,8 +123,8 @@ var Visitor = {
         }, 1200);
     },
 
-    /** After a boss: go on, or keep the story for good. Going on is the big button. */
-    afterBoss: function (boss, goOn) {
+    /** After a boss: go on, or keep the story for good. Going on is the big button. credits: what an account gets for the chapter. */
+    afterBoss: function (boss, goOn, credits) {
         var days = Visitor.me && Visitor.me.days || 15;
         var layer = $("<div class='visitor-layer' role='dialog' aria-modal='true' aria-labelledby='visitor-boss'></div>");
         var close = function () {
@@ -137,7 +137,7 @@ var Visitor = {
             .append($("<button type='button' class='visitor-go'>Continue the story</button>").on("click", close))
             .append($("<div class='visitor-keep'></div>")
                 .append("<h3>Want to keep this?</h3>")
-                .append($("<p></p>").text("This browser remembers your story for " + days + " days. A free account keeps it for good, on any device."))
+                .append($("<p></p>").text("This browser remembers your story for " + days + " days. A free account keeps it for good, on any device" + (credits > 0 ? ", and gets " + credits + " credits for this chapter." : ".")))
                 .append(Visitor.button("Save my story")))
             .appendTo(layer);
         $("body").append(layer);

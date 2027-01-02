@@ -52,6 +52,8 @@ public class CampaignState {
     public boolean prologueCompleted;
     /** The prologue table open now, if any. */
     public String prologueGameId;
+    /** What was finished and is still to be shown with its credits (#2001). */
+    public List<com.gempukku.swccgo.credits.CampaignRewards.News> rewards = new ArrayList<>();
     public long startedAt;
     public long updatedAt;
 

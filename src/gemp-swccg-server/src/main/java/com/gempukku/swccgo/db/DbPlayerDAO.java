@@ -727,6 +727,7 @@ public class DbPlayerDAO implements PlayerDAO {
                     exec(conn, "UPDATE big_game_player SET player_name=? WHERE player_id=?", placeholder, playerId);
                 DbBugReportDAO.erase(conn, playerId);
                 DbNoticeDAO.erase(conn, playerId);
+                com.gempukku.swccgo.credits.DbCreditRewardDAO.erase(conn, playerId);
                 conn.commit();
                 return null;
             } catch (SQLException e) {
@@ -795,6 +796,7 @@ public class DbPlayerDAO implements PlayerDAO {
                 rewriteGames(conn, fromName, toName);
                 DbBugReportDAO.merge(conn, fromId, toId);
                 DbNoticeDAO.merge(conn, fromId, toId);
+                com.gempukku.swccgo.credits.DbCreditRewardDAO.merge(conn, fromId, toId);
                 // League, Tournament, transfers, saved games: by name. A row the target already has stays with the source.
                 for (String[] tc : RENAME_COLUMNS)
                     exec(conn, "UPDATE IGNORE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[1] + "=?", toName, fromName);

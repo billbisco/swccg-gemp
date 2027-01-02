@@ -121,3 +121,14 @@ body .ui-dialog .ui-dialog-buttonpane button.ui-button {
 .ui-dialog .ui-resizable-w, .ui-dialog .ui-resizable-nw, .ui-dialog .ui-resizable-sw { left: -5px; }
 .ui-dialog .ui-resizable-ne, .ui-dialog .ui-resizable-nw, .ui-dialog .ui-resizable-sw { width: 9px; height: 9px; }
 .ui-dialog .ui-resizable-se { width: 14px; height: 14px; right: 3px; bottom: 3px; background-position: -80px -224px; }
+
+/* The cross is easier to hit than it looks. */
+.ui-dialog .ui-dialog-titlebar-close::after { content: ""; position: absolute; inset: -4px; }
+
+/* ---- Windows for a finger: the closing cross and the buttons at the foot are at least 40px, on every page and in every window. The same rule stands in
+   jquery-ui-1.13-compat.css: a page has one of the two files. --page-shrunk: a page that a phone draws smaller says by how much (cardDetails.css). ---- */
+@media (pointer: coarse) {
+    .ui-dialog .ui-dialog-titlebar { box-sizing: border-box; min-height: 40px; padding: 7px 48px 7px 14px; }
+    body .ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close { top: 50%; right: 0; width: 40px; height: 40px; margin: -20px 0 0; zoom: var(--page-shrunk, 1); }
+    body .ui-dialog .ui-dialog-buttonpane button { min-width: 40px; min-height: 40px; }
+}

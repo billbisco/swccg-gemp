@@ -1,6 +1,3 @@
-// The merchant's price for trading 4 copies of a card for a foil (MerchantService.TRADE_FOIL_COST), in credits
-var TRADE_FOIL_COST_CREDITS = 500;
-
 var GempSwccgMerchantUI = Class.extend({
     comm:null,
 
@@ -18,6 +15,7 @@ var GempSwccgMerchantUI = Class.extend({
     questionDialog:null,
 
     currencyCount:null,
+    foilCost:null, // what a foil costs beside 4 copies of the card, from the server
     ownedCompareSelect:'GREATER_THAN_OR_EQUAL_TO',
     ownedMin:0,
     hideMerchant:false,
@@ -248,6 +246,7 @@ var GempSwccgMerchantUI = Class.extend({
     clearList:function (rootElem) {
         $(".card", this.cardsDiv).remove();
         this.currencyCount = rootElem.getAttribute("currency");
+        this.foilCost = rootElem.getAttribute("foilCost");
         this.pocketDiv.html(formatPrice(this.currencyCount));
     },
 
@@ -345,7 +344,7 @@ var GempSwccgMerchantUI = Class.extend({
                     var tradeFoilBut = $("<div class='tradeFoil'><span>Trade 4 for foil</span></div>").button();
                     tradeFoilBut.click(
                             function () {
-                                that.displayMerchantAction(card, "Do you want to trade 4 of this card and " + formatPrice(TRADE_FOIL_COST_CREDITS) + " for a foil version of the card?",
+                                that.displayMerchantAction(card, "Do you want to trade 4 of this card and " + formatPrice(that.foilCost) + " for a foil version of the card?",
                                         function () {
                                             that.comm.tradeInFoil(blueprintId, function () {
                                                 that.cardFilter.getCollection();
