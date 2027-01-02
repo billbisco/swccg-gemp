@@ -39,7 +39,7 @@ public class Card1_240 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.your(self), Filters.Dark_Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.Imperial));
+        Filter filter = Filters.and(Filters.your(self), Filters.Dark_Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.and(Filters.Imperial, Filters.countedByPresence(self))));
 
         // Check condition(s)
         if (GameConditions.isDuringBattle(game)
@@ -66,7 +66,7 @@ public class Card1_240 extends AbstractLostInterrupt {
                                             PhysicalCard finalDarkJedi = action.getPrimaryTargetCard(targetGroupId);
 
                                             final Collection<PhysicalCard> imperials = Filters.filterActive(game, self,
-                                                    Filters.and(Filters.not(finalDarkJedi), Filters.Imperial, Filters.participatingInBattle));
+                                                    Filters.and(Filters.not(finalDarkJedi), Filters.Imperial, Filters.countedByPresence(self), Filters.participatingInBattle));
                                             if (!imperials.isEmpty()) {
 
                                                 // Perform result(s)
