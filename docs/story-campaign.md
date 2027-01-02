@@ -111,6 +111,9 @@ the player can learn where the strong ones are. The enemy is a game of the book 
 
 Lairs are places with a fight that can be won once.
 
+`"clever": true` on a game gives the enemy the bot that Yoda plays with: it plans what it deploys, waits until it can draw a battle destiny
+and starts only battles it is likely to win. The other enemies play like Admiral Ozzel.
+
 ## A story game
 
 `scenario` in a game of the book sets the table: `sites` in order, `start` (who stands where, `with` a weapon or passenger), `hands`,

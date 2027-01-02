@@ -36,7 +36,7 @@ public class StoryCampaigns {
 
     /** A game to open: everything but the seats. */
     public record GameToOpen(String player, String campaignId, String game, String formatCode, String title, String opponent,
-                             SwccgDeck light, SwccgDeck dark, StoryScenario scenario) {
+                             SwccgDeck light, SwccgDeck dark, StoryScenario scenario, boolean clever) {
     }
 
     /** The hall: opens games and brings them back. */
@@ -790,7 +790,7 @@ public class StoryCampaigns {
                 StoryScenario scenario = scenario(progress, running.game, running.site);
                 Ready ready = ready(progress, running.game, scenario);
                 running.gameId = _table.open(new GameToOpen(player, id, running.game, format(game.format, StoryDecks.size(ready.light)), game.title, game.opponent,
-                        StoryDecks.toDeck(progress.name, ready.light), StoryDecks.toDeck(game.opponent, ready.dark), scenario));
+                        StoryDecks.toDeck(progress.name, ready.light), StoryDecks.toDeck(game.opponent, ready.dark), scenario, game.clever));
                 save(player, progress);
                 return Map.of("gameId", running.gameId);
             } catch (StoryException exp) {

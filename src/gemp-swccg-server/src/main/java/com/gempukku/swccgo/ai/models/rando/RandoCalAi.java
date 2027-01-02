@@ -49,6 +49,8 @@ public class RandoCalAi extends HeuristicAiBase {
 
     private static final Logger LOG = RandoLogger.getLogger();
 
+    private final boolean sharp;
+
     // Chat manager for personality messages
     private final AiChatManager chatManager;
 
@@ -191,13 +193,22 @@ public class RandoCalAi extends HeuristicAiBase {
     // =========================================================================
 
     public RandoCalAi() {
+        this(false);
+    }
+
+    /**
+     * @param sharp plays without chatting, without random actions, judges battles by what they are likely to end with, and waits to deploy
+     *              until it can draw a battle destiny
+     */
+    public RandoCalAi(boolean sharp) {
+        this.sharp = sharp;
         this.chatManager = new AiChatManager();
-        this.combinedEvaluator = new CombinedEvaluator();
+        this.combinedEvaluator = new CombinedEvaluator(sharp);
         this.decisionTracker = new DecisionTracker();
         this.strategyController = new StrategyController();
         this.objectiveHandler = new ObjectiveHandler();
         this.shieldStrategy = new ShieldStrategy();
-        this.deployPhasePlanner = new DeployPhasePlanner();
+        this.deployPhasePlanner = new DeployPhasePlanner(sharp);
         this.personality = new AstrogatorPersonality();
         this.holidayOverlay = HolidayOverlay.getInstance();
         LOG.info("RandoCalAi initialized with {} evaluators", combinedEvaluator.getEvaluators().size());
@@ -493,8 +504,11 @@ public class RandoCalAi extends HeuristicAiBase {
             // CRITICAL: Never use chaos mode during DEPLOY phase - deploy decisions are strategic
             // and random deploys can waste resources or violate the deployment plan
             Phase currentPhase = gameState != null ? gameState.getCurrentPhase() : null;
+            String pass = passAfterAll(playerId, decision, params, gameState);
             boolean isSafeForChaos = currentPhase != Phase.DEPLOY && currentPhase != Phase.BATTLE;
-            if (isSafeForChaos && shouldApplyChaos()) {
+            if (pass != null) {
+                result = pass;
+            } else if (isSafeForChaos && shouldApplyChaos()) {
                 RandoLogger.debug("Chaos mode: selecting random action");
                 result = super.decide(playerId, decision, gameState);
             } else {
@@ -830,6 +844,9 @@ public class RandoCalAi extends HeuristicAiBase {
      * @return message to send, or null
      */
     public String getChatMessage() {
+        // the jokes are Rando Cal's own
+        if (sharp)
+            return null;
         String msg = chatManager.getNextMessage();
         if (msg != null) {
             LOG.info("🗨️ getChatMessage returning: '{}'", msg.length() > 50 ? msg.substring(0, 50) + "..." : msg);
@@ -1586,7 +1603,7 @@ public class RandoCalAi extends HeuristicAiBase {
     }
 
     private boolean shouldApplyChaos() {
-        return random.nextInt(100) < RandoConfig.CHAOS_PERCENT;
+        return !sharp && random.nextInt(100) < RandoConfig.CHAOS_PERCENT;
     }
 
     // =========================================================================

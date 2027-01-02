@@ -2303,7 +2303,8 @@
      "next": "map"
     }
    },
-   "banter": true
+   "banter": true,
+   "clever": true
   },
   "slavers": {
    "format": "story_patrol",
@@ -2478,7 +2479,8 @@
      "next": "map"
     }
    },
-   "banter": true
+   "banter": true,
+   "clever": true
   },
   "cantina": {
    "format": "story_patrol",

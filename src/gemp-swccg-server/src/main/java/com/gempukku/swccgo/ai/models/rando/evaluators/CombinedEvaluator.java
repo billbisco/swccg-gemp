@@ -23,20 +23,25 @@ public class CombinedEvaluator {
     private final Random random = new Random();
 
     public CombinedEvaluator() {
+        this(false);
+    }
+
+    /** @param sharp whether battles are judged by what they are likely to end with, see {@link com.gempukku.swccgo.ai.models.rando.strategy.BattleOdds} */
+    public CombinedEvaluator(boolean sharp) {
         this.evaluators = new ArrayList<>();
-        initializeEvaluators();
+        initializeEvaluators(sharp);
     }
 
     /**
      * Initialize all available evaluators.
      */
-    private void initializeEvaluators() {
+    private void initializeEvaluators(boolean sharp) {
         // Add evaluators in priority order
 
         // Specific evaluators (handled first - they check decision type/text carefully)
         evaluators.add(new ForceActivationEvaluator());  // INTEGER decisions for force activation
         evaluators.add(new DeployEvaluator());           // Deploy decisions
-        evaluators.add(new BattleEvaluator());           // Battle initiation
+        evaluators.add(new BattleEvaluator(sharp));           // Battle initiation
         evaluators.add(new MoveEvaluator());             // Movement decisions
         evaluators.add(new DrawEvaluator());             // Card draw decisions (draw phase only)
         evaluators.add(new CardSelectionEvaluator());    // Card selection from lists

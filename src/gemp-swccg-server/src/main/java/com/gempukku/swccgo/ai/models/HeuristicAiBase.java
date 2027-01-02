@@ -47,6 +47,7 @@ public abstract class HeuristicAiBase implements SwccgAiController {
     };
     private static final Keyword[] RESERVE_DECK_KEYWORDS = buildReserveDeckKeywords();
     private final DecisionTracker decisionTracker = new DecisionTracker();
+    private int turnAskedToPass = -1;
     private final Set<String> failedSearchActionTexts = new HashSet<String>();
     private final Set<String> failedSearchCardIds = new HashSet<String>();
     private final Set<String> failedSearchBlueprintIds = new HashSet<String>();
@@ -78,7 +79,10 @@ public abstract class HeuristicAiBase implements SwccgAiController {
         updateDecisionTrackerState(gameState, playerId);
 
         String result;
-        if (decision.getDecisionType() == AwaitingDecisionType.EMPTY) {
+        String pass = passAfterAll(playerId, decision, params, gameState);
+        if (pass != null) {
+            result = pass;
+        } else if (decision.getDecisionType() == AwaitingDecisionType.EMPTY) {
             result = "pass";
         } else if (params == null || params.isEmpty()) {
             result = "0";
@@ -133,6 +137,26 @@ public abstract class HeuristicAiBase implements SwccgAiController {
         decisionTracker.recordDecision(decisionType, decisionText,
             String.valueOf(decision.getAwaitingDecisionId()), trackingResponse != null ? trackingResponse : "");
         return result;
+    }
+
+    /**
+     * "You have not activated Force. Do you want to Pass?" A bot that wants to go on without activating and answers No is
+     * asked the same again, without end. So the second time in a turn it is Yes.
+     * @return the answer, or null if this is another question or the first time
+     */
+    protected String passAfterAll(String playerId, AwaitingDecision decision, Map<String, String[]> params, GameState gameState) {
+        String[] answers = params != null ? params.get("results") : null;
+        if (answers == null || gameState == null || !lower(decision.getText()).contains("do you want to pass?"))
+            return null;
+        int turn = gameState.getPlayersLatestTurnNumber(playerId);
+        if (turn != turnAskedToPass) {
+            turnAskedToPass = turn;
+            return null;
+        }
+        for (int i = 0; i < answers.length; i++)
+            if ("yes".equals(lower(answers[i])))
+                return String.valueOf(i);
+        return null;
     }
 
     protected int getPassPenalty() {

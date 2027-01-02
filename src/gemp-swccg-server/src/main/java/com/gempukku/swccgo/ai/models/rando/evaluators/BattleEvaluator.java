@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.ai.models.rando.evaluators;
 
 import com.gempukku.swccgo.ai.models.rando.RandoConfig;
+import com.gempukku.swccgo.ai.models.rando.strategy.BattleOdds;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -39,8 +40,11 @@ public class BattleEvaluator extends ActionEvaluator {
     // Minimum reserve deck for destiny draws
     private static final int MIN_RESERVE_FOR_BATTLE = 3;
 
-    public BattleEvaluator() {
+    private final boolean _sharp;
+
+    public BattleEvaluator(boolean sharp) {
         super("Battle");
+        _sharp = sharp;
     }
 
     @Override
@@ -133,8 +137,16 @@ public class BattleEvaluator extends ActionEvaluator {
                 actionText
             );
 
+            // The action's card is the location of the battle
+            PhysicalCard at = _sharp && actionLower.contains("initiate battle") && gameState != null && context.getGame() != null
+                    && context.getCardIds() != null && i < context.getCardIds().size() ? location(gameState, context.getCardIds().get(i)) : null;
+            if (at != null) {
+                float margin = BattleOdds.margin(context.getGame(), at, context.getPlayerId(), gameState.getOpponent(context.getPlayerId()));
+                action.addReasoning(String.format("Likely margin %.0f at %s", margin, at.getTitle()), margin >= 1 ? 60 + margin * 10 : -250);
+            }
+
             // === INITIATE BATTLE SCORING ===
-            if (actionLower.contains("initiate battle")) {
+            else if (actionLower.contains("initiate battle")) {
                 // When deciding to initiate battle, we don't know the location yet
                 // (battle location is only set after initiation)
                 // So we need to be conservative and check overall board position
@@ -308,5 +320,12 @@ public class BattleEvaluator extends ActionEvaluator {
 
         logger.info("[BattleEvaluator] Evaluated {} battle actions", actions.size());
         return actions;
+    }
+
+    private static PhysicalCard location(GameState gameState, String cardId) {
+        for (PhysicalCard location : gameState.getTopLocations())
+            if (String.valueOf(location.getCardId()).equals(cardId))
+                return location;
+        return null;
     }
 }

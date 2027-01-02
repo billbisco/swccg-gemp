@@ -48,14 +48,25 @@ public class DeployPhasePlanner {
     private int lastPlanTurn = -1;
 
     // Board state reference for scoring
+    private final boolean sharp;
     private SwccgGame currentGame;
     private String currentPlayerId;
 
     public DeployPhasePlanner() {
-        this(RandoConfig.DEPLOY_THRESHOLD, RandoConfig.BATTLE_FORCE_RESERVE);
+        this(false);
+    }
+
+    /** @param sharp whether plans are judged by the battles they lead to, see {@link BattleOdds} */
+    public DeployPhasePlanner(boolean sharp) {
+        this(RandoConfig.DEPLOY_THRESHOLD, RandoConfig.BATTLE_FORCE_RESERVE, sharp);
     }
 
     public DeployPhasePlanner(int deployThreshold, int battleForceReserve) {
+        this(deployThreshold, battleForceReserve, false);
+    }
+
+    private DeployPhasePlanner(int deployThreshold, int battleForceReserve, boolean sharp) {
+        this.sharp = sharp;
         this.deployThreshold = deployThreshold;
         this.battleForceReserve = battleForceReserve;
     }
@@ -608,6 +619,14 @@ public class DeployPhasePlanner {
             }
         }
 
+        // Company for those who can't draw a battle destiny alone
+        if (sharp) {
+            DeploymentPlan company = generateCompanyPlan(groundCards, categories.weakPresenceLocations.stream()
+                    .filter(AiBoardAnalyzer.LocationAnalysis::isGround).collect(Collectors.toList()), forceAvailable);
+            if (!company.getInstructions().isEmpty())
+                plans.add(new ScoredPlan(company, scorePlan(company, allLocations, turn), "ground_company"));
+        }
+
         // Plan 3: Establish at uncontested locations
         if (!categories.establishTargets.isEmpty()) {
             DeploymentPlan establishPlan = generateEstablishPlan(
@@ -886,6 +905,48 @@ public class DeployPhasePlanner {
         return plan;
     }
 
+    /** Brings places held without a battle destiny up to the ability for one, as cheaply as it goes. */
+    private DeploymentPlan generateCompanyPlan(List<CardInfo> cards, List<AiBoardAnalyzer.LocationAnalysis> held, int forceAvailable) {
+        DeploymentPlan plan = new DeploymentPlan(DeployStrategy.REINFORCE, "Company for a battle destiny");
+        List<CardInfo> available = new ArrayList<>(cards);
+        int remaining = forceAvailable;
+        held.sort((a, b) -> Integer.compare(b.theirForceIcons, a.theirForceIcons));
+        for (AiBoardAnalyzer.LocationAnalysis loc : held) {
+            if (loc.ourAbility >= RandoConfig.ABILITY_THRESHOLD)
+                continue;
+            List<CardInfo> here = filterDeployableCards(available, loc.location);
+            here.removeIf(c -> c.ability == 0);
+            if (here.size() > 8) {
+                here.sort(Comparator.comparingInt((CardInfo c) -> c.cost - c.ability));
+                here = new ArrayList<>(here.subList(0, 8));
+            }
+            List<CardInfo> best = null;
+            int bestCost = remaining + 1;
+            for (int mask = 1; mask < 1 << here.size(); mask++) {
+                int cost = 0;
+                float ability = loc.ourAbility;
+                List<CardInfo> some = new ArrayList<>();
+                for (int i = 0; i < here.size(); i++)
+                    if ((mask >> i & 1) == 1) {
+                        some.add(here.get(i));
+                        cost += here.get(i).cost;
+                        ability += here.get(i).ability;
+                    }
+                if (ability >= RandoConfig.ABILITY_THRESHOLD && cost < bestCost) {
+                    best = some;
+                    bestCost = cost;
+                }
+            }
+            if (best == null)
+                continue;
+            for (CardInfo card : best)
+                addCardToPlan(plan, card.card, loc, 1, "Company at " + loc.location.getTitle());
+            available.removeAll(best);
+            remaining -= bestCost;
+        }
+        return plan;
+    }
+
     /**
      * Generate establish plan for uncontested locations.
      */
@@ -1081,7 +1142,7 @@ public class DeployPhasePlanner {
                 for (AiBoardAnalyzer.LocationAnalysis loc : locations) {
                     if (String.valueOf(loc.location.getCardId()).equals(inst.getTargetLocationId())) {
                         // Estimate ability from power (rough heuristic)
-                        ability = inst.getPowerContribution() >= 4 ? 4 : inst.getPowerContribution();
+                        ability = sharp ? inst.getAbilityContribution() : inst.getPowerContribution() >= 4 ? 4 : inst.getPowerContribution();
                         break;
                     }
                 }
@@ -1105,6 +1166,11 @@ public class DeployPhasePlanner {
             }
 
             if (targetLoc == null) continue;
+
+            if (sharp) {
+                score += worth(targetLoc, ourPower, ourAbility);
+                continue;
+            }
 
             if (targetLoc.theirPower > 0) {
                 // CONTESTED LOCATION
@@ -1163,6 +1229,22 @@ public class DeployPhasePlanner {
         }
 
         return score;
+    }
+
+    /** What it is worth to have this much more power and ability there: the likely end of a battle, and the Force drains. */
+    private float worth(AiBoardAnalyzer.LocationAnalysis there, int morePower, int moreAbility) {
+        float power = there.ourPower + morePower, ability = there.ourAbility + moreAbility;
+        boolean destiny = ability >= RandoConfig.ABILITY_THRESHOLD;
+        if (there.theirPower > 0) {
+            float margin = BattleOdds.margin(power, ability, there.theirPower, there.theirAbility);
+            float value = there.ourForceIcons * 20 + (destiny ? 25 : -20);
+            if (margin <= 0)
+                return there.ourPower > 0 ? value - 20 : -300;
+            return value + 30 + Math.min(margin, 10) * 9 + there.theirForceIcons * 15;
+        }
+        // Whoever stands alone without a battle destiny is there to be beaten: rather wait for more
+        float value = 40 + there.theirForceIcons * 20 + there.ourForceIcons * 10;
+        return destiny ? value + 30 : value - 100;
     }
 
     /**
@@ -1242,6 +1324,7 @@ public class DeployPhasePlanner {
         );
         inst.setDeployCost(cost);
         inst.setPowerContribution(power);
+        inst.setAbilityContribution(new CardInfo(card).ability);
         plan.addInstruction(inst);
     }
 

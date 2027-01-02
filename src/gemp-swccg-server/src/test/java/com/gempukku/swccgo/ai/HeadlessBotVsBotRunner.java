@@ -77,6 +77,8 @@ public final class HeadlessBotVsBotRunner {
         BEGINNER,
         ADVANCED,
         RANDO,
+        /** {@link RandoCalAi} without random actions, judging plans by the battles they lead to. */
+        SHARP,
         /** Gym-cli linear.v1 policy. Zeros pack when no weights path is set. */
         LINEAR,
         /**
@@ -283,6 +285,8 @@ public final class HeadlessBotVsBotRunner {
                 return new AdvancedAi();
             case RANDO:
                 return new RandoCalAi();
+            case SHARP:
+                return new RandoCalAi(true);
             case LINEAR:
                 return com.gempukku.swccgo.ai.models.LinearPolicyAi.zeros();
             case HEURISTIC:
