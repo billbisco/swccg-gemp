@@ -6,9 +6,10 @@ empty screen, and that the Hall uses one tab.
 
     python3 tools/campaign-host-check.py [folder for screenshots]
 """
+# run-checks: not here: it also runs when a scene on the server changes, in campaign-scenes.yml
 import http.server, json, os, sys, threading, time
 from urllib.parse import urlparse, parse_qs
-from playwright.sync_api import sync_playwright
+from check_browser import ENGINE, failed, launch, sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
 WEB = os.path.realpath(os.path.join(ROOT, 'gemp-swccg-async/src/main/web'))
@@ -157,6 +158,7 @@ def check(what, ok, more=''):
     print(('ok    ' if ok else 'WRONG ') + what + (' ' + str(more) if more != '' and not ok else ''))
     if not ok:
         failures.append(what)
+        failed(what)
 
 
 def run(out):
@@ -164,7 +166,7 @@ def run(out):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/gemp-swccg/' % server.server_address[1]
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
 
         def open_page(url='campaign.html', size=(1440, 900), spy=True):
             context = browser.new_context(viewport={'width': size[0], 'height': size[1]})
@@ -204,7 +206,10 @@ def run(out):
         shot(page, '1-scene')
         last_beat(page, ITEMS[0])
         page.wait_for_function("CampaignHost.current() !== null")
-        page.wait_for_timeout(1500)
+        for _ in range(100):    # until the table that loads out of sight has asked for its game
+            if 'prologue-1' in S.views:
+                break
+            page.wait_for_timeout(100)
         check('the table loads during the last line, out of sight', S.game == 'prologue-1' and 'prologue-1' in S.views
               and page.locator('.ch-frame-on').count() == 0 and page.locator('.ss-overlay').count() == 1)
         # In every frame drawn: how much of the bare page shows through the scene, the table and the cover
@@ -218,7 +223,8 @@ def run(out):
 
         def bare(name):
             seen = page.evaluate("bare.splice(0)")
-            check('no empty screen ' + name, len(seen) >= 3 and max(seen) < 0.02, (len(seen), max(seen or [1])))
+            # WebKit without a graphics card draws only a few frames a second
+            check('no empty screen ' + name, len(seen) >= (1 if ENGINE == 'webkit' else 3) and max(seen) < 0.02, (len(seen), max(seen or [1])))
 
         page.keyboard.press('Enter')
         started = time.time()

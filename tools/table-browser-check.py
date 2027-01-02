@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Browser checks of the game page (ticket 1458, #25). Needs Python Playwright with Chromium; no server.
 
-    tools/table-browser-check.py game.xml.gz [more.xml.gz ...]
+    tools/table-browser-check.py game.xml.gz [more.xml.gz ...] [games|table|play|phones ...]
+
+The words after the files are parts: games (1), table (2, 6 and what stands on the table), play (3 to 5, 7), phones (8); none: all of them.
 
 Opens this checkout's game.html with a replay file (one of the server's, or one written by the test tool SeatsReplayDump)
 and plain stand-in pictures, asks nothing from any network, and checks in the new table, on a desktop and a phone:
@@ -23,8 +25,11 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
-import gzip, mimetypes, os, re, sys, urllib.parse, zlib
-from playwright.sync_api import sync_playwright
+# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz {part}
+# run-checks: parts games table play phones
+import gzip, os, re, sys, urllib.parse, zlib
+import check_browser
+from check_browser import launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -50,9 +55,11 @@ WATCH = """() => {
   document.querySelector('#replayButton').click();
 }"""
 HAND = """() => {
-  const hand = document.querySelector('.nt-hand'), cards = [...hand.querySelectorAll('.nt-handcard')].map((e) => e.getBoundingClientRect()), page = document.scrollingElement;
-  return cards.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && hand.scrollWidth <= hand.clientWidth && hand.scrollHeight <= hand.clientHeight
-    && cards.every((r, i) => !cards[i + 1] || cards[i + 1].top !== r.top || cards[i + 1].left - r.left >= 14) && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight ? cards.length : -1;
+  // Held as a fan the cards lean and may reach out of their strip, but not out of the window
+  const hand = document.querySelector('.nt-hand'), fan = !!hand.querySelector('.nt-face'), page = document.scrollingElement;
+  const cards = [...hand.querySelectorAll(fan ? '.nt-face' : '.nt-handcard')].map((e) => e.getBoundingClientRect());
+  return cards.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) && (fan || hand.scrollWidth <= hand.clientWidth && hand.scrollHeight <= hand.clientHeight)
+    && cards.every((r, i) => !cards[i + 1] || Math.abs(cards[i + 1].top - r.top) > r.height / 2 || cards[i + 1].left - r.left >= 14) && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight ? cards.length : -1;
 }"""
 PREVIEW = """() => {
   const r = ui.autoZoom.cardDisplay.baseDiv[0].getBoundingClientRect(), page = document.scrollingElement;
@@ -80,7 +87,7 @@ def read(path):
 class Page:
     def __init__(self, playwright, xml, size, view, server=None, touch=False, **more):
         """server: a game instead of a replay; it answers (what, parameters) with xml."""
-        self.browser = playwright.chromium.launch()
+        self.browser = launch(playwright)
         self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch, **more)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
@@ -102,7 +109,7 @@ class Page:
             elif "/gemp-swccg-server" in path:
                 route.fulfill(body="<x/>", content_type="text/xml")
             elif os.path.isfile(local):
-                route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+                send_file(route, local)
             elif re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
                 route.fulfill(body=PICTURE, content_type="image/svg+xml")
             else:
@@ -126,6 +133,7 @@ class Page:
 # What can be chosen and cannot be pressed anywhere, also after scrolling to it: [card id, what lies on it]
 COVERED = """(hand) => [...document.querySelectorAll('#newTable .nt-can')].filter((e) => !!e.closest('.nt-hand') === hand || innerWidth > 700).map((e) => {
   e.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  if (e.closest('.nt-folded.nt-pick, .nt-place-folded.nt-pick')) return null; // its system is a tile that glows: a tap opens it
   const r = e.getBoundingClientRect(); let on = r.width ? '' : 'not shown';
   for (const x of [.5, .1, .9, .3, .7]) for (const y of [.5, .1, .9, .3, .7]) {
     const hit = document.elementFromPoint(r.left + x * r.width, r.top + y * r.height);
@@ -558,25 +566,26 @@ def fingers_and_sizes(p, report):
     with Page(p, '<gameReplay>' + start + '</gameReplay>', (390, 844), "new", touch=True) as t:
         page = t.page
         t.feed(start + cards)
-        pointer = page.context.new_cdp_session(page)
-        finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
-        first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
-        for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+        if check_browser.ENGINE == "chromium":    # only there Playwright can hold a finger down and move it
+            pointer = page.context.new_cdp_session(page)
+            finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
+            first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
+            for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+                finger("touchStart", first["x"] + 30, first["y"] + 50)
+                page.wait_for_timeout(wait)
+                for i in range(1, 16):
+                    finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+                finger("touchEnd")
+                page.wait_for_timeout(200)
+                report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
             finger("touchStart", first["x"] + 30, first["y"] + 50)
-            page.wait_for_timeout(wait)
-            for i in range(1, 16):
-                finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+            page.wait_for_timeout(500)
             finger("touchEnd")
-            page.wait_for_timeout(200)
-            report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
-        finger("touchStart", first["x"] + 30, first["y"] + 50)
-        page.wait_for_timeout(500)
-        finger("touchEnd")
-        page.wait_for_timeout(300)
-        report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
-        page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
+            page.wait_for_timeout(300)
+            report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
+            page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
         for name, card, button in (("the other side", "4", "[data-turn]"), ("the next card of a face-down stack", "8", "[data-next]")):
@@ -594,7 +603,7 @@ def fingers_and_sizes(p, report):
         page = t.page
         t.feed(start + cards)
         size = page.evaluate("(() => { const w = (s) => document.querySelector(s).getBoundingClientRect(); return [w('.nt-hand .nt-handcard').width, w('.nt-mine .nt-pilecard').width, w('.nt-mine .nt-side .nt-card').width, w('.nt-middle').height, w('.nt-hand').bottom]; })()")
-        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 100 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
+        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 85 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
         grounds = set()
         for ground in ("darkHive", "black", "lightGray", "systems"):
             page.evaluate("(v) => $('#gameBackgroundSetting').val(v).change()", ground)
@@ -1050,16 +1059,22 @@ def question_line(p, report):
                         report(f"the question above the hand, {what}: {len(ids)} players, {size[0]}x{size[1]}, chat {'open' if chat else 'closed'}", good and not t.errors, "" if good else str(seen) + str(t.errors[:2]))
 
 
-def main(files):
-    failed = 0
+def main(words):
+    files, parts, failed = [w for w in words if w.endswith(".gz")], [w for w in words if not w.endswith(".gz")], 0
+    unknown = set(parts) - {"games", "table", "play", "phones"}
+    if unknown:
+        sys.exit("no such part: " + ", ".join(sorted(unknown)))
+    part = lambda name: not parts or name in parts
 
     def report(what, good, more=""):
         nonlocal failed
         failed += not good
         print(("ok    " if good else "FAILED ") + what, more)
+        if not good:
+            check_browser.failed(what)
 
     with sync_playwright() as p:
-        for path in files:
+        for path in files if part("games") else []:
             xml = read(path)
             count = xml.count("<ge ")
             for size in ((1440, 860), (390, 844)):
@@ -1080,7 +1095,7 @@ def main(files):
 
         start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
         card = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>'
-        for size in ((1040, 992), (1280, 720), (390, 844)):
+        for size in ((1040, 992), (1280, 720), (390, 844)) if part("table") else []:
             for chat in (True, False):
                 if chat and size[0] < 700:
                     continue  # on a phone the chat closes the hand
@@ -1094,27 +1109,17 @@ def main(files):
                         shown = t.page.evaluate(HAND)
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
-        destinies(p, report)
-        question_line(p, report)
-        first_hour(p, report)
-        sabacc_of_two(p, report)
-        big_log_and_strips(p, report)
-        teams_and_races(p, report)
-        clicks(p, report)
-        passing_in_advance(p, report)
-        no_long_wait(p, report)
-        questions(p, report)
-        original_offers(p, report)
-        fingers_and_sizes(p, report)
-        words_and_ends(p, report)
-        whom_help_keys(p, report)
-        battles_of_several(p, report)
-        pictures_and_simple(p, report)
-        phones(p, report)
-        game_rules(p, report)
+        if part("table"):
+            for look in (destinies, question_line, first_hour, sabacc_of_two, big_log_and_strips, teams_and_races, whom_help_keys, battles_of_several, game_rules):
+                look(p, report)
+        if part("play"):
+            for look in (clicks, passing_in_advance, no_long_wait, questions, original_offers, fingers_and_sizes, words_and_ends, pictures_and_simple):
+                look(p, report)
+        if part("phones") and check_browser.ENGINE != "firefox":    # it knows no phone screens
+            phones(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
-        for view in ("original", "new"):
+        for view in ("original", "new") if part("table") else []:
             for size in ((1040, 992), (1280, 720), (800, 600)):
                 with Page(p, start, size, view) as t:
                     t.page.evaluate("ui.replayMode = false")

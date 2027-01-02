@@ -6055,6 +6055,11 @@ var GempSwccgGameUI = Class.extend({
             this.animations.turnCardOver(gameEvent, animate);
         } else if (eventType == "P") {
             this.participant(gameEvent);
+            $("#main").queue(function (next) {
+                if (window.gameViews && window.gameViews.destiny)
+                    window.gameViews.destiny.restart();
+                next();
+            });
             this.showTableRules(gameEvent.getAttribute("tableRules"));
         } else if (eventType == "RCFP") {
             this.animations.removeCardFromPlay(gameEvent, animate);

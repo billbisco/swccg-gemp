@@ -436,7 +436,11 @@ var WompHuntSound = (function () {
             try { this.track.pause(); } catch (e) { }
             return;
         }
-        try { this.track.play(); } catch (e) { }
+        try {
+            var playing = this.track.play();
+            if (playing && playing.catch)
+                playing.catch(function () { });    // a browser plays nothing before the first press; the next scene tries again
+        } catch (e) { }
     };
 
     /** Boost used to start a looping buzz. The loop is gone. */

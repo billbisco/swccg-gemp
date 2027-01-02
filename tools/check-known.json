@@ -1,0 +1,4 @@
+{
+  "about": "Failures of the browser checks that are known, and why they are still there (docs/browser-checks.md). check: the name of run-checks.py; what: how its line starts; engine: only in these. One that is repaired must be taken out.",
+  "failures": []
+}

@@ -455,6 +455,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 @media (max-width: 350px) and (orientation: portrait) {
     .as-field p { flex-direction: column; margin-left: 0 !important; }
     .as-field :is(b, span) { font-size: 12px; }
+    .as-track { padding: 3px 4px 5px; font-size: 12px; letter-spacing: -0.02em; }
     #asteroids .as-tool { width: 34px; padding: 6px; }
     .as-numbers { gap: 3px; }
     .as-numbers p { padding: 1px 4px; font-size: 12px; letter-spacing: -0.02em; }

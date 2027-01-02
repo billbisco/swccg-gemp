@@ -8,7 +8,7 @@ In every layout, on a desktop and on a phone, against a stand-in server that kee
 """
 import importlib.util, json, os, sys, tempfile
 from collections import Counter
-from playwright.sync_api import sync_playwright
+from check_browser import launch, on_phones, sync_playwright
 
 spec = importlib.util.spec_from_file_location("undo_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-undo-check.py"))
 undo = importlib.util.module_from_spec(spec)
@@ -364,8 +364,8 @@ def samples(browser, layout, phone):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
-        for layout, phone in (("classic", False), ("pictures", False), ("list", False), ("list", True), ("pictures", True), ("classic", True)):
+        browser = launch(p)
+        for layout, phone in on_phones(("classic", False), ("pictures", False), ("list", False), ("list", True), ("pictures", True), ("classic", True)):
             one(browser, layout, phone)
             samples(browser, layout, phone)
         the_rest(browser)

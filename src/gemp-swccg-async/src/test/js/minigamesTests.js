@@ -127,3 +127,13 @@ assert.deepStrictEqual(shown.map((v) => [v.phase, v.hand, v.me, v.at, v.seats.ma
     [['bet', 0, 2, 0, 'Finn,Poe'], ['draw', 1, 2, 900, 'Finn,Poe'], ['draw', 1, null, 2000, 'Poe']]);
 assert.ok(shown[1].seats[0].cards && !shown[0].seats[0].cards);
 console.log('ok 3');
+
+// While Play starts again the gateway answers 502 to 504 for it: a minigame's page must go on asking, not fall silent
+['asteroidTable', 'oddsTable', 'podraceTable', 'lightsaberTable', 'senateTable', 'senateBattleTable'].forEach(name => {
+    const page = require('fs').readFileSync(require('path').join(__dirname, '../../main/web/js/gemp-016', name + '.js'), 'utf8');
+    const made = /T\.gameErrorMap = function \(retry\) \{([\s\S]*?)\n    \};/.exec(page);
+    let asked = 0;
+    const errors = new Function('retry', made[1]).call({}, () => asked++);
+    ['0', '502', '503', '504'].forEach(status => errors[status]());
+    assert.strictEqual(asked, 4, name);
+});

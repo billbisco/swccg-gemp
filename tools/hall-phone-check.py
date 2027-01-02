@@ -8,8 +8,10 @@ stand-in server of hall-browser-check.py. In each place of the hall it looks for
 that moves sideways, something that sticks out, a button or field lower or narrower than 40 px, a field whose text is so small that
 the phone zooms in. HALL_WEB: another folder of web files, for pictures of an older version. LOOK=1: only pictures.
 """
+# desktop is not one of them: it only makes pictures
+# run-checks: parts phone sideways tablet windows flow deckbuilder pages leagues director
 import datetime, importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 argv, sys.argv = sys.argv, sys.argv[:1]
 spec = importlib.util.spec_from_file_location("hall_browser_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
@@ -114,8 +116,10 @@ def windows(browser):
         look(page, name + "-sabacc")
         page.evaluate("() => { hall.showPlayForm('casual'); hall.openDeckEditor({deck: null, format: 'open', formatName: 'Open', saved: () => {}}); }")
         frame = page.frames[-1]
-        frame.wait_for_selector("#joinFixBar")
+        frame.wait_for_selector("#joinFixBar", state="attached")
         page.wait_for_timeout(1200)
+        frame.locator("#deckTabs button").first.tap()    # an empty deck opens on the cards
+        page.wait_for_timeout(300)
         in_frame(page, frame, name + "-editor")
         frame.locator("#deckTabs button", has_text="Cards").tap()
         page.wait_for_timeout(300)
@@ -169,7 +173,8 @@ def flow(browser):
         page.locator(".hall-filter-toggle").tap()
         page.locator(".hall-filter-fields input:visible").last.fill("rather")
         page.wait_for_timeout(400)
-        h.check(name + ": the lists can be searched", "3 of 5 tables shown" in page.locator(".hall-filter-count").inner_text(), page.locator(".hall-filter-count").inner_text())
+        # my own two tables stand above the lists, and no filter hides them
+        h.check(name + ": the lists can be searched", "1 of 3 tables shown" in page.locator(".hall-filter-count").inner_text(), page.locator(".hall-filter-count").inner_text())
         page.locator(".hall-filter-toggle").tap()
         page.locator("tr.tablet1 button", has_text="Join table").tap()
         page.wait_for_timeout(500)
@@ -552,7 +557,7 @@ def director(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages), ("leagues", leagues), ("director", director)):
             if not ONLY or name in ONLY:
                 part(chromium)

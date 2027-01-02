@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser checks of the keyboard shortcuts. Needs Python Playwright with Chromium (and Firefox, if installed); no server.
+"""Browser checks of the keyboard shortcuts. Needs Python Playwright; no server.
 
     tools/hotkeys-check.py [folder for pictures]
 
@@ -8,8 +8,8 @@ the settings (change, clear, switch off, reload, restore, one player's keys are 
 dialogs, and in a game on both tables that the keys of the answers (Space, P or Enter to pass, Enter for OK, Y and N, the arrows for a number)
 act on the open question only, and once, and that the buttons show them.
 """
-import mimetypes, os, re, sys, urllib.parse
-from playwright.sync_api import sync_playwright
+import os, re, sys, urllib.parse
+from check_browser import ENGINE, failed, launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
@@ -21,6 +21,7 @@ def report(what, good, more=""):
     print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)), flush=True)
     if not good:
         FAILED.append(what)
+        failed(what)
 
 
 def table(number, status, players, action="add"):
@@ -78,7 +79,7 @@ class Server:
         xml = lambda body: route.fulfill(body=body, content_type="text/xml")
         if "/gemp-swccg-server" not in path:
             if os.path.isfile(local):
-                return route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+                return send_file(route, local)
             if re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
                 return route.fulfill(body=PICTURE, content_type="image/svg+xml")
             return route.fulfill(body="", content_type="text/javascript" if path.endswith(".js") else "text/plain")
@@ -99,7 +100,7 @@ class Server:
             what = path[len("/game/1"):]
             if not what and request.method == "GET":
                 put = "".join(f'<ge type="PCIP" blueprintId="1_{i}" cardId="{i}" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>' for i in CARDS) if self.seat == "me" else ""
-                return xml(f'<gameState cn="1"><ge type="P" allParticipantIds="me,you" participantId="{self.seat}"/>{put}{self.next()}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>')
+                return xml(f'<gameState cn="1"><ge type="P" allParticipantIds="me,you" participantId="{self.seat}"/><ge type="TC" participantId="me"/><ge type="GPC" phase="Deploy (turn #3)"/>{put}{self.next()}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>')
             if "decisionId" in form:
                 self.answers.append(form["decisionId"][0] + ":" + form.get("decisionValue", [""])[0])
                 return xml(f'<update cn="1">{self.next()}</update>')
@@ -118,15 +119,16 @@ class Server:
 class Page:
     def __init__(self, kind, address, server, size=(1280, 860), **more):
         # Chromium needs to be told to draw 3D where there is no graphics card
-        chromium = kind.name == "chromium"
-        self.browser = kind.launch(executable_path=os.environ.get("CHROME") if chromium else None, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] if chromium and address.endswith("view=3d") else None)
+        flat = ENGINE != "chromium" or not address.endswith("view=3d")
+        self.browser = launch(kind, args=[] if flat else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         self.context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, **more)
         self.server, self.errors, self.address, self.dialogs = server, [], address, []
         self.context.route("**/*", lambda route: self.server.answer(route))
         self.page = self.context.new_page()
         self.page.set_default_timeout(8000)
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
-        self.page.on("console", lambda m: self.errors.append(m.text[:300]) if m.type == "error" and "unload is not allowed" not in m.text else None)  # jQuery 1.6 on a new Chromium
+        self.page.on("console", lambda m: self.errors.append(m.text[:300]) if m.type == "error" and not re.search("unload is not allowed|due to access control checks", m.text) else None)
+        # the first: jQuery 1.6 on a new Chromium; the second: what WebKit calls a request that ends because the page is loaded again
         self.page.on("dialog", self.dialog)
         self.load()
 
@@ -695,11 +697,7 @@ def main():
     if OUT:
         os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as p:
-        for name in ("chromium", "firefox"):
-            kind = getattr(p, name)
-            if not os.path.exists(kind.executable_path) and not (name == "chromium" and os.environ.get("CHROME")):
-                print("not installed: " + name)
-                continue
+        for name, kind in ((ENGINE, p),):
             hall(kind, name)
             settings(kind, name)
             deck(kind, name)

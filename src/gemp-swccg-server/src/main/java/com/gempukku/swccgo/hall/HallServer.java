@@ -2106,7 +2106,7 @@ public class HallServer extends AbstractServer {
             throw new HallException("That saved game is no longer here.");
         SwccgGameMediator live = _swccgoServer.getGameById(gameId);
         if (live == null)
-            live = resumeSavedGame(header, false);
+            live = saves.canContinue(gameId) ? resumeSavedGame(header, false) : startSavedGameAgain(header);
         live.concede(player);
     }
 
@@ -2153,9 +2153,10 @@ public class HallServer extends AbstractServer {
         return count;
     }
 
-    private static boolean miniGameEvent(String tournamentName) {
-        return "Sabacc".equals(tournamentName) || "Podrace".equals(tournamentName)
-                || "Lightsaber Combat".equals(tournamentName) || "Senate Politics".equals(tournamentName);
+    /** What a minigame is about is more than two decks, and {@link PairSaves} knows only those: it is not saved. */
+    static boolean miniGameEvent(String tournamentName) {
+        return tournamentName != null && java.util.Set.of("Sabacc", "Podrace", "Lightsaber Combat", "Senate Politics",
+                "Asteroid Dogfight", "Never Tell Me The Odds").contains(tournamentName);
     }
 
     /** The server stops: saves every game for more than two players. */
@@ -4743,6 +4744,23 @@ public class HallServer extends AbstractServer {
         } catch (GameSaveIncompatibleException exp) {
             throw new HallException("This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.");
         }
+    }
+
+    /** A saved game whose cards no longer play the same way, from its first turn: only for conceding it, so that it counts like any other. */
+    private SwccgGameMediator startSavedGameAgain(GameSaveHeader header) {
+        com.gempukku.swccgo.game.save.SaveRoot root = _pairSaves.newGame(header);
+        SwccgGameParticipant[] participants = header.seats.stream()
+                .map(seat -> new SwccgGameParticipant(seat.playerId, seat.toDeck())).toArray(SwccgGameParticipant[]::new);
+        SwccgGameMediator mediator = _swccgoServer.resumeGame(header.gameId, root.game().getFormat(), participants, root, true, true, true, 300, 3600);
+        mediator.setGameSetup(_formatLibrary.storedSetup(header.formatCode, header.gameSetup));
+        mediator.restoreClocks(header.clocks, 0, false, 365L * 24 * 60 * 60 * 1000);
+        if (header.leaguePairingId != null)
+            mediator.setLeaguePairingId(header.leaguePairingId);
+        _pairSaves.watch(mediator, header);
+        attachContinueResult(mediator, header);
+        _swccgoServer.recordGame(mediator, header.tournamentName == null ? "Casual" : header.tournamentName, java.util.Collections.emptyMap());
+        mediator.resumeGame();
+        return mediator;
     }
 
     private void attachContinueResult(SwccgGameMediator mediator, GameSaveHeader header) {

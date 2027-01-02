@@ -20,6 +20,7 @@ The full board of table-perf-check.py (109 cards, late in a long game) with stan
      at everybody's piles, and the question "which player" answered with their strip.
 The end is an error (1) when anything is wrong.
 """
+# run-checks: not here: it runs beside the budget of the table, in table-performance.yml
 import argparse, importlib.util, json, os, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 
@@ -421,6 +422,14 @@ def big_games(browser, shots):
             return {once: new Set(ids).size === ids.length && ids.length === wanted.length, seen: boxes.every((b) => b.left >= -2 && b.left + b.width <= s.width + 2 && b.top >= s.insets.top - 30 && b.top + b.height <= s.height - s.insets.bottom + 30), lost: lost,
                 names: document.querySelectorAll('.t3-marks .t3-seat').length, width: Math.round(Math.min(...items.map((i, k) => boxes[k].width / i.w))), sideways: document.scrollingElement.scrollWidth - innerWidth}; }""")
         report(name + "every card once, on the screen, found where it is seen; names at the piles", found["once"] and found["seen"] and not found["lost"] and found["names"] == n and found["sideways"] <= 0, found)
+        if not phone:
+            under = p.js("""() => { const s = gameViews.solid.scene, c = s.canvas || document.querySelector('.t3-stage canvas'), o = c.getBoundingClientRect(), m = document.querySelector('.t3-seats.nt-mine'), r = m.getBoundingClientRect();
+                return m.children.length < 2 ? 0 : gameViews.solid.plan.items.filter((i) => { const b = s.box(i); return o.top + b.top + b.height > r.top + 2 && o.left + b.left < r.right && o.left + b.left + b.width > r.left; }).length; }""")
+            report(name + "no card under the partners' strip", under == 0, under)
+            apart = p.js("""async () => { const news = document.createElement('div'); news.className = 'nt-news'; news.innerHTML = '<div><b>The game passes for you</b><span>With this many players</span></div>';
+                document.querySelector('.t3-seats:not(.nt-mine)').after(news); gameViews.solid.fitQuestion(); await new Promise((d) => setTimeout(d, 50));
+                const gap = document.querySelector('.t3-cameras').getBoundingClientRect().top - news.getBoundingClientRect().bottom; news.remove(); gameViews.solid.fitQuestion(); return gap; }""")
+            report(name + "the camera buttons stand below a message", apart >= 0, apart)
         report(name + "the smallest card is %d pixels wide" % found["width"], found["width"] >= (20 if phone else 28))
         strip = p.page.locator(".t3-seats [data-pick='1']").first
         (strip.tap if phone else strip.click)()
@@ -446,7 +455,7 @@ def main():
     with sync_playwright() as pw:
         # A computer without a graphics card draws in software
         chrome = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
-        browser = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **chrome)
+        browser = pw.chromium.launch(args=["--font-render-hinting=none", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **chrome)
         not_loaded(browser)
         switching(browser)
         for phone in (False, True):

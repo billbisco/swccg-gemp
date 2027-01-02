@@ -4,7 +4,7 @@
     tools/deck-art-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -45,7 +45,7 @@ class Holding:
 
 def main():
     with sync_playwright() as p:
-        browser, server = p.chromium.launch(), Server()
+        browser, server = launch(p), Server()
 
         def visit(url="deckBuild.html?layout=art", **more):
             return hall.open_page(Holding(browser), server, url, **more)

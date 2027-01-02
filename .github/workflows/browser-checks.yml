@@ -1,0 +1,214 @@
+name: browser-checks
+# The browser checks (tools/*-check.py) and every page on the devices of tier 1, shared out over several machines.
+# docs/browser-checks.md and docs/devices.md; on a computer: tools/run-checks.py and tools/device-sweep.py
+on:
+  pull_request:
+    paths: &paths
+      - "src/gemp-swccg-async/src/main/web/**"
+      - "tools/*check*"
+      - "tools/check-games/**"
+      - "tools/device*"
+      - "tools/device-material/**"
+      - ".github/workflows/browser-checks.yml"
+  push:
+    branches:
+      - master
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      names:
+        description: Only these checks, for example "undo hall-browser:decks" (nothing - all)
+        default: ""
+      engine:
+        description: The browser for the checks
+        type: choice
+        options: [chromium, firefox, webkit]
+        default: chromium
+      tier:
+        description: Devices (1 - those that matter most, 2 - all)
+        type: choice
+        options: ["1", "2"]
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NAMES: ${{ inputs.names }}
+  ENGINE: ${{ inputs.engine || 'chromium' }}
+  TIER: ${{ inputs.tier || '1' }}
+
+jobs:
+  plan:
+    name: Share out the work
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checks: ${{ steps.plan.outputs.checks }}
+      devices: ${{ steps.plan.outputs.devices }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: plan
+        run: |
+          checks=$(python3 tools/run-checks.py $NAMES --engine "$ENGINE" --shares 480)
+          echo "checks=$checks" >> "$GITHUB_OUTPUT"
+          machines=5
+          [ "$TIER" = 2 ] && machines=12
+          echo "devices=$(seq "$machines" | jq -c --argjson of "$machines" -s 'map({part: ., of: $of})')" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks ${{ matrix.shard }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.checks) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: |
+          python3 -m pip install --quiet --requirement tools/check-requirements.txt
+          python3 -m playwright install --with-deps "$ENGINE"
+
+      - name: Run this machine's share
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 tools/run-checks.py $NAMES --engine "$ENGINE" --shard "$SHARD" --out results
+
+      # all-pictures, what the scripts always draw, stays behind
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-checks-${{ strategy.job-index }}
+          path: |
+            results/results-*.json
+            results/logs
+            results/pictures
+          retention-days: 1
+
+  rules:
+    name: The device rules see planted faults
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - &all-engines
+        name: Install Playwright with Chromium, Firefox and WebKit
+        run: |
+          python3 -m pip install --quiet --requirement tools/check-requirements.txt
+          python3 -m playwright install --with-deps chromium firefox webkit
+
+      - run: python3 tools/device-sweep.py --self-test
+
+  devices:
+    name: Devices ${{ matrix.part }}/${{ matrix.of }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.devices) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - *all-engines
+
+      # Three parts at once. What is wrong is judged at the end, when all parts are together
+      - name: Every page on every device
+        env:
+          PART: ${{ matrix.part }}
+          OF: ${{ matrix.of }}
+        run: |
+          mkdir -p devices logs
+          for n in 1 2 3; do
+            i=$(( (PART - 1) * 3 + n ))
+            python3 -u tools/device-sweep.py --tier "$TIER" --engine both --shard "$i/$((OF * 3))" --json "devices/part$i.json" --out devices > "logs/$i.txt" 2>&1 &
+          done
+          wait
+          for log in logs/*; do grep -E '^ *[0-9]+/[0-9]+ ' "$log" | tail -1; done
+          for n in 1 2 3; do
+            i=$(( (PART - 1) * 3 + n ))
+            test -s "devices/part$i.json" || { tail -30 "logs/$i.txt"; echo "::error::part $i of the devices broke off: $(tail -1 "logs/$i.txt")"; broken=1; }
+          done
+          exit "${broken:-0}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-devices-${{ matrix.part }}
+          path: |
+            devices/part*.json
+            devices/pictures
+          retention-days: 1
+
+  result:
+    name: What broke, and where
+    needs: [plan, checks, devices]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: part-checks-*
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts/devices
+          pattern: part-devices-*
+          merge-multiple: true
+
+      - name: Put the devices together
+        id: devices
+        run: |
+          python3 -m pip install --quiet --requirement tools/check-requirements.txt
+          python3 tools/device-sweep.py --tier "$TIER" --engine both --merge parts/devices/part*.json --out parts/devices --summary devices.md || echo "wrong=1" >> "$GITHUB_OUTPUT"
+          rm -f parts/devices/part*.json
+
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-checks
+          path: parts
+          retention-days: 14
+
+      - name: Summary
+        env:
+          LINK: ${{ steps.upload.outputs.artifact-url }}
+          MACHINES: ${{ toJSON(fromJSON(needs.plan.outputs.checks)) }}
+          DEVICES_WRONG: ${{ steps.devices.outputs.wrong }}
+        run: |
+          python3 tools/run-checks.py --report parts --expect "$(echo "$MACHINES" | jq length)" --link "$LINK" > checks.md && wrong=0 || wrong=1
+          cat checks.md devices.md >> "$GITHUB_STEP_SUMMARY"
+          echo "[All pictures of the devices side by side]($LINK): download, unpack, open devices/index.html." >> "$GITHUB_STEP_SUMMARY"
+          exit $(( wrong + ${DEVICES_WRONG:-0} > 0 ))

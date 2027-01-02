@@ -5,6 +5,7 @@ Playwright with its browsers, and Pillow for the pictures; no server. docs/devic
     tools/device-sweep.py --tier 1 --out folder            the devices that matter most
     tools/device-sweep.py --device iphone-17 --page hall   one device (or a group: phone, tablet, ...), pages whose name has "hall" in it
     tools/device-sweep.py --widths --page guest            every width from 320 to 2560 in a window of a computer
+    tools/device-sweep.py --tier 1 --engine both           each device in its own engine, and in Chromium too (as GitHub does)
     tools/device-sweep.py --shard 2/6 --json part2.json    a part of the work; then --merge part*.json --out folder
     tools/device-sweep.py --site --page wiki --out folder  live public pages (device-sites.json): only read, one at a time, slowly
     tools/device-sweep.py --self-test                      plants a fault for every rule and proves that each is caught
@@ -69,7 +70,7 @@ class Sweep:
             self.fault(visit, "script-error", re.sub(r"\d+", "0", error)[:90], error)
         page.errors.clear()
         if device["mobile"] and not self.options.site and not any(f["rule"] == "not-fitted" for f in self.found[-len(found):] if found):
-            if device["engine"] != "webkit":
+            if device["engine"] != "webkit":    # by the device, also when Chromium plays an iPhone
                 self.keyboard(page, device, visit)
             if not sideways and device["turn"]:
                 self.turn(page, device, visit)
@@ -119,7 +120,7 @@ class Sweep:
         if not self.options.out or self.options.pictures == "none":
             return None
         from PIL import Image
-        name = re.sub(r"[^a-z0-9]+", "-", " ".join((visit["page"], visit["flow"], visit["state"], visit["device"], visit["way"])).lower()).strip("-") + ".webp"
+        name = re.sub(r"[^a-z0-9]+", "-", " ".join((visit["page"], visit["flow"], visit["state"], visit["device"], visit["way"], visit.get("engine", ""))).lower()).strip("-") + ".webp"
         try:
             image = Image.open(io.BytesIO(page.screenshot(scale="css", timeout=15000))).convert("RGB")
         except Exception as e:
@@ -136,7 +137,7 @@ class Sweep:
 
     def flow(self, browser, engine, device, sideways, page_name, flow):
         import device_pages
-        visit = {"page": page_name, "flow": flow.name, "state": flow.states[0][0], "device": device["id"], "way": "sideways" if sideways else "upright"}
+        visit = {"page": page_name, "flow": flow.name, "state": flow.states[0][0], "device": device["id"], "way": "sideways" if sideways else "upright", "engine": engine}
         page = None
         try:
             page = device_pages.open_page(browser, engine, device, sideways, flow)
@@ -165,7 +166,8 @@ class Sweep:
         o, all_pages = self.options, device_pages.pages()
         chosen = [p for p in all_pages if not o.page or any(p == q or q in p for q in o.page)]
         devices = [d for d in DEVICES if (not o.tier or d["tier"] <= o.tier) and (not o.device or d["id"] in o.device or d["group"] in o.device)]
-        work = [(o.engine or d["engine"], d, way, p, f) for d in devices for way in ((False, True) if d["turn"] and not o.upright else (False,)) for p in chosen for f in all_pages[p] if not o.state or any(s in f.name for s in o.state)]
+        engines = lambda d: sorted({d["engine"], "chromium"}) if o.engine == "both" else [o.engine or d["engine"]]
+        work = [(engine, d, way, p, f) for d in devices for engine in engines(d) for way in ((False, True) if d["turn"] and not o.upright else (False,)) for p in chosen for f in all_pages[p] if not o.state or any(s in f.name for s in o.state)]
         work.sort(key=lambda w: w[0])    # one browser at a time; and every shard gets a bit of everything
         if o.shard:
             i, n = map(int, o.shard.split("/"))
@@ -205,7 +207,7 @@ class Sweep:
                 blank.close()
             for p in chosen:
                 host = re.sub(r"^\w+://([^/]+).*", r"\1", p["url"])
-                visit = {"page": p["page"], "flow": "live", "state": "live", "device": device["id"], "way": "upright"}
+                visit = {"page": p["page"], "flow": "live", "state": "live", "device": device["id"], "way": "upright", "engine": engine}
                 if host in shut:
                     continue
                 if loaded:
@@ -312,6 +314,9 @@ class Sweep:
 # ---------------------------------------------------------------- known faults
 
 def fits(entry, visit):
+    """An entry with "engine" is only about those engines; one without, about all."""
+    if entry.get("engine") and visit.get("engine") not in entry["engine"]:
+        return False
     device = next((d for d in DEVICES if d["id"] == visit["device"]), {"group": "window", "touch": False})
     names = {visit["device"], visit["device"] + " " + visit["way"], device["group"], "touch" if device["touch"] else "mouse", "*"}
     among = lambda asked, have: bool(set(asked if isinstance(asked, list) else [asked]) & have)
@@ -333,9 +338,9 @@ def entries(found, reason):
     """One entry for each fault, with the states and devices where it is seen."""
     together = {}
     for f in found:
-        e = together.setdefault((f["page"], f["rule"], f["element"]), {"page": f["page"], "state": [], "device": [], "rule": f["rule"], "element": f["element"], "reason": reason})
-        for key, value in (("state", f["state"]), ("device", f["device"] + " " + f["way"])):
-            if value not in e[key]:
+        e = together.setdefault((f["page"], f["rule"], f["element"]), {"page": f["page"], "state": [], "device": [], "rule": f["rule"], "element": f["element"], "reason": reason, "engine": []})
+        for key, value in (("state", f["state"]), ("device", f["device"] + " " + f["way"]), ("engine", f.get("engine"))):
+            if value and value not in e[key]:
                 e[key].append(value)
     return list(together.values())
 
@@ -350,12 +355,44 @@ def order(f):
     return tier, way.index(f["page"]) if f["page"] in way else len(way), heavy.index(f["rule"]) if f["rule"] in heavy else 99
 
 
-def report(fresh, old, gone, visited, pictures, options):
-    lines, together = [], {}
-    for f in sorted(fresh, key=order):
+def kinds(faults):
+    """{(page, rule, element): its faults}, the heaviest first."""
+    together = {}
+    for f in sorted(faults, key=order):
         together.setdefault((f["page"], f["rule"], f["element"]), []).append(f)
+    return together
+
+
+def places(many):
+    """The devices of some faults, in words; the engine where it is not the device's own."""
+    own = {d["id"]: d["engine"] for d in DEVICES}
+    return sorted({f["device"] + (" sideways" if f["way"] == "sideways" else "") + (" in " + f["engine"] if f.get("engine") not in (None, own.get(f["device"])) else "") for f in many})
+
+
+def summary(fresh, old, gone, visited, pictures, missing=()):
+    """Short Markdown for the summary of a run on GitHub."""
+    key = lambda x: tuple(x.get(k) for k in ("page", "flow", "state", "device", "way", "engine"))
+    taken = {key(p): p["file"] for p in pictures}
+    plain = lambda s: re.sub(r"([\\`*_{}\[\]<>|#@])", r"\\\1", re.sub(r"\s+", " ", str(s)))
+    some = lambda l, n: ", ".join(l[:n]) + (" and %d more" % (len(l) - n) if len(l) > n else "")
+    new = kinds(fresh)
+    lines = ["## Devices: " + ("%d new faults" % len(new) if new else "nothing new") + (", %d known ones are gone" % len(gone) if gone else ""), "", "%d states looked at, %d known faults seen." % (len(visited), len(kinds(old))), ""]
+    if missing:
+        lines += ["**Not finished:** part %s. Look at the log of that machine." % ", ".join(missing), ""]
+    for (page, rule, element), many in list(new.items())[:25]:
+        picture = next((taken[key(f)] for f in many if key(f) in taken), None)
+        lines.append("- **%s** on %s: %s, %s%s: %s" % (rule, plain(some(places(many), 4)), page, plain(element), ' "%s"' % plain(many[0]["text"][:60]) if many[0]["text"] else "", plain(many[0]["more"][:200])) + ("<br>picture: `devices/pictures/%s`" % picture if picture else ""))
+    if len(new) > 25:
+        lines.append("- and %d more, see `devices/faults.txt`" % (len(new) - 25))
+    for e in gone[:25]:
+        lines.append("- **gone**: %s, %s, %s. Take it out of `tools/device-known.json`." % (e["page"], e["rule"], plain(e["element"])))
+    return "\n".join(lines) + "\n"
+
+
+def report(fresh, old, gone, visited, pictures, options):
+    lines, together = [], kinds(fresh)
     for (page, rule, element), many in together.items():
-        where = sorted({f["device"] + (" sideways" if f["way"] == "sideways" else "") for f in many})
+        where = places(many)
         states = list(dict.fromkeys(f["state"] for f in many))
         lines.append("%-12s %s  %s  %s\n             %s\n             in: %s\n             on: %s" % (rule, page, element, '"%s"' % many[0]["text"] if many[0]["text"] else "", many[0]["more"], ", ".join(states[:8]) + (" and %d more" % (len(states) - 8) if len(states) > 8 else ""),
                                                                                                 ", ".join(where[:10]) + (" and %d more" % (len(where) - 10) if len(where) > 10 else "")))
@@ -429,7 +466,8 @@ def self_test(playwright, engines):
     visit = {"page": "a.html", "state": "s", "device": "iphone-17", "way": "upright"}
     fault = {**visit, "rule": "vh", "element": "#x"}
     for what, good in (("a known fault passes", judge([fault], [visit], known, True)[0] == []), ("a new one does not", judge([{**fault, "element": "#y"}], [visit], known, True)[0] != []),
-                       ("a known one that is gone is told", judge([], [visit], known, True)[2] == known), ("but not after a part of the work", judge([], [visit], known, False)[2] == [])):
+                       ("a known one that is gone is told", judge([], [visit], known, True)[2] == known), ("one of another engine does not pass", judge([{**fault, "engine": "webkit"}], [visit], [{**known[0], "engine": ["chromium"]}], True)[0] != []),
+                       ("but not after a part of the work", judge([], [visit], known, False)[2] == [])):
         failed += not good
         print(("ok    " if good else "WRONG ") + what)
     return failed
@@ -441,7 +479,7 @@ def main():
     p.add_argument("--device", action="append", help="an id or a group of devices.json; more than once for more")
     p.add_argument("--page", action="append", help="pages with this in their name; more than once for more")
     p.add_argument("--state", action="append", help="flows (rows of states in device_pages.py) with this in their name")
-    p.add_argument("--engine", choices=("chromium", "firefox", "webkit"), help="this engine for every device")
+    p.add_argument("--engine", choices=("chromium", "firefox", "webkit", "both"), help="this engine for every device; both: its own, and Chromium")
     p.add_argument("--upright", action="store_true", help="do not turn the devices")
     p.add_argument("--shard", metavar="i/n", help="the i-th of n parts of the work")
     p.add_argument("--widths", action="store_true", help="every width from 320 to 2560 instead of the devices")
@@ -450,13 +488,14 @@ def main():
     p.add_argument("--pictures", choices=("all", "none"), default="all")
     p.add_argument("--json", help="write what was found to this file (for --merge)")
     p.add_argument("--merge", nargs="+", metavar="FILE", help="put the parts of several shards together; their pictures/ folders are expected in --out")
+    p.add_argument("--summary", metavar="FILE", help="also write a short summary as Markdown")
     p.add_argument("--known", default=KNOWN, help="another file of known faults, or - for none")
     p.add_argument("--write-known", metavar="REASON", help="add the new faults to the file of known ones, with this reason")
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--list", action="store_true", help="only tell the pages and their states")
     p.add_argument("--quiet", action="store_true")
     o = p.parse_args()
-    sweep = Sweep(o)
+    sweep, missing = Sweep(o), []
     if o.list:
         import device_pages
         for name, flows in device_pages.pages().items():
@@ -464,27 +503,39 @@ def main():
         return 0
     if o.self_test:
         with sync_playwright() as playwright:
-            failed = self_test(playwright, [o.engine] if o.engine else ["chromium", "webkit", "firefox"])
+            failed = self_test(playwright, [o.engine] if o.engine not in (None, "both") else ["chromium", "webkit", "firefox"])
         print("%d wrong" % failed)
         return 1 if failed else 0
     if o.merge:
         parts = [json.load(open(f, encoding="utf-8")) for f in o.merge]
         sweep.found, sweep.visited, sweep.pictures = ([x for part in parts for x in part[key]] for key in ("found", "visited", "pictures"))
+        shards = {part["shard"] for part in parts if part.get("shard")}
+        missing = ["%d/%s" % (i + 1, n) for n in {s.split("/")[1] for s in shards} for i in range(int(n)) if "%d/%s" % (i + 1, n) not in shards]
     else:
         with sync_playwright() as playwright:
             sweep.site(playwright) if o.site else sweep.widths(playwright) if o.widths else sweep.run(playwright)
     if o.json or o.out:
         if o.out:
             os.makedirs(o.out, exist_ok=True)
-        json.dump({"found": sweep.found, "visited": sweep.visited, "pictures": sweep.pictures}, open(o.json or os.path.join(o.out, "found.json"), "w", encoding="utf-8"))
+        json.dump({"found": sweep.found, "visited": sweep.visited, "pictures": sweep.pictures, "shard": o.shard}, open(o.json or os.path.join(o.out, "found.json"), "w", encoding="utf-8"))
     known = [] if o.known == "-" or not os.path.exists(o.known) else json.load(open(o.known, encoding="utf-8"))["faults"]
-    whole = not (o.shard or o.engine or o.state or o.upright)
+    whole = not (missing or o.shard or o.engine not in (None, "both") or o.state or o.upright)
     fresh, old, gone = judge(sweep.found, sweep.visited, known, whole)
     report(fresh, old, gone, sweep.visited, sweep.pictures, o)
+    if o.summary:
+        with open(o.summary, "w", encoding="utf-8") as f:
+            f.write(summary(fresh, old, gone, sweep.visited, sweep.pictures, missing))
+    if missing:
+        print("these parts did not finish: " + ", ".join(missing))
+    if os.environ.get("GITHUB_ACTIONS") and o.merge:    # the first ones beside the change, too
+        for (page, rule, element), many in list(kinds(fresh).items())[:9]:
+            print("::error title=%s on %s::%s" % (rule, ", ".join(places(many)[:3]).replace(",", "%2C"), re.sub(r"\s+", " ", "%s %s: %s" % (page, element, many[0]["more"]))[:400].replace("%", "%25")))
+        for e in gone[:9]:
+            print("::warning title=A known fault is gone::%s %s %s: take it out of tools/device-known.json" % (e["page"], e["rule"], e["element"]))
     if o.write_known and fresh:
         write_known(o.known, known + entries(fresh, o.write_known))
         print("%d entries added to %s" % (len(entries(fresh, "")), o.known))
-    return 1 if fresh or gone else 0
+    return 1 if fresh or gone or missing else 0
 
 
 def write_known(path, faults):
