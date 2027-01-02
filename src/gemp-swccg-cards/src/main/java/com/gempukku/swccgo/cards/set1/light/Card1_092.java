@@ -39,7 +39,7 @@ public class Card1_092 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter jediFilter = Filters.and(Filters.your(self), Filters.Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.and(Filters.Rebel, Filters.canBeTargetedBy(self))));
+        Filter jediFilter = Filters.and(Filters.your(self), Filters.Jedi, Filters.presentInBattle, Filters.inBattleWith(Filters.and(Filters.Rebel, Filters.countedByPresence(self), Filters.canBeTargetedBy(self))));
 
         // Check condition(s)
         if (GameConditions.isDuringBattle(game)
@@ -64,7 +64,7 @@ public class Card1_092 extends AbstractLostInterrupt {
                                             // Get the final targeted card(s)
                                             PhysicalCard finalJedi = action.getPrimaryTargetCard(targetGroupId1);
                                             // Perform result(s)
-                                            final Collection<PhysicalCard> rebels = Filters.filterActive(game, self, Filters.and(Filters.Rebel,
+                                            final Collection<PhysicalCard> rebels = Filters.filterActive(game, self, Filters.and(Filters.Rebel, Filters.countedByPresence(self),
                                                     Filters.not(finalJedi), Filters.participatingInBattle, Filters.canBeTargetedBy(self)));
                                             if (!rebels.isEmpty()) {
                                                 action.appendEffect(

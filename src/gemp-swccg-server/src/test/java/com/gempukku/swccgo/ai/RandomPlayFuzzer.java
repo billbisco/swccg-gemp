@@ -947,6 +947,7 @@ public final class RandomPlayFuzzer {
         table.setEverybodyElseLosesPodrace(random.nextBoolean());
         table.setUniqueCards(pick(List.of(SeatsInPlay.UniqueCards.values()), random));
         table.setPartnersMayJoinAttack(random.nextBoolean());
+        table.setPresenceCountsAllies(random.nextBoolean());
     }
 
     /** Nobody plays on without Life Force, and nothing is left of a player who is out but their locations and Lost Pile. */

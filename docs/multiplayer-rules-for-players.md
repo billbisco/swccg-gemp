@@ -86,6 +86,8 @@ Rules 19 to 24f are decided by Bill (24 December 2026).
 
 **24f. "Each player".** [Beru Stew](https://wiki.swccg.com/Beru_Stew), [Recoil In Fear](https://wiki.swccg.com/Recoil_In_Fear) and [Uncertain Is The Future](https://wiki.swccg.com/Uncertain_Is_The_Future) do what they say for every player at the table.
 
+**24g. [Jedi Presence](https://wiki.swccg.com/Jedi_Presence), [Dark Jedi Presence](https://wiki.swccg.com/Dark_Jedi_Presence).** They double the power of your own other Rebels or Imperials in the battle. *Table option:* those of allies on your side of the battle too. Cards of the other side never count. (This one is from ticket 1908.)
+
 ## After the game
 **25. Order of finish.** The winner or winning team is first; then whoever stayed in longest. A team has one place and stays in as long as its last player. Everybody at the table sees the order with the round and the reason each player went out, and can start a new game with the same people and options ("Play again"). If you are out you may watch to the end, leave, or join another table.
 
